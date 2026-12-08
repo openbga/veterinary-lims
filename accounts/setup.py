@@ -1,4 +1,5 @@
-"""First-run bootstrap of a self-hosted lab: lab row, role groups and the first administrator.
+"""First-run bootstrap of a self-hosted lab: lab row, role groups, the first administrator and the
+starter data of the feature apps (SETUP_APPS: the starter species).
 
 Idempotent and non-destructive. It creates what is missing and leaves everything that exists
 unchanged: no password is ever reset, no group permission is restored, no role is removed.
@@ -8,6 +9,7 @@ administrator, who is the operator running the command.
 """
 
 from dataclasses import dataclass, field
+from importlib import import_module
 
 from django.conf import settings
 from django.contrib.auth.models import Group
@@ -23,6 +25,10 @@ from .passwords import laboratory_named
 from .roles import ROLES
 
 REASON = "setup_lab command"
+# Feature apps whose `setup.py` setup also runs, in this order: each has `pending()` (whether it
+# has anything to add) and `run(actor=, reason=, result=)`, which adds it, attributed and audited,
+# in setup's transaction. Imported by name so that this frame app depends on none of them.
+SETUP_APPS = ("animals",)
 
 
 @dataclass
@@ -196,6 +202,7 @@ def setup_lab(
         _fail("No lab exists yet. Give --lab-name.")
     missing_groups = [r for r in ROLES if not Group.objects.filter(name=r).exists()]
     retime = bool(lab and sync_timezone and lab.timezone != settings.TIME_ZONE)
+    apps_pending = [app for app in SETUP_APPS if import_module(f"{app}.setup").pending()]
 
     # Attribution: every audited change needs a real account.
     actor = None
@@ -211,7 +218,9 @@ def setup_lab(
             _fail("That account belongs to a client; it cannot administer the lab.")
         elif not actor.is_active:
             _fail("That account is inactive.")
-    if (needs_lab or renames_lab or retime or missing_groups or roles) and actor is None:
+    if (needs_lab or renames_lab or retime or missing_groups or roles or apps_pending) and (
+        actor is None
+    ):
         _fail("Name the administrator with --admin-username so the changes are attributed.")
 
     # Writes first, audit events afterwards, so the account that is the actor exists.
@@ -274,4 +283,6 @@ def setup_lab(
             after=after_state,
             reason=REASON,
         )
+    for app in apps_pending:
+        import_module(f"{app}.setup").run(actor=actor, reason=REASON, result=result)
     return result

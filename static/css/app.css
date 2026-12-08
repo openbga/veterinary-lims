@@ -153,6 +153,7 @@
   /* Line diagram: one accent colour per area of work (clients, service desk, records, setup),
      never a status */
   --vr-line-clients: #6c7aa6;
+  --vr-line-reference: #5e8a5e;
   --vr-line-records: #977e43;
   --vr-line-desk: #4c8689;
   --vr-line-setup: #7f7973;
@@ -272,6 +273,7 @@
   --vr-hold-border: #ab6c7e;
 
   --vr-line-clients: #a3aedc;
+  --vr-line-reference: #93c493;
   --vr-line-records: #cfb274;
   --vr-line-desk: #7eb8bc;
   --vr-line-setup: #a7a09a;
@@ -601,6 +603,7 @@
     --vr-danger-solid: #8f1f18;
     --vr-on-danger: #ffffff;
     --vr-line-clients: #6c7aa6;
+    --vr-line-reference: #5e8a5e;
     --vr-line-records: #977e43;
     --vr-line-desk: #4c8689;
     --vr-line-setup: #7f7973;
@@ -2031,6 +2034,10 @@ html:hover::-webkit-scrollbar-thumb,
 
 #vr-nav-clients {
   --vr-line: var(--vr-line-clients);
+}
+
+#vr-nav-reference {
+  --vr-line: var(--vr-line-reference);
 }
 
 #vr-nav-desk {
@@ -5054,6 +5061,10 @@ details.card:not([open]) > summary.card-header {
 
 [data-family="clients"] {
   --vr-line: var(--vr-line-clients);
+}
+
+[data-family="reference"] {
+  --vr-line: var(--vr-line-reference);
 }
 
 [data-family="desk"] {

@@ -1,0 +1,147 @@
+{
+  "id": "animals-species-detail",
+  "routes": [
+    "animals:species-detail"
+  ],
+  "title": "Species",
+  "purpose": "See one species: its code, names, group and sex values, its breeds and its recorded changes.",
+  "summary": "One species: its code, names, taxonomic group and the sex values it offers, its breeds, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See which sex values a species offers",
+      "steps": [
+        "Read [[Sex values offered]] in the [[Species]] panel."
+      ]
+    },
+    {
+      "title": "Add a breed",
+      "steps": [
+        "In the [[Breeds]] panel, select [[Add breed]].",
+        "Enter the breed name, and a code if you use one, then select [[Add breed]]."
+      ]
+    },
+    {
+      "title": "Change a species or retire it",
+      "steps": [
+        "Select [[Edit species]], change the details and write the [[Reason for change]].",
+        "To retire it, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Correct or retire a breed",
+      "steps": [
+        "In the [[Breeds]] panel, select the breed's name.",
+        "Change it, write the reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit species]], [[Add breed]] and the breed links.",
+    "A retired species stays on the records that use it and is not offered for new ones. It cannot get new breeds until it is active again.",
+    "A species' code never changes once saved. A breed's code can be given once later, and never changes after that.",
+    "Breeds are optional. A breed has no page of its own: its changes are listed in this page's history.",
+    "The history lists changes to the species and its breeds, with their reasons, oldest first."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the species is offered for new records. A retired species also shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Taxonomic group",
+          "description": "The broad group the species is filed under."
+        },
+        {
+          "label": "Active breeds",
+          "description": "The number of active breeds, counted from the breeds shown below."
+        },
+        {
+          "label": "Edit species",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Species panel",
+      "items": [
+        {
+          "label": "Common name",
+          "description": "The name staff and clients use."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "Scientific name",
+          "description": "Shown in italics, or Not recorded."
+        },
+        {
+          "label": "Taxonomic group",
+          "description": "The group chosen for the species."
+        },
+        {
+          "label": "Sex values offered",
+          "description": "The sex values an animal of this species can have: Male, Female, Castrated male, Spayed female and Unknown, or only Male, Female and Unknown when the species does not use castrated and spayed. They are worked out from that setting, not typed here. A later animal record uses them."
+        }
+      ]
+    },
+    {
+      "title": "Breeds panel",
+      "items": [
+        {
+          "label": "Breeds",
+          "description": "Lists the species' breeds, active ones first, then by name. The count in the heading includes retired breeds. When there are none the panel says No breeds and explains that breeds are optional."
+        },
+        {
+          "label": "Breed",
+          "description": "The breed's name. For Laboratory supervisors and Administrators it links to the breed's edit form; others see plain text."
+        },
+        {
+          "label": "Code",
+          "description": "The breed's optional code, or a dash."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired."
+        },
+        {
+          "label": "Add breed",
+          "description": "Opens the new breed form. Shown to Laboratory supervisors and Administrators while the species is active. For a retired species they see the note Reactivate the species to add breeds. instead."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Recorded changes to the species and to each of its breeds, oldest first, each with the person, the time, the reason and every changed field's value before and after. A breed's entries are titled Breed added or Breed changed with the breed's name. A species with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, breeds, counts and history are read together, so they agree with each other."
+      ]
+    }
+  ],
+  "sources": [
+    "animals/urls.py",
+    "animals/views.py",
+    "animals/forms.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/permissions.py",
+    "animals/vocabulary.py",
+    "animals/templates/animals/species_detail.html"
+  ]
+}

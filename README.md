@@ -8,8 +8,9 @@ client for one animal, several animals or a group, through specimens, tests by l
 results, independent review and a versioned report that the client reads in a portal, with species
 mattering at every step. Each deployment serves one laboratory.
 
-The project is at its first milestone: the frame that this work builds on. Accessioning,
-specimens, tests, results, review and reports are planned and not in the repository yet. See the
+The project is at its first milestone: the frame that this work builds on, and the laboratory's
+species and breeds. Animals, accessioning, specimens, tests, results, review and reports are
+planned and not in the repository yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
 [Project site](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
@@ -19,6 +20,7 @@ specimens, tests, results, review and reports are planned and not in the reposit
 | Area | Features |
 | --- | --- |
 | Client organizations | Keep the practices, producers, animal owners, agencies and other clients the laboratory serves, with parent organizations, sites, contacts and an account owner. Search and filter the list, and read a timeline of every change to an organization. |
+| Species and breeds | Keep the laboratory's species, each with a short code that never changes, a common and scientific name, a taxonomic group and whether animals of it can be castrated or spayed, and each species' breeds. Setup loads seventeen common species; retired ones stay on records and are not offered for new ones. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |
@@ -102,13 +104,16 @@ python manage.py setup_lab --lab-name "Your Lab Name" \
 
 The command prompts privately for the first administrator's password, which needs at least 15
 characters and must not be a common or predictable password. For unattended setup, supply
-`SETUP_ADMIN_PASSWORD` in the environment. Sign in at `/accounts/login/` and open
+`SETUP_ADMIN_PASSWORD` in the environment. The command also loads a starter list of common species
+by name; running it again adds only starters missing by code and by name, so a species you retired
+or keep under your own code does not come back. Sign in at `/accounts/login/` and open
 **Accounts & roles** to create staff accounts. An administrator creates each account. Each account
 can enrol an authenticator app, and **Security settings** chooses which accounts must have one.
 Roles are Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and
 Billing; **Workflows** lists what each does.
 
-Under **Setup**, enter your laboratory profile and set the security settings. Add client
+Under **Setup**, enter your laboratory profile and set the security settings. Under **Reference
+data**, check the starter species, retire those you never receive and add your breeds. Add client
 organizations, sites and contacts, then grant portal access to the appropriate organization or
 sites. The help icon on each page explains its fields and permissions.
 

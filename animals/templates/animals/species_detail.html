@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One species: its code, names and group, the sex values an animal of it can have, its breeds and
+its history. Context (animals.views.species_detail, drawn from one reading): species, breeds
+(active first), active_breeds, sex_values (labels, in order), can_keep_species, retired_notice,
+history (entries of the species' and its breeds' changes, oldest first: title, at, actor, reason,
+changes), list_url. A breed has no page of its own: its name links to the edit form for those who
+may change it, and its changes are in this page's history.
+{% endcomment %}
+{% block title %}{{ species.common_name }} · Species · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Species" section_url=list_url current=species.common_name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if species.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ species.code }}</span></li>
+  <li>{{ species.get_group_display }}</li>
+  <li>{{ active_breeds }} active breed{{ active_breeds|pluralize }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_species %}<a class="btn btn-outline-secondary" href="{% url 'animals:species-edit' species.pk %}">Edit species</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not species.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Species" heading_id="species-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Common name" value=species.common_name %}
+      {% fact label="Code" class="vr-id" value=species.code %}
+      {% fact label="Scientific name" empty="Not recorded" %}{% if species.scientific_name %}<em>{{ species.scientific_name }}</em>{% endif %}{% endfact %}
+      {% fact label="Taxonomic group" value=species.get_group_display %}
+      {% fact label="Sex values offered" wide=True %}{{ sex_values|join:", " }}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Breeds" heading_id="breeds-heading" count=breeds|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_species and species.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animals:breed-create' species.pk %}">Add breed</a>{% endif %}{% endfill %}
+  {% if can_keep_species and not species.is_active %}<p class="vr-muted small">Reactivate the species to add breeds.</p>{% endif %}
+  {% list_results items=breeds empty_title="No breeds" empty_body="Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Breed</th><th scope="col">Code</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for breed in breeds %}
+        <tr>
+          <th scope="row">{% if can_keep_species %}<a class="vr-row-link" href="{% url 'animals:breed-edit' species.pk breed.pk %}">{{ breed.name }}</a>{% else %}{{ breed.name }}{% endif %}</th>
+          <td class="vr-id">{{ breed.code|default:"—" }}</td>
+          <td>{% if breed.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this species and its breeds are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=species.common_name %}{% endblock %}

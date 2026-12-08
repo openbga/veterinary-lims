@@ -67,6 +67,20 @@ STAFF_NAV = (
             "clients:client-timeline",
         ),
     ),
+    # Reference data: the laboratory's own lists that records and tests point at
+    NavItem(
+        "species",
+        "Species",
+        "animals:species-list",
+        "tag",
+        (
+            "animals:species-create",
+            "animals:species-detail",
+            "animals:species-edit",
+            "animals:breed-create",
+            "animals:breed-edit",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -110,6 +124,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients",)),
+    ("reference", "Reference data", ("species",)),
     (
         "setup",
         "Setup",
@@ -126,6 +141,7 @@ STAFF_SECTIONS = (
 STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
+    "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),

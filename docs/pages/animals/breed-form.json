@@ -1,0 +1,119 @@
+{
+  "id": "animals-breed-form",
+  "routes": [
+    "animals:breed-create",
+    "animals:breed-edit"
+  ],
+  "title": "Breed form",
+  "purpose": "Add a breed to a species, or change a breed's name, code and whether it is active.",
+  "summary": "Add a breed to a species or change one. Editing needs a reason and can retire the breed. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a breed",
+      "steps": [
+        "Enter the [[Breed name]] and, if the laboratory uses one, a [[Code]].",
+        "Select [[Add breed]]. You return to the species' page."
+      ]
+    },
+    {
+      "title": "Correct a breed's name",
+      "steps": [
+        "On the species' page, select the breed's name.",
+        "Change the [[Breed name]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Give a breed a code",
+      "steps": [
+        "Open the breed, enter a [[Code]], write the reason and select [[Save changes]]. Once given, the code cannot change."
+      ]
+    },
+    {
+      "title": "Retire a breed",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. It stays on the records that use it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The breed name must be unique within the species, ignoring capitals. Retired breeds count, so a retired breed's name cannot be reused.",
+    "A breed's code is optional and unique within its species. It can be given once later, and it never changes after that.",
+    "A retired species cannot get new breeds, and its breeds cannot be reactivated until the species is active again. They can still be corrected.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the breed after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Breed and, when editing, Status and Change record. A breed has no page of its own: saving returns to the species' page. Surrounding spaces are removed from the name before saving. A breed's species never changes."
+      ],
+      "items": [
+        {
+          "label": "Breed name",
+          "description": "Required, up to 80 characters. Another breed of the same species cannot have the same name, ignoring capitals, retired breeds included: saving is refused with This species already has a breed of this name."
+        },
+        {
+          "label": "Code",
+          "description": "Optional, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit; lower-case letters are saved as capitals. Another breed of the same species cannot use the same code: Another breed of this species already uses this code. When editing a breed that has no code, you can give one. Once a breed has a code the field is shown but cannot be changed (Given once, a breed's code never changes.)."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new breed is active. Clear it to retire the breed: it stays on the records that use it and is no longer offered for new ones. Reactivating a breed of a retired species is refused with This species is retired. Reactivate it before adding or reactivating its breeds."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the breed's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Add breed",
+          "description": "On the new form. Saves and returns to the species' page with the message Breed saved. If the species is retired, adding is refused with This species is retired. Reactivate it before adding or reactivating its breeds."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the species' page with the message Breed saved. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the species' page without saving."
+        },
+        {
+          "label": "Species retired notice",
+          "description": "When the species is retired, the form shows a notice: its breeds can be corrected, but not added or reactivated until the species is active again."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored breed is retired, the edit form shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the breed changed after you opened the form, saving is refused with This breed changed. Reload and review the current record."
+        },
+        {
+          "label": "History",
+          "description": "When the edit form is opened as a full page, a History panel under the form lists the breed's recorded changes with the reason, oldest first. In the form dialog it is not shown; the species' page lists the breed's changes in its history. Adding a breed is audited too."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/urls.py",
+    "animals/views.py",
+    "animals/forms.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/permissions.py",
+    "animals/selectors.py",
+    "core/constraints.py",
+    "animals/templates/animals/breed_form.html",
+    "templates/core/record_form.html"
+  ]
+}

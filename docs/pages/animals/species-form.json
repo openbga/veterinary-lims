@@ -1,0 +1,132 @@
+{
+  "id": "animals-species-form",
+  "routes": [
+    "animals:species-create",
+    "animals:species-edit"
+  ],
+  "title": "Species form",
+  "purpose": "Add a species or change its names, group, sex values and whether it is active.",
+  "summary": "Add a species or change one. Editing needs a reason and can retire the species. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a species",
+      "steps": [
+        "Enter the [[Common name]], a [[Code]] such as DOG or CATTLE, and choose the [[Taxonomic group]].",
+        "Clear [[Uses castrated and spayed]] if the species does not offer those values, then select [[Create species]]."
+      ]
+    },
+    {
+      "title": "Change a species",
+      "steps": [
+        "Change the details and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a species",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The species stays on the records that use it."
+      ]
+    },
+    {
+      "title": "Offer fewer sex values",
+      "steps": [
+        "Clear [[Uses castrated and spayed]], give a reason and save. The species then offers Male, Female and Unknown only."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form does not have a code field.",
+    "The common name must be unique among active species, ignoring capitals. A retired species may share a name.",
+    "A retired species is not offered for new records, cannot get new breeds, and its breeds cannot be reactivated until it is active again.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the species after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Species, Sex values and, when editing, Status and Change record. Surrounding spaces are removed from the names and the code before saving. When editing, the page shows the code with the line A species' code never changes."
+      ],
+      "items": [
+        {
+          "label": "Common name",
+          "description": "Required, up to 80 characters. The name staff and clients use. Another active species cannot have the same name, ignoring capitals: saving is refused with Another active species already has this common name."
+        },
+        {
+          "label": "Code",
+          "description": "New species only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another species cannot use the same code: Another species already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "Scientific name",
+          "description": "Optional, up to 120 characters, for example Canis lupus familiaris."
+        },
+        {
+          "label": "Taxonomic group",
+          "description": "Required. The broad group the laboratory files the species under, used for finding and filtering. It is not a taxonomy: choose the group that suits the laboratory's work."
+        },
+        {
+          "label": "Uses castrated and spayed",
+          "description": "On by default. When on, an animal of this species can be Male, Female, Castrated male, Spayed female or Unknown. When cleared, only Male, Female and Unknown are offered."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new species is active. Clear it to retire the species: it stays on the records that use it and is no longer offered for new ones. Reactivating fails with the common name message if another active species now has the name."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the species' history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create species",
+          "description": "On the new form. Saves, shows the message with the species' common name followed by added., and opens the species' page. The creation is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the species' page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Species list when adding, or to the species' page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the species changed after you opened the form, saving is refused with This species changed. Reload and review the current record."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored species is retired, the edit form shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The new species form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. The edit form does not."
+        },
+        {
+          "label": "History",
+          "description": "When editing, a History panel under the form lists the species' recorded changes, oldest first."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/urls.py",
+    "animals/views.py",
+    "animals/forms.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/permissions.py",
+    "animals/vocabulary.py",
+    "animals/starter.py",
+    "core/constraints.py",
+    "animals/templates/animals/species_form.html",
+    "templates/core/record_form.html"
+  ]
+}

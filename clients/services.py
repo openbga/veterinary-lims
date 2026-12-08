@@ -6,12 +6,13 @@ import json
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import IntegrityError, connection, transaction
+from django.db import connection, transaction
 from django.forms.models import model_to_dict
 
 from accounts.acting import hold_actor
 from accounts.roles import ROLES
 from core.audit import record_event, snapshot
+from core.constraints import save_unique as _save_unique
 
 from .models import Client, ClientContact, ClientSite, PortalAccess, Responsibility
 from .permissions import require_client_manager
@@ -160,22 +161,6 @@ def _held_manager(actor):
         raise PermissionDenied("Your role does not permit this action.")
     require_client_manager(current)
     return current
-
-
-def _save_unique(obj):
-    """Save `obj`; a unique value taken by another change meanwhile (a write that did not wait
-    for the directory lock) is refused with the constraint's own message, as the form's
-    validation would refuse it, not as a database error, even if that change has let it go
-    again by then."""
-    try:
-        with transaction.atomic():
-            obj.save()
-    except IntegrityError as error:
-        name = getattr(getattr(error.__cause__, "diag", None), "constraint_name", None)
-        for constraint in type(obj)._meta.constraints:
-            if name is not None and constraint.name == name:
-                raise ValidationError(constraint.get_violation_error_message()) from error
-        raise
 
 
 def _check_parent(obj):

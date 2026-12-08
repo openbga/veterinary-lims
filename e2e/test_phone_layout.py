@@ -23,6 +23,11 @@ STAFF = [
     "/clients/{clinic}/contacts/new/",
     "/clients/{clinic}/sites/new/",
     "/clients/{clinic}/timeline/",
+    "/species/",
+    "/species/{species}/",
+    "/species/new/",
+    "/species/{species}/edit/",
+    "/species/{species}/breeds/new/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -88,9 +93,11 @@ def check(page: Page, where: str, problems: list):
 
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
+    from animals.models import Species
     from clients.models import Client
 
     clinic = Client.objects.get(account_number="EXCAH").pk
+    species = Species.objects.order_by("common_name").first().pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -99,7 +106,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
     sign_in(page, "demo_admin", demo.password)
     for url in STAFF:
-        page.goto(url.format(clinic=clinic))
+        page.goto(url.format(clinic=clinic, species=species))
         check(page, url, problems)
 
     # Surfaces that open over a page: the navigation drawer, page help and a form dialog.
@@ -130,7 +137,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
-LISTS = ["/clients/", "/lab/announcements/"]
+LISTS = ["/clients/", "/lab/announcements/", "/species/"]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
 

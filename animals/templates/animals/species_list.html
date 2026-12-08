@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's species. Context (core.lists.list_response): page_obj (Species, each with
+active_breeds), filter_form (SpeciesFilter), q, sort, per_page, active_filters and the toolbar
+context (inline, more, more_open, active, placeholder); can_keep_species (animals.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_species %}<a class="btn btn-primary" href="{% url 'animals:species-create' %}">{% icon name="plus-lg" %}New species</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_species %}{% url 'animals:species-create' as create_url %}{% endif %}
+{% panel title="Species" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter species" grid="animals.species" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="species" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No species are hidden by an invalid filter." no_results_title="No species match these filters" empty_title="No species yet" empty_body="Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list." action_url=create_url action_label="New species" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="animals.species" data-vr-grid-version="1" aria-labelledby="species-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Species" asc="common_name" desc="-common_name" col="common_name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Scientific name" asc="scientific_name" desc="-scientific_name" col="scientific_name" priority="low" %}
+          {% sort_header label="Taxonomic group" asc="group" desc="-group" col="group" %}
+          {% sort_header label="Castrated and spayed" asc="neutered_sex_values" desc="-neutered_sex_values" col="neutered_sex_values" priority="low" %}
+          {% sort_header label="Active breeds" asc="breeds" desc="-breeds" col="breeds" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for species in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'animals:species-detail' species.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ species.common_name }}</a></th>
+          <td class="vr-id">{{ species.code }}</td>
+          <td>{% if species.scientific_name %}<em>{{ species.scientific_name }}</em>{% else %}—{% endif %}</td>
+          <td>{{ species.get_group_display }}</td>
+          <td>{{ species.neutered_sex_values|yesno:"Offered,Not offered" }}</td>
+          <td>{{ species.active_breeds }}</td>
+          <td>{% if species.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

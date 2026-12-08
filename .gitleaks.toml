@@ -21,4 +21,7 @@ regexes = [
   '''^a-long-unique-passphrase-93$''',
   # The wrong password the sign-in limit tests submit.
   '''^wrong-guess-729$''',
+  # The demonstration administrator's password in the species seed test
+  # (animals/tests/test_setup_and_seed.py).
+  '''^Synthetic-private-fixture-7713$''',
 ]

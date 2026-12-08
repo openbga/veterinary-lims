@@ -58,6 +58,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Roles and capabilities | Staff roles Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and Billing, checked on the server; capabilities as explicit grants to a person or a group, with an optional last day |
 | Client organizations | Organizations of a veterinary laboratory's kinds (practices, producers, animal owners, agencies, shelters, zoos, research institutions, referring laboratories), with account numbers, sites (clinics, premises, offices, collection sites), contacts with responsibilities, and a timeline |
 | Client portal | Portal accounts that belong to one organization, with access to the whole organization or to listed sites and an optional last day |
+| Species and breeds | The laboratory's species, each with a code that never changes once saved, a common and an optional scientific name, a taxonomic group and whether it uses the neutered sex values; each species' breeds with an optional code; the sex values (male, female, castrated male, spayed female, unknown) and age units (days, weeks, months, years); a starter list of seventeen common species loaded by `setup_lab`; retired species and breeds kept on records and not offered for new ones |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -82,21 +83,6 @@ retention, custody), then the internal design for interfaces (code maps, externa
 export outbox), and the interfaces that wait for a partner.
 
 ## Next
-
-### Species, breeds and the animal's sex and age
-
-- **Delivers:** a Species page where a supervisor keeps the laboratory's species (a short code, a
-  common name, an optional scientific name, a taxonomic group such as canine or bovine, active or
-  retired) and each species' breeds; the sex values (male, female, castrated male, spayed female,
-  unknown), and whether a species uses neutered values; and the age units (days, weeks, months,
-  years). `setup_lab` loads a starter list of common species by name; the demonstration adds a few
-  breeds per species. Retired species stay on the records that use them and are not offered for new
-  ones.
-- **Basis:** NAHLN HL7 Implementation Guide, Results, v5.0 (2020), PID-35: species is coded in
-  messages, so each species keeps a stable local code that a later code map can point at.
-- **Depends on:** nothing unbuilt.
-- **Leaves out:** codes from external terminologies (Code maps to external terminologies); a
-  shipped breed list ([open decision](#open-decisions) 7); colour and marking vocabularies.
 
 ### Animals and their identifiers
 
