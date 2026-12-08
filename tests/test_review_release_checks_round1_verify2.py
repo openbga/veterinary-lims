@@ -59,7 +59,7 @@ REUSABLE_V274 = (
 )
 CHECKOUT_PIN = "3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
 SETUP_UV_LINE = (
-    "      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3\n"
+    "      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2\n"
 )
 
 
