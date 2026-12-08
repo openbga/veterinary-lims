@@ -135,9 +135,9 @@ job, see [Public demonstration](docs/operations.md#public-demonstration).
 
 | Guide | Contents |
 | --- | --- |
-| [Product scope](docs/product.md) | Who the product is for and the record it is built around (the full scope is being written) |
-| [Workflows](docs/workflows.md) | Staff and client journeys the application supports today |
-| [Roadmap](docs/roadmap.md) | What the repository delivers now and planned work |
+| [Product scope](docs/product.md) | Who the product is for, the records it is built around, species handling, roles and the first version's scope |
+| [Workflows](docs/workflows.md) | Staff and client journeys the application supports today, then the planned ones |
+| [Roadmap](docs/roadmap.md) | What is built, the next items in order with acceptance criteria, and later work |
 | [Operations](docs/operations.md) | Hosting, backups, restore, mail and public demos |
 | [Safeguards reference](docs/safeguards.md) | What the application records or enforces for sign-in, sessions, access and history, and what stays with the laboratory and its host |
 | [Architecture](docs/architecture.md) | Application boundaries, storage and integrity |

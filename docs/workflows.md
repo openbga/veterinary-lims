@@ -1,11 +1,16 @@
 # OpenBGA Veterinary LIMS workflows
 
-This guide follows the journeys the application supports today: signing in, setting up a
-laboratory, client organizations and portal access, announcements, account administration and the
-public demonstration. Accessioning, specimens, tests, results, review and reports are planned
-work and are not described here ([roadmap](roadmap.md)). The Help drawer on each staff and portal
-page lists its fields, actions, permissions and messages. A demonstration installation uses
-synthetic accounts and records.
+This guide follows a submission from the client's practice to the report the client reads. The
+first part describes what the application does today: signing in, setting up a laboratory, client
+organizations and portal access, announcements, account administration and the public
+demonstration. [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
+the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
+its fields, actions, permissions and messages. A demonstration installation uses synthetic
+accounts and records.
+
+Every journey works on a phone held in one hand: lists read as stacked rows, the main action of
+each page sits in the thumb bar at the bottom, targets are at least 44 px, and nothing scrolls
+sideways. Both light and dark themes are supported.
 
 ## Roles
 
@@ -23,7 +28,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
-defines none. Staff and Superuser status open only the admin console, which is deployment-owner
+defines none. **Planned:** the capability **Can review and release results** lets its holder
+review results others entered and release reports ([planned journeys 5 and
+6](#5-review-results)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -146,3 +153,144 @@ farm and sees one premises until a last day about three months ahead. The sign-i
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
+
+## Planned journeys
+
+Nothing below works yet. Each journey names the [roadmap](roadmap.md) item that builds it; the
+item's acceptance criteria decide the details, and this section is updated as items are built.
+
+### Staff
+
+#### 1. Set up species, sections, tests and reference intervals
+
+**Planned** ([Species, breeds and the animal's sex and age](roadmap.md#species-breeds-and-the-animals-sex-and-age)
+to [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
+
+1. As a supervisor, open **Setup**, then **Species**. Check the starter species, retire those the
+   laboratory does not test, and add breeds where the laboratory reports by breed.
+2. In **Sections**, add the laboratory's sections, such as clinical pathology and serology. In
+   **Specimen types** and **Units**, add what the tests use.
+3. In **Tests**, choose **New test**. Give a code, name and section, the species it is offered for
+   and the specimen types it accepts. Add its components, each with a result kind, unit and decimal
+   places.
+4. Open a numeric component and choose **Reference intervals**. Add an interval per species, and
+   where the laboratory has them, per sex, age range or breed, with the source. Use **Which interval
+   applies** to check a species, sex and age.
+
+#### 2. Receive an accession
+
+**Planned** ([Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals)
+and [Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection)).
+
+1. In **Accessions**, choose **Receive**. The accession number, such as `26-000123`, is shown at
+   once: write it on the submission form.
+2. Choose the submitting organization and site, then the submitting veterinarian. Enter the owner
+   or producer, the client's reference number, the purpose of testing, the collection date, how it
+   came and whether it is STAT. The bill-to organization is the submitter unless changed.
+3. Under **Animals**, search the organization's animals by name or identifier, or choose **New
+   animal** and give species, breed, sex and age. The accession keeps the animal's details as they
+   are on the day of collection.
+4. Under **Specimens**, add each specimen for its animal with its type. Record the coolant state and
+   any container problem.
+5. Decide each specimen: **Accept**, **Accept with deviation** (describe it, record whether the
+   client was consulted and asked to go ahead, and which results it may affect) or **Reject** with a
+   reason.
+6. Paste the history from the form into **History** and choose **Save**.
+
+On a phone, each step is its own section of the page and the thumb bar carries **Save** and **Next**.
+
+#### 3. Order tests
+
+**Planned** ([Order tests on specimens](roadmap.md#order-tests-on-specimens)).
+
+1. On the accession, open a specimen and choose **Order tests**.
+2. The list offers the tests for the animal's species and the specimen's type. Search by code or
+   name and tick the tests asked for on the form. Mark STAT where asked.
+3. To order a test outside the species or specimen type it names, choose **Show all tests** and give
+   a reason.
+4. To cancel an order before it has results, open it and choose **Cancel** with a reason.
+
+#### 4. Work a section's worklist and enter results
+
+**Planned** ([Enter results with species reference intervals](roadmap.md#enter-results-with-species-reference-intervals)).
+
+1. In **Worklists**, choose the section. Open orders show STAT first, then by days since receipt.
+2. Open an order. Each component is one row: type the value, choose from the list or write text.
+   Numeric values are flagged low or high against the interval for the animal's species, sex and age,
+   and the interval is shown beside the value. A row with no interval says so.
+3. Mark a line **Not done** with a reason where it cannot be reported.
+4. Choose **Complete** when every line has a value or is not done. The order moves to review.
+5. To change a value before review, change it and give the reason. The earlier value stays in the
+   order's history.
+
+#### 5. Review results
+
+**Planned** ([Independent review of results](roadmap.md#independent-review-of-results)).
+
+1. Holders of **Can review and release results** open **Review**. Orders they entered or changed are
+   not listed.
+2. Open an order: values, flags, intervals, comments and history are on one page.
+3. Choose **Accept**, or **Return** with a reason to send it back to the entrant.
+
+#### 6. Release a report
+
+**Planned** ([Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports)).
+
+1. On the accession, choose **Report**. The preview shows what the next version will contain and
+   whether it is preliminary (tests pending, listed) or final.
+2. Choose **Release**. The version takes its number, such as `26-000123-R1`, and its PDF is made and
+   kept. It never changes.
+3. **Versions** lists every version with what it replaces. Download any of them.
+
+#### 7. Amend a released report
+
+**Planned** ([Amended reports](roadmap.md#amended-reports)).
+
+1. As a supervisor, open the accession and choose **Amend**. Give the reason and choose the results,
+   or the accession and animal details, to correct.
+2. Correct each value with its reason. The original stays in the history.
+3. Someone who did not make the corrections reviews the orders again (journey 5).
+4. Release the next version (journey 6). It is headed as an amendment to the version it replaces,
+   with the reason. The replaced version stays readable and is marked as replaced.
+
+#### 8. Later staff journeys
+
+**Planned**, each in the roadmap item named:
+
+| Journey | Roadmap item |
+| --- | --- |
+| Print specimen labels and open a specimen by scanning | [Specimen labels and scanning](roadmap.md#specimen-labels-and-scanning) |
+| Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
+| Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
+| Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
+| Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
+| Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
+| Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
+| Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
+
+### Clients
+
+#### 9. Find and read a report
+
+**Planned** ([Reports in the client portal](roadmap.md#reports-in-the-client-portal)).
+
+1. Open **Reports**. Each accession is a row with its number, your reference, the animals, the date
+   received and its status.
+2. Search by your reference, the accession number or the animal's name.
+3. Tap an accession, then the current report version to open its PDF. Earlier versions are listed
+   below it, marked as replaced.
+
+#### 10. Get told a report is ready
+
+**Planned** ([Report-ready email notices](roadmap.md#report-ready-email-notices)).
+
+When a version is released you get an email naming the laboratory, the accession number and your
+reference, with a link to the portal. It carries no results. Sign in to read the report (journey 9).
+Turn the notice off under **Preferences**.
+
+#### 11. Later client journeys
+
+**Planned:** read and download invoices
+([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)), and submit a request
+with animals, specimens and tests, then print its requisition to send with the specimens
+([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
