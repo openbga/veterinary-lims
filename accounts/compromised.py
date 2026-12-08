@@ -220,6 +220,12 @@ BEYOND_PASSWORD = frozenset(
         SignInFactor.CODE,
         SignInFactor.CODE_AUTHENTICATOR,
         SignInFactor.CODE_RECOVERY_CODE,
+        # A sign-in at the laboratory's provider (accounts.single_sign_on) proves the person
+        # without the local password at all: its session reaches Choose a new password.
+        SignInFactor.SINGLE_SIGN_ON,
+        SignInFactor.SINGLE_SIGN_ON_AUTHENTICATOR,
+        SignInFactor.SINGLE_SIGN_ON_RECOVERY_CODE,
+        SignInFactor.SINGLE_SIGN_ON_PROVIDER,
     }
 )
 

@@ -670,6 +670,11 @@ def start_session(sender, request, user, **kwargs):
     # Taken once: another login() on the same request did not prove it.
     proved = request.__dict__.pop("vr_sign_in_factor", None) if request is not None else None
     factor = proved or ""
+    # For a sign-in through single sign-on (accounts.single_sign_on), the link it used, as allauth's
+    # flow read it with the factor: read again below, under its lock.
+    link = request.__dict__.pop("vr_sign_in_link", None) if request is not None else None
+    from .single_sign_on import FACTORS as SINGLE_SIGN_ON_FACTORS
+
     with transaction.atomic():
         # The account's session-ending lock first, as the person's own endings, a new password
         # saved alone and marking a password as compromised take it, so they take turns. Then its
@@ -709,6 +714,10 @@ def start_session(sender, request, user, **kwargs):
             return
         if not active:
             refused = Ending.DEACTIVATED
+        elif factor in SINGLE_SIGN_ON_FACTORS and not _single_sign_on_holds(user, link):
+            # The link was ended, or the account is no longer a staff account, since the provider
+            # answered: read under the link's lock, after the account's row.
+            refused = Ending.SINGLE_SIGN_ON_REFUSED
         elif refused_at_sign_in(request, user, proved):
             refused = Ending.MARKED_COMPROMISED
         else:
@@ -723,6 +732,17 @@ def start_session(sender, request, user, **kwargs):
                 from .signin_history import record as record_event
 
                 record_event(user, SignInEvent.Kind.REFUSED, request, factor=factor, ending=refused)
+        if factor in SINGLE_SIGN_ON_FACTORS:
+            # Its audit event, with the session, in the session's transaction.
+            from .single_sign_on import session_started
+
+            session_started(
+                user,
+                link_id=link,
+                session_id=record.pk if record is not None else None,
+                factor=factor,
+                refused=refused,
+            )
     # The sign-in log's line once the session has started (a start that failed did not complete
     # the sign-in); a refused one is logged as its session's ending once that commits.
     if refused:
@@ -765,6 +785,12 @@ def _close_earlier(session, user):
         close_expired(user)
 
 
+def _single_sign_on_holds(user, link):
+    from .single_sign_on import signing_in
+
+    return signing_in(user, link) is not None
+
+
 def _record_session(user, agent, address, refused, factor):
     """The sign-in's session row (start_session, in its transaction, after the sessions it closes
     and the account's row): ended at once, with the ending `refused`, when the sign-in is refused.
@@ -774,12 +800,16 @@ def _record_session(user, agent, address, refused, factor):
     # (accounts.enrolment holds the session to it while the account has none).
     from core.second_factor import requires
 
+    from .models import SignInFactor
+
     ended = {"ended_at": Now(), "ending": refused} if refused else {}
     return AccountSession.objects.create(
         user=user,
         user_agent=agent,
         address=address,
-        second_factor_required=requires(user),
+        # Not after a sign-in through single sign-on whose provider the deployment says asks for a
+        # second factor itself (OIDC_SECOND_FACTOR_AT_PROVIDER): that sign-in proved one.
+        second_factor_required=(factor != SignInFactor.SINGLE_SIGN_ON_PROVIDER and requires(user)),
         factor=factor,
         **ended,
     )
