@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import lab_test_views, views
+from . import interval_views, lab_test_views, views
 
 app_name = "catalog"
 urlpatterns = [
@@ -49,4 +49,9 @@ urlpatterns = [
         lab_test_views.choice_value_edit,
         name="choice-value-edit",
     ),
+    path("intervals/", interval_views.interval_list, name="interval-list"),
+    path("intervals/new/", interval_views.interval_create, name="interval-create"),
+    path("intervals/preview/", interval_views.interval_preview, name="interval-preview"),
+    path("intervals/<int:pk>/", interval_views.interval_detail, name="interval-detail"),
+    path("intervals/<int:pk>/edit/", interval_views.interval_edit, name="interval-edit"),
 ]

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Which reference interval applies to a subject: a test, a species and, where known, a sex, an age
+and a breed, on a day (today unless changed). Read by GET, so a preview is a link. Context
+(catalog.interval_views.interval_preview, drawn from one reading): form
+(catalog.interval_forms.IntervalPreviewForm), asked (the form was submitted), subject (the cleaned
+question, or None), rows (one per active numeric component of the test in print order: component,
+label, applies, the ReferenceInterval that applies or None, and passed_over, the less specific
+ones that also match), any_demo, demo_notice, list_url. The answer is
+catalog.intervals.interval_for's, which results use.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Reference intervals" section_url=list_url current=page_title %}{% endblock %}
+{% block content %}
+{% panel title="Subject" heading_id="subject-heading" class="mb-3" %}
+  <p class="vr-muted">Choose a test and describe the animal. An unknown sex, age or breed matches only intervals that do not set one.</p>
+  {% form_page form=form method="get" submit_label="Show intervals" no_required_note=True %}
+  <fieldset class="vr-form-section">
+    <legend class="visually-hidden">Subject</legend>
+    <div class="row g-3">
+      <div class="col-md-6">{% field field=form.test %}</div>
+      <div class="col-md-6">{% field field=form.species %}</div>
+      <div class="col-md-6">{% field field=form.sex %}</div>
+      <div class="col-6 col-md-3">{% field field=form.age %}</div>
+      <div class="col-6 col-md-3">{% field field=form.age_unit %}</div>
+      <div class="col-md-6">{% field field=form.breed %}</div>
+      <div class="col-md-6">{% field field=form.on %}</div>
+    </div>
+  </fieldset>
+  {% endform_page %}
+{% endpanel %}
+
+{% if subject %}
+{% if any_demo %}{% notice tone="warning" label="Demonstration values" %}{{ demo_notice }}{% endnotice %}{% endif %}
+{% panel title="Intervals that apply" heading_id="applies-heading" count=rows|length table=True class="mb-3" %}
+  <p class="vr-muted small">{{ subject.test.name }} for a {{ subject.species.common_name|lower }}, on {{ subject.on|date:"Y-m-d" }}. The most specific matching interval applies: a breed's first, then one with an age range, then by sex.</p>
+  {% list_results items=rows empty_title="No numeric components" empty_body="This test reports no active numeric component, so no interval applies to it." %}
+    <div class="vr-table-wrap"><table class="table vr-table">
+      <thead><tr><th scope="col">Component</th><th scope="col">Interval that applies</th><th scope="col">For</th><th scope="col">Source</th><th scope="col">Also matched</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          {% if row.applies %}
+          <td><a href="{% url 'catalog:interval-detail' row.applies.pk %}" class="vr-nowrap">{{ row.applies.limits_display }}</a>{% if row.applies.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</td>
+          <td>{{ row.applies.subject_display }}</td>
+          <td>{{ row.applies.source }}</td>
+          <td>{% for other in row.passed_over %}<a href="{% url 'catalog:interval-detail' other.pk %}">{{ other.subject_display }}</a>{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td>
+          {% else %}
+          <td>{% status label="No interval applies" tone="neutral" plain=True %}</td><td>—</td><td>—</td><td>—</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endif %}
+{% endblock %}

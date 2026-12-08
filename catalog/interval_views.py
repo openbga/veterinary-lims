@@ -1,0 +1,310 @@
+"""Staff pages of reference intervals: the list, an interval's page with its history, the forms that
+add one and correct its source or give its end, and the preview that answers which interval
+applies to a subject. Every staff role reads; KEEPER_ROLES change (catalog.intervals checks again,
+on the account as it holds it). Every page that shows a demonstration interval says so."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from accounts.roles import require_staff
+from animals.vocabulary import age_in_days
+from core.concurrency import one_reading, reading_account
+from core.lab_profile_views import menu_reading
+from core.lists import list_response, return_list_params
+from core.models import AuditEvent
+
+from . import intervals
+from .interval_forms import (
+    IntervalEditForm,
+    IntervalFilter,
+    IntervalForm,
+    IntervalPreviewForm,
+    component_label,
+    numeric_components,
+)
+from .interval_models import ReferenceInterval
+from .models import Component, ResultKind
+from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
+
+COLUMNS = {
+    "component": "component__name",
+    "test": "component__test__name",
+    "species": "species__common_name",
+    "sex": "sex",
+    "age": "age_from_days",
+    "breed": "breed__name",
+    "low": "low",
+    "high": "high",
+    "valid_from": "valid_from",
+    "valid_to": "valid_to",
+}
+DEMO_NOTICE = (
+    "Demonstration values: invented for the public demonstration. They are not reference "
+    "intervals for any population and must not be used to interpret results."
+)
+LABELS = {"source": "Source", "valid_to": "Ends on"}
+
+
+def _errors(form, exc):
+    if hasattr(exc, "message_dict"):
+        for name, errors in exc.message_dict.items():
+            form.add_error(name if name in form.fields else None, errors)
+    else:
+        form.add_error(None, exc)
+
+
+def _refine(queryset, cleaned):
+    if cleaned.get("test"):
+        queryset = queryset.filter(component__test=cleaned["test"])
+    day = intervals.today()
+    never = Q(valid_to__isnull=False, valid_to__lte=F("valid_from"))
+    chosen = cleaned.get("status")
+    if chosen == "in_use":
+        queryset = queryset.filter(valid_from__lte=day).exclude(valid_to__lte=day)
+    elif chosen == "scheduled":
+        queryset = queryset.filter(valid_from__gt=day).exclude(never)
+    elif chosen == "ended":
+        queryset = queryset.filter(Q(valid_to__lte=day) | never)
+    return queryset
+
+
+@login_required
+def interval_list(request):
+    require_staff(request.user)
+    queryset = ReferenceInterval.objects.select_related(
+        "component__test", "species", "breed", "unit"
+    )
+    return list_response(
+        request,
+        queryset=queryset,
+        columns=COLUMNS,
+        default_sort="component",
+        form_class=IntervalFilter,
+        search_fields=(
+            "component__name",
+            "component__code",
+            "component__test__name",
+            "component__test__code",
+            "breed__name",
+            "source",
+        ),
+        filter_fields={"species": "species"},
+        template="catalog/interval_list.html",
+        title="Reference intervals",
+        placeholder="Component, test, breed or source",
+        inline=("test", "species", "status"),
+        extra={"can_keep_catalog": can_keep_catalog(request.user), "demo_notice": DEMO_NOTICE},
+        refine=_refine,
+    )
+
+
+def _history(interval):
+    events = list(
+        AuditEvent.objects.filter(
+            object_type="catalog.referenceinterval", object_id=str(interval.pk)
+        )
+        .select_related("actor")
+        .order_by("occurred_at", "pk")
+    )
+    entries = []
+    for event in events:
+        before, after = event.before or {}, event.after or {}
+        changes = [
+            (label, before.get(name) or "Not recorded", after.get(name) or "Not recorded")
+            for name, label in LABELS.items()
+            if event.action.endswith(".updated") and before.get(name) != after.get(name)
+        ]
+        if event.action.endswith(".created"):
+            title = "Interval added"
+        elif [name for name in LABELS if before.get(name) != after.get(name)] == ["valid_to"]:
+            title = "End given" if before.get("valid_to") is None else "End moved"
+        else:
+            title = "Interval changed"
+        entries.append(
+            {
+                "title": title,
+                "at": event.occurred_at,
+                "actor": event.actor,
+                "reason": event.reason,
+                "changes": changes,
+            }
+        )
+    return entries
+
+
+@transaction.non_atomic_requests  # one_reading opens its own transaction
+@login_required
+def interval_detail(request, pk):
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
+        interval = get_object_or_404(
+            ReferenceInterval.objects.select_related(
+                "component__test", "species", "breed", "unit", "created_by"
+            ),
+            pk=pk,
+        )
+        context = {
+            "page_title": f"{interval.component.name} · {interval.species}",
+            "list_url": reverse(
+                "catalog:interval-list", query=return_list_params(request, IntervalFilter)
+            ),
+            "interval": interval,
+            "can_keep_catalog": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
+            "demo_notice": DEMO_NOTICE,
+            "history": _history(interval),
+            **roles,
+        }
+    return render(request, "catalog/interval_detail.html", context)
+
+
+@login_required
+def interval_create(request):
+    require_catalog_keeper(request.user)
+    initial = {}
+    chosen = request.GET.get("component", "")
+    if chosen.isdigit() and numeric_components().filter(pk=chosen).exists():
+        initial["component"] = chosen
+    form = IntervalForm(request.POST if request.method == "POST" else None, initial=initial)
+    list_url = reverse("catalog:interval-list")
+    if request.method == "POST" and form.is_valid():
+        try:
+            interval = intervals.create_interval(actor=request.user, **form.cleaned_data)
+        except ValidationError as exc:
+            _errors(form, exc)
+        else:
+            messages.success(request, "Reference interval added.")
+            return redirect("catalog:interval-detail", pk=interval.pk)
+    return render(
+        request,
+        "catalog/interval_form.html",
+        {
+            "page_title": "New reference interval",
+            "submit_label": "Add interval",
+            "form": form,
+            "keep": "interval-new",
+            "crumbs": [("Reference intervals", list_url), ("New reference interval", None)],
+            "cancel_url": list_url,
+        },
+    )
+
+
+@login_required
+def interval_edit(request, pk):
+    require_catalog_keeper(request.user)
+    interval = get_object_or_404(
+        ReferenceInterval.objects.select_related("component__test", "species", "breed", "unit"),
+        pk=pk,
+    )
+    record_url = reverse("catalog:interval-detail", kwargs={"pk": interval.pk})
+    form = IntervalEditForm(request.POST if request.method == "POST" else None, interval=interval)
+    if request.method == "POST" and form.is_valid():
+        data = {
+            name: value
+            for name, value in form.cleaned_data.items()
+            if name in ("source", "valid_to") and not form.fields[name].disabled
+        }
+        try:
+            intervals.update_interval(
+                actor=request.user,
+                interval_id=interval.pk,
+                expected_revision=form.cleaned_data["expected_revision"],
+                reason=form.cleaned_data["reason"],
+                **data,
+            )
+        except ValidationError as exc:
+            _errors(form, exc)
+        else:
+            messages.success(request, "Changes recorded with their reason.")
+            return redirect(record_url)
+    elif form.is_bound:
+        current = ReferenceInterval.objects.filter(pk=interval.pk).values_list(
+            "revision", flat=True
+        )
+        posted = form.data.get("expected_revision", "")
+        if posted.isdigit() and int(posted) != current.first():
+            form.add_error(None, intervals.INTERVAL_CHANGED)
+    title = f"Edit interval: {interval.component.name}"
+    return render(
+        request,
+        "catalog/interval_form.html",
+        {
+            "page_title": title,
+            "submit_label": "Save changes",
+            "form": form,
+            "object": interval,
+            "interval": interval,
+            "demo_notice": DEMO_NOTICE,
+            "crumbs": [
+                ("Reference intervals", reverse("catalog:interval-list")),
+                (f"{interval.component.name} · {interval.species}", record_url),
+                ("Edit", None),
+            ],
+            "cancel_url": record_url,
+        },
+    )
+
+
+@transaction.non_atomic_requests
+@login_required
+def interval_preview(request):
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
+        asked = bool(request.GET)
+        form = IntervalPreviewForm(request.GET if asked else None)
+        rows, subject = [], None
+        if asked and form.is_valid():
+            data = form.cleaned_data
+            age_days = (
+                age_in_days(data["age"], data["age_unit"]) if data.get("age") is not None else None
+            )
+            subject = {
+                "test": data["test"],
+                "species": data["species"],
+                "sex": data["sex"],
+                "age_days": age_days,
+                "breed": data["breed"],
+                "on": data["on"],
+            }
+            components = (
+                Component.objects.filter(test=data["test"], kind=ResultKind.NUMERIC, is_active=True)
+                .select_related("unit")
+                .order_by("order", "code", "pk")
+            )
+            for component in components:
+                found = intervals.applicable_intervals(
+                    component,
+                    species=data["species"],
+                    sex=data["sex"] or None,
+                    age_days=age_days,
+                    breed=data["breed"],
+                    on=data["on"],
+                )
+                rows.append(
+                    {
+                        "component": component,
+                        "label": component_label(component),
+                        "applies": found[0] if found else None,
+                        "passed_over": found[1:],
+                    }
+                )
+        context = {
+            "page_title": "Which interval applies",
+            "form": form,
+            "asked": asked,
+            "subject": subject,
+            "rows": rows,
+            "any_demo": any(row["applies"] and row["applies"].is_demo for row in rows),
+            "demo_notice": DEMO_NOTICE,
+            "list_url": reverse("catalog:interval-list"),
+            **roles,
+        }
+    return render(request, "catalog/interval_preview.html", context)

@@ -191,3 +191,54 @@ class ReferenceInterval(models.Model):
 
     def __str__(self):
         return f"{self.component} · {self.species}"
+
+    # What pages show of an interval, as catalog.intervals words it.
+
+    @property
+    def limits_display(self):
+        from .intervals import limits_label
+
+        return limits_label(self)
+
+    @property
+    def sex_display(self):
+        from .intervals import sex_label
+
+        return sex_label(self)
+
+    @property
+    def age_display(self):
+        from .intervals import age_range_label
+
+        return age_range_label(self)
+
+    @property
+    def breed_display(self):
+        from .intervals import EVERY_BREED
+
+        return self.breed.name if self.breed_id else EVERY_BREED
+
+    @property
+    def subject_display(self):
+        from .intervals import subject_label
+
+        return subject_label(self)
+
+    @property
+    def state(self):
+        """("in_use" | "scheduled" | "ended", label) today."""
+        from .intervals import status
+
+        return status(self)
+
+    @property
+    def state_label(self):
+        return self.state[1]
+
+    @property
+    def state_tone(self):
+        return {"in_use": "success", "scheduled": "info"}.get(self.state[0], "neutral")
+
+    @property
+    def has_ended(self):
+        return self.state[0] == "ended"
