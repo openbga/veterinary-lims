@@ -1,0 +1,117 @@
+{
+  "id": "accessions-rejection-reason-list",
+  "routes": [
+    "accessions:rejection-reason-list"
+  ],
+  "title": "Rejection reasons",
+  "purpose": "Find the reasons the laboratory gives for rejecting a specimen, and open one to see its history.",
+  "summary": "The laboratory's list of reasons for rejecting a specimen, such as a leaked container. Staff choose one when they reject a specimen, and the report prints its wording.",
+  "tasks": [
+    {
+      "title": "Find a rejection reason",
+      "steps": [
+        "Type some of the wording or the code in [[Search]] and select [[Apply]].",
+        "Select the wording to open the reason's page."
+      ]
+    },
+    {
+      "title": "Show only retired reasons",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a rejection reason",
+      "steps": [
+        "Select [[New rejection reason]], fill in the wording and the code and select [[Create rejection reason]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New rejection reason]]; client portal accounts and accounts without a laboratory role are refused.",
+    "A retired reason stays in the list and on the specimens rejected with it. It is not offered for new rejections.",
+    "A reason is never deleted. Retire it from its edit form instead.",
+    "The product ships no rejection reasons. The laboratory adds its own, and the public demonstration seeds examples."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the reason's wording or code, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired reasons; Active or Retired keeps only those."
+        },
+        {
+          "label": "New rejection reason",
+          "description": "Laboratory supervisors and Administrators add a reason here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Row link",
+          "description": "The wording opens the reason's page. The Rejection reasons link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Wording",
+          "description": "The wording staff choose and the report prints. The default sort is wording, ascending. This column is always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected status across all reasons and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching reasons, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Wording column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No rejection reasons are hidden by an invalid filter. When nothing matches, the list says No rejection reasons match these filters; when the laboratory has none, it says No rejection reasons yet and offers New rejection reason to those who may add one.",
+        "The product ships no rejection reasons: they are the laboratory's own list. The public demonstration seeds examples."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimen_permissions.py",
+    "accessions/specimen_seed.py",
+    "accessions/templates/accessions/rejection_reason_list.html"
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "id": "accessions-specimen-detail",
+  "routes": [
+    "accessions:specimen-detail"
+  ],
+  "title": "Specimen",
+  "purpose": "See one specimen: its identifier, animal, type, condition on arrival, receipt decision and every decision and correction with its reason.",
+  "summary": "One specimen with its identifier, how it arrived, the receipt decision and the history of every decision and correction with its reason.",
+  "tasks": [
+    {
+      "title": "Check how a specimen arrived and what was decided",
+      "steps": [
+        "Read the [[Specimen]] panel for the animal, type, containers and collection date.",
+        "Read [[On arrival]] for the coolant and any container problems, and [[Receipt decision]] for the decision and what goes with it."
+      ]
+    },
+    {
+      "title": "Decide a specimen that is not decided yet",
+      "steps": [
+        "Select [[Record decision]].",
+        "Choose the decision, fill in its section and select [[Record decision]] again."
+      ]
+    },
+    {
+      "title": "Correct a specimen",
+      "steps": [
+        "Select [[Correct specimen]], change what was recorded wrongly and write the [[Reason for correction]].",
+        "Select [[Save corrections]]. The change and your reason appear in the history."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Client services staff, Technologists, Supervisors and Administrators see [[Record decision]], and only while the specimen is not decided yet.",
+    "Only Client services staff, Supervisors and Administrators see [[Correct specimen]]. A cancelled accession's specimens cannot be decided or corrected.",
+    "The identifier never changes and is not given to another specimen, even when the specimen is rejected.",
+    "A rejected specimen and one not decided yet take no tests. The report lists a rejected specimen with its reason.",
+    "A correction keeps the earlier values and your reason in the history. A decided specimen is not put back to not decided."
+  ],
+  "sections": [
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows the specimen identifier, its decision as a pill (Not decided yet, Accepted, Accepted with a deviation or Rejected), the specimen type and the accession number. The breadcrumb runs Accessions, the accession number, then the specimen identifier; the accession number links back to the accession's Specimens panel."
+        },
+        {
+          "label": "Correct specimen",
+          "description": "Opens the correction form. Shown to Client services staff, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Record decision",
+          "description": "Opens the decision form. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators only while the specimen is not decided yet and the accession is not cancelled. Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Cancelled notice",
+          "description": "When the accession is cancelled the page shows a Cancelled notice: This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+        },
+        {
+          "label": "Rejected and Not decided yet notices",
+          "description": "A rejected specimen shows a notice that it takes no tests and that the report lists it with the reason. A specimen not decided yet shows a notice that it takes no tests until it is accepted."
+        }
+      ]
+    },
+    {
+      "title": "Specimen panel",
+      "paragraphs": [
+        "The record supports ISO/IEC 17025:2017 §7.4.2 (unambiguous identification of items, kept while the laboratory holds them, allowing subdivision) and §7.4.3 (deviations on receipt recorded, the customer consulted and the results recorded, with a disclaimer in the report naming the results a deviation may affect), as reproduced in the FDA and Vet-LIRN white paper (2022). The software records what the laboratory did."
+      ],
+      "items": [
+        {
+          "label": "Specimen identifier",
+          "description": "The accession number, a hyphen and the specimen's place on the accession, for example 26-000123-1. It is never changed or given again."
+        },
+        {
+          "label": "Accession",
+          "description": "The accession number, linked to the accession's page."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal's number, linked to its page, with its species as copied when the accession was received."
+        },
+        {
+          "label": "Specimen type",
+          "description": "The type's name, linked to its page, with (retired) when the laboratory has since retired it."
+        },
+        {
+          "label": "Containers",
+          "description": "How many tubes, cups, jars or bags the specimen came in."
+        },
+        {
+          "label": "Collection date",
+          "description": "The specimen's own collection date when it differs from the accession's. Otherwise the accession's date is shown with (the accession's)."
+        },
+        {
+          "label": "Received",
+          "description": "When the accession was received, in the laboratory's time zone."
+        },
+        {
+          "label": "Recorded by",
+          "description": "The account that recorded the specimen."
+        }
+      ]
+    },
+    {
+      "title": "On arrival and Receipt decision",
+      "items": [
+        {
+          "label": "Coolant on arrival",
+          "description": "The coolant as it was found: No coolant (ambient), Cold packs, still cold, Cold packs, warm, Dry ice present or Dry ice gone."
+        },
+        {
+          "label": "Container problems",
+          "description": "Broken, Leaked, Unlabelled or Wrong tube, one per line, or None."
+        },
+        {
+          "label": "Decision",
+          "description": "Not decided yet, Accepted, Accepted with a deviation or Rejected."
+        },
+        {
+          "label": "Decided",
+          "description": "When and by whom the decision was recorded. Shown once the specimen is decided. A correction that changes the decision records the person who corrected it and the time of the correction."
+        },
+        {
+          "label": "Deviation",
+          "description": "Shown for Accepted with a deviation: how the specimen departs from what the laboratory specifies."
+        },
+        {
+          "label": "Client consulted, Client asked for testing to go ahead",
+          "description": "Shown for Accepted with a deviation as Yes or No: whether the client was consulted, and whether, consulted, they asked for testing to go ahead."
+        },
+        {
+          "label": "Statement for the report",
+          "description": "Shown for Accepted with a deviation: the statement the report prints naming the results the deviation may affect."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "Shown for Rejected: the rejection reason, linked to its page, with (retired) when the laboratory has retired it. The specimen keeps the reason."
+        },
+        {
+          "label": "Note on the rejection",
+          "description": "Shown for Rejected: what was found and what the client was told."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Specimen recorded with the identifier and the decision at that time. Later entries are Decision recorded or Specimen corrected and list each changed detail from its earlier value to its new one. A dash means nothing was recorded. A specimen type is shown by its name, a collection date as a day. With nothing recorded it says No recorded changes."
+        },
+        {
+          "label": "Deviation, statement and note in the history",
+          "description": "The history keeps the wording of the deviation, the statement for the report and the note on the rejection as it was written. That is why those fields ask you not to repeat a person's name or contact details."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A specimen is never deleted: the database refuses it."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/specimen_detail.html",
+    "accessions/templates/accessions/_decision.html"
+  ]
+}

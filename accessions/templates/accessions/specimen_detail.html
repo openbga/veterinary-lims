@@ -13,7 +13,7 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_decision.html" with plain=True %}</li>
   <li>{{ specimen.specimen_type.name }}</li>
-  <li>Accession <a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a></li>
+  <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct specimen</a>{% endif %}{% if can_decide %}<a class="btn btn-primary" href="{% url 'accessions:specimen-decide' specimen.pk %}">Record decision</a>{% endif %}{% endblock %}
 {% block content %}

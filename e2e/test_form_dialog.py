@@ -323,6 +323,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     cbc = Test.objects.get(code="CBC")
     choices = ChoiceList.objects.get(code="POS-NEG")
     accession = Accession.objects.filter(status="received").first()
+    from accessions.specimen_models import RejectionReason, Specimen
+
+    specimen = Specimen.objects.exclude(decision="pending").first()
+    pending = Specimen.objects.filter(decision="pending").first()
+    reason = RejectionReason.objects.first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -372,6 +377,13 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:interval-create": reverse("catalog:interval-create"),
         "catalog:interval-edit": reverse(
             "catalog:interval-edit", args=[ReferenceInterval.objects.first().pk]
+        ),
+        "accessions:specimen-add": reverse("accessions:specimen-add", args=[accession.pk]),
+        "accessions:specimen-decide": reverse("accessions:specimen-decide", args=[pending.pk]),
+        "accessions:specimen-correct": reverse("accessions:specimen-correct", args=[specimen.pk]),
+        "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
+        "accessions:rejection-reason-edit": reverse(
+            "accessions:rejection-reason-edit", args=[reason.pk]
         ),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),

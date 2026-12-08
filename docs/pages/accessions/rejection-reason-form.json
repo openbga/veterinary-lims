@@ -1,0 +1,107 @@
+{
+  "id": "accessions-rejection-reason-form",
+  "routes": [
+    "accessions:rejection-reason-create",
+    "accessions:rejection-reason-edit"
+  ],
+  "title": "Rejection reason form",
+  "purpose": "Add a rejection reason or change its wording or whether it is active.",
+  "summary": "Add a reason for rejecting a specimen, or reword or retire one. Editing needs a reason. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a rejection reason",
+      "steps": [
+        "Write the [[Wording]] as the report should print it, and a [[Code]] such as LEAKED.",
+        "Select [[Create rejection reason]]."
+      ]
+    },
+    {
+      "title": "Reword a reason",
+      "steps": [
+        "Change the [[Wording]] and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a reason",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. Specimens rejected with it keep it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "The wording must be unique among active reasons, ignoring capitals. A retired reason may share a wording.",
+    "A new wording applies to what is shown from now on. A specimen form drawn before the change is refused when it uses the old wording, and nothing is saved.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the reason after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Rejection reason, Status (editing only) and Change record (editing only). Surrounding spaces are removed from the wording before saving. When editing, the page shows the code with the line A rejection reason's code never changes."
+      ],
+      "items": [
+        {
+          "label": "Wording",
+          "description": "Required, up to 160 characters, for example Container leaked in transit. As staff choose it and the report prints it. Another active reason cannot have the same wording, ignoring capitals: saving is refused with Another active rejection reason already has this wording."
+        },
+        {
+          "label": "Code",
+          "description": "New reason only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another reason cannot use the same code: Another rejection reason already uses this code. The code never changes after saving."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new reason is active. Clear it to retire the reason: it stays on the specimens rejected with it and is no longer offered. Reactivating is refused if another active reason now has the same wording."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the reason's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create rejection reason",
+          "description": "On the new form. Saves, shows the message with the wording followed by added., and opens the reason's page. The creation is kept in its history with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the reason's page with the message Changes recorded with their reason. The history keeps the earlier and new values and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Rejection reasons list when adding, or to the reason's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the reason changed after you opened the form, saving is refused with This rejection reason changed. Reload and review the current record."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored reason is retired, the edit form shows a notice that specimens rejected with it keep it and that it is not offered for new rejections."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "Both forms keep what you typed when a session limit signs you out, and give it back when you sign in again."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/rejection_reason_form.html",
+    "templates/core/record_form.html"
+  ]
+}

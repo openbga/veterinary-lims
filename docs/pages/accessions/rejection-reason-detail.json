@@ -1,0 +1,95 @@
+{
+  "id": "accessions-rejection-reason-detail",
+  "routes": [
+    "accessions:rejection-reason-detail"
+  ],
+  "title": "Rejection reason",
+  "purpose": "See one rejection reason: its wording, code, status, how many specimens were rejected with it and its recorded changes.",
+  "summary": "One reason for rejecting a specimen: its wording, code and status, how many specimens were rejected with it, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See how a reason is used",
+      "steps": [
+        "Read [[Wording]], [[Code]] and [[Specimens rejected with it]] in the [[Rejection reason]] panel."
+      ]
+    },
+    {
+      "title": "Reword or retire a reason",
+      "steps": [
+        "Select [[Edit rejection reason]], change the wording or clear [[Active]], and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history under the panel: each entry shows who changed what, when, and the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit rejection reason]]; the server refuses other roles.",
+    "A retired reason stays on the specimens rejected with it and is not offered for new rejections.",
+    "A reason's code never changes. A new wording applies to what is shown from now on, and the history keeps the earlier one.",
+    "A reason is never deleted, because rejected specimens and the report refer to it."
+  ],
+  "sections": [
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the reason is offered for new rejections. A retired reason also shows a notice: This rejection reason is retired. Specimens rejected with it keep it; it is not offered for new rejections."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Edit rejection reason",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Rejection reason panel",
+      "items": [
+        {
+          "label": "Wording",
+          "description": "As staff choose it and the report prints it."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "Specimens rejected with it",
+          "description": "How many specimens are rejected with this reason now, counted when the page is drawn, including those of cancelled accessions."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Rejection reason added; later ones are Rejection reason changed and list the wording and whether it was active, from the earlier value to the new one. With nothing recorded it says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A rejection reason cannot be deleted, only retired: the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/rejection_reason_detail.html"
+  ]
+}

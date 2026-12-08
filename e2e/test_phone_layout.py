@@ -36,6 +36,14 @@ STAFF = [
     "/accessions/{accession}/correct/",
     "/accessions/{accession}/cancel/",
     "/accessions/numbering/",
+    "/accessions/{accession}/specimens/new/",
+    "/accessions/specimens/{specimen}/",
+    "/accessions/specimens/{specimen}/decide/",
+    "/accessions/specimens/{specimen}/correct/",
+    "/accessions/rejection-reasons/",
+    "/accessions/rejection-reasons/new/",
+    "/accessions/rejection-reasons/{rejection_reason}/",
+    "/accessions/rejection-reasons/{rejection_reason}/edit/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -143,6 +151,7 @@ def check(page: Page, where: str, problems: list):
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from accessions.models import Accession
+    from accessions.specimen_models import Decision, RejectionReason, Specimen
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
@@ -151,6 +160,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
+    specimen = Specimen.objects.get(decision=Decision.PENDING).pk
+    rejection_reason = RejectionReason.objects.order_by("label").first().pk
     species = Species.objects.order_by("common_name").first().pk
     section = Section.objects.order_by("name").first().pk
     specimen_type = SpecimenType.objects.order_by("name").first().pk
@@ -187,6 +198,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 code_map=code_map,
                 interval=interval,
                 species_dog=species_dog,
+                specimen=specimen,
+                rejection_reason=rejection_reason,
             )
         )
         check(page, url, problems)
@@ -232,6 +245,7 @@ LISTS = [
     "/accessions/",
     "/code-maps/",
     "/intervals/",
+    "/accessions/rejection-reasons/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
