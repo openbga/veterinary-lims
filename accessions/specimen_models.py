@@ -13,7 +13,7 @@ decides the specimen: accepted; accepted with a deviation (the deviation, whethe
 consulted and asked for testing to go ahead, and the statement the report prints naming the results
 the deviation may affect); or rejected, with a reason from the laboratory's list (RejectionReason)
 and a note. A specimen may wait for the decision (pending). Tests are ordered only on an accepted
-specimen, with or without a deviation (accessions.specimen_selectors.testable_specimens).
+specimen, with or without a deviation (accessions.specimen_selectors.orderable_specimens).
 
 What this records supports ISO/IEC 17025:2017 §7.4.2 (unambiguous identification of items, kept
 while the laboratory holds them, allowing subdivision) and §7.4.3 (deviations on receipt recorded,

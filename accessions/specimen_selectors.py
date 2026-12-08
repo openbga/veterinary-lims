@@ -1,6 +1,6 @@
 """Reads of specimens and rejection reasons that pages and later items share.
 
-The next items read through these: ordering tests asks testable_specimens which specimens may take
+The next items read through these: ordering tests asks orderable_specimens which specimens may take
 tests (accepted, with or without a deviation, on an accession that is not cancelled), and a report
 lists rejected_specimens (each with its reason) and deviation_statements. These read; they check no
 role. The caller has checked the reader (accounts.roles.require_staff on staff pages). No portal
@@ -36,7 +36,7 @@ def accession_specimens(accession):
     return with_details(Specimen.objects.filter(accession_id=_id(accession))).order_by("sequence")
 
 
-def testable_specimens(accession=None):
+def orderable_specimens(accession=None):
     """The specimens that may take tests: accepted, or accepted with a deviation, on an accession
     that is not cancelled; of `accession` (an Accession or its id) when given. A pending or
     rejected specimen takes none."""

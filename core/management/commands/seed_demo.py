@@ -72,17 +72,18 @@ ANNOUNCED_ACCOUNTS = (
     (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests, choice lists, accessions and "
-        "code maps",
+        "species, breeds, sections, specimen types, units, tests, choice lists, accessions, "
+        "code maps, specimens and their rejection reasons",
     ),
     (
         "demo_client_services",
         "client services: client organizations, sites, contacts, portal access, animals, "
-        "accessions",
+        "accessions and specimens",
     ),
     (
         "demo_technologist",
-        "technologist: animals; reads client organizations, reference data and accessions",
+        "technologist: animals, specimens and their receipt decision; reads client "
+        "organizations, reference data and accessions",
     ),
     ("demo_pathologist", "pathologist: reads client organizations, reference data and accessions"),
     ("demo_billing", "billing: reads client organizations, reference data and accessions"),
@@ -471,10 +472,12 @@ def seeded_reach(username):
     Staff: whether it manages client organizations (clients.permissions.MANAGE_ROLES), keeps
     species and breeds (animals.permissions.KEEPER_ROLES) and records animals
     (animals.permissions.ANIMAL_ROLES) and receives accessions
-    (accessions.permissions.RECEIVE_ROLES). Portal: its own organization, and the
+    (accessions.permissions.RECEIVE_ROLES) and records specimens
+    (accessions.specimen_permissions.RECORD_ROLES). Portal: its own organization, and the
     listed sites, or every active site of a whole-organization grant.
     """
     from accessions.permissions import RECEIVE_ROLES
+    from accessions.specimen_permissions import RECORD_ROLES
     from animals.permissions import ANIMAL_ROLES, KEEPER_ROLES
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
@@ -489,6 +492,7 @@ def seeded_reach(username):
             "keeps species and breeds": bool(roles & set(KEEPER_ROLES)),
             "records animals": bool(roles & set(ANIMAL_ROLES)),
             "receives accessions": bool(roles & set(RECEIVE_ROLES)),
+            "records specimens": bool(roles & set(RECORD_ROLES)),
         }
     code, _, sites = authority["portal"]
     if sites is None:
@@ -503,6 +507,7 @@ def seeded_reach(username):
 def held_reach(user):
     """What `user` can read or change now, evaluated with the checks every page uses."""
     from accessions.permissions import can_receive
+    from accessions.specimen_permissions import can_record_specimens
     from animals.permissions import can_keep_animals, can_keep_species
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
@@ -513,6 +518,7 @@ def held_reach(user):
             "keeps species and breeds": can_keep_species(user),
             "records animals": can_keep_animals(user),
             "receives accessions": can_receive(user),
+            "records specimens": can_record_specimens(user),
         }
     return {
         "organizations": {user.client.account_number},

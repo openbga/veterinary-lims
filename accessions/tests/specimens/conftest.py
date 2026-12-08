@@ -83,3 +83,28 @@ def add(cs, accession, subject, serum):
         return add_specimen(actor=actor or cs, **values)
 
     return run
+
+
+@pytest.fixture(autouse=True)
+def _clock_at(monkeypatch):
+    """With TEST_CLOCK_UTC=HH:MM (01:30, 23:30), "now" is today's UTC date at that time, moving on
+    with the real clock from there, so that no test depends on the hour it runs (rules: run the
+    specimen tests at 01:30 and 23:30 UTC)."""
+    import datetime
+    import os
+    import time as wall
+
+    from django.utils import timezone
+
+    wanted = os.environ.get("TEST_CLOCK_UTC")
+    if not wanted:
+        return
+    hour, minute = (int(part) for part in wanted.split(":"))
+    real = timezone.now()
+    start = real.replace(hour=hour, minute=minute, second=0, microsecond=0, tzinfo=datetime.UTC)
+    began = wall.monotonic()
+    monkeypatch.setattr(
+        timezone,
+        "now",
+        lambda: start + datetime.timedelta(seconds=wall.monotonic() - began),
+    )

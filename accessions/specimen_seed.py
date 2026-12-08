@@ -1,9 +1,9 @@
 """Demonstration seed for specimens and rejection reasons (core.seeding, through accessions.seed),
 written through accessions.specimens.
 
-Setup: a few rejection reasons, added by the demonstration's supervisor, each in its own savepoint
-and only when the laboratory has no reason of that code; one the laboratory's own list refuses (its
-wording already taken) is left out, and nothing already there is changed.
+Setup: a few rejection reasons, added by the demonstration's supervisor in the run that seeds the
+catalog, when the laboratory has none, each in its own savepoint; one refused is left out, and
+nothing already there is changed.
 
 Records: specimens on the accessions the accessions seed received in the same run, recorded by
 client services and decided by the technologist: serum and urine accepted for the practice's dog;
@@ -38,7 +38,11 @@ DEMO_REJECTION_REASONS = (
 
 
 def seed_reasons(ctx):
-    """Add the demonstration's rejection reasons the laboratory does not have by code."""
+    """Add the demonstration's rejection reasons once: in the run that seeds the catalog's
+    specimen types (a fresh demonstration), when the laboratory has none. A demonstration seeded
+    before this release gets them at its next reset."""
+    if not ctx.created.get("catalog") or RejectionReason.objects.exists():
+        return
     actor = User.objects.filter(username="demo_supervisor").first()
     if actor is None:
         return

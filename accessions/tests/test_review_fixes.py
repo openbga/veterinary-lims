@@ -762,6 +762,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     ]
     assert plan == [
         ("animals", "0005_species_and_breed_keep_their_ids"),
+        ("accessions", "0004_specimen_database_rules"),
+        ("accessions", "0003_specimens_and_rejection_reasons"),
         ("accessions", "0002_accession_database_rules"),
         ("accessions", "0001_accessions_and_subjects"),
         ("animals", "0004_animal_database_rules"),
