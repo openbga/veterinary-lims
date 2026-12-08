@@ -39,8 +39,8 @@
     "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit species]], [[Add breed]] and the breed links.",
     "A retired species stays on the records that use it and is not offered for new ones. It cannot get new breeds until it is active again.",
     "A species' code never changes once saved. A breed's code can be given once later, and never changes after that.",
-    "Breeds are optional. A breed has no page of its own: its changes are on its form.",
-    "The history lists changes to the species, with their reasons, oldest first."
+    "Breeds are optional. A breed has no page of its own: its changes are listed in this page's history.",
+    "The history lists changes to the species and its breeds, with their reasons, oldest first."
   ],
   "sections": [
     {
@@ -123,7 +123,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Recorded changes to the species with the person, time and reason, oldest first. A species with no recorded change says No recorded changes. A breed's changes are shown on the breed's form, not here."
+          "description": "Recorded changes to the species and to each of its breeds, oldest first, each with the person, the time, the reason and every changed field's value before and after. A breed's entries are titled Breed added or Breed changed with the breed's name. A species with no recorded change says No recorded changes."
         }
       ]
     },

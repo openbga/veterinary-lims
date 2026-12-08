@@ -4,8 +4,9 @@
 One species: its code, names and group, the sex values an animal of it can have, its breeds and
 its history. Context (animals.views.species_detail, drawn from one reading): species, breeds
 (active first), active_breeds, sex_values (labels, in order), can_keep_species, retired_notice,
-history (AuditEvent, newest first; shown oldest first), list_url. A breed has no page of its own:
-its name links to the edit form for those who may change it.
+history (entries of the species' and its breeds' changes, oldest first: title, at, actor, reason,
+changes), list_url. A breed has no page of its own: its name links to the edit form for those who
+may change it, and its changes are in this page's history.
 {% endcomment %}
 {% block title %}{{ species.common_name }} · Species · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs section="Species" section_url=list_url current=species.common_name %}{% endblock %}
@@ -52,7 +53,9 @@ its name links to the edit form for those who may change it.
   {% endlist_results %}
 {% endpanel %}
 
-{% history_panel events=history|dictsort:"occurred_at" empty_title="No recorded changes" empty_body="Changes to this species are listed here with their reasons. A breed's changes are on its form." %}{% endhistory_panel %}
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this species and its breeds are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
 {% block record_foot %}{% record_foot identifier=species.common_name %}{% endblock %}

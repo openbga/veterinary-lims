@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, IntegerField, OuterRef, Subquery
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,7 +18,7 @@ from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
 from .forms import BreedEditForm, BreedForm, SpeciesEditForm, SpeciesFilter, SpeciesForm
-from .models import Breed, Species
+from .models import Breed, Species, TaxonomicGroup
 from .permissions import KEEPER_ROLES, can_keep_species, require_species_keeper
 from .services import (
     BREED_CHANGED,
@@ -61,6 +61,67 @@ def _history(model_label, pk):
         .select_related("actor")
         .order_by("-occurred_at")
     )
+
+
+# How the species page names a recorded field and shows its values (the history's changes).
+FIELD_LABELS = {
+    "common_name": "Common name",
+    "scientific_name": "Scientific name",
+    "group": "Taxonomic group",
+    "neutered_sex_values": "Uses castrated and spayed",
+    "is_active": "Active",
+    "name": "Breed name",
+    "code": "Code",
+}
+
+
+def _shown(name, value):
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if name == "group":
+        return TaxonomicGroup(value).label if value in TaxonomicGroup.values else value
+    return value
+
+
+def _entry(event):
+    """One history entry of the species page: what happened, to which breed, and each field's
+    value before and after, as the audit event recorded them."""
+    before, after = event.before or {}, event.after or {}
+    name = after.get("name", "")
+    title = {
+        "species.created": "Species created",
+        "species.updated": "Species changed",
+        "breed.created": f"Breed added: {name}",
+        "breed.updated": f"Breed changed: {name}",
+    }.get(event.action, event.action)
+    changes = []
+    if event.action.endswith(".updated"):
+        changes = [
+            (label, _shown(field, before.get(field)), _shown(field, after.get(field)))
+            for field, label in FIELD_LABELS.items()
+            if field in after and before.get(field) != after.get(field)
+        ]
+    return {
+        "title": title,
+        "at": event.occurred_at,
+        "actor": event.actor,
+        "reason": event.reason,
+        "changes": changes,
+    }
+
+
+def _species_history(species, breeds):
+    """The species' recorded changes and its breeds', oldest first, as history entries: a breed
+    has no page of its own, so its changes are read here."""
+    events = (
+        AuditEvent.objects.filter(
+            Q(object_type="animals.species", object_id=str(species.pk))
+            | Q(object_type="animals.breed", object_id__in=[str(breed.pk) for breed in breeds])
+        )
+        .select_related("actor")
+        .order_by("occurred_at")
+    )
+    return [_entry(event) for event in events]
 
 
 def _posted_revision(form):
@@ -139,7 +200,7 @@ def species_detail(request, pk):
             "sex_values": [label for _value, label in sex_choices(species)],
             "can_keep_species": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
             "retired_notice": RETIRED_SPECIES,
-            "history": _history("animals.species", species.pk),
+            "history": _species_history(species, breeds),
             **roles,
         }
     return render(request, "animals/species_detail.html", context)

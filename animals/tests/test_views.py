@@ -300,3 +300,31 @@ def test_the_list_keeps_its_query_count_with_many_species(client, keeper):
         response = client.get(url, {"per_page": 50})
     assert len(response.context["page_obj"]) == 50
     assert len(many) == len(few)
+
+
+def test_the_species_page_history_shows_its_breeds_changes_with_values(client, keeper, dog):
+    """A breed has no page of its own (its form's history is hidden in the dialog), so the
+    species page lists the breed's changes too, with the values before and after."""
+    client.force_login(keeper)
+    client.post(reverse("animals:breed-create", args=[dog.pk]), {"name": "Pug"})
+    breed = Breed.objects.get()
+    client.post(
+        reverse("animals:breed-edit", args=[dog.pk, breed.pk]),
+        {"name": "Pug", "expected_revision": 1, "reason": "Duplicate of another entry"},
+    )
+    client.post(
+        reverse("animals:species-edit", args=[dog.pk]),
+        species_data(dog, group="other_mammal", reason="Filed with other mammals"),
+    )
+    page = client.get(reverse("animals:species-detail", args=[dog.pk]))
+    titles = [entry["title"] for entry in page.context["history"]]
+    assert titles == ["Breed added: Pug", "Breed changed: Pug", "Species changed"]
+    body = page.content.decode()
+    assert "Duplicate of another entry" in body and "Filed with other mammals" in body
+    retired, regrouped = page.context["history"][1], page.context["history"][2]
+    assert retired["changes"] == [("Active", "Yes", "No")]
+    assert regrouped["changes"] == [("Taxonomic group", "Canine", "Other mammal")]
+    cat = Species.objects.create(code="CAT", common_name="Cat", group="feline")
+    client.post(reverse("animals:breed-create", args=[cat.pk]), {"name": "Siamese"})
+    again = client.get(reverse("animals:species-detail", args=[dog.pk]))
+    assert [entry["title"] for entry in again.context["history"]] == titles  # not another's

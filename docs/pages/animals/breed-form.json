@@ -95,7 +95,7 @@
         },
         {
           "label": "History",
-          "description": "When editing, a History panel under the form lists the breed's recorded changes with the reason, oldest first. A new breed has none. Adding a breed is audited too."
+          "description": "When the edit form is opened as a full page, a History panel under the form lists the breed's recorded changes with the reason, oldest first. In the form dialog it is not shown; the species' page lists the breed's changes in its history. Adding a breed is audited too."
         },
         {
           "label": "Access",
