@@ -2,8 +2,8 @@
 
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
-organizations and portal access, species and breeds, sections, specimen types and units,
-announcements, account administration and the public demonstration.
+organizations and portal access, species and breeds, sections, specimen types and units, the test
+catalog, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -171,6 +171,30 @@ producer or owner.
 Each change is recorded on the animal's page with the values before and after and the reason. The
 owner's name is not shown in the history.
 
+## The test catalog
+
+Laboratory supervisors and Administrators keep the tests the laboratory offers under **Reference
+data**; every staff role reads them, on a phone as well as a desktop. A test, a component and a
+choice list each have a code that never changes once saved, and each is retired instead of deleted.
+
+1. In **Choice lists**, choose **New choice list** for each set of answers a result is chosen from,
+   such as Negative or Positive, then **Add value** for each answer, with the label reports print,
+   its order and whether it reports an abnormal finding.
+2. In **Tests**, choose **New test**. Give its name, a code, the section that performs it, a
+   turnaround target as submitters read it (for example `1 to 2 business days`), the specimen types
+   it accepts, the species it is offered for (none ticked means every species) and a note for
+   submitters.
+3. On the test's page, choose **Add component** for each line its result reports: a name, a code,
+   the result kind and the print order. A numeric result has decimal places and, unless it has
+   none, a unit; a choice result has a choice list; a text result has neither. A component's code,
+   kind and list never change: to change one, retire the component and add another.
+4. Each saved change to the test or its components is kept as a numbered revision under
+   **Revisions**, and the newest is in force. Open an earlier revision to read the test exactly as
+   it was. Orders, when they are built, are made against the revision in force and their results
+   keep it. Retiring or reactivating the test alone makes no revision.
+5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
+   component's name or code. A test offered for every species is listed under any species.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -226,7 +250,11 @@ few breeds each, with one dog breed retired as a duplicate. Seven sections, nine
 and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
 example organizations have a few animals each: a practice's patients with their owners' names, a
 dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
-calves sharing a farm tag and one animal deactivated. The sign-in page lists the
+calves sharing a farm tag and one animal deactivated. Nine tests across clinical pathology,
+serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
+test catalog: some offered for every species and some for named ones, one test, one component and
+one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -240,15 +268,12 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 #### 1. Set up species, sections, tests and reference intervals
 
-**Planned** ([Test catalog with result components](roadmap.md#test-catalog-with-result-components)
-to [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
+**Planned** ([Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
 
 1. Species and breeds are built: see [Species and breeds](#species-and-breeds).
 2. Sections, specimen types and units are built: see
    [Sections, specimen types and units](#sections-specimen-types-and-units).
-3. In **Tests**, choose **New test**. Give a code, name and section, the species it is offered for
-   and the specimen types it accepts. Add its components, each with a result kind, unit and decimal
-   places.
+3. Tests and their components are built: see [The test catalog](#the-test-catalog).
 4. Open a numeric component and choose **Reference intervals**. Add an interval per species, and
    where the laboratory has them, per sex, age range or breed, with the source. Use **Which interval
    applies** to check a species, sex and age.

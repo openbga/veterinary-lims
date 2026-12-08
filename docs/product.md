@@ -55,7 +55,7 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types and units; records animals. Planned: keeps the test catalog and reference intervals; cancels orders; opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists; records animals. Planned: keeps reference intervals; cancels orders; opens amendments; places holds |
 | Technologist | Records animals and their identifiers. Planned: records specimen condition, orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers. Planned: receives accessions, records specimens, rejects specimens, orders tests |
@@ -137,7 +137,7 @@ Accession --< Charge line --> Invoice
 | Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | A copy taken when the accession is opened, so later edits to the animal do not change what was reported |
 | Specimen | Identifier, subject, type, containers, collection date, coolant state, container problems, decision (accepted, accepted with deviation, rejected) with reason, parent | Identifiers extend the accession number and are never reused |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
-| Test and component | Test: code, name, section, species offered for, specimen types accepted, turnaround target. Component: name, result kind, unit, decimals, choice list, print order | Revisions kept; results keep what they were entered against |
+| Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Ordered test | Specimen, test, priority, who asked, status, entrant, reviewer, cancellation reason | Status: ordered, in progress, complete, reviewed, cancelled |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits, flag | Every change keeps the earlier value with who, when and why |
@@ -337,7 +337,7 @@ Each requirement below is built by exactly one roadmap item.
 | 1 | Species with breeds, sex values and age units | Species, breeds and the animal's sex and age ([built](roadmap.md#built)) |
 | 2 | Animals under a client with identifiers as scheme and value | Animals and their identifiers ([built](roadmap.md#built)) |
 | 3 | Sections, specimen types and units with stable codes | Sections, specimen types and units ([built](roadmap.md#built)) |
-| 4 | A test catalog by species with result components | [Test catalog with result components](roadmap.md#test-catalog-with-result-components) |
+| 4 | A test catalog by species with result components | Test catalog with result components ([built](roadmap.md#built)) |
 | 5 | Reference intervals by species, sex, age and breed | [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age) |
 | 6 | An accession with submitter, owner, bill-to, purpose, receipt details and animals, numbered at once | [Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals) |
 | 7 | Specimen condition on receipt, deviations and rejection | [Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection) |
