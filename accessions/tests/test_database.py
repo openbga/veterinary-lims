@@ -250,7 +250,8 @@ def test_the_settings_are_one_row_with_a_prefix_of_letters(make_user):
         actor=make_user("adm", "admin"), expected_revision=1, number_prefix="VD", reason="x"
     )
     refused(
-        "INSERT INTO accessions_accessionsettings (id, number_prefix, revision) VALUES (2, '', 1)"
+        "INSERT INTO accessions_accessionsettings (id, number_prefix, revision) "
+        "VALUES (2, '', 1)"
     )
     refused("UPDATE accessions_accessionsettings SET number_prefix = 'V1'")
     with pytest.raises(DataError), transaction.atomic():
