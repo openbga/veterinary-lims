@@ -96,3 +96,29 @@ def client_animals(client):
             "-is_active", "name", Length("number"), "number", "pk"
         )
     )
+
+
+def _flag(include_retired):
+    if not isinstance(include_retired, bool):
+        raise TypeError("include_retired is True or False.")
+    return include_retired
+
+
+def every_species(*, include_retired=False):
+    """Every active species by code, and the retired ones too with `include_retired`: the
+    laboratory's whole list, for pages that go through it (the code maps' list of what is not yet
+    mapped). Reads only; locks nothing."""
+    queryset = Species.objects.all()
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True)
+    return queryset.order_by("code", "pk")
+
+
+def every_breed(*, include_retired=False):
+    """Every active breed of an active species, by species code and breed name, with its species
+    read along; with `include_retired`, retired breeds and the breeds of retired species too.
+    Reads only; locks nothing."""
+    queryset = Breed.objects.select_related("species")
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True, species__is_active=True)
+    return queryset.order_by("species__code", "name", "pk")

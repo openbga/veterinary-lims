@@ -129,3 +129,52 @@ def revision_components(revision):
     frozen label, so that a corrected unit applies to every result entered after the
     correction."""
     return frozen_components(revision)
+
+
+# The laboratory's whole lists, for pages that go through them (the code maps' list of what is not
+# yet mapped). Each reads only and locks nothing: the active records, and the retired ones too
+# with `include_retired`. A component or a choice value counts as active only while the test or
+# list it belongs to is active too.
+
+
+def _flag(include_retired):
+    if not isinstance(include_retired, bool):
+        raise TypeError("include_retired is True or False.")
+    return include_retired
+
+
+def every_specimen_type(*, include_retired=False):
+    queryset = SpecimenType.objects.all()
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True)
+    return queryset.order_by("code", "pk")
+
+
+def every_unit(*, include_retired=False):
+    queryset = Unit.objects.all()
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True)
+    return queryset.order_by("code", "pk")
+
+
+def every_test(*, include_retired=False):
+    queryset = Test.objects.all()
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True)
+    return queryset.order_by("code", "pk")
+
+
+def every_component(*, include_retired=False):
+    """Components with their test read along, by test code and component code."""
+    queryset = Component.objects.select_related("test")
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True, test__is_active=True)
+    return queryset.order_by("test__code", "code", "pk")
+
+
+def every_choice_value(*, include_retired=False):
+    """Choice values with their list read along, by list code and value code."""
+    queryset = ChoiceValue.objects.select_related("choice_list")
+    if not _flag(include_retired):
+        queryset = queryset.filter(is_active=True, choice_list__is_active=True)
+    return queryset.order_by("choice_list__code", "code", "pk")

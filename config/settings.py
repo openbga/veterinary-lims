@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "animals",
     "catalog",
     "accessions",
+    "terminology",
     "attachments",
     "jobs",
 ]
