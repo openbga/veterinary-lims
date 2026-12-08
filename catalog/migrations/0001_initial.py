@@ -17,6 +17,12 @@ import catalog.models
 REFUSE_WHILE_KEPT = """
 DO $$
 BEGIN
+    -- Wait for any transaction writing to these tables, then count what it committed: without
+    -- the lock, a section added in a transaction still open would not be seen here, the drop
+    -- would wait for that transaction, and the tables would go with a committed record whose
+    -- audit event stays. The migration's transaction keeps the lock until it ends, so nothing is
+    -- written between this check and the drop.
+    LOCK TABLE catalog_section, catalog_specimentype, catalog_unit IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM catalog_section)
         OR EXISTS (SELECT 1 FROM catalog_specimentype)
         OR EXISTS (SELECT 1 FROM catalog_unit)
