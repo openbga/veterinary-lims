@@ -232,7 +232,16 @@ STAFF_SECTIONS = (
     (
         "reference",
         "Reference data",
-        ("species", "sections", "specimen-types", "units", "tests", "choice-lists", "code-maps"),
+        (
+            "species",
+            "sections",
+            "specimen-types",
+            "units",
+            "tests",
+            "choice-lists",
+            "code-maps",
+            "reference-intervals",
+        ),
     ),
     (
         "setup",

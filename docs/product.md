@@ -55,7 +55,7 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, and the code maps to external terminologies; records animals; receives, corrects and cancels accessions. Planned: keeps reference intervals; cancels orders; opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions. Planned: cancels orders; opens amendments; places holds |
 | Technologist | Records animals and their identifiers. Planned: records specimen condition, orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions. Planned: records specimens, rejects specimens, orders tests |
@@ -178,7 +178,9 @@ that exists. Every staff role reads the Species page.
 - The reference interval applied to a numeric result is the most specific one for the subject's
   species, and where the laboratory has set them, sex, age range and breed. The interval is chosen
   when the value is saved and kept with the result, so a later change to the laboratory's intervals
-  does not change a reported flag.
+  does not change a reported flag. The intervals themselves are built: the laboratory keeps them
+  under **Reference data**, and **Which interval applies** shows the choice the results will make
+  ([workflows](workflows.md#reference-intervals)).
 - Titre interpretation cutoffs and susceptibility breakpoints are set by species.
 - Reports print species, breed, sex and age with every subject.
 
@@ -337,7 +339,7 @@ Each requirement below is built by exactly one roadmap item.
 | 2 | Animals under a client with identifiers as scheme and value | Animals and their identifiers ([built](roadmap.md#built)) |
 | 3 | Sections, specimen types and units with stable codes | Sections, specimen types and units ([built](roadmap.md#built)) |
 | 4 | A test catalog by species with result components | Test catalog with result components ([built](roadmap.md#built)) |
-| 5 | Reference intervals by species, sex, age and breed | [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age) |
+| 5 | Reference intervals by species, sex, age and breed | Reference intervals by species, sex and age ([built](roadmap.md#built)) |
 | 6 | An accession with submitter, owner, bill-to, purpose, receipt details and animals, numbered at once | [Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals) |
 | 7 | Specimen condition on receipt, deviations and rejection | [Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection) |
 | 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | [Order tests on specimens](roadmap.md#order-tests-on-specimens) |

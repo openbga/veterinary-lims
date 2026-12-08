@@ -216,6 +216,7 @@ COMMON_MENU = {
     "tests",
     "choice-lists",
     "code-maps",
+    "reference-intervals",
     "lab-profile",
 }
 ROLE_MENUS = {
