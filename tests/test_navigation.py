@@ -206,6 +206,7 @@ def test_every_staff_destination_has_an_explicit_menu_rule_and_one_section():
 COMMON_MENU = {
     "dashboard",
     "clients",
+    "animals",
     "species",
     "sections",
     "specimen-types",

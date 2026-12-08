@@ -1,4 +1,4 @@
-"""The laboratory's species and their breeds.
+"""The laboratory's species and their breeds, and the animals kept under its client organizations.
 
 A species keeps a short local code that never changes once saved, so that a later code map can
 point an external terminology at it and the records that name it keep meaning the same thing. A
@@ -6,12 +6,25 @@ species or breed is retired instead of deleted: it stays on the records that use
 offered for new ones (animals.selectors). Staff pages are in animals.views; every change goes
 through animals.services, which audits it. The database refuses a change of a species' code, of
 a breed's species, and of a breed's code once one is given (migration 0002).
+
+An animal (Animal) belongs to one client organization for good and carries any number of
+identifiers (AnimalIdentifier); it takes its number from AnimalNumberCounter (core.numbering).
+Its changes go through animals.services too; the database rules are in migration 0004.
 """
 
+import re
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models import F, Q
-from django.db.models.functions import Lower
+from django.db.models import F, Func, Q, Value
+from django.db.models.functions import Lower, Upper
+from django.utils import timezone
+
+from core.numbering import Counter
+
+from .vocabulary import AgeUnit, Sex, age_at
 
 CODE_PATTERN = r"^[A-Z0-9][A-Z0-9_-]*$"
 CODE_MAX = 20
@@ -135,3 +148,265 @@ class Breed(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.species})"
+
+
+# Organization kinds whose animals are their clients' patients: an animal kept under one of them
+# may carry its owner's name as text. Under any other kind the organization is the owner.
+PRACTICE_TYPES = frozenset(
+    {"companion_practice", "mixed_practice", "equine_practice", "specialty_hospital"}
+)
+NUMBER_PATTERN = r"^AN-[0-9]{6,}$"
+
+
+class AnimalNumberCounter(Counter):
+    """The last animal number given (core.numbering): one series for the installation."""
+
+
+class Animal(models.Model):
+    """One animal the laboratory receives specimens from, kept under the client organization
+    whose patient or stock it is. Numbered once (AN-000123) and never renumbered; it stays with
+    that organization; deactivated, never deleted (migration 0004)."""
+
+    number = models.CharField(max_length=20, unique=True, editable=False)
+    client = models.ForeignKey(
+        "clients.Client",
+        on_delete=models.PROTECT,
+        related_name="animals",
+        verbose_name="client organization",
+    )
+    name = models.CharField(
+        "Animal name",
+        max_length=80,
+        blank=True,
+        help_text="The name the client uses. Leave blank for an animal known by its identifiers.",
+    )
+    species = models.ForeignKey(Species, on_delete=models.PROTECT, related_name="animals")
+    breed = models.ForeignKey(
+        Breed, on_delete=models.PROTECT, null=True, blank=True, related_name="animals"
+    )
+    breed_text = models.CharField(
+        "Breed as written",
+        max_length=80,
+        blank=True,
+        help_text="For a breed not on the species' list, or a cross, as the submitter wrote it.",
+    )
+    sex = models.CharField(max_length=20, choices=Sex.choices, default=Sex.UNKNOWN)
+    birth_date = models.DateField("Date of birth", null=True, blank=True)
+    estimated_age_value = models.DecimalField(
+        "Estimated age",
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="When the date of birth is not known.",
+    )
+    estimated_age_unit = models.CharField(
+        "Age unit", max_length=10, choices=AgeUnit.choices, blank=True
+    )
+    estimated_age_given_on = models.DateField(
+        "Age given on",
+        null=True,
+        blank=True,
+        help_text="The day the estimate was true, so the age can be worked out on later days.",
+    )
+    markings = models.TextField(
+        "Colour and markings",
+        max_length=500,
+        blank=True,
+        help_text="As the submitter describes them, for example Black and tan, white blaze.",
+    )
+    owner_name = models.CharField(
+        "Owner's name",
+        max_length=160,
+        blank=True,
+        help_text="For a practice's patient. Not shown in the change history.",
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        editable=False,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(number__regex=NUMBER_PATTERN),
+                name="animal_number_format",
+                violation_error_message="An animal number is AN- and at least six digits.",
+            ),
+            models.CheckConstraint(
+                condition=Q(sex__in=Sex.values),
+                name="animal_sex_value",
+                violation_error_message="Choose a sex from the list.",
+            ),
+            models.CheckConstraint(
+                condition=Q(birth_date__isnull=True) | Q(estimated_age_value__isnull=True),
+                name="animal_age_one_way",
+                violation_error_message="Give a date of birth or an estimated age, not both.",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    estimated_age_value__isnull=True,
+                    estimated_age_unit="",
+                    estimated_age_given_on__isnull=True,
+                )
+                | Q(
+                    estimated_age_value__isnull=False,
+                    estimated_age_value__gte=0,
+                    estimated_age_unit__in=AgeUnit.values,
+                    estimated_age_given_on__isnull=False,
+                ),
+                name="animal_estimated_age_complete",
+                violation_error_message="An estimated age needs its number, its unit and the day "
+                "it was given.",
+            ),
+            models.CheckConstraint(
+                condition=Q(breed__isnull=True) | Q(breed_text=""),
+                name="animal_breed_one_way",
+                violation_error_message="Choose a breed from the list or write one, not both.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.number} {self.name}".strip()
+
+    @property
+    def label(self):
+        """How pages name the animal: its name, or its number when it has none."""
+        return self.name or self.number
+
+    @property
+    def breed_shown(self):
+        return self.breed.name if self.breed_id else self.breed_text
+
+    def age_at(self, on):
+        """Its age on day `on` (animals.vocabulary.age_at), or None."""
+        return age_at(
+            on,
+            birth_date=self.birth_date,
+            estimated_value=self.estimated_age_value,
+            estimated_unit=self.estimated_age_unit,
+            estimated_on=self.estimated_age_given_on,
+        )
+
+
+class IdentifierScheme(models.TextChoices):
+    """The identifier systems an animal's numbers come from (NAHLN HL7 Implementation Guide
+    v5.0, PID-3: any number of identifier systems for one animal)."""
+
+    AIN = "ain", "Official animal identification number (AIN)"
+    MICROCHIP = "microchip", "Microchip"
+    NUES_TAG = "nues_tag", "NUES ear tag"
+    EAR_TAG = "ear_tag", "Ear tag"
+    TATTOO = "tattoo", "Tattoo"
+    BRAND = "brand", "Brand"
+    REGISTRATION = "registration", "Registration number"
+    CLIENT_OWN = "client_own", "Client's own number"
+    OTHER = "other", "Other"
+
+
+# Digits, with spaces allowed between them, as tags and scanners print them. The AIN is 15
+# digits (APHIS Official Animal Identification Device Standards v3.1, 2024-11-05, Table 1); a
+# microchip number is checked for digits and length only.
+AIN_PATTERN = r"^ *([0-9] *){15}$"
+MICROCHIP_PATTERN = r"^ *([0-9] *){9,15}$"
+FORMAT_ERRORS = {
+    IdentifierScheme.AIN: "An official animal identification number is 15 digits, for example "
+    "840 003 456 789 012.",
+    IdentifierScheme.MICROCHIP: "A microchip number is 9 to 15 digits.",
+}
+
+
+class AnimalIdentifier(models.Model):
+    """One identifier an animal carries: its scheme and its value exactly as written. The value
+    never changes (migration 0004): a wrong one is deactivated, with a reason, and the right one
+    added. `value_key` is the value's letters and digits in capitals, for finding it however it
+    was spaced."""
+
+    animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="identifiers")
+    scheme = models.CharField(max_length=20, choices=IdentifierScheme.choices)
+    value = models.CharField(
+        "Identifier", max_length=60, help_text="Exactly as written on the tag, chip or form."
+    )
+    value_key = models.GeneratedField(
+        expression=Upper(
+            Func(
+                F("value"),
+                Value("[^A-Za-z0-9]"),
+                Value(""),
+                Value("g"),
+                function="regexp_replace",
+            )
+        ),
+        output_field=models.CharField(max_length=60),
+        db_persist=True,
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        editable=False,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-is_active", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                F("animal"),
+                F("scheme"),
+                Upper(
+                    Func(
+                        F("value"),
+                        Value("[^A-Za-z0-9]"),
+                        Value(""),
+                        Value("g"),
+                        function="regexp_replace",
+                    )
+                ),
+                condition=Q(is_active=True),
+                name="animal_identifier_active",
+                violation_error_message="This animal already has this identifier.",
+            ),
+            models.CheckConstraint(
+                condition=Q(scheme__in=IdentifierScheme.values),
+                name="animal_identifier_scheme",
+                violation_error_message="Choose a scheme from the list.",
+            ),
+            models.CheckConstraint(
+                condition=Q(value__regex=r"[A-Za-z0-9]") & Q(value__regex=r"^\S(.*\S)?$"),
+                name="animal_identifier_value",
+                violation_error_message="Write the identifier, without spaces before or after it.",
+            ),
+            models.CheckConstraint(
+                condition=~Q(scheme=IdentifierScheme.AIN) | Q(value__regex=AIN_PATTERN),
+                name="animal_identifier_ain_format",
+                violation_error_message=FORMAT_ERRORS[IdentifierScheme.AIN],
+            ),
+            models.CheckConstraint(
+                condition=~Q(scheme=IdentifierScheme.MICROCHIP) | Q(value__regex=MICROCHIP_PATTERN),
+                name="animal_identifier_microchip_format",
+                violation_error_message=FORMAT_ERRORS[IdentifierScheme.MICROCHIP],
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_scheme_display()} {self.value}"
+
+    def clean(self):
+        super().clean()
+        pattern = {
+            IdentifierScheme.AIN: AIN_PATTERN,
+            IdentifierScheme.MICROCHIP: MICROCHIP_PATTERN,
+        }.get(self.scheme)
+        if pattern and self.value and not re.fullmatch(pattern, self.value):
+            raise ValidationError({"value": FORMAT_ERRORS[self.scheme]})

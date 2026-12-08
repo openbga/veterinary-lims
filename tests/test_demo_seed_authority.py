@@ -186,15 +186,23 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
     assert seed_demo.seeded_reach("demo_supervisor") == {
         "manages client organizations": True,
         "keeps species and breeds": True,
+        "records animals": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
         "manages client organizations": True,
         "keeps species and breeds": False,
+        "records animals": True,
     }
-    for name in ("demo_technologist", "demo_pathologist", "demo_billing"):
+    assert seed_demo.seeded_reach("demo_technologist") == {
+        "manages client organizations": False,
+        "keeps species and breeds": False,
+        "records animals": True,
+    }
+    for name in ("demo_pathologist", "demo_billing"):
         assert seed_demo.seeded_reach(name) == {
             "manages client organizations": False,
             "keeps species and breeds": False,
+            "records animals": False,
         }
     assert seed_demo.seeded_reach("demo_client_farm") == {
         "organizations": {"EXDAIRY"},

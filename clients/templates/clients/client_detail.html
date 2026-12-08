@@ -7,7 +7,8 @@ Context: client (with parent and account_owner), children (organizations whose p
 sites, contacts (with sites), portal_users (each with current_access: its portal access for this
 organization, or None), can_invite (a superuser, who opens accounts in the admin console),
 inactive_notice, history (AuditEvent, newest first; shown oldest first), toc (on-this-page
-anchors). can_manage_clients comes from the workspace context processor. Contacts have no page of
+anchors), animals (the first ANIMALS_SHOWN, active first, with species, breed and
+active_identifiers), animal_count, can_keep_animals (and the organization is active). can_manage_clients comes from the workspace context processor. Contacts have no page of
 their own: the name links to the edit form for those who may change it. Feature work adds its
 panels for the organization's records (submissions, reports) after the lead panel.
 {% endcomment %}
@@ -40,6 +41,28 @@ panels for the organization's records (submissions, reports) after the lead pane
     </dl>
   {% endpanel %}
   {% endfill %}
+
+{% panel title="Animals" heading_id="animals-heading" count=animal_count table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_animals %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:create' %}?client={{ client.pk }}">Add animal</a>{% endif %}{% endfill %}
+  {% list_results items=animals empty_title="No animals" empty_body="Animals recorded under this organization, its patients or its stock, are listed here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Identifiers</th></tr></thead>
+      <tbody>
+        {% for animal in animals %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' animal.pk %}">{{ animal.number }}</a>{% if not animal.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
+          <td>{{ animal.name|default:"—" }}</td>
+          <td>{{ animal.species.common_name }}</td>
+          <td>{{ animal.breed_shown|default:"—" }}</td>
+          <td>{{ animal.get_sex_display }}</td>
+          <td>{% for identifier in animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.get_scheme_display }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% if animal_count > animals|length %}<p class="small mb-0"><a href="{% url 'animal:list' %}?client={{ client.pk }}">All {{ animal_count }} animals of {{ client.name }}</a></p>{% endif %}
+  {% endlist_results %}
+{% endpanel %}
 
 
 {% panel title="Sites" heading_id="sites-heading" count=sites|length table=True class="mb-3" %}

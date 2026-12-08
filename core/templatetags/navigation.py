@@ -67,6 +67,19 @@ STAFF_NAV = (
             "clients:client-timeline",
         ),
     ),
+    NavItem(
+        "animals",
+        "Animals",
+        "animal:list",
+        "journal-text",
+        (
+            "animal:create",
+            "animal:detail",
+            "animal:edit",
+            "animal:identifier-add",
+            "animal:identifier-edit",
+        ),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -148,7 +161,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 # Feature work adds its sections (accessioning, testing, reporting) between home and setup.
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
-    ("clients", "Clients", ("clients",)),
+    ("clients", "Clients", ("clients", "animals")),
     ("reference", "Reference data", ("species", "sections", "specimen-types", "units")),
     (
         "setup",
@@ -166,6 +179,7 @@ STAFF_SECTIONS = (
 STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
+    "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,

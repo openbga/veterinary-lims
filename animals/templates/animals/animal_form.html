@@ -1,0 +1,14 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+New animal, or edit one: core/record_form.html, with the animals of the same organization that
+hold an identifier being saved (holders, from animals.services.DuplicateIdentifier) and, when
+editing, the animal's number and organization, which never change. Context: as
+core/record_form.html (form is animals.forms.AnimalForm or AnimalEditForm), holders, number and
+client (editing only).
+{% endcomment %}
+{% block content %}
+{% include "animals/_duplicate_notice.html" %}
+{% if object %}<p class="vr-muted"><span class="vr-id">{{ number }}</span> of <a href="{% url 'clients:client-detail' client.pk %}">{{ client.name }}</a>. The number and the organization never change.</p>{% endif %}
+{{ block.super }}
+{% endblock %}
