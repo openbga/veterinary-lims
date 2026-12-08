@@ -15,7 +15,7 @@ those who may change it, and its changes are in this page's history.
   <li>{% if animal.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</li>
   <li><span class="vr-id">{{ animal.number }}</span></li>
   <li>{{ animal.species.common_name }}</li>
-  <li><a href="{% url 'clients:client-detail' animal.client.pk %}">{{ animal.client.name }}</a></li>
+  <li>{{ animal.client.name }}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_keep_animals %}<a class="btn btn-outline-secondary" href="{% url 'animal:edit' animal.pk %}">Edit animal</a>{% endif %}{% endblock %}
 {% block content %}

@@ -52,9 +52,15 @@ INACTIVE_IDENTIFIER = (
 )
 
 
+# A service's field name, as the New animal form names it: the form's first identifier.
+FORM_FIELDS = {"value": "identifier_value", "scheme": "identifier_scheme"}
+
+
 def _errors(form, exc):
     if hasattr(exc, "message_dict"):
         for name, errors in exc.message_dict.items():
+            if name not in form.fields:
+                name = FORM_FIELDS.get(name, name)
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
