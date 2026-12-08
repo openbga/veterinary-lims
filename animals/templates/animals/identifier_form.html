@@ -1,0 +1,21 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Add an identifier to an animal, or deactivate or reactivate one: core/record_form.html plus the
+animals of the same organization that hold it (holders) and, when editing, the identifier's
+history. Context: as core/record_form.html (form is animals.forms.IdentifierForm or
+IdentifierStatusForm), animal, animal_inactive (adding only), identifier and history (AuditEvent,
+newest first; shown oldest first; editing only). An identifier has no page of its own: saving
+returns to the animal's Identifiers panel.
+{% endcomment %}
+{% block content %}
+{% if animal_inactive %}
+{% notice tone="neutral" label="Animal inactive" %}{{ animal.label }} is inactive. Reactivate it before adding identifiers.{% endnotice %}
+{% endif %}
+{% include "animals/_duplicate_notice.html" %}
+<p class="vr-muted">{% if identifier %}{{ identifier.get_scheme_display }} <span class="vr-id">{{ identifier.value }}</span> of {% else %}For {% endif %}<a href="{% url 'animal:detail' animal.pk %}"><span class="vr-id">{{ animal.number }}</span>{% if animal.name %} {{ animal.name }}{% endif %}</a>.{% if identifier %} An identifier's value never changes: deactivate one written wrongly and add the right one.{% endif %}</p>
+{{ block.super }}
+{% if history %}
+{% history_panel events=history|dictsort:"occurred_at" heading_id="identifier-history-heading" class="mt-3" %}{% endhistory_panel %}
+{% endif %}
+{% endblock %}

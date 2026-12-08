@@ -23,6 +23,12 @@ STAFF = [
     "/clients/{clinic}/contacts/new/",
     "/clients/{clinic}/sites/new/",
     "/clients/{clinic}/timeline/",
+    "/animals/",
+    "/animals/new/",
+    "/animals/{animal}/",
+    "/animals/{animal}/edit/",
+    "/animals/{animal}/identifiers/new/",
+    "/animals/{animal}/identifiers/{identifier}/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -105,7 +111,7 @@ def check(page: Page, where: str, problems: list):
 
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
-    from animals.models import Species
+    from animals.models import Animal, Species
     from catalog.models import Section, SpecimenType, Unit
     from clients.models import Client
 
@@ -114,6 +120,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     section = Section.objects.order_by("name").first().pk
     specimen_type = SpecimenType.objects.order_by("name").first().pk
     unit = Unit.objects.order_by("symbol").first().pk
+    animal = Animal.objects.filter(identifiers__isnull=False).order_by("number").first()
+    identifier = animal.identifiers.order_by("pk").first().pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -129,6 +137,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 section=section,
                 specimen_type=specimen_type,
                 unit=unit,
+                animal=animal.pk,
+                identifier=identifier,
             )
         )
         check(page, url, problems)
@@ -168,6 +178,7 @@ LISTS = [
     "/sections/",
     "/specimen-types/",
     "/units/",
+    "/animals/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

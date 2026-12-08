@@ -63,6 +63,7 @@ def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
 STAFF_ITEMS = [
     "Dashboard",
     "Client organizations",
+    "Animals",
     "Species",
     "Sections",
     "Specimen types",
@@ -158,3 +159,42 @@ def test_role_menu_on_desktop_and_mobile(page: Page, sign_in_as, request, viewpo
     panel.get_by_role("searchbox", name="Find a field or action").fill("Account code")
     expect(panel.get_by_role("term").filter(has_text="Account code").first).to_be_visible()
     assert page.console_errors == []
+
+
+@pytest.mark.parametrize(
+    ("role", "writes"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("client_services", True),
+        ("technologist", True),
+        ("pathologist", False),
+        ("billing", False),
+    ],
+)
+def test_animal_pages_are_read_by_every_staff_role_and_changed_by_the_keepers(
+    page: Page, sign_in_as, role, writes
+):
+    from animals.models import Animal
+
+    animal = Animal.objects.filter(identifiers__isnull=False).first()
+    identifier = animal.identifiers.first()
+    sign_in_as(role)
+    for path in ("/animals/", f"/animals/{animal.pk}/"):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path in (
+        "/animals/new/",
+        f"/animals/{animal.pk}/edit/",
+        f"/animals/{animal.pk}/identifiers/new/",
+        f"/animals/{animal.pk}/identifiers/{identifier.pk}/",
+    ):
+        assert page.goto(path).status == (200 if writes else 403), f"{role} {path}"
+
+
+def test_a_portal_account_is_refused_the_animal_pages(page: Page, sign_in_as):
+    from animals.models import Animal
+
+    animal = Animal.objects.first()
+    sign_in_as("client")
+    for path in ("/animals/", "/animals/new/", f"/animals/{animal.pk}/"):
+        assert page.goto(path).status == 403, path

@@ -631,7 +631,18 @@ def test_the_seed_on_an_empty_and_on_a_seeded_database_and_reset_demo_with_speci
     call_command("seed_demo", verbosity=0)
     seeded = animal_state()
     assert len(seeded["species"]) == len(STARTER_SPECIES) == 17
-    assert {actor for _a, actor, _r in seeded["events"]} == {"demo_supervisor"}
+    # Species and breeds are kept by the supervisor; the demonstration's animals are recorded by
+    # client services (animals.seed.ANIMAL_SEED_ACTOR).
+    by_kind = {
+        action.split(".")[0]: {
+            actor
+            for kind, actor, _r in seeded["events"]
+            if kind.split(".")[0] == action.split(".")[0]
+        }
+        for action, _actor, _r in seeded["events"]
+    }
+    assert by_kind["species"] == by_kind["breed"] == {"demo_supervisor"}
+    assert by_kind["animal"] == by_kind["animal_identifier"] == {"demo_client_services"}
     retired = [b for b in seeded["breeds"] if not b[3]]
     assert [(b[0], b[1]) for b in retired] == [("DOG", "Lab")]
 

@@ -130,11 +130,13 @@ def test_a_staff_account_that_gained_a_role_reaches_beyond_its_announcement(demo
     assert seed_demo.held_reach(pathologist) == {
         "manages client organizations": False,
         "keeps species and breeds": False,
+        "records animals": False,
     }
     pathologist.groups.add(Group.objects.get(name="client_services"))
     assert seed_demo.held_reach(pathologist) == {
         "manages client organizations": True,
         "keeps species and breeds": False,
+        "records animals": True,
     }
     refused("demo_pathologist can read manages client organizations")
     pathologist.groups.remove(Group.objects.get(name="client_services"))
@@ -153,14 +155,17 @@ def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
     assert seed_demo.seeded_reach("demo_supervisor") == {
         "manages client organizations": True,
         "keeps species and breeds": True,
+        "records animals": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
         "manages client organizations": True,
         "keeps species and breeds": False,
+        "records animals": True,
     }
     assert seed_demo.seeded_reach("demo_technologist") == {
         "manages client organizations": False,
         "keeps species and breeds": False,
+        "records animals": True,
     }
     assert seed_demo.seeded_reach("demo_client_farm")["sites"] == {"NORTH"}
     whole = seed_demo.seeded_reach("demo_client")

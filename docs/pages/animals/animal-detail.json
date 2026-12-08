@@ -1,0 +1,175 @@
+{
+  "id": "animals-animal-detail",
+  "routes": [
+    "animal:detail"
+  ],
+  "title": "Animal",
+  "purpose": "See one animal: its number, organization, species, breed, sex, age, markings, identifiers and recorded changes.",
+  "summary": "One animal: its number, its client organization, its details and age, its identifiers and its recorded changes. Client services staff, Technologists and Laboratory supervisors change them from here.",
+  "tasks": [
+    {
+      "title": "Find an animal's identifiers",
+      "steps": [
+        "Read the [[Identifiers]] panel. Each row gives the value exactly as written, its scheme and whether it is active."
+      ]
+    },
+    {
+      "title": "Add an identifier",
+      "steps": [
+        "In the [[Identifiers]] panel, select [[Add identifier]].",
+        "Choose the scheme, enter the value exactly as written and select [[Add identifier]]."
+      ]
+    },
+    {
+      "title": "Correct a wrongly written identifier",
+      "steps": [
+        "In the [[Identifiers]] panel, select the wrong value, clear [[Active]], write the reason and select [[Save changes]].",
+        "Back on this page, select [[Add identifier]] and add the right one."
+      ]
+    },
+    {
+      "title": "Change the animal's details or deactivate it",
+      "steps": [
+        "Select [[Edit animal]], change the details and write the [[Reason for change]].",
+        "To deactivate it, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Client services staff, Technologists, Laboratory supervisors and Administrators see [[Edit animal]], [[Add identifier]] and the identifier links.",
+    "The number and the client organization never change, and an identifier's value never changes. A wrong identifier is deactivated with a reason and the right one added.",
+    "[[Age today]] is worked out for today from the date of birth, or from the estimated age and the day it was given. It is not a recorded value.",
+    "A deactivated animal stays on the records that name it and takes no new identifiers until it is reactivated.",
+    "The [[History]] panel never shows the owner's name. A change to it is listed as Changed, without the name."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Inactive",
+          "description": "Whether the animal is offered for new records. An inactive animal also shows a notice that it stays on the records that name it and is not offered for new ones."
+        },
+        {
+          "label": "Number",
+          "description": "The animal's number, AN- followed by digits, given when it was recorded. It never changes."
+        },
+        {
+          "label": "Species and organization",
+          "description": "The species name and the client organization's name, which links to that organization's page."
+        },
+        {
+          "label": "Edit animal",
+          "description": "Opens the edit form. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators, also for an inactive animal; the server refuses other roles."
+        },
+        {
+          "label": "Animals",
+          "description": "The breadcrumb returns to the Animals list. When you opened this record from the list, it restores the search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Animal panel",
+      "items": [
+        {
+          "label": "Number",
+          "description": "The number given when the animal was recorded. It never changes."
+        },
+        {
+          "label": "Name",
+          "description": "The name the client uses, or Not recorded for an animal known by its identifiers."
+        },
+        {
+          "label": "Client organization",
+          "description": "The organization whose patient or stock the animal is, as a link to its page. It never changes."
+        },
+        {
+          "label": "Owner's name",
+          "description": "The owner of a practice's patient, or Not recorded. It can only be recorded for an animal of a practice; for any other organization the organization is the owner. It is a person's name, so it is not shown in the change history."
+        },
+        {
+          "label": "Species",
+          "description": "The animal's species."
+        },
+        {
+          "label": "Breed",
+          "description": "The breed chosen from the species' list, marked (retired) when that breed has since been retired, or the breed as the submitter wrote it, marked (as written), or Not recorded."
+        },
+        {
+          "label": "Sex",
+          "description": "Male, Female, Castrated male, Spayed female or Unknown, as the species offers them."
+        },
+        {
+          "label": "Age today",
+          "description": "Worked out for today, not recorded: from the date of birth, or from the estimated age plus the days since the day it was given. Not recorded when neither is given. Today's date is the laboratory's local date."
+        },
+        {
+          "label": "Date of birth",
+          "description": "The recorded date of birth, or Not recorded. An animal has a date of birth or an estimated age, not both."
+        },
+        {
+          "label": "Estimated age",
+          "description": "The estimated age, its unit and the day it was given, for example 6 months on 2026-03-01, or Not recorded."
+        },
+        {
+          "label": "Colour and markings",
+          "description": "The submitter's description, or Not recorded."
+        }
+      ]
+    },
+    {
+      "title": "Identifiers panel",
+      "paragraphs": [
+        "The identifiers the animal carries, active ones first, then in the order they were added. The count in the heading includes deactivated identifiers. An identifier has no page of its own: its value opens its form for those who may change it, and its changes are in the History panel."
+      ],
+      "items": [
+        {
+          "label": "Identifier",
+          "description": "The value exactly as written on the tag, chip or form. It never changes. For Client services staff, Technologists, Laboratory supervisors and Administrators it opens the form to deactivate or reactivate it; others see plain text."
+        },
+        {
+          "label": "Scheme",
+          "description": "Where the number comes from: Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other."
+        },
+        {
+          "label": "Added",
+          "description": "The date the identifier was added."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Inactive. An inactive identifier stays listed and in the history, and search still finds it."
+        },
+        {
+          "label": "Add identifier",
+          "description": "Opens the form to add an identifier. Shown to those who may change animals while the animal is active. For an inactive animal they see the note Reactivate the animal to add identifiers. instead."
+        },
+        {
+          "label": "No identifiers",
+          "description": "The empty state when the animal has none."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "paragraphs": [
+        "Recorded changes to the animal and to its identifiers, oldest first, each with the person, the time, the reason when one was given and, for a change to the animal, every changed field's value before and after. Entries are titled Animal recorded, Animal changed, Identifier added, Identifier deactivated or Identifier reactivated, with the scheme and value. A change to the owner's name shows Not shown and Changed: the name itself is never kept in the history.",
+        "When an identifier was saved after a person confirmed that another active animal of the same organization is a different animal, the entry says which animal numbers held the same identifier. A record with no recorded change says No recorded changes."
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, identifiers and history are read together, so they agree with each other. The page footer gives the animal's number, when the page was produced and who viewed it."
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/animal_views.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/vocabulary.py",
+    "animals/permissions.py",
+    "animals/templates/animals/animal_detail.html"
+  ]
+}

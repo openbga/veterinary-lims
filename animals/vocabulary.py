@@ -6,6 +6,7 @@ neutered values is the species' own setting (animals.models.Species.neutered_sex
 """
 
 from decimal import Decimal
+from typing import NamedTuple
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -71,3 +72,51 @@ def age_in_days(value, unit):
     if not amount.is_finite() or amount < 0:
         raise ValueError("An age is a number of zero or more.")
     return amount * DAYS_PER_UNIT[unit]
+
+
+class Age(NamedTuple):
+    """An animal's age on a day: `days` exactly (a Decimal), and whether it rests on an estimate
+    rather than a date of birth."""
+
+    days: Decimal
+    estimated: bool
+
+    def describe(self):
+        """The age as a person reads it, rounded down: "9 days", "5 weeks", "7 months", "3 years",
+        "about ..." when estimated."""
+        text = describe_days(self.days)
+        return f"about {text}" if self.estimated else text
+
+
+def age_at(on, *, birth_date=None, estimated_value=None, estimated_unit="", estimated_on=None):
+    """The age on day `on` of an animal born on `birth_date`, or estimated to be
+    `estimated_value` `estimated_unit`s old on `estimated_on`: an Age, or None when neither is
+    recorded or `on` comes before the birth (or before the estimated age began).
+
+    The one rule every record that copies an age uses (an accession's age at collection, an
+    interval's age range): a date of birth counts the days between; an estimate adds the days
+    since it was given, or takes away the days before."""
+    if birth_date is not None:
+        days = (on - birth_date).days
+        return Age(Decimal(days), False) if days >= 0 else None
+    if estimated_value is None or not estimated_unit or estimated_on is None:
+        return None
+    days = age_in_days(estimated_value, estimated_unit) + (on - estimated_on).days
+    return Age(days, True) if days >= 0 else None
+
+
+def describe_days(days):
+    """`days` (a Decimal or int, not negative) in the largest unit that reads naturally, rounded
+    down: days under two weeks, weeks under two months, months under two years, else years."""
+    days = Decimal(days)
+    if days < 14:
+        unit = AgeUnit.DAYS
+    elif days < 2 * DAYS_PER_UNIT[AgeUnit.MONTHS]:
+        unit = AgeUnit.WEEKS
+    elif days < 2 * DAYS_PER_UNIT[AgeUnit.YEARS]:
+        unit = AgeUnit.MONTHS
+    else:
+        unit = AgeUnit.YEARS
+    count = int(days // DAYS_PER_UNIT[unit])
+    label = unit.label.lower()
+    return f"{count} {label[:-1] if count == 1 else label}"

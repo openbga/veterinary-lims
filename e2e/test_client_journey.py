@@ -85,6 +85,10 @@ def test_new_client_organization_and_its_portal_user(page: Page, demo, view: Vie
     page.locator("#id_password2").fill(demo.password)
     expect(page.locator("#id_client")).to_have_value(str(client.pk))
     page.get_by_role("button", name="Save", exact=True).click()
+    page.wait_for_load_state()
+    # A refused save draws the form again: say what the admin refused (CI keeps no trace).
+    refused = page.locator(".errornote, .errorlist")
+    expect(refused, f"the account was not added: {refused.all_inner_texts()}").to_have_count(0)
     expect(page.get_by_text(re.compile("was added successfully"))).to_be_visible()
 
     page.goto(f"/clients/{client.pk}/")

@@ -4,8 +4,8 @@
     "clients:client-detail"
   ],
   "title": "Client organization",
-  "purpose": "See one client organization: its details, parent and member organizations, sites, contacts, portal accounts and recent history.",
-  "summary": "One client organization: how to reach it, its sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change them from here.",
+  "purpose": "See one client organization: its details, parent and member organizations, animals, sites, contacts, portal accounts and recent history.",
+  "summary": "One client organization: how to reach it, its animals, sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change most of them from here.",
   "tasks": [
     {
       "title": "Find a contact's phone or email",
@@ -15,17 +15,17 @@
       ]
     },
     {
-      "title": "Add a contact",
+      "title": "Add a contact or a site",
       "steps": [
-        "In the [[Contacts]] panel, select [[Add contact]].",
-        "Enter the name and an email address or a phone number, then select [[Add contact]]."
+        "In the [[Contacts]] or [[Sites]] panel, select [[Add contact]] or [[Add site]].",
+        "Enter the name and, for a contact, an email address or a phone number, then select the same button again."
       ]
     },
     {
-      "title": "Add a site",
+      "title": "Record an animal of this organization",
       "steps": [
-        "In the [[Sites]] panel, select [[Add site]].",
-        "Enter the site name, then select [[Add site]]."
+        "In the [[Animals]] panel, select [[Add animal]]. The organization is already chosen.",
+        "Fill in the animal's details and select [[Record animal]]."
       ]
     },
     {
@@ -44,7 +44,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Only Laboratory supervisors, Client services staff and Administrators see the edit, add and access links.",
+    "Every staff role can read this page. Supervisors, Client services staff and Administrators see the edit, add and access links; Technologists also see [[Add animal]].",
     "A contact is a record the laboratory keeps, not a sign-in account. Portal accounts are listed separately.",
     "An inactive organization, site or contact stays listed with its records and history.",
     "Internal notes and site instructions are for staff. The client never sees them.",
@@ -80,7 +80,7 @@
         },
         {
           "label": "On this page",
-          "description": "Links that jump to Organization, Sites, Contacts, Portal accounts and History, with the count of each list in brackets."
+          "description": "Links that jump to Organization, Animals, Sites, Contacts, Portal accounts and History, with the count of each list in brackets."
         },
         {
           "label": "Client organizations",
@@ -122,6 +122,30 @@
         {
           "label": "Internal notes",
           "description": "Notes for laboratory staff, or None recorded. They are not shown to the client and do not appear on the client portal."
+        }
+      ]
+    },
+    {
+      "title": "Animals",
+      "paragraphs": [
+        "The animals recorded under this organization, its patients or its stock: active animals first, then by name and number. The count in the heading includes inactive animals. The panel shows the first 10; the Animals list has the rest."
+      ],
+      "items": [
+        {
+          "label": "Number, Name, Species, Breed, Sex, Identifiers",
+          "description": "The animal's number (AN- and digits), which opens its page and is marked Inactive when the animal is deactivated, then its name, species, breed (from the list, or as written), sex and active identifiers with their schemes, each exactly as written. Blank values show a dash."
+        },
+        {
+          "label": "Add animal",
+          "description": "Opens the new animal form with this organization already chosen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators, and only while the organization is active; the server refuses other roles. The animal stays with this organization and its number never changes."
+        },
+        {
+          "label": "All animals of this organization",
+          "description": "Shown under the table only when the organization has more than 10 animals; its text is All, the count, animals of and the organization's name. Opens the Animals list filtered to this organization, with every animal, active or not, and its search, sort and paging."
+        },
+        {
+          "label": "No animals",
+          "description": "The empty state when no animal is recorded under the organization."
         }
       ]
     },
@@ -240,6 +264,9 @@
     "clients/templates/clients/_portal_scope.html",
     "templates/includes/history_panel.html",
     "templates/includes/record_foot.html",
-    "clients/portal.py"
+    "clients/portal.py",
+    "animals/selectors.py",
+    "animals/permissions.py",
+    "animals/record_urls.py"
   ]
 }

@@ -60,6 +60,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Client portal | Portal accounts that belong to one organization, with access to the whole organization or to listed sites and an optional last day |
 | Species and breeds | The laboratory's species, each with a code that never changes once saved, a common and an optional scientific name, a taxonomic group and whether it uses the neutered sex values; each species' breeds with an optional code; the sex values (male, female, castrated male, spayed female, unknown) and age units (days, weeks, months, years); a starter list of seventeen common species loaded by `setup_lab`; retired species and breeds kept on records and not offered for new ones |
 | Sections, specimen types and units | The laboratory's sections with an optional lead supervisor, specimen types with their container or tube, the coolant they travel on and whether they can be divided, and units with the symbol printed on reports exactly as written, an optional UCUM code the laboratory fills in and a description; each with a code that never changes once saved, retired instead of deleted and not offered for new records once retired |
+| Animals and their identifiers | Animals kept under a client organization, numbered `AN-000123` from a counter that never reuses a number, with a name, species, breed, sex, a date of birth or an estimated age with the day it was given, colour and markings and, for a practice's patient, the owner's name; any number of identifiers stored exactly as written (microchip, official animal identification number checked to be 15 digits, NUES and other ear tags, tattoo, brand, registration number, the client's own); search by name, number or identifier; the client's page lists its animals; a duplicate identifier within an organization asks for confirmation; deactivated, never deleted |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -85,25 +86,6 @@ export outbox), and the interfaces that wait for a partner.
 
 ## Next
 
-### Animals and their identifiers
-
-- **Delivers:** an animal record kept under a client organization (the practice whose patient it
-  is, or the producer or owner), numbered `AN-000123`, with a name, species, breed, sex, date of
-  birth or an estimated age with the date it was given, colour and markings as text, the owner's
-  name as text where the organization is a practice, and any number of identifiers, each a scheme
-  (microchip, official animal identification number, ear tag, tattoo, brand, registration number,
-  the client's own) and a value stored exactly as written. An official animal identification number
-  is checked to be 15 digits; a microchip number is checked for digits and length only. Staff find an
-  animal by name, number or identifier; the client's page lists its animals; saving an identifier
-  another active animal of the same organization holds asks for confirmation. Client services,
-  technologists and supervisors create and edit animals; changes are audited; animals are
-  deactivated, never deleted.
-- **Basis:** APHIS Official Animal Identification Device Standards, v3.1 (2024), for the format of
-  the animal identification number; NAHLN HL7 Implementation Guide v5.0, PID-3 (any number of
-  identifier systems).
-- **Depends on:** Species, breeds and the animal's sex and age.
-- **Leaves out:** merging duplicate animals; groups of animals (Herds, flocks, pens and tanks as
-  subjects); portal pages for animals; weight history.
 
 ### Test catalog with result components
 

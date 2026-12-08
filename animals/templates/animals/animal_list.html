@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's animals. Context (core.lists.list_response): page_obj (Animal, with species,
+breed, client and active_identifiers), filter_form (AnimalFilter), q, sort, per_page,
+active_filters and the toolbar context (inline, more, more_open, active, placeholder);
+can_keep_animals (animals.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_animals %}<a class="btn btn-primary" href="{% url 'animal:create' %}">{% icon name="plus-lg" %}New animal</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_animals %}{% url 'animal:create' as create_url %}{% endif %}
+{% panel title="Animals" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter animals" grid="animals.animal" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="animals" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No animals are hidden by an invalid filter." no_results_title="No animals match these filters" empty_title="No animals yet" empty_body="Record an animal under the client organization whose patient or stock it is, with its identifiers." action_url=create_url action_label="New animal" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="animals.animal" data-vr-grid-version="1" aria-label="Animals">
+      <thead>
+        <tr>
+          {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
+          {% sort_header label="Name" asc="name" desc="-name" col="name" %}
+          {% sort_header label="Species" asc="species" desc="-species" col="species" %}
+          {% sort_header label="Breed" asc="breed" desc="-breed" col="breed" priority="low" %}
+          {% sort_header label="Sex" asc="sex" desc="-sex" col="sex" priority="low" %}
+          {% sort_header label="Client organization" asc="client" desc="-client" col="client" %}
+          <th scope="col" data-vr-col="identifiers" data-vr-col-label="Identifiers">Identifiers</th>
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for animal in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' animal.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ animal.number }}</a></th>
+          <td>{{ animal.name|default:"—" }}</td>
+          <td>{{ animal.species.common_name }}</td>
+          <td>{{ animal.breed_shown|default:"—" }}</td>
+          <td>{{ animal.get_sex_display }}</td>
+          <td>{{ animal.client.name }}</td>
+          <td>{% for identifier in animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+          <td>{% if animal.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

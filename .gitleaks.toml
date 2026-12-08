@@ -24,4 +24,8 @@ regexes = [
   # The demonstration administrator's password in the species seed test
   # (animals/tests/test_setup_and_seed.py).
   '''^Synthetic-private-fixture-7713$''',
+  # The administrator's password setup_lab is given in the animal seed and migration review tests
+  # (animals/tests/test_review_animal_migrations.py, animals/tests/test_review_fixes.py,
+  # animals/tests/test_review_round2_fixes.py, animals/tests/test_round2_animal_seed.py).
+  '''^Alpine-violet-river-8231$''',
 ]

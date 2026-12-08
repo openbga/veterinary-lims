@@ -297,7 +297,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accounts.models import User
-    from animals.models import Species
+    from animals.models import Animal, Species
     from catalog.models import Section, SpecimenType, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
@@ -315,6 +315,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     portal_account = User.objects.get(username="demo_client")
     species = Species.objects.get(code="DOG")
     breed = species.breeds.first()
+    animal = Animal.objects.filter(client=client, identifiers__isnull=False).first()
+    identifier = animal.identifiers.first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -337,6 +339,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         ),
         "catalog:unit-create": reverse("catalog:unit-create"),
         "catalog:unit-edit": reverse("catalog:unit-edit", args=[Unit.objects.first().pk]),
+        "animal:create": reverse("animal:create"),
+        "animal:edit": reverse("animal:edit", args=[animal.pk]),
+        "animal:identifier-add": reverse("animal:identifier-add", args=[animal.pk]),
+        "animal:identifier-edit": reverse(
+            "animal:identifier-edit", args=[animal.pk, identifier.pk]
+        ),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

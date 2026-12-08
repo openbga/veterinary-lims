@@ -8,9 +8,10 @@ client for one animal, several animals or a group, through specimens, tests by l
 results, independent review and a versioned report that the client reads in a portal, with species
 mattering at every step. Each deployment serves one laboratory.
 
-The project is at its first milestone: the frame that this work builds on, and the laboratory's
-species and breeds, sections, specimen types and units. Animals, accessioning, specimens, tests, results, review and reports are
-planned and not in the repository yet. See the
+The project is at its first milestone: the frame that this work builds on, the laboratory's
+species and breeds, sections, specimen types and units, and animals with their identifiers.
+Accessioning, specimens, tests, results, review and reports are planned and not in the repository
+yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
 [Project site](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
@@ -22,6 +23,7 @@ planned and not in the repository yet. See the
 | Client organizations | Keep the practices, producers, animal owners, agencies and other clients the laboratory serves, with parent organizations, sites, contacts and an account owner. Search and filter the list, and read a timeline of every change to an organization. |
 | Species and breeds | Keep the laboratory's species, each with a short code that never changes, a common and scientific name, a taxonomic group and whether animals of it can be castrated or spayed, and each species' breeds. Setup loads seventeen common species; retired ones stay on records and are not offered for new ones. |
 | Sections, specimen types and units | Keep the laboratory's sections with a lead supervisor, the specimen types it receives with their container, coolant and whether they can be divided, and the units its results are reported in, with the symbol printed exactly as written and an optional UCUM code. Codes never change; retired records stay on the records that use them. |
+| Animals | Record each animal under the client organization whose patient or stock it is, numbered `AN-000123`, with its species, breed, sex, date of birth or estimated age, colour and markings and, for a practice's patient, the owner's name. Give it any number of identifiers exactly as written (microchip, official animal identification number, ear tags, tattoo, brand, registration number, the client's own); find an animal by name, number or identifier; a duplicate identifier within an organization asks for confirmation. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |
@@ -57,16 +59,16 @@ following accounts. Running it again preserves their passwords and records.
 | Account | Where to start |
 | --- | --- |
 | `demo_admin` | Laboratory profile, security settings, announcements, scheduled jobs and the admin console |
-| `demo_supervisor` | Client organizations, sites, contacts and portal access |
-| `demo_client_services` | Client organizations, sites, contacts and portal access |
-| `demo_technologist` | Reads client organizations and the laboratory profile |
+| `demo_supervisor` | Client organizations, sites, contacts and portal access; species, breeds and animals |
+| `demo_client_services` | Client organizations, sites, contacts and portal access; animals |
+| `demo_technologist` | Animals; reads client organizations and the laboratory profile |
 | `demo_pathologist` | Reads client organizations and the laboratory profile |
 | `demo_billing` | Reads client organizations and the laboratory profile |
 | `demo_client` | Portal of Example Companion Animal Hospital, whole organization |
 | `demo_client_farm` | Portal of Example Dairy Farm, one premises only, until a last day about three months ahead |
 
 The example client organizations also include a practice group with a member clinic, a state
-agency, an animal owner and an inactive former client. Stop the trial with
+agency, an animal owner and an inactive former client, and a few animals with their identifiers. Stop the trial with
 `docker compose --profile app down`. Its database stays in a named volume.
 
 ## Local development

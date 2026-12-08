@@ -1,0 +1,165 @@
+{
+  "id": "animals-animal-form",
+  "routes": [
+    "animal:create",
+    "animal:edit"
+  ],
+  "title": "Animal form",
+  "purpose": "Record a new animal under a client organization, or change an animal's details, age and whether it is active.",
+  "summary": "Record an animal under the client organization whose patient or stock it is, with a first identifier if you have one. Editing needs a reason and can deactivate the animal.",
+  "tasks": [
+    {
+      "title": "Record an animal",
+      "steps": [
+        "Choose the [[Client organization]], the [[Species]] and the [[Sex]]. Add a name and breed if you have them.",
+        "Give a [[Date of birth]] or an estimated age, add an identifier if you have one, and select [[Record animal]]."
+      ]
+    },
+    {
+      "title": "Record an animal with only an estimated age",
+      "steps": [
+        "Leave [[Date of birth]] empty. Enter [[Estimated age]] and choose its unit.",
+        "Leave [[Age given on]] empty to use today, or give the day the estimate was true."
+      ]
+    },
+    {
+      "title": "Change an animal's details",
+      "steps": [
+        "Change the details and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Deactivate an animal",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The animal stays on the records that name it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The animal gets its number when it is recorded. The number and the client organization never change, so the edit form has no field for either.",
+    "[[Owner's name]] is for a practice's patient and is refused for other organizations. It is not shown in the change history.",
+    "Identifiers are stored exactly as written, apart from surrounding spaces. The new form takes the first one; add more, or deactivate one, on the animal's page.",
+    "If another active animal of the same organization holds an identifier, you are asked to confirm it is a different animal and save again.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the animal after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The new form is grouped as Owner, Animal, Age, Identifier and, when needed, Confirm. The edit form leaves out the organization and the identifier, and adds Status and Change record. Surrounding spaces are removed from the text fields before saving. A form refused for a reason keeps what you typed. The new form also keeps it through a sign-out at a session limit; the edit form does not."
+      ],
+      "items": [
+        {
+          "label": "Client organization",
+          "description": "New animal only; required. The practice whose patient it is, or the producer or owner. Only active organizations are offered; when you came from an organization's page it is already chosen. It never changes. Saving for an organization deactivated meanwhile is refused with This client organization is inactive. Reactivate it before recording animals. When editing, the number and the organization appear in a line above the form with the note that they never change."
+        },
+        {
+          "label": "Owner's name",
+          "description": "Optional, up to 160 characters. For a practice's patient (a companion animal, mixed, equine or specialty practice or hospital). For any other kind of organization, entering a name is refused with Record an owner's name only for a practice's patient. This organization is its animals' owner. The name is not shown in the change history, which records only that it changed."
+        },
+        {
+          "label": "Animal name",
+          "description": "Optional, up to 80 characters. The name the client uses. Leave it empty for an animal known by its identifiers; pages then name it by its number."
+        },
+        {
+          "label": "Species",
+          "description": "Required. Only active species are offered. When editing, a species retired since is still offered for this animal. The species decides which sex values are accepted."
+        },
+        {
+          "label": "Breed",
+          "description": "Optional. A breed from the species' list, grouped by species; the first choice is No breed from the list. A breed of another species, or a retired breed that is not already this animal's, is refused with Choose an active breed of the animal's species."
+        },
+        {
+          "label": "Breed as written",
+          "description": "Optional, up to 80 characters. For a breed not on the list, or a cross, as the submitter wrote it. Choosing a breed and writing one is refused: Choose a breed from the list or write one, not both."
+        },
+        {
+          "label": "Sex",
+          "description": "Male, Female, Castrated male, Spayed female or Unknown. A species that does not use castrated and spayed offers only Male, Female and Unknown; any other choice is refused with the values that species offers."
+        },
+        {
+          "label": "Colour and markings",
+          "description": "Optional, up to 500 characters, as the submitter describes them."
+        },
+        {
+          "label": "Date of birth",
+          "description": "Optional. A day that has not come yet is refused with This day has not come yet. Give a date of birth or an estimated age, not both: giving both is refused with Give a date of birth or an estimated age, not both."
+        },
+        {
+          "label": "Estimated age",
+          "description": "Optional, for when the date of birth is not known. A number with up to two decimals, not negative. It needs an age unit."
+        },
+        {
+          "label": "Age unit",
+          "description": "Days, Weeks, Months or Years. Required with an estimated age (Choose the unit of the estimated age.), and cleared with it (Give the estimated age, or clear its unit.)."
+        },
+        {
+          "label": "Age given on",
+          "description": "The day the estimate was true, so the age can be worked out on later days. Left blank, it is today when an estimated age is given. It cannot be a day that has not come yet. Giving a day without an estimated age is refused with Give the estimated age this day is for."
+        },
+        {
+          "label": "Identifier scheme",
+          "description": "New animal only; optional. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is No identifier yet. Choosing a scheme needs a value, and a value needs a scheme."
+        },
+        {
+          "label": "Identifier",
+          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new animal is active. Clear it to deactivate the animal: it stays on the records that name it and is no longer offered for new ones, and it takes no new identifiers. Reactivating checks the animal's active identifiers for duplicates."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the animal's history. Saving without it is refused with A reason is required."
+        },
+        {
+          "label": "This is a different animal: save anyway",
+          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it: it confirms exactly what the notice showed, and if the identifier or its holders changed meanwhile the notice is shown again with the box cleared. Editing checks this only when you reactivate an animal. The confirmation is kept in the history."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Record animal",
+          "description": "On the new form. Saves the animal and its first identifier together, gives it the next number, shows the message with the animal's name or number followed by recorded as and its number, and opens the animal's page. The recording is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the animal's page with the message Changes recorded with their reason. The change is audited with the values before and after, and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Animals list when adding, or to the organization's page when you came from it, or to the animal's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the animal changed after you opened the form, saving is refused with This animal changed. Reload and review the current record."
+        },
+        {
+          "label": "Inactive notice",
+          "description": "While the stored animal is inactive, the edit form shows a notice that it stays on the records that name it and is not offered for new ones."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/animal_views.py",
+    "animals/forms.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/vocabulary.py",
+    "animals/permissions.py",
+    "animals/templates/animals/animal_form.html",
+    "animals/templates/animals/_duplicate_notice.html",
+    "templates/core/record_form.html"
+  ]
+}
