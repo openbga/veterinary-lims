@@ -58,6 +58,12 @@ def body(response):
     return response.content.decode()
 
 
+def main(response):
+    """The page's own content, without the Help drawer (which explains demonstration values)."""
+    page = body(response)
+    return page[page.index("<main") : page.index("</main>")]
+
+
 def new_interval(numeric, dog, **changes):
     data = {
         "component": numeric.pk,
@@ -151,7 +157,7 @@ def test_a_keeper_adds_an_interval_with_limits_kept_as_typed(client, keeper, num
     page = body(client.get(response["Location"]))
     assert "0.40 to 1.80 mmol/L" in page and "Synthetic study of 60 dogs" in page
     assert "Interval added" in page
-    assert DEMO not in page
+    assert DEMO not in main(client.get(response["Location"]))
 
 
 def test_the_component_can_be_chosen_in_the_address(client, keeper, numeric):
@@ -269,8 +275,8 @@ def test_demonstration_values_are_marked_on_every_page_that_shows_them(
         "preview": page["preview"] + query,
     }
     for name, url in pages.items():
-        assert DEMO in body(client.get(url)), name
-    plain = body(client.get(urls(interval)["detail"]))
+        assert DEMO in main(client.get(url)), name
+    plain = main(client.get(urls(interval)["detail"]))
     assert DEMO not in plain
 
 
@@ -354,3 +360,36 @@ def test_the_list_keeps_its_query_budget(client, keeper, numeric, dog, make_user
     catalog = [query["sql"] for query in queries if "catalog_" in query["sql"]]
     assert len(catalog) <= 3, catalog
     assert len(queries) <= 40
+
+
+def test_a_tests_page_links_to_its_intervals_whatever_it_reports(client, keeper, interval):
+    from catalog.lab_tests import add_component, create_test
+    from catalog.models import Section, SpecimenType
+
+    text_only = create_test(
+        actor=keeper,
+        code="HISTO-1",
+        name="Histopathology, one site",
+        section=Section.objects.create(code="HISTO", name="Histopathology"),
+        specimen_types=[SpecimenType.objects.create(code="TF", name="Tissue", coolant="ambient")],
+    )
+    add_component(actor=keeper, test_id=text_only.pk, code="DX", name="Diagnosis", kind="text")
+    client.force_login(keeper)
+    for test, expected in ((interval.component.test, [interval]), (text_only, [])):
+        page = body(client.get(reverse("catalog:test-detail", args=[test.pk])))
+        link = f"{reverse('catalog:interval-list')}?test={test.pk}"
+        assert link in page
+        listed = client.get(link)
+        assert not listed.context["filter_form"].errors
+        assert list(listed.context["page_obj"]) == expected
+
+
+def test_the_history_names_an_absent_end(client, keeper, interval):
+    end = timezone.localdate() + datetime.timedelta(days=3)
+    update_interval(
+        actor=keeper, interval_id=interval.pk, expected_revision=1, reason="Ends", valid_to=end
+    )
+    client.force_login(keeper)
+    entry = client.get(urls(interval)["detail"]).context["history"][-1]
+    assert entry["title"] == "End given"
+    assert entry["changes"] == [("Ends on", "No end", end.isoformat())]

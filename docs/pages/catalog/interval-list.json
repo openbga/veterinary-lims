@@ -1,0 +1,168 @@
+{
+  "id": "catalog-interval-list",
+  "routes": [
+    "catalog:interval-list"
+  ],
+  "title": "Reference intervals",
+  "purpose": "Find the laboratory's reference intervals for its numeric components, by test, species and status, and open one to see its limits, dates and history.",
+  "summary": "The limits the laboratory compares numeric results with, by species and, where they differ, by sex, age or breed. Open one for its dates and history. Only Laboratory supervisors and Administrators add or change them.",
+  "tasks": [
+    {
+      "title": "Find the intervals for a test",
+      "steps": [
+        "Set [[Test]] to the test, or open the test's page and select [[Reference intervals]], and select [[Apply]].",
+        "Narrow by [[Species]] or [[Status]] if you need to, then select the component's name to open the interval."
+      ]
+    },
+    {
+      "title": "Find which interval applies to an animal",
+      "steps": [
+        "Select [[Which interval applies]].",
+        "Choose the test and species, describe the animal, and select [[Show intervals]]."
+      ]
+    },
+    {
+      "title": "Add an interval",
+      "steps": [
+        "Select [[New interval]], choose the component and species, and enter the limits, the source and the first day.",
+        "Select [[Add interval]]."
+      ]
+    },
+    {
+      "title": "Find intervals that are ending or have ended",
+      "steps": [
+        "Set [[Status]] to Ended, or to Not yet in use for ones that start later, and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New interval]]; client portal accounts and accounts without a laboratory role are refused.",
+    "The product ships no reference intervals. The laboratory enters its own. Values marked [[Demonstration values]] are invented for the demonstration and are not for interpreting results.",
+    "Limits are shown exactly as typed, so 0.50 stays 0.50, with the component's unit.",
+    "An interval is never deleted or edited in place. It is ended, and a new one is added, so every earlier result keeps the limits it was compared with.",
+    "Status is worked out from today's date: In use, Not yet in use, or Ended."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the component's name or code, the test's name or code, the breed's name, or the source text, ignoring case."
+        },
+        {
+          "label": "Test",
+          "description": "Shown next to the search: Any test, or one test. Lists every test, retired ones included, so their intervals can still be found; a test that reports no numeric component has none. Keeps the intervals of that test's components. The Reference intervals button on a test's page opens this list with the test chosen."
+        },
+        {
+          "label": "Species",
+          "description": "Shown next to the search: Any species, or one species, retired ones included. Keeps the intervals for that species."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: Any status, In use, Not yet in use or Ended. In use means the first day has come and the end, if any, has not. Not yet in use means the first day is still ahead. Ended includes an interval ended on or before today and one ended on its own first day (shown as Never in use on its page)."
+        },
+        {
+          "label": "New interval",
+          "description": "Laboratory supervisors and Administrators add an interval here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Which interval applies",
+          "description": "Opens the preview, which shows for a test and an animal which interval applies to each numeric component. Shown to every staff role."
+        },
+        {
+          "label": "Interval row link",
+          "description": "The component's name opens the interval's page. The Reference intervals link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Component",
+          "description": "The numeric component the interval is for. The default sort is by component name, ascending. This column is always shown."
+        },
+        {
+          "label": "Test",
+          "description": "The test the component belongs to. Sortable."
+        },
+        {
+          "label": "Species",
+          "description": "The species the interval is for. Sortable."
+        },
+        {
+          "label": "Sex",
+          "description": "Every sex when the interval does not set one, otherwise Male, intact or castrated; Female, intact or spayed; Castrated male; or Spayed female. Sortable."
+        },
+        {
+          "label": "Age",
+          "description": "Every age, or the range as typed, such as 6 months to under 1 year, From 7 years or Under 6 months. The lower age is included and the upper age is not. Sortable by the lower age."
+        },
+        {
+          "label": "Breed",
+          "description": "Every breed when none is set, otherwise the breed's name. Sortable. Hidden by default on narrow screens until you show it in Columns."
+        },
+        {
+          "label": "Limits",
+          "description": "The limits exactly as typed, with the unit: 5.50 to 16.50 mg/dL, Up to 110 mg/dL when only a high limit is given, or From 10 U/L when only a low limit is given. Demonstration values appears beside it for an invented interval. Sortable by the low limit."
+        },
+        {
+          "label": "In use from",
+          "description": "The first day results are compared with the interval, as year-month-day. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Ends on",
+          "description": "The first day the interval no longer applies, or a dash when no end is given. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Status",
+          "description": "In use, Not yet in use or Ended on today's date. Not sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all intervals and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching intervals, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Component column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "The product ships no reference intervals: a new laboratory starts with none, and the list says No reference intervals yet, with New interval for those who may add one. The demonstration's intervals are invented, marked Demonstration values here and on every page that shows one, and must not be used to interpret results.",
+        "When nothing matches the search and filters, the list says No intervals match these filters. An invalid filter shows no rows and the message Correct the highlighted filter above. No intervals are hidden by an invalid filter.",
+        "An interval is never deleted. Ending it is the only way it stops applying, and ended intervals stay in the list and keep the results that were compared with them."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/interval_views.py",
+    "catalog/interval_forms.py",
+    "catalog/interval_models.py",
+    "catalog/intervals.py",
+    "catalog/permissions.py",
+    "catalog/demo_intervals.py",
+    "catalog/templates/catalog/interval_list.html"
+  ]
+}

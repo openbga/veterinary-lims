@@ -48,6 +48,7 @@ DEMO_NOTICE = (
     "intervals for any population and must not be used to interpret results."
 )
 LABELS = {"source": "Source", "valid_to": "Ends on"}
+EMPTY = {"source": "Not recorded", "valid_to": "No end"}
 
 
 def _errors(form, exc):
@@ -115,7 +116,7 @@ def _history(interval):
     for event in events:
         before, after = event.before or {}, event.after or {}
         changes = [
-            (label, before.get(name) or "Not recorded", after.get(name) or "Not recorded")
+            (label, before.get(name) or EMPTY[name], after.get(name) or EMPTY[name])
             for name, label in LABELS.items()
             if event.action.endswith(".updated") and before.get(name) != after.get(name)
         ]

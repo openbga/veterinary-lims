@@ -1,0 +1,150 @@
+{
+  "id": "catalog-interval-form-new",
+  "routes": [
+    "catalog:interval-create"
+  ],
+  "title": "New reference interval",
+  "purpose": "Add a reference interval for a numeric component: the species and, where the limits differ, the sex, age range and breed it is for, its limits, its source and the first day it is in use.",
+  "summary": "Add the limits a numeric component's results are compared with, for a species and, where they differ, a sex, age range or breed. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add an interval for a species",
+      "steps": [
+        "Choose the [[Component]] and the [[Species]]. Leave [[Sex]], the ages and [[Breed]] as they are to cover every animal of the species.",
+        "Enter [[Low limit]] and [[High limit]], the [[Source]] and [[In use from]].",
+        "Select [[Add interval]]. The interval's page opens."
+      ]
+    },
+    {
+      "title": "Add an interval for a sex, age range or breed",
+      "steps": [
+        "Choose the [[Component]] and [[Species]], then set [[Sex]], [[Breed]] or an age range with its unit.",
+        "Enter the limits, the source and the first day, and select [[Add interval]]."
+      ]
+    },
+    {
+      "title": "Add an interval with only one limit",
+      "steps": [
+        "Enter only [[High limit]] (an upper limit) or only [[Low limit]], and leave the other empty."
+      ]
+    },
+    {
+      "title": "Replace an interval that has changed",
+      "steps": [
+        "First end the old interval from its page, today at the latest.",
+        "Then add the new one with [[In use from]] on the day the old one ends."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Limits are kept exactly as typed, so 0.50 stays 0.50. The interval is in the component's unit, and what you save here cannot be edited later: only the source and the end can be changed.",
+    "The most specific matching interval applies: breed first, then age range, then sex. Leave a detail empty to cover every animal.",
+    "Two intervals that would match the same animal on the same day with equal specificity cannot both be saved. The message names the other one.",
+    "Ages are typed in days, weeks, months or years. The lower age is included and the upper age is not.",
+    "The product ships no reference intervals. Saving one records the limits as typed; nothing checks them against a study or approves them."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Result, Subject, Limits, and Source and dates. Adding an interval asks for no reason. An interval cannot be changed after it is saved except for its source and end, so check the values before saving. The page can be opened with a component already chosen from a link."
+      ],
+      "items": [
+        {
+          "label": "Component",
+          "description": "Required. The choices are the active numeric components of active tests, grouped by test and shown as the component's name with its unit, or no unit. The interval is in that unit. A component that is not numeric is refused with Reference intervals are kept for numeric components only. A retired component or test is refused: This component is retired. Choose an active one. and This component's test is retired. Choose a component of an active test."
+        },
+        {
+          "label": "Species",
+          "description": "Required. The choices are active species. When the test names the species it is offered for, another species is refused with the test's name followed by is not offered for and the species. A test that names none accepts any species."
+        },
+        {
+          "label": "Sex",
+          "description": "Optional; Every sex when empty. The choices are Male, intact or castrated; Female, intact or spayed; Castrated male; and Spayed female. Male and Female also cover castrated and spayed animals. Castrated male and Spayed female are refused for a species that does not use them, with a message listing the sexes it uses."
+        },
+        {
+          "label": "Age from",
+          "description": "Optional. The youngest age in the range, included. A number of zero or more with up to 2 decimal places, typed with its unit."
+        },
+        {
+          "label": "Age from Unit",
+          "description": "Days, Weeks, Months or Years. Required when an age is typed: Choose the unit of this age. A month counts as 30.4375 days and a year as 365.25 days, so 12 months and 1 year are the same age."
+        },
+        {
+          "label": "Age under",
+          "description": "Optional. The range stops below this age, so the age itself is not in the range. Typed like Age from, with its own Unit. Leave both ages empty for an interval that covers every known age; with only one, the range is open at the other end."
+        },
+        {
+          "label": "Age rules",
+          "description": "The upper age must be above the lower age: The upper age must be above the lower age. An age range from 0 with no upper age covers every known age, so it is refused: leave both ages empty. An animal whose age is not known matches only intervals with no age range."
+        },
+        {
+          "label": "Breed",
+          "description": "Optional; Every breed when empty. The choices are active breeds of active species, grouped by species. A breed of another species than the one chosen is refused: Choose a breed of the species, or none. A retired breed is refused. An animal whose breed is unknown matches only intervals with no breed."
+        },
+        {
+          "label": "Low limit",
+          "description": "Optional when a high limit is given. Kept as typed, with up to 6 decimal places and 12 digits before the point. Giving neither limit is refused: Give a low limit, a high limit or both."
+        },
+        {
+          "label": "High limit",
+          "description": "Optional when a low limit is given. Kept as typed. The low limit cannot be above the high limit: The low limit cannot be above the high limit."
+        },
+        {
+          "label": "Source",
+          "description": "Required, up to 200 characters. Where the limits come from, as the laboratory writes it: its own study, a manufacturer's insert or a publication. Surrounding spaces are removed. It can be corrected later."
+        },
+        {
+          "label": "In use from",
+          "description": "Required; today when the form opens. The first day results are compared with this interval. It cannot be changed after saving."
+        },
+        {
+          "label": "Ends on",
+          "description": "Optional. The first day the interval no longer applies, so the interval is not used on that day. It must be after In use from: The end must be after the first day in use. An end can also be given or moved later from the interval's page."
+        }
+      ]
+    },
+    {
+      "title": "Matching and conflicts",
+      "paragraphs": [
+        "For an animal on a day, the most specific interval in use applies: one with a breed beats any without; among those alike in breed, one with an age range beats one without; among those alike in both, Castrated male or Spayed female beats Male or Female, which beats every sex. An animal of unknown sex, age or breed matches only intervals that do not set one.",
+        "Two intervals of one component and species are refused together when some animal on some day would match both equally: the same sex setting, the same breed setting, both without an age range or with overlapping ranges, and overlapping days in use. The message reads Another interval already applies to the same animals on some of the same days, and is as specific as this one, then describes the other, and says to end it first or narrow this one by sex, age, breed or dates. The check is repeated in the database, so two people saving a conflicting pair at once are decided one after the other."
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Add interval",
+          "description": "Saves and opens the interval's page with the message Reference interval added. The addition is audited with the person and time. If a field is wrong, the form shows the message on that field and saves nothing."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Reference intervals list without saving."
+        },
+        {
+          "label": "Nothing is deleted",
+          "description": "No interval is ever deleted. To replace one, end it from its page and add another."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/interval_views.py",
+    "catalog/interval_forms.py",
+    "catalog/interval_models.py",
+    "catalog/intervals.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0006_reference_interval_rules.py",
+    "catalog/templates/catalog/interval_form.html",
+    "templates/core/record_form.html",
+    "animals/vocabulary.py",
+    "catalog/tests/test_intervals.py",
+    "catalog/tests/test_interval_views.py"
+  ]
+}

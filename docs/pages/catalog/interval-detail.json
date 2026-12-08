@@ -1,0 +1,171 @@
+{
+  "id": "catalog-interval-detail",
+  "routes": [
+    "catalog:interval-detail"
+  ],
+  "title": "Reference interval",
+  "purpose": "See one reference interval: who it is for, its limits and unit, its source, the days it is in use and its recorded changes.",
+  "summary": "One reference interval: the animals it is for, its limits and unit, where they come from, the days it is in use and what has changed. Supervisors and Administrators can correct the source or end it.",
+  "tasks": [
+    {
+      "title": "Read what an interval applies to",
+      "steps": [
+        "Read the [[Interval]] panel: component, species, sex, age and breed say who it is for, and [[Limits as printed]] shows the limits with the unit."
+      ]
+    },
+    {
+      "title": "See whether it is in use",
+      "steps": [
+        "Look at the status under the title: In use, Not yet in use or Ended. Read [[In use from]] and [[Ends on]] for the dates."
+      ]
+    },
+    {
+      "title": "Check which interval applies to an animal",
+      "steps": [
+        "Select [[Which interval applies]]. The test and species are already filled in.",
+        "Describe the animal and select [[Show intervals]]."
+      ]
+    },
+    {
+      "title": "Correct the source or end the interval",
+      "steps": [
+        "Select [[Edit interval]].",
+        "Change [[Source]] or give [[Ends on]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Replace wrong limits",
+      "steps": [
+        "Edit the interval and set [[Ends on]] to today at the latest, then select [[Save changes]].",
+        "Add a new interval with the right limits from the list."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit interval]]; the server refuses other roles.",
+    "What the interval applies to, its limits, unit and first day never change. Only the source and the end can, each with a reason.",
+    "An interval marked [[Demonstration values]] is invented for the demonstration and must not be used to interpret results. The product ships no reference intervals.",
+    "An end is the first day the interval no longer applies. It is today or later and is never removed, so what applied on a past day stays as it was.",
+    "An interval is never deleted. A result that names it always finds it, with its limits as they were."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Status",
+          "description": "In use when the first day has come and no end has been reached; Not yet in use when the first day is still ahead; Ended when the end is today or earlier; Never in use when it was ended on its own first day. Worked out from today's date, not recorded."
+        },
+        {
+          "label": "Demonstration values",
+          "description": "Shown beside the status for an interval invented for the demonstration, with a notice at the top of the page saying the values are not reference intervals for any population and must not be used to interpret results."
+        },
+        {
+          "label": "Test",
+          "description": "The name of the component's test, shown in the header."
+        },
+        {
+          "label": "Which interval applies",
+          "description": "Opens the preview with this interval's test and species filled in. Shown to every staff role."
+        },
+        {
+          "label": "Edit interval",
+          "description": "Opens the form to correct the source or give the end. Shown to Laboratory supervisors and Administrators only, including for an ended interval, whose source can still be corrected. The server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Interval panel",
+      "items": [
+        {
+          "label": "Component",
+          "description": "The numeric component the interval is for, with its code."
+        },
+        {
+          "label": "Test",
+          "description": "The component's test; its name opens the test's page."
+        },
+        {
+          "label": "Species",
+          "description": "The species the interval is for."
+        },
+        {
+          "label": "Sex",
+          "description": "Every sex when none is set. Male covers males and castrated males; Female covers females and spayed females; Castrated male and Spayed female cover only those animals. An animal whose sex is unknown matches only an interval that sets no sex."
+        },
+        {
+          "label": "Age",
+          "description": "Every age, or the range as typed, in days, weeks, months or years. It includes the lower age and excludes the upper age. An animal whose age is unknown matches only an interval with no age range. Kept in days internally: a month counts as 30.4375 days and a year as 365.25."
+        },
+        {
+          "label": "Breed",
+          "description": "Every breed, or one breed of the species. An animal whose breed is unknown or not listed matches only an interval that sets no breed."
+        },
+        {
+          "label": "Low limit",
+          "description": "The lower limit exactly as typed (0.50 stays 0.50), or None (open) when only a high limit was given."
+        },
+        {
+          "label": "High limit",
+          "description": "The upper limit exactly as typed, or None (open) when only a low limit was given."
+        },
+        {
+          "label": "Unit",
+          "description": "The component's unit when the interval was added, or No unit. It never changes, and a component's unit cannot be changed while one of its intervals has not ended."
+        },
+        {
+          "label": "Limits as printed",
+          "description": "The limits as they read with the unit: 5.50 to 16.50 mg/dL, Up to 110 mg/dL or From 10 U/L."
+        },
+        {
+          "label": "Source",
+          "description": "Where the limits come from, as the laboratory wrote it. This is the one descriptive detail that can be corrected."
+        },
+        {
+          "label": "In use from",
+          "description": "The first day results are compared with the interval, as year-month-day. It never changes."
+        },
+        {
+          "label": "Ends on",
+          "description": "The first day the interval no longer applies, so the interval is not used on that day, or No end given."
+        },
+        {
+          "label": "Added",
+          "description": "When the interval was added, as year-month-day and time, and the person who added it."
+        }
+      ]
+    },
+    {
+      "title": "Which interval applies",
+      "paragraphs": [
+        "For one animal on one day, among the intervals of its component and species that are in use that day and match its sex, age and breed, the most specific applies: one with a breed first, then one with an age range, then by sex, where Castrated male or Spayed female is above Male or Female, which is above every sex. Two intervals that would match the same animal on the same day with equal specificity cannot both be saved.",
+        "An interval is in use on its first day and not on its end day. Ending one today stops it from today and leaves earlier days as they were."
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to the interval, oldest first, with the person, the time and the reason. Titles read Interval added, End given, End moved or Interval changed (the source, or the source and the end together). Changes list Source and Ends on with their values before and after, No end where no end was given. Adding an interval asks for no reason, so that entry may show none. With no entry the panel says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The page and its history are read together, so they agree. An interval cannot be deleted, and the database refuses a change to what it applies to, its limits, unit or first day, the removal of an end, and a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/interval_views.py",
+    "catalog/interval_models.py",
+    "catalog/intervals.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0006_reference_interval_rules.py",
+    "catalog/templates/catalog/interval_detail.html",
+    "catalog/tests/test_interval_views.py"
+  ]
+}

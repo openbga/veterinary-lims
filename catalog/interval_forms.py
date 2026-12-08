@@ -238,8 +238,12 @@ class IntervalEditForm(GroupedForm, StyledForm, forms.Form):
 
 
 class IntervalFilter(SearchFilter):
+    # Every test, so that a test's page can link to its intervals whatever it reports.
     test = forms.ModelChoiceField(
-        queryset=Test.objects.none(), required=False, empty_label="Any test", label="Test"
+        queryset=Test.objects.order_by("name", "pk"),
+        required=False,
+        empty_label="Any test",
+        label="Test",
     )
     species = forms.ModelChoiceField(
         queryset=Species.objects.order_by("common_name", "pk"),
@@ -248,12 +252,6 @@ class IntervalFilter(SearchFilter):
         label="Species",
     )
     status = forms.ChoiceField(required=False, choices=STATUS_CHOICES, label="Status")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["test"].queryset = Test.objects.filter(
-            Exists(Component.objects.filter(test=OuterRef("pk"), kind=ResultKind.NUMERIC))
-        ).order_by("name", "pk")
 
 
 class IntervalPreviewForm(StyledForm, forms.Form):

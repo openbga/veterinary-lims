@@ -118,6 +118,10 @@
           "description": "Opens the form to add a component. Shown to Laboratory supervisors and Administrators while the test is active. For a retired test those roles see Reactivate the test to add components instead."
         },
         {
+          "label": "Reference intervals",
+          "description": "Opens the Reference intervals list filtered to this test, to see the limits its numeric components' results are compared with. Shown to every staff role, whether or not the test is active."
+        },
+        {
           "label": "Order",
           "description": "The print order of the line: lower numbers first."
         },

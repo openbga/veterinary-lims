@@ -1,0 +1,127 @@
+{
+  "id": "catalog-interval-form-edit",
+  "routes": [
+    "catalog:interval-edit"
+  ],
+  "title": "Edit reference interval",
+  "purpose": "Correct a reference interval's source or give it an end. What it applies to, its limits, unit and first day never change.",
+  "summary": "Correct where an interval's limits come from, or end it. What it applies to, its limits and its first day cannot be changed. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Correct the source",
+      "steps": [
+        "Change [[Source]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "End an interval",
+      "steps": [
+        "Set [[Ends on]] to the first day the interval should no longer apply: today or later.",
+        "Write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Change an end that has not been reached",
+      "steps": [
+        "Set [[Ends on]] to another day, today or later, write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Withdraw an interval that never started",
+      "steps": [
+        "For an interval whose first day is still ahead, set [[Ends on]] to that same day, write the reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Limits, species, sex, age, breed, unit and first day are shown above the form and never change. To change one, end this interval and add another.",
+    "An end is today or later, is never removed, and is fixed once its day has come: what applied on a past day stays as it was.",
+    "Moving an end later is refused when another interval would then match the same animals on the same days with equal specificity.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the interval after you opened the form, saving is refused.",
+    "An interval is never deleted. Ending it is the only way it stops applying."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Source, End and Change record. Above it, the page names the component and test, the animals the interval is for, its limits and its first day, with the line that what an interval applies to, its limits and its first day never change: end it and add another. An interval marked Demonstration values shows the demonstration notice."
+      ],
+      "items": [
+        {
+          "label": "Source",
+          "description": "Required, up to 200 characters. Where the limits come from, as the laboratory writes it. Surrounding spaces are removed. It can still be corrected after the interval has ended."
+        },
+        {
+          "label": "Ends on",
+          "description": "Optional while no end is given or while the end is still ahead. The first day the interval no longer applies. Results already entered keep the limits they were compared with. It is today or later, and cannot be before the first day in use. Once the end has come (today or earlier) the field is disabled and reads This interval has ended. Its end no longer changes."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required. Kept with the change in the interval's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "End rules",
+      "items": [
+        {
+          "label": "Past end",
+          "description": "An end before today is refused: An end is today or later: what applied on a day already past stays as it was."
+        },
+        {
+          "label": "Before the first day",
+          "description": "An end before the interval's first day is refused: The end cannot be before the first day in use, followed by that day."
+        },
+        {
+          "label": "Equal to the first day",
+          "description": "Allowed, for an interval whose first day is today or later: it is withdrawn before it was ever used and shows as Never in use."
+        },
+        {
+          "label": "Removing an end",
+          "description": "Clearing an end that was given is refused: An end, once given, is never removed. An end can be moved to another day while it has not been reached."
+        },
+        {
+          "label": "Ended interval",
+          "description": "When the end is today or earlier the end no longer changes: a submission is refused with This interval has ended. Its end no longer changes."
+        },
+        {
+          "label": "Conflicts",
+          "description": "Moving an end later is refused, with the other interval named, when another interval of the component and species would then match some animal on some day equally."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Save changes",
+          "description": "Saves and returns to the interval's page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason, and the history shows End given, End moved or Interval changed. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the interval's page without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the interval changed after you opened the form, saving is refused with This interval changed. Reload and review the current record. Reload the page to see the current source and end, then repeat your change."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/interval_views.py",
+    "catalog/interval_forms.py",
+    "catalog/intervals.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0006_reference_interval_rules.py",
+    "catalog/templates/catalog/interval_form.html",
+    "templates/core/record_form.html",
+    "catalog/tests/test_intervals.py",
+    "catalog/tests/test_interval_views.py"
+  ]
+}
