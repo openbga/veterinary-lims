@@ -104,7 +104,7 @@
         },
         {
           "label": "Identifier",
-          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
+          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
         },
         {
           "label": "Active",
@@ -116,7 +116,7 @@
         },
         {
           "label": "This is a different animal: save anyway",
-          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits, however spaced, punctuated or capitalised. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it. Editing checks this only when you reactivate an animal. The confirmation is kept in the history. Ticking it confirms the animals the notice lists; if another animal took the identifier meanwhile, the form asks again."
+          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it: it confirms exactly what the notice showed, and if the identifier or its holders changed meanwhile the notice is shown again with the box cleared. Editing checks this only when you reactivate an animal. The confirmation is kept in the history."
         }
       ]
     },

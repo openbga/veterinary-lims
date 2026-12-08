@@ -9,8 +9,16 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from django.db import IntegrityError, connection, connections, transaction
 
-from animals.models import Animal, AnimalIdentifier, AnimalNumberCounter, Breed, Species
+from animals.models import (
+    Animal,
+    AnimalIdentifier,
+    AnimalNumberCounter,
+    Breed,
+    Species,
+    identifier_key,
+)
 from animals.services import DuplicateIdentifier, add_identifier, create_animal
+from animals.tests.confirming import confirmed
 from clients.models import Client
 
 CHIP = "985112003456789"
@@ -212,10 +220,12 @@ def test_an_identifier_can_be_deactivated_and_reactivated_by_sql(identifier):
 
 
 def insert_identifier(animal, scheme, value):
+    """A raw insert, supplying the matching key as a writer outside the application must: the
+    database does not compute it (animals.models.identifier_key is the rule)."""
     run(
-        "INSERT INTO animals_animalidentifier (animal_id, scheme, value, is_active, revision, "
-        "created_at) VALUES (%s, %s, %s, true, 1, now())",
-        [animal.pk, scheme, value],
+        "INSERT INTO animals_animalidentifier (animal_id, scheme, value, value_key, is_active, "
+        "revision, created_at) VALUES (%s, %s, %s, %s, true, 1, now())",
+        [animal.pk, scheme, value, identifier_key(value)],
     )
 
 
@@ -232,8 +242,8 @@ def insert_identifier(animal, scheme, value):
         ("microchip", "98511200345678X", "animal_identifier_microchip_format"),
         ("ear_tag", "---", "animal_identifier_value"),
         ("ear_tag", "", "animal_identifier_value"),
-        ("ear_tag", " T1", "animal_identifier_value"),
-        ("ear_tag", "T1 ", "animal_identifier_value"),
+        ("ear_tag", " T1", "animal_identifier_trimmed"),
+        ("ear_tag", "T1 ", "animal_identifier_trimmed"),
         ("collar", "T1", "animal_identifier_scheme"),
     ],
 )
@@ -258,14 +268,22 @@ def test_the_database_accepts_an_identifier_in_the_right_format(animal, scheme, 
     insert_identifier(animal, scheme, value)
     stored = AnimalIdentifier.objects.get()
     assert stored.value == value
-    assert stored.value_key.isalnum() and stored.value_key == stored.value_key.upper()
+    assert stored.value_key.isalnum() and stored.value_key == identifier_key(value)
 
 
 @pytest.mark.django_db
-def test_the_value_key_is_generated_and_cannot_be_written(identifier):
+def test_the_value_key_is_written_by_every_save_and_raw_sql_is_not_checked_for_it(identifier):
+    # The key is the application's rule, written from the value on every save; by design the
+    # database does not classify Unicode, so a raw write may store a key that does not match.
     assert identifier.value_key == CHIP
-    with pytest.raises(Exception, match="generated|cannot|can only"), transaction.atomic():
-        run("UPDATE animals_animalidentifier SET value_key = 'X' WHERE id = %s", [identifier.pk])
+    run("UPDATE animals_animalidentifier SET value_key = 'x' WHERE id = %s", [identifier.pk])
+    identifier.refresh_from_db()
+    assert identifier.value_key == "x"
+    identifier.save()
+    identifier.refresh_from_db()
+    assert identifier.value_key == CHIP
+    with pytest.raises(IntegrityError, match="animal_identifier_value"), transaction.atomic():
+        run("UPDATE animals_animalidentifier SET value_key = '' WHERE id = %s", [identifier.pk])
 
 
 @pytest.mark.django_db
@@ -554,12 +572,10 @@ def test_the_second_of_two_concurrent_identical_identifiers_saves_once_confirmed
         assert locked.wait(15)
         two = other_thread(
             pool,
-            lambda: add_identifier(
-                actor=actor,
-                animal_id=second.pk,
-                scheme="microchip",
-                value=CHIP,
-                confirm_duplicates=True,
+            lambda: confirmed(
+                lambda **c: add_identifier(
+                    actor=actor, animal_id=second.pk, scheme="microchip", value=CHIP, **c
+                )
             ),
         )
         assert blocked(two)

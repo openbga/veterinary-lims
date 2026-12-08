@@ -56,7 +56,7 @@
         },
         {
           "label": "Identifier",
-          "description": "Required, up to 60 characters, exactly as written on the tag, chip or form. Surrounding spaces are removed; the rest is kept as typed, and search finds it however it is spaced. An AIN must be 15 digits, for example 840 003 456 789 012, and a microchip number 9 to 15 digits; otherwise saving is refused with the rule. Any other scheme needs at least one letter or digit."
+          "description": "Required, up to 60 characters, exactly as written on the tag, chip or form. Surrounding spaces are removed; the rest is kept as typed. It is compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN must be 15 digits, for example 840 003 456 789 012, and a microchip number 9 to 15 digits; otherwise saving is refused with the rule. Any other scheme needs at least one letter or digit."
         },
         {
           "label": "Add identifier",
@@ -68,7 +68,7 @@
         },
         {
           "label": "Already held by this animal",
-          "description": "Adding an identifier of the same scheme and the same letters and digits as one of this animal's active identifiers is refused with This animal already has this identifier. Capitals and spacing do not make it different."
+          "description": "Adding an identifier with the same scheme and the same letters and digits as one of this animal's active identifiers is refused with This animal already has this identifier. Capitals, accents written another way, full-width digits, spacing and punctuation do not make it different."
         }
       ]
     },
@@ -113,7 +113,7 @@
         },
         {
           "label": "This is a different animal: save anyway",
-          "description": "Offered only after that notice. Tick it and save again to record the identifier anyway; it confirms the animals the notice lists. If another animal took the identifier meanwhile, the notice lists it and asks again. The history keeps which animals you confirmed."
+          "description": "Offered only after that notice. Tick it and save again to record the identifier anyway: it confirms exactly what the notice showed. If the value or scheme changed, or another animal took or let go of the identifier meanwhile, the notice is shown again with the box cleared. The history keeps which animals you confirmed."
         },
         {
           "label": "Scope",

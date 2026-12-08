@@ -80,13 +80,12 @@ def test_sealed_demo_can_reverse_restore_and_reset(demo_env):
     call_command("seed_demo", verbosity=0)
     assert seed_state() == state and AuditEvent.objects.count() == count
     try:
-        migrate(TABLES)
-        assert seed_state() == state
-        migrate(RULES)
-        assert seed_state() == state
-        # Ruling AN-04: unapplying 0003 refuses while animals or their audit events exist.
-        with pytest.raises(DatabaseError, match="Refusing to unapply animals.0003"):
-            migrate(PREVIOUS)
+        # Ruling AN-04 and round two, ruling 3: with animals recorded, every unapply (to 0003, to
+        # 0004 or further) refuses at 0005, keeping every rule and every row.
+        for target in (TABLES, "0004_animal_database_rules", PREVIOUS):
+            with pytest.raises(DatabaseError, match="Refusing to unapply animals.0005"):
+                migrate(target)
+            assert seed_state() == state
         assert Animal._meta.db_table in connection.introspection.table_names()
         assert seed_state() == state
     finally:
@@ -101,9 +100,10 @@ def test_sealed_demo_can_reverse_restore_and_reset(demo_env):
 @pytest.mark.django_db(transaction=True, reset_sequences=True)
 def test_reapplied_schema_keeps_old_audit_history_off_new_patient(demo_env):
     call_command("seed_demo", verbosity=0)
-    # Ruling AN-04: the reverse is refused, so the earlier patients and their events stay.
+    # Ruling AN-04: the reverse is refused (at 0005, round two), so the earlier patients and
+    # their events stay.
     try:
-        with pytest.raises(DatabaseError, match="Refusing to unapply animals.0003"):
+        with pytest.raises(DatabaseError, match="Refusing to unapply animals.0005"):
             migrate(PREVIOUS)
     finally:
         migrate(RULES)

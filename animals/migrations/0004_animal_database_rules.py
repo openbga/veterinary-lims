@@ -5,36 +5,18 @@ species' breeds, and it is deactivated, never deleted. An identifier keeps its i
 keeps its scheme and value as written: a wrong one is deactivated and the right one added. The
 counter only grows (core.numbering), so a number is never given twice. animals.services refuses
 these changes earlier, with a message; the database refuses them whatever path makes the change
-(a save, queryset.update, raw SQL). reset_demo, and the test runner's flush, empty the tables with
+(a save, queryset.update, raw SQL). Applying it over animals whose breed is of another species,
+and unapplying it while animals or their history exist, are refused (animals.migration_rules).
+reset_demo, and the test runner's flush, empty the tables with
 TRUNCATE, which fires no trigger.
 """
 
 from django.db import migrations
 
+from animals.migration_rules import CHECK_BREEDS, keep_recorded_animals
 from core.numbering import counter_rules_sql
 
 COUNTER_CREATE, COUNTER_DROP = counter_rules_sql("animals_animalnumbercounter")
-
-# Applied over animals recorded while only 0003 was applied, the breed rule would hold for new
-# writes only: refused instead, naming how many animals break it, so they are corrected first.
-CHECK_EXISTING = """
-DO $$
-DECLARE
-    mismatched bigint := (
-        SELECT count(*) FROM animals_animal AS a
-        JOIN animals_breed AS b ON b.id = a.breed_id
-        WHERE b.species_id <> a.species_id
-    );
-BEGIN
-    IF mismatched > 0 THEN
-        RAISE EXCEPTION
-            '% animals have a breed of another species. Correct their breed or species, then '
-            'apply animals.0004 again.', mismatched
-            USING ERRCODE = 'check_violation';
-    END IF;
-END;
-$$;
-"""
 
 CREATE = """
 CREATE FUNCTION animals_animal_identity_is_fixed() RETURNS trigger AS $$
@@ -122,7 +104,11 @@ class Migration(migrations.Migration):
     dependencies = [("animals", "0003_animals_and_identifiers")]
 
     operations = [
-        migrations.RunSQL(CHECK_EXISTING, migrations.RunSQL.noop),
+        # Applied over animals recorded while only 0003 was applied, the breed rule would hold for
+        # new writes only: refused instead, naming how many animals break it.
+        migrations.RunSQL(CHECK_BREEDS, migrations.RunSQL.noop),
         migrations.RunSQL(CREATE, DROP),
         migrations.RunSQL(COUNTER_CREATE, COUNTER_DROP),
+        # Unapplying refuses while animals or their history exist, before any rule is dropped.
+        migrations.RunSQL(migrations.RunSQL.noop, keep_recorded_animals("0004")),
     ]

@@ -1,10 +1,13 @@
 """A species and a breed keep their id, as an animal does: their history is recorded under it.
 
 Replaces the triggers of migration 0002 with ones that also refuse a change of id; unapplying
-this migration puts 0002's back. Nothing else changes.
+this migration puts 0002's back, and refuses while animals or their history exist. Nothing else
+changes.
 """
 
 from django.db import migrations
+
+from animals.migration_rules import keep_recorded_animals
 
 SPECIES = """
 CREATE OR REPLACE FUNCTION animals_species_code_is_fixed() RETURNS trigger AS $$
@@ -86,4 +89,9 @@ CREATE TRIGGER animals_breed_identity_is_fixed
 class Migration(migrations.Migration):
     dependencies = [("animals", "0004_animal_database_rules")]
 
-    operations = [migrations.RunSQL(SPECIES, PREVIOUS)]
+    operations = [
+        migrations.RunSQL(SPECIES, PREVIOUS),
+        # Unapplying refuses while animals or their history exist, as 0003 and 0004 do, so a
+        # refused unapply stops here, before any rule is dropped.
+        migrations.RunSQL(migrations.RunSQL.noop, keep_recorded_animals("0005")),
+    ]

@@ -37,7 +37,7 @@
   ],
   "good_to_know": [
     "Every staff role can read this list. Only Client services staff, Technologists, Supervisors and Administrators see [[New animal]]. Portal accounts and accounts without a laboratory role are refused.",
-    "Search finds an identifier however it was spaced or hyphenated, and it also finds identifiers that have been deactivated.",
+    "Search finds an identifier by its letters and digits, of any script and ignoring capitals, spaces and punctuation, including identifiers that have been deactivated.",
     "A deactivated animal stays in the list and on the records that name it. It is not offered for new records.",
     "The newest animal is listed first until you choose another sort."
   ],
@@ -47,7 +47,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the animal's name or number, ignoring capitals, or part of any of its identifiers, active or inactive. For identifiers only the letters and digits count, so 840003456789012 finds 840 003 456 789 012 and AB-123 finds ab 123. An animal with several matching identifiers is listed once."
+          "description": "Matches part of the animal's name or number, ignoring capitals, or part of any of its identifiers, active or inactive. Identifiers are compared by their letters and digits only, of any script and ignoring capitals, spaces and punctuation, so 840003456789012 finds 840 003 456 789 012 and AB-123 finds ab 123. A search of punctuation alone finds no identifier. An animal with several matching identifiers is listed once."
         },
         {
           "label": "Status",

@@ -7,6 +7,7 @@ import pytest
 from django.urls import reverse
 
 from animals.services import add_identifier, create_animal
+from animals.tests.confirming import confirmed as confirming
 from animals.tests.test_animal_views import edit_data
 from core.models import AuditEvent
 
@@ -48,12 +49,10 @@ def test_duplicate_confirmation_applies_to_animals_the_person_saw(client, keeper
     first = client.post(url, data)
     assert first.status_code == 200 and original.number in first.content.decode()
     assert additional.number not in first.content.decode()
-    add_identifier(
-        actor=keeper,
-        animal_id=additional.pk,
-        scheme="ear_tag",
-        value="t 09",
-        confirm_duplicates=True,
+    confirming(
+        lambda **c: add_identifier(
+            actor=keeper, animal_id=additional.pk, scheme="ear_tag", value="t 09", **c
+        )
     )
     # Submit the form actually offered, including its hidden fields.
     form = first.context["form"]

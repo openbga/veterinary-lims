@@ -13,13 +13,14 @@ Its changes go through animals.services too; the database rules are in migration
 """
 
 import re
+import unicodedata
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models import F, Func, Q
-from django.db.models.functions import Lower
+from django.db.models import F, Q
+from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 
 from core.numbering import Counter
@@ -296,18 +297,21 @@ class Animal(models.Model):
         )
 
 
-class IdentifierKey(Func):
-    """An identifier as it is compared: its letters and digits, any script, in capitals, with
-    spaces, hyphens, slashes and other punctuation left out (so "985 112-003" and "985112003" are
-    one identifier, and "Ø 17" and "Æ 17" two). Worked out by PostgreSQL with its built-in
-    pg_c_utf8 collation, whose Unicode character classes and case mapping are the same whatever
-    locale the database was created with (PostgreSQL 17 or later). Used for the stored
-    AnimalIdentifier.value_key and, on the text being looked for, by animals.selectors."""
+KEY_MAX = 240
+NO_LETTER_OR_DIGIT = "An identifier needs at least one letter or digit."
+KEY_TOO_LONG = "This identifier is too long to compare. Shorten it."
 
-    template = (
-        "UPPER(REGEXP_REPLACE((%(expressions)s) COLLATE \"pg_c_utf8\", '[^[:alnum:]]', '', 'g'))"
-    )
-    output_field = models.CharField()
+
+def identifier_key(value):
+    """An identifier as it is compared, the one rule every path uses (the stored
+    AnimalIdentifier.value_key, search, the duplicate check, the forms): Unicode NFKC
+    normalization, case folding (normalized again), then only the characters str.isalnum()
+    accepts. So "ß" and "ẞ" match, composed and decomposed accents match, full-width digits match
+    ASCII digits, digits of another script stay themselves, and spaces and punctuation are
+    ignored. The value itself is stored as written."""
+    text = unicodedata.normalize("NFKC", value or "")
+    text = unicodedata.normalize("NFKC", text.casefold())
+    return "".join(character for character in text if character.isalnum())
 
 
 class IdentifierScheme(models.TextChoices):
@@ -337,6 +341,15 @@ FORMAT_ERRORS = {
 }
 
 
+class IdentifierQuerySet(models.QuerySet):
+    def bulk_create(self, objs, *args, **kwargs):
+        """Write each identifier's matching key, as save() does, before inserting them."""
+        objs = list(objs)
+        for obj in objs:
+            obj.value_key = identifier_key(obj.value)
+        return super().bulk_create(objs, *args, **kwargs)
+
+
 class AnimalIdentifier(models.Model):
     """One identifier an animal carries: its scheme and its value exactly as written, apart from
     surrounding spaces. The value never changes (migration 0004): a wrong one is deactivated, with
@@ -351,11 +364,12 @@ class AnimalIdentifier(models.Model):
         help_text="Exactly as written on the tag, chip or form, apart from spaces before or "
         "after it. Compared by its letters and digits only.",
     )
-    value_key = models.GeneratedField(
-        expression=IdentifierKey(F("value")),
-        output_field=models.CharField(max_length=60),
-        db_persist=True,
-    )
+    # The application's rule (identifier_key), written on every save: the database does not
+    # classify Unicode, so it checks only that the key is not empty. A row written with raw SQL
+    # can carry a key that does not match its value.
+    value_key = models.CharField(max_length=KEY_MAX, db_index=True, editable=False)
+
+    objects = IdentifierQuerySet.as_manager()
     is_active = models.BooleanField("Active", default=True)
     revision = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
@@ -371,9 +385,7 @@ class AnimalIdentifier(models.Model):
         ordering = ["-is_active", "pk"]
         constraints = [
             models.UniqueConstraint(
-                F("animal"),
-                F("scheme"),
-                IdentifierKey(F("value")),
+                fields=["animal", "scheme", "value_key"],
                 condition=Q(is_active=True),
                 name="animal_identifier_active",
                 violation_error_message="This animal already has this identifier.",
@@ -384,9 +396,14 @@ class AnimalIdentifier(models.Model):
                 violation_error_message="Choose a scheme from the list.",
             ),
             models.CheckConstraint(
-                condition=Q(value__regex=r"[A-Za-z0-9]") & Q(value__regex=r"^\S(.*\S)?$"),
+                condition=~Q(value_key=""),
                 name="animal_identifier_value",
-                violation_error_message="Write the identifier, without spaces before or after it.",
+                violation_error_message=NO_LETTER_OR_DIGIT,
+            ),
+            models.CheckConstraint(
+                condition=Q(value=Trim("value")),
+                name="animal_identifier_trimmed",
+                violation_error_message="Write the identifier without spaces before or after it.",
             ),
             models.CheckConstraint(
                 condition=~Q(scheme=IdentifierScheme.AIN) | Q(value__regex=AIN_PATTERN),
@@ -408,8 +425,18 @@ class AnimalIdentifier(models.Model):
         """The scheme as compact tables name it: AIN for the official number, else its label."""
         return "AIN" if self.scheme == IdentifierScheme.AIN else self.get_scheme_display()
 
+    def save(self, *args, **kwargs):
+        self.value_key = identifier_key(self.value)
+        super().save(*args, **kwargs)
+
     def clean(self):
         super().clean()
+        key = identifier_key(self.value)
+        if self.value and not key:
+            raise ValidationError({"value": NO_LETTER_OR_DIGIT})
+        if len(key) > KEY_MAX:
+            raise ValidationError({"value": KEY_TOO_LONG})
+        self.value_key = key
         pattern = {
             IdentifierScheme.AIN: AIN_PATTERN,
             IdentifierScheme.MICROCHIP: MICROCHIP_PATTERN,

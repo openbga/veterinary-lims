@@ -470,27 +470,46 @@ save that rolls back returns its number, so failures leave no gap. A database tr
 will use the same function with its own counter keyed by year.
 
 An identifier (`AnimalIdentifier`) is a scheme and a value stored exactly as written, apart from
-surrounding spaces (as every text field), with a generated `value_key` for search and duplicate
-checks: the value's letters and digits, of any script, in capitals. Spaces, hyphens, slashes and
-other punctuation are ignored when comparing and kept in the stored value, so `985 112-003` and
-`985112003` are one identifier and `Ø 17` and `Æ 17` two. PostgreSQL works the key out with its
-built-in `pg_c_utf8` collation (`animals.models.IdentifierKey`), whose Unicode classes and case
-mapping do not depend on the locale the database was created with; lookups use the same
-expression, so the stored key and the text searched for follow one rule. Check
-constraints hold an official animal identification number to 15 digits and a microchip number to 9
-to 15 digits, spaces between them allowed (APHIS Official Animal Identification Device Standards
-v3.1, Table 1; the NAHLN HL7 Implementation Guide v5.0, PID-3, allows any number of identifier
-systems for one animal). Before saving or reactivating an identifier, `animals.services` takes the
-organization's identifier lock (`hold_identifiers`, an advisory lock) and looks for another active
-animal of the organization holding it; the change is refused with `DuplicateIdentifier` unless the
-person confirms, and the confirmation is kept in the audit event. Triggers in
-`animals/migrations/0004_animal_database_rules.py` refuse changing an animal's id, number or
-organization, a breed of another species, changing an identifier's id, animal, scheme or value,
-and deleting either: they are deactivated. Applying 0004 over animals whose breed is of another
-species refuses and names how many. Unapplying 0003 refuses while any animal, identifier or audit
-event of one exists, since the events would attach to the animals recorded after it is applied
-again; species and breeds keep their ids the same way (migration 0005). The owner's name is personal data and stays out of audit
-payloads; the history says only that it changed.
+surrounding spaces (as every text field), with a matching key in `value_key` for search, the
+duplicate check and the same-animal uniqueness. The key is the application's rule, computed in one
+function (`animals.models.identifier_key`) and nowhere else: Unicode NFKC normalization, case
+folding (`str.casefold`, normalized again), then only the characters `str.isalnum()` accepts. So
+`ß` and `ẞ` match, composed and decomposed accents match, full-width digits match ASCII digits,
+digits of another script stay distinct, `Ø 17` and `Æ 17` are two identifiers, and spaces,
+hyphens, slashes and other punctuation are ignored (`985 112-003` and `985112003` are one). A value
+whose key is empty is refused: an identifier needs at least one letter or digit, of any script.
+The model writes the key on every save (and on `bulk_create`); the services and forms use the same
+function, and identifier search matches the key only, so a query without a letter or digit matches
+no identifier. The database does not classify Unicode: it checks only that the key is not empty,
+and its uniqueness per animal and scheme among active identifiers. By design, a row written with
+raw SQL can carry a key that does not match its value. Check constraints hold an official animal
+identification number to 15 ASCII digits and a microchip number to 9 to 15, spaces between them
+allowed (APHIS Official Animal Identification Device Standards v3.1, Table 1; the NAHLN HL7
+Implementation Guide v5.0, PID-3, allows any number of identifier systems for one animal).
+
+Before saving or reactivating an identifier, or reactivating an animal, `animals.services` takes the
+organization's identifier lock (`hold_identifiers`, an advisory lock) and looks for other active
+animals of the organization holding it. When there are any, the service raises
+`DuplicateIdentifier` with a token signed with `django.core.signing` (its own salt) over what the
+notice shows: the acting account, the organization, the animal (or "new"), and each identifier's
+scheme, matching key and the sorted ids of its holders. The page carries the token; a confirmed
+save sends it back, and the service recomputes the same facts under the lock. The confirmation
+counts only when the token verifies and every fact is equal: a changed value or scheme, a holder
+added or gone, another account's or animal's token, or a forged or missing one shows the notice
+again with the box cleared and saves nothing. The audit event names the holders the verified token
+named. Yes-or-no inputs to the services (`is_active`, `confirm_duplicates`) must be real booleans.
+
+Triggers in `animals/migrations/0004_animal_database_rules.py` refuse changing an animal's id,
+number or organization, a breed of another species, changing an identifier's id, animal, scheme or
+value, and deleting either: they are deactivated. Species and breeds keep their ids the same way
+(0005). Applying 0004 over animals whose breed is of another species refuses and names how many.
+Unapplying 0005, 0004 or 0003 refuses while any animal, identifier or audit event of one exists,
+since the events would attach to the animals recorded after it is applied again; the refusal is
+the last operation of each, so it runs first on the way down and stops before any rule is dropped.
+Each of these checks first locks the animal and identifier tables `ACCESS EXCLUSIVE`
+(`animals/migration_rules.py`), so a transaction writing to them has committed before the count
+and none writes until the migration commits. The owner's name is personal data and stays out of
+audit payloads; the history says only that it changed.
 
 `animals.selectors` gives other apps what they need without reaching into the models:
 `offered_animals` (an organization's active animals, plus those a record already names),

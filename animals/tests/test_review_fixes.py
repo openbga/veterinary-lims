@@ -17,10 +17,12 @@ from animals.services import (
     DuplicateIdentifier,
     add_identifier,
     create_animal,
+    read_confirmation,
     update_animal,
     update_identifier,
     update_species,
 )
+from animals.tests.confirming import confirmed
 from animals.tests.test_animal_views import edit_data, new_data
 from animals.tests.test_review_animal_concurrency import after_pending_change
 from clients.models import OrganizationType
@@ -42,7 +44,13 @@ def confirmed_of(identifier):
     return event.after.get("confirmed_duplicate_of")
 
 
-# --- AN-01: a confirmation covers the holders the person was shown ------------------------------
+# --- AN-01 (and round two, ruling 2): a confirmation covers what the notice showed --------------
+
+
+def shown_holders(response):
+    """The holder ids the notice's signed token names, per identifier."""
+    facts = read_confirmation(offered(response))
+    return {key: holders for _scheme, key, holders in facts["identifiers"]}
 
 
 @db
@@ -53,7 +61,7 @@ def test_a_confirmation_of_the_shown_holder_saves_and_records_only_it(client, ke
     url = reverse("animal:identifier-add", args=[target.pk])
     data = {"scheme": "ear_tag", "value": "t-09"}
     first = client.post(url, data)
-    assert offered(first) == str(holder.pk)
+    assert shown_holders(first) == {"t09": [holder.pk]}
     again = client.post(
         url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
     )
@@ -71,12 +79,10 @@ def test_a_new_holder_asks_again_with_the_box_cleared_and_both_shown(client, kee
     url = reverse("animal:identifier-add", args=[target.pk])
     data = {"scheme": "ear_tag", "value": "T09"}
     first = client.post(url, data)
-    add_identifier(
-        actor=keeper,
-        animal_id=second_holder.pk,
-        scheme="ear_tag",
-        value="T 0 9",
-        confirm_duplicates=[first_holder.pk],
+    confirmed(
+        lambda **c: add_identifier(
+            actor=keeper, animal_id=second_holder.pk, scheme="ear_tag", value="T 0 9", **c
+        )
     )
     again = client.post(
         url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
@@ -84,7 +90,7 @@ def test_a_new_holder_asks_again_with_the_box_cleared_and_both_shown(client, kee
     body = html.unescape(again.content.decode())
     assert again.status_code == 200 and not target.identifiers.exists()
     assert first_holder.number in body and second_holder.number in body
-    assert set(offered(again).split()) == {str(first_holder.pk), str(second_holder.pk)}
+    assert shown_holders(again) == {"t09": sorted([first_holder.pk, second_holder.pk])}
     assert not again.context["form"]["confirm_duplicates"].value()  # ticked again knowingly
     third = client.post(
         url, {**data, "confirm_duplicates_offered": offered(again), "confirm_duplicates": "on"}
@@ -96,28 +102,8 @@ def test_a_new_holder_asks_again_with_the_box_cleared_and_both_shown(client, kee
 
 
 @db
-def test_a_shown_holder_deactivated_meanwhile_saves_without_a_confirmation(
-    client, keeper, clinic, dog
-):
-    holder, target = (create_animal(actor=keeper, client_id=clinic.pk, species=dog) for _ in "ab")
-    add_identifier(actor=keeper, animal_id=holder.pk, scheme="ear_tag", value="T 09")
-    client.force_login(keeper)
-    url = reverse("animal:identifier-add", args=[target.pk])
-    data = {"scheme": "ear_tag", "value": "T 09"}
-    first = client.post(url, data)
-    update_animal(
-        actor=keeper, animal_id=holder.pk, expected_revision=1, reason="Sold", is_active=False
-    )
-    again = client.post(
-        url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
-    )
-    assert again.status_code == 302
-    assert confirmed_of(target.identifiers.get()) is None
-
-
-@db
-@pytest.mark.parametrize("shown", ["", "abc", "0", "99999999"])
-def test_a_confirmation_naming_no_shown_holder_asks_again(client, keeper, clinic, dog, shown):
+@pytest.mark.parametrize("shown", ["", "abc", "0", "99999999", "eyJ9:x:y"])
+def test_a_forged_or_missing_token_asks_again(client, keeper, clinic, dog, shown):
     holder, target = (create_animal(actor=keeper, client_id=clinic.pk, species=dog) for _ in "ab")
     add_identifier(actor=keeper, animal_id=holder.pk, scheme="ear_tag", value="T 09")
     client.force_login(keeper)
@@ -127,81 +113,119 @@ def test_a_confirmation_naming_no_shown_holder_asks_again(client, keeper, clinic
         url, {**data, "confirm_duplicates_offered": shown, "confirm_duplicates": "on"}
     )
     assert again.status_code == 200 and not target.identifiers.exists()
+    assert not again.context["form"]["confirm_duplicates"].value()
+
+
+def notice(call):
+    """The token of the notice `call` raises."""
+    with pytest.raises(DuplicateIdentifier) as raised:
+        call()
+    return raised.value.confirmation
 
 
 @db
-def test_every_service_asks_again_for_a_holder_outside_the_confirmation(keeper, clinic, dog):
-    holder, other, target = (
+def test_a_token_counts_only_for_the_facts_it_was_issued_for(make_user, keeper, clinic, dog):
+    other_keeper = make_user("other_keeper", "client_services")
+    holder, target, elsewhere = (
         create_animal(actor=keeper, client_id=clinic.pk, species=dog) for _ in "abc"
     )
     add_identifier(actor=keeper, animal_id=holder.pk, scheme="ear_tag", value="T 09")
+    add_identifier(actor=keeper, animal_id=holder.pk, scheme="tattoo", value="T 09")
+    add_identifier(actor=keeper, animal_id=holder.pk, scheme="ear_tag", value="T 10")
+
+    def add(actor=keeper, animal=target, scheme="ear_tag", value="T09", **c):
+        return add_identifier(actor=actor, animal_id=animal.pk, scheme=scheme, value=value, **c)
+
+    token = notice(lambda: add())
+    for case in (
+        dict(actor=other_keeper),  # another account's notice
+        dict(animal=elsewhere),  # another animal's notice
+        dict(scheme="tattoo"),  # another scheme
+        dict(value="T 10"),  # another value
+    ):
+        with pytest.raises(DuplicateIdentifier):
+            add(**case, confirm_duplicates=True, confirmation=token)
+    with pytest.raises(DuplicateIdentifier):
+        add(confirm_duplicates=False, confirmation=token)  # not ticked
     with pytest.raises(DuplicateIdentifier):
         create_animal(
             actor=keeper,
             client_id=clinic.pk,
             species=dog,
             identifiers=[("ear_tag", "T09")],
-            confirm_duplicates=[other.pk],
+            confirm_duplicates=True,
+            confirmation=token,  # a notice for an existing animal, not a new one
         )
-    with pytest.raises(DuplicateIdentifier):
-        add_identifier(
-            actor=keeper,
-            animal_id=target.pk,
-            scheme="ear_tag",
-            value="T09",
-            confirm_duplicates=[other.pk],
-        )
-    tag = add_identifier(
-        actor=keeper,
-        animal_id=target.pk,
-        scheme="ear_tag",
-        value="T09",
-        confirm_duplicates=[holder.pk],
-    )
-    tag = update_identifier(
-        actor=keeper, identifier_id=tag.pk, expected_revision=1, reason="Wrong", is_active=False
-    )
-    with pytest.raises(DuplicateIdentifier):
-        update_identifier(
-            actor=keeper,
-            identifier_id=tag.pk,
-            expected_revision=tag.revision,
-            reason="Right after all",
-            is_active=True,
-            confirm_duplicates=[other.pk],
-        )
+    assert not target.identifiers.exists() and Animal.objects.count() == 3
+    saved = add(confirm_duplicates=True, confirmation=token)
+    assert confirmed_of(saved) == [holder.number]
 
 
 @db
-def test_reactivating_an_animal_asks_again_for_a_holder_outside_the_confirmation(
-    keeper, clinic, dog
-):
-    returning, holder, other = (
-        create_animal(actor=keeper, client_id=clinic.pk, species=dog) for _ in "abc"
+@pytest.mark.parametrize("value", [1, "yes", "on", None, 0])
+def test_yes_or_no_inputs_must_be_real_booleans(keeper, clinic, dog, value):
+    animal = create_animal(
+        actor=keeper, client_id=clinic.pk, species=dog, identifiers=[("tattoo", "B 1")]
+    )
+    tag = animal.identifiers.get()
+    for call in (
+        lambda: update_animal(
+            actor=keeper, animal_id=animal.pk, expected_revision=1, reason="x", is_active=value
+        ),
+        lambda: update_identifier(
+            actor=keeper, identifier_id=tag.pk, expected_revision=1, reason="x", is_active=value
+        ),
+        lambda: add_identifier(
+            actor=keeper,
+            animal_id=animal.pk,
+            scheme="tattoo",
+            value="B 2",
+            confirm_duplicates=value,
+        ),
+        lambda: create_animal(
+            actor=keeper, client_id=clinic.pk, species=dog, confirm_duplicates=value
+        ),
+    ):
+        with pytest.raises(ValidationError, match="true or false"):
+            call()
+    animal.refresh_from_db()
+    tag.refresh_from_db()
+    assert (animal.revision, tag.revision, animal.identifiers.count()) == (1, 1, 1)
+    assert Animal.objects.count() == 1
+
+
+@db
+def test_reactivating_an_animal_needs_the_token_of_its_own_notice(keeper, clinic, dog):
+    returning, holder = (
+        create_animal(actor=keeper, client_id=clinic.pk, species=dog) for _ in "ab"
     )
     add_identifier(actor=keeper, animal_id=returning.pk, scheme="ear_tag", value="T 09")
     returning = update_animal(
         actor=keeper, animal_id=returning.pk, expected_revision=1, reason="Away", is_active=False
     )
     add_identifier(actor=keeper, animal_id=holder.pk, scheme="ear_tag", value="T09")
-    with pytest.raises(DuplicateIdentifier):
-        update_animal(
+
+    def back(**c):
+        return update_animal(
             actor=keeper,
             animal_id=returning.pk,
             expected_revision=returning.revision,
             reason="Back",
             is_active=True,
-            confirm_duplicates=[other.pk],
+            **c,
         )
-    back = update_animal(
-        actor=keeper,
-        animal_id=returning.pk,
-        expected_revision=returning.revision,
-        reason="Back",
-        is_active=True,
-        confirm_duplicates=[holder.pk],
+
+    token = notice(back)
+    # The notice a new animal with the same tag gets: another animal's, so it confirms nothing here.
+    foreign = notice(
+        lambda: create_animal(
+            actor=keeper, client_id=clinic.pk, species=dog, identifiers=[("ear_tag", "T 09")]
+        )
     )
-    event = AuditEvent.objects.filter(action="animal.updated", object_id=str(back.pk)).latest(
+    with pytest.raises(DuplicateIdentifier):
+        back(confirm_duplicates=True, confirmation=foreign)
+    saved = back(confirm_duplicates=True, confirmation=token)
+    event = AuditEvent.objects.filter(action="animal.updated", object_id=str(saved.pk)).latest(
         "occurred_at"
     )
     assert event.after["confirmed_duplicate_of"] == [holder.number]
@@ -442,7 +466,7 @@ def test_the_stored_key_and_the_search_follow_one_rule(keeper, clinic, dog):
         actor=keeper, client_id=clinic.pk, species=dog, identifiers=[("ear_tag", "Ø-17/b")]
     )
     tag = animal.identifiers.get()
-    assert tag.value == "Ø-17/b" and tag.value_key == identifier_key("ø 17 B") == "Ø17B"
+    assert tag.value == "Ø-17/b" and tag.value_key == identifier_key("Ø 17 B") == "ø17b"
     for text in ("ø17", "Ø 17 b", "17/B"):
         assert list(search_animals(Animal.objects.all(), text)) == [animal], text
     assert not search_animals(Animal.objects.all(), "Æ17").exists()
@@ -452,16 +476,17 @@ def test_the_stored_key_and_the_search_follow_one_rule(keeper, clinic, dog):
 @db
 def test_a_raw_insert_keeps_distinct_letters_apart_in_the_database(keeper, clinic, dog):
     animal = create_animal(actor=keeper, client_id=clinic.pk, species=dog)
+    # A raw writer supplies the key (round two, ruling 1); the unique index is on the key.
     insert = (
-        "INSERT INTO animals_animalidentifier (animal_id, scheme, value, is_active, revision, "
-        "created_at) VALUES (%s, 'ear_tag', %s, true, 1, now())"
+        "INSERT INTO animals_animalidentifier (animal_id, scheme, value, value_key, is_active, "
+        "revision, created_at) VALUES (%s, 'ear_tag', %s, %s, true, 1, now())"
     )
     with connection.cursor() as cursor:
-        cursor.execute(insert, [animal.pk, "Ø 17"])
-        cursor.execute(insert, [animal.pk, "Æ 17"])
+        for value in ("Ø 17", "Æ 17"):
+            cursor.execute(insert, [animal.pk, value, identifier_key(value)])
     with pytest.raises(IntegrityError), transaction.atomic(), connection.cursor() as cursor:
-        cursor.execute(insert, [animal.pk, "ø17"])
-    assert set(AnimalIdentifier.objects.values_list("value_key", flat=True)) == {"Ø17", "Æ17"}
+        cursor.execute(insert, [animal.pk, "ø17", identifier_key("ø17")])
+    assert set(AnimalIdentifier.objects.values_list("value_key", flat=True)) == {"ø17", "æ17"}
 
 
 # --- AN-08: an equal value written differently is no change ---------------------------------------

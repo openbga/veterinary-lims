@@ -32,6 +32,7 @@ from animals.services import (
     update_animal,
     update_identifier,
 )
+from animals.tests.confirming import confirmed
 from animals.vocabulary import Age, age_at, describe_days
 from clients.models import Client
 from core.models import AuditEvent
@@ -525,7 +526,7 @@ def test_the_same_value_in_two_schemes_is_not_twice(cs, clinic, dog):
 
 def test_identifier_value_keys_ignore_spacing_and_capitals(cs, clinic, dog):
     animal = new(cs, clinic, dog, identifiers=[("tattoo", " ab-12 c ")])
-    assert animal.identifiers.get().value_key == "AB12C"
+    assert animal.identifiers.get().value_key == "ab12c"  # case-folded (round two, ruling 1)
 
 
 def test_add_identifier_to_an_existing_animal(cs, clinic, dog):
@@ -591,7 +592,9 @@ def test_a_duplicate_on_create_is_refused_unless_confirmed(cs, clinic, dog, hold
     assert Animal.objects.count() == 1
     assert AnimalNumberCounter.objects.get().last == 1  # the refusal took no number
 
-    animal = new(cs, clinic, dog, identifiers=[("microchip", CHIP_SPACED)], confirm_duplicates=True)
+    animal = confirmed(
+        lambda **c: new(cs, clinic, dog, identifiers=[("microchip", CHIP_SPACED)], **c)
+    )
     assert animal.number == "AN-000002"
     event = audit("animal_identifier.added").get(object_id=str(animal.identifiers.get().pk))
     assert event.after["confirmed_duplicate_of"] == [holder.number]
@@ -603,8 +606,10 @@ def test_a_duplicate_on_add_is_refused_unless_confirmed(cs, clinic, dog, holder)
         with pytest.raises(DuplicateIdentifier):
             add_identifier(actor=cs, animal_id=other.pk, scheme="microchip", value=value)
     assert not other.identifiers.exists()
-    identifier = add_identifier(
-        actor=cs, animal_id=other.pk, scheme="microchip", value=CHIP, confirm_duplicates=True
+    identifier = confirmed(
+        lambda **c: add_identifier(
+            actor=cs, animal_id=other.pk, scheme="microchip", value=CHIP, **c
+        )
     )
     event = audit("animal_identifier.added").get(object_id=str(identifier.pk))
     assert event.after["confirmed_duplicate_of"] == [holder.number]
@@ -619,8 +624,8 @@ def test_an_unconfirmed_save_records_no_confirmation(cs, clinic, dog):
 
 def test_a_confirmed_save_names_every_holder_sorted(cs, clinic, dog):
     first = new(cs, clinic, dog, identifiers=[("ear_tag", "T1")])
-    second = new(cs, clinic, dog, identifiers=[("ear_tag", "t 1")], confirm_duplicates=True)
-    third = new(cs, clinic, dog, identifiers=[("ear_tag", "T-1")], confirm_duplicates=True)
+    second = confirmed(lambda **c: new(cs, clinic, dog, identifiers=[("ear_tag", "t 1")], **c))
+    third = confirmed(lambda **c: new(cs, clinic, dog, identifiers=[("ear_tag", "T-1")], **c))
     event = audit("animal_identifier.added").get(object_id=str(third.identifiers.get().pk))
     assert event.after["confirmed_duplicate_of"] == [first.number, second.number]
 
@@ -761,20 +766,22 @@ def test_reactivating_an_identifier_checks_duplicates_again(cs, clinic, dog):
     assert refused.value.holders == {("microchip", CHIP): [second]}
     identifier.refresh_from_db()
     assert not identifier.is_active
-    update_identifier(
-        actor=cs,
-        identifier_id=identifier.pk,
-        expected_revision=2,
-        reason="Both carry it",
-        is_active=True,
-        confirm_duplicates=True,
+    confirmed(
+        lambda **c: update_identifier(
+            actor=cs,
+            identifier_id=identifier.pk,
+            expected_revision=2,
+            reason="Both carry it",
+            is_active=True,
+            **c,
+        )
     )
     event = audit("animal_identifier.updated").latest("occurred_at")
     assert event.after["confirmed_duplicate_of"] == [second.number]
 
 
 def test_deactivating_an_identifier_does_not_check_duplicates(cs, clinic, dog, holder):
-    other = new(cs, clinic, dog, identifiers=[("microchip", CHIP)], confirm_duplicates=True)
+    other = confirmed(lambda **c: new(cs, clinic, dog, identifiers=[("microchip", CHIP)], **c))
     off = update_identifier(
         actor=cs,
         identifier_id=other.identifiers.get().pk,
@@ -1001,13 +1008,15 @@ def test_reactivating_an_animal_checks_its_identifiers_for_duplicates(cs, clinic
     first.refresh_from_db()
     assert not first.is_active and first.revision == 2
 
-    update_animal(
-        actor=cs,
-        animal_id=first.pk,
-        expected_revision=2,
-        reason="Both are real",
-        is_active=True,
-        confirm_duplicates=True,
+    confirmed(
+        lambda **c: update_animal(
+            actor=cs,
+            animal_id=first.pk,
+            expected_revision=2,
+            reason="Both are real",
+            is_active=True,
+            **c,
+        )
     )
     event = audit("animal.updated").latest("occurred_at")
     assert event.after["confirmed_duplicate_of"] == [second.number]
@@ -1031,7 +1040,7 @@ def test_reactivating_an_animal_ignores_its_own_inactive_identifiers(cs, clinic,
 
 
 def test_an_ordinary_edit_of_an_animal_does_not_check_duplicates(cs, clinic, dog, holder):
-    other = new(cs, clinic, dog, identifiers=[("microchip", CHIP)], confirm_duplicates=True)
+    other = confirmed(lambda **c: new(cs, clinic, dog, identifiers=[("microchip", CHIP)], **c))
     changed = update_animal(
         actor=cs, animal_id=other.pk, expected_revision=1, reason="Name", name="Twin"
     )

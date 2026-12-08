@@ -9,11 +9,10 @@ These read; they check no role. The caller has checked the reader (accounts.role
 on staff pages) before it shows what they return.
 """
 
-from django.db import connection
-from django.db.models import Prefetch, Q, Value
+from django.db.models import Prefetch, Q
 from django.db.models.functions import Length
 
-from .models import Animal, AnimalIdentifier, Breed, IdentifierKey, Species
+from .models import Animal, AnimalIdentifier, Breed, Species, identifier_key
 
 
 def offered_species(current=None):
@@ -32,14 +31,6 @@ def offered_breeds(species, current=None):
     if current is not None:
         condition |= Q(pk=getattr(current, "pk", current))
     return Breed.objects.filter(condition, species_id=species_id).order_by("name", "pk")
-
-
-def identifier_key(value):
-    """`value` as AnimalIdentifier.value_key stores it (models.IdentifierKey): its letters and
-    digits, any script, in capitals. Worked out by the database, so it is the stored key's rule."""
-    with connection.cursor() as cursor:
-        cursor.execute(f"SELECT {IdentifierKey.template % {'expressions': '%s'}}", [value or ""])
-        return cursor.fetchone()[0]
 
 
 def with_identifiers(queryset):
@@ -69,15 +60,14 @@ def offered_animals(client, current=()):
 
 def search_animals(queryset, text):
     """Animals of `queryset` whose name or number contains `text`, ignoring capitals, or that hold
-    an identifier (active or not) containing it, however its spaces and hyphens are written. Each
-    animal once."""
+    an identifier (active or not) whose matching key (identifier_key) contains the text's key.
+    A text without a letter or digit matches no identifier. Each animal once."""
     text = (text or "").strip()
     if not text:
         return queryset
     condition = Q(name__icontains=text) | Q(number__icontains=text)
-    condition |= Q(identifiers__value__icontains=text)
     key = identifier_key(text)
-    if key:  # text of punctuation and spaces only would match every identifier
+    if key:
         condition |= Q(identifiers__value_key__contains=key)
     return queryset.filter(condition).distinct()
 
@@ -91,7 +81,7 @@ def identifier_holders(client_id, scheme, value, *, exclude_animal=None):
         is_active=True,
         identifiers__is_active=True,
         identifiers__scheme=scheme,
-        identifiers__value_key=IdentifierKey(Value(value or "")),
+        identifiers__value_key=identifier_key(value),
     )
     if exclude_animal is not None:
         holders = holders.exclude(pk=getattr(exclude_animal, "pk", exclude_animal))

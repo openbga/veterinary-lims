@@ -134,11 +134,18 @@ def test_identifier_update_paths_preserve_animal_scheme_and_written_value(
     other = Animal.objects.create(number="AN-000002", client=clinic, species=dog)
     if write_path == "upsert":
         sql = (
-            "INSERT INTO animals_animalidentifier (id, animal_id, scheme, value, is_active, "
-            "revision, created_at) VALUES (%s, %s, %s, %s, false, 1, now()) "
+            "INSERT INTO animals_animalidentifier (id, animal_id, scheme, value, value_key, "
+            "is_active, revision, created_at) VALUES (%s, %s, %s, %s, %s, false, 1, now()) "
             "ON CONFLICT (id) DO UPDATE SET "
         )
-        params = [identifier.pk, identifier.animal_id, identifier.scheme, identifier.value]
+        # Round two, ruling 1: a raw writer supplies the matching key (the application's rule).
+        params = [
+            identifier.pk,
+            identifier.animal_id,
+            identifier.scheme,
+            identifier.value,
+            identifier.value_key,
+        ]
     else:
         sql = (
             "MERGE INTO animals_animalidentifier AS record "
@@ -158,7 +165,7 @@ def test_identifier_update_paths_preserve_animal_scheme_and_written_value(
         identifier.animal_id,
         "ear_tag",
         "North 21",
-        "NORTH21",
+        "north21",  # round two, ruling 1: the key is case-folded
     )
 
 

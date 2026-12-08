@@ -1,39 +1,18 @@
 """Animals, their identifiers and the animal number counter.
 
 Unapplying this migration drops the three tables. It refuses while any animal, identifier or
-audit event of one exists: the events would otherwise stay behind under the ids that the next
-animals recorded after reapplying it take again, and show on their pages as their history. Empty
-tables are dropped as usual.
+audit event of one exists (animals.migration_rules.keep_recorded_animals): the events would
+otherwise stay behind under the ids that the next animals recorded after reapplying it take again,
+and show on their pages as their history. Empty tables are dropped as usual.
 """
 
 import django.db.models.deletion
+import django.db.models.functions.text
 import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
-import animals.models
-
-# Run first when this migration is unapplied (it is the last operation), before any table goes.
-KEEP_RECORDED_ANIMALS = """
-DO $$
-DECLARE
-    animals bigint := (SELECT count(*) FROM animals_animal);
-    identifiers bigint := (SELECT count(*) FROM animals_animalidentifier);
-    events bigint := (
-        SELECT count(*) FROM core_auditevent
-        WHERE object_type IN ('animals.animal', 'animals.animalidentifier')
-    );
-BEGIN
-    IF animals + identifiers + events > 0 THEN
-        RAISE EXCEPTION
-            'Refusing to unapply animals.0003: % animals, % identifiers and % audit events of '
-            'them are recorded. Their history would attach to the animals recorded after it is '
-            'applied again.', animals, identifiers, events
-            USING ERRCODE = 'restrict_violation';
-    END IF;
-END;
-$$;
-"""
+from animals.migration_rules import keep_recorded_animals
 
 
 class Migration(migrations.Migration):
@@ -241,14 +220,7 @@ class Migration(migrations.Migration):
                         verbose_name="Identifier",
                     ),
                 ),
-                (
-                    "value_key",
-                    models.GeneratedField(
-                        db_persist=True,
-                        expression=animals.models.IdentifierKey(models.F("value")),
-                        output_field=models.CharField(max_length=60),
-                    ),
-                ),
+                ("value_key", models.CharField(db_index=True, editable=False, max_length=240)),
                 ("is_active", models.BooleanField(default=True, verbose_name="Active")),
                 ("revision", models.PositiveIntegerField(default=1)),
                 (
@@ -340,10 +312,8 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="animalidentifier",
             constraint=models.UniqueConstraint(
-                models.F("animal"),
-                models.F("scheme"),
-                animals.models.IdentifierKey(models.F("value")),
                 condition=models.Q(("is_active", True)),
+                fields=("animal", "scheme", "value_key"),
                 name="animal_identifier_active",
                 violation_error_message="This animal already has this identifier.",
             ),
@@ -374,11 +344,17 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="animalidentifier",
             constraint=models.CheckConstraint(
-                condition=models.Q(
-                    ("value__regex", "[A-Za-z0-9]"), ("value__regex", "^\\S(.*\\S)?$")
-                ),
+                condition=models.Q(("value_key", ""), _negated=True),
                 name="animal_identifier_value",
-                violation_error_message="Write the identifier, without spaces before or after it.",
+                violation_error_message="An identifier needs at least one letter or digit.",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="animalidentifier",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("value", django.db.models.functions.text.Trim("value"))),
+                name="animal_identifier_trimmed",
+                violation_error_message="Write the identifier without spaces before or after it.",
             ),
         ),
         migrations.AddConstraint(
@@ -405,5 +381,5 @@ class Migration(migrations.Migration):
                 violation_error_message="A microchip number is 9 to 15 digits.",
             ),
         ),
-        migrations.RunSQL(migrations.RunSQL.noop, KEEP_RECORDED_ANIMALS),
+        migrations.RunSQL(migrations.RunSQL.noop, keep_recorded_animals("0003")),
     ]

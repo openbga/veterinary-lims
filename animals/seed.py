@@ -13,10 +13,14 @@ animals) and one animal deactivated. Every name, number and identifier is invent
 import datetime
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
 from accounts.models import User
 
 from .models import Animal, Breed, Species
 from .services import (
+    DuplicateIdentifier,
     add_breed,
     add_identifier,
     create_animal,
@@ -220,10 +224,10 @@ DUPLICATE_CALF = (
 
 def _details(details):
     """Seed details with the species and breed as the laboratory keeps them, or None when it
-    keeps no active species of that code. A laboratory set up by setup_lab has the starter species
-    and no breeds: a breed it does not keep is recorded as written."""
+    keeps no species of that code. A laboratory set up by setup_lab has the starter species and
+    no breeds: a breed it does not keep is recorded as written."""
     details = dict(details)
-    species = Species.objects.filter(code=details.pop("species"), is_active=True).first()
+    species = Species.objects.filter(code=details.pop("species")).first()
     if species is None:
         return None
     breed = details.pop("breed", None)
@@ -236,13 +240,25 @@ def _details(details):
     return {**details, "species": species}
 
 
+def _kept(step):
+    """Run one seed step in its own savepoint: the step's result, or None when the laboratory's
+    configuration refuses it (any validation error: a retired species, a sex value the species
+    does not use, ...), which leaves nothing of it behind."""
+    try:
+        with transaction.atomic():
+            return step()
+    except ValidationError:
+        return None
+
+
 def _record(actor, clients, row, **extra):
-    """Record one demonstration animal, or None when its species is not kept."""
+    """Record one demonstration animal, or None when the laboratory does not keep its species or
+    its configuration refuses it."""
     code, details, identifiers = row
     details = _details(details)
     if details is None:
         return None
-    return create_animal(
+    arguments = dict(
         actor=actor,
         client_id=clients[code].pk,
         identifiers=identifiers,
@@ -250,49 +266,79 @@ def _record(actor, clients, row, **extra):
         **details,
     )
 
+    def create():
+        try:
+            return create_animal(**arguments)
+        except DuplicateIdentifier as duplicate:
+            # The farm's own mix-up: the seed confirms the notice the service issued it.
+            if not extra.get("duplicate_expected"):
+                raise
+            return create_animal(
+                **arguments, confirm_duplicates=True, confirmation=duplicate.confirmation
+            )
+
+    arguments.pop("duplicate_expected", None)
+    return _kept(create)
+
 
 def seed_records(ctx):
     """Record the demonstration animals once, under the organizations the clients seed created
-    in this run (none when the database held organizations before the seed). Never changes a
-    species or breed the laboratory keeps; an animal of a species it does not keep is left out."""
+    in this run (none when the database held organizations before the seed). Never changes the
+    laboratory's species or breeds: an example animal its configuration refuses is left out, and
+    the seed says how many were."""
     clients = ctx.created.get("clients") or {}
     if not clients or Animal.objects.exists():
         return
     actor = User.objects.get(username=ANIMAL_SEED_ACTOR)
     animals = {}
+    skipped = 0
     for row in DEMO_ANIMALS:
         animal = _record(actor, clients, row)
-        if animal is not None:
+        if animal is None:
+            skipped += 1
+        else:
             animals[row[1]["name"] or row[2][0][1]] = animal
-    _record(
+    calf = _record(
         actor,
         clients,
         DUPLICATE_CALF,
-        confirm_duplicates=True,  # nobody to ask: the seed records the farm's own mix-up
+        duplicate_expected=True,
         reason="Demonstration seed: a second calf tagged Calf 42 at the farm",
     )
+    skipped += calf is None
     # A second entry of Biscuit's microchip, typed with two digits swapped: deactivated.
     if "Biscuit" in animals:
-        wrong = add_identifier(
-            actor=actor,
-            animal_id=animals["Biscuit"].pk,
-            scheme="microchip",
-            value="985 112 004 217 336",
-        )
-        update_identifier(
-            actor=actor,
-            identifier_id=wrong.pk,
-            expected_revision=wrong.revision,
-            reason="Demonstration seed: two digits swapped; the chip reads 985 112 004 271 336",
-            is_active=False,
-        )
+
+        def mistyped():
+            wrong = add_identifier(
+                actor=actor,
+                animal_id=animals["Biscuit"].pk,
+                scheme="microchip",
+                value="985 112 004 217 336",
+            )
+            return update_identifier(
+                actor=actor,
+                identifier_id=wrong.pk,
+                expected_revision=wrong.revision,
+                reason="Demonstration seed: two digits swapped; the chip reads 985 112 004 271 336",
+                is_active=False,
+            )
+
+        _kept(mistyped)
     # Daisy left the herd.
     if "Daisy" in animals:
         daisy = animals["Daisy"]
-        update_animal(
-            actor=actor,
-            animal_id=daisy.pk,
-            expected_revision=daisy.revision,
-            reason="Demonstration seed: sold",
-            is_active=False,
+        _kept(
+            lambda: update_animal(
+                actor=actor,
+                animal_id=daisy.pk,
+                expected_revision=daisy.revision,
+                reason="Demonstration seed: sold",
+                is_active=False,
+            )
+        )
+    if skipped and ctx.stdout is not None:
+        ctx.stdout.write(
+            f"Left out {skipped} example animal{'s' if skipped != 1 else ''} the laboratory's "
+            "species, breeds or sex values do not allow."
         )

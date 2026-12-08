@@ -14,8 +14,9 @@ number counter (core.numbering). A caller that creates animals inside its own ch
 accession) holds the actor and then hold_identifiers before its own row locks.
 """
 
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -246,15 +247,56 @@ IDENTIFIERS_LOCK = 19556
 
 class DuplicateIdentifier(ValidationError):
     """An identifier another active animal of the same organization holds: saved only when the
-    person confirms. `holders` maps each such identifier, as (scheme, value), to those animals."""
+    person confirms what was shown. `holders` maps each such identifier, as (scheme, value), to
+    those animals; `confirmation` is the signed token of what the notice shows (confirmation_for),
+    which a confirmed save sends back."""
 
-    def __init__(self, holders):
+    def __init__(self, holders, confirmation=""):
         self.holders = holders
+        self.confirmation = confirmation
         numbers = sorted({animal.number for animals in holders.values() for animal in animals})
         super().__init__(
             f"Another active animal of this organization holds this identifier "
             f"({', '.join(numbers)}). Check it is a different animal, then confirm to save."
         )
+
+
+# The salt of the duplicate-identifier confirmation tokens, so no other signed value of the
+# application can stand for one.
+CONFIRMATION_SALT = "animals.duplicate-identifier-confirmation"
+NOT_A_FLAG = "Give true or false."
+
+
+def _facts(actor, client_id, animal, holders):
+    """What a duplicate notice shows, as a confirmation token signs it: who sees it, for which
+    organization and animal, and each identifier's scheme and matching key with the sorted ids of
+    the animals holding it."""
+    return {
+        "actor": actor.pk,
+        "organization": client_id,
+        "animal": animal.pk if animal is not None and animal.pk else "new",
+        "identifiers": sorted(
+            [scheme, identifier_key(value), sorted(holder.pk for holder in found)]
+            for (scheme, value), found in holders.items()
+        ),
+    }
+
+
+def read_confirmation(token):
+    """The facts a confirmation token signs, or None when it is not one this application issued
+    (forged, altered or empty)."""
+    try:
+        return signing.loads(token or "", salt=CONFIRMATION_SALT)
+    except signing.BadSignature:
+        return None
+
+
+def _flag(name, value):
+    """A service's yes-or-no input as a real bool: anything else is refused, so a truthy value
+    never takes a path a checkbox's True would have checked."""
+    if not isinstance(value, bool):
+        raise ValidationError({name: NOT_A_FLAG})
+    return value
 
 
 def hold_identifiers(client_id):
@@ -313,6 +355,39 @@ def _check_choices(animal, *, species_id=None, breed_id=None):
         animal.breed = breed
 
 
+AGE_NOT_A_NUMBER = "Give the estimated age as a number."
+AGE_FIELD = Animal._meta.get_field("estimated_age_value")
+
+
+def normal_age(value):
+    """An estimated age as it is validated, compared, stored and audited: a Decimal with the
+    column's two places, so 2, 2.0 and 2.00 are one value and -0 is 0. A value that is not a
+    finite number, or too large for the column, is an ordinary validation error; a value with
+    more places than the column keeps them, for the model's own check to refuse."""
+    if value is None or value == "":
+        return None
+    try:
+        value = value if isinstance(value, Decimal) else Decimal(str(value))
+    except InvalidOperation, ValueError, TypeError:
+        raise ValidationError({"estimated_age_value": AGE_NOT_A_NUMBER}) from None
+    if not value.is_finite():
+        raise ValidationError({"estimated_age_value": AGE_NOT_A_NUMBER})
+    if value.is_zero():
+        value = Decimal(0)  # -0 is 0
+    digits = AGE_FIELD.max_digits - AGE_FIELD.decimal_places
+    if value.adjusted() >= digits:
+        raise ValidationError(
+            {
+                "estimated_age_value": f"Give an estimated age of fewer than {digits} digits "
+                "before the decimal point."
+            }
+        )
+    exponent = value.as_tuple().exponent
+    if exponent < -AGE_FIELD.decimal_places:
+        return value  # more places than the column keeps: the model's check refuses it
+    return value.quantize(Decimal(1).scaleb(-AGE_FIELD.decimal_places))
+
+
 def _values(animal):
     """An animal's details as values, for telling whether a change changes anything: an estimated
     age of 2 and of 2.00 is one value."""
@@ -327,11 +402,7 @@ def _check_animal(animal, *, client, stored=None):
     stripping what people typed. Raises ValidationError with every problem found."""
     for name in ANIMAL_TEXT:
         setattr(animal, name, (getattr(animal, name) or "").strip())
-    if isinstance(animal.estimated_age_value, Decimal) and animal.estimated_age_value.is_finite():
-        # As the column stores it (two places), so the history shows what was saved.
-        exponent = animal.estimated_age_value.as_tuple().exponent
-        if isinstance(exponent, int) and exponent >= -2:
-            animal.estimated_age_value = animal.estimated_age_value.quantize(Decimal("0.01"))
+    animal.estimated_age_value = normal_age(animal.estimated_age_value)
     stored = stored or {}
     _check_choices(animal, species_id=stored.get("species"), breed_id=stored.get("breed"))
     errors = {}
@@ -362,15 +433,14 @@ def _identifier(animal, scheme, value):
     return identifier
 
 
-def _check_duplicates(client_id, identifiers, *, animal=None, confirmed=()):
+def _check_duplicates(actor, client_id, identifiers, *, animal=None, confirm=False, token=""):
     """The other active animals of the organization holding each of `identifiers`, by (scheme,
-    value). Raises DuplicateIdentifier when there are any that the person has not confirmed.
-
-    `confirmed` is the ids of the animals the person was shown holding the identifier and
-    confirmed as different animals: a holder that appeared since asks again, so a confirmation
-    is never recorded for an animal the person did not see. True confirms whatever holds it, for
-    a caller with nobody to ask (the demonstration seed). The caller holds the organization's
-    identifier lock, so the holders cannot change before the save."""
+    value). When there are any, the save goes on only if the person confirmed (`confirm`) the
+    notice `token` was issued with, and that notice showed exactly what holds now: the same
+    person, organization, animal, schemes, matching keys and holders. Anything else (another
+    holder, one gone, a changed value, another account's or animal's token, a forged or missing
+    one) raises DuplicateIdentifier with a token of what holds now, to be shown again. The caller
+    holds the organization's identifier lock, so the holders cannot change before the save."""
     holders = {}
     for identifier in identifiers:
         found = identifier_holders(
@@ -378,11 +448,12 @@ def _check_duplicates(client_id, identifiers, *, animal=None, confirmed=()):
         )
         if found:
             holders[identifier.scheme, identifier.value] = found
-    if holders and confirmed is not True:
-        shown = {int(pk) for pk in confirmed or ()}
-        if not {holder.pk for found in holders.values() for holder in found} <= shown:
-            raise DuplicateIdentifier(holders)
-    return holders
+    if not holders:
+        return holders
+    facts = _facts(actor, client_id, animal, holders)
+    if confirm and read_confirmation(token) == facts:
+        return holders
+    raise DuplicateIdentifier(holders, signing.dumps(facts, salt=CONFIRMATION_SALT))
 
 
 def _record_identifier(actor, identifier, action, *, before=None, holders=(), reason=""):
@@ -397,14 +468,25 @@ def _record_identifier(actor, identifier, action, *, before=None, holders=(), re
 
 
 @transaction.atomic
-def create_animal(*, actor, client_id, identifiers=(), confirm_duplicates=(), reason="", **details):
+def create_animal(
+    *,
+    actor,
+    client_id,
+    identifiers=(),
+    confirm_duplicates=False,
+    confirmation="",
+    reason="",
+    **details,
+):
     """Record a new animal under organization `client_id` with `details` (ANIMAL_FIELDS) and
     `identifiers` ((scheme, value) pairs), number it, and return it.
 
     Runs in the caller's transaction when there is one (an accession that creates its animals
     on the same page): a refusal then leaves the caller's other work to the caller. An
     identifier another active animal of the organization holds raises DuplicateIdentifier
-    unless `confirm_duplicates` covers those animals (_check_duplicates)."""
+    unless the person confirmed (`confirm_duplicates`) the notice `confirmation` was issued with
+    (DuplicateIdentifier.confirmation, _check_duplicates)."""
+    confirm_duplicates = _flag("confirm_duplicates", confirm_duplicates)
     actor = _held_animal_keeper(actor)
     pairs = [(scheme, value) for scheme, value in identifiers]
     if pairs:
@@ -431,7 +513,9 @@ def create_animal(*, actor, client_id, identifiers=(), confirm_duplicates=(), re
             raise ValidationError({"value": TWICE})
         seen.add(key)
         new.append(identifier)
-    holders = _check_duplicates(client.pk, new, confirmed=confirm_duplicates)
+    holders = _check_duplicates(
+        actor, client.pk, new, confirm=confirm_duplicates, token=confirmation
+    )
     animal.number = format_number(next_number(AnimalNumberCounter))
     save_unique(animal)
     record_event(
@@ -455,17 +539,29 @@ def create_animal(*, actor, client_id, identifiers=(), confirm_duplicates=(), re
 
 
 @transaction.atomic
-def update_animal(*, actor, animal_id, expected_revision, reason, confirm_duplicates=(), **data):
+def update_animal(
+    *,
+    actor,
+    animal_id,
+    expected_revision,
+    reason,
+    confirm_duplicates=False,
+    confirmation="",
+    **data,
+):
     """Change an animal's details or status (ANIMAL_FIELDS). Its number and organization never
     change. A reason is required. Reactivating an animal whose identifiers another active animal
-    of the organization holds raises DuplicateIdentifier unless `confirm_duplicates` covers those
-    animals (see _check_duplicates).
+    of the organization holds raises DuplicateIdentifier unless the person confirmed the notice
+    `confirmation` was issued with (_check_duplicates).
 
     Every decision rests on readings taken under the change's locks, in the module's lock order:
     the organization FOR SHARE (its kind decides whether an owner's name is accepted), the species
     and breeds named FOR SHARE, then the animal FOR UPDATE."""
     require_animal_keeper(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
+    confirm_duplicates = _flag("confirm_duplicates", confirm_duplicates)
+    if "is_active" in data:
+        _flag("is_active", data["is_active"])
     actor = _held_animal_keeper(actor)
     # Read without a lock to name what to lock first; every change through these services
     # advances the revision, so when the locked revision is the expected one, this reading was of
@@ -510,10 +606,12 @@ def update_animal(*, actor, animal_id, expected_revision, reason, confirm_duplic
     holders = {}
     if reactivating:
         holders = _check_duplicates(
+            actor,
             client.pk,
             animal.identifiers.filter(is_active=True),
             animal=animal,
-            confirmed=confirm_duplicates,
+            confirm=confirm_duplicates,
+            token=confirmation,
         )
     animal.revision += 1
     save_unique(animal)
@@ -538,8 +636,10 @@ def _held_animal(animal_id):
 
 
 @transaction.atomic
-def add_identifier(*, actor, animal_id, scheme, value, confirm_duplicates=()):
-    """Give an active animal another identifier, its value exactly as written."""
+def add_identifier(*, actor, animal_id, scheme, value, confirm_duplicates=False, confirmation=""):
+    """Give an active animal another identifier, its value exactly as written apart from
+    surrounding spaces."""
+    confirm_duplicates = _flag("confirm_duplicates", confirm_duplicates)
     actor = _held_animal_keeper(actor)
     client_id = Animal.objects.filter(pk=animal_id).values_list("client_id", flat=True).get()
     hold_identifiers(client_id)  # the organization never changes, so this reading names it
@@ -549,7 +649,12 @@ def add_identifier(*, actor, animal_id, scheme, value, confirm_duplicates=()):
     identifier = _identifier(animal, scheme, value)
     identifier.created_by = actor
     holders = _check_duplicates(
-        client_id, [identifier], animal=animal, confirmed=confirm_duplicates
+        actor,
+        client_id,
+        [identifier],
+        animal=animal,
+        confirm=confirm_duplicates,
+        token=confirmation,
     )
     save_unique(identifier)
     _record_identifier(
@@ -563,12 +668,21 @@ def add_identifier(*, actor, animal_id, scheme, value, confirm_duplicates=()):
 
 @transaction.atomic
 def update_identifier(
-    *, actor, identifier_id, expected_revision, reason, is_active, confirm_duplicates=()
+    *,
+    actor,
+    identifier_id,
+    expected_revision,
+    reason,
+    is_active,
+    confirm_duplicates=False,
+    confirmation="",
 ):
     """Deactivate an identifier (one written wrongly, or no longer carried), or reactivate it.
     Its scheme and value never change. A reason is required."""
     require_animal_keeper(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
+    is_active = _flag("is_active", is_active)
+    confirm_duplicates = _flag("confirm_duplicates", confirm_duplicates)
     actor = _held_animal_keeper(actor)
     found = (
         AnimalIdentifier.objects.filter(pk=identifier_id)
@@ -580,19 +694,24 @@ def update_identifier(
     identifier = AnimalIdentifier.objects.select_for_update().get(pk=identifier_id)
     if identifier.revision != expected_revision:
         raise ValidationError(IDENTIFIER_CHANGED)
-    if identifier.is_active == bool(is_active):
+    if identifier.is_active == is_active:
         raise ValidationError(NO_CHANGE)
     holders = {}
     if is_active:
         if not animal.is_active:
             raise ValidationError(ANIMAL_INACTIVE)
         holders = _check_duplicates(
-            animal.client_id, [identifier], animal=animal, confirmed=confirm_duplicates
+            actor,
+            animal.client_id,
+            [identifier],
+            animal=animal,
+            confirm=confirm_duplicates,
+            token=confirmation,
         )
     identifier.animal = animal
     before = snapshot(identifier)
     before["animal_number"] = animal.number
-    identifier.is_active = bool(is_active)
+    identifier.is_active = is_active
     identifier.revision += 1
     save_unique(identifier)
     _record_identifier(

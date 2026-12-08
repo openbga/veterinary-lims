@@ -31,6 +31,7 @@ from .services import (
     DuplicateIdentifier,
     add_identifier,
     create_animal,
+    read_confirmation,
     update_animal,
     update_identifier,
 )
@@ -87,23 +88,23 @@ def _stale(form, model, pk, message):
 
 def _offered(data, exc):
     """The posted data, drawn again with the "save anyway" box (forms.offer_confirmation): the
-    hidden field names the animals the page now shows holding the identifier, and the box is
-    cleared, so the person confirms what this page shows and nothing it did not."""
+    hidden field carries the signed token of what this notice shows (DuplicateIdentifier.
+    confirmation), and the box is cleared, so the person confirms what this page shows."""
     data = data.copy()
-    data["confirm_duplicates_offered"] = " ".join(
-        str(pk) for pk in sorted({holder.pk for found in exc.holders.values() for holder in found})
-    )
+    data["confirm_duplicates_offered"] = exc.confirmation
     data.pop("confirm_duplicates", None)
     return data
 
 
-def _confirmed(form):
-    """The ids of the animals a posted form showed holding the identifier, when the person ticked
-    "save anyway"; none otherwise."""
-    if not form.cleaned_data.get("confirm_duplicates"):
-        return ()
-    shown = form.data.get("confirm_duplicates_offered", "").split()
-    return [pk for pk in (whole_number(value) for value in shown) if pk is not None]
+def _confirmation(form):
+    """The confirmation a posted form sends the service: when the person ticked "save anyway" on
+    a notice whose token this application signed, the flag and the token, for the service to
+    compare with what holds now under its lock. Otherwise nothing, and a duplicate shows the
+    notice again."""
+    token = form.data.get("confirm_duplicates_offered", "")
+    if form.cleaned_data.get("confirm_duplicates") and read_confirmation(token) is not None:
+        return {"confirm_duplicates": True, "confirmation": token}
+    return {}
 
 
 def _duplicates(exc):
@@ -305,7 +306,7 @@ def animal_create(request):
                 actor=request.user,
                 client_id=form.cleaned_data["client"].pk,
                 identifiers=form.identifiers(),
-                confirm_duplicates=_confirmed(form),
+                **_confirmation(form),
                 **form.details(),
             )
         except DuplicateIdentifier as exc:
@@ -350,7 +351,7 @@ def animal_edit(request, pk):
                 animal_id=animal.pk,
                 expected_revision=form.cleaned_data["expected_revision"],
                 reason=form.cleaned_data["reason"],
-                confirm_duplicates=_confirmed(form),
+                **_confirmation(form),
                 **form.details(),
             )
         except DuplicateIdentifier as exc:
@@ -401,7 +402,7 @@ def identifier_add(request, pk):
                 animal_id=animal.pk,
                 scheme=form.cleaned_data["scheme"],
                 value=form.cleaned_data["value"],
-                confirm_duplicates=_confirmed(form),
+                **_confirmation(form),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
@@ -453,7 +454,7 @@ def identifier_edit(request, pk, identifier_pk):
                 expected_revision=form.cleaned_data["expected_revision"],
                 reason=form.cleaned_data["reason"],
                 is_active=form.cleaned_data["is_active"],
-                confirm_duplicates=_confirmed(form),
+                **_confirmation(form),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
