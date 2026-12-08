@@ -313,7 +313,9 @@ class NewAnimalForm(AnimalForm):
             initial=choices[0][0] if choices else None,
         )
         if len(choices) == 1:
+            # The one organization: not asked, and taken from here whatever is posted.
             self.fields["client"].widget = forms.HiddenInput()
+            self.fields["client"].disabled = True
         for name in ("owner_name", "estimated_age_given_on", "markings"):
             self.fields.pop(name, None)
         self.fields["estimated_age_value"].help_text = "On the collection date."
