@@ -59,3 +59,34 @@ def add_map(keeper, day):
         return services.create_map(actor=values.pop("actor", keeper), **values)
 
     return add
+
+
+CLOCK_VARIABLE = "TERMINOLOGY_TEST_CLOCK"
+
+
+@pytest.fixture(autouse=True)
+def pinned_clock(monkeypatch):
+    """Run every test of this app at a fixed UTC time of today's UTC date when the environment
+    sets TERMINOLOGY_TEST_CLOCK to HH:MM (rule: no test may depend on the hour it runs). The run
+    at 01:30 and at 23:30 UTC puts the laboratory's day (TIME_ZONE) and the UTC date apart.
+    Patches django.utils.timezone.now, which terminology.services.today reads; the database's own
+    clock is not moved."""
+    import os
+    from datetime import UTC, datetime, time
+
+    from django.utils import timezone
+
+    clock = os.environ.get(CLOCK_VARIABLE)
+    if not clock:
+        yield None
+        return
+    hour, minute = (int(part) for part in clock.split(":"))
+    real_now = timezone.now
+    pinned = datetime.combine(real_now().astimezone(UTC).date(), time(hour, minute), tzinfo=UTC)
+    start = real_now()
+
+    def now():
+        return pinned + (real_now() - start)  # time still passes, from the pinned moment
+
+    monkeypatch.setattr(timezone, "now", now)
+    yield pinned
