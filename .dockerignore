@@ -9,6 +9,7 @@
 !THIRD_PARTY_NOTICES.md
 !CHANGELOG.md
 !README.md
+!accessions/**/*.py
 !accounts/**/*.py
 !animals/**/*.py
 !catalog/**/*.py

@@ -1,0 +1,11 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Correct an accession's details with a reason: core/record_form.html, with the number and the
+submitting organization, which never change. Context: as core/record_form.html (form is
+accessions.forms.CorrectForm), number, submitter.
+{% endcomment %}
+{% block content %}
+<p class="vr-muted"><span class="vr-id">{{ number }}</span> from <a href="{% url 'clients:client-detail' submitter.pk %}">{{ submitter.name }}</a>. The number, the submitting organization and the animals never change; a corrected collection date moves each animal's age at collection with it.</p>
+{{ block.super }}
+{% endblock %}

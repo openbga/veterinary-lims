@@ -134,6 +134,7 @@ urlpatterns = [
     path("species/", include("animals.urls")),
     path("", include("catalog.urls")),
     path("animals/", include("animals.record_urls")),
+    path("accessions/", include("accessions.urls")),
     path("portal/", include("clients.portal_urls")),
     path("attachments/", include("attachments.urls")),
 ]

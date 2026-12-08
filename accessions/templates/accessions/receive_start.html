@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Receive accession, first step: the submitting organization and, when the animals are another
+organization's, the owner or producer organization. A GET form: it changes nothing and leads to
+the details (accessions.views.accession_receive). Context: form (ReceiveStartForm), crumbs,
+cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form method="get" cancel_url=cancel_url submit_label="Continue" %}
+<fieldset class="vr-form-section">
+  <legend>Organizations</legend>
+  <p class="vr-muted small">The next step offers this organization's sites, contacts and animals, and the owner organization's animals.</p>
+  <div class="row g-3">
+    <div class="col-md-6">{{ form.submitter.as_field_group }}</div>
+    <div class="col-md-6">{{ form.owner.as_field_group }}</div>
+  </div>
+</fieldset>
+{% endform_page %}
+{% endblock %}

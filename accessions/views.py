@@ -1,0 +1,552 @@
+"""Staff pages for accessions: the Accessions list, an accession's page with its animals and
+history, receiving one (choose the organizations, then the details and animals), correcting its
+details, cancelling it, and the number prefix. Every staff role reads; RECEIVE_ROLES receive,
+correct and cancel, and the admin role sets the prefix (accessions.services checks again, on the
+account as it holds it). A client portal account is refused every page here."""
+
+from urllib.parse import urlencode
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime
+
+from accounts.models import User
+from accounts.roles import require_staff
+from animals.models import IdentifierScheme
+from animals.services import DuplicateIdentifier
+from clients.models import Client, ClientContact, ClientSite
+from core.concurrency import one_reading, reading_account
+from core.ids import whole_number
+from core.lab_profile_views import menu_reading
+from core.lists import list_response, return_list_params
+from core.models import AuditEvent
+
+from .forms import (
+    NEW_ANIMALS_PREFIX,
+    AccessionFilter,
+    CancelForm,
+    CorrectForm,
+    NewAnimalForm,
+    NewAnimals,
+    NumberingForm,
+    ReceiveForm,
+    ReceiveStartForm,
+    quiet,
+    quiet_formset,
+)
+from .models import Accession, Priority, Purpose, Route
+from .permissions import (
+    NUMBERING_ROLES,
+    RECEIVE_ROLES,
+    can_receive,
+    can_set_numbering,
+    require_numbering_admin,
+    require_receiver,
+)
+from .selectors import accession_subjects, search_accessions, with_parties, with_subjects
+from .services import (
+    ACCESSION_CHANGED,
+    CANCELLED,
+    NewAnimalError,
+    cancel_accession,
+    correct_accession,
+    numbering_settings,
+    receive_accession,
+    update_numbering,
+)
+
+ACCESSION_COLUMNS = {
+    "number": "number",
+    "received": "received_at",
+    "submitter": "submitter__name",
+    "reference": "client_reference",
+    "priority": "priority",
+    "purpose": "purpose",
+    "status": "status",
+}
+CANCELLED_NOTICE = (
+    "This accession is cancelled. It keeps its number, which is never given again, and every "
+    "detail as it was."
+)
+MAX_NEW_ANIMALS = 20
+
+
+def _errors(form, exc):
+    if hasattr(exc, "message_dict"):
+        for name, errors in exc.message_dict.items():
+            form.add_error(name if name in form.fields else None, errors)
+    else:
+        form.add_error(None, exc)
+
+
+def _posted_revision(form):
+    field = form.fields["expected_revision"]
+    try:
+        return field.clean(
+            field.widget.value_from_datadict(form.data, form.files, "expected_revision")
+        )
+    except ValidationError:
+        return None
+
+
+def _stale(form, pk):
+    """A form refused by its own checks, on a page drawn before another change to the record:
+    say so first (read now, after the form's checks)."""
+    current = Accession.objects.filter(pk=pk).values_list("revision", flat=True).first()
+    if _posted_revision(form) not in (None, current):
+        form.add_error(None, ACCESSION_CHANGED)
+
+
+# --- History ------------------------------------------------------------------------------------
+
+FIELD_LABELS = {
+    "submitter_site": "Site",
+    "veterinarian": "Submitting veterinarian",
+    "owner": "Owner or producer organization",
+    "bill_to": "Bill to",
+    "client_reference": "Client's reference",
+    "purpose": "Purpose of testing",
+    "collected_on": "Collection date",
+    "received_at": "Received",
+    "received_by": "Received by",
+    "route": "How it came",
+    "priority": "Priority",
+    "history": "History",
+}
+PERSONAL_LABELS = {
+    "veterinarian_licence": "Licence or accreditation number",
+    "owner_name": "Owner's name",
+}
+CHOICES = {"purpose": Purpose, "route": Route, "priority": Priority}
+
+
+def _names(events):
+    """Names of the organizations, sites, contacts and accounts the events name by id."""
+    ids = {"client": set(), "site": set(), "contact": set(), "user": set()}
+    kinds = {
+        "owner": "client",
+        "bill_to": "client",
+        "submitter_site": "site",
+        "veterinarian": "contact",
+        "received_by": "user",
+    }
+    for event in events:
+        for state in (event.before or {}, event.after or {}):
+            for name, kind in kinds.items():
+                if state.get(name) is not None:
+                    ids[kind].add(state[name])
+    users = User.objects.filter(pk__in=ids["user"])
+    return {
+        "owner": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
+        "bill_to": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
+        "submitter_site": dict(
+            ClientSite.objects.filter(pk__in=ids["site"]).values_list("pk", "name")
+        ),
+        "veterinarian": dict(
+            ClientContact.objects.filter(pk__in=ids["contact"]).values_list("pk", "name")
+        ),
+        "received_by": {user.pk: user.get_full_name() or user.username for user in users},
+    }
+
+
+def _shown(name, value, names):
+    if value is None or value == "":
+        return "—"
+    if name in names:
+        return names[name].get(value, value)
+    if name in CHOICES:
+        return CHOICES[name](value).label if value in CHOICES[name].values else value
+    if name == "received_at":
+        moment = parse_datetime(value)
+        return timezone.localtime(moment).strftime("%Y-%m-%d %H:%M") if moment else value
+    if name == "collected_on":
+        day = parse_date(value)
+        return day.isoformat() if day else value
+    return value
+
+
+def _entry(event, names):
+    before, after = event.before or {}, event.after or {}
+    title = {
+        "accession.received": "Accession received",
+        "accession.corrected": "Details corrected",
+        "accession.cancelled": "Accession cancelled",
+    }.get(event.action, event.action)
+    changes = []
+    detail = None
+    if event.action == "accession.corrected":
+        changes = [
+            (label, _shown(field, before.get(field), names), _shown(field, after.get(field), names))
+            for field, label in FIELD_LABELS.items()
+            if field in after and before.get(field) != after.get(field)
+        ]
+        for field, label in PERSONAL_LABELS.items():
+            if after.get(f"{field}_changed"):
+                changes.append((label, "Not shown", "Changed"))
+        if after.get("ages_moved_by_days"):
+            days = after["ages_moved_by_days"]
+            detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
+    elif event.action == "accession.received" and after.get("animals"):
+        detail = f"Animals: {', '.join(after['animals'])}."
+    return {
+        "title": title,
+        "at": event.occurred_at,
+        "actor": event.actor,
+        "reason": event.reason,
+        "changes": changes,
+        "detail": detail,
+    }
+
+
+def _history(accession):
+    events = list(
+        AuditEvent.objects.filter(object_type="accessions.accession", object_id=str(accession.pk))
+        .select_related("actor")
+        .order_by("occurred_at", "pk")
+    )
+    names = _names(events)
+    return [_entry(event, names) for event in events]
+
+
+# --- Pages --------------------------------------------------------------------------------------
+
+
+def _refine(queryset, cleaned):
+    if cleaned.get("client"):
+        client = cleaned["client"]
+        queryset = queryset.filter(Q(submitter=client) | Q(owner=client))
+    return search_accessions(queryset, cleaned.get("q"))
+
+
+@login_required
+def accession_list(request):
+    require_staff(request.user)
+    return list_response(
+        request,
+        queryset=with_subjects(with_parties(Accession.objects.all())),
+        columns=ACCESSION_COLUMNS,
+        default_sort="-received",
+        form_class=AccessionFilter,
+        search_fields=(),  # search_accessions, in refine: numbers, references and animals
+        filter_fields={"status": "status", "priority": "priority"},
+        date_fields=(("received", "received_at"),),
+        template="accessions/accession_list.html",
+        title="Accessions",
+        placeholder="Number, client's reference or animal",
+        inline=("status", "priority"),
+        more=("client", "received_from", "received_to"),
+        extra={
+            "can_receive": can_receive(request.user),
+            "can_set_numbering": can_set_numbering(request.user),
+        },
+        refine=_refine,
+    )
+
+
+@transaction.non_atomic_requests  # one_reading opens its own transaction
+@login_required
+def accession_detail(request, pk):
+    # One reading for the access check and the whole page: details, animals and history agree.
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
+        accession = get_object_or_404(
+            with_parties(Accession.objects.select_related("cancelled_by", "created_by")), pk=pk
+        )
+        subjects = list(accession_subjects(accession))
+        context = {
+            "page_title": accession.number,
+            "list_url": reverse(
+                "accessions:list", query=return_list_params(request, AccessionFilter)
+            ),
+            "accession": accession,
+            "subjects": subjects,
+            "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
+            "cancelled_notice": CANCELLED_NOTICE,
+            "history": _history(accession),
+            **roles,
+        }
+    return render(request, "accessions/accession_detail.html", context)
+
+
+def _row_fields(organizations):
+    return list(NewAnimalForm(organizations=organizations, prefix="x").fields)
+
+
+def _rows_changed(data, organizations):
+    """The posted data with a new-animal row added (Add new animal) or one removed (Remove),
+    the rows after it moving up."""
+    data = data.copy()
+    total_key = f"{NEW_ANIMALS_PREFIX}-TOTAL_FORMS"
+    total = min(whole_number(data.get(total_key)) or 0, MAX_NEW_ANIMALS)
+    fields = _row_fields(organizations)
+    removed = whole_number(data.get("remove_animal"))
+    if removed is not None and removed < total:
+        for index in range(removed, total - 1):
+            for name in fields:
+                data.setlist(
+                    f"{NEW_ANIMALS_PREFIX}-{index}-{name}",
+                    data.getlist(f"{NEW_ANIMALS_PREFIX}-{index + 1}-{name}"),
+                )
+        for name in fields:
+            data.pop(f"{NEW_ANIMALS_PREFIX}-{total - 1}-{name}", None)
+        total -= 1
+    if "add_animal" in data:
+        total = min(total + 1, MAX_NEW_ANIMALS)
+    data[total_key] = str(total)
+    data[f"{NEW_ANIMALS_PREFIX}-INITIAL_FORMS"] = "0"
+    for name in ("add_animal", "remove_animal"):
+        data.pop(name, None)
+    return data
+
+
+def _offered(data):
+    data = data.copy()
+    data["confirm_duplicates_offered"] = "1"
+    return data
+
+
+def _holders(exc):
+    return [
+        {"scheme": IdentifierScheme(scheme).label, "value": value, "animals": animals}
+        for (scheme, value), animals in exc.holders.items()
+    ]
+
+
+def _receive_start(request, start):
+    return render(
+        request,
+        "accessions/receive_start.html",
+        {
+            "page_title": "Receive accession",
+            "form": start,
+            "crumbs": [("Accessions", reverse("accessions:list")), ("Receive accession", None)],
+            "cancel_url": reverse("accessions:list"),
+        },
+    )
+
+
+@login_required
+def accession_receive(request):
+    require_receiver(request.user)
+    chosen = request.GET.get("submitter")
+    start = ReceiveStartForm(request.GET if chosen else None)
+    if not chosen or "change" in request.GET or not start.is_valid():
+        return _receive_start(request, start)
+    submitter, owner = start.cleaned_data["submitter"], start.cleaned_data["owner"]
+    organizations = [client for client in (submitter, owner) if client is not None]
+    query = {"submitter": submitter.pk, **({"owner": owner.pk} if owner else {})}
+    action = f"{reverse('accessions:receive')}?{urlencode(query)}"
+    kwargs = {"submitter": submitter, "owner": owner}
+    rows = {"prefix": NEW_ANIMALS_PREFIX, "organizations": organizations}
+    holders = []
+    if request.method == "POST":
+        data = request.POST
+        duplicates = bool(data.get("confirm_duplicates_offered"))
+        if "add_animal" in data or "remove_animal" in data:
+            data = _rows_changed(data, organizations)
+            form = quiet(ReceiveForm(data, duplicates=duplicates, **kwargs))
+            formset = quiet_formset(NewAnimals(data, **rows))
+        else:
+            form = ReceiveForm(data, duplicates=duplicates, **kwargs)
+            formset = NewAnimals(data, **rows)
+            if form.is_valid() and formset.is_valid():
+                try:
+                    accession = receive_accession(
+                        actor=request.user,
+                        submitter_id=submitter.pk,
+                        animals=[animal.pk for animal in form.cleaned_data["animals"]],
+                        new_animals=[row.row() for row in formset.forms if row.has_changed()],
+                        confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                        **form.details(),
+                    )
+                except DuplicateIdentifier as exc:
+                    holders = _holders(exc)
+                    form = ReceiveForm(_offered(data), duplicates=True, **kwargs)
+                    form.is_valid()  # cleaned again; the notice above the form says why it waits
+                except NewAnimalError as exc:
+                    changed = [row for row in formset.forms if row.has_changed()]
+                    _errors(changed[exc.index], exc.error)
+                except ValidationError as exc:
+                    _errors(form, exc)
+                else:
+                    count = accession.subjects.count()
+                    messages.success(
+                        request,
+                        f"Accession {accession.number} received with {count} "
+                        f"animal{'s' * (count != 1)}.",
+                    )
+                    return redirect("accessions:detail", pk=accession.pk)
+    else:
+        now = timezone.localtime().replace(second=0, microsecond=0)
+        form = ReceiveForm(
+            initial={
+                "received_at": now,
+                "received_by": request.user.pk,
+                "bill_to": submitter.pk,
+            },
+            **kwargs,
+        )
+        offered = form.fields["animals"].queryset.exists()
+        formset = NewAnimals(initial=None, **rows)
+        if not offered:
+            formset = NewAnimals(
+                **rows,
+                data={
+                    f"{NEW_ANIMALS_PREFIX}-TOTAL_FORMS": "1",
+                    f"{NEW_ANIMALS_PREFIX}-INITIAL_FORMS": "0",
+                },
+            )
+            quiet_formset(formset)
+    return render(
+        request,
+        "accessions/receive_form.html",
+        {
+            "page_title": "Receive accession",
+            "submit_label": "Receive accession",
+            "form": form,
+            "formset": formset,
+            "submitter": submitter,
+            "owner": owner,
+            "action": action,
+            "can_add_row": formset.total_form_count() < MAX_NEW_ANIMALS,
+            "start_url": f"{reverse('accessions:receive')}?{urlencode(query)}&change=1",
+            "restart_url": reverse("accessions:receive"),
+            "holders": holders,
+            "keep": "accession-receive",
+            "crumbs": [("Accessions", reverse("accessions:list")), ("Receive accession", None)],
+            "cancel_url": reverse("accessions:list"),
+        },
+    )
+
+
+@login_required
+def accession_correct(request, pk):
+    require_receiver(request.user)
+    accession = get_object_or_404(Accession.objects.select_related("submitter"), pk=pk)
+    record_url = reverse("accessions:detail", kwargs={"pk": accession.pk})
+    if accession.is_cancelled:
+        messages.error(request, CANCELLED)
+        return redirect(record_url)
+    number, submitter = accession.number, accession.submitter
+    data = request.POST if request.method == "POST" else None
+    initial = {"expected_revision": accession.revision}
+    form = CorrectForm(data, instance=accession, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        try:
+            correct_accession(
+                actor=request.user,
+                accession_id=accession.pk,
+                expected_revision=form.cleaned_data["expected_revision"],
+                reason=form.cleaned_data["reason"],
+                **form.changes(),
+            )
+        except ValidationError as exc:
+            _errors(form, exc)
+        else:
+            messages.success(request, "Corrections recorded with their reason.")
+            return redirect(record_url)
+    elif form.is_bound:
+        _stale(form, accession.pk)
+    return render(
+        request,
+        "accessions/correct_form.html",
+        {
+            "page_title": f"Correct {number}",
+            "submit_label": "Save corrections",
+            "form": form,
+            "number": number,
+            "submitter": submitter,
+            "crumbs": [
+                ("Accessions", reverse("accessions:list")),
+                (number, record_url),
+                ("Correct details", None),
+            ],
+            "cancel_url": record_url,
+        },
+    )
+
+
+@login_required
+def accession_cancel(request, pk):
+    require_receiver(request.user)
+    accession = get_object_or_404(Accession, pk=pk)
+    record_url = reverse("accessions:detail", kwargs={"pk": accession.pk})
+    if accession.is_cancelled:
+        messages.error(request, CANCELLED)
+        return redirect(record_url)
+    data = request.POST if request.method == "POST" else None
+    form = CancelForm(data, initial={"expected_revision": accession.revision})
+    if request.method == "POST" and form.is_valid():
+        try:
+            cancel_accession(
+                actor=request.user,
+                accession_id=accession.pk,
+                expected_revision=form.cleaned_data["expected_revision"],
+                reason=form.cleaned_data["reason"],
+            )
+        except ValidationError as exc:
+            _errors(form, exc)
+        else:
+            messages.success(request, f"Accession {accession.number} cancelled.")
+            return redirect(record_url)
+    elif form.is_bound:
+        _stale(form, accession.pk)
+    return render(
+        request,
+        "accessions/cancel_form.html",
+        {
+            "page_title": f"Cancel {accession.number}",
+            "submit_label": "Cancel accession",
+            "form": form,
+            "accession": accession,
+            "crumbs": [
+                ("Accessions", reverse("accessions:list")),
+                (accession.number, record_url),
+                ("Cancel accession", None),
+            ],
+            "cancel_url": record_url,
+        },
+    )
+
+
+@login_required
+def numbering_edit(request):
+    require_numbering_admin(request.user)
+    row = numbering_settings()
+    data = request.POST if request.method == "POST" else None
+    form = NumberingForm(data, instance=row, initial={"expected_revision": row.revision})
+    if request.method == "POST" and form.is_valid():
+        try:
+            update_numbering(
+                actor=request.user,
+                expected_revision=form.cleaned_data["expected_revision"],
+                number_prefix=form.cleaned_data["number_prefix"],
+                reason=form.cleaned_data["reason"],
+            )
+        except ValidationError as exc:
+            _errors(form, exc)
+        else:
+            messages.success(request, "Accession numbering saved. New numbers use it.")
+            return redirect("accessions:list")
+    year = timezone.localdate().year
+    return render(
+        request,
+        "accessions/numbering_form.html",
+        {
+            "page_title": "Accession numbers",
+            "submit_label": "Save numbering",
+            "form": form,
+            "example_year": year % 100,
+            "roles": NUMBERING_ROLES,
+            "crumbs": [("Accessions", reverse("accessions:list")), ("Accession numbers", None)],
+            "cancel_url": reverse("accessions:list"),
+        },
+    )

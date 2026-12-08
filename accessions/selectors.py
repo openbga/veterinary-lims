@@ -1,0 +1,93 @@
+"""Reads of accessions and their animals that pages and later apps share (specimens, orders,
+results and reports read an accession's animals through accession_subjects).
+
+These read; they check no role. The caller has checked the reader (accounts.roles.require_staff
+on staff pages) before it shows what they return. No portal page reads accessions in this item.
+"""
+
+from django.db.models import Prefetch, Q
+
+from animals.models import Animal, AnimalIdentifier
+from animals.selectors import identifier_key
+
+from .models import Accession, Subject
+
+
+def with_parties(queryset):
+    """`queryset` of accessions with the organizations, site, veterinarian and receiver read
+    along."""
+    return queryset.select_related(
+        "submitter", "submitter_site", "veterinarian", "owner", "bill_to", "received_by"
+    )
+
+
+def accession_subjects(accession):
+    """The animals on `accession` (an Accession or its id), in their order on it, each with its
+    animal, the copied species and breed, and the animal's active identifiers prefetched as
+    `animal.active_identifiers`."""
+    accession_id = getattr(accession, "pk", accession)
+    return (
+        Subject.objects.filter(accession_id=accession_id)
+        .select_related("animal", "animal__client", "species", "breed")
+        .prefetch_related(
+            Prefetch(
+                "animal__identifiers",
+                queryset=AnimalIdentifier.objects.filter(is_active=True).order_by("pk"),
+                to_attr="active_identifiers",
+            )
+        )
+        .order_by("sequence")
+    )
+
+
+def with_subjects(queryset):
+    """`queryset` of accessions with their subjects (and each subject's animal and copied
+    species) prefetched as `listed_subjects`, for lists that name an accession's animals."""
+    return queryset.prefetch_related(
+        Prefetch(
+            "subjects",
+            queryset=Subject.objects.select_related("animal", "species").order_by("sequence"),
+            to_attr="listed_subjects",
+        )
+    )
+
+
+def search_accessions(queryset, text):
+    """Accessions of `queryset` whose number or client's reference contains `text`, ignoring
+    capitals, or with an animal whose name or number contains it or that holds an identifier
+    containing it, however its spaces and hyphens are written. Each accession once."""
+    text = (text or "").strip()
+    if not text:
+        return queryset
+    animals = Q(name__icontains=text) | Q(number__icontains=text)
+    animals |= Q(identifiers__value__icontains=text)
+    key = identifier_key(text)
+    if key:
+        animals |= Q(identifiers__value_key__contains=key)
+    condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
+    condition |= Q(subjects__animal__in=Animal.objects.filter(animals).values("pk"))
+    return queryset.filter(condition).distinct()
+
+
+def animal_option(animal):
+    """How a choice of animal reads: number, name, species and breed."""
+    parts = [animal.number, animal.name, animal.species.common_name, animal.breed_shown]
+    return " · ".join(part for part in parts if part)
+
+
+def offered_animals(client_ids, current=()):
+    """The animals an accession of these organizations (the submitter and, when there is one,
+    the owner organization) offers: their active animals, plus `current` (animals or ids
+    already chosen) when deactivated since."""
+    ids = sorted({getattr(client, "pk", client) for client in client_ids if client is not None})
+    condition = Q(is_active=True)
+    chosen = [getattr(animal, "pk", animal) for animal in current]
+    if chosen:
+        condition |= Q(pk__in=chosen)
+    return Animal.objects.filter(condition, client_id__in=ids).order_by("name", "number", "pk")
+
+
+def client_accessions(client):
+    """Accessions an organization sent, or whose animals it owns, newest first."""
+    client_id = getattr(client, "pk", client)
+    return Accession.objects.filter(Q(submitter_id=client_id) | Q(owner_id=client_id))

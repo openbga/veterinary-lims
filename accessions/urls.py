@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views
+
+app_name = "accessions"
+urlpatterns = [
+    path("", views.accession_list, name="list"),
+    path("new/", views.accession_receive, name="receive"),
+    path("numbering/", views.numbering_edit, name="numbering"),
+    path("<int:pk>/", views.accession_detail, name="detail"),
+    path("<int:pk>/correct/", views.accession_correct, name="correct"),
+    path("<int:pk>/cancel/", views.accession_cancel, name="cancel"),
+]
