@@ -119,7 +119,7 @@
     {
       "title": "Rules and consistency",
       "paragraphs": [
-        "A revision is numbered from 1 for each test, and never changed or deleted: the database refuses an attempt to do either. A choice list's values are not part of a revision; they are kept on the list's own page. A number the test has no revision for answers as not found. Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The revision and the test's details are read together."
+        "A revision is numbered from 1 for each test, and never changed or deleted: the database refuses an attempt to do either. A choice list's values are not part of a revision; they are kept on the list's own page. The section's name, each unit's symbol and each list's name show as they read when the revision was made: a correction made later shows from the test's next revision. A number the test has no revision for answers as not found. Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The revision and the test's details are read together."
       ]
     }
   ],

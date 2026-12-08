@@ -150,7 +150,7 @@
     {
       "title": "Revisions panel",
       "paragraphs": [
-        "Each saved change to the test or its components is kept as a revision, numbered from 1, newest first. Orders are made against the revision in force and their results keep it. A revision is never changed or deleted, and the database refuses an attempt to do either."
+        "Each saved change to the test or its components is kept as a revision, numbered from 1, newest first. Orders are made against the revision in force and their results keep it. A revision is never changed or deleted, and the database refuses an attempt to do either. A revision keeps the section's name and each unit's symbol and list's name as they read when it was made: a later correction of a unit's symbol or a section's name shows from the test's next revision, not in earlier ones."
       ],
       "items": [
         {

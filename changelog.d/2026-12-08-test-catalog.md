@@ -21,9 +21,13 @@ section, species, specimen type and status. Each change is recorded with its rea
 ## Technical notes
 
 Migrations `catalog.0003_test_catalog` and `catalog.0004_test_catalog_rules` add the tables and
-database triggers that refuse a change of a test's, component's, choice list's or value's code, of a
-component's test, result kind or choice list and of a value's list; refuse deleting any of them;
-refuse any change to or deletion of a test revision; and keep a test's current revision its own and
-never an earlier one. They change no existing row. `setup_lab` loads no tests. The demonstration
-seed adds nine tests and four choice lists; an existing demonstration shows them after its next
-reset, or after `seed_demo` on a database that has no tests yet.
+database triggers that refuse a change of a test's, component's, choice list's or value's id or
+code, of a component's test, result kind or choice list and of a value's list; refuse deleting any
+of them; refuse any change to or deletion of a test revision; keep a test's current revision its
+own and never an earlier one; and, when a transaction commits, require every test it touched to
+point at its newest revision. They change no existing row. Unapplying either migration is refused
+while the database holds any test, component, choice list or value, or the recorded history of
+one; an empty database unapplies cleanly. `setup_lab` loads no tests. The demonstration seed adds
+nine tests and four choice lists. An existing demonstration shows them after its next reset, or
+after `seed_demo` on a database that holds no tests and no choice lists: where the laboratory has
+added either, `seed_demo` leaves the catalog as it is.

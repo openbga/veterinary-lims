@@ -464,20 +464,39 @@ as the stable records: an interval, an order or a result points at them by id. E
 to a test or one of its components ends, under the test's row lock, with `catalog.revisions.freeze`:
 when what the test is (its code, name, section, species, specimen types, turnaround, note, and its
 active components in print order with their kind, unit, decimal places and choice list) differs
-from its current revision, a `TestRevision` with the next number is written as JSON (schema
-`vl.test-revision/1`, each record named by id and code with its name or symbol as it read then) and
-becomes `Test.current_revision`. Keeping an earlier revision therefore never depends on asking
-whether the test is in use: a later app stores the revision current when it orders and reads a
-result's line from it (`catalog.selectors.revision_components`). Ordering asks
-`catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered for the species,
-or for every species when they name none, that accept the specimen type and report an active
-component) and `test_applies` for one test. The database (`catalog/migrations/0004_test_catalog_rules.py`)
-refuses a change of any of these codes, of a component's test, kind or choice list and of a choice
-value's list, any deletion, any change to a revision, and a current revision that is another
-test's, earlier, or none. A component's unit is one of the laboratory's units, never free text; a
-seed or an import names it by its exact symbol, refused when unknown or retired
-(`catalog.units.unit_for_symbol`). A choice list's values are not part of a revision: a value added
-is offered at once, and a result will keep the value it chose.
+from its current revision, read after that lock, a `TestRevision` with the next number is written
+as JSON (schema `vl.test-revision/1`) and becomes `Test.current_revision`. Retiring or reactivating
+a test alone never writes one: its status is not part of a revision. Keeping an earlier revision
+therefore never depends on asking whether the test is in use: a later app stores the revision
+current when it orders and reads a result's line from it (`catalog.selectors.revision_components`).
+
+Each record a revision names is given by id and code with its name or symbol as it read when the
+revision was written. The freeze holds each of them `FOR SHARE` before reading it, in a fixed
+order (the section, the species, the specimen types, the units, the choice lists, each kind by id),
+so the labels come from one committed state; a correction of one of them locks only that record,
+so the two cannot deadlock. A correction of a unit's symbol or a section's name elsewhere does not
+change a revision already written: it shows from the test's next revision. A result therefore
+copies the unit symbol it prints from the unit as read under lock when the value is saved, not from
+a revision's frozen label, so that a corrected unit applies to every result entered after the
+correction.
+
+Ordering asks `catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered
+for the species, or for every species when they name none, that accept the specimen type and
+report an active component) and `test_applies` for one test. A species or specimen type is matched
+as given, active or retired: whether a new order may be placed on a retired one is the ordering
+item's rule. That a newly chosen section, species, specimen type, unit or list is active is a rule
+of the services, decided under a lock on that record, as for species and breeds; the database
+enforces identity and consistency, not that workflow state. The database
+(`catalog/migrations/0004_test_catalog_rules.py`) refuses a change of these records' ids and codes,
+of a component's test, kind or choice list and of a choice value's list, any deletion, any change
+to a revision, a current revision that is another test's, earlier, or none, and, at commit, a test
+that does not point at its newest revision. Unapplying 0004 or 0003 is refused while any of these
+tables holds a row or any audit event of a test, component, list or value exists; an empty
+database unapplies cleanly. A component's unit is one of the laboratory's units, never free text;
+a seed or an import names it by its exact symbol, refused when unknown or retired
+(`catalog.units.unit_for_symbol`). Decimal places and print orders are whole numbers: a fractional
+one is refused, never rounded. A choice list's values are not part of a revision: a value added is
+offered at once, and a result will keep the value it chose.
 
 ## Animals and record numbers
 

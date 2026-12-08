@@ -76,7 +76,7 @@
         },
         {
           "label": "Note for submitters",
-          "description": "Optional, up to 1000 characters. Collection or shipping instructions that submitters read with the test."
+          "description": "Optional, up to 1000 characters. Collection or shipping instructions that submitters read with the test. Do not put a person's contact details here: the note is the laboratory's published text, and each version of it is kept in the test's history and revisions."
         },
         {
           "label": "Active",
