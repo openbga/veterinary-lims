@@ -16,7 +16,6 @@ from accessions.services import (
     NewAnimalError,
     cancel_accession,
     correct_accession,
-    receive_accession,
     update_numbering,
 )
 from animals.models import Animal
