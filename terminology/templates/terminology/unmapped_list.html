@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's records of one kind with no map in a code system in use today or later. Context
+(terminology.views.unmapped_list): form (terminology.forms.UnmappedFilter, drawn with GET), rows
+(terminology.selectors.Unmapped list, or None before a kind and system are chosen), chosen (the
+cleaned choice, with kind_label), can_keep_maps, crumbs. Organisms have no list yet.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form method="get" submit_label="Show records" no_required_note=True cancel_url=None %}
+  <fieldset class="vr-form-section">
+    <legend class="visually-hidden">Which records</legend>
+    <div class="row g-3">
+      <div class="col-md-4">{{ form.kind.as_field_group }}</div>
+      <div class="col-md-5">{{ form.system.as_field_group }}</div>
+      <div class="col-md-3">{{ form.retired.as_field_group }}</div>
+    </div>
+  </fieldset>
+{% endform_page %}
+{% if rows is not None %}
+{% panel title="Not yet mapped" heading_id="unmapped-heading" count=rows|length table=True class="mt-3" %}
+  <p class="vr-muted small">{{ chosen.kind_label }} records{% if not chosen.retired %} that are active{% endif %} with no map in {{ chosen.system }} in use today or starting later.</p>
+  {% list_results items=rows empty_title="Every record is mapped" empty_body="Each of these records has a map in this code system in use today or starting later." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Record</th><th scope="col">Local code</th><th scope="col">Status</th><th scope="col">Maps</th>{% if can_keep_maps %}<th scope="col"><span class="visually-hidden">Action</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row"><a href="{{ row.record.url }}">{{ row.record.name }}</a></th>
+          <td class="vr-id">{{ row.record.local_code|default:"—" }}</td>
+          <td>{% if row.record.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+          <td>{% if row.why == "no_code" %}Give the breed a code before it can be mapped{% elif row.why == "ended" %}Every map has ended{% else %}Never mapped{% endif %}</td>
+          {% if can_keep_maps %}<td>{% if row.record.local_code %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'terminology:map-create' %}?kind={{ chosen.kind|urlencode }}&amp;local_code={{ row.record.local_code|urlencode }}&amp;system={{ chosen.system|urlencode }}">Map<span class="visually-hidden"> {{ row.record.name }}</span></a>{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endif %}
+{% endblock %}

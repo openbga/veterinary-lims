@@ -41,6 +41,8 @@ FORM_SURFACES = {
     "accessions:correct": "lg",
     "accessions:cancel": "lg",
     "accessions:numbering": "lg",
+    "terminology:map-create": "lg",
+    "terminology:map-edit": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",
