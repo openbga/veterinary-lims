@@ -6,6 +6,7 @@ from time import monotonic, sleep
 
 import pytest
 from django.db import IntegrityError, OperationalError, connection, connections, transaction
+from django.db.migrations.executor import MigrationExecutor
 
 from animals.models import Animal, AnimalIdentifier, AnimalNumberCounter, Breed, Species
 from animals.services import create_animal
@@ -155,6 +156,11 @@ def test_0005_reverse_waits_for_orm_identifier_insert_then_refuses(clinic, dog):
 def test_new_animal_committed_while_migration_waits_blocks_reverse(clinic, dog, start, target):
     migrate(start)
     try:
+        if target == TABLES:
+            # Unapplying 0004 first unapplies accessions, whose tables refer to animals; take
+            # them down before the write, so the first lock the migration asks on
+            # animals_animal is the animals guard's. migrate(LATEST) applies them again.
+            MigrationExecutor(connection).migrate([("accessions", None)])
         before = applied_animal_migrations()
 
         def write():
