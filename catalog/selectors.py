@@ -3,10 +3,11 @@ record is not offered for a new record, but stays chosen on a record that alread
 saving that record's other details keeps it. The test catalog and accessions read through these."""
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
-from .models import Section, SpecimenType, Unit
+from .models import ChoiceList, ChoiceValue, Component, Section, SpecimenType, Test, Unit
 from .permissions import LEAD_ROLE
+from .revisions import revision_components as frozen_components
 
 
 def _offered(model, current, ordering):
@@ -44,3 +45,75 @@ def lead_candidates(current=None):
         .distinct()
         .order_by("first_name", "last_name", "username")
     )
+
+
+# The test catalog. Accessions and results read the catalog through these and catalog.revisions;
+# the catalog never imports from them.
+
+
+def offered_tests(current=None):
+    """Active tests, plus `current` (a Test or its id) when it is retired."""
+    return _offered(Test, current, ("name", "pk"))
+
+
+def offered_choice_lists(current=None):
+    """Active choice lists, plus `current` (a ChoiceList or its id) when it is retired."""
+    return _offered(ChoiceList, current, ("name", "pk"))
+
+
+def offered_choice_values(choice_list, current=None):
+    """Active values of `choice_list` in their order, plus `current` (a ChoiceValue or its id)
+    when it is retired and of that list. A result is chosen from these."""
+    condition = Q(is_active=True)
+    if current is not None:
+        condition |= Q(pk=getattr(current, "pk", current))
+    return ChoiceValue.objects.filter(
+        condition, choice_list_id=getattr(choice_list, "pk", choice_list)
+    ).order_by("order", "code", "pk")
+
+
+def for_species(queryset, species):
+    """`queryset` of tests narrowed to those offered for `species` (a Species or its id): the
+    tests that name it, and those that name none, which are offered for every species."""
+    through = Test.species.through
+    named = through.objects.filter(test_id=OuterRef("pk"))
+    return queryset.filter(
+        ~Exists(named) | Exists(named.filter(species_id=getattr(species, "pk", species)))
+    )
+
+
+def orderable_tests(*, species, specimen_type):
+    """The active tests offered for `species` that accept `specimen_type` (each a record or its
+    id) and report at least one active component, by name. An order is made against a test's
+    current revision (Test.current_revision)."""
+    queryset = Test.objects.filter(
+        Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True)),
+        Exists(
+            Test.specimen_types.through.objects.filter(
+                test_id=OuterRef("pk"),
+                specimentype_id=getattr(specimen_type, "pk", specimen_type),
+            )
+        ),
+        is_active=True,
+        current_revision__isnull=False,
+    )
+    return for_species(queryset, species).select_related("section", "current_revision")
+
+
+def test_applies(test, *, species, specimen_type):
+    """Whether `test` is one of orderable_tests(species=..., specimen_type=...): an order outside
+    them needs a reason (Order tests on specimens)."""
+    return (
+        orderable_tests(species=species, specimen_type=specimen_type)
+        .filter(pk=getattr(test, "pk", test))
+        .exists()
+    )
+
+
+test_applies.__test__ = False  # a catalog question, not a test case
+
+
+def revision_components(revision):
+    """The components of `revision` (a TestRevision) in print order, as it froze them
+    (catalog.revisions.RevisionComponent): what a result line is entered against."""
+    return frozen_components(revision)

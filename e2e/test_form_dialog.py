@@ -298,7 +298,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accounts.models import User
     from animals.models import Animal, Species
-    from catalog.models import Section, SpecimenType, Unit
+    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
@@ -317,6 +317,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     breed = species.breeds.first()
     animal = Animal.objects.filter(client=client, identifiers__isnull=False).first()
     identifier = animal.identifiers.first()
+    cbc = Test.objects.get(code="CBC")
+    choices = ChoiceList.objects.get(code="POS-NEG")
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -344,6 +346,18 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "animal:identifier-add": reverse("animal:identifier-add", args=[animal.pk]),
         "animal:identifier-edit": reverse(
             "animal:identifier-edit", args=[animal.pk, identifier.pk]
+        ),
+        "catalog:test-create": reverse("catalog:test-create"),
+        "catalog:test-edit": reverse("catalog:test-edit", args=[cbc.pk]),
+        "catalog:component-create": reverse("catalog:component-create", args=[cbc.pk]),
+        "catalog:component-edit": reverse(
+            "catalog:component-edit", args=[cbc.pk, cbc.components.first().pk]
+        ),
+        "catalog:choice-list-create": reverse("catalog:choice-list-create"),
+        "catalog:choice-list-edit": reverse("catalog:choice-list-edit", args=[choices.pk]),
+        "catalog:choice-value-create": reverse("catalog:choice-value-create", args=[choices.pk]),
+        "catalog:choice-value-edit": reverse(
+            "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),

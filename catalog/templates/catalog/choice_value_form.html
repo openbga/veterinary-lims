@@ -1,0 +1,18 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Add a value to a choice list, or edit one: core/record_form.html plus the value's history when
+editing. Context: as core/record_form.html (form is catalog.lab_test_forms.ChoiceValueForm or
+ChoiceValueEditForm), choice_list, list_retired (a retired list's values can be corrected but not
+added or reactivated), history (AuditEvent of the value, newest first; shown oldest first; empty
+when adding). A value has no page of its own: saving returns to the list's page.
+{% endcomment %}
+{% block content %}
+{% if list_retired %}
+{% notice tone="neutral" label="List retired" %}{{ choice_list.name }} is retired. Its values can be corrected, but not added or reactivated until the list is active again.{% endnotice %}
+{% endif %}
+{{ block.super }}
+{% if history %}
+{% history_panel events=history|dictsort:"occurred_at" heading_id="value-history-heading" class="mt-3" %}{% endhistory_panel %}
+{% endif %}
+{% endblock %}

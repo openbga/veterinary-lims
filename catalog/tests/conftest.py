@@ -56,3 +56,78 @@ def mmol(db):
 @pytest.fixture
 def clinic(db):
     return Client.objects.create(name="Example Clinic", account_number="EXCLIN")
+
+
+# The test catalog.
+
+
+@pytest.fixture
+def dog(db):
+    from animals.models import Species, TaxonomicGroup
+
+    return Species.objects.create(code="DOG", common_name="Dog", group=TaxonomicGroup.CANINE)
+
+
+@pytest.fixture
+def cat(db):
+    from animals.models import Species, TaxonomicGroup
+
+    return Species.objects.create(code="CAT", common_name="Cat", group=TaxonomicGroup.FELINE)
+
+
+@pytest.fixture
+def whole_blood(db):
+    return SpecimenType.objects.create(
+        code="WB-EDTA", name="Whole blood, EDTA", coolant=Coolant.COLD_PACKS
+    )
+
+
+@pytest.fixture
+def pos_neg(keeper):
+    from catalog.choice_lists import add_choice_value, create_choice_list
+
+    choice_list = create_choice_list(actor=keeper, code="POS-NEG", name="Negative or positive")
+    add_choice_value(actor=keeper, choice_list_id=choice_list.pk, code="NEG", label="Negative")
+    add_choice_value(
+        actor=keeper, choice_list_id=choice_list.pk, code="POS", label="Positive", abnormal=True
+    )
+    return choice_list
+
+
+@pytest.fixture
+def antibody_test(keeper, serology, serum, dog, mmol, pos_neg):
+    """A dog-only serology test on serum with a numeric, a choice and a text component."""
+    from catalog.lab_tests import add_component, create_test
+    from catalog.models import ResultKind
+
+    test = create_test(
+        actor=keeper,
+        code="AB-PANEL",
+        name="Example antibody test",
+        section=serology,
+        species=[dog],
+        specimen_types=[serum],
+        turnaround="2 business days",
+    )
+    add_component(
+        actor=keeper,
+        test_id=test.pk,
+        code="TITRE-IDX",
+        name="Antibody index",
+        kind=ResultKind.NUMERIC,
+        unit=mmol,
+        decimals=2,
+    )
+    add_component(
+        actor=keeper,
+        test_id=test.pk,
+        code="RESULT",
+        name="Interpretation",
+        kind=ResultKind.CHOICE,
+        choice_list=pos_neg,
+    )
+    add_component(
+        actor=keeper, test_id=test.pk, code="NOTE", name="Comment", kind=ResultKind.TEXT
+    )
+    test.refresh_from_db()
+    return test
