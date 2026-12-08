@@ -18,6 +18,7 @@ from accounts.models import User
 from animals.models import Animal, AnimalIdentifier, Breed, Species
 from clients.models import ClientContact, ClientSite
 
+from .days import laboratory_date
 from .models import Accession
 from .services import cancel_accession, correct_accession, receive_accession
 
@@ -43,9 +44,18 @@ def _site(client, code):
     return ClientSite.objects.get(client=client, code=code)
 
 
-def _at(day, hour, minute=0):
-    """`day` at this time of day in the laboratory's time zone."""
-    return timezone.make_aware(datetime.datetime.combine(day, datetime.time(hour, minute)))
+def _times(now):
+    """(received at, collected on) of a receipt `hours` before `now`, collected `days` before the
+    laboratory's day of receipt: counted back from the moment the seed runs, so that none is in
+    the future whatever the hour and the zone (the hosted reset runs at 08:00 UTC, in the small
+    hours of the laboratory's day)."""
+    start = now.replace(second=0, microsecond=0)
+
+    def at(hours, days=0):
+        received = start - datetime.timedelta(hours=hours)
+        return received, laboratory_date(received) - datetime.timedelta(days=days)
+
+    return at
 
 
 def seed_records(ctx):
@@ -56,8 +66,12 @@ def seed_records(ctx):
         return
     actor = User.objects.get(username=SEED_ACTOR)
     supervisor = User.objects.get(username="demo_supervisor")
-    today = ctx.day or timezone.localdate()
-    day = lambda n: today - datetime.timedelta(days=n)  # noqa: E731
+    at = _times(timezone.now())
+    first_at, first_on = at(76, days=1)
+    stat_at, stat_on = at(20)
+    dairy_at, dairy_on = at(52)
+    agency_at, agency_on = at(2, days=1)
+    export_at, export_on = at(68)
     hospital, clinic, dairy = clients["EXCAH"], clients["EXMAC"], clients["EXDAIRY"]
     agency, owner = clients["EXAGENCY"], clients["EXOWNER"]
 
@@ -68,8 +82,8 @@ def seed_records(ctx):
         owner_name="Sam Example",
         client_reference="CAH-8812",
         purpose="diagnostic",
-        collected_on=day(4),
-        received_at=_at(day(3), 9, 15),
+        collected_on=first_on,
+        received_at=first_at,
         route="courier",
         history="Vomiting for two days, eating less. No vaccinations in the last month.",
         animals=[_animal(hospital, name="Biscuit")],
@@ -88,8 +102,8 @@ def seed_records(ctx):
         owner_name="Robin Sample",
         client_reference="CAH-8830",
         purpose="diagnostic",
-        collected_on=day(1),
-        received_at=_at(day(1), 16, 40),
+        collected_on=stat_on,
+        received_at=stat_at,
         route="drop_off",
         priority="stat",
         history="Sudden lethargy and pale gums since this morning.",
@@ -105,8 +119,8 @@ def seed_records(ctx):
         bill_to=dairy,
         client_reference="AMB-2207",
         purpose="diagnostic",
-        collected_on=day(2),
-        received_at=_at(day(2), 11, 5),
+        collected_on=dairy_on,
+        received_at=dairy_at,
         route="courier",
         history="Two cows off feed after a ration change; milk yield down across the pen.",
         animals=[_animal(dairy, identifier="840 003 123 456 701")],
@@ -129,8 +143,8 @@ def seed_records(ctx):
         owner=dairy,
         client_reference="SURV-26-031",
         purpose="surveillance",
-        collected_on=day(1),
-        received_at=_at(day(0), 8, 30),
+        collected_on=agency_on,
+        received_at=agency_at,
         route="mail",
         received_by=supervisor,
         history="Routine programme sampling of young stock.",
@@ -140,13 +154,14 @@ def seed_records(ctx):
         "submitter_id": owner.pk,
         "client_reference": "EXP-MAPLE-1",
         "purpose": "export",
-        "collected_on": day(3),
-        "received_at": _at(day(3), 14, 20),
+        "collected_on": export_on,
+        "received_at": export_at,
         "route": "mail",
         "animals": [_animal(owner, name="Maple")],
     }
     receive_accession(actor=actor, **export)
-    twice = receive_accession(actor=actor, **{**export, "received_at": _at(day(3), 14, 35)})
+    again = export_at + datetime.timedelta(minutes=15)
+    twice = receive_accession(actor=actor, **{**export, "received_at": again})
     cancel_accession(
         actor=actor,
         accession_id=twice.pk,

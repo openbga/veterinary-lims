@@ -36,7 +36,7 @@
         },
         {
           "label": "Reason for change",
-          "description": "Required. Kept with the change in the history."
+          "description": "Required. Kept with the change in the history. Do not repeat a person's name or contact details here; it is kept in the record's history."
         },
         {
           "label": "Save numbering",

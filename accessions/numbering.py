@@ -17,7 +17,6 @@ Later items extend the number here: specimens (`26-000123-1`) and report version
 """
 
 from django.db import connection
-from django.utils import timezone
 
 PREFIX_PATTERN = r"^[A-Z]{0,4}$"
 NUMBER_PATTERN = r"^[A-Z]{0,4}[0-9]{2}-[0-9]{6,}$"
@@ -30,9 +29,11 @@ def format_number(prefix, year, sequence):
 
 
 def numbering_year(received_at):
-    """The calendar year, in the laboratory's time zone, whose series numbers an accession
-    received at `received_at` (an aware datetime)."""
-    return timezone.localtime(received_at).year
+    """The calendar year, in the laboratory's time zone (accessions.days, whatever zone the
+    thread has active), whose series numbers an accession received at `received_at`."""
+    from .days import laboratory_date
+
+    return laboratory_date(received_at).year
 
 
 def held_prefix():
@@ -45,9 +46,25 @@ def held_prefix():
 
     if not connection.in_atomic_block:
         raise RuntimeError("The prefix is read in the transaction that saves its accession.")
+    ensure_settings_row()
     share_lock(AccessionSettings, [SETTINGS_ID])
     row = AccessionSettings.objects.filter(pk=SETTINGS_ID).only("number_prefix").first()
     return row.number_prefix if row is not None else ""
+
+
+def ensure_settings_row():
+    """Make the numbering settings row (no prefix) when there is none yet, so that every receipt
+    and every prefix change, the first included, lock the same row. Two transactions making it at
+    once take turns on its key; the second makes nothing."""
+    from .models import AccessionSettings
+
+    table = connection.ops.quote_name(AccessionSettings._meta.db_table)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"INSERT INTO {table} (id, number_prefix, revision) VALUES (%s, '', 1) "
+            "ON CONFLICT (id) DO NOTHING",
+            [SETTINGS_ID],
+        )
 
 
 def take_number(received_at):

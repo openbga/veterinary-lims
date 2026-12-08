@@ -585,36 +585,61 @@ record creates them in its own change.
 ## Accessions
 
 An accession (`accessions.models.Accession`) is the laboratory's record of one submission. It is
-numbered when it is received: `accessions.numbering.take_number` reads the prefix an administrator
-set (`AccessionSettings`, one row, held FOR SHARE so a prefix change waits for a receipt that read
-the old one) and takes the next sequence of the year of receipt, in the laboratory's time zone,
-from `AccessionCounter` (`core.numbering`, keyed by the four-digit year). The number is
-`{prefix}{YY}-{NNNNNN}` (open decision 1); unique (`year`, `sequence`) means a prefix change can
-never repeat a sequence. A cancelled accession keeps its number. The number gives each submission
-an identification that never changes or repeats, which is the part of ISO/IEC 17025:2017 §7.4.2
+numbered when the receipt commits: `accessions.numbering.take_number` reads the prefix an
+administrator set (`AccessionSettings`, one row that the first receipt or prefix change makes, held
+FOR SHARE so every prefix change, the first included, waits for a receipt that read the old one)
+and takes the next sequence of the year of receipt from `AccessionCounter` (`core.numbering`, keyed
+by the four-digit year). A receipt that rolls back issues nothing, so numbers have no gaps. The
+number is `{prefix}{YY}-{NNNNNN}` (open decision 1), exactly as `format_number` writes it (the
+database refuses any other padding); unique (`year`, `sequence`) means a prefix change can never
+repeat a sequence. A cancelled accession keeps its number. The number gives each submission an
+identification that never changes or repeats, which is the part of ISO/IEC 17025:2017 §7.4.2
 (unambiguous identification of test items, as reproduced in the FDA and Vet-LIRN white paper of
 2022-08-15) this record supports; specimens extend it with their own item.
 
+Every date an accession decides by is the laboratory's (`accessions.days`, `settings.TIME_ZONE`
+named explicitly, whatever zone a thread has active): the numbering year, a collection not after
+the day of receipt, a day that has not come yet.
+
 Its animals are subjects (`Subject`, `kind` animal; groups come later): each points at the animal
-and keeps a copy of its species, breed, sex and age at collection
-(`animals.vocabulary.age_at` on the collection date), so a later change to the animal does not
-change the accession. A corrected collection date moves each copied age by the same number of days.
-`accessions.selectors.accession_subjects` is how later apps read an accession's animals.
+and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or
+the estimated age, unit and the day it was given) as the animal's record gave them at receipt. The
+age at collection (`age_days`, exact to six decimal places, `age_text`) is always worked from that
+copied basis with `animals.vocabulary.age_at`; a corrected collection date works it again, and
+refuses a date before the copied date of birth. A later change to the animal never changes an
+accession already received. `accessions.selectors.accession_subjects` is how later apps read an
+accession's animals. Which animals an accession has is a rule of the services: they add subjects
+only at receipt (later items add theirs through services), and the database does not refuse a
+later consistent subject.
 
 `accessions.services.receive_accession` takes its locks in the order `animals.services` documents:
-the acting account (`accounts.acting.holding`, which `create_animal` reuses), the identifier lock of
-each organization a new animal with identifiers goes under, the submitting, owner and bill-to
-organizations, the site and veterinarian and the chosen animals FOR SHARE, the numbering settings,
-the accession counter, and then each new animal through `create_animal` (its species and breed, the
-animal counter). Counters are taken in the order of their tables' names. Corrections
-(`correct_accession`) and cancellation (`cancel_accession`) need a reason and the record's
-revision; the status is changed only by services and has room for the values later items add.
-Triggers in `accessions/migrations/0002_accession_database_rules.py` refuse changing the number,
-year, sequence or submitting organization, a site or veterinarian of another organization, an
-animal that is neither the submitter's nor the owner's, changing the copy a subject took, any change
-to a cancelled accession, and deleting accessions, subjects or the settings. The veterinarian's
-licence number and the owner's name stay out of audit payloads: the history records that they were
-given or changed.
+the acting account and the account named as receiver, held as an actor is (`hold_actors` and
+`scope`, which `create_animal` reuses), the identifier lock of each organization a new animal with
+identifiers goes under, the submitting, owner and bill-to organizations, the site and veterinarian
+and the chosen animals FOR SHARE, the numbering settings, the accession counter, and then each new
+animal through `create_animal` (its species and breed, the animal counter), with the owner's name
+and the day of an estimate taken from the submission. All of the services' use of
+`animals.services` is in `accessions/animal_records.py`. Counters are taken in the order of their
+tables' names. Service arguments are typed at the boundary (a flag is a bool, a revision or id a
+whole number, an iterable is read once). Corrections (`correct_accession`) and cancellation
+(`cancel_accession`) need a reason and the record's revision; the status is changed only by
+services and has room for the values later items add. That a newly chosen party or animal is
+active is the services' rule, checked under lock.
+
+Triggers in `accessions/migrations/0002_accession_database_rules.py` refuse changing a row's id,
+the number, year, sequence or submitting organization, a site or veterinarian of another
+organization, a subject whose copied species is not its animal's or whose animal is neither the
+submitter's nor the owner's (read with the accession held FOR SHARE, so a subject and an owner
+correction never both commit), changing the copy a subject took, a cancellation that changes
+anything but the cancellation fields, any change to a cancelled accession, and deleting accessions,
+subjects or the settings. Reversing either migration is refused, after it holds every table of the
+app, while any of their rows or any audit event of an accession object exists.
+
+The veterinarian's licence number and the owner's name stay out of audit payloads: the history
+records that they were given or changed. The clinical history and the reasons are recorded as
+written, so their earlier wording stays in the history; their help asks people not to repeat a
+person's name or contact details there. The receipt time is kept in the history to the
+microsecond.
 
 ## Stored records and files
 

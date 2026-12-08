@@ -18,7 +18,7 @@
       "title": "Correct the collection date",
       "steps": [
         "Change [[Collection date]], write the reason and select [[Save corrections]].",
-        "Each animal's age at collection moves by the same number of days."
+        "Each animal's age at collection is worked again from its date of birth or estimate as copied on receipt."
       ]
     },
     {
@@ -30,7 +30,7 @@
   ],
   "good_to_know": [
     "The number, the submitting organization and the animals never change here. To change those, cancel the accession and receive it again.",
-    "A corrected collection date moves each animal's age at collection with it. Species, breed and sex are not changed.",
+    "A corrected collection date works each animal's age at collection again from what was copied on receipt. Species, breed and sex are not changed.",
     "The history says that the licence number or the owner's name changed, never the values.",
     "The owner organization can change only while every animal stays one of the submitter's or the owner's.",
     "A correction needs a reason and at least one changed detail. If someone else changed the accession after you opened the form, saving is refused."
@@ -72,15 +72,15 @@
         },
         {
           "label": "Collection date",
-          "description": "Required. Cannot be a day that has not come, follow the day received, or be before the date of birth of an animal on the accession; a refused date names the animal. A change moves each animal's age at collection by the same number of days."
+          "description": "Required. Cannot be a day that has not come, follow the day received, or be before an animal's date of birth as copied on receipt; a refused date names the animal. A change works each animal's age at collection again from what was copied on receipt (date of birth, or the estimate and its day), whatever the animal's record says now."
         },
         {
           "label": "Received",
-          "description": "Required. A time that has not come is refused. Changing it does not change the accession number."
+          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number."
         },
         {
           "label": "Received by",
-          "description": "Required. An active account with a laboratory role, or the one already named."
+          "description": "Required. Offers active accounts with a laboratory role. The person already named stays valid, even if their account or role has changed since."
         },
         {
           "label": "How it came, Priority, Purpose of testing",
@@ -88,11 +88,11 @@
         },
         {
           "label": "Clinical history",
-          "description": "Optional, up to 4000 characters. The history the submitter gave."
+          "description": "Optional, up to 4000 characters. The history the submitter gave. Its earlier wording stays in the history. Do not repeat a person's name or contact details here; it is kept in the record's history."
         },
         {
           "label": "Reason for correction",
-          "description": "Required. Kept with the change in the accession's history."
+          "description": "Required. Kept with the change in the accession's history. Do not repeat a person's name or contact details here; it is kept in the record's history."
         },
         {
           "label": "Save corrections",

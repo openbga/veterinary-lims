@@ -221,8 +221,8 @@ yet.
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
-   submitting organization and the animals, with a reason. A corrected collection date moves each
-   animal's age with it. **Cancel accession** cancels it with a reason; it keeps its number, which is
+   submitting organization and the animals, with a reason. A corrected collection date works each
+   animal's age again from what was copied on receipt. **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
 Find accessions in the list by number, client's reference or an animal's name, number or

@@ -2,8 +2,9 @@
 holds the acting account, checks its role on that reading, locks what it decides from, rechecks
 the record's revision and records an attributed audit event in the same transaction.
 
-Lock order of a receipt, fitted into the one animals.services documents: the acting account
-(accounts.acting.holding, so animals.services.create_animal reuses the reading); each
+Lock order of a receipt, fitted into the one animals.services documents: the acting account and
+the account named as receiver, both held as an actor is (accounts.acting.hold_actors, in the
+order of their gates, and scope, so animals.services.create_animal reuses the reading); each
 organization's identifier lock (animals.services.hold_identifiers) for the new animals that carry
 identifiers, by organization id; the submitting, owner and bill-to organizations FOR SHARE; the
 submitting site and veterinarian FOR SHARE; the chosen animals FOR SHARE; the numbering settings
@@ -12,30 +13,43 @@ create_animal (its species and breed FOR SHARE, its row, its identifiers, the an
 The two counters are taken in the order of their tables' names (core.numbering): the accession
 counter, then the animal counter.
 
-A correction or a cancellation takes the acting account, the organizations, site and
-veterinarian it decides from FOR SHARE, then the accession FOR UPDATE, then its subjects.
+A correction takes the acting account (and a newly named receiver, held the same way), the
+organizations, site and veterinarian it decides from FOR SHARE, then the accession FOR UPDATE,
+then its subjects. A cancellation takes the acting account, then the accession FOR UPDATE.
+
+Arguments are typed at this boundary: a flag is a bool, a revision a whole number, an id a whole
+number or the record, and an iterable is read once.
+
+Which animals an accession has is decided here, at receipt: no service adds or removes one after
+(the database does not refuse a later subject; items that add subjects add them through services).
 
 The submitting veterinarian's licence number and the owner's name are a person's details: the
 change history records that they were given or changed, never their values.
 """
 
+import contextlib
 import datetime
+import re
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection, transaction
+from django.db import transaction
 from django.utils import timezone
 
-from accounts.acting import holding
+from accounts.acting import hold_actors, holding, scope
 from accounts.roles import effective_roles
 from animals.models import PRACTICE_TYPES, Animal
-from animals.services import DuplicateIdentifier, create_animal, hold_identifiers
-from animals.vocabulary import Age
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .animal_records import (
+    DuplicateIdentifier,
+    hold_animal_identifiers,
+    record_animal,
+)
+from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
-from .numbering import PREFIX_PATTERN, SETTINGS_ID, take_number
+from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
 from .permissions import require_numbering_admin, require_receiver
 
 # The details a receipt records and a correction may change. The number and the submitting
@@ -101,10 +115,34 @@ class NewAnimalError(ValidationError):
 
 
 def _reason(reason):
+    if reason is not None and not isinstance(reason, str):
+        raise ValidationError({"reason": "Write the reason as text."})
     reason = (reason or "").strip()
     if not reason:
         raise ValidationError({"reason": "A reason is required."})
     return reason
+
+
+def _flag(value, name):
+    """`value` when it is a bool: a truthy value of another kind is refused, never taken as yes."""
+    if type(value) is not bool:
+        raise ValidationError({name: "Give yes or no."})
+    return value
+
+
+def _whole(value, name):
+    """`value` when it is a whole number (not a bool, not text)."""
+    if type(value) is not int:
+        raise ValidationError({name: "Give a whole number."})
+    return value
+
+
+def _key(value, name):
+    """The id of `value`, a record or its whole-number id."""
+    pk = getattr(value, "pk", value)
+    if type(pk) is not int:
+        raise ValidationError({name: "Choose a record from the list."})
+    return pk
 
 
 def _check_role(current, require):
@@ -114,18 +152,55 @@ def _check_role(current, require):
     return current
 
 
+@contextlib.contextmanager
+def _holding_accounts(actor, receiver_id=None):
+    """Hold the acting account and, when named, the account recorded as receiver, as an actor is
+    held (accounts.acting.hold_actors: their rows, roles and gates, in gate order) until the
+    transaction ends, and let the services this change calls reuse those readings (scope).
+    Yields (the actor's reading, the receiver's reading or None)."""
+    from accounts.models import User
+
+    accounts = {actor.pk: actor}
+    if receiver_id is not None and receiver_id not in accounts:
+        receiver = User.objects.filter(pk=receiver_id).first()
+        if receiver is not None:
+            accounts[receiver_id] = receiver
+    readings = {reading.pk: reading for reading in hold_actors(list(accounts.values()))}
+    with scope(list(readings.values())):
+        yield readings.get(actor.pk), readings.get(receiver_id)
+
+
+def _check_receiver(reading, errors):
+    """The account named as receiver, read as it is held: active laboratory staff with a role."""
+    if reading is None or not effective_roles(reading):
+        errors["received_by"] = RECEIVER_NOT_STAFF
+
+
+def _instant(moment):
+    """A time as the history keeps it: ISO 8601 to the database's microsecond."""
+    return moment.isoformat() if moment is not None else None
+
+
 def _audited(accession, *, subjects=None):
     """What the history keeps of an accession: its details, number and status, without the
     veterinarian's licence number and the owner's name, of which it keeps only whether they are
-    given."""
+    given. The receipt time keeps every digit the database stores."""
     state = snapshot(accession)
     for name in PERSONAL_FIELDS:
         state.pop(name, None)
         state[f"{name}_given"] = bool(getattr(accession, name))
+    state["received_at"] = _instant(accession.received_at)
     state["number"] = accession.number
     state["status"] = accession.status
     if subjects is not None:
         state["animals"] = [subject.animal.number for subject in subjects]
+    return state
+
+
+def _compared(accession):
+    """The details a correction compares, the receipt time to the microsecond."""
+    state = snapshot(accession)
+    state["received_at"] = _instant(accession.received_at)
     return state
 
 
@@ -153,14 +228,18 @@ def _held_clients(accession, *, stored=None):
     return errors
 
 
-def _check_details(accession, *, stored=None):
+def _check_details(accession, *, stored=None, receiver=None):
     """Check the details of `accession` (new, or changed from `stored`, its snapshot), after
     stripping what people typed. Holds the organizations, site and veterinarian FOR SHARE.
-    Raises ValidationError with every problem found."""
+    `receiver` is the held reading of a newly named receiver. Dates are the laboratory's
+    (accessions.days). Raises ValidationError with every problem found."""
     from clients.models import ClientContact, ClientSite
 
     for name in TEXT_FIELDS:
-        setattr(accession, name, (getattr(accession, name) or "").strip())
+        value = getattr(accession, name)
+        if value is not None and not isinstance(value, str):
+            raise ValidationError({name: "Write this as text."})
+        setattr(accession, name, (value or "").strip())
     if accession.received_at is not None and timezone.is_aware(accession.received_at):
         # As the database gives it back, so an unchanged time compares equal to the stored one.
         accession.received_at = accession.received_at.astimezone(datetime.UTC)
@@ -191,20 +270,16 @@ def _check_details(accession, *, stored=None):
     if accession.received_by_id is not None and accession.received_by_id != stored.get(
         "received_by"
     ):
-        from accounts.models import User
-
-        receiver = User.objects.filter(pk=accession.received_by_id).first()
-        if receiver is None or not effective_roles(receiver):
-            errors["received_by"] = RECEIVER_NOT_STAFF
+        _check_receiver(receiver, errors)
     now = timezone.now()
     if accession.received_at is not None:
         if accession.received_at > now:
             errors["received_at"] = RECEIVED_IN_FUTURE
-        if accession.collected_on is not None and accession.collected_on > timezone.localdate(
+        if accession.collected_on is not None and accession.collected_on > laboratory_date(
             accession.received_at
         ):
             errors.setdefault("collected_on", COLLECTED_AFTER_RECEIPT)
-    if accession.collected_on is not None and accession.collected_on > timezone.localdate(now):
+    if accession.collected_on is not None and accession.collected_on > laboratory_date(now):
         errors["collected_on"] = IN_FUTURE
     limit = Accession._meta.get_field("history").max_length
     if len(accession.history) > limit:  # a TextField's limit is the form's, so check it here
@@ -221,16 +296,13 @@ def _check_details(accession, *, stored=None):
         raise ValidationError(errors)
 
 
-def _age_copy(animal, collected_on):
-    """(age_days, age_estimated, age_text) of `animal` on `collected_on`, from its record."""
-    age = animal.age_at(collected_on)
-    if age is None:
-        return None, False, ""
-    return age.days, age.estimated, age.describe()
-
-
-def _collected_before_birth(animal, collected_on):
-    return animal.birth_date is not None and collected_on < animal.birth_date
+def _born_after(label, number, birth_date):
+    return ValidationError(
+        {
+            "collected_on": f"{label} ({number}) was born on {birth_date:%Y-%m-%d}, after this "
+            "collection date."
+        }
+    )
 
 
 def _held_animals(ids, accession):
@@ -245,24 +317,46 @@ def _held_animals(ids, accession):
         animal = found.get(pk)
         if animal is None or not animal.is_active or animal.client_id not in owners:
             raise ValidationError({"animals": ANIMAL_NOT_OFFERED})
-        if _collected_before_birth(animal, accession.collected_on):
-            raise ValidationError(
-                {
-                    "collected_on": f"{animal.label} ({animal.number}) was born on "
-                    f"{animal.birth_date:%Y-%m-%d}, after this collection date."
-                }
-            )
+        if animal.birth_date is not None and accession.collected_on < animal.birth_date:
+            raise _born_after(animal.label, animal.number, animal.birth_date)
         animals.append(animal)
     return animals
 
 
-def _new_animal_details(row, accession):
-    """The details animals.services.create_animal takes for new animal `row` of the receipt:
-    an estimated age without its day is the age on the collection date, and a practice's new
-    patient carries the owner's name the accession gives."""
-    details = {name: value for name, value in row.items() if name not in ("client_id",)}
-    details.pop("identifiers", None)
-    if details.get("estimated_age_value") is not None and not details.get("estimated_age_given_on"):
+# What a new animal of the receipt takes from the submission, whatever the caller gives: the
+# owner's name and the day an estimated age was given.
+FROM_SUBMISSION = ("owner_name", "estimated_age_given_on")
+
+
+def _new_animal_rows(new_animals):
+    """The new animals as given, read once: each a dict with a whole-number `client_id`."""
+    rows = []
+    for index, row in enumerate(new_animals):
+        if not isinstance(row, dict):
+            raise NewAnimalError(index, ValidationError("Give each new animal as its details."))
+        row = dict(row)
+        try:
+            row["client_id"] = _key(row.get("client_id"), "client")
+        except ValidationError as exc:
+            raise NewAnimalError(index, exc) from exc
+        rows.append(row)
+    return rows
+
+
+def _new_animal_details(row, accession, client):
+    """The details animals.services.create_animal takes for new animal `row` of the receipt. Its
+    owner's name and the day its estimated age was given come from the submission, not from the
+    row: a practice's new patient carries the owner's name the accession gives (another
+    organization's animal none), and an estimated age is the age on the collection date."""
+    details = {
+        name: value
+        for name, value in row.items()
+        if name not in ("client_id", "identifiers", *FROM_SUBMISSION)
+    }
+    details["owner_name"] = (
+        accession.owner_name if client.organization_type in PRACTICE_TYPES else ""
+    )
+    if details.get("estimated_age_value") is not None:
         details["estimated_age_given_on"] = accession.collected_on
     return details
 
@@ -278,67 +372,59 @@ def receive_accession(
     **details,
 ):
     """Receive a submission from organization `submitter_id`: number it, record `details`
-    (DETAIL_FIELDS), and put its animals on it: `animals`, ids of animals of the submitter or of
-    the owner organization, and `new_animals`, each a dict of animals.services.create_animal's
-    details with `client_id` (the submitter or the owner organization) and `identifiers`
-    ((scheme, value) pairs), recorded here. Returns the accession.
+    (DETAIL_FIELDS), and put its animals on it: `animals`, animals (or their ids) of the
+    submitter or of the owner organization, and `new_animals`, each a dict of
+    animals.services.create_animal's details with `client_id` (the submitter or the owner
+    organization) and `identifiers` ((scheme, value) pairs), recorded here. Returns the
+    accession.
 
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
     refusal raises NewAnimalError naming it; an identifier another animal of its organization
-    holds raises animals.services.DuplicateIdentifier unless `confirm_duplicates`."""
+    holds raises animals.services.DuplicateIdentifier unless `confirm_duplicates` (a bool)."""
     require_receiver(actor)  # who asks, before anything is locked
-    with holding(actor) as current:
+    confirm_duplicates = _flag(confirm_duplicates, "confirm_duplicates")
+    submitter_id = _key(submitter_id, "submitter")
+    chosen = list(dict.fromkeys(_key(animal, "animals") for animal in animals))
+    rows = _new_animal_rows(new_animals)
+    values = {name: details[name] for name in DETAIL_FIELDS if name in details}
+    received_by = values.pop("received_by", None)
+    receiver_id = actor.pk if received_by is None else _key(received_by, "received_by")
+    with _holding_accounts(actor, receiver_id) as (current, receiver):
         current = _check_role(current, require_receiver)
-        rows = [dict(row) for row in new_animals]
-        for client_id in sorted(
-            {row["client_id"] for row in rows if row.get("identifiers")}, key=int
-        ):
-            hold_identifiers(client_id)
-        values = {name: details[name] for name in DETAIL_FIELDS if name in details}
+        hold_animal_identifiers(row["client_id"] for row in rows if row.get("identifiers"))
         values.setdefault("received_at", timezone.now())
-        if values.get("received_by") is None and values.get("received_by_id") is None:
-            values["received_by"] = current
-        accession = Accession(submitter_id=submitter_id, created_by=current, **values)
+        accession = Accession(
+            submitter_id=submitter_id, created_by=current, received_by_id=receiver_id, **values
+        )
         if not accession.bill_to_id:
             accession.bill_to_id = submitter_id
-        _check_details(accession)
+        _check_details(accession, receiver=receiver)
         owners = {accession.submitter_id, accession.owner_id}
-        errors = {}
         for index, row in enumerate(rows):
-            if row.get("client_id") not in owners:
+            if row["client_id"] not in owners:
                 raise NewAnimalError(index, ValidationError({"client": ANIMAL_NOT_OFFERED}))
-        chosen = list(dict.fromkeys(getattr(animal, "pk", animal) for animal in animals))
         if not chosen and not rows:
-            errors["animals"] = NO_ANIMALS
-        if errors:
-            raise ValidationError(errors)
+            raise ValidationError({"animals": NO_ANIMALS})
         existing = _held_animals(chosen, accession)
         accession.year, accession.sequence, accession.number = take_number(accession.received_at)
         save_unique(accession)
         recorded = []
         for index, row in enumerate(rows):
-            details_row = _new_animal_details(row, accession)
             client = accession.submitter if row["client_id"] == submitter_id else accession.owner
-            if (
-                accession.owner_name
-                and not details_row.get("owner_name")
-                and client.organization_type in PRACTICE_TYPES
-            ):
-                details_row["owner_name"] = accession.owner_name
             try:
-                animal = create_animal(
+                animal = record_animal(
                     actor=current,
                     client_id=row["client_id"],
-                    identifiers=row.get("identifiers") or (),
+                    identifiers=list(row.get("identifiers") or ()),
                     confirm_duplicates=confirm_duplicates,
                     reason=f"Recorded on receipt of accession {accession.number}",
-                    **details_row,
+                    details=_new_animal_details(row, accession, client),
                 )
             except DuplicateIdentifier:
                 raise
             except ValidationError as exc:
                 raise NewAnimalError(index, exc) from exc
-            if _collected_before_birth(animal, accession.collected_on):
+            if animal.birth_date is not None and accession.collected_on < animal.birth_date:
                 raise NewAnimalError(
                     index,
                     ValidationError(
@@ -348,19 +434,9 @@ def receive_accession(
             recorded.append(animal)
         subjects = []
         for sequence, animal in enumerate([*existing, *recorded], start=1):
-            days, estimated, text = _age_copy(animal, accession.collected_on)
-            subject = Subject(
-                accession=accession,
-                sequence=sequence,
-                animal=animal,
-                species_id=animal.species_id,
-                breed_id=animal.breed_id,
-                breed_text=animal.breed_text,
-                sex=animal.sex,
-                age_days=days,
-                age_estimated=estimated,
-                age_text=text,
-            )
+            subject = Subject(accession=accession, sequence=sequence, animal=animal)
+            subject.copy_basis(animal)
+            subject.age_at_collection(accession.collected_on)
             save_unique(subject)
             subjects.append(subject)
         record_event(
@@ -372,28 +448,20 @@ def receive_accession(
         return accession
 
 
-def _shifted(subject, days):
-    """`subject`'s copied age moved by `days` (a corrected collection date): None once the
-    move takes it before the animal's start."""
-    if subject.age_days is None:
-        return
-    moved = subject.age_days + days
-    if moved < 0:
-        subject.age_days, subject.age_estimated, subject.age_text = None, False, ""
-        return
-    subject.age_days = moved
-    subject.age_text = Age(moved, subject.age_estimated).describe()
-
-
 @transaction.atomic
 def correct_accession(*, actor, accession_id, expected_revision, reason, **changes):
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
-    organization and the animals never change; a corrected collection date moves each animal's
-    copied age by the same number of days. The history keeps every earlier value, except the
-    licence number and the owner's name, of which it records that they changed."""
+    organization and the animals never change; a corrected collection date works each animal's
+    age again from the basis copied at receipt. The history keeps every earlier value, except
+    the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
-    with holding(actor) as current:
+    expected_revision = _whole(expected_revision, "expected_revision")
+    accession_id = _key(accession_id, "accession")
+    receiver_id = None
+    if changes.get("received_by") is not None:
+        receiver_id = _key(changes["received_by"], "received_by")
+    with _holding_accounts(actor, receiver_id) as (current, receiver):
         current = _check_role(current, require_receiver)
         found = Accession.objects.filter(pk=accession_id).values("revision", "status").get()
         if found["revision"] != expected_revision:
@@ -402,16 +470,20 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
             raise ValidationError(CANCELLED)
         accession = Accession.objects.get(pk=accession_id)
         stored = snapshot(accession)
+        compared = _compared(accession)
         for name in DETAIL_FIELDS:
             if name in changes:
-                setattr(accession, name, changes[name])
-        _check_details(accession, stored=stored)
+                if name == "received_by":
+                    accession.received_by_id = receiver_id
+                else:
+                    setattr(accession, name, changes[name])
+        _check_details(accession, stored=stored, receiver=receiver)
         locked = Accession.objects.select_for_update().get(pk=accession_id)
         if locked.revision != expected_revision:
             raise ValidationError(ACCESSION_CHANGED)
         if locked.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
-        if snapshot(accession) == stored:
+        if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
         subjects = list(
             Subject.objects.select_for_update(of=("self",))
@@ -426,13 +498,10 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
         moved_by = (accession.collected_on - locked.collected_on).days
         if moved_by:
             for subject in subjects:
-                if _collected_before_birth(subject.animal, accession.collected_on):
-                    raise ValidationError(
-                        {
-                            "collected_on": f"{subject.animal.label} ({subject.animal.number}) "
-                            f"was born on {subject.animal.birth_date:%Y-%m-%d}, after this "
-                            "collection date."
-                        }
+                # The date of birth as copied at receipt, whatever the animal's record says now.
+                if subject.birth_date is not None and accession.collected_on < subject.birth_date:
+                    raise _born_after(
+                        subject.animal.label, subject.animal.number, subject.birth_date
                     )
         before = _audited(locked)
         accession.revision = locked.revision + 1
@@ -443,7 +512,7 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
                 after[f"{name}_changed"] = True
         if moved_by:
             for subject in subjects:
-                _shifted(subject, moved_by)
+                subject.age_at_collection(accession.collected_on)
                 subject.save(update_fields=["age_days", "age_estimated", "age_text"])
             after["ages_moved_by_days"] = moved_by
         record_event(
@@ -463,6 +532,8 @@ def cancel_accession(*, actor, accession_id, expected_revision, reason):
     every detail, and is not changed after."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    accession_id = _key(accession_id, "accession")
     with holding(actor) as current:
         current = _check_role(current, require_receiver)
         accession = Accession.objects.select_for_update().get(pk=accession_id)
@@ -505,19 +576,14 @@ def normalise_prefix(value):
 def update_numbering(*, actor, expected_revision, number_prefix, reason):
     """Set the prefix of new accession numbers (none, or up to four capital letters A to Z).
     Numbers already given keep theirs. A reason is required."""
-    import re
-
     require_numbering_admin(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    if number_prefix is not None and not isinstance(number_prefix, str):
+        raise ValidationError({"number_prefix": PREFIX_FORMAT})
     with holding(actor) as current:
         current = _check_role(current, require_numbering_admin)
-        table = connection.ops.quote_name(AccessionSettings._meta.db_table)
-        with connection.cursor() as cursor:
-            cursor.execute(
-                f"INSERT INTO {table} (id, number_prefix, revision) VALUES (%s, '', 1) "
-                "ON CONFLICT (id) DO NOTHING",
-                [SETTINGS_ID],
-            )
+        ensure_settings_row()
         row = AccessionSettings.objects.select_for_update().get(pk=SETTINGS_ID)
         if row.revision != expected_revision:
             raise ValidationError("The numbering changed. Reload and review the current prefix.")

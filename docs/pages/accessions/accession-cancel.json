@@ -33,7 +33,7 @@
       "items": [
         {
           "label": "Reason for cancelling",
-          "description": "Required. Kept on the accession, where it is shown with who cancelled it and when, and in its history. The number is never given again."
+          "description": "Required. Kept on the accession, where it is shown with who cancelled it and when, and in its history. The number is never given again. Do not repeat a person's name or contact details here; it is kept in the record's history."
         },
         {
           "label": "Cancel accession",

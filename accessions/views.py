@@ -19,7 +19,6 @@ from django.utils.dateparse import parse_date, parse_datetime
 from accounts.models import User
 from accounts.roles import require_staff
 from animals.models import IdentifierScheme
-from animals.services import DuplicateIdentifier
 from clients.models import Client, ClientContact, ClientSite
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
@@ -27,6 +26,8 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
+from .animal_records import DuplicateIdentifier
+from .days import laboratory_today, laboratory_zone
 from .forms import (
     NEW_ANIMALS_PREFIX,
     AccessionFilter,
@@ -155,7 +156,7 @@ def _names(events):
     }
 
 
-def _shown(name, value, names):
+def _shown(name, value, names, *, zone=False):
     if value is None or value == "":
         return "—"
     if name in names:
@@ -164,7 +165,13 @@ def _shown(name, value, names):
         return CHOICES[name](value).label if value in CHOICES[name].values else value
     if name == "received_at":
         moment = parse_datetime(value)
-        return timezone.localtime(moment).strftime("%Y-%m-%d %H:%M") if moment else value
+        if moment is None:
+            return value
+        # With the zone's abbreviation when two different instants would read the same (the
+        # repeated hour when clocks turn back).
+        return moment.astimezone(laboratory_zone()).strftime(
+            "%Y-%m-%d %H:%M %Z" if zone else "%Y-%m-%d %H:%M"
+        )
     if name == "collected_on":
         day = parse_date(value)
         return day.isoformat() if day else value
@@ -181,11 +188,16 @@ def _entry(event, names):
     changes = []
     detail = None
     if event.action == "accession.corrected":
-        changes = [
-            (label, _shown(field, before.get(field), names), _shown(field, after.get(field), names))
-            for field, label in FIELD_LABELS.items()
-            if field in after and before.get(field) != after.get(field)
-        ]
+        changes = []
+        for field, label in FIELD_LABELS.items():
+            if field not in after or before.get(field) == after.get(field):
+                continue
+            pair = (_shown(field, before.get(field), names), _shown(field, after.get(field), names))
+            if pair[0] == pair[1]:
+                pair = tuple(
+                    _shown(field, state.get(field), names, zone=True) for state in (before, after)
+                )
+            changes.append((label, *pair))
         for field, label in PERSONAL_LABELS.items():
             if after.get(f"{field}_changed"):
                 changes.append((label, "Not shown", "Changed"))
@@ -337,7 +349,9 @@ def _receive_start(request, start):
 def accession_receive(request):
     require_receiver(request.user)
     chosen = request.GET.get("submitter")
-    start = ReceiveStartForm(request.GET if chosen else None)
+    # A post of the details reads the organizations whatever their status: one deactivated since
+    # the page was drawn is refused on the details, with what was typed kept.
+    start = ReceiveStartForm(request.GET if chosen else None, any_status=request.method == "POST")
     if not chosen or "change" in request.GET or not start.is_valid():
         return _receive_start(request, start)
     submitter, owner = start.cleaned_data["submitter"], start.cleaned_data["owner"]
@@ -385,7 +399,7 @@ def accession_receive(request):
                     )
                     return redirect("accessions:detail", pk=accession.pk)
     else:
-        now = timezone.localtime().replace(second=0, microsecond=0)
+        now = timezone.localtime(timezone.now(), laboratory_zone()).replace(second=0, microsecond=0)
         form = ReceiveForm(
             initial={
                 "received_at": now,
@@ -536,7 +550,7 @@ def numbering_edit(request):
         else:
             messages.success(request, "Accession numbering saved. New numbers use it.")
             return redirect("accessions:list")
-    year = timezone.localdate().year
+    year = laboratory_today().year
     return render(
         request,
         "accessions/numbering_form.html",

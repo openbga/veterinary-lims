@@ -111,7 +111,7 @@
         },
         {
           "label": "Received by",
-          "description": "Required. The laboratory account that received it; your own account is preselected. Only active accounts with a laboratory role are accepted."
+          "description": "Required. The laboratory account that received it; your own account is preselected. Only active accounts with a laboratory role are offered and accepted, and the person named cannot lose that role while the accession is being saved."
         },
         {
           "label": "How it came",
@@ -127,7 +127,7 @@
         },
         {
           "label": "Clinical history",
-          "description": "Optional, up to 4000 characters. The history the submitter gives: signs, duration, treatment, herd details. Shown on the accession's page as typed."
+          "description": "Optional, up to 4000 characters. The history the submitter gives: signs, duration, treatment, herd details. Shown on the accession's page as typed. Do not repeat a person's name or contact details here; it is kept in the record's history."
         }
       ]
     },

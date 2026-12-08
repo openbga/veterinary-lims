@@ -19,10 +19,15 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
-from animals.vocabulary import Age, Sex
+from animals.vocabulary import Age, AgeUnit, Sex, age_at
 from core.numbering import Counter
 
 from .numbering import NUMBER_PATTERN, PREFIX_PATTERN
+
+# Said beside every free-text field whose wording the change history keeps as written.
+PERSON_NOTE = (
+    "Do not repeat a person's name or contact details here; it is kept in the record's history."
+)
 
 
 class Purpose(models.TextChoices):
@@ -175,7 +180,8 @@ class Accession(models.Model):
         "Clinical history",
         max_length=4000,
         blank=True,
-        help_text="The history the submitter gives: signs, duration, treatment, herd details.",
+        help_text="The history the submitter gives: signs, duration, treatment, herd details. "
+        f"{PERSON_NOTE}",
     )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.RECEIVED, editable=False
@@ -256,7 +262,7 @@ class Accession(models.Model):
                         cancelled_at__isnull=False,
                         cancelled_by__isnull=False,
                     )
-                    & ~Q(cancel_reason="")
+                    & Q(cancel_reason__regex=r"\S")
                 )
                 | (
                     ~Q(status=Status.CANCELLED)
@@ -286,9 +292,11 @@ class Accession(models.Model):
 
 
 class Subject(models.Model):
-    """An animal on an accession, with a copy of its species, breed, sex and age at collection as
-    the animal's record gave them when the accession was received. The copy stays as it was when
-    the animal's record changes later; only a corrected collection date moves the age."""
+    """An animal on an accession, with a copy of its species, breed, sex and the basis of its age
+    (its date of birth, or the estimated age, unit and the day it was given) as the animal's record
+    gave them when the accession was received, and the age at collection worked from that basis
+    (age_at_collection). The copy stays as it was when the animal's record changes later; a
+    corrected collection date works the age again from the same basis."""
 
     accession = models.ForeignKey(Accession, on_delete=models.PROTECT, related_name="subjects")
     sequence = models.PositiveSmallIntegerField(
@@ -308,10 +316,19 @@ class Subject(models.Model):
     )
     breed_text = models.CharField("Breed as written", max_length=80, blank=True)
     sex = models.CharField(max_length=20, choices=Sex.choices)
+    birth_date = models.DateField("Date of birth", null=True, blank=True)
+    estimated_age_value = models.DecimalField(
+        "Estimated age", max_digits=6, decimal_places=2, null=True, blank=True
+    )
+    estimated_age_unit = models.CharField(
+        "Age unit", max_length=10, choices=AgeUnit.choices, blank=True
+    )
+    estimated_age_given_on = models.DateField("Age given on", null=True, blank=True)
     age_days = models.DecimalField(
         "Age at collection in days",
-        max_digits=12,
-        decimal_places=4,
+        # Exact for an estimate of two decimal places in any unit (a month is 30.4375 days).
+        max_digits=14,
+        decimal_places=6,
         null=True,
         blank=True,
         help_text="Exactly, from the date of birth or the estimate (animals.vocabulary.age_at).",
@@ -347,6 +364,24 @@ class Subject(models.Model):
                 name="accession_subject_breed_one_way",
             ),
             models.CheckConstraint(
+                condition=Q(birth_date__isnull=True) | Q(estimated_age_value__isnull=True),
+                name="accession_subject_age_basis_one_way",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    estimated_age_value__isnull=True,
+                    estimated_age_unit="",
+                    estimated_age_given_on__isnull=True,
+                )
+                | Q(
+                    estimated_age_value__isnull=False,
+                    estimated_age_value__gte=0,
+                    estimated_age_unit__in=AgeUnit.values,
+                    estimated_age_given_on__isnull=False,
+                ),
+                name="accession_subject_estimate_complete",
+            ),
+            models.CheckConstraint(
                 condition=(Q(age_days__isnull=True) & Q(age_estimated=False) & Q(age_text=""))
                 | (Q(age_days__isnull=False) & Q(age_days__gte=0) & ~Q(age_text="")),
                 name="accession_subject_age_complete",
@@ -365,3 +400,34 @@ class Subject(models.Model):
     def age(self):
         """The copied age at collection as an animals.vocabulary.Age, or None."""
         return None if self.age_days is None else Age(self.age_days, self.age_estimated)
+
+    def copy_basis(self, animal):
+        """Take `animal`'s species, breed, sex and age basis as its record gives them now."""
+        for name in (
+            "species_id",
+            "breed_id",
+            "breed_text",
+            "sex",
+            "birth_date",
+            "estimated_age_value",
+            "estimated_age_unit",
+            "estimated_age_given_on",
+        ):
+            setattr(self, name, getattr(animal, name))
+
+    def age_at_collection(self, collected_on):
+        """Work the age on `collected_on` from the copied basis (animals.vocabulary.age_at) and
+        store it in age_days, age_estimated and age_text (none before the basis begins)."""
+        age = age_at(
+            collected_on,
+            birth_date=self.birth_date,
+            estimated_value=self.estimated_age_value,
+            estimated_unit=self.estimated_age_unit,
+            estimated_on=self.estimated_age_given_on,
+        )
+        if age is None:
+            self.age_days, self.age_estimated, self.age_text = None, False, ""
+        else:
+            self.age_days, self.age_estimated = age.days, age.estimated
+            self.age_text = age.describe()
+        return age

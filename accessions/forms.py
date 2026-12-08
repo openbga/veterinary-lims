@@ -1,23 +1,39 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.forms.utils import ErrorDict, ErrorList
+from django.utils import timezone
 
 from animals.forms import AnimalForm, offer_confirmation
 from clients.models import Client, ClientContact, ClientSite
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
-from core.lookups import RemoteSelect, RemoteSelectMultiple
+from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
-from .models import Accession, AccessionSettings, Priority, Status
+from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .selectors import animal_option, offered_animals
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 DATETIME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
 
 
+# The help of a reason, whose wording the history keeps as written.
+REASON_KEPT = f"{REASON_HELP} {PERSON_NOTE}"
+
+
 class ReceiveStartForm(StyledForm, forms.Form):
     """The first step of receiving: whose submission it is. The next step offers that
-    organization's sites, contacts and animals, and the owner organization's animals."""
+    organization's sites, contacts and animals, and the owner organization's animals.
+
+    `any_status`: read the organizations whatever their status, for the second step's post, so
+    that one deactivated meanwhile is refused there with everything typed kept."""
+
+    def __init__(self, *args, any_status=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if any_status:
+            for name in ("submitter", "owner"):
+                self.fields[name].queryset = Client.objects.all()
 
     submitter = forms.ModelChoiceField(
         queryset=Client.objects.filter(is_active=True),
@@ -80,6 +96,29 @@ def contact_choices(field, client, current=None):
     )
 
 
+class ReceivedAtField(forms.DateTimeField):
+    """The receipt time, typed to the minute in the laboratory's time zone. A time left as the
+    form drew it from the stored one (`stored`) gives back the stored instant: its seconds, and
+    which of two repeated clock hours it is when clocks turn back."""
+
+    stored = None
+
+    def to_python(self, value):
+        if self.stored is not None and isinstance(value, str):
+            shown = timezone.localtime(self.stored).strftime("%Y-%m-%dT%H:%M")
+            if value.strip() in (shown, f"{shown}:{timezone.localtime(self.stored):%S}"):
+                return self.stored
+        return super().to_python(value)
+
+
+def receiver_choices(field, current=None):
+    """People who may be named as having received it (active staff with a role, as
+    accessions.services accepts), and the one already named, whatever has changed since."""
+    field.queryset = get_user_model().objects.filter(
+        Q(pk__in=role_holders().values("pk")) | Q(pk=getattr(current, "pk", current))
+    )
+
+
 class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
     """The accession's details, for a submitter (and owner organization) already chosen."""
 
@@ -87,6 +126,13 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         empty_label="Choose who received it",
         label="Received by",
         help_text="The laboratory account that received the submission.",
+        widget=RemoteSelect("role-holders"),
+    )
+    received_at = ReceivedAtField(
+        label="Received",
+        help_text="When the submission arrived, in the laboratory's time zone.",
+        widget=DATETIME,
+        input_formats=["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"],
     )
 
     groups = (
@@ -138,7 +184,6 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         ]
         widgets = {
             "collected_on": DATE,
-            "received_at": DATETIME,
             "history": forms.Textarea(attrs={"rows": 3}),
             "bill_to": RemoteSelect("active-clients"),
         }
@@ -153,7 +198,6 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             "veterinarian": "A contact of the submitting organization.",
             "bill_to": "The submitting organization unless changed.",
             "collected_on": "The day the specimens were collected.",
-            "received_at": "When the submission arrived, in the laboratory's time zone.",
             "priority": "STAT asks for the work before routine work.",
         }
 
@@ -172,7 +216,9 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             ("", "Choose how it came"),
             *Accession._meta.get_field("route").choices,
         ]
-        self.fields["received_at"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"]
+        receiver_choices(self.fields["received_by"], stored and stored.received_by_id)
+        if stored is not None:
+            self.fields["received_at"].stored = stored.received_at
         if owner is not None:
             self.fields.pop("owner_name")  # the owner organization is named instead
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
@@ -198,6 +244,21 @@ class ReceiveForm(AccessionDetailsForm):
 
     def __init__(self, *args, duplicates=False, **kwargs):
         super().__init__(*args, **kwargs)
+        # The organizations of the first step, as hidden facts of this one: taken from the
+        # address, never from the post, and refused here when deactivated since (what was typed
+        # is kept).
+        for name, client, label in (
+            ("submitter", self.submitter, "Submitting organization"),
+            ("owner", self.owner, "Owner or producer organization"),
+        ):
+            self.fields[name] = forms.ModelChoiceField(
+                queryset=Client.objects.all(),
+                widget=forms.HiddenInput,
+                disabled=True,
+                required=False,
+                initial=client.pk if client is not None else None,
+                label=label,
+            )
         clients = [self.submitter, self.owner]
         field = self.fields["animals"]
         field.queryset = offered_animals(clients).select_related("species", "breed")
@@ -206,12 +267,34 @@ class ReceiveForm(AccessionDetailsForm):
         field.widget.attrs["class"] = "form-select"
         offer_confirmation(self, duplicates)
 
+    def grouped(self):
+        """The visible sections; the organizations are hidden facts drawn with the hidden
+        fields."""
+        return [
+            (legend, [(field, css) for field, css in fields if not field.is_hidden])
+            for legend, fields in super().grouped()
+            if any(not field.is_hidden for field, _css in fields)
+        ]
+
+    def clean_submitter(self):
+        client = self.cleaned_data.get("submitter")
+        if client is not None and not client.is_active:
+            raise forms.ValidationError(
+                "This organization is inactive. Reactivate it before receiving its submissions."
+            )
+        return client
+
+    def clean_owner(self):
+        client = self.cleaned_data.get("owner")
+        if client is not None and not client.is_active:
+            raise forms.ValidationError("Choose an active organization.")
+        return client
+
     def details(self):
         data = dict(self.cleaned_data)
-        for name in ("animals", "confirm_duplicates", "confirm_duplicates_offered"):
+        for name in ("animals", "confirm_duplicates", "confirm_duplicates_offered", "submitter"):
             data.pop(name, None)
-        if self.owner is not None:
-            data["owner"] = self.owner
+        data["owner"] = self.owner
         return data
 
 
@@ -230,7 +313,7 @@ class CorrectForm(AccessionDetailsForm):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
         label="Reason for correction",
-        help_text=REASON_HELP,
+        help_text=REASON_KEPT,
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
@@ -247,10 +330,6 @@ class CorrectForm(AccessionDetailsForm):
 
     def clean(self):
         data = super().clean()
-        stored, typed = self.instance.received_at, data.get("received_at")
-        # The form shows minutes: a time left as shown keeps its stored seconds.
-        if stored and typed and typed == stored.replace(second=0, microsecond=0):
-            data["received_at"] = stored
         if data.get("owner") and data.get("owner_name"):
             self.add_error(
                 "owner_name", "Choose an owner organization or write the owner's name, not both."
@@ -268,7 +347,8 @@ class CancelForm(GroupedForm, StyledForm, forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
         label="Reason for cancelling",
-        help_text="Kept on the accession and in its history. The number is never given again.",
+        help_text="Kept on the accession and in its history. The number is never given again. "
+        f"{PERSON_NOTE}",
         widget=forms.Textarea(attrs={"rows": 3}),
     )
 
@@ -278,7 +358,7 @@ class CancelForm(GroupedForm, StyledForm, forms.Form):
 class NumberingForm(GroupedForm, StyledForm, forms.ModelForm):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label="Reason for change", help_text=REASON_KEPT, widget=forms.Textarea(attrs={"rows": 2})
     )
 
     groups = (

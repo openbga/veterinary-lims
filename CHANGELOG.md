@@ -135,7 +135,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   another organization, an animal of neither the submitter nor the owner, a change to the copy a
   subject took on receipt, any change to a cancelled accession, deleting accessions, subjects or the
   settings, and lowering or deleting the counter. The migrations add tables only; nothing existing
-  changes. The release settings digest is pinned again for the new app. The demonstration seed adds
+  changes, and reversing either is refused, after it holds the app's tables, while any accession
+  row or accession history exists. The release settings digest is pinned again for the new app. The demonstration seed adds
   six accessions, one STAT and one cancelled; an existing demonstration shows them after its next
   reset.
 

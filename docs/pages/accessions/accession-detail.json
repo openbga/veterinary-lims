@@ -145,7 +145,7 @@
         },
         {
           "label": "Age at collection",
-          "description": "The age on the collection date, worked out from the date of birth or from the estimate; an estimated age says so. Not recorded when the animal had neither. A corrected collection date moves each age by the same number of days."
+          "description": "The age on the collection date, worked out from the animal's date of birth or estimate as copied on receipt; an estimated age says so. Not recorded when the animal had neither, or when the collection date comes before it. A corrected collection date works the age again from that copy."
         },
         {
           "label": "Identifiers",
