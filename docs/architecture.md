@@ -7,9 +7,10 @@ online access. Python dependencies are pinned in [uv.lock](../uv.lock) and brows
 served locally. [Browser dependency versions and licenses](../static/vendor/README.md)
 
 This repository holds the frame, what every laboratory workflow needs before it has records of its
-own, and the first of the domain: the laboratory's species and breeds. The rest of the domain
-(animals, submissions, specimens, tests, results, review, reports) is planned work that registers
-its pieces with the frame ([roadmap](roadmap.md)); this page describes what exists.
+own, and the first of the domain: the laboratory's species and breeds, sections, specimen types
+and units. The rest of the domain (animals, submissions, specimens, tests, results, review,
+reports) is planned work that registers its pieces with the frame ([roadmap](roadmap.md)); this
+page describes what exists.
 
 ## Application boundaries
 
@@ -20,6 +21,7 @@ its pieces with the frame ([roadmap](roadmap.md)); this page describes what exis
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, and what forms offer (`animals/selectors.py`). Animals arrive with their roadmap item |
+| `catalog` | The laboratory's sections, specimen types and units, and what forms offer (`catalog/selectors.py`). The test catalog and reference intervals arrive with their roadmap items |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -51,7 +53,8 @@ needs a named person rather than a role; no role implies one, and the frame defi
 (`CAPABILITIES` is empty). Superuser and staff status only open the admin console. Portal accounts
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
-by the supervisor role (`animals/permissions.py`); every staff role reads both.
+by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
+(`catalog/permissions.py`); every staff role reads them all.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -417,7 +420,8 @@ notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa
 Records and tests point at the laboratory's own lists through a short local code that never changes
 once saved, so a later code map can point an external terminology (SNOMED CT, LOINC, UCUM, a
 national network's value set) at it without touching the list. External codes are never stored on
-these rows. A species' code, and a breed's code once given, never change, and a breed never moves
+these rows, with one exception the roadmap asks for: a unit's optional UCUM code, which the
+laboratory types and the product never fills. A species' code, and a breed's code once given, never change, and a breed never moves
 to another species: `animals.services` refuses it with a message and a database trigger refuses it
 on any path (`animals/migrations/0002_database_rules.py`). Codes are stored in capitals. A species
 or breed is retired instead of deleted, and the database refuses a deletion, so an id and the
@@ -432,6 +436,20 @@ a retired species takes no new breed and reactivates none. The product ships spe
 (`animals/starter.py`, loaded by `setup_lab`, which never changes a species that exists and never
 adds a starter whose common name the laboratory keeps, active or retired) and no breeds; the
 demonstration seed adds a few breeds.
+
+Sections, specimen types and units (`catalog`) follow the same rules with the species' code format:
+a code never changes once saved and no record is deleted (`catalog/migrations/0002_database_rules.py`),
+and `catalog.selectors` offers active ones plus the one a record names. Section and specimen-type
+names are unique among active records, ignoring capitals. A unit's symbol is what a report prints:
+it is stored as typed apart from the spaces around it, unique as stored (so `mg` and `Mg` are two
+units), and may be corrected with a reason, since a report keeps what it printed. A UCUM code is
+checked only for its characters (7-bit ASCII 33 to 126, no spaces, UCUM §3), not against the UCUM
+tables, which the product does not ship. A section's lead must hold the supervisor role (an
+administrator does) when chosen: the change holds the account and its roles before the section's
+row (`clients.services.hold_owners`), so a deactivation or a role removal waits for it; a lead
+who later loses the role stays until the section's lead is changed. `setup_lab` loads none of these:
+each laboratory's sections differ, and units without UCUM codes would be half a list ([open
+decision](roadmap.md#open-decisions) 8); the demonstration seed adds examples.
 
 ## Stored records and files
 

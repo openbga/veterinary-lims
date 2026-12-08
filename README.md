@@ -9,7 +9,7 @@ results, independent review and a versioned report that the client reads in a po
 mattering at every step. Each deployment serves one laboratory.
 
 The project is at its first milestone: the frame that this work builds on, and the laboratory's
-species and breeds. Animals, accessioning, specimens, tests, results, review and reports are
+species and breeds, sections, specimen types and units. Animals, accessioning, specimens, tests, results, review and reports are
 planned and not in the repository yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
@@ -21,6 +21,7 @@ planned and not in the repository yet. See the
 | --- | --- |
 | Client organizations | Keep the practices, producers, animal owners, agencies and other clients the laboratory serves, with parent organizations, sites, contacts and an account owner. Search and filter the list, and read a timeline of every change to an organization. |
 | Species and breeds | Keep the laboratory's species, each with a short code that never changes, a common and scientific name, a taxonomic group and whether animals of it can be castrated or spayed, and each species' breeds. Setup loads seventeen common species; retired ones stay on records and are not offered for new ones. |
+| Sections, specimen types and units | Keep the laboratory's sections with a lead supervisor, the specimen types it receives with their container, coolant and whether they can be divided, and the units its results are reported in, with the symbol printed exactly as written and an optional UCUM code. Codes never change; retired records stay on the records that use them. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |
