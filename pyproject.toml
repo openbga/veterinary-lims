@@ -13,6 +13,8 @@ dependencies = [
   "whitenoise>=6.12,<7",
   "pillow>=13,<14",
   "dj-database-url>=3,<4",
+  "authlib>=1.9.11,<2",
+  "requests>=2.34.2,<3",
 ]
 
 [project.urls]
