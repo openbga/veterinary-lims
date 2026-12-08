@@ -10,7 +10,7 @@ always migrate it forward again.
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import connection
+from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 
@@ -127,23 +127,40 @@ def test_a_sealed_demo_of_the_previous_release_migrates_seeds_and_resets(demo_en
         migrate()
 
 
+REFUSED = "catalog.0001_initial cannot be unapplied"
+
+
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(demo_env):
-    """Back to before 0002 (triggers gone), then before 0001 (tables gone), then forward again:
-    each step succeeds, the triggers return, and seed_demo and reset_demo work afterwards."""
+    """Ruled (review Q1): with no catalog record and no history of one, the two migrations
+    unapply and apply again cleanly. On a seeded demonstration 0002 unapplies (triggers gone) but
+    0001 refuses, with a message, and keeps every table, row and event; migrating forward
+    restores the triggers, and seed_demo and reset_demo work afterwards."""
     try:
-        call_command("seed_demo", verbosity=0)
-        assert seeded_counts() == SEEDED and len(triggers()) == 6
+        # Empty: a clean round trip.
         migrate([("catalog", "0001_initial")])
         assert triggers() == []
         migrate([("catalog", None)])
         assert not CATALOG_TABLES & set(connection.introspection.table_names())
         migrate()
         assert len(triggers()) == 6
-        assert seeded_counts() == (0, 0, 0, 0, 0, 0, 0)
+
+        # Seeded: refused before any table is dropped.
+        call_command("seed_demo", verbosity=0)
+        assert seeded_counts() == SEEDED and len(triggers()) == 6
+        seeded = catalog_state()
+        migrate([("catalog", "0001_initial")])
+        assert triggers() == []
+        with pytest.raises(DatabaseError, match=REFUSED):
+            migrate([("catalog", None)])
+        assert CATALOG_TABLES <= set(connection.introspection.table_names())
+        assert catalog_state() == seeded
+        migrate()
+        assert len(triggers()) == 6
+        assert catalog_state() == seeded
         assert demo.is_sealed(Lab.objects.get())
         call_command("seed_demo", verbosity=0)
-        assert seeded_counts() == SEEDED
+        assert catalog_state() == seeded
         call_command("reset_demo", interactive=False, verbosity=0)
         assert seeded_counts() == SEEDED
     finally:
@@ -178,24 +195,40 @@ def test_catalog_rows_make_a_database_without_a_demonstration_ineligible_for_res
 
 @pytest.mark.django_db(transaction=True)
 def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env, client):
-    """Review question Q1, observed behaviour (not a finding): unapplying 0001 drops the tables
-    but not their audit events (append-only), and the reapplied tables number from 1 again, so
-    after seed_demo each reseeded record's history also shows the dropped record's events.
-    reset_demo, which erases the history too, does not show this."""
+    """Review question Q1, ruled: unapplying 0001 would drop the tables but not their audit
+    events (append-only), and tables made again number from 1, so a dropped record's history
+    would show on a reseeded record. The reverse of 0001 therefore refuses while any catalog
+    record or any audit event of one exists, and nothing is dropped. Audit events alone are
+    enough: here every catalog row is gone (TRUNCATE, as reset_demo erases) but the history is
+    kept, and the reverse still refuses."""
     try:
         call_command("seed_demo", verbosity=0)
         # As the hosted demonstration stands after a scheduled reset: every id numbered from 1.
         call_command("reset_demo", interactive=False, verbosity=0)
         assert Section.objects.order_by("pk").first().pk == 1
-        migrate([("catalog", None)])
+        events = AuditEvent.objects.filter(object_type__startswith="catalog.").count()
+        with pytest.raises(DatabaseError, match=REFUSED):
+            migrate([("catalog", None)])
+        assert CATALOG_TABLES <= set(connection.introspection.table_names())
+        assert seeded_counts() == SEEDED
         migrate()
-        call_command("seed_demo", verbosity=0)
+
+        # The rows emptied, their history kept: still refused.
+        with connection.cursor() as cursor:
+            cursor.execute("TRUNCATE catalog_section, catalog_specimentype, catalog_unit")
+        assert AuditEvent.objects.filter(object_type__startswith="catalog.").count() == events
+        with pytest.raises(DatabaseError, match=REFUSED):
+            migrate([("catalog", None)])
+        migrate()
+
+        # Nothing attached to the wrong record: each reseeded section shows only its own events.
+        call_command("reset_demo", interactive=False, verbosity=0)
         endo = Section.objects.get(code="ENDO")
-        events = AuditEvent.objects.filter(object_type="catalog.section", object_id=str(endo.pk))
-        assert events.filter(action="section.created").count() == 2
-        assert events.filter(action="section.updated").count() == 2
+        mine = AuditEvent.objects.filter(object_type="catalog.section", object_id=str(endo.pk))
+        assert mine.filter(action="section.created").count() == 1
+        assert mine.filter(action="section.updated").count() == 1
         client.force_login(User.objects.get(username="demo_supervisor"))
         page = client.get(reverse("catalog:section-detail", args=[endo.pk])).content.decode()
-        assert page.count("Section added") == 2
+        assert page.count("Section added") == 1
     finally:
         migrate()

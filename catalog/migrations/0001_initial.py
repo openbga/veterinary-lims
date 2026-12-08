@@ -6,12 +6,42 @@ import django.db.models.functions.text
 from django.conf import settings
 from django.db import migrations, models
 
+import catalog.models
+
+# Unapplying this migration drops the tables, but their audit events stay (they are append-only),
+# and tables made again number their rows from 1: the history of a dropped record would then show
+# on a new record with the same id. So the reverse is refused while any section, specimen type or
+# unit, or any audit event of one, exists; an empty database reverses cleanly. The last operation,
+# so on the reverse it runs first, before any table is dropped. Plain SQL on purpose: nothing here
+# depends on application code that may change later.
+REFUSE_WHILE_KEPT = """
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM catalog_section)
+        OR EXISTS (SELECT 1 FROM catalog_specimentype)
+        OR EXISTS (SELECT 1 FROM catalog_unit)
+        OR EXISTS (
+            SELECT 1 FROM core_auditevent
+            WHERE object_type IN ('catalog.section', 'catalog.specimentype', 'catalog.unit')
+        )
+    THEN
+        RAISE EXCEPTION 'catalog.0001_initial cannot be unapplied: the database holds sections, '
+            'specimen types or units, or the recorded history of one. Dropping the tables would '
+            'keep that history and attach it to new records with the same ids. Run '
+            '"manage.py migrate catalog" to apply the catalog migrations again.'
+            USING ERRCODE = 'object_in_use';
+    END IF;
+END
+$$;
+"""
+
 
 class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+        ("core", "0001_initial"),  # core_auditevent, which the reverse reads
     ]
 
     operations = [
@@ -132,6 +162,7 @@ class Migration(migrations.Migration):
                         help_text="Printed on reports exactly as written here, for example mmol/L or ×10³/µL.",
                         max_length=40,
                         unique=True,
+                        validators=[catalog.models.printable_symbol],
                     ),
                 ),
                 (
@@ -243,4 +274,5 @@ class Migration(migrations.Migration):
                 ],
             },
         ),
+        migrations.RunSQL(migrations.RunSQL.noop, REFUSE_WHILE_KEPT),
     ]

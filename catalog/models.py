@@ -10,7 +10,10 @@ catalog.services, which audits it. The database refuses a change of a code and a
 (migration 0002).
 """
 
+import unicodedata
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
@@ -29,6 +32,29 @@ UCUM_PATTERN = r"^[!-~]+$"
 UCUM_MAX = 40
 UCUM_CHARACTERS = "A UCUM code uses only ASCII letters, digits and signs, with no spaces."
 ucum_characters = RegexValidator(UCUM_PATTERN, UCUM_CHARACTERS)
+# Characters that print nothing: controls (Unicode category Cc: tab, line feed) and format
+# characters (Cf: zero-width space U+200B, soft hyphen U+00AD, direction marks). A symbol holding
+# one would print like another unit's symbol, or as nothing at all.
+UNPRINTED_CATEGORIES = ("Cc", "Cf")
+
+
+def printable_symbol(value):
+    """Refuse a symbol holding a character that prints nothing; every other character, micro
+    signs and superscripts included, is kept as typed."""
+    found = sorted(
+        {
+            f"U+{ord(char):04X}"
+            for char in value
+            if unicodedata.category(char) in UNPRINTED_CATEGORIES
+        }
+    )
+    if found:
+        raise ValidationError(
+            "Remove the characters that do not print from the symbol (%(found)s): control and "
+            "formatting characters such as a tab, a zero-width space or a soft hyphen.",
+            code="unprinted",
+            params={"found": ", ".join(found)},
+        )
 
 
 class Coolant(models.TextChoices):
@@ -152,6 +178,7 @@ class Unit(models.Model):
     symbol = models.CharField(
         max_length=40,
         unique=True,
+        validators=[printable_symbol],
         help_text="Printed on reports exactly as written here, for example mmol/L or ×10³/µL.",
         error_messages={"unique": "Another unit already has this symbol."},
     )

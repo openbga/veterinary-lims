@@ -71,3 +71,33 @@ def test_the_constraints_refuse_malformed_values(serology, serum, mmol):
         "INSERT INTO catalog_unit (code, symbol, ucum_code, description, is_active, revision)"
         " VALUES ('MMOL-L3', 'mmol/L', '', '', true, 1)"
     )
+
+
+MODELS = (Section, SpecimenType, Unit)
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_an_id_never_changes_through_raw_sql_or_merge(table, serology, serum, mmol):
+    """A record's audit events name it by its id: the database refuses to change one, so a
+    record's page keeps finding its history."""
+    refused(f"UPDATE {table} SET id = id + 1000", match="id of a .* never changes")
+    refused(
+        f"MERGE INTO {table} AS t USING (SELECT id FROM {table}) AS s ON t.id = s.id "
+        "WHEN MATCHED THEN UPDATE SET id = s.id + 1000",
+        match="id of a .* never changes",
+    )
+    refused(
+        f"INSERT INTO {table} SELECT * FROM {table} ON CONFLICT (id) DO UPDATE SET id = 999999",
+        match="id of a .* never changes",
+    )
+    # Writing the same id again is no change.
+    with connection.cursor() as cursor:
+        cursor.execute(f"UPDATE {table} SET id = id, revision = revision + 1")
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_an_id_never_changes_through_the_orm(model, serology, serum, mmol):
+    obj = model.objects.get()
+    with pytest.raises(IntegrityError, match="never changes"), transaction.atomic():
+        model.objects.filter(pk=obj.pk).update(id=obj.pk + 1000)
+    assert list(model.objects.values_list("pk", flat=True)) == [obj.pk]

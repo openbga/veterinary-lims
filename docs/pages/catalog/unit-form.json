@@ -36,6 +36,7 @@
   ],
   "good_to_know": [
     "The symbol is saved exactly as typed, apart from spaces before and after. Capitals, µ and superscripts are kept, and mg and Mg are different symbols.",
+    "A character that prints nothing, such as a tab, a zero-width space or a soft hyphen, is refused anywhere in the symbol.",
     "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
     "A UCUM code is optional. Letters keep their case, and spaces and non-ASCII characters are refused.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the unit after you opened the form, saving is refused."
@@ -49,7 +50,7 @@
       "items": [
         {
           "label": "Symbol",
-          "description": "Required, up to 40 characters. Printed on reports exactly as written, for example mmol/L or ×10³/µL. Only surrounding spaces are removed; capitals, µ and superscripts are kept. Another unit cannot have the same symbol, compared exactly (mg and Mg differ): Another unit already has this symbol."
+          "description": "Required, up to 40 characters. Printed on reports exactly as written, for example mmol/L or ×10³/µL. Only surrounding spaces are removed; capitals, µ and superscripts are kept. A control or formatting character that prints nothing (a tab, a zero-width space, a soft hyphen) is refused anywhere in the symbol with Remove the characters that do not print from the symbol, followed by the characters' codes. Another unit cannot have the same symbol, compared exactly (mg and Mg differ): Another unit already has this symbol."
         },
         {
           "label": "Code",

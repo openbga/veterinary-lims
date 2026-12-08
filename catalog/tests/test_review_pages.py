@@ -438,13 +438,56 @@ def test_markup_in_a_changed_value_is_escaped_in_the_history(client, keeper, mak
 
 
 def test_question_q2_a_symbol_of_invisible_characters_is_accepted(client, keeper):
-    """Review question Q2, observed behaviour (not a finding): a symbol made only of characters
-    that print nothing (ZERO WIDTH SPACE U+200B, SOFT HYPHEN U+00AD) passes unit_symbol_given,
-    and mg followed by U+200B is a second unit that prints exactly like mg. Python's strip() does
-    not remove these, and the rule is "unique exactly as stored"."""
+    """Review question Q2, ruled: a symbol must print something. Control and format characters
+    (Unicode categories Cc and Cf, such as ZERO WIDTH SPACE U+200B and SOFT HYPHEN U+00AD) are
+    refused anywhere in a symbol, alone or inside one, with a message that says what to remove and
+    the typed input kept; mg and Mg, and the micro sign and the Greek mu, stay distinct units, and
+    superscripts are accepted."""
     client.force_login(keeper)
     url = reverse("catalog:unit-create")
-    for code, symbol in (("ZW", "\u200b"), ("SHY", "\u00ad"), ("MG", "mg"), ("MG-ZW", "mg\u200b")):
+    refused = (
+        ("ZW", "\u200b", "U+200B"),
+        ("SHY", "\u00ad", "U+00AD"),
+        ("MG-ZW", "mg\u200b", "U+200B"),
+        ("MID-SHY", "mmol\u00ad/L", "U+00AD"),
+        ("TAB", "mg\tL", "U+0009"),
+        ("LRM", "\u200emg/L", "U+200E"),
+        ("BOTH", "m\u200bg\u00ad", "U+00AD, U+200B"),
+    )
+    for code, symbol, named in refused:
+        response = client.post(url, {"code": code, "symbol": symbol})
+        assert response.status_code == 200, code
+        body = response.content.decode()
+        assert "Remove the characters that do not print from the symbol" in body, code
+        assert named in body, code
+        assert response.context["form"].data["symbol"] == symbol
+    assert not Unit.objects.exists()
+    accepted = (
+        ("MG", "mg"),
+        ("MEGAG", "Mg"),
+        ("UG-SIGN", "µg"),
+        ("UG-MU", "μg"),
+        ("E9-L", "×10⁹/L"),
+        ("E3-UL", "×10³/µL"),
+    )
+    for code, symbol in accepted:
         assert client.post(url, {"code": code, "symbol": symbol}).status_code == 302, code
-    stored = dict(Unit.objects.values_list("code", "symbol"))
-    assert stored == {"ZW": "\u200b", "SHY": "\u00ad", "MG": "mg", "MG-ZW": "mg\u200b"}
+    assert dict(Unit.objects.values_list("code", "symbol")) == dict(accepted)
+
+
+def test_the_service_refuses_a_symbol_that_does_not_print(keeper):
+    """The rule is the model's, so the service refuses too, whatever page sends the symbol."""
+    from django.core.exceptions import ValidationError
+
+    from catalog.services import create_unit, update_unit
+
+    with pytest.raises(ValidationError) as refused:
+        create_unit(actor=keeper, code="ZW", symbol="mg\u200b")
+    assert "U+200B" in str(refused.value.message_dict["symbol"])
+    unit = create_unit(actor=keeper, code="MG", symbol="mg")
+    with pytest.raises(ValidationError):
+        update_unit(
+            actor=keeper, unit_id=unit.pk, expected_revision=1, reason="x", symbol="m\u00adg"
+        )
+    unit.refresh_from_db()
+    assert (unit.symbol, unit.revision) == ("mg", 1)
