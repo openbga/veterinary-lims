@@ -9,11 +9,11 @@ These read; they check no role. The caller has checked the reader (accounts.role
 on staff pages) before it shows what they return.
 """
 
-import re
+from django.db import connection
+from django.db.models import Prefetch, Q, Value
+from django.db.models.functions import Length
 
-from django.db.models import Prefetch, Q
-
-from .models import Animal, AnimalIdentifier, Breed, Species
+from .models import Animal, AnimalIdentifier, Breed, IdentifierKey, Species
 
 
 def offered_species(current=None):
@@ -35,8 +35,11 @@ def offered_breeds(species, current=None):
 
 
 def identifier_key(value):
-    """`value` as AnimalIdentifier.value_key stores it: its letters and digits, in capitals."""
-    return re.sub(r"[^A-Za-z0-9]", "", value or "").upper()
+    """`value` as AnimalIdentifier.value_key stores it (models.IdentifierKey): its letters and
+    digits, any script, in capitals. Worked out by the database, so it is the stored key's rule."""
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT {IdentifierKey.template % {'expressions': '%s'}}", [value or ""])
+        return cursor.fetchone()[0]
 
 
 def with_identifiers(queryset):
@@ -59,7 +62,9 @@ def offered_animals(client, current=()):
     chosen = [getattr(animal, "pk", animal) for animal in current]
     if chosen:
         condition |= Q(pk__in=chosen)
-    return Animal.objects.filter(condition, client_id=client_id).order_by("name", "number", "pk")
+    return Animal.objects.filter(condition, client_id=client_id).order_by(
+        "name", Length("number"), "number", "pk"
+    )
 
 
 def search_animals(queryset, text):
@@ -72,29 +77,32 @@ def search_animals(queryset, text):
     condition = Q(name__icontains=text) | Q(number__icontains=text)
     condition |= Q(identifiers__value__icontains=text)
     key = identifier_key(text)
-    if key:
+    if key:  # text of punctuation and spaces only would match every identifier
         condition |= Q(identifiers__value_key__contains=key)
     return queryset.filter(condition).distinct()
 
 
 def identifier_holders(client_id, scheme, value, *, exclude_animal=None):
     """Other active animals of organization `client_id` that hold an active identifier of
-    `scheme` with this value, however spaced or capitalised, by number."""
+    `scheme` with this value, compared by its letters and digits (however spaced, punctuated or
+    capitalised), by number."""
     holders = Animal.objects.filter(
         client_id=client_id,
         is_active=True,
         identifiers__is_active=True,
         identifiers__scheme=scheme,
-        identifiers__value_key=identifier_key(value),
+        identifiers__value_key=IdentifierKey(Value(value or "")),
     )
     if exclude_animal is not None:
         holders = holders.exclude(pk=getattr(exclude_animal, "pk", exclude_animal))
-    return list(holders.distinct().order_by("number"))
+    return list(holders.distinct().order_by(Length("number"), "number"))
 
 
 def client_animals(client):
     """The animals of organization `client` for its page: active first, then by name and
     number, with their species, breed and active identifiers."""
     return with_identifiers(
-        Animal.objects.filter(client=client).order_by("-is_active", "name", "number", "pk")
+        Animal.objects.filter(client=client).order_by(
+            "-is_active", "name", Length("number"), "number", "pk"
+        )
     )

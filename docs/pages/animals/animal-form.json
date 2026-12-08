@@ -39,7 +39,7 @@
   "good_to_know": [
     "The animal gets its number when it is recorded. The number and the client organization never change, so the edit form has no field for either.",
     "[[Owner's name]] is for a practice's patient and is refused for other organizations. It is not shown in the change history.",
-    "Identifiers are stored exactly as written. The new form takes the first one; add more, or deactivate one, on the animal's page.",
+    "Identifiers are stored exactly as written, apart from surrounding spaces. The new form takes the first one; add more, or deactivate one, on the animal's page.",
     "If another active animal of the same organization holds an identifier, you are asked to confirm it is a different animal and save again.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the animal after you opened the form, saving is refused."
   ],
@@ -104,7 +104,7 @@
         },
         {
           "label": "Identifier",
-          "description": "New animal only; up to 60 characters, kept exactly as written. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
+          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
         },
         {
           "label": "Active",
@@ -116,7 +116,7 @@
         },
         {
           "label": "This is a different animal: save anyway",
-          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits, however spaced or capitalised. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it. Editing checks this only when you reactivate an animal. The confirmation is kept in the history."
+          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits, however spaced, punctuated or capitalised. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it. Editing checks this only when you reactivate an animal. The confirmation is kept in the history. Ticking it confirms the animals the notice lists; if another animal took the identifier meanwhile, the form asks again."
         }
       ]
     },

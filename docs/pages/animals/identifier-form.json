@@ -37,7 +37,7 @@
     }
   ],
   "good_to_know": [
-    "An identifier is stored exactly as written, and its value and scheme never change. To correct one, deactivate it with a reason and add the right one.",
+    "An identifier is stored exactly as written, apart from spaces before or after it, and its value and scheme never change. To correct one, deactivate it with a reason and add the right one.",
     "A deactivated identifier stays in the animal's history, and search still finds it.",
     "An AIN is 15 digits and a microchip number is 9 to 15 digits. Spaces between digits are fine. Other schemes accept any value with a letter or a digit.",
     "A matching identifier held by another active animal of the same organization asks for your confirmation. The same value on animals of different organizations does not.",
@@ -109,11 +109,11 @@
       "items": [
         {
           "label": "Check identifier",
-          "description": "Shown above the form when another active animal of the same client organization holds an active identifier of the same scheme and the same letters and digits, however spaced or capitalised. It names the scheme and value and links to each animal holding it."
+          "description": "Shown above the form when another active animal of the same client organization holds an active identifier of the same scheme and the same letters and digits, however spaced, punctuated or capitalised. It names the scheme and value and links to each animal holding it."
         },
         {
           "label": "This is a different animal: save anyway",
-          "description": "Offered only after that notice. Tick it and save again to record the identifier anyway. Without it nothing is saved and what you typed is kept. The confirmation and the animals that held the identifier are kept in the history."
+          "description": "Offered only after that notice. Tick it and save again to record the identifier anyway; it confirms the animals the notice lists. If another animal took the identifier meanwhile, the notice lists it and asks again. The history keeps which animals you confirmed."
         },
         {
           "label": "Scope",

@@ -219,60 +219,80 @@ DUPLICATE_CALF = (
 
 
 def _details(details):
-    """Seed details with the species and breed as records."""
+    """Seed details with the species and breed as the laboratory keeps them, or None when it
+    keeps no active species of that code. A laboratory set up by setup_lab has the starter species
+    and no breeds: a breed it does not keep is recorded as written."""
     details = dict(details)
-    species = Species.objects.get(code=details.pop("species"))
+    species = Species.objects.filter(code=details.pop("species"), is_active=True).first()
+    if species is None:
+        return None
     breed = details.pop("breed", None)
     if breed:
-        details["breed"] = Breed.objects.get(species=species, name=breed)
+        kept = Breed.objects.filter(species=species, name=breed, is_active=True).first()
+        if kept is not None:
+            details["breed"] = kept
+        else:
+            details["breed_text"] = breed
     return {**details, "species": species}
+
+
+def _record(actor, clients, row, **extra):
+    """Record one demonstration animal, or None when its species is not kept."""
+    code, details, identifiers = row
+    details = _details(details)
+    if details is None:
+        return None
+    return create_animal(
+        actor=actor,
+        client_id=clients[code].pk,
+        identifiers=identifiers,
+        **{"reason": REASON, **extra},
+        **details,
+    )
 
 
 def seed_records(ctx):
     """Record the demonstration animals once, under the organizations the clients seed created
-    in this run (none when the database held organizations before the seed)."""
+    in this run (none when the database held organizations before the seed). Never changes a
+    species or breed the laboratory keeps; an animal of a species it does not keep is left out."""
     clients = ctx.created.get("clients") or {}
     if not clients or Animal.objects.exists():
         return
     actor = User.objects.get(username=ANIMAL_SEED_ACTOR)
-    animals = []
-    for code, details, identifiers in DEMO_ANIMALS:
-        animals.append(
-            create_animal(
-                actor=actor,
-                client_id=clients[code].pk,
-                identifiers=identifiers,
-                reason=REASON,
-                **_details(details),
-            )
-        )
-    code, details, identifiers = DUPLICATE_CALF
-    create_animal(
-        actor=actor,
-        client_id=clients[code].pk,
-        identifiers=identifiers,
-        confirm_duplicates=True,
+    animals = {}
+    for row in DEMO_ANIMALS:
+        animal = _record(actor, clients, row)
+        if animal is not None:
+            animals[row[1]["name"] or row[2][0][1]] = animal
+    _record(
+        actor,
+        clients,
+        DUPLICATE_CALF,
+        confirm_duplicates=True,  # nobody to ask: the seed records the farm's own mix-up
         reason="Demonstration seed: a second calf tagged Calf 42 at the farm",
-        **_details(details),
     )
     # A second entry of Biscuit's microchip, typed with two digits swapped: deactivated.
-    biscuit = animals[0]
-    wrong = add_identifier(
-        actor=actor, animal_id=biscuit.pk, scheme="microchip", value="985 112 004 217 336"
-    )
-    update_identifier(
-        actor=actor,
-        identifier_id=wrong.pk,
-        expected_revision=wrong.revision,
-        reason="Demonstration seed: two digits swapped; the chip reads 985 112 004 271 336",
-        is_active=False,
-    )
+    if "Biscuit" in animals:
+        wrong = add_identifier(
+            actor=actor,
+            animal_id=animals["Biscuit"].pk,
+            scheme="microchip",
+            value="985 112 004 217 336",
+        )
+        update_identifier(
+            actor=actor,
+            identifier_id=wrong.pk,
+            expected_revision=wrong.revision,
+            reason="Demonstration seed: two digits swapped; the chip reads 985 112 004 271 336",
+            is_active=False,
+        )
     # Daisy left the herd.
-    daisy = animals[6]
-    update_animal(
-        actor=actor,
-        animal_id=daisy.pk,
-        expected_revision=daisy.revision,
-        reason="Demonstration seed: sold",
-        is_active=False,
-    )
+    if "Daisy" in animals:
+        daisy = animals["Daisy"]
+        update_animal(
+            actor=actor,
+            animal_id=daisy.pk,
+            expected_revision=daisy.revision,
+            reason="Demonstration seed: sold",
+            is_active=False,
+        )

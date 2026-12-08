@@ -138,16 +138,21 @@ class BreedChoiceField(forms.TypedChoiceField):
 
 def offer_confirmation(form, duplicates):
     """Keep the form's "save anyway" box only once the service has found another active animal
-    holding the identifier (`duplicates`), with a hidden marker that the box was offered, so the
-    next post shows it again."""
+    holding the identifier (`duplicates`), with a hidden field naming the animals the page shows
+    holding it (their ids, set by the view), so the next post shows the box again and the service
+    knows which animals the person confirmed."""
     if duplicates:
         form.fields["confirm_duplicates_offered"] = forms.CharField(
-            widget=forms.HiddenInput, required=False, initial="1"
+            widget=forms.HiddenInput, required=False
         )
     else:
         del form.fields["confirm_duplicates"]
 
 
+IDENTIFIER_HELP = (
+    "Exactly as written, apart from spaces before or after it. Compared by its letters and "
+    "digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+)
 AGE_HELP = (
     "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
 )
@@ -172,7 +177,7 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
         required=False,
         max_length=60,
         label="Identifier",
-        help_text="Exactly as written. An AIN is 15 digits; a microchip number 9 to 15 digits.",
+        help_text=IDENTIFIER_HELP,
     )
     confirm_duplicates = forms.BooleanField(
         required=False,
@@ -324,7 +329,7 @@ class IdentifierForm(GroupedForm, StyledForm, forms.Form):
     value = forms.CharField(
         max_length=60,
         label="Identifier",
-        help_text="Exactly as written. An AIN is 15 digits; a microchip number 9 to 15 digits.",
+        help_text=IDENTIFIER_HELP,
     )
     confirm_duplicates = forms.BooleanField(
         required=False,

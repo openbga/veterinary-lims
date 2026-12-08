@@ -469,8 +469,14 @@ save that rolls back returns its number, so failures leave no gap. A database tr
 (`core.numbering.counter_rules_sql`) refuses lowering or deleting a counter. The accession number
 will use the same function with its own counter keyed by year.
 
-An identifier (`AnimalIdentifier`) is a scheme and a value stored exactly as written, with a
-generated `value_key` (its letters and digits in capitals) for search and duplicate checks. Check
+An identifier (`AnimalIdentifier`) is a scheme and a value stored exactly as written, apart from
+surrounding spaces (as every text field), with a generated `value_key` for search and duplicate
+checks: the value's letters and digits, of any script, in capitals. Spaces, hyphens, slashes and
+other punctuation are ignored when comparing and kept in the stored value, so `985 112-003` and
+`985112003` are one identifier and `Ø 17` and `Æ 17` two. PostgreSQL works the key out with its
+built-in `pg_c_utf8` collation (`animals.models.IdentifierKey`), whose Unicode classes and case
+mapping do not depend on the locale the database was created with; lookups use the same
+expression, so the stored key and the text searched for follow one rule. Check
 constraints hold an official animal identification number to 15 digits and a microchip number to 9
 to 15 digits, spaces between them allowed (APHIS Official Animal Identification Device Standards
 v3.1, Table 1; the NAHLN HL7 Implementation Guide v5.0, PID-3, allows any number of identifier
@@ -478,9 +484,12 @@ systems for one animal). Before saving or reactivating an identifier, `animals.s
 organization's identifier lock (`hold_identifiers`, an advisory lock) and looks for another active
 animal of the organization holding it; the change is refused with `DuplicateIdentifier` unless the
 person confirms, and the confirmation is kept in the audit event. Triggers in
-`animals/migrations/0004_animal_database_rules.py` refuse changing an animal's number or
-organization, a breed of another species, changing an identifier's animal, scheme or value, and
-deleting either: they are deactivated. The owner's name is personal data and stays out of audit
+`animals/migrations/0004_animal_database_rules.py` refuse changing an animal's id, number or
+organization, a breed of another species, changing an identifier's id, animal, scheme or value,
+and deleting either: they are deactivated. Applying 0004 over animals whose breed is of another
+species refuses and names how many. Unapplying 0003 refuses while any animal, identifier or audit
+event of one exists, since the events would attach to the animals recorded after it is applied
+again; species and breeds keep their ids the same way (migration 0005). The owner's name is personal data and stays out of audit
 payloads; the history says only that it changed.
 
 `animals.selectors` gives other apps what they need without reaching into the models:

@@ -627,6 +627,12 @@ def test_the_preset_does_not_override_the_posted_organization(client, cs, clinic
 # --- The "save anyway" flow ----------------------------------------------------------------------
 
 
+def offered(response):
+    """The hidden field a page drawing the "save anyway" box carries: the ids of the animals it
+    shows holding the identifier, which a confirmation covers."""
+    return response.context["form"]["confirm_duplicates_offered"].value()
+
+
 def test_a_duplicate_identifier_on_a_new_animal_is_offered_and_saved_when_confirmed(
     client, cs, rex, chip, dog
 ):
@@ -645,7 +651,7 @@ def test_a_duplicate_identifier_on_a_new_animal_is_offered_and_saved_when_confir
 
     second = client.post(
         reverse("animal:create"),
-        {**data, "confirm_duplicates_offered": "1", "confirm_duplicates": "on"},
+        {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"},
     )
     assert second.status_code == 302 and Animal.objects.count() == 2
     twin = Animal.objects.get(name="Twin")
@@ -684,7 +690,7 @@ def test_a_duplicate_identifier_added_to_an_animal_is_offered_and_saved_when_con
     assert first.status_code == 200 and "is held by" in first.content.decode()
     assert "save anyway" in first.content.decode() and not other.identifiers.exists()
     second = client.post(
-        url, {**data, "confirm_duplicates_offered": "1", "confirm_duplicates": "on"}
+        url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
     )
     assert second.status_code == 302 and other.identifiers.count() == 1
 
@@ -707,7 +713,7 @@ def test_reactivating_a_duplicate_identifier_is_offered_and_saved_when_confirmed
     chip.refresh_from_db()
     assert not chip.is_active
     second = client.post(
-        url, {**data, "confirm_duplicates_offered": "1", "confirm_duplicates": "on"}
+        url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
     )
     assert second.status_code == 302
     chip.refresh_from_db()
@@ -730,7 +736,7 @@ def test_reactivating_an_animal_with_a_duplicate_identifier_is_offered_and_saved
     rex.refresh_from_db()
     assert not rex.is_active
     second = client.post(
-        url, {**data, "confirm_duplicates_offered": "1", "confirm_duplicates": "on"}
+        url, {**data, "confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
     )
     assert second.status_code == 302
     rex.refresh_from_db()

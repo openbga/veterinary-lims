@@ -6,7 +6,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import BigIntegerField, Q, Value
+from django.db.models.functions import Cast, Coalesce, Lower, NullIf, Substr
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -36,10 +37,10 @@ from .services import (
 from .vocabulary import AgeUnit, Sex
 
 ANIMAL_COLUMNS = {
-    "number": "number",
+    "number": "number_sequence",
     "name": "name",
     "species": "species__common_name",
-    "breed": "breed__name",
+    "breed": "breed_sort",
     "sex": "sex",
     "client": "client__name",
     "is_active": "is_active",
@@ -84,12 +85,25 @@ def _stale(form, model, pk, message):
         form.add_error(None, message)
 
 
-def _offered(data):
-    """The posted data, marked as having offered the "save anyway" box
-    (forms.offer_confirmation)."""
+def _offered(data, exc):
+    """The posted data, drawn again with the "save anyway" box (forms.offer_confirmation): the
+    hidden field names the animals the page now shows holding the identifier, and the box is
+    cleared, so the person confirms what this page shows and nothing it did not."""
     data = data.copy()
-    data["confirm_duplicates_offered"] = "1"
+    data["confirm_duplicates_offered"] = " ".join(
+        str(pk) for pk in sorted({holder.pk for found in exc.holders.values() for holder in found})
+    )
+    data.pop("confirm_duplicates", None)
     return data
+
+
+def _confirmed(form):
+    """The ids of the animals a posted form showed holding the identifier, when the person ticked
+    "save anyway"; none otherwise."""
+    if not form.cleaned_data.get("confirm_duplicates"):
+        return ()
+    shown = form.data.get("confirm_duplicates_offered", "").split()
+    return [pk for pk in (whole_number(value) for value in shown) if pk is not None]
 
 
 def _duplicates(exc):
@@ -210,7 +224,12 @@ def animal_list(request):
     require_staff(request.user)
     return list_response(
         request,
-        queryset=with_identifiers(Animal.objects.all()),
+        queryset=with_identifiers(Animal.objects.all()).annotate(
+            # The number's sequence as a number, so AN-1000000 follows AN-999999.
+            number_sequence=Cast(Substr("number", 4), BigIntegerField()),
+            # The breed as the list shows it: the species' breed or the breed as written.
+            breed_sort=Lower(Coalesce("breed__name", NullIf("breed_text", Value("")))),
+        ),
         columns=ANIMAL_COLUMNS,
         default_sort="-number",
         form_class=AnimalFilter,
@@ -286,12 +305,12 @@ def animal_create(request):
                 actor=request.user,
                 client_id=form.cleaned_data["client"].pk,
                 identifiers=form.identifiers(),
-                confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                confirm_duplicates=_confirmed(form),
                 **form.details(),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
-            form = AnimalForm(_offered(data), client=client, duplicates=True)
+            form = AnimalForm(_offered(data, exc), client=client, duplicates=True)
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
@@ -331,13 +350,15 @@ def animal_edit(request, pk):
                 animal_id=animal.pk,
                 expected_revision=form.cleaned_data["expected_revision"],
                 reason=form.cleaned_data["reason"],
-                confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                confirm_duplicates=_confirmed(form),
                 **form.details(),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
             animal = get_object_or_404(Animal.objects.select_related("client"), pk=pk)
-            form = AnimalEditForm(_offered(data), instance=animal, initial=initial, duplicates=True)
+            form = AnimalEditForm(
+                _offered(data, exc), instance=animal, initial=initial, duplicates=True
+            )
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
@@ -380,11 +401,11 @@ def identifier_add(request, pk):
                 animal_id=animal.pk,
                 scheme=form.cleaned_data["scheme"],
                 value=form.cleaned_data["value"],
-                confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                confirm_duplicates=_confirmed(form),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
-            form = IdentifierForm(_offered(data), duplicates=True)
+            form = IdentifierForm(_offered(data, exc), duplicates=True)
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
@@ -432,11 +453,11 @@ def identifier_edit(request, pk, identifier_pk):
                 expected_revision=form.cleaned_data["expected_revision"],
                 reason=form.cleaned_data["reason"],
                 is_active=form.cleaned_data["is_active"],
-                confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                confirm_duplicates=_confirmed(form),
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
-            form = IdentifierStatusForm(_offered(data), initial=initial, duplicates=True)
+            form = IdentifierStatusForm(_offered(data, exc), initial=initial, duplicates=True)
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)

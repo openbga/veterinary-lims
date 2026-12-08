@@ -18,8 +18,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models import F, Func, Q, Value
-from django.db.models.functions import Lower, Upper
+from django.db.models import F, Func, Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 from core.numbering import Counter
@@ -296,6 +296,20 @@ class Animal(models.Model):
         )
 
 
+class IdentifierKey(Func):
+    """An identifier as it is compared: its letters and digits, any script, in capitals, with
+    spaces, hyphens, slashes and other punctuation left out (so "985 112-003" and "985112003" are
+    one identifier, and "Ø 17" and "Æ 17" two). Worked out by PostgreSQL with its built-in
+    pg_c_utf8 collation, whose Unicode character classes and case mapping are the same whatever
+    locale the database was created with (PostgreSQL 17 or later). Used for the stored
+    AnimalIdentifier.value_key and, on the text being looked for, by animals.selectors."""
+
+    template = (
+        "UPPER(REGEXP_REPLACE((%(expressions)s) COLLATE \"pg_c_utf8\", '[^[:alnum:]]', '', 'g'))"
+    )
+    output_field = models.CharField()
+
+
 class IdentifierScheme(models.TextChoices):
     """The identifier systems an animal's numbers come from (NAHLN HL7 Implementation Guide
     v5.0, PID-3: any number of identifier systems for one animal)."""
@@ -324,26 +338,21 @@ FORMAT_ERRORS = {
 
 
 class AnimalIdentifier(models.Model):
-    """One identifier an animal carries: its scheme and its value exactly as written. The value
-    never changes (migration 0004): a wrong one is deactivated, with a reason, and the right one
-    added. `value_key` is the value's letters and digits in capitals, for finding it however it
-    was spaced."""
+    """One identifier an animal carries: its scheme and its value exactly as written, apart from
+    surrounding spaces. The value never changes (migration 0004): a wrong one is deactivated, with
+    a reason, and the right one added. `value_key` (IdentifierKey) is what is compared: its
+    letters and digits in capitals, for finding it however it was spaced or punctuated."""
 
     animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="identifiers")
     scheme = models.CharField(max_length=20, choices=IdentifierScheme.choices)
     value = models.CharField(
-        "Identifier", max_length=60, help_text="Exactly as written on the tag, chip or form."
+        "Identifier",
+        max_length=60,
+        help_text="Exactly as written on the tag, chip or form, apart from spaces before or "
+        "after it. Compared by its letters and digits only.",
     )
     value_key = models.GeneratedField(
-        expression=Upper(
-            Func(
-                F("value"),
-                Value("[^A-Za-z0-9]"),
-                Value(""),
-                Value("g"),
-                function="regexp_replace",
-            )
-        ),
+        expression=IdentifierKey(F("value")),
         output_field=models.CharField(max_length=60),
         db_persist=True,
     )
@@ -364,15 +373,7 @@ class AnimalIdentifier(models.Model):
             models.UniqueConstraint(
                 F("animal"),
                 F("scheme"),
-                Upper(
-                    Func(
-                        F("value"),
-                        Value("[^A-Za-z0-9]"),
-                        Value(""),
-                        Value("g"),
-                        function="regexp_replace",
-                    )
-                ),
+                IdentifierKey(F("value")),
                 condition=Q(is_active=True),
                 name="animal_identifier_active",
                 violation_error_message="This animal already has this identifier.",
