@@ -3,6 +3,7 @@ queryset.update and plain saves. Also two conflicting intervals saved at the sam
 reverse of the migration that creates the table. Synthetic data only."""
 
 import datetime
+import importlib
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -286,29 +287,109 @@ def migrate(targets):
     executor.migrate(targets)
 
 
+APPLIED = [("catalog", "0006_reference_interval_rules")]
+BEFORE = [("catalog", "0004_test_catalog_rules")]
+RULES = {
+    "catalog_component_interval_unit",
+    "catalog_referenceinterval_check",
+    "catalog_referenceinterval_is_fixed",
+    "catalog_referenceinterval_is_kept",
+}
+
+
+def rules():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgname = ANY(%s)",
+            [sorted(RULES)],
+        )
+        return {row[0] for row in cursor.fetchall()}
+
+
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_refuses_while_intervals_or_their_history_exist(setting):
     kept = interval(setting)
     try:
-        with pytest.raises(DatabaseError, match="cannot be unapplied"):
-            migrate([("catalog", "0004_test_catalog_rules")])
+        # 0006 refuses first, so a refused unapply never leaves the table without its rules.
+        with pytest.raises(DatabaseError, match="0006_reference_interval_rules cannot be"):
+            migrate(BEFORE)
         assert ReferenceInterval.objects.filter(pk=kept.pk).exists()
+        assert rules() == RULES
     finally:
-        migrate([("catalog", "0006_reference_interval_rules")])
+        migrate(APPLIED)
     # The history alone is enough: TRUNCATE (as reset_demo does) leaves the audit events.
     raw("TRUNCATE catalog_referenceinterval")
     try:
         with pytest.raises(DatabaseError, match="cannot be unapplied"):
-            migrate([("catalog", "0004_test_catalog_rules")])
+            migrate(BEFORE)
+        assert rules() == RULES
     finally:
-        migrate([("catalog", "0006_reference_interval_rules")])
+        migrate(APPLIED)
 
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_unapplies_and_applies_again():
     try:
-        migrate([("catalog", "0004_test_catalog_rules")])
+        migrate(BEFORE)
         assert "catalog_referenceinterval" not in connection.introspection.table_names()
+        assert not rules()
     finally:
-        migrate([("catalog", "0006_reference_interval_rules")])
+        migrate(APPLIED)
     assert "catalog_referenceinterval" in connection.introspection.table_names()
+    assert rules() == RULES
+
+
+def guard(name):
+    """The reverse guard of catalog migration `name`, as its SQL."""
+    return importlib.import_module(f"catalog.migrations.{name}").REFUSE_WHILE_KEPT
+
+
+def run_guard(name):
+    with transaction.atomic(), connection.cursor() as cursor:
+        cursor.execute(guard(name))
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    "reverse",
+    ["unapply", "0005_reference_intervals", "0006_reference_interval_rules"],
+)
+def test_an_unapply_waits_for_an_open_writer_and_is_then_refused(setting, reverse):
+    """Each guard locks the tables it checks before counting: an interval added in a transaction
+    open when the unapply starts is seen once it commits, and nothing is dropped. Run through
+    migrate (0006's guard refuses first) and each guard on its own."""
+    held, release = threading.Event(), threading.Event()
+
+    def writer():
+        with transaction.atomic():
+            interval(setting)
+            held.set()
+            assert release.wait(15)
+
+    def unapply():
+        if reverse == "unapply":
+            migrate(BEFORE)
+        else:
+            run_guard(reverse)
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            writing = other_thread(pool, writer)
+            assert held.wait(15)
+            reversing = other_thread(pool, unapply)
+            assert blocked(reversing)  # waits for the writer's open transaction
+            release.set()
+            writing.result(15)
+            with pytest.raises(DatabaseError, match="cannot be unapplied"):
+                reversing.result(30)
+        assert ReferenceInterval.objects.count() == 1
+        assert "catalog_referenceinterval" in connection.introspection.table_names()
+        assert rules() == RULES
+    finally:
+        migrate(APPLIED)
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("name", ["0005_reference_intervals", "0006_reference_interval_rules"])
+def test_each_guard_passes_an_empty_database(name):
+    run_guard(name)

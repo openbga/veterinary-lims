@@ -38,8 +38,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   <details><summary>Technical notes</summary>
 
-  Migration `catalog.0005_reference_intervals` adds the table; its reverse is refused while any
-  interval, or any audit event of one, exists. Migration `catalog.0006_reference_interval_rules` adds
+  Migration `catalog.0005_reference_intervals` adds the table. Unapplying it, or
+  `catalog.0006_reference_interval_rules`, is refused while any interval, or any audit event of one,
+  exists; each reverse first locks the tables it checks, so it waits for a transaction still writing
+  an interval and then sees it, and a refused unapply leaves the table and its rules in place.
+  Migration `catalog.0006_reference_interval_rules` adds
   database triggers that refuse a change of an interval's id, what it applies to, its limits as typed,
   its unit, first day or demonstration mark, the removal of an end, and any deletion; refuse an
   interval of a component that is not numeric, in another unit, or with a breed of another species;

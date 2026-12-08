@@ -22,9 +22,39 @@ interval keeps naming what it was compared with:
 Functions are this migration's own (named catalog_refinterval_*): nothing here depends on another
 migration's functions. reset_demo, and the test runner's flush, empty the table with TRUNCATE,
 which fires no trigger.
+
+Unapplying removes these rules, so it is refused while any interval, or any audit event of one,
+exists (REFUSE_WHILE_KEPT, the last operation, so on the reverse it runs first): a refused unapply
+of 0005 must never leave the table without its rules. An empty database reverses cleanly.
 """
 
 from django.db import migrations
+
+REFUSE_WHILE_KEPT = """
+DO $$
+BEGIN
+    -- Wait for every transaction writing to the tables checked below, then count what it
+    -- committed: without the lock, an interval added in a transaction still open would not be
+    -- seen here, the removal of the rules would wait for that transaction and then go ahead with a committed
+    -- interval whose audit event stays. The interval table is locked first, as a writer takes it
+    -- before it writes the audit event, so the two never wait for each other in a circle. The
+    -- migration's transaction keeps both locks until it ends, so nothing is written between this
+    -- check and the removal of the rules.
+    LOCK TABLE catalog_referenceinterval, core_auditevent IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM catalog_referenceinterval)
+        OR EXISTS (
+            SELECT 1 FROM core_auditevent WHERE object_type = 'catalog.referenceinterval'
+        )
+    THEN
+        RAISE EXCEPTION 'catalog.0006_reference_interval_rules cannot be unapplied: the database '
+            'holds reference intervals, or the recorded history of one. Removing the rules would leave '
+            'them unprotected. Run '
+            '"manage.py migrate catalog" to apply the catalog migrations again.'
+            USING ERRCODE = 'object_in_use';
+    END IF;
+END
+$$;
+"""
 
 FUNCTIONS = r"""
 CREATE FUNCTION catalog_refinterval_is_fixed() RETURNS trigger AS $$
@@ -183,4 +213,7 @@ DROP FUNCTION IF EXISTS catalog_refinterval_is_fixed();
 class Migration(migrations.Migration):
     dependencies = [("catalog", "0005_reference_intervals")]
 
-    operations = [migrations.RunSQL(FUNCTIONS + TRIGGERS + CHECKS, DROP)]
+    operations = [
+        migrations.RunSQL(FUNCTIONS + TRIGGERS + CHECKS, DROP),
+        migrations.RunSQL(migrations.RunSQL.noop, REFUSE_WHILE_KEPT),
+    ]

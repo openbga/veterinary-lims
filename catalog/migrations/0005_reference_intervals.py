@@ -10,11 +10,20 @@ import catalog.interval_models
 # append-only), and a table made again numbers its rows from 1: the history of a dropped interval
 # would then show on a new one with the same id. So the reverse is refused while any reference
 # interval, or any audit event of one, exists; an empty database reverses cleanly. The last
-# operation, so on the reverse it runs first, before the table is dropped. Plain SQL on purpose:
-# nothing here depends on application code that may change later.
+# operation, so on the reverse it runs first, before the table is dropped; 0006 refuses the same
+# way before it removes the table's rules. Plain SQL on purpose: nothing here depends on
+# application code that may change later.
 REFUSE_WHILE_KEPT = """
 DO $$
 BEGIN
+    -- Wait for every transaction writing to the tables checked below, then count what it
+    -- committed: without the lock, an interval added in a transaction still open would not be
+    -- seen here, the drop would wait for that transaction and then go ahead with a committed
+    -- interval whose audit event stays. The interval table is locked first, as a writer takes it
+    -- before it writes the audit event, so the two never wait for each other in a circle. The
+    -- migration's transaction keeps both locks until it ends, so nothing is written between this
+    -- check and the drop.
+    LOCK TABLE catalog_referenceinterval, core_auditevent IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM catalog_referenceinterval)
         OR EXISTS (
             SELECT 1 FROM core_auditevent WHERE object_type = 'catalog.referenceinterval'
