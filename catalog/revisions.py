@@ -16,13 +16,14 @@ which never change, with its name or symbol as it read when the revision was mad
 
 from dataclasses import dataclass
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 
-from animals.models import Species
+from animals.models import Breed, Species
 from jobs.locks import share_lock
 
-from .models import ChoiceList, Section, SpecimenType, TestRevision, Unit
+from .models import ChoiceList, ChoiceValue, Section, SpecimenType, TestRevision, Unit
 
 SCHEMA = "vl.test-revision/1"
 
@@ -33,32 +34,64 @@ def _named(obj, *fields):
     return {"id": obj.pk, "code": obj.code, **{name: getattr(obj, name) for name in fields}}
 
 
+# Step 5 of the catalog's lock order (catalog.lab_tests): the reference records, by kind in this
+# order and by ascending id within a kind. Breeds and choice values are taken by later items.
+REFERENCE_ORDER = (Section, Species, Breed, SpecimenType, Unit, ChoiceList, ChoiceValue)
+CHANGED_MEANWHILE = (
+    "Something this change names was changed at the same moment. Reload and save again."
+)
+
+
 def _held(model, ids):
-    """The rows of `model` with these ids, held FOR SHARE until the transaction ends and read
-    under that lock, by id."""
-    ids = sorted({pk for pk in ids if pk is not None})
+    """The rows of `model` with these ids (ascending), held FOR SHARE until the transaction ends
+    and read under that lock, by id. Called only through References, which keeps the order."""
     share_lock(model, ids)
     return model.objects.in_bulk(ids)
 
 
-def content(test):
+class References:
+    """The reference records one change holds FOR SHARE (step 5 of the lock order), each taken
+    once, in REFERENCE_ORDER and by ascending id. A change plans every record it names or freezes
+    and holds them in one pass; the freeze then reads them from here. A record asked for after a
+    later one is held would be a lock out of order: it is refused with CHANGED_MEANWHILE, never
+    taken, so that the person saves again."""
+
+    def __init__(self):
+        self.rows = {}
+        self.position = -1  # REFERENCE_ORDER index of the last kind locked
+
+    def hold(self, model, ids):
+        """The rows of `model` with these ids, read under a FOR SHARE lock taken here unless held
+        already. Ids that do not exist are left out."""
+        ids = {getattr(pk, "pk", pk) for pk in ids if pk is not None}
+        rows = self.rows.setdefault(model, {})
+        wanted = sorted(ids - rows.keys())
+        if wanted:
+            index = REFERENCE_ORDER.index(model)
+            if index < self.position or (index == self.position and rows and wanted[0] < max(rows)):
+                raise ValidationError(CHANGED_MEANWHILE)
+            rows.update(_held(model, wanted))
+            self.position = index
+        return {pk: rows[pk] for pk in ids if pk in rows}
+
+
+def content(test, held=None):
     """The test and its active components as they stand, read under the test's row lock, which
     the caller holds (a change to the test's species, specimen types or components waits for it).
 
-    Every record whose name or symbol the content freezes is held FOR SHARE before it is read, in
-    this order: the section, the species, the specimen types, the units, the choice lists, each
-    kind by id. A correction of one of them (catalog.services, catalog.choice_lists,
-    animals.services) locks that one record FOR UPDATE and waits for nothing the freeze holds, so
-    the two cannot deadlock; a correction under way is waited for and read as committed, and one
-    that starts after waits for this transaction. The labels therefore come from one committed
-    state. A transaction that corrects several of these records at once should lock them in the
-    same order. Outside a transaction it opens one for the reading; inside one, the locks last as
-    long as it does."""
+    Every record whose name or symbol the content freezes is held FOR SHARE before it is read,
+    through `held` (a References the change has filled in the lock order; a new one otherwise):
+    the section, the species, the specimen types, the units, the choice lists, by ascending id. A
+    correction under way is waited for and read as committed, and one that starts after waits for
+    this transaction, so the labels come from one committed state. Nothing here is a reason to lock
+    several reference records in one correction: a correction takes only its own record
+    (catalog.lab_tests, lock order). Outside a transaction it opens one for the reading; inside
+    one, the locks last as long as it does."""
     with transaction.atomic():
-        return _content(test)
+        return _content(test, held or References())
 
 
-def _content(test):
+def _content(test, held):
     species_ids = list(test.species.values_list("pk", flat=True))
     type_ids = list(test.specimen_types.values_list("pk", flat=True))
     lines = list(
@@ -66,11 +99,11 @@ def _content(test):
         .order_by("order", "code", "pk")
         .values("pk", "code", "name", "kind", "unit_id", "decimals", "choice_list_id", "order")
     )
-    section = _held(Section, [test.section_id])[test.section_id]
-    species = _held(Species, species_ids)
-    specimen_types = _held(SpecimenType, type_ids)
-    units = _held(Unit, [line["unit_id"] for line in lines])
-    choice_lists = _held(ChoiceList, [line["choice_list_id"] for line in lines])
+    section = held.hold(Section, [test.section_id])[test.section_id]
+    species = held.hold(Species, species_ids)
+    specimen_types = held.hold(SpecimenType, type_ids)
+    units = held.hold(Unit, [line["unit_id"] for line in lines])
+    choice_lists = held.hold(ChoiceList, [line["choice_list_id"] for line in lines])
     return {
         "schema": SCHEMA,
         "test": {
@@ -105,13 +138,14 @@ def _content(test):
     }
 
 
-def freeze(test, *, actor, reason=""):
+def freeze(test, *, actor, reason="", held=None):
     """Write a new revision of `test` when what it is differs from its current revision, and make
     it current. Call it with `test` as read under its row lock (SELECT ... FOR UPDATE), after the
     change is saved, in the change's transaction. The current revision compared with is read here,
-    after the lock, never from an earlier reading. Returns the new revision, or None when nothing a
-    result depends on changed."""
-    now = content(test)
+    after the lock, never from an earlier reading. `held` is the change's References (step 5 of
+    the lock order), so that no reference record is locked twice or out of order. Returns the new
+    revision, or None when nothing a result depends on changed."""
+    now = content(test, held)
     current = (
         TestRevision.objects.filter(pk=test.current_revision_id).first()
         if test.current_revision_id is not None

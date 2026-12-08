@@ -471,14 +471,26 @@ therefore never depends on asking whether the test is in use: a later app stores
 current when it orders and reads a result's line from it (`catalog.selectors.revision_components`).
 
 Each record a revision names is given by id and code with its name or symbol as it read when the
-revision was written. The freeze holds each of them `FOR SHARE` before reading it, in a fixed
-order (the section, the species, the specimen types, the units, the choice lists, each kind by id),
-so the labels come from one committed state; a correction of one of them locks only that record,
-so the two cannot deadlock. A correction of a unit's symbol or a section's name elsewhere does not
-change a revision already written: it shows from the test's next revision. A result therefore
-copies the unit symbol it prints from the unit as read under lock when the value is saved, not from
-a revision's frozen label, so that a corrected unit applies to every result entered after the
-correction.
+revision was written, read under a `FOR SHARE` lock, so the labels come from one committed state.
+A correction of a unit's symbol or a section's name elsewhere does not change a revision already
+written: it shows from the test's next revision. A result therefore copies the unit symbol it
+prints from the unit as read under lock when the value is saved, not from a revision's frozen
+label, so that a corrected unit applies to every result entered after the correction.
+
+Every service of the `catalog` app takes its row locks in one order and never goes back up it
+(`catalog/lab_tests.py`): (1) the acting account; (2) the test, `FOR UPDATE`, when the change
+belongs to a test; (3) that test's components, ascending id; (4) reference intervals, ascending id;
+(5) the reference records the change names or freezes, `FOR SHARE`, each taken once, by kind
+(section, species, breed, specimen type, unit, choice list, choice value) and ascending id within a
+kind (`catalog.revisions.References`). A newly chosen section, species, specimen type, unit or list
+is locked and checked at step 5, after the test and the component, in the same pass the freeze
+reads from; creating a test starts at step 5. A change that corrects one reference record, or adds
+a value to a list, takes only that record `FOR UPDATE`. A record found to be needed after the locks
+are held, out of order, is not locked: the change is refused with the stale-form message. A row
+lock compatible with its holder's still queues behind an earlier waiter, so this single order, not
+the lock modes, is what keeps ordinary changes from deadlocking; a deadlock or serialization
+failure PostgreSQL still raises (raw SQL, a migration) is answered on the page with the stale-form
+message, keeping what was typed, never as a server error.
 
 Ordering asks `catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered
 for the species, or for every species when they name none, that accept the specimen type and

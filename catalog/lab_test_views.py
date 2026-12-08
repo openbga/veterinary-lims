@@ -6,7 +6,7 @@ the laboratory's choice lists with their values. Every staff role reads; KEEPER_
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.http import Http404
@@ -44,6 +44,7 @@ from .models import (
     Unit,
 )
 from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
+from .revisions import CHANGED_MEANWHILE
 from .selectors import for_species
 
 RETIRED_TEST = (
@@ -107,6 +108,20 @@ def _errors(form, exc):
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
+
+
+# PostgreSQL's deadlock and serialization failures. The catalog's services take their locks in one
+# order (catalog.lab_tests), so they should not meet one; one that still happens (raw SQL, a
+# migration) is answered like a stale form, never as a server error.
+CONTENTION = {"40P01", "40001"}
+
+
+def _contended(form, exc):
+    """Answer a deadlock or serialization failure with the stale-form message, keeping what was
+    typed; re-raise any other database error."""
+    if getattr(exc.__cause__, "sqlstate", None) not in CONTENTION:
+        raise exc
+    form.add_error(None, CHANGED_MEANWHILE)
 
 
 def _posted_revision(form):
@@ -385,6 +400,8 @@ def test_create(request):
             test = lab_tests.create_test(actor=request.user, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             messages.success(request, f"{test.name} added. Add the components it reports.")
             return redirect("catalog:test-detail", pk=test.pk)
@@ -419,6 +436,8 @@ def test_edit(request, pk):
             lab_tests.update_test(actor=request.user, test_id=test.pk, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             messages.success(request, "Changes recorded with their reason.")
             return redirect(record_url)
@@ -476,6 +495,8 @@ def component_edit(request, pk, component_pk=None):
                 saved = lab_tests.add_component(actor=request.user, test_id=test.pk, **cleaned)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             # What this save did, as the service reports it: a revision another change made
             # meanwhile is not this one's.
@@ -575,6 +596,8 @@ def choice_list_create(request):
             choice_list = choice_lists.create_choice_list(actor=request.user, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             messages.success(request, f"{choice_list.name} added. Add its values.")
             return redirect("catalog:choice-list-detail", pk=choice_list.pk)
@@ -610,6 +633,8 @@ def choice_list_edit(request, pk):
             )
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             messages.success(request, "Changes recorded with their reason.")
             return redirect(record_url)
@@ -671,6 +696,8 @@ def choice_value_edit(request, pk, value_pk=None):
                 )
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            _contended(form, exc)
         else:
             messages.success(request, "Value saved.")
             return redirect(record_url)

@@ -8,9 +8,12 @@ it and is not offered for new ones.
 A list's values are not part of a test's revision: a value added to a list is offered at once for
 every component that reads from it, and a result keeps the value it chose.
 
-Lock order: the acting account, then the list (FOR UPDATE when a value is added, so that two
-additions take their default orders one after the other; FOR SHARE when a value changes), then the
-value.
+Lock order (catalog.lab_tests gives the catalog's whole order): the acting account, then only the
+record the change is about, FOR UPDATE. Renaming or retiring a list takes the list; adding a value
+takes the list, so that two additions take their default orders one after the other; changing a
+value takes that value and nothing above it. Its list is read, not locked: a list retired at the
+same moment as one of its values is reactivated keeps that value, which is offered nowhere since
+the list is not.
 """
 
 from django.core.exceptions import ValidationError
@@ -20,7 +23,6 @@ from django.db.models import Max
 from animals.services import normalise_code
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
-from jobs.locks import share_lock
 
 from .lab_tests import whole_number
 from .models import ChoiceList, ChoiceValue
@@ -86,13 +88,6 @@ def update_choice_list(*, actor, choice_list_id, expected_revision, reason, **da
     return choice_list
 
 
-def _held_list(choice_list_id):
-    """The list held FOR SHARE until the transaction ends, read under that lock: retiring it waits
-    for this change, and one retired before is read retired."""
-    share_lock(ChoiceList, [choice_list_id])
-    return ChoiceList.objects.get(pk=choice_list_id)
-
-
 def next_value_order(choice_list):
     """The order after the list's last value: where a new one goes by default."""
     last = ChoiceValue.objects.filter(choice_list=choice_list).aggregate(last=Max("order"))["last"]
@@ -138,12 +133,8 @@ def update_choice_value(*, actor, choice_value_id, expected_revision, reason, **
     data = dict(data)
     whole_number(data, "order", WHOLE_ORDER)
     actor = _held_keeper(actor)
-    # A value's list never changes (the database refuses it), so this reading names the list to
-    # hold before the value's own lock.
-    values = ChoiceValue.objects.filter(pk=choice_value_id)
-    list_id = values.values_list("choice_list_id", flat=True).get()
-    choice_list = _held_list(list_id)
-    value = ChoiceValue.objects.select_for_update().get(pk=choice_value_id)
+    value = ChoiceValue.objects.select_for_update().get(pk=choice_value_id)  # only the value
+    choice_list = ChoiceList.objects.get(pk=value.choice_list_id)  # read, not locked
     if value.revision != expected_revision:
         raise ValidationError(VALUE_CHANGED)
     if "code" in data and normalise_code(data["code"]) != value.code:

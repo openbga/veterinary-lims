@@ -76,7 +76,7 @@
         },
         {
           "label": "Changed by someone else",
-          "description": "If the list changed after you opened the form, saving is refused with This choice list changed. Reload and review the current record."
+          "description": "If the list changed after you opened the form, saving is refused with This choice list changed. Reload and review the current record. If a section, species, specimen type, unit or list it names was being changed at the same moment, saving is refused with Something this change names was changed at the same moment. Reload and save again. What you typed is kept."
         },
         {
           "label": "Retired notice",

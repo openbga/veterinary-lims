@@ -41,7 +41,9 @@ def triggers():
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal "
-            "AND tgrelid::regclass::text LIKE 'catalog_%%'"
+            "AND tgrelid::regclass::text = ANY(%s)",
+            # This item's three tables: the test catalog's triggers are counted by its own tests.
+            [["catalog_section", "catalog_specimentype", "catalog_unit"]],
         )
         return [row[0] for row in cursor.fetchall()]
 
@@ -140,4 +142,4 @@ def test_a_section_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(m
     finally:
         migrate()
     # This item's two migrations (the test catalog's follow them on a later branch).
-    assert applied()[:2] == ["0001_initial", "0002_database_rules"] and len(triggers()) >= 6
+    assert applied()[:2] == ["0001_initial", "0002_database_rules"] and len(triggers()) == 6

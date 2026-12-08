@@ -9,11 +9,27 @@ A test or component that is changed must name active records for anything newly 
 species, specimen types, a unit, a choice list); one it names already stays when its other details
 change, retired or not, as with sections, specimen types and units.
 
-Lock order: the acting account (accounts.acting.hold_actor), then FOR SHARE the reference records a
-change newly chooses (section, species, specimen types, unit, choice list), so retiring one waits
-for the change and one retired before is read retired; then the test FOR UPDATE; then the
-component. Every change to a component takes its test's lock, so revisions are numbered one at a
-time and each freezes the test as the change left it.
+Lock order. Every service of the catalog app takes its row locks in this one order and never goes
+back up it (the coordinator's contract, docs/architecture.md):
+
+1. the acting account (accounts.acting.hold_actor);
+2. the test, FOR UPDATE, when the change belongs to a test;
+3. that test's components, ascending id;
+4. reference intervals, ascending id (a later item);
+5. the reference records the change names or freezes, FOR SHARE, each taken once, by kind in this
+   order and ascending id within a kind: section, species, breed, specimen type, unit, choice
+   list, choice value (catalog.revisions.References).
+
+A newly chosen section, species, specimen type, unit or list is locked and checked (active) at
+step 5, after the test and the component are held, in the same pass the freeze reads from
+(`_references`), never before the test. Creating a test has no test to hold yet and starts at step
+5. A change that corrects one reference record (catalog.services, catalog.choice_lists,
+animals.services) takes only that record FOR UPDATE, and nothing above it. A record a change finds
+it needs after its locks are held, out of order, is not locked: the change is refused with the
+stale-form message (catalog.revisions.CHANGED_MEANWHILE), and a deadlock PostgreSQL still raises
+is answered the same way on the page (catalog.lab_test_views). Every change to a component takes
+its test's lock, so revisions are numbered one at a time and each freezes the test as the change
+left it.
 """
 
 import json
@@ -29,7 +45,6 @@ from animals.models import Species
 from animals.services import normalise_code
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
-from jobs.locks import share_lock
 
 from .models import (
     DECIMALS_MAX,
@@ -42,7 +57,7 @@ from .models import (
     Unit,
 )
 from .permissions import require_catalog_keeper
-from .revisions import freeze
+from .revisions import References, freeze
 from .services import CODE_FIXED, NO_CHANGE, _held_keeper, _reason
 
 TEST_FIELDS = ("name", "section", "turnaround", "submitter_note", "is_active")
@@ -80,13 +95,42 @@ def _ids(records):
     return sorted({getattr(record, "pk", record) for record in records or () if record is not None})
 
 
-def _held_active(model, ids, *, field, keep=()):
-    """The records of `model` with these ids, held FOR SHARE until the transaction ends and read
-    under that lock. Each must be active unless it is in `keep` (ids the record names already).
-    Refuses an id that does not exist."""
+def _references(test=None, *, section=None, species=(), specimen_types=(), units=(), lists=()):
+    """Step 5 in one pass: hold FOR SHARE, in the lock order, every reference record the change
+    names (these arguments, records or ids) or the test's freeze will read (its section, species,
+    specimen types, and its active components' units and lists), and return the References the
+    freeze then reads from. Call it after the test and the component are held."""
+    held = References()
+    section_ids, species_ids, type_ids, unit_ids, list_ids = (
+        {section},
+        set(species),
+        set(specimen_types),
+        set(units),
+        set(lists),
+    )
+    if test is not None and test.pk is not None:
+        section_ids.add(test.section_id)
+        species_ids.update(test.species.values_list("pk", flat=True))
+        type_ids.update(test.specimen_types.values_list("pk", flat=True))
+        for unit_id, list_id in test.components.filter(is_active=True).values_list(
+            "unit_id", "choice_list_id"
+        ):
+            unit_ids.add(unit_id)
+            list_ids.add(list_id)
+    held.hold(Section, section_ids)
+    held.hold(Species, species_ids)
+    held.hold(SpecimenType, type_ids)
+    held.hold(Unit, unit_ids)
+    held.hold(ChoiceList, list_ids)
+    return held
+
+
+def _chosen(held, model, ids, *, field, keep=()):
+    """The records of `model` with these ids as held (read under their lock, never the caller's
+    objects). Each must exist and be active unless it is in `keep` (ids the record names
+    already)."""
     ids = _ids(ids)
-    share_lock(model, ids)
-    found = model.objects.in_bulk(ids)
+    found = held.hold(model, ids)
     if len(found) != len(ids):
         raise ValidationError({field: "Choose from the list."})
     for pk in ids:
@@ -153,9 +197,11 @@ def create_test(
         raise ValidationError({"section": NEEDS_SECTION})
     if not _ids(specimen_types):
         raise ValidationError({"specimen_types": NEEDS_SPECIMEN_TYPE})
-    (section,) = _held_active(Section, [section], field="section")
-    species = _held_active(Species, species, field="species")
-    specimen_types = _held_active(SpecimenType, specimen_types, field="specimen_types")
+    # No test to hold yet: step 5 only.
+    held = _references(section=section, species=_ids(species), specimen_types=_ids(specimen_types))
+    (section,) = _chosen(held, Section, [section], field="section")
+    species = _chosen(held, Species, species, field="species")
+    specimen_types = _chosen(held, SpecimenType, specimen_types, field="specimen_types")
     test = Test(
         code=normalise_code(code),
         name=name,
@@ -169,7 +215,7 @@ def create_test(
     test.species.set(species)
     test.specimen_types.set(specimen_types)
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason)
+    revision = freeze(test, actor=actor, reason=reason, held=held)
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -192,29 +238,32 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
         **data,
         **{name: list(data[name] or ()) for name in ("species", "specimen_types") if name in data},
     }  # a caller's iterable is read once
-    actor = _held_keeper(actor)
-    # What the test names now, read before the locks to know which choices are new; read again
-    # under the test's lock below, which a change of them would have to wait for.
-    named = Test.objects.filter(pk=test_id).values_list("section_id", flat=True).get()
-    if "section" in data:
-        if data["section"] is None:
-            raise ValidationError({"section": NEEDS_SECTION})
-        # The section as read under its lock, never the caller's object (whose name may be stale).
-        (data["section"],) = _held_active(Section, [data["section"]], field="section", keep=[named])
+    if "section" in data and data["section"] is None:
+        raise ValidationError({"section": NEEDS_SECTION})
     if "specimen_types" in data and not _ids(data["specimen_types"]):
         raise ValidationError({"specimen_types": NEEDS_SPECIMEN_TYPE})
-    test = _held_test(test_id)
+    actor = _held_keeper(actor)  # step 1
+    test = _held_test(test_id)  # step 2
     if test.revision != expected_revision:
         raise ValidationError(TEST_CHANGED)
     if "code" in data and normalise_code(data["code"]) != test.code:
         raise ValidationError({"code": CODE_FIXED})
-    if "section" in data and test.section_id != named:
-        raise ValidationError(TEST_CHANGED)
     before = _test_state(test)
+    held = _references(  # step 5, once
+        test,
+        section=getattr(data.get("section"), "pk", data.get("section")),
+        species=_ids(data.get("species", ())),
+        specimen_types=_ids(data.get("specimen_types", ())),
+    )
+    if "section" in data:
+        # The section as read under its lock, never the caller's object (whose name may be stale).
+        (data["section"],) = _chosen(
+            held, Section, [data["section"]], field="section", keep=[test.section_id]
+        )
     lists = {}
     for name, model in (("species", Species), ("specimen_types", SpecimenType)):
         if name in data:
-            lists[name] = _held_active(model, data[name], field=name, keep=before[name])
+            lists[name] = _chosen(held, model, data[name], field=name, keep=before[name])
     for name in TEST_FIELDS:
         if name in data:
             setattr(test, name, data[name])
@@ -230,7 +279,9 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
         getattr(test, name).set(chosen)
     # The status is not part of a revision: retiring or reactivating a test alone never writes
     # one, even when a reference's label has changed since the last revision.
-    revision = None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason)
+    revision = (
+        None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason, held=held)
+    )
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -293,14 +344,15 @@ def add_component(
     whole_number(numbers, "decimals", WHOLE_DECIMALS)
     whole_number(numbers, "order", WHOLE_ORDER)
     decimals, order = numbers["decimals"], numbers["order"]
-    actor = _held_keeper(actor)
-    if unit is not None:
-        (unit,) = _held_active(Unit, [unit], field="unit")
-    if choice_list is not None:
-        (choice_list,) = _held_active(ChoiceList, [choice_list], field="choice_list")
-    test = _held_test(test_id)
+    actor = _held_keeper(actor)  # step 1
+    test = _held_test(test_id)  # step 2 (the new component is the test's, inserted below)
     if not test.is_active:
         raise ValidationError(TEST_RETIRED)
+    held = _references(test, units=_ids([unit]), lists=_ids([choice_list]))  # step 5, once
+    if unit is not None:
+        (unit,) = _chosen(held, Unit, [unit], field="unit")
+    if choice_list is not None:
+        (choice_list,) = _chosen(held, ChoiceList, [choice_list], field="choice_list")
     component = Component(
         test=test,
         code=normalise_code(code),
@@ -315,7 +367,7 @@ def add_component(
     component.full_clean()
     save_unique(component)
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason)
+    revision = freeze(test, actor=actor, reason=reason, held=held)
     component.revision_made = revision
     record_event(
         actor=actor,
@@ -336,19 +388,24 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
     data = dict(data)
     whole_number(data, "decimals", WHOLE_DECIMALS)
     whole_number(data, "order", WHOLE_ORDER)
-    actor = _held_keeper(actor)
-    # A component's test, unit and list as they stand, to know which choice is new. Its test and
-    # list never change (the database refuses it); its unit is read again under the lock below.
-    test_id, unit_id = (
-        Component.objects.filter(pk=component_id).values_list("test_id", "unit_id").get()
+    actor = _held_keeper(actor)  # step 1
+    # A component's test never changes (the database refuses it), so this reading names the test
+    # to hold before the component.
+    test_id = Component.objects.filter(pk=component_id).values_list("test_id", flat=True).get()
+    test = _held_test(test_id)  # step 2
+    component = Component.objects.select_for_update().get(pk=component_id)  # step 3
+    if component.revision != expected_revision:
+        raise ValidationError(COMPONENT_CHANGED)
+    held = _references(  # step 5, once: its unit and list too, in case it is reactivated
+        test,
+        units=_ids([data.get("unit"), component.unit_id]),
+        lists=_ids([component.choice_list_id]),
     )
     if data.get("unit") is not None:
         # The unit as read under its lock, never the caller's object.
-        (data["unit"],) = _held_active(Unit, [data["unit"]], field="unit", keep=[unit_id])
-    test = _held_test(test_id)
-    component = Component.objects.select_for_update().get(pk=component_id)
-    if component.revision != expected_revision or component.unit_id != unit_id:
-        raise ValidationError(COMPONENT_CHANGED)
+        (data["unit"],) = _chosen(
+            held, Unit, [data["unit"]], field="unit", keep=[component.unit_id]
+        )
     if "code" in data and normalise_code(data["code"]) != component.code:
         raise ValidationError({"code": CODE_FIXED})
     for name, message in COMPONENT_FIXED.items():
@@ -369,7 +426,7 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
         raise ValidationError(TEST_RETIRED)
     component.revision += 1
     save_unique(component)
-    revision = freeze(test, actor=actor, reason=reason)
+    revision = freeze(test, actor=actor, reason=reason, held=held)
     component.revision_made = revision
     record_event(
         actor=actor,
