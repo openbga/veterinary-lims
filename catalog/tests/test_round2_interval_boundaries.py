@@ -183,23 +183,23 @@ def test_forms_status_and_end_validation_follow_the_lab_day(setting, calendar):
 
 @pytest.mark.parametrize(("laboratory_zone", "days_apart"), [("Etc/GMT+10", 1), ("Etc/GMT+12", 2)])
 def test_setting_the_first_end_across_the_date_line(setting, calendar, laboratory_zone, days_apart):
-    database_day, lab_day = calendar(
-        database_zone="Pacific/Kiritimati", laboratory_zone=laboratory_zone, utc_hour=11
-    )
-    assert lab_day == database_day - days_apart * DAY
+    # Restored for R3-13: one instant, 11:00 UTC on the database's UTC date. The session's zone
+    # (UTC+14) is then a date ahead of UTC and the laboratory's (UTC-10 or UTC-12) one or two
+    # dates behind the session's; the database reads the UTC date, which no session zone moves,
+    # so the laboratory's end, its today, is never before the UTC yesterday and saves.
+    utc_day, lab_day = calendar(laboratory_zone=laboratory_zone, utc_hour=11)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT set_config('TimeZone', 'Pacific/Kiritimati', true)")
+        cursor.execute("SELECT CURRENT_DATE")
+        session_day = cursor.fetchone()[0]
+    east = timezone.now().astimezone(ZoneInfo("Pacific/Kiritimati")).date()
+    assert east == utc_day + DAY
+    assert lab_day == east - days_apart * DAY
+    assert session_day in (utc_day, utc_day + DAY)  # the real session date, for the record
     kept = add(setting)
 
-    # Changed for R2-05: the database reads the UTC date, which no session zone moves, so whether
-    # it refuses this first end depends on the real UTC date (it fakes no database clock): it
-    # refuses an end before that date's yesterday, and the service turns that into a field error.
-    if lab_day >= db_rules.db_today() - DAY:
-        edit(setting, kept, valid_to=lab_day)
-        assert_end(kept, lab_day, service_wrote=True)
-    else:
-        with pytest.raises(ValidationError) as refused:
-            edit(setting, kept, valid_to=lab_day)
-        assert "valid_to" in refused.value.message_dict
-        assert_end(kept, None)
+    edit(setting, kept, valid_to=lab_day)
+    assert_end(kept, lab_day, service_wrote=True)
 
 
 @pytest.mark.django_db(transaction=True)

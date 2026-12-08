@@ -242,7 +242,12 @@ def test_unit_claim_is_rechecked_after_waiting_for_a_unit_change(setting, make_u
     component = setting["wbc"]
     if direction == "assign":
         component = change(setting, component, unit=None)
-    shown = component.unit_id
+    # Round 3 (R3-03): a claim is complete, the unit with the revision of its wording, or no unit.
+    shown = (
+        intervals.UnitShown(component.unit_id, component.unit.revision)
+        if component.unit_id
+        else intervals.NO_UNIT
+    )
     actor = make_user("second-interval-keeper", "supervisor")
     alternate = Unit.objects.create(code="OTHER", symbol="mol/L")
     pids = Queue()

@@ -16,10 +16,10 @@ from .intervals import (
     AGE_WITHOUT_AMOUNT,
     EVERY_BREED,
     EVERY_SEX,
-    UNIT_CHANGED,
     UnitShown,
+    claim_matches,
     today,
-    unit_wording,
+    unit_changed_error,
 )
 from .models import Component, ResultKind, Test
 
@@ -51,15 +51,29 @@ def units_shown_value(units):
     return " ".join(f"{unit.pk}:{unit.revision}" for unit in units)
 
 
+def current_units_shown():
+    """units_shown for the units of the components the add form offers, as they stand now."""
+    return units_shown_value(
+        sorted(
+            {component.unit for component in numeric_components() if component.unit_id},
+            key=lambda unit: unit.pk,
+        )
+    )
+
+
 def parse_units_shown(value):
-    """{unit id: revision} from units_shown_value's text; parts it cannot read are left out."""
-    shown = {}
+    """{unit id: revision} from units_shown_value's text; parts it cannot read are left out. A
+    unit given two different revisions is no claim of either: it is left out too."""
+    shown, contradicted = {}, set()
     for part in str(value or "").split():
         unit, _sep, revision = part.partition(":")
         unit, revision = whole_number(unit), whole_number(revision)
-        if unit is not None and revision is not None:
-            shown[unit] = revision
-    return shown
+        if unit is None or revision is None:
+            continue
+        if shown.get(unit, revision) != revision:
+            contradicted.add(unit)
+        shown[unit] = revision
+    return {unit: revision for unit, revision in shown.items() if unit not in contradicted}
 
 
 def component_label(component):
@@ -201,6 +215,8 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
     )
 
     units_shown = forms.CharField(required=False, widget=forms.HiddenInput)
+    # Set when the post's claim is not the unit as it now is: the page then draws the current one.
+    claim_outdated = False
     component = ComponentChoiceField(
         label="Component",
         help_text="A numeric component of an active test. The interval is in its unit.",
@@ -247,21 +263,28 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         self.fields["valid_from"].initial = today()
 
     def clean_component(self):
-        """The component, and the claim of the unit its option showed: the unit record from the
-        option ("12:5"; "12:" for no unit) and, for a unit, the revision of its wording from the
-        post's units_shown, which the page draws. catalog.intervals compares the claim under the
-        component's lock. A post that names the component alone, or a unit without its wording,
-        is refused here, naming the unit as it now is, and the form is drawn again with it.
-        Nothing about what a form showed is kept anywhere but in the post."""
+        """The component, and the claim of the unit wording its option showed: the unit from the
+        option ("12:5"; "12:" for no unit, which is its own claim) and, for a unit, the revision
+        of its wording from the post's units_shown, which the page draws.
+
+        Every post compares the claim with the component's unit as it now is (an ordinary read;
+        catalog.intervals compares again under the lock), whatever else is wrong with the post:
+        a post that names the component alone, a unit without its wording, or another wording,
+        is refused here with "unit is now X", and the page draws the form again with the current
+        claim (claim_outdated), so the person, now told, can save the same numbers. Nothing
+        about what a form showed is kept anywhere but in the post."""
         pk, sep, unit = (self.cleaned_data.get("component") or "").partition(":")
         component = _Chosen.record(Component, pk, "Choose from the list.")
         if component is None:
             raise forms.ValidationError("Choose the component.")
         unit_id = whole_number(unit) if unit else None
         posted = parse_units_shown(self.data.get("units_shown")) if self.is_bound else {}
-        revision = posted.get(unit_id)
-        if not sep or (unit_id is not None and revision is None):
-            raise forms.ValidationError(UNIT_CHANGED.format(unit=unit_wording(component.unit)))
+        revision = posted.get(unit_id) if unit_id is not None else None
+        current = component.unit
+        claimed = sep and (unit_id is None or revision is not None)
+        if not claimed or not claim_matches(UnitShown(unit_id, revision), current):
+            self.claim_outdated = True
+            raise unit_changed_error(current)
         self.unit_shown = UnitShown(unit_id, revision)
         return component
 

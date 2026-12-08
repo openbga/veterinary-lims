@@ -2,11 +2,16 @@
 supervisor makes (catalog.intervals). Synthetic data only."""
 
 import datetime
+from dataclasses import dataclass
 from decimal import Decimal
 from itertools import product
+from zoneinfo import ZoneInfo
 
 import pytest
+from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import connection
+from django.utils import timezone
 
 from animals.models import Breed, Species, TaxonomicGroup
 from animals.vocabulary import Sex, age_in_days
@@ -29,15 +34,44 @@ from core.models import AuditEvent
 
 from .conftest import NOT_KEEPERS
 
-# The laboratory's real day: the database checks ends against its own date (migration 0006), so
-# these tests keep the dates they rely on relative to it.
-TODAY = intervals.today()
-DAY = TODAY - datetime.timedelta(days=165)
+# No date is computed when this module is collected (R3-09): a test's day is the laboratory's
+# day when it runs, read once by the fixture below and held for the test, and the dates the
+# tests rely on are offsets from it (the database checks ends against its own UTC date,
+# migration 0006).
+
+
+@dataclass(frozen=True)
+class Days:
+    """A day given as days from the laboratory's today, resolved when the test runs."""
+
+    offset: int
+
+    def __call__(self):
+        return intervals.today() + datetime.timedelta(days=self.offset)
+
+
+FIRST = Days(-165)  # the first day in use of the intervals most tests add
+
+
+def resolved(value):
+    return value() if isinstance(value, Days) else value
+
+
+def __getattr__(name):
+    """TODAY and DAY, read from outside (the review's collection-time check): the laboratory's
+    day when read, from the clock, not from intervals.today, which a caller may have pinned to
+    this very value."""
+    if name in ("TODAY", "DAY"):
+        day = timezone.now().astimezone(ZoneInfo(settings.TIME_ZONE)).date()
+        return day if name == "TODAY" else day - datetime.timedelta(days=165)
+    raise AttributeError(name)
 
 
 @pytest.fixture(autouse=True)
 def fixed_today(monkeypatch):
-    monkeypatch.setattr(intervals, "today", lambda: TODAY)
+    day = intervals.today()
+    monkeypatch.setattr(intervals, "today", lambda: day)
+    return day
 
 
 @pytest.fixture
@@ -83,13 +117,15 @@ def beagle(dog):
 
 @pytest.fixture
 def add(keeper, wbc, dog):
-    """Add an interval for the white cell count of dogs, in use from DAY, with these details."""
+    """Add an interval for the white cell count of dogs, in use from FIRST, with these details
+    (a Days value is resolved to the laboratory's day)."""
 
     def make(**details):
         details.setdefault("low", "5.5")
         details.setdefault("high", "16.9")
         details.setdefault("source", "Synthetic study 2026")
-        details.setdefault("valid_from", DAY)
+        details = {name: resolved(value) for name, value in details.items()}
+        details.setdefault("valid_from", FIRST())
         details.setdefault("species", dog)
         details.setdefault("component", wbc)
         return create_interval(unit_shown=UNCLAIMED, actor=keeper, **details)
@@ -98,7 +134,7 @@ def add(keeper, wbc, dog):
 
 
 def answer(wbc, dog, **subject):
-    subject.setdefault("on", TODAY)
+    subject.setdefault("on", intervals.today())
     return interval_for(wbc, species=dog, **subject)
 
 
@@ -109,12 +145,12 @@ def test_an_interval_for_the_species_applies_to_every_subject_of_it(add, wbc, do
     interval = add()
     assert answer(wbc, dog) == interval
     assert answer(wbc, dog, sex=Sex.FEMALE, age_days=Decimal(400), breed=beagle) == interval
-    assert interval_for(wbc, species=cat, on=TODAY) is None
+    assert interval_for(wbc, species=cat, on=intervals.today()) is None
 
 
 def test_the_selector_is_the_same_rule(add, wbc, dog):
     interval = add()
-    assert selector_interval_for(wbc.pk, species=dog.pk, on=TODAY) == interval
+    assert selector_interval_for(wbc.pk, species=dog.pk, on=intervals.today()) == interval
 
 
 def test_male_covers_castrated_and_female_covers_spayed(add, wbc, dog):
@@ -136,7 +172,7 @@ def test_castrated_beats_male_and_unknown_sex_takes_the_interval_for_every_sex(a
     assert answer(wbc, dog, sex=Sex.MALE) == male
     assert answer(wbc, dog, sex=Sex.FEMALE_SPAYED) == every
     assert answer(wbc, dog, sex=None) == every
-    ranked = applicable_intervals(wbc, species=dog, sex=Sex.MALE_CASTRATED, on=TODAY)
+    ranked = applicable_intervals(wbc, species=dog, sex=Sex.MALE_CASTRATED, on=intervals.today())
     assert ranked == [castrated, male, every]
 
 
@@ -206,20 +242,20 @@ def test_age_ranges_include_their_lower_age_and_exclude_their_upper(add, wbc, do
 @pytest.mark.parametrize(
     ("day", "expected"),
     [
-        (TODAY - datetime.timedelta(days=166), None),
-        (DAY, "old"),
-        (TODAY - datetime.timedelta(days=107), "old"),
+        (Days(-166), None),
+        (FIRST, "old"),
+        (Days(-107), "old"),
         # The old one's end is the new one's first day.
-        (TODAY - datetime.timedelta(days=106), "new"),
-        (TODAY + datetime.timedelta(days=1296), "new"),
+        (Days(-106), "new"),
+        (Days(1296), "new"),
     ],
 )
 def test_days_in_use_include_the_first_and_exclude_the_end(add, wbc, dog, day, expected):
     made = {
-        "old": add(valid_to=TODAY - datetime.timedelta(days=106)),
-        "new": add(valid_from=TODAY - datetime.timedelta(days=106), low="6.0"),
+        "old": add(valid_to=intervals.today() - datetime.timedelta(days=106)),
+        "new": add(valid_from=intervals.today() - datetime.timedelta(days=106), low="6.0"),
     }
-    assert answer(wbc, dog, on=day) == made.get(expected)
+    assert answer(wbc, dog, on=resolved(day)) == made.get(expected)
 
 
 def test_age_boundaries_property_style(add, wbc, dog):
@@ -244,7 +280,7 @@ def test_age_boundaries_property_style(add, wbc, dog):
     for edge in edges:
         probes.update({edge - Decimal("0.000001"), edge, edge + Decimal("0.000001")})
     for age in sorted(probes):
-        found = applicable_intervals(wbc, species=dog, age_days=age, on=TODAY)
+        found = applicable_intervals(wbc, species=dog, age_days=age, on=intervals.today())
         assert len(found) == 1
         expected = sum(1 for edge in edges if age >= edge)
         assert found[0] == made[expected]
@@ -274,10 +310,10 @@ def test_float_ages_and_non_date_days_are_refused(add, wbc, dog):
             {"age_from": 1, "age_from_unit": "years"},
             {"age_under": 13, "age_under_unit": "months"},
         ),
-        ({}, {"valid_from": TODAY + datetime.timedelta(days=200)}),
+        ({}, {"valid_from": Days(200)}),
         (
-            {"valid_to": TODAY + datetime.timedelta(days=16)},
-            {"valid_from": TODAY + datetime.timedelta(days=15)},
+            {"valid_to": Days(16)},
+            {"valid_from": Days(15)},
         ),
     ],
 )
@@ -298,8 +334,8 @@ def test_two_intervals_that_would_match_a_subject_equally_are_refused(add, first
         ({"age_under": 12, "age_under_unit": "months"}, {"age_from": 1, "age_from_unit": "years"}),
         ({}, {"age_from": 1, "age_from_unit": "years"}),
         (
-            {"valid_to": TODAY + datetime.timedelta(days=16)},
-            {"valid_from": TODAY + datetime.timedelta(days=16)},
+            {"valid_to": Days(16)},
+            {"valid_from": Days(16)},
         ),
         # Ended on its first day: it never applied, so it matches nothing.
         ("withdrawn", {}),
@@ -307,7 +343,7 @@ def test_two_intervals_that_would_match_a_subject_equally_are_refused(add, first
 )
 def test_intervals_that_differ_in_specificity_or_never_meet_are_kept(add, keeper, first, second):
     if first == "withdrawn":
-        start = TODAY + datetime.timedelta(days=5)
+        start = intervals.today() + datetime.timedelta(days=5)
         interval = add(valid_from=start)
         update_interval(
             actor=keeper, interval_id=interval.pk, expected_revision=1, reason="x", valid_to=start
@@ -335,15 +371,15 @@ def test_another_species_or_component_never_conflicts(add, keeper, cat, blood_co
 
 
 def test_moving_an_end_later_into_another_interval_is_refused(add, keeper):
-    first = add(valid_to=TODAY + datetime.timedelta(days=16))
-    add(valid_from=TODAY + datetime.timedelta(days=16))
+    first = add(valid_to=intervals.today() + datetime.timedelta(days=16))
+    add(valid_from=intervals.today() + datetime.timedelta(days=16))
     with pytest.raises(ValidationError, match="Another interval already applies"):
         update_interval(
             actor=keeper,
             interval_id=first.pk,
             expected_revision=1,
             reason="Extend",
-            valid_to=TODAY + datetime.timedelta(days=47),
+            valid_to=intervals.today() + datetime.timedelta(days=47),
         )
 
 
@@ -388,7 +424,7 @@ def test_an_exponent_is_written_out(add):
         ({"age_from": "-1", "age_from_unit": "days"}, "age_from"),
         ({"age_from": "1.125", "age_from_unit": "days"}, "age_from"),
         ({"source": "  "}, "source"),
-        ({"valid_to": DAY}, "valid_to"),
+        ({"valid_to": FIRST}, "valid_to"),
     ],
 )
 def test_details_are_checked_field_by_field(add, details, field):
@@ -464,7 +500,7 @@ def test_only_keepers_add_or_change_intervals(add, make_user, role, wbc, dog):
             species=dog,
             low=1,
             source="x",
-            valid_from=DAY,
+            valid_from=FIRST(),
         )
     with pytest.raises(PermissionDenied):
         update_interval(
@@ -525,22 +561,22 @@ def test_ending_today_stops_it_from_today_and_keeps_the_past(add, keeper, wbc, d
         interval_id=interval.pk,
         expected_revision=1,
         reason="Replaced",
-        valid_to=TODAY,
+        valid_to=intervals.today(),
     )
-    assert answer(wbc, dog, on=TODAY) is None
-    assert answer(wbc, dog, on=TODAY - datetime.timedelta(days=1)) == interval
-    replacement = add(valid_from=TODAY, low="6.0")
-    assert answer(wbc, dog, on=TODAY) == replacement
+    assert answer(wbc, dog, on=intervals.today()) is None
+    assert answer(wbc, dog, on=intervals.today() - datetime.timedelta(days=1)) == interval
+    replacement = add(valid_from=intervals.today(), low="6.0")
+    assert answer(wbc, dog, on=intervals.today()) == replacement
 
 
 def test_an_end_is_never_in_the_past_never_removed_and_fixed_once_reached(add, keeper):
     interval = add()
-    past = TODAY - datetime.timedelta(days=1)
+    past = intervals.today() - datetime.timedelta(days=1)
     with pytest.raises(ValidationError, match="today or later"):
         update_interval(
             actor=keeper, interval_id=interval.pk, expected_revision=1, reason="x", valid_to=past
         )
-    later = TODAY + datetime.timedelta(days=30)
+    later = intervals.today() + datetime.timedelta(days=30)
     update_interval(
         actor=keeper, interval_id=interval.pk, expected_revision=1, reason="x", valid_to=later
     )
@@ -549,7 +585,11 @@ def test_an_end_is_never_in_the_past_never_removed_and_fixed_once_reached(add, k
             actor=keeper, interval_id=interval.pk, expected_revision=2, reason="x", valid_to=None
         )
     update_interval(
-        actor=keeper, interval_id=interval.pk, expected_revision=2, reason="x", valid_to=TODAY
+        actor=keeper,
+        interval_id=interval.pk,
+        expected_revision=2,
+        reason="x",
+        valid_to=intervals.today(),
     )
     with pytest.raises(ValidationError, match="has ended"):
         update_interval(
@@ -558,7 +598,7 @@ def test_an_end_is_never_in_the_past_never_removed_and_fixed_once_reached(add, k
 
 
 def test_a_scheduled_interval_can_be_withdrawn_on_its_first_day(add, keeper, wbc, dog):
-    start = TODAY + datetime.timedelta(days=10)
+    start = intervals.today() + datetime.timedelta(days=10)
     interval = add(valid_from=start)
     update_interval(
         actor=keeper, interval_id=interval.pk, expected_revision=1, reason="Wrong", valid_to=start
@@ -569,7 +609,7 @@ def test_a_scheduled_interval_can_be_withdrawn_on_its_first_day(add, keeper, wbc
             interval_id=add(valid_from=start, sex="male").pk,
             expected_revision=1,
             reason="x",
-            valid_to=TODAY,
+            valid_to=intervals.today(),
         )
     assert answer(wbc, dog, on=start) is None
     assert add(valid_from=start).valid_from == start  # the withdrawn one is no conflict
@@ -596,24 +636,40 @@ def test_a_components_unit_does_not_change_while_an_interval_has_not_ended(add, 
             actor=keeper, component_id=wbc.pk, expected_revision=1, reason="x", unit=other
         )
     update_interval(
-        actor=keeper, interval_id=interval.pk, expected_revision=1, reason="Unit", valid_to=TODAY
+        actor=keeper,
+        interval_id=interval.pk,
+        expected_revision=1,
+        reason="Unit",
+        valid_to=intervals.today(),
     )
-    # Ended today: the database, with only its own date, cannot yet be sure it has been reached
-    # everywhere, so the service says when the unit can change instead of the database refusing.
-    with pytest.raises(ValidationError, match="from tomorrow"):
+    # Ended on the laboratory's today. The database, with only the UTC date, refuses the unit
+    # change while that end is later than its yesterday; the service then says when the unit can
+    # change instead of the database refusing. When the laboratory's today is the UTC yesterday
+    # (a western laboratory after midnight UTC), the end has been reached everywhere and the unit
+    # changes. Both expectations come from the clocks as they are when this runs (R3-09).
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT (now() AT TIME ZONE 'UTC')::date")
+        utc_day = cursor.fetchone()[0]
+    if intervals.today() > utc_day - datetime.timedelta(days=1):
+        with pytest.raises(ValidationError, match="from tomorrow"):
+            update_component(
+                actor=keeper, component_id=wbc.pk, expected_revision=1, reason="x", unit=other
+            )
+        assert Component.objects.get(pk=wbc.pk).unit_id != other.pk
+    else:
         update_component(
             actor=keeper, component_id=wbc.pk, expected_revision=1, reason="x", unit=other
         )
-    assert Component.objects.get(pk=wbc.pk).unit_id != other.pk
+        assert Component.objects.get(pk=wbc.pk).unit_id == other.pk
 
 
 def test_a_components_unit_changes_once_every_interval_ended_before_yesterday(add, keeper, wbc, db):
     other = Unit.objects.create(code="G-L", symbol="×10⁹/L")
-    ended = add(valid_to=TODAY - datetime.timedelta(days=2))
+    ended = add(valid_to=intervals.today() - datetime.timedelta(days=2))
     update_component(
         actor=keeper, component_id=wbc.pk, expected_revision=1, reason="Unit", unit=other
     )
-    assert add(valid_from=TODAY).unit == other
+    assert add(valid_from=intervals.today()).unit == other
     ended.refresh_from_db()
     assert ended.unit.symbol == "×10³/µL"  # the ended one keeps the unit it was kept in
 

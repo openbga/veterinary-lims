@@ -26,6 +26,7 @@ from .interval_forms import (
     IntervalPreviewForm,
     component_label,
     component_value,
+    current_units_shown,
     numeric_components,
     whole_number,
 )
@@ -67,8 +68,9 @@ EMPTY = {"source": "Not recorded", "valid_to": "No end"}
 
 
 def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
+    """The service's refusal on the form, field by field, keeping each error's code."""
+    if hasattr(exc, "error_dict"):
+        for name, errors in exc.error_dict.items():
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
@@ -205,11 +207,15 @@ def interval_create(request):
         else:
             messages.success(request, "Reference interval added.")
             return redirect("catalog:interval-detail", pk=interval.pk)
-    if form.is_bound:
-        # Drawn again: the units as they now stand are what this page shows, so a post after
-        # reading the message claims them, not the ones the earlier page showed.
+    if form.is_bound and (
+        form.claim_outdated or form.has_error("component", code=intervals.UNIT_CHANGED_CODE)
+    ):
+        # The person has now been told what the unit is (the form's check, or the service's
+        # under its lock): the page draws the current claim, so the next save of the same
+        # numbers is a claim of what they were shown. Drawn again for any other error, the page
+        # keeps the posted claim: a redraw never replaces a claim silently.
         form.data = form.data.copy()
-        form.data["units_shown"] = form.fields["units_shown"].initial
+        form.data["units_shown"] = current_units_shown()  # read now: it may have changed in save
     return render(
         request,
         "catalog/interval_form.html",

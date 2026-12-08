@@ -173,7 +173,8 @@ def test_upgrade_keeps_each_eligible_scheduled_interval_after_a_concurrent_save(
                 actor=keeper,
                 component=potassium,
                 # The laboratory's own limits, typed for the unit the component has (round 3).
-                unit_shown=potassium.unit_id,
+                # A complete claim of the unit wording the limits were typed for (round 3).
+                unit_shown=intervals.UnitShown(potassium.unit_id, potassium.unit.revision),
                 species=cat,
                 low="3.7",
                 high="5.6",
@@ -302,7 +303,7 @@ def test_new_limits_entered_in_the_current_unit_use_that_unit(glucose_with_edite
         actor=keeper,
         component=glucose,
         # New limits typed for the current unit, said so (round 3: the claim is required).
-        unit_shown=glucose.unit_id,
+        unit_shown=intervals.UnitShown(glucose.unit_id, glucose.unit.revision),
         species=Species.objects.get(code="DOG"),
         low="3.5",
         high="6.2",

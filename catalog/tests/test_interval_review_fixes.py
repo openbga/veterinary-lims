@@ -16,7 +16,15 @@ from animals.models import Species
 from catalog import intervals
 from catalog.interval_forms import IntervalForm, IntervalPreviewForm, whole_number
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import END_NEAR, ISOLATION, UNCLAIMED, create_interval, update_interval
+from catalog.intervals import (
+    END_NEAR,
+    ISOLATION,
+    NO_UNIT,
+    UNCLAIMED,
+    UnitShown,
+    create_interval,
+    update_interval,
+)
 from catalog.lab_tests import update_component
 from catalog.models import Unit
 from core.models import AuditEvent
@@ -68,12 +76,30 @@ def sql(statement, params=()):
 def test_the_service_saves_nothing_when_the_unit_shown_is_not_the_components(setting):
     other = Unit.objects.create(code="G-L", symbol="×10⁹/L")
     with pytest.raises(ValidationError, match="unit is now ×10³/µL") as refused:
-        add(setting, unit_shown=other.pk)
+        add(setting, unit_shown=UnitShown(other.pk, other.revision))
     assert "component" in refused.value.message_dict
     with pytest.raises(ValidationError, match="unit is now"):
-        add(setting, unit_shown=None)  # the form showed no unit
+        add(setting, unit_shown=NO_UNIT)  # the form showed no unit
     assert not ReferenceInterval.objects.exists()
-    assert add(setting, unit_shown=setting["unit"].pk).unit == setting["unit"]
+    unit = setting["unit"]
+    assert add(setting, unit_shown=UnitShown(unit.pk, unit.revision)).unit == unit
+
+
+@pytest.mark.parametrize("claim", ["id", "none", "without-revision"])
+def test_an_incomplete_claim_is_no_claim(setting, claim):
+    """R3-03: a claim for numbers a person typed carries the unit's revision; a bare id, None,
+    or a UnitShown without its revision is refused before anything is read."""
+    unit = setting["unit"]
+    with pytest.raises(TypeError):
+        add(
+            setting,
+            unit_shown={
+                "id": lambda: unit.pk,
+                "none": lambda: None,
+                "without-revision": lambda: UnitShown(unit.pk),
+            }[claim](),
+        )
+    assert not ReferenceInterval.objects.exists()
 
 
 def test_a_post_naming_the_component_alone_is_refused_and_redrawn_with_its_unit(client, setting):
@@ -408,7 +434,7 @@ def test_the_seed_skips_an_interval_that_conflicts_with_the_laboratorys(demo_env
             added["lab"] = real_create(
                 actor=supervisor,
                 component=potassium,
-                unit_shown=potassium.unit_id,
+                unit_shown=UnitShown(potassium.unit_id, potassium.unit.revision),
                 species=dog,
                 low="3.0",
                 high="6.0",
@@ -560,3 +586,69 @@ def test_a_deadlock_or_serialization_failure_keeps_the_input(
     form = response.context["form"]
     assert interval_views.SAVED_MEANWHILE in form.non_field_errors()
     assert form[typed[0]].value() == typed[1]
+
+
+# The claim on a redrawn form (round 3): told, then saved; never replaced silently.
+
+
+def test_a_redraw_for_another_error_keeps_the_posted_claim(client, setting):
+    client.force_login(setting["keeper"])
+    page = client.get(reverse("catalog:interval-create"))
+    posted = {
+        "component": f"{setting['wbc'].pk}:{setting['unit'].pk}",
+        "units_shown": units_shown_from(page) + " 999999:4",  # an extra unit, kept as posted
+        "species": setting["dog"].pk,
+        "low": "1",
+        "source": "",
+        "valid_from": "2026-01-01",
+    }
+    response = client.post(reverse("catalog:interval-create"), posted)
+    form = response.context["form"]
+    assert "source" in form.errors and "component" not in form.errors
+    assert units_shown_from(response) == posted["units_shown"]
+
+
+def test_a_redraw_after_a_changed_unit_carries_the_current_claim_with_the_other_errors(
+    client, setting
+):
+    from catalog.services import update_unit
+
+    client.force_login(setting["keeper"])
+    page = client.get(reverse("catalog:interval-create"))
+    unit = setting["unit"]
+    corrected = update_unit(
+        actor=setting["keeper"],
+        unit_id=unit.pk,
+        expected_revision=unit.revision,
+        reason="Correct the symbol",
+        symbol="×10^3/µL",
+    )
+    posted = {
+        "component": f"{setting['wbc'].pk}:{unit.pk}",
+        "units_shown": units_shown_from(page),
+        "species": setting["dog"].pk,
+        "low": "1",
+        "source": "",
+        "valid_from": "2026-01-01",
+    }
+    response = client.post(reverse("catalog:interval-create"), posted)
+    form = response.context["form"]
+    assert {"source", "component"} <= set(form.errors)
+    assert units_shown_from(response) == f"{unit.pk}:{corrected.revision}"
+    retry = posted | {"source": "Synthetic", "units_shown": units_shown_from(response)}
+    assert client.post(reverse("catalog:interval-create"), retry).status_code == 302
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [
+        ("5:1 5:1", {5: 1}),
+        ("5:1 5:2", {}),
+        ("5:1 6:3 5:2", {6: 3}),
+        ("5:x 5:1", {5: 1}),
+    ],
+)
+def test_a_unit_given_two_revisions_is_no_claim(value, shown):
+    from catalog.interval_forms import parse_units_shown
+
+    assert parse_units_shown(value) == shown

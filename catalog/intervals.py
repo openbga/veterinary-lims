@@ -154,12 +154,20 @@ END_TOO_EARLY = (
 
 @dataclass(frozen=True)
 class UnitShown:
-    """The unit a person saw beside the limits they typed: the unit record (`unit_id`, None for
-    no unit) and, when known, its wording as shown (`revision`: a corrected symbol or UCUM code
-    advances it). The add form claims both."""
+    """The unit wording a person saw beside the limits they typed: the unit record (`unit_id`)
+    and the revision of its wording as shown (a corrected symbol or UCUM code advances it), or
+    no unit (`UnitShown(None)`). A claim for a unit is complete or it is not a claim: it always
+    carries the revision. The component is named by the caller; the claim is true for any
+    component in that unit wording."""
 
     unit_id: int | None
     revision: int | None = None
+
+
+NO_UNIT = UnitShown(None)
+# The code of the refusal a claim that is not the unit as it now stands gets: the add page draws
+# the form again with the current claim, so the person, now told, can save again.
+UNIT_CHANGED_CODE = "unit_changed"
 
 
 @dataclass(frozen=True)
@@ -593,11 +601,11 @@ def create_interval(
     Refused when another interval would match some subject equally (see the module docstring).
     `is_demo` marks the demonstration's invented values; only the demonstration seed sets it.
 
-    `unit_shown` is required: the unit the limits were typed or written for. A UnitShown (the
-    unit record and, from the add form, its revision), a unit id or None (the record alone, no
-    unit), or a UnitWritten (a file's symbol). It is compared under the locks with the
-    component's unit as it now stands; any difference saves nothing and says what the unit now
-    is. Only tests' own factories pass UNCLAIMED.
+    `unit_shown` is required: the unit wording the limits were typed or written for. A
+    UnitShown (a unit and the revision of its wording, or NO_UNIT) for numbers a person typed,
+    or a UnitWritten (a file's symbol). It is compared under the locks with the component's unit
+    as it now stands; any difference saves nothing and says what the unit now is. Only tests'
+    own factories pass UNCLAIMED.
 
     Locks, in the catalog's order: the acting account; the component (3); the intervals of the
     component and species it is compared with (4); the species, the breed and the unit FOR SHARE
@@ -694,20 +702,35 @@ def _check_claim(claim, unit):
     read under its lock, as it now stands."""
     if claim is UNCLAIMED:
         return
-    if claim is None or isinstance(claim, int):
-        claim = UnitShown(claim)
     if isinstance(claim, UnitWritten):
         same = (unit is None and claim.symbol is None) or (
             unit is not None and unit.symbol == claim.symbol
         )
     elif isinstance(claim, UnitShown):
-        same = claim.unit_id == (unit.pk if unit is not None else None) and (
-            unit is None or claim.revision is None or claim.revision == unit.revision
-        )
+        if (claim.unit_id is None) != (claim.revision is None):
+            raise TypeError(
+                "A claim of a unit carries the revision of its wording as shown; a claim of no "
+                "unit carries none."
+            )
+        same = claim_matches(claim, unit)
     else:
-        raise TypeError("Say which unit the limits are for (catalog.intervals.UnitShown).")
+        raise TypeError(
+            "Say which unit wording the limits are for: a UnitShown with its revision, "
+            "NO_UNIT, or a UnitWritten."
+        )
     if not same:
-        raise ValidationError({"component": UNIT_CHANGED.format(unit=unit_wording(unit))})
+        raise ValidationError({"component": unit_changed_error(unit)})
+
+
+def claim_matches(claim, unit):
+    """Whether UnitShown `claim` names `unit` (a Unit or None) in its wording as it now is."""
+    if unit is None:
+        return claim.unit_id is None
+    return claim.unit_id == unit.pk and claim.revision == unit.revision
+
+
+def unit_changed_error(unit):
+    return ValidationError(UNIT_CHANGED.format(unit=unit_wording(unit)), code=UNIT_CHANGED_CODE)
 
 
 @transaction.atomic

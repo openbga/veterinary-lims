@@ -398,6 +398,10 @@ def test_the_history_names_an_absent_end(client, keeper, interval):
         actor=keeper, interval_id=interval.pk, expected_revision=1, reason="Ends", valid_to=end
     )
     client.force_login(keeper)
-    entry = client.get(urls(interval)["detail"]).context["history"][-1]
+    history = client.get(urls(interval)["detail"]).context["history"]
+    # Picked by title, not position: under the clock plugin (a fixed instant) both events share
+    # one time, and events of one instant have no order of their own (their ids are UUIDs).
+    assert sorted(entry["title"] for entry in history) == ["End given", "Interval added"]
+    (entry,) = (entry for entry in history if entry["title"] != "Interval added")
     assert entry["title"] == "End given"
     assert entry["changes"] == [("Ends on", "No end", end.isoformat())]
