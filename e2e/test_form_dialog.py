@@ -297,6 +297,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accounts.models import User
+    from animals.models import Species
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
@@ -311,6 +312,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     certificate = LabCertificate.objects.first()
     site = client.sites.first()
     portal_account = User.objects.get(username="demo_client")
+    species = Species.objects.get(code="DOG")
+    breed = species.breeds.first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -321,6 +324,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "clients:portal-access-edit": reverse(
             "clients:portal-access-edit", args=[client.pk, portal_account.pk]
         ),
+        "animals:species-create": reverse("animals:species-create"),
+        "animals:species-edit": reverse("animals:species-edit", args=[species.pk]),
+        "animals:breed-create": reverse("animals:breed-create", args=[species.pk]),
+        "animals:breed-edit": reverse("animals:breed-edit", args=[species.pk, breed.pk]),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),
