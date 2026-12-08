@@ -114,7 +114,7 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("purpose", "col-md-4"),
             ),
         ),
-        ("History", (("history", "col-12"),)),
+        ("Clinical history", (("history", "col-12"),)),
         ("Animals", (("animals", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -313,12 +313,19 @@ class NewAnimalForm(AnimalForm):
         for name in ("owner_name", "estimated_age_given_on", "markings"):
             self.fields.pop(name, None)
         self.fields["estimated_age_value"].help_text = "On the collection date."
+        self.fields[
+            "birth_date"
+        ].help_text = "Give a date of birth, or an estimated age on the collection date."
         self.fields["client"].widget.attrs.setdefault("class", "form-select")
 
     def clean(self):
         data = super().clean()
         data.pop("estimated_age_given_on", None)  # the service gives the collection date
         return data
+
+    def has_changed(self):
+        """Whether anything was typed: choosing the row's organization alone leaves it blank."""
+        return any(name != "client" for name in self.changed_data)
 
     def row(self):
         """This row as accessions.services.receive_accession takes a new animal."""

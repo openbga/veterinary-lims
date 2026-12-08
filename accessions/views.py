@@ -117,7 +117,7 @@ FIELD_LABELS = {
     "received_by": "Received by",
     "route": "How it came",
     "priority": "Priority",
-    "history": "History",
+    "history": "Clinical history",
 }
 PERSONAL_LABELS = {
     "veterinarian_licence": "Licence or accreditation number",

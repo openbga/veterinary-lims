@@ -1,0 +1,199 @@
+{
+  "id": "accessions-accession-receive",
+  "routes": [
+    "accessions:receive"
+  ],
+  "title": "Receive accession",
+  "purpose": "Receive a submission in two steps: choose who sent it and who owns the animals, then enter its details and its animals. The accession is numbered when it is received.",
+  "summary": "Record a submission as it arrives. First choose the submitting organization and, if the animals belong to another organization, the owner. Then enter the details and choose or record the animals.",
+  "tasks": [
+    {
+      "title": "Receive a submission",
+      "steps": [
+        "Choose the [[Submitting organization]] and select [[Continue]].",
+        "Check the collection date, the time received and how it came. Add the animals and select [[Receive accession]].",
+        "The accession is numbered, for example 26-000123, and its page opens."
+      ]
+    },
+    {
+      "title": "Receive animals that belong to another organization",
+      "steps": [
+        "Choose the [[Submitting organization]], for example a practice, and the [[Owner or producer organization]], for example a farm. Select [[Continue]].",
+        "Choose animals from either organization in [[Animals]]."
+      ]
+    },
+    {
+      "title": "Put animals on the accession",
+      "steps": [
+        "Search [[Animals]] by name, number or identifier and choose each animal the laboratory already has.",
+        "For an animal it does not have, select [[Add new animal]] and fill in its row. Select [[Remove]] to take a row out."
+      ]
+    },
+    {
+      "title": "Change the organizations",
+      "steps": [
+        "Select [[Change organizations]] to go back to the first step. The organizations are kept in the address; what you typed on this step is not."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Client services staff, Laboratory supervisors and Administrators can receive accessions. The number is given when you save, and a refused form uses no number.",
+    "A new animal gets its own AN- number. An estimated age is the age on the collection date. A practice's new patient takes the owner's name from the accession.",
+    "If an animal of the same organization already holds an identifier you entered, you are asked to confirm: tick [[These are different animals: save anyway]] and save again.",
+    "The submitting organization and the animals cannot be changed after receiving. Correct the other details later with a reason."
+  ],
+  "sections": [
+    {
+      "title": "Step 1: Organizations",
+      "items": [
+        {
+          "label": "Submitting organization",
+          "description": "Required. The practice, farm, agency or owner that sent the submission. Only active organizations are offered. It never changes once received. The next step offers this organization's sites, contacts and animals."
+        },
+        {
+          "label": "Owner or producer organization",
+          "description": "Optional. For animals that belong to another organization the laboratory keeps, for example a farm its veterinarian submits for. Leave it blank when the submitter owns the animals or the owner is a person; the owner's name is asked next. Choosing the submitting organization here is the same as leaving it blank."
+        },
+        {
+          "label": "Continue",
+          "description": "Changes nothing. Opens the details for the chosen organizations. Cancel returns to the Accessions list."
+        }
+      ]
+    },
+    {
+      "title": "Step 2: Organizations and Submitter",
+      "items": [
+        {
+          "label": "Change organizations",
+          "description": "Returns to step 1 with the organizations kept. The submitting organization and the owner are shown at the top of the form (None named when there is no owner organization)."
+        },
+        {
+          "label": "Site",
+          "description": "Optional. The submitting organization's active sites. No site named when blank."
+        },
+        {
+          "label": "Client's reference",
+          "description": "Optional, up to 60 characters. The submitter's own number for this submission, exactly as written."
+        },
+        {
+          "label": "Submitting veterinarian",
+          "description": "Optional. An active contact of the submitting organization, shown with its role. No veterinarian named when blank."
+        },
+        {
+          "label": "Licence or accreditation number",
+          "description": "Optional, up to 40 characters. The submitting veterinarian's number, where given. It needs a veterinarian to be chosen; otherwise it is refused with A licence or accreditation number is the submitting veterinarian's: choose the veterinarian too. Not shown in the change history."
+        }
+      ]
+    },
+    {
+      "title": "Step 2: Owner and billing",
+      "items": [
+        {
+          "label": "Owner's name",
+          "description": "Optional, up to 160 characters. Shown only when no owner organization was chosen in step 1. For an owner who is a person the laboratory keeps no organization for. Not shown in the change history. A practice's new patient recorded on this accession takes this name as its owner's name."
+        },
+        {
+          "label": "Bill to",
+          "description": "Required. The organization that pays; the submitting organization is preselected. Only active organizations are offered."
+        }
+      ]
+    },
+    {
+      "title": "Step 2: Receipt",
+      "items": [
+        {
+          "label": "Collection date",
+          "description": "Required. The day the specimens were collected. It cannot be a day that has not come, or follow the day it was received; this day is refused with This day has not come yet or The collection date cannot follow the day it was received. It cannot be before the date of birth of an animal on the accession."
+        },
+        {
+          "label": "Received",
+          "description": "Required. When the submission arrived, in the laboratory's time zone; the current time is preselected. A time that has not come is refused with This time has not come yet. The year of this time, in the laboratory's time zone, decides which yearly series numbers the accession."
+        },
+        {
+          "label": "Received by",
+          "description": "Required. The laboratory account that received it; your own account is preselected. Only active accounts with a laboratory role are accepted."
+        },
+        {
+          "label": "How it came",
+          "description": "Required. Courier, Mail, Drop-off or Other."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine (the default) or STAT. STAT asks for the work before routine work."
+        },
+        {
+          "label": "Purpose of testing",
+          "description": "Diagnostic (the default), Regulatory, Surveillance, Research, Export or Other."
+        },
+        {
+          "label": "Clinical history",
+          "description": "Optional, up to 4000 characters. The history the submitter gives: signs, duration, treatment, herd details. Shown on the accession's page as typed."
+        }
+      ]
+    },
+    {
+      "title": "Step 2: Animals",
+      "items": [
+        {
+          "label": "Animals",
+          "description": "Search the active animals of the submitting organization and of the owner organization by name, number or identifier and choose any number of them. Choose at least one animal here or record a new one; otherwise the form is refused with Choose at least one animal, or record a new one."
+        },
+        {
+          "label": "Add new animal",
+          "description": "Adds a row for an animal the laboratory does not have yet, up to 20 rows. It does not save. When the organization has no animals to choose, one row is already open. A row left blank is skipped."
+        },
+        {
+          "label": "Remove",
+          "description": "Takes that new animal's row out, without saving. The rows after it move up."
+        },
+        {
+          "label": "Organization",
+          "description": "In a new animal's row. Whose patient or stock it is: the submitting organization or the owner organization. Not shown when there is only one."
+        },
+        {
+          "label": "Animal name, Species, Sex, Breed, Breed as written",
+          "description": "As on the animal form. Species is required; the species decides which Sex values are accepted. Choose a breed from the list or write one, not both."
+        },
+        {
+          "label": "Date of birth, Estimated age, Age unit",
+          "description": "Give a date of birth, or an estimated age with its unit. An estimated age is the age on the collection date. A date of birth after the collection date is refused with The date of birth follows the collection date."
+        },
+        {
+          "label": "Identifier scheme, Identifier",
+          "description": "Optional first identifier, stored exactly as written. An AIN is 15 digits; a microchip number 9 to 15 digits."
+        },
+        {
+          "label": "These are different animals: save anyway",
+          "description": "Appears at the end of the form, with a notice naming the animals, only after another active animal of the same organization is found holding an identifier of a new animal. Tick it and save again to record the new animal as well."
+        },
+        {
+          "label": "Receive accession",
+          "description": "Saves the accession, records the new animals, numbers the accession and puts every animal on it, in one step: all of it, or none. An audit event records it. Cancel returns to the Accessions list."
+        }
+      ]
+    },
+    {
+      "title": "Rules and access",
+      "paragraphs": [
+        "The accession number is the prefix the administrator has set (if any), the year's two digits, a hyphen and the year's sequence in at least six digits, for example 26-000123. The sequence starts again each January in the laboratory's time zone. Two receipts never get the same number.",
+        "Each animal's species, breed, sex and age at collection are copied onto the accession when it is received. An animal chosen from the lists must be active and belong to the submitting organization or the owner organization.",
+        "Only active organizations can be submitters, and an inactive one is refused with This organization is inactive. Reactivate it before receiving its submissions.",
+        "Only Client services staff, Laboratory supervisors and Administrators can open or save these pages. Other staff roles, client portal accounts and accounts without a laboratory role are refused, and a role taken away while you save refuses the save. A form refused for a reason keeps what you typed, and a session limit keeps it too."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/views.py",
+    "accessions/forms.py",
+    "accessions/services.py",
+    "accessions/numbering.py",
+    "accessions/models.py",
+    "accessions/permissions.py",
+    "accessions/selectors.py",
+    "accessions/templates/accessions/receive_start.html",
+    "accessions/templates/accessions/receive_form.html",
+    "animals/forms.py",
+    "animals/templates/animals/_duplicate_notice.html"
+  ]
+}

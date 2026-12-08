@@ -1,0 +1,70 @@
+{
+  "id": "accessions-accession-numbering",
+  "routes": [
+    "accessions:numbering"
+  ],
+  "title": "Accession numbers",
+  "purpose": "Set the prefix that new accession numbers start with.",
+  "summary": "Set the prefix new accession numbers start with, up to four capital letters or none. Only Administrators can change it, and it applies to numbers given after the change.",
+  "tasks": [
+    {
+      "title": "Set a prefix",
+      "steps": [
+        "Enter up to four capital letters in [[Number prefix]], for example VD.",
+        "Write the [[Reason for change]] and select [[Save numbering]]."
+      ]
+    },
+    {
+      "title": "Remove the prefix",
+      "steps": [
+        "Clear [[Number prefix]], write the reason and select [[Save numbering]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A change applies to accessions received after it. Numbers already given keep the prefix they were given with.",
+    "A number is the prefix, the year's two digits, a hyphen and at least six digits, for example 26-000123 or VD26-000123.",
+    "The yearly sequence starts again at 1 each January, in the laboratory's time zone. A number is never given twice, and a cancelled accession keeps its number."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Number prefix",
+          "description": "Optional. Up to four capital letters A to Z put before every new accession number; blank for none. Lowercase letters are changed to capitals and surrounding spaces removed. Anything else is refused with Use up to four capital letters A to Z. Saving the prefix already in force is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required. Kept with the change in the history."
+        },
+        {
+          "label": "Save numbering",
+          "description": "Saves the prefix, records an audit event with the earlier prefix, the new one and the reason, and returns to the Accessions list with the message Accession numbering saved. New numbers use it."
+        },
+        {
+          "label": "Number format",
+          "description": "Shown above the form with an example for the current year, such as 26-000123. Until a prefix has been saved, numbers carry none."
+        }
+      ]
+    },
+    {
+      "title": "Rules and access",
+      "paragraphs": [
+        "The sequence counts the accessions received in each calendar year, in the laboratory's time zone, from the moment each was received. A receipt that is refused uses no number.",
+        "Only Administrators can open or save this page, and it is reached from Accession numbers on the Accessions list. Other staff roles, client portal accounts and accounts without a laboratory role are refused. If the numbering was changed after you opened the form, saving is refused with The numbering changed. Reload and review the current prefix."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/views.py",
+    "accessions/forms.py",
+    "accessions/services.py",
+    "accessions/numbering.py",
+    "accessions/models.py",
+    "accessions/permissions.py",
+    "accessions/templates/accessions/numbering_form.html",
+    "templates/core/record_form.html"
+  ]
+}

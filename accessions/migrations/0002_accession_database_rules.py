@@ -36,9 +36,12 @@ BEGIN
                 USING ERRCODE = 'check_violation';
         END IF;
     END IF;
-    IF split_part(NEW.number, '-', 2)::bigint IS DISTINCT FROM NEW.sequence
+    -- A number of another shape is refused by the accession_number_format check.
+    IF NEW.number ~ '^[A-Z]{0,4}[0-9]{2}-[0-9]{6,}$' AND (
+        split_part(NEW.number, '-', 2)::bigint IS DISTINCT FROM NEW.sequence
         OR right(split_part(NEW.number, '-', 1), 2)
-            IS DISTINCT FROM lpad((NEW.year % 100)::text, 2, '0') THEN
+            IS DISTINCT FROM lpad((NEW.year % 100)::text, 2, '0')
+    ) THEN
         RAISE EXCEPTION 'An accession number shows its year and sequence.'
             USING ERRCODE = 'check_violation';
     END IF;

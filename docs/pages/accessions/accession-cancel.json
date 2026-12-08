@@ -1,0 +1,66 @@
+{
+  "id": "accessions-accession-cancel",
+  "routes": [
+    "accessions:cancel"
+  ],
+  "title": "Cancel accession",
+  "purpose": "Cancel a received accession with a reason. It keeps its number and every detail.",
+  "summary": "Cancel an accession that should not be worked, with a reason. The accession stays on record with its number, which is never given to another accession.",
+  "tasks": [
+    {
+      "title": "Cancel an accession",
+      "steps": [
+        "Write the [[Reason for cancelling]].",
+        "Select [[Cancel accession]]. The accession's page then shows it as cancelled."
+      ]
+    },
+    {
+      "title": "Back out without cancelling",
+      "steps": [
+        "Select [[Cancel]] to return to the accession unchanged."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Cancelling does not delete anything. The accession keeps its number, its animals and every detail, and the number is never given again.",
+    "A cancelled accession is not changed after: it cannot be corrected or cancelled again.",
+    "To fix a wrong detail, use [[Correct details]] on the accession instead of cancelling it.",
+    "Only Client services staff, Laboratory supervisors and Administrators can cancel."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Reason for cancelling",
+          "description": "Required. Kept on the accession, where it is shown with who cancelled it and when, and in its history. The number is never given again."
+        },
+        {
+          "label": "Cancel accession",
+          "description": "Marks the accession Cancelled and records an audit event with the reason. Nothing else changes: the number, the animals and every detail stay as they were."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession without changing it."
+        }
+      ]
+    },
+    {
+      "title": "Rules and states",
+      "paragraphs": [
+        "Opening this page for an accession that is already cancelled returns to the accession with the message This accession is cancelled. A cancelled accession is not changed.",
+        "If the accession was changed after you opened the form, cancelling is refused with This accession changed. Reload and review the current record. Cancelling an accession someone else has just cancelled is refused with This accession is already cancelled.",
+        "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/views.py",
+    "accessions/forms.py",
+    "accessions/services.py",
+    "accessions/models.py",
+    "accessions/permissions.py",
+    "accessions/templates/accessions/cancel_form.html"
+  ]
+}

@@ -121,6 +121,7 @@ class Migration(migrations.Migration):
                         blank=True,
                         help_text="The history the submitter gives: signs, duration, treatment, herd details.",
                         max_length=4000,
+                        verbose_name="Clinical history",
                     ),
                 ),
                 (

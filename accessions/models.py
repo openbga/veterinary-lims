@@ -172,6 +172,7 @@ class Accession(models.Model):
     route = models.CharField("How it came", max_length=20, choices=Route.choices)
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.ROUTINE)
     history = models.TextField(
+        "Clinical history",
         max_length=4000,
         blank=True,
         help_text="The history the submitter gives: signs, duration, treatment, herd details.",

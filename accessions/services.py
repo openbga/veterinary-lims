@@ -201,6 +201,9 @@ def _check_details(accession, *, stored=None):
             errors.setdefault("collected_on", COLLECTED_AFTER_RECEIPT)
     if accession.collected_on is not None and accession.collected_on > timezone.localdate(now):
         errors["collected_on"] = IN_FUTURE
+    limit = Accession._meta.get_field("history").max_length
+    if len(accession.history) > limit:  # a TextField's limit is the form's, so check it here
+        errors["history"] = f"Keep the history to {limit} characters."
     try:
         accession.full_clean(
             exclude=["submitter", "owner", "bill_to", "submitter_site", "veterinarian", *errors],
