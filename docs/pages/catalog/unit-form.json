@@ -91,7 +91,7 @@
         },
         {
           "label": "Changed by someone else",
-          "description": "If the unit changed after you opened the form, saving is refused with This unit changed. Reload and review the current record."
+          "description": "If the unit changed after you opened the form, saving is refused with This unit changed. Reload and review the current record. If saving meets another change being made at the same moment, it is refused with Something this change names was changed at the same moment. Reload and save again. What you typed is kept."
         },
         {
           "label": "Retired notice",

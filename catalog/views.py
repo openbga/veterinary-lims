@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -19,6 +19,7 @@ from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
 from . import services
+from .contention import answer_contention
 from .forms import (
     SectionEditForm,
     SectionForm,
@@ -297,6 +298,8 @@ def _create(request, kind):
             obj = kind.create(actor=request.user, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            answer_contention(form, exc)  # a deadlock is a stale form, never a server error
         else:
             messages.success(request, f"{kind.name_of(obj)} added.")
             return redirect(f"{kind.route}-detail", pk=obj.pk)
@@ -331,6 +334,8 @@ def _edit(request, kind, pk):
             kind.update(actor=request.user, **{kind.id_name: obj.pk}, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            answer_contention(form, exc)  # a deadlock is a stale form, never a server error
         else:
             messages.success(request, "Changes recorded with their reason.")
             return redirect(record_url)

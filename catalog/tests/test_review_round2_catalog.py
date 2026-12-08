@@ -1022,14 +1022,14 @@ def test_question_raw_sql_may_skip_revision_numbers(keeper, antibody_test):
 def test_a_test_edit_a_line_edit_and_a_section_rename_at_once_all_complete(
     make_user, antibody_test, serology, monkeypatch
 ):
-    """docs/architecture.md: "a correction of one of them locks only that record, so the two
-    cannot deadlock". Three ordinary single-record changes, each as its page makes it, in the
-    interleaving that would close a cycle: B, a component edit of the test, holds the test FOR
-    UPDATE and reaches its freeze; A, an edit of the same test, holds the section FOR SHARE
-    (update_test takes it before the test, as the form posts the section) and waits for the
-    test; C, a rename of the section, waits for A's share with FOR UPDATE. B's freeze then asks
-    for the section FOR SHARE, which PostgreSQL grants beside A's share without queueing behind
-    C: all three complete, one after the other."""
+    """The catalog's lock order (catalog.lab_tests, docs/architecture.md). Three ordinary
+    single-record changes, each as its page makes it, in the interleaving that closed a cycle
+    before the order was set: B, a component edit of the test, holds the test FOR UPDATE and is
+    paused just before it holds the section (step 5); A, an edit of the same test, waits for the
+    test, holding nothing of step 5 yet, since no change takes a reference record before its
+    test; C, a rename of the section, finds nothing holding the section and completes at once. B
+    then holds the section and freezes the rename, and A follows: all three complete, one after
+    the other."""
     import catalog.revisions as revisions
     from catalog.models import Section
 
