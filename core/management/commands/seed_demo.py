@@ -71,16 +71,16 @@ ACCOUNTS_ANNOUNCEMENT = "Demo accounts"
 ANNOUNCED_ACCOUNTS = (
     (
         "demo_supervisor",
-        "laboratory supervisor: client organizations, sites, contacts, portal access, species "
-        "and breeds",
+        "laboratory supervisor: client organizations, sites, contacts, portal access, species, "
+        "breeds, sections, specimen types and units",
     ),
     (
         "demo_client_services",
         "client services: client organizations, sites, contacts, portal access",
     ),
-    ("demo_technologist", "technologist: reads client organizations and species"),
-    ("demo_pathologist", "pathologist: reads client organizations and species"),
-    ("demo_billing", "billing: reads client organizations and species"),
+    ("demo_technologist", "technologist: reads client organizations and reference data"),
+    ("demo_pathologist", "pathologist: reads client organizations and reference data"),
+    ("demo_billing", "billing: reads client organizations and reference data"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
     ("demo_client_farm", "client portal of a dairy farm, one premises only"),
 )

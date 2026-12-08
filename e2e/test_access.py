@@ -60,7 +60,15 @@ def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
     sign_out(page)
 
 
-STAFF_ITEMS = ["Dashboard", "Client organizations", "Species", "Laboratory profile"]
+STAFF_ITEMS = [
+    "Dashboard",
+    "Client organizations",
+    "Species",
+    "Sections",
+    "Specimen types",
+    "Units",
+    "Laboratory profile",
+]
 ADMIN_ONLY = ["Record retention", "Scheduled jobs", "Announcements"]
 
 

@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "core",
     "clients",
     "animals",
+    "catalog",
     "attachments",
     "jobs",
 ]

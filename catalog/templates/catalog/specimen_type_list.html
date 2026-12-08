@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's specimen types. Context (core.lists.list_response): page_obj (SpecimenType),
+filter_form (catalog.forms.SpecimenTypeFilter), q, sort, per_page, active_filters and the toolbar
+context (inline, more, more_open, active, placeholder); can_keep_catalog (catalog.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:specimen-type-create' %}">{% icon name="plus-lg" %}New specimen type</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:specimen-type-create' as create_url %}{% endif %}
+{% panel title="Specimen types" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter specimen types" grid="catalog.specimen_types" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="specimen types" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No specimen types are hidden by an invalid filter." no_results_title="No specimen types match these filters" empty_title="No specimen types yet" empty_body="Add the specimen types the laboratory receives, such as serum or formalin-fixed tissue, with the container and the coolant each travels on." action_url=create_url action_label="New specimen type" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.specimen_types" data-vr-grid-version="1" aria-labelledby="specimen-types-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Specimen type" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Container or tube" asc="container" desc="-container" col="container" %}
+          {% sort_header label="Coolant" asc="coolant" desc="-coolant" col="coolant" %}
+          {% sort_header label="Can be divided" asc="divisible" desc="-divisible" col="divisible" priority="low" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for specimen_type in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:specimen-type-detail' specimen_type.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ specimen_type.name }}</a></th>
+          <td class="vr-id">{{ specimen_type.code }}</td>
+          <td>{{ specimen_type.container|default:"—" }}</td>
+          <td>{{ specimen_type.get_coolant_display }}</td>
+          <td>{{ specimen_type.divisible|yesno:"Yes,No" }}</td>
+          <td>{% if specimen_type.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

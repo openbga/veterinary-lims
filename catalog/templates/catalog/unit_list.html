@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's units. Context (core.lists.list_response): page_obj (Unit), filter_form
+(catalog.forms.StatusFilter), q, sort, per_page, active_filters and the toolbar context (inline,
+more, more_open, active, placeholder); can_keep_catalog (catalog.permissions). A unit's symbol is
+shown exactly as stored: it is what a report prints.
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:unit-create' %}">{% icon name="plus-lg" %}New unit</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:unit-create' as create_url %}{% endif %}
+{% panel title="Units" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter units" grid="catalog.units" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="units" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No units are hidden by an invalid filter." no_results_title="No units match these filters" empty_title="No units yet" empty_body="Add the units the laboratory's numeric results are reported in, each with the symbol printed on reports. The UCUM code is optional." action_url=create_url action_label="New unit" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.units" data-vr-grid-version="1" aria-labelledby="units-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Symbol" asc="symbol" desc="-symbol" col="symbol" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="UCUM code" asc="ucum_code" desc="-ucum_code" col="ucum_code" %}
+          {% sort_header label="Description" asc="description" desc="-description" col="description" priority="low" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for unit in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:unit-detail' unit.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ unit.symbol }}</a></th>
+          <td class="vr-id">{{ unit.code }}</td>
+          <td class="vr-id">{{ unit.ucum_code|default:"—" }}</td>
+          <td>{{ unit.description|default:"—" }}</td>
+          <td>{% if unit.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

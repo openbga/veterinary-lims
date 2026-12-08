@@ -203,7 +203,15 @@ def test_every_staff_destination_has_an_explicit_menu_rule_and_one_section():
 
 
 # Every staff role reads these.
-COMMON_MENU = {"dashboard", "clients", "species", "lab-profile"}
+COMMON_MENU = {
+    "dashboard",
+    "clients",
+    "species",
+    "sections",
+    "specimen-types",
+    "units",
+    "lab-profile",
+}
 ROLE_MENUS = {
     "supervisor": COMMON_MENU,
     "technologist": COMMON_MENU,

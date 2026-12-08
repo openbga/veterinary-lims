@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One specimen type: its code, name, container, coolant, whether it can be divided, and its history.
+Context (catalog.views.specimen_type_detail, drawn from one reading): object (SpecimenType),
+can_keep_catalog, retired_notice, history (entries oldest first: title, at, actor, reason,
+changes), list_url.
+{% endcomment %}
+{% block title %}{{ object.name }} · Specimen types · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Specimen types" section_url=list_url current=object.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if object.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ object.code }}</span></li>
+  <li>{{ object.get_coolant_display }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:specimen-type-edit' object.pk %}">Edit specimen type</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not object.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Specimen type" heading_id="specimen-type-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=object.name %}
+      {% fact label="Code" class="vr-id" value=object.code %}
+      {% fact label="Container or tube" value=object.container empty="Not recorded" %}
+      {% fact label="Coolant" value=object.get_coolant_display %}
+      {% fact label="Can be divided" value=object.divisible|yesno:"Yes,No" %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this specimen type are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=object.name %}{% endblock %}
