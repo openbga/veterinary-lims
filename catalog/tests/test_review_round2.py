@@ -8,8 +8,6 @@ Synthetic data only. Tests that migrate the test database always migrate it forw
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
@@ -96,14 +94,17 @@ def test_an_empty_catalog_unapplies_and_applies_again_cleanly(steps):
 @pytest.mark.parametrize("kind", ROWS)
 @pytest.mark.parametrize("steps", ["zero", "0001-then-zero"])
 def test_one_row_of_any_one_kind_refuses_the_reverse_and_keeps_it(kind, steps):
+    """Ruled (R2-F1): the reverse of 0002 refuses on the same condition as 0001's, so with one row
+    of any kind neither `migrate catalog zero` nor `migrate catalog 0001_initial` removes
+    anything: both migrations stay applied, the triggers with them."""
     ROWS[kind]()
     try:
-        if steps == "0001-then-zero":
-            migrate([("catalog", "0001_initial")])
+        target = ("catalog", "0001_initial") if steps == "0001-then-zero" else ("catalog", None)
         with pytest.raises(DatabaseError, match=REFUSED):
-            migrate([("catalog", None)])
+            migrate([target])
         assert tables() == CATALOG_TABLES
-        assert applied() == ["0001_initial"]
+        assert applied() == ["0001_initial", "0002_database_rules"]
+        assert len(triggers()) == 6
         total = Section.objects.count() + SpecimenType.objects.count() + Unit.objects.count()
         assert total == 1
     finally:
@@ -154,36 +155,30 @@ def test_unapplying_core_which_catalog_now_depends_on_reaches_the_guard_first():
 def test_question_the_window_after_a_refused_unapply_and_migrate_restoring_it(
     make_user, monkeypatch
 ):
-    """Recorded behaviour: a refused `migrate catalog zero` has already unapplied 0002, so until
-    `migrate` runs again the database is at 0001 with no catalog trigger. In that window a code,
-    an id and a deletion are all accepted by any path other than the services; the services still
-    refuse a code change and never delete; reset_demo refuses (a migration is missing).
-    `migrate` restores the triggers and every rule holds again."""
+    """Ruled (R2-F1): there is no window. A refused `migrate catalog zero` stops at 0002, before
+    any trigger is dropped: the database stays at 0002 and a code change, an id change and a
+    deletion are refused by any path, as before, and the services still refuse a code change."""
     section = Section.objects.create(code="S1", name="Serology")
     unit = Unit.objects.create(code="U1", symbol="mg")
     keeper = make_user("keeper", "supervisor")
     try:
         with pytest.raises(DatabaseError, match=REFUSED):
             migrate([("catalog", None)])
-        assert applied() == ["0001_initial"] and triggers() == []
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "UPDATE catalog_section SET code = 'CHANGED' WHERE id = %s", [section.pk]
-            )
-            cursor.execute("UPDATE catalog_unit SET id = id + 1000 WHERE id = %s", [unit.pk])
-            cursor.execute("DELETE FROM catalog_unit")
-        assert Section.objects.get(pk=section.pk).code == "CHANGED"
-        assert not Unit.objects.exists()
-        # The services still refuse a code change (their own check, not the trigger's).
+        assert applied() == ["0001_initial", "0002_database_rules"] and len(triggers()) == 6
+        for sql, params in (
+            ("UPDATE catalog_section SET code = 'CHANGED' WHERE id = %s", [section.pk]),
+            ("UPDATE catalog_unit SET id = id + 1000 WHERE id = %s", [unit.pk]),
+            ("DELETE FROM catalog_unit", []),
+        ):
+            with pytest.raises(IntegrityError), transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute(sql, params)
+        assert Section.objects.get(pk=section.pk).code == "S1"
+        assert list(Unit.objects.values_list("pk", flat=True)) == [unit.pk]
         with pytest.raises(ValidationError):
             update_section(
                 actor=keeper, section_id=section.pk, expected_revision=1, reason="x", code="S9"
             )
-        monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
-        with pytest.raises(CommandError, match="migrations the database lacks"):
-            call_command("reset_demo", interactive=False, verbosity=0)
-        migrate()
-        assert applied() == ["0001_initial", "0002_database_rules"] and len(triggers()) == 6
         with pytest.raises(IntegrityError), transaction.atomic():
             Section.objects.filter(pk=section.pk).update(code="AGAIN")
         with pytest.raises(IntegrityError), transaction.atomic():
@@ -357,11 +352,15 @@ def test_a_symbol_of_only_unicode_spaces_or_separators_is_refused_as_blank(clien
 
 
 @pytest.mark.django_db
-def test_question_a_line_or_paragraph_separator_inside_a_symbol_is_kept(keeper):
-    """Recorded behaviour: Zl and Zp are kept inside a symbol, where a report would break the
-    line; the ruling refuses Cc and Cf only."""
-    unit = create_unit(actor=keeper, code="SEP", symbol="mg\u2028dL")
-    assert unit.symbol == "mg\u2028dL"
+@pytest.mark.parametrize("separator", ["\u2028", "\u2029"])
+def test_question_a_line_or_paragraph_separator_inside_a_symbol_is_kept(keeper, separator):
+    """Ruled (R2-Q1): line and paragraph separators (Zl, Zp) are refused inside a symbol, where a
+    printed report would break the line, as control and formatting characters are."""
+    with pytest.raises(ValidationError) as refused_:
+        create_unit(actor=keeper, code="SEP", symbol=f"mg{separator}dL")
+    message = " ".join(refused_.value.message_dict["symbol"])
+    assert f"U+{ord(separator):04X}" in message and "line-separator" in message
+    assert not Unit.objects.exists()
 
 
 @pytest.mark.django_db
@@ -369,17 +368,31 @@ def test_question_a_line_or_paragraph_separator_inside_a_symbol_is_kept(keeper):
 def test_finding_a_symbol_that_prints_nothing_is_refused_as_the_release_note_says(
     client, keeper, name
 ):
-    """Intended, as changelog.d/2026-12-08-sections-specimen-types-and-units.md states it ("a
-    symbol must print, so tabs and invisible characters are refused") and docs/architecture.md
-    ("must print something"): a symbol made only of a character that prints nothing, or mg
-    followed by one, is refused. On c1a7ef3 these are outside Unicode Cc and Cf and are saved;
-    with mg already present, mg followed by U+034F or U+FE0F is a second unit printing as mg."""
+    """Ruled (R2-F2): the rule refuses control, formatting and line-separator characters only, and
+    the documents now say exactly that. These characters print nothing but are outside those
+    categories, so they are accepted as typed, and no document promises otherwise."""
+    from pathlib import Path
+
+    from django.conf import settings
+
     Unit.objects.create(code="MG", symbol="mg")
     client.force_login(keeper)
     symbol = INVISIBLE_NOT_REFUSED[name]
     response = client.post(reverse("catalog:unit-create"), {"code": "INVIS", "symbol": symbol})
-    assert response.status_code == 200, f"{name} was saved as a symbol"
-    assert not Unit.objects.filter(code="INVIS").exists()
+    assert response.status_code == 302, name
+    assert Unit.objects.get(code="INVIS").symbol == symbol
+    root = Path(settings.BASE_DIR)
+    for path in (
+        "changelog.d/2026-12-08-sections-specimen-types-and-units.md",
+        "CHANGELOG.md",
+        "docs/pages/catalog/unit-form.json",
+        "docs/architecture.md",
+    ):
+        text = " ".join((root / path).read_text(encoding="utf-8").split())
+        for promise in ("must print", "invisible characters are refused", "prints nothing"):
+            assert promise not in text, (path, promise)
+    note = (root / "changelog.d/2026-12-08-sections-specimen-types-and-units.md").read_text()
+    assert "control, formatting and line-separator characters" in " ".join(note.split())
 
 
 @pytest.mark.django_db
@@ -402,9 +415,10 @@ def test_question_the_rule_is_not_in_the_database(keeper):
 @pytest.mark.django_db(transaction=True)
 def test_question_a_refused_migrate_core_zero_leaves_the_history_rewritable(make_user):
     """Recorded behaviour: catalog.0001 now depends on core.0001, so `migrate core zero` reaches
-    the catalog guard, but only after core.0002 (the audit history's immutability trigger) and
-    catalog.0002 have been unapplied and committed. Until `migrate` runs again an audit event can
-    be rewritten. `migrate` restores both."""
+    the catalog guard, after core.0002 (the audit history's immutability trigger) has been
+    unapplied and committed. Since R2-F1 the guard on catalog.0002 refuses before the catalog's
+    triggers are dropped; core.0002 is the frame's own and out of scope (ruled): until `migrate`
+    runs again an audit event can be rewritten. `migrate` restores it."""
     keeper = make_user("keeper", "supervisor")
     create_unit(actor=keeper, code="MG", symbol="mg")
     try:
@@ -413,7 +427,8 @@ def test_question_a_refused_migrate_core_zero_leaves_the_history_rewritable(make
         with connection.cursor() as cursor:
             cursor.execute("UPDATE core_auditevent SET reason = 'rewritten'")
         assert set(AuditEvent.objects.values_list("reason", flat=True)) == {"rewritten"}
-        assert triggers() == []
+        # Ruled (R2-F1): the catalog's own rules now stay; core.0002 is the frame's, out of scope.
+        assert len(triggers()) == 6
         migrate()
         assert len(triggers()) == 6
         with pytest.raises(DatabaseError), transaction.atomic():

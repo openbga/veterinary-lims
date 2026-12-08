@@ -439,14 +439,16 @@ demonstration seed adds a few breeds.
 
 Sections, specimen types and units (`catalog`) follow the same rules with the species' code format:
 a code never changes once saved, nor does a record's id (its audit events name it by id), and no
-record is deleted (`catalog/migrations/0002_database_rules.py`). Unapplying `catalog.0001_initial`
-is refused while any of these records, or any audit event of one, exists, since the history would
-stay and attach to new records with the same ids; an empty database reverses cleanly.
+record is deleted (`catalog/migrations/0002_database_rules.py`). Unapplying either catalog
+migration is refused, before any trigger or table is removed, while any of these records, or any
+audit event of one, exists, since the history would stay and attach to new records with the same
+ids; an empty database reverses cleanly.
 `catalog.selectors` offers active ones plus the one a record names. Section and specimen-type
 names are unique among active records, ignoring capitals. A unit's symbol is what a report prints:
 it is stored as typed apart from the spaces around it, unique as stored (so `mg` and `Mg` are two
-units), must print something (control and format characters, Unicode categories Cc and Cf such as
-a zero-width space or a soft hyphen, are refused anywhere in it), and may be corrected with a reason, since a report keeps what it printed. A UCUM code is
+units), and refuses control, formatting and line-separator characters anywhere in it (Unicode
+categories Cc, Cf, Zl and Zp, such as a tab, a zero-width space, a soft hyphen or a line
+separator; other characters are kept as typed), and may be corrected with a reason, since a report keeps what it printed. A UCUM code is
 checked only for its characters (7-bit ASCII 33 to 126, no spaces, UCUM §3), not against the UCUM
 tables, which the product does not ship. A section's lead must hold the supervisor role (an
 administrator does) when chosen: the change holds the account and its roles before the section's

@@ -8,6 +8,10 @@ raw SQL, MERGE), so a code a test, a specimen or a code map points at keeps mean
 and a record's page keeps finding its audit events. The same rules as the species'
 (animals/migrations/0002_database_rules.py); the record's kind is the trigger's argument.
 reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which fires no trigger.
+
+Unapplying this migration is refused on the same condition as unapplying 0001 (see there): each
+migration is its own transaction, so if this one went down first, a refused 0001 would leave the
+database without these rules until `migrate` ran again. An empty database reverses both cleanly.
 """
 
 from django.db import migrations
@@ -68,7 +72,34 @@ DROP FUNCTION IF EXISTS catalog_identity_is_fixed();
 )
 
 
+# The same condition as 0001's, written out again so that neither migration imports the other.
+# The last operation, so on the reverse it runs first, before any trigger is dropped.
+REFUSE_WHILE_KEPT = """
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM catalog_section)
+        OR EXISTS (SELECT 1 FROM catalog_specimentype)
+        OR EXISTS (SELECT 1 FROM catalog_unit)
+        OR EXISTS (
+            SELECT 1 FROM core_auditevent
+            WHERE object_type IN ('catalog.section', 'catalog.specimentype', 'catalog.unit')
+        )
+    THEN
+        RAISE EXCEPTION 'catalog.0002_database_rules stays applied: the database holds '
+            'sections, specimen types or units, or the recorded history of one, so '
+            'catalog.0001_initial cannot be unapplied and these rules stay with them. Run '
+            '"manage.py migrate catalog" if a migration is left unapplied.'
+            USING ERRCODE = 'object_in_use';
+    END IF;
+END
+$$;
+"""
+
+
 class Migration(migrations.Migration):
     dependencies = [("catalog", "0001_initial")]
 
-    operations = [migrations.RunSQL(FUNCTIONS + TRIGGERS, DROP)]
+    operations = [
+        migrations.RunSQL(FUNCTIONS + TRIGGERS, DROP),
+        migrations.RunSQL(migrations.RunSQL.noop, REFUSE_WHILE_KEPT),
+    ]

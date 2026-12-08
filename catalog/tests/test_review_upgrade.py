@@ -133,9 +133,9 @@ REFUSED = "catalog.0001_initial cannot be unapplied"
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(demo_env):
     """Ruled (review Q1): with no catalog record and no history of one, the two migrations
-    unapply and apply again cleanly. On a seeded demonstration 0002 unapplies (triggers gone) but
-    0001 refuses, with a message, and keeps every table, row and event; migrating forward
-    restores the triggers, and seed_demo and reset_demo work afterwards."""
+    unapply and apply again cleanly. On a seeded demonstration both refuse, with a message, before
+    any trigger or table is removed, and keep every table, row and event; seed_demo and
+    reset_demo work afterwards."""
     try:
         # Empty: a clean round trip.
         migrate([("catalog", "0001_initial")])
@@ -149,10 +149,13 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(de
         call_command("seed_demo", verbosity=0)
         assert seeded_counts() == SEEDED and len(triggers()) == 6
         seeded = catalog_state()
-        migrate([("catalog", "0001_initial")])
-        assert triggers() == []
+        # Ruled (R2-F1): 0002 refuses too, so its triggers stay.
+        with pytest.raises(DatabaseError, match=REFUSED):
+            migrate([("catalog", "0001_initial")])
+        assert len(triggers()) == 6
         with pytest.raises(DatabaseError, match=REFUSED):
             migrate([("catalog", None)])
+        assert len(triggers()) == 6
         assert CATALOG_TABLES <= set(connection.introspection.table_names())
         assert catalog_state() == seeded
         migrate()

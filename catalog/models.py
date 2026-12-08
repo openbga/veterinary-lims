@@ -32,15 +32,17 @@ UCUM_PATTERN = r"^[!-~]+$"
 UCUM_MAX = 40
 UCUM_CHARACTERS = "A UCUM code uses only ASCII letters, digits and signs, with no spaces."
 ucum_characters = RegexValidator(UCUM_PATTERN, UCUM_CHARACTERS)
-# Characters that print nothing: controls (Unicode category Cc: tab, line feed) and format
-# characters (Cf: zero-width space U+200B, soft hyphen U+00AD, direction marks). A symbol holding
-# one would print like another unit's symbol, or as nothing at all.
-UNPRINTED_CATEGORIES = ("Cc", "Cf")
+# Characters refused in a symbol: controls (Unicode category Cc: tab, line feed), format
+# characters (Cf: zero-width space U+200B, soft hyphen U+00AD, direction marks) and line and
+# paragraph separators (Zl U+2028, Zp U+2029, where a printed report would break the line). Other
+# characters are kept as typed; this is not a promise that every character left prints.
+UNPRINTED_CATEGORIES = ("Cc", "Cf", "Zl", "Zp")
 
 
 def printable_symbol(value):
-    """Refuse a symbol holding a character that prints nothing; every other character, micro
-    signs and superscripts included, is kept as typed."""
+    """Refuse a symbol holding a control, formatting or line-separator character
+    (UNPRINTED_CATEGORIES); every other character, micro signs and superscripts included, is kept
+    as typed."""
     found = sorted(
         {
             f"U+{ord(char):04X}"
@@ -50,8 +52,9 @@ def printable_symbol(value):
     )
     if found:
         raise ValidationError(
-            "Remove the characters that do not print from the symbol (%(found)s): control and "
-            "formatting characters such as a tab, a zero-width space or a soft hyphen.",
+            "Remove the characters that do not print from the symbol (%(found)s): control, "
+            "formatting and line-separator characters such as a tab, a zero-width space, a soft "
+            "hyphen or a line separator.",
             code="unprinted",
             params={"found": ", ".join(found)},
         )
