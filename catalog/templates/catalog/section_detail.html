@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One section: its code, name, lead supervisor and history. Context (catalog.views.section_detail,
+drawn from one reading): object (Section, with its lead), can_keep_catalog, retired_notice, history
+(entries oldest first: title, at, actor, reason, changes), list_url.
+{% endcomment %}
+{% block title %}{{ object.name }} · Sections · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Sections" section_url=list_url current=object.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if object.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ object.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:section-edit' object.pk %}">Edit section</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not object.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Section" heading_id="section-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=object.name %}
+      {% fact label="Code" class="vr-id" value=object.code %}
+      {% fact label="Lead supervisor" empty="No lead" %}{% if object.lead %}{{ object.lead.get_full_name|default:object.lead.username }}{% if not object.lead.is_active %} (account inactive){% endif %}{% endif %}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this section are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=object.name %}{% endblock %}

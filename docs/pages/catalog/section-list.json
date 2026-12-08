@@ -1,0 +1,124 @@
+{
+  "id": "catalog-section-list",
+  "routes": [
+    "catalog:section-list"
+  ],
+  "title": "Sections",
+  "purpose": "Find the laboratory's sections, see their codes, lead supervisors and status, and open one to see its history.",
+  "summary": "The laboratory's sections, such as clinical pathology or serology, with their codes and lead supervisors. Open one to see its history.",
+  "tasks": [
+    {
+      "title": "Find a section",
+      "steps": [
+        "Type a name, code or lead supervisor in [[Search]] and select [[Apply]].",
+        "Select the section's name to open its page."
+      ]
+    },
+    {
+      "title": "Show only retired sections",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a section",
+      "steps": [
+        "Select [[New section]], fill in the form and select [[Create section]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New section]]; client portal accounts and accounts without a laboratory role are refused.",
+    "A retired section stays in the list and on the records that use it. It is not offered for new records.",
+    "A section is never deleted. Retire it from its edit form instead.",
+    "The product ships no sections. The laboratory adds its own, and the public demonstration seeds examples."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the section's name, code, or its lead supervisor's first name, last name or username, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired sections; Active or Retired keeps only sections with that setting."
+        },
+        {
+          "label": "New section",
+          "description": "Laboratory supervisors and Administrators create a section here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Section row link",
+          "description": "The section's name opens its page. The Sections link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Section",
+          "description": "The section's name. The default sort is name, ascending. This column is always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code. Sortable."
+        },
+        {
+          "label": "Lead supervisor",
+          "description": "The full name of the section's lead (the username when there is no name), or a dash when it has none. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all sections and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching sections, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Section column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No sections are hidden by an invalid filter. When nothing matches, the list says No sections match these filters; when the laboratory has none, it says No sections yet and offers New section to those who may add one.",
+        "The product ships no sections, and setup_lab loads none: they are the laboratory's own list. The public demonstration seeds examples, one of them retired."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "catalog/templates/catalog/section_list.html"
+  ]
+}

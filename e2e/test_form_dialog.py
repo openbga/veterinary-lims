@@ -298,6 +298,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accounts.models import User
     from animals.models import Species
+    from catalog.models import Section, SpecimenType, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
@@ -328,6 +329,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "animals:species-edit": reverse("animals:species-edit", args=[species.pk]),
         "animals:breed-create": reverse("animals:breed-create", args=[species.pk]),
         "animals:breed-edit": reverse("animals:breed-edit", args=[species.pk, breed.pk]),
+        "catalog:section-create": reverse("catalog:section-create"),
+        "catalog:section-edit": reverse("catalog:section-edit", args=[Section.objects.first().pk]),
+        "catalog:specimen-type-create": reverse("catalog:specimen-type-create"),
+        "catalog:specimen-type-edit": reverse(
+            "catalog:specimen-type-edit", args=[SpecimenType.objects.first().pk]
+        ),
+        "catalog:unit-create": reverse("catalog:unit-create"),
+        "catalog:unit-edit": reverse("catalog:unit-edit", args=[Unit.objects.first().pk]),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

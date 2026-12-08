@@ -59,6 +59,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Client organizations | Organizations of a veterinary laboratory's kinds (practices, producers, animal owners, agencies, shelters, zoos, research institutions, referring laboratories), with account numbers, sites (clinics, premises, offices, collection sites), contacts with responsibilities, and a timeline |
 | Client portal | Portal accounts that belong to one organization, with access to the whole organization or to listed sites and an optional last day |
 | Species and breeds | The laboratory's species, each with a code that never changes once saved, a common and an optional scientific name, a taxonomic group and whether it uses the neutered sex values; each species' breeds with an optional code; the sex values (male, female, castrated male, spayed female, unknown) and age units (days, weeks, months, years); a starter list of seventeen common species loaded by `setup_lab`; retired species and breeds kept on records and not offered for new ones |
+| Sections, specimen types and units | The laboratory's sections with an optional lead supervisor, specimen types with their container or tube, the coolant they travel on and whether they can be divided, and units with the symbol printed on reports exactly as written, an optional UCUM code the laboratory fills in and a description; each with a code that never changes once saved, retired instead of deleted and not offered for new records once retired |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -103,19 +104,6 @@ export outbox), and the interfaces that wait for a partner.
 - **Depends on:** Species, breeds and the animal's sex and age.
 - **Leaves out:** merging duplicate animals; groups of animals (Herds, flocks, pens and tanks as
   subjects); portal pages for animals; weight history.
-
-### Sections, specimen types and units
-
-- **Delivers:** pages where a supervisor keeps the laboratory's sections (code, name, a lead
-  supervisor, active), specimen types (code, name, container or tube, the coolant it travels on,
-  whether it can be divided), and units (the symbol printed on reports, an optional UCUM code, a
-  description). Each record has a stable code that never changes once used, and is retired instead
-  of deleted.
-- **Basis:** NAHLN HL7 Implementation Guide v5.0, SPM-4 (specimen type is coded in messages) and the
-  use of UCUM for units in HL7 v2 messages.
-- **Depends on:** nothing unbuilt.
-- **Leaves out:** a shipped list of units with UCUM codes ([open decision](#open-decisions) 8);
-  storage locations; anatomic sites.
 
 ### Test catalog with result components
 

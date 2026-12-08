@@ -39,6 +39,7 @@ testpaths = [
     "accounts/tests",
     "clients/tests",
     "animals/tests",
+    "catalog/tests",
     "attachments/tests",
     "jobs/tests",
 ]

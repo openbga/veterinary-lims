@@ -28,6 +28,18 @@ STAFF = [
     "/species/new/",
     "/species/{species}/edit/",
     "/species/{species}/breeds/new/",
+    "/sections/",
+    "/sections/{section}/",
+    "/sections/new/",
+    "/sections/{section}/edit/",
+    "/specimen-types/",
+    "/specimen-types/{specimen_type}/",
+    "/specimen-types/new/",
+    "/specimen-types/{specimen_type}/edit/",
+    "/units/",
+    "/units/{unit}/",
+    "/units/new/",
+    "/units/{unit}/edit/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -94,10 +106,14 @@ def check(page: Page, where: str, problems: list):
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from animals.models import Species
+    from catalog.models import Section, SpecimenType, Unit
     from clients.models import Client
 
     clinic = Client.objects.get(account_number="EXCAH").pk
     species = Species.objects.order_by("common_name").first().pk
+    section = Section.objects.order_by("name").first().pk
+    specimen_type = SpecimenType.objects.order_by("name").first().pk
+    unit = Unit.objects.order_by("symbol").first().pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -106,7 +122,15 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
     sign_in(page, "demo_admin", demo.password)
     for url in STAFF:
-        page.goto(url.format(clinic=clinic, species=species))
+        page.goto(
+            url.format(
+                clinic=clinic,
+                species=species,
+                section=section,
+                specimen_type=specimen_type,
+                unit=unit,
+            )
+        )
         check(page, url, problems)
 
     # Surfaces that open over a page: the navigation drawer, page help and a form dialog.
@@ -137,7 +161,14 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
-LISTS = ["/clients/", "/lab/announcements/", "/species/"]
+LISTS = [
+    "/clients/",
+    "/lab/announcements/",
+    "/species/",
+    "/sections/",
+    "/specimen-types/",
+    "/units/",
+]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
 

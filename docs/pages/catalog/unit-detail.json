@@ -1,0 +1,110 @@
+{
+  "id": "catalog-unit-detail",
+  "routes": [
+    "catalog:unit-detail"
+  ],
+  "title": "Unit",
+  "purpose": "See one unit: the symbol printed on reports, its code, UCUM code, description, status and recorded changes.",
+  "summary": "One unit: the symbol printed on reports, its code, UCUM code and description, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See what a report prints",
+      "steps": [
+        "Read [[Symbol printed on reports]] in the [[Unit]] panel."
+      ]
+    },
+    {
+      "title": "Add or change the UCUM code",
+      "steps": [
+        "Select [[Edit unit]], enter the [[UCUM code]] and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a unit",
+      "steps": [
+        "Select [[Edit unit]], clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history under the [[Unit]] panel: each entry shows who changed what, when, and the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit unit]]; the server refuses other roles.",
+    "The symbol is what a report prints, exactly as shown here. Correct it only when the printed form is wrong.",
+    "A retired unit stays on the records that use it and is not offered for new ones.",
+    "A unit's code never changes once saved. The UCUM code is separate and can be added or corrected later.",
+    "The history lists each change with its reason and the values before and after."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the unit is offered for new records. A retired unit also shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Edit unit",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Unit panel",
+      "items": [
+        {
+          "label": "Symbol printed on reports",
+          "description": "The symbol exactly as stored: capitals, micro sign and superscripts are kept."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "UCUM code",
+          "description": "The optional code in the Unified Code for Units of Measure, or Not recorded. The UCUM code is for the unit in HL7 v2 messages (OBX-6, units). The product checks the characters only; the laboratory answers for the code it enters."
+        },
+        {
+          "label": "Description",
+          "description": "Optional text, or Not recorded."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to this record, oldest first, with the person, the time, the reason and each changed field's value before and after. The first entry is titled with the record kind followed by added, later ones followed by changed. A record with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A unit cannot be deleted, only retired: the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "catalog/templates/catalog/unit_detail.html"
+  ]
+}

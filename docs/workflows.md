@@ -2,8 +2,9 @@
 
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
-organizations and portal access, species and breeds, announcements, account administration and the
-public demonstration. [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
+organizations and portal access, species and breeds, sections, specimen types and units,
+announcements, account administration and the public demonstration.
+[Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
 accounts and records.
@@ -120,6 +121,27 @@ Laboratory supervisors and Administrators keep the laboratory's species under **
 Each change is recorded with the values before and after and the reason, on the species' page or
 the breed's form. The product ships no breeds and no codes from external terminologies.
 
+## Sections, specimen types and units
+
+Laboratory supervisors and Administrators keep three more lists under **Reference data**; every
+staff role reads them. Tests, specimens and results choose from them as those items are built.
+Each record has a short code (letters are saved as capitals) that never changes once saved, and is
+retired instead of deleted: a retired record stays on the records that use it and is not offered
+for new ones. The product ships none of these lists, and `setup_lab` loads none.
+
+1. In **Sections**, choose **New section** and give its name, a code and, optionally, the
+   **Lead supervisor**: an account with the Laboratory supervisor or Administrator role.
+2. In **Specimen types**, choose **New specimen type** and give its name, a code, the
+   **Container or tube** it arrives in, the **Coolant** it travels on (none, cold packs or dry
+   ice) and whether it **Can be divided** into parts for several tests. Filter the list by coolant
+   or status.
+3. In **Units**, choose **New unit** and give the **Symbol** exactly as reports print it (capitals,
+   µ and superscripts are kept, so `mg` and `Mg` are two units), a code, and optionally its
+   **UCUM code** and a description. The product ships no UCUM codes: the laboratory fills them in
+   where it sends results in messages.
+4. Open a record and choose **Edit** to correct it or to retire it (clear **Active**). Every change
+   needs a reason and is listed in the record's history with the values before and after.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -171,7 +193,9 @@ account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pa
 `demo_client_services`, `demo_billing`) and two portal accounts. `demo_client` belongs to a
 companion-animal hospital and sees its whole organization; `demo_client_farm` belongs to a dairy
 farm and sees one premises until a last day about three months ahead. The starter species carry a
-few breeds each, with one dog breed retired as a duplicate. The sign-in page lists the
+few breeds each, with one dog breed retired as a duplicate. Seven sections, nine specimen types
+and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
+sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -185,12 +209,12 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 #### 1. Set up species, sections, tests and reference intervals
 
-**Planned** ([Sections, specimen types and units](roadmap.md#sections-specimen-types-and-units)
+**Planned** ([Test catalog with result components](roadmap.md#test-catalog-with-result-components)
 to [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
 
 1. Species and breeds are built: see [Species and breeds](#species-and-breeds).
-2. In **Sections**, add the laboratory's sections, such as clinical pathology and serology. In
-   **Specimen types** and **Units**, add what the tests use.
+2. Sections, specimen types and units are built: see
+   [Sections, specimen types and units](#sections-specimen-types-and-units).
 3. In **Tests**, choose **New test**. Give a code, name and section, the species it is offered for
    and the specimen types it accepts. Add its components, each with a result kind, unit and decimal
    places.

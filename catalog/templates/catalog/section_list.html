@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's sections. Context (core.lists.list_response): page_obj (Section, with its lead),
+filter_form (catalog.forms.StatusFilter), q, sort, per_page, active_filters and the toolbar
+context (inline, more, more_open, active, placeholder); can_keep_catalog (catalog.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:section-create' %}">{% icon name="plus-lg" %}New section</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:section-create' as create_url %}{% endif %}
+{% panel title="Sections" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter sections" grid="catalog.sections" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="sections" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No sections are hidden by an invalid filter." no_results_title="No sections match these filters" empty_title="No sections yet" empty_body="Add the laboratory's sections, such as clinical pathology or serology. Tests and worklists are filed under them." action_url=create_url action_label="New section" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.sections" data-vr-grid-version="1" aria-labelledby="sections-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Section" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Lead supervisor" asc="lead" desc="-lead" col="lead" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for section in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:section-detail' section.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ section.name }}</a></th>
+          <td class="vr-id">{{ section.code }}</td>
+          <td>{% if section.lead %}{{ section.lead.get_full_name|default:section.lead.username }}{% else %}—{% endif %}</td>
+          <td>{% if section.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

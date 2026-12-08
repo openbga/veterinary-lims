@@ -1,0 +1,127 @@
+{
+  "id": "catalog-specimen-type-form",
+  "routes": [
+    "catalog:specimen-type-create",
+    "catalog:specimen-type-edit"
+  ],
+  "title": "Specimen type form",
+  "purpose": "Add a specimen type or change its name, container, coolant, whether it can be divided and whether it is active.",
+  "summary": "Add a specimen type or change one. Editing needs a reason and can retire it. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a specimen type",
+      "steps": [
+        "Enter the [[Name]] and a [[Code]] such as SERUM or WB-EDTA, and choose the [[Coolant]].",
+        "Add the [[Container or tube]] if you use one, tick [[Can be divided]] if it applies, then select [[Create specimen type]]."
+      ]
+    },
+    {
+      "title": "Change a specimen type",
+      "steps": [
+        "Change the details and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a specimen type",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The specimen type stays on the records that use it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "The name must be unique among active specimen types, ignoring capitals. A retired specimen type may share a name.",
+    "A coolant is required. The container or tube is optional free text.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the specimen type after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Specimen type, Handling, Status (editing only) and Change record (editing only). Surrounding spaces are removed from the name and the container before saving. When editing, the page shows the code with the line A specimen type's code never changes."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 80 characters, for example Serum. Another active specimen type cannot have the same name, ignoring capitals: saving is refused with Another active specimen type already has this name."
+        },
+        {
+          "label": "Code",
+          "description": "New specimen type only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another specimen type cannot use the same code: Another specimen type already uses this code. The code is never changed after saving, and the database refuses a change too. A specimen type's code can serve as the laboratory's local code for the specimen type in NAHLN HL7 messages (SPM-4, alternate identifier). That is why the code never changes. This is the basis only; it is not a claim of conformance."
+        },
+        {
+          "label": "Container or tube",
+          "description": "Optional, up to 80 characters of free text: what the specimen arrives in, for example Red-top tube or Formalin jar."
+        },
+        {
+          "label": "Coolant",
+          "description": "Required. What the specimen travels on to the laboratory: None (ambient temperature), Cold packs or Dry ice."
+        },
+        {
+          "label": "Can be divided",
+          "description": "Off by default. Tick it when a specimen of this type can be divided into parts for several tests."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new specimen type is active. Clear it to retire the specimen type: it stays on the records that use it and is no longer offered for new ones. Reactivating is refused if another active specimen type now has the name."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the specimen type's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create specimen type",
+          "description": "On the new form. Saves, shows the message with the specimen type's name followed by added., and opens its page. The creation is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the specimen type's page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Specimen types list when adding, or to the specimen type's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the specimen type changed after you opened the form, saving is refused with This specimen type changed. Reload and review the current record."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored specimen type is retired, the edit form shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The new specimen type form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. The edit form does not."
+        },
+        {
+          "label": "History",
+          "description": "The specimen type's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "core/constraints.py",
+    "catalog/templates/catalog/record_form.html",
+    "templates/core/record_form.html"
+  ]
+}

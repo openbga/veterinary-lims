@@ -11,6 +11,7 @@
 !README.md
 !accounts/**/*.py
 !animals/**/*.py
+!catalog/**/*.py
 !attachments/**/*.py
 !clients/**/*.py
 !config/**/*.py

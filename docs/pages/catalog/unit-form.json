@@ -1,0 +1,129 @@
+{
+  "id": "catalog-unit-form",
+  "routes": [
+    "catalog:unit-create",
+    "catalog:unit-edit"
+  ],
+  "title": "Unit form",
+  "purpose": "Add a unit or change its symbol, UCUM code, description and whether it is active.",
+  "summary": "Add a unit or change one. Editing needs a reason and can retire the unit. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a unit",
+      "steps": [
+        "Enter the [[Symbol]] as reports should print it and a [[Code]] such as MMOL-L.",
+        "Add a [[UCUM code]] and a [[Description]] if you use them, then select [[Create unit]]."
+      ]
+    },
+    {
+      "title": "Add a UCUM code to a unit",
+      "steps": [
+        "Enter the [[UCUM code]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Correct a symbol",
+      "steps": [
+        "Change the [[Symbol]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a unit",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The unit stays on the records that use it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The symbol is saved exactly as typed, apart from spaces before and after. Capitals, µ and superscripts are kept, and mg and Mg are different symbols.",
+    "Control, formatting and line-separator characters, such as a tab, a zero-width space, a soft hyphen or a line separator, are refused anywhere in the symbol.",
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "A UCUM code is optional. Letters keep their case, and spaces and non-ASCII characters are refused.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the unit after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Unit, Status (editing only) and Change record (editing only). Surrounding spaces are removed from the symbol, the UCUM code and the description before saving. When editing, the page shows the code with the line A unit's code never changes."
+      ],
+      "items": [
+        {
+          "label": "Symbol",
+          "description": "Required, up to 40 characters. Printed on reports exactly as written, for example mmol/L or ×10³/µL. Only surrounding spaces are removed; capitals, µ and superscripts are kept. Control, formatting and line-separator characters (a tab, a zero-width space, a soft hyphen, a line separator) are refused anywhere in the symbol with Remove the characters that do not print from the symbol, followed by the characters' codes. Another unit cannot have the same symbol, compared exactly (mg and Mg differ): Another unit already has this symbol."
+        },
+        {
+          "label": "Code",
+          "description": "New unit only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit, for example MMOL-L. Letters typed in lower case are saved as capitals. Another unit cannot use the same code: Another unit already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "UCUM code",
+          "description": "Optional, up to 40 characters. The unit's code in the Unified Code for Units of Measure. Letters keep their case. Only ASCII characters 33 to 126 are accepted, with no spaces: otherwise saving is refused with A UCUM code uses only ASCII letters, digits and signs, with no spaces. The product ships no UCUM codes and does not check the expression itself, so the laboratory fills them in. The UCUM code is for the unit in HL7 v2 messages (OBX-6, units). The product checks the characters only; the laboratory answers for the code it enters."
+        },
+        {
+          "label": "Description",
+          "description": "Optional, up to 120 characters, for example Millimoles per litre."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new unit is active. Clear it to retire the unit: it stays on the records that use it and is no longer offered for new ones."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the unit's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create unit",
+          "description": "On the new form. Saves, shows the message with the unit's symbol followed by added., and opens the unit's page. The creation is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the unit's page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Units list when adding, or to the unit's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the unit changed after you opened the form, saving is refused with This unit changed. Reload and review the current record."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored unit is retired, the edit form shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The new unit form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. The edit form does not."
+        },
+        {
+          "label": "History",
+          "description": "The unit's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "core/constraints.py",
+    "catalog/templates/catalog/record_form.html",
+    "templates/core/record_form.html"
+  ]
+}

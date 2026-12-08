@@ -81,6 +81,31 @@ STAFF_NAV = (
             "animals:breed-edit",
         ),
     ),
+    NavItem(
+        "sections",
+        "Sections",
+        "catalog:section-list",
+        "diagram-3",
+        ("catalog:section-create", "catalog:section-detail", "catalog:section-edit"),
+    ),
+    NavItem(
+        "specimen-types",
+        "Specimen types",
+        "catalog:specimen-type-list",
+        "droplet",
+        (
+            "catalog:specimen-type-create",
+            "catalog:specimen-type-detail",
+            "catalog:specimen-type-edit",
+        ),
+    ),
+    NavItem(
+        "units",
+        "Units",
+        "catalog:unit-list",
+        "rulers",
+        ("catalog:unit-create", "catalog:unit-detail", "catalog:unit-edit"),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -124,7 +149,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients",)),
-    ("reference", "Reference data", ("species",)),
+    ("reference", "Reference data", ("species", "sections", "specimen-types", "units")),
     (
         "setup",
         "Setup",
@@ -142,6 +167,10 @@ STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
+    # Every staff role reads these; catalog KEEPER_ROLES change them.
+    "sections": ROLES,
+    "specimen-types": ROLES,
+    "units": ROLES,
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
