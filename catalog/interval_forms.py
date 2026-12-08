@@ -233,9 +233,7 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         required=False,
     )
 
-    def __init__(self, *args, shown_revisions=None, **kwargs):
-        """`shown_revisions`: {unit id: revision} this person was last shown (the view keeps it
-        in the session), read when a post does not carry units_shown."""
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         components = list(numeric_components())
         self.fields["component"].choices = _component_choices(components)
@@ -244,24 +242,24 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
             key=lambda unit: unit.pk,
         )
         self.fields["units_shown"].initial = units_shown_value(self.offered_units)
-        self.shown_revisions = shown_revisions or {}
         self.fields["species"].queryset = offered_species()
         self.fields["breed"].choices = _breed_choices(EVERY_BREED)
         self.fields["valid_from"].initial = today()
 
     def clean_component(self):
         """The component, and the claim of the unit its option showed: the unit record from the
-        option ("12:5"; "12:" for no unit) and that unit's wording from units_shown, or from
-        what this person was last shown. catalog.intervals compares the claim under the
-        component's lock. A post that names the component alone is refused here, naming the
-        unit as it now is, and the form is drawn again with it."""
+        option ("12:5"; "12:" for no unit) and, for a unit, the revision of its wording from the
+        post's units_shown, which the page draws. catalog.intervals compares the claim under the
+        component's lock. A post that names the component alone, or a unit without its wording,
+        is refused here, naming the unit as it now is, and the form is drawn again with it.
+        Nothing about what a form showed is kept anywhere but in the post."""
         pk, sep, unit = (self.cleaned_data.get("component") or "").partition(":")
         component = _Chosen.record(Component, pk, "Choose from the list.")
         if component is None:
             raise forms.ValidationError("Choose the component.")
         unit_id = whole_number(unit) if unit else None
         posted = parse_units_shown(self.data.get("units_shown")) if self.is_bound else {}
-        revision = posted.get(unit_id, self.shown_revisions.get(unit_id))
+        revision = posted.get(unit_id)
         if not sep or (unit_id is not None and revision is None):
             raise forms.ValidationError(UNIT_CHANGED.format(unit=unit_wording(component.unit)))
         self.unit_shown = UnitShown(unit_id, revision)

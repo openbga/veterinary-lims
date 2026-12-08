@@ -2,6 +2,7 @@
 The review's own reproductions are the test_review_interval_*.py files."""
 
 import datetime
+import html
 import io
 import re
 
@@ -26,6 +27,15 @@ from .test_interval_database_rules import raw_insert
 setting = db_rules.setting
 
 pytestmark = pytest.mark.django_db
+UNITS_SHOWN_INPUT = re.compile(r'<input\b[^>]*\bname="units_shown"[^>]*>')
+
+
+def units_shown_from(response):
+    """The add form's units_shown as the rendered page draws it (the hidden input's value):
+    what a browser posts back with the component it shows."""
+    tag = UNITS_SHOWN_INPUT.search(response.content.decode()).group(0)
+    value = re.search(r'\bvalue="([^"]*)"', tag)
+    return html.unescape(value.group(1)) if value else ""
 
 
 def db_today():
@@ -86,15 +96,21 @@ def test_a_post_naming_the_component_alone_is_refused_and_redrawn_with_its_unit(
     unit = setting["unit"]
     assert form["units_shown"].value() == f"{unit.pk}:{unit.revision}"
     assert not ReferenceInterval.objects.exists()
-    again = data | {"component": f"{setting['wbc'].pk}:{unit.pk}"}
+    again = data | {
+        "component": f"{setting['wbc'].pk}:{unit.pk}",
+        "units_shown": units_shown_from(response),
+    }
     assert client.post(reverse("catalog:interval-create"), again).status_code == 302
 
 
-def test_a_claim_without_the_units_wording_is_read_from_what_was_last_shown(client, setting):
-    """A post without units_shown is compared with the wording the add form last showed this
-    person (the session); with neither, it is refused."""
+def test_a_claim_without_the_units_wording_is_refused_even_after_a_page_showed_it(client, setting):
+    """The post must carry units_shown for the chosen unit: nothing about what a page showed is
+    kept elsewhere (no session), so a post without it is refused like a bare component id, and
+    the form drawn again carries the wording that the next post claims."""
     client.force_login(setting["keeper"])
     unit = setting["unit"]
+    shown = client.get(reverse("catalog:interval-create"))
+    assert units_shown_from(shown) == f"{unit.pk}:{unit.revision}"
     data = {
         "component": f"{setting['wbc'].pk}:{unit.pk}",
         "species": setting["dog"].pk,
@@ -103,8 +119,11 @@ def test_a_claim_without_the_units_wording_is_read_from_what_was_last_shown(clie
         "valid_from": "2026-01-01",
     }
     refused = client.post(reverse("catalog:interval-create"), data)
-    assert "component" in refused.context["form"].errors  # nothing shown yet
-    assert client.post(reverse("catalog:interval-create"), data).status_code == 302  # now shown
+    assert "unit is now ×10³/µL" in refused.context["form"].errors["component"][0]
+    assert not ReferenceInterval.objects.exists()
+    assert not any(key.startswith("catalog.") for key in client.session.keys())
+    again = data | {"units_shown": units_shown_from(refused)}
+    assert client.post(reverse("catalog:interval-create"), again).status_code == 302
 
 
 def test_a_stale_units_shown_is_refused_even_with_the_page_last_drawn_current(client, setting):

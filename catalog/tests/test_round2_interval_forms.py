@@ -14,6 +14,7 @@ from catalog.services import update_unit
 from core.models import AuditEvent
 
 from . import test_interval_database_rules as db_rules
+from .test_interval_review_fixes import units_shown_from
 
 setting = db_rules.setting
 pytestmark = pytest.mark.django_db
@@ -45,6 +46,8 @@ def open_form(client, setting, component):
     assert parser.selected == f"{component.pk}:{component.unit_id or ''}"
     return {
         "component": parser.selected,
+        # Round 3: the post carries units_shown as the page draws it (no session fallback).
+        "units_shown": units_shown_from(response),
         "source": "Synthetic calibration",
         "low": "0.50",
         "high": "2.50",

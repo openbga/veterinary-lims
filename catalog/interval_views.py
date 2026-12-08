@@ -63,8 +63,6 @@ def _retryable(exc):
     return getattr(exc.__cause__, "sqlstate", None) in RETRYABLE
 
 
-# The session's record of each unit's revision as the add form last showed it to this person.
-UNITS_SHOWN = "catalog.interval_units_shown"
 EMPTY = {"source": "Not recorded", "valid_to": "No end"}
 
 
@@ -190,11 +188,9 @@ def interval_create(request):
     prefilled = numeric_components().filter(pk=chosen).first() if chosen is not None else None
     if prefilled is not None:
         initial["component"] = component_value(prefilled)
-    shown = {int(unit): revision for unit, revision in request.session.get(UNITS_SHOWN, {}).items()}
     form = IntervalForm(
         request.POST if request.method == "POST" else None,
         initial=initial,
-        shown_revisions=shown,
     )
     list_url = reverse("catalog:interval-list")
     if request.method == "POST" and form.is_valid():
@@ -214,8 +210,6 @@ def interval_create(request):
         # reading the message claims them, not the ones the earlier page showed.
         form.data = form.data.copy()
         form.data["units_shown"] = form.fields["units_shown"].initial
-    # What this person is shown, for a post that does not carry units_shown.
-    request.session[UNITS_SHOWN] = {str(unit.pk): unit.revision for unit in form.offered_units}
     return render(
         request,
         "catalog/interval_form.html",
