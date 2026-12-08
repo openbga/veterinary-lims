@@ -6,7 +6,7 @@ from clients.models import Client
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
 from core.lookups import RemoteSelect
 
-from .models import Animal, Breed, IdentifierScheme, Species, TaxonomicGroup
+from .models import KEY_MAX, Animal, Breed, IdentifierScheme, Species, TaxonomicGroup
 from .selectors import offered_species
 from .services import normalise_code
 from .vocabulary import AgeUnit, Sex
@@ -378,6 +378,9 @@ class IdentifierStatusForm(GroupedForm, StyledForm, forms.Form):
 
 
 class AnimalFilter(ActiveFilter):
+    # As long as an identifier's longest matching spelling (its key may be KEY_MAX characters),
+    # so the full spelling of any identifier that can be saved finds it.
+    q = forms.CharField(required=False, max_length=KEY_MAX, label="Search")
     species = forms.ModelChoiceField(
         queryset=Species.objects.order_by("common_name", "pk"),
         required=False,

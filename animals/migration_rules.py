@@ -3,6 +3,11 @@
 Each check first locks the animal and identifier tables ACCESS EXCLUSIVE, so a transaction that
 writes to them has committed before the count is taken, and none can write until the migration's
 transaction ends: what the check counted is what the migration acts on.
+
+Waiting for those locks, a reverse migration can be chosen by PostgreSQL as a deadlock victim (a
+writer holding one table and needing the other for its foreign-key check at commit). That abort
+is an accepted result: the migration's transaction rolls back having dropped nothing, and the
+writer commits; running the migration again counts what is there and refuses.
 """
 
 LOCK = "LOCK TABLE animals_animal, animals_animalidentifier IN ACCESS EXCLUSIVE MODE;"

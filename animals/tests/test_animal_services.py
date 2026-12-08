@@ -95,8 +95,12 @@ def test_animals_are_numbered_in_order_from_one(cs, clinic, dog):
 
 
 def test_the_number_is_the_services_not_the_callers(cs, clinic, dog):
-    animal = new(cs, clinic, dog, number="AN-999999", revision=7, is_active=False)
+    animal = new(cs, clinic, dog, number="AN-999999", revision=7, is_active=True)
     assert (animal.number, animal.revision, animal.is_active) == ("AN-000001", 1, True)
+    # Round three, R3-06: a new animal is recorded active; anything else is refused.
+    with pytest.raises(ValidationError, match="recorded active"):
+        new(cs, clinic, dog, is_active=False)
+    assert Animal.objects.count() == 1
 
 
 def test_the_counter_is_one_series_for_every_organization(cs, clinic, farm, dog):

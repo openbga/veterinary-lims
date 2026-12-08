@@ -7,11 +7,19 @@ species, then its breed. A breed's change holds its species FOR SHARE, so retiri
 waits for it, and a breed added or reactivated while the species is being retired waits and then
 reads it retired.
 
-Animals. Lock order: the acting account; the organization's identifier lock (hold_identifiers),
-when identifiers are saved or an animal with identifiers is reactivated; the organization FOR
-SHARE (creating); the species and breed FOR SHARE; the animal; its identifier; and last the
-number counter (core.numbering). A caller that creates animals inside its own change (an
+Animals. Lock order: the acting account; the organization's identifier lock (hold_identifiers);
+the organization FOR SHARE; the species and breed FOR SHARE; the animal; its identifier; and last
+the number counter (core.numbering). A caller that creates animals inside its own change (an
 accession) holds the actor and then hold_identifiers before its own row locks.
+
+Every change that can change who holds an identifier takes the organization's identifier lock
+before it reads anything (apart from the organization's id, which never changes), so the holders
+of every identifier it saves are read under that one lock, as one consistent state:
+
+- create_animal: creating an animal, with or without identifiers;
+- add_identifier: adding an identifier;
+- update_identifier: deactivating or reactivating an identifier;
+- update_animal: deactivating or reactivating an animal (whenever the change names its status).
 """
 
 from decimal import Decimal, InvalidOperation
@@ -238,6 +246,7 @@ SPECIES_NOT_OFFERED = "Choose an active species."
 BREED_NOT_OFFERED = "Choose an active breed of the animal's species."
 IN_FUTURE = "This day has not come yet."
 TWICE = "The same identifier is given twice."
+NEW_IS_ACTIVE = "A new animal is recorded active."
 
 # The advisory lock of one organization's identifiers (PostgreSQL's two-key form; the first key
 # is this lock's own, beside accounts.acting.ACCESS_GATE and clients.services.DIRECTORY_LOCK): the
@@ -376,11 +385,9 @@ def normal_age(value):
         value = Decimal(0)  # -0 is 0
     digits = AGE_FIELD.max_digits - AGE_FIELD.decimal_places
     if value.adjusted() >= digits:
+        largest = Decimal(10) ** digits - Decimal(1).scaleb(-AGE_FIELD.decimal_places)
         raise ValidationError(
-            {
-                "estimated_age_value": f"Give an estimated age of fewer than {digits} digits "
-                "before the decimal point."
-            }
+            {"estimated_age_value": f"Give an estimated age from 0 to {largest}."}
         )
     exponent = value.as_tuple().exponent
     if exponent < -AGE_FIELD.decimal_places:
@@ -487,10 +494,11 @@ def create_animal(
     unless the person confirmed (`confirm_duplicates`) the notice `confirmation` was issued with
     (DuplicateIdentifier.confirmation, _check_duplicates)."""
     confirm_duplicates = _flag("confirm_duplicates", confirm_duplicates)
+    if "is_active" in details and _flag("is_active", details["is_active"]) is not True:
+        raise ValidationError({"is_active": NEW_IS_ACTIVE})
     actor = _held_animal_keeper(actor)
     pairs = [(scheme, value) for scheme, value in identifiers]
-    if pairs:
-        hold_identifiers(client_id)
+    hold_identifiers(client_id)  # before anything is read (module docstring)
     from clients.models import Client
 
     share_lock(Client, [client_id])
@@ -563,6 +571,13 @@ def update_animal(
     if "is_active" in data:
         _flag("is_active", data["is_active"])
     actor = _held_animal_keeper(actor)
+    if "is_active" in data:
+        # A change of status changes who holds the animal's identifiers: the organization's
+        # identifier lock comes before anything is read (module docstring). Its organization
+        # never changes, so this reading names the lock.
+        hold_identifiers(
+            Animal.objects.filter(pk=animal_id).values_list("client_id", flat=True).get()
+        )
     # Read without a lock to name what to lock first; every change through these services
     # advances the revision, so when the locked revision is the expected one, this reading was of
     # that state too.
@@ -574,8 +589,6 @@ def update_animal(
     if found["revision"] != expected_revision:
         raise ValidationError(ANIMAL_CHANGED)
     reactivating = data.get("is_active") is True and not found["is_active"]
-    if reactivating:
-        hold_identifiers(found["client_id"])
     from clients.models import Client
 
     share_lock(Client, [found["client_id"]])

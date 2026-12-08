@@ -482,14 +482,20 @@ The model writes the key on every save (and on `bulk_create`); the services and 
 function, and identifier search matches the key only, so a query without a letter or digit matches
 no identifier. The database does not classify Unicode: it checks only that the key is not empty,
 and its uniqueness per animal and scheme among active identifiers. By design, a row written with
-raw SQL can carry a key that does not match its value. Check constraints hold an official animal
+raw SQL can carry a key that does not match its value; so can one written by Django paths that are
+not the application's (`queryset.update`, `bulk_update`, upserts, or a `save(update_fields=...)`
+that leaves the key out). A full `save()` always writes the key for the value, and restores it
+after such a write. Check constraints hold an official animal
 identification number to 15 ASCII digits and a microchip number to 9 to 15, spaces between them
 allowed (APHIS Official Animal Identification Device Standards v3.1, Table 1; the NAHLN HL7
 Implementation Guide v5.0, PID-3, allows any number of identifier systems for one animal).
 
-Before saving or reactivating an identifier, or reactivating an animal, `animals.services` takes the
-organization's identifier lock (`hold_identifiers`, an advisory lock) and looks for other active
-animals of the organization holding it. When there are any, the service raises
+Every change that can change who holds an identifier (creating an animal, adding an identifier,
+deactivating or reactivating an identifier, deactivating or reactivating an animal) takes the
+organization's identifier lock (`hold_identifiers`, an advisory lock) before it reads anything, so
+the holders of every identifier it saves are read as one consistent state. Before saving or
+reactivating an identifier, or reactivating an animal, `animals.services` looks under that lock
+for other active animals of the organization holding it. When there are any, the service raises
 `DuplicateIdentifier` with a token signed with `django.core.signing` (its own salt) over what the
 notice shows: the acting account, the organization, the animal (or "new"), and each identifier's
 scheme, matching key and the sorted ids of its holders. The page carries the token; a confirmed
