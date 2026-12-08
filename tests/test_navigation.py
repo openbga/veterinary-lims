@@ -207,6 +207,7 @@ COMMON_MENU = {
     "dashboard",
     "clients",
     "animals",
+    "accessions",
     "species",
     "sections",
     "specimen-types",
