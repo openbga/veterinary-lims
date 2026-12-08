@@ -55,7 +55,7 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements; also does the work of every other role |
-| Laboratory supervisor | Planned: keeps species, sections, specimen types, units, the test catalog and reference intervals; cancels orders; opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds. Planned: keeps sections, specimen types, units, the test catalog and reference intervals; cancels orders; opens amendments; places holds |
 | Technologist | Planned: records specimen condition, orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access. Planned: receives accessions, records animals and specimens, rejects specimens, orders tests |
@@ -110,7 +110,7 @@ requests that client services receive into accessions
 
 ## Entities and relationships
 
-**Planned**, apart from the client records above.
+**Planned**, apart from the client records above and species and breeds.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -128,8 +128,8 @@ Accession --< Charge line --> Invoice
 
 | Entity | Fields that matter | Rules |
 | --- | --- | --- |
-| Species | Code, common name, scientific name, taxonomic group, whether neutered sex values apply | Codes never change once used; retired, not deleted |
-| Breed | Species, name, code | Kept or imported by the laboratory |
+| Species | Code, common name, scientific name, taxonomic group, whether neutered sex values apply | Built. A code never changes once saved; common names are unique among active species; retired, not deleted |
+| Breed | Species, name, optional code | Built. Kept by the laboratory; names unique within the species; a code, once given, never changes; retired, not deleted |
 | Animal | Number `AN-000123`, organization, name, species, breed, sex, date of birth or estimated age with the date given, colour and markings, owner's name as text, identifiers | Identifiers are (scheme, value) pairs stored exactly as written; deactivated, never deleted |
 | Group | Organization, premises, kind, species, production class | One species per group |
 | Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, history, status | A number is never reused; cancelled with a reason, never deleted |
@@ -158,6 +158,16 @@ and the items after it).
 The format is an [open decision](roadmap.md#open-decisions) with this default.
 
 ## Species handling
+
+**Built:** a laboratory supervisor keeps the laboratory's species on the Species page: a short code
+that never changes once saved, a common name, an optional scientific name, a taxonomic group, and
+whether the species uses the neutered sex values. Each species has its breeds, each with an optional
+code. An animal's sex is one of male, female, castrated male, spayed female and unknown; a species
+that does not use the neutered values offers only male, female and unknown. An age is given in days,
+weeks, months or years, and compared in days (a month counted as 30.4375 days and a year as 365.25).
+A retired species or breed stays on the records that use it and is not offered for new ones.
+`setup_lab` loads a starter list of seventeen common species by name and never changes a species
+that exists. Every staff role reads the Species page.
 
 **Planned.** Species shapes every step:
 
@@ -323,7 +333,7 @@ Each requirement below is built by exactly one roadmap item.
 
 | # | Requirement | Roadmap item |
 | --- | --- | --- |
-| 1 | Species with breeds, sex values and age units | [Species, breeds and the animal's sex and age](roadmap.md#species-breeds-and-the-animals-sex-and-age) |
+| 1 | Species with breeds, sex values and age units | Species, breeds and the animal's sex and age ([built](roadmap.md#built)) |
 | 2 | Animals under a client with identifiers as scheme and value | [Animals and their identifiers](roadmap.md#animals-and-their-identifiers) |
 | 3 | Sections, specimen types and units with stable codes | [Sections, specimen types and units](roadmap.md#sections-specimen-types-and-units) |
 | 4 | A test catalog by species with result components | [Test catalog with result components](roadmap.md#test-catalog-with-result-components) |

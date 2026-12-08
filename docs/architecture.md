@@ -6,9 +6,10 @@ browser uses ordinary URLs and forms, with HTMX for partial updates. The applica
 online access. Python dependencies are pinned in [uv.lock](../uv.lock) and browser assets are
 served locally. [Browser dependency versions and licenses](../static/vendor/README.md)
 
-This repository holds the frame: what every laboratory workflow needs before it has records of its
-own. The domain (submissions, specimens, tests, results, review, reports) is planned work that
-registers its pieces with the frame ([roadmap](roadmap.md)); this page describes what exists.
+This repository holds the frame, what every laboratory workflow needs before it has records of its
+own, and the first of the domain: the laboratory's species and breeds. The rest of the domain
+(animals, submissions, specimens, tests, results, review, reports) is planned work that registers
+its pieces with the frame ([roadmap](roadmap.md)); this page describes what exists.
 
 ## Application boundaries
 
@@ -18,6 +19,7 @@ registers its pieces with the frame ([roadmap](roadmap.md)); this page describes
 | `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, the account administration console and the initial setup command |
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
+| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, and what forms offer (`animals/selectors.py`). Animals arrive with their roadmap item |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -35,8 +37,9 @@ no request activates another zone. The laboratory profile records the zone selec
 
 Feature apps extend the frame through registries rather than by editing it: attachment owners
 (`attachments/owners.py`), scheduled jobs and notice topics (`jobs/registry.py`), navigation items
-and sections (`core/templatetags/navigation.py`), capabilities (`accounts/roles.py`), and page
-help (`docs/pages`).
+and sections (`core/templatetags/navigation.py`), capabilities (`accounts/roles.py`), starter data
+`setup_lab` loads (`accounts.setup.SETUP_APPS`, each app's `setup.py`), the demonstration seed
+(`core.seeding.SEED_APPS`) and page help (`docs/pages`).
 
 ## Authorization
 
@@ -47,8 +50,8 @@ Django groups created by `setup_lab`: `admin`, `supervisor`, `technologist`, `pa
 needs a named person rather than a role; no role implies one, and the frame defines none
 (`CAPABILITIES` is empty). Superuser and staff status only open the admin console. Portal accounts
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
-changed by the supervisor and client services roles (`clients/permissions.py`); every staff role
-reads them.
+changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
+by the supervisor role (`animals/permissions.py`); every staff role reads both.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -408,6 +411,25 @@ row first and records the audit event and the notice with it. At each attempt th
 account's row shared and sends only while it exists, is active and has an email address, worded
 from a fixed allow-list with the security contact read then. [Security
 notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
+
+## Reference data
+
+Records and tests point at the laboratory's own lists through a short local code that never changes
+once saved, so a later code map can point an external terminology (SNOMED CT, LOINC, UCUM, a
+national network's value set) at it without touching the list. External codes are never stored on
+these rows. A species' code, and a breed's code once given, never change, and a breed never moves
+to another species: `animals.services` refuses it with a message and a database trigger refuses it
+on any path (`animals/migrations/0002_database_rules.py`). Codes are stored in capitals. A species
+or breed is retired instead of deleted; `animals.selectors` offers only active ones, plus the one a
+record already names. Common names are unique among active species and breed names within their
+species, both ignoring capitals, by database constraints whose messages the services return
+(`core.constraints.save_unique`).
+
+A breed's change holds its species `FOR SHARE` before the breed's own lock, so retiring a species
+waits for a breed being added or reactivated, and the breed change that follows reads it retired:
+a retired species takes no new breed and reactivates none. The product ships species names
+(`animals/starter.py`, loaded by `setup_lab`, which never changes a species that exists) and no
+breeds; the demonstration seed adds a few breeds.
 
 ## Stored records and files
 

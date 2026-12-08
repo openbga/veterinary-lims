@@ -2,8 +2,8 @@
 
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
-organizations and portal access, announcements, account administration and the public
-demonstration. [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
+organizations and portal access, species and breeds, announcements, account administration and the
+public demonstration. [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
 accounts and records.
@@ -20,11 +20,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access |
-| Technologist | `technologist` | Reads client organizations and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations and the laboratory profile |
-| Billing | `billing` | Reads client organizations and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; reads species |
+| Technologist | `technologist` | Reads client organizations, species and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations, species and the laboratory profile |
+| Billing | `billing` | Reads client organizations, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -58,7 +58,8 @@ after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-li
 1. On a fresh database run `migrate`, `collectstatic` and `setup_lab` with the laboratory's name
    and the first administrator ([README](../README.md#set-up-your-laboratory)). The command
    creates the laboratory, the six role groups and the administrator, who also has Staff and
-   Superuser status.
+   Superuser status, and loads seventeen starter species by name. Running it again adds only what
+   is missing and never changes a species that exists.
 2. Sign in as that administrator. In **Laboratory profile** enter the address, phone, email and
    website, upload a logo, record the certificates the laboratory holds and the laboratory
    director, and name the security and privacy contacts (also reachable from **Security
@@ -98,6 +99,26 @@ every staff role reads them.
 Changes need a reason where a record exists already, and are refused when someone else changed
 the record after the form was opened. An organization, site or contact is deactivated, not
 deleted, and stays readable with its history.
+
+## Species and breeds
+
+Laboratory supervisors and Administrators keep the laboratory's species under **Reference data**,
+**Species**; every staff role reads them. Records and tests choose from this list.
+
+1. Open **Species**. Search by common name, code, scientific name or breed, and filter by status or
+   taxonomic group. Retire the starter species the laboratory never receives: edit the species,
+   clear **Active** and give a reason. A retired species stays on the records that use it and is not
+   offered for new ones.
+2. To add one, choose **New species** and give its common name, a short code (letters are saved as
+   capitals; the code never changes once saved), an optional scientific name and its taxonomic
+   group. Clear **Uses castrated and spayed** for species whose animals are recorded only as male,
+   female or unknown, such as poultry.
+3. On a species' page, **Add breed** adds a breed by name, with an optional code that is unique
+   within the species and never changes once given. Select a breed to correct or retire it. A
+   retired species takes no new breeds until it is active again.
+
+Each change is recorded with the values before and after and the reason, on the species' page or
+the breed's form. The product ships no breeds and no codes from external terminologies.
 
 ## What a portal account sees
 
@@ -149,7 +170,8 @@ The demonstration has example records for "Example Veterinary Diagnostic Laborat
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
 `demo_client_services`, `demo_billing`) and two portal accounts. `demo_client` belongs to a
 companion-animal hospital and sees its whole organization; `demo_client_farm` belongs to a dairy
-farm and sees one premises until a last day about three months ahead. The sign-in page lists the
+farm and sees one premises until a last day about three months ahead. The starter species carry a
+few breeds each, with one dog breed retired as a duplicate. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -163,11 +185,10 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 #### 1. Set up species, sections, tests and reference intervals
 
-**Planned** ([Species, breeds and the animal's sex and age](roadmap.md#species-breeds-and-the-animals-sex-and-age)
+**Planned** ([Sections, specimen types and units](roadmap.md#sections-specimen-types-and-units)
 to [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
 
-1. As a supervisor, open **Setup**, then **Species**. Check the starter species, retire those the
-   laboratory does not test, and add breeds where the laboratory reports by breed.
+1. Species and breeds are built: see [Species and breeds](#species-and-breeds).
 2. In **Sections**, add the laboratory's sections, such as clinical pathology and serology. In
    **Specimen types** and **Units**, add what the tests use.
 3. In **Tests**, choose **New test**. Give a code, name and section, the species it is offered for

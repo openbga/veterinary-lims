@@ -183,10 +183,19 @@ def test_announced_authority_is_derived_from_the_seed():
 
 def test_announced_reach_is_derived_from_the_seed(demo_env):
     call_command("seed_demo", verbosity=0)
-    for name in ("demo_supervisor", "demo_client_services"):
-        assert seed_demo.seeded_reach(name) == {"manages client organizations": True}
+    assert seed_demo.seeded_reach("demo_supervisor") == {
+        "manages client organizations": True,
+        "keeps species and breeds": True,
+    }
+    assert seed_demo.seeded_reach("demo_client_services") == {
+        "manages client organizations": True,
+        "keeps species and breeds": False,
+    }
     for name in ("demo_technologist", "demo_pathologist", "demo_billing"):
-        assert seed_demo.seeded_reach(name) == {"manages client organizations": False}
+        assert seed_demo.seeded_reach(name) == {
+            "manages client organizations": False,
+            "keeps species and breeds": False,
+        }
     assert seed_demo.seeded_reach("demo_client_farm") == {
         "organizations": {"EXDAIRY"},
         "sites": frozenset({"NORTH"}),

@@ -54,7 +54,10 @@ PAIRS = [
     ("ink", ["surface", "paper"], UI, "checked control"),
     ("shell-current", ["topbar-bg"], UI, "current nav fill"),
     ("danger-border", ["surface"], UI, "invalid outline"),
-    *[(f"line-{a}", ["surface", "lane"], UI, f"line {a}") for a in ("clients", "records", "desk")],
+    *[
+        (f"line-{a}", ["surface", "lane"], UI, f"line {a}")
+        for a in ("clients", "reference", "records", "desk")
+    ],
     ("line-setup", ["surface", "lane"], UI, "line setup"),
     ("scene-headline", ["scene-sky"], TEXT, "sign-in headline"),
     ("scene-subline", ["scene-sky"], TEXT, "sign-in subline"),

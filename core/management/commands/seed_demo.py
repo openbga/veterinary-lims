@@ -71,15 +71,16 @@ ACCOUNTS_ANNOUNCEMENT = "Demo accounts"
 ANNOUNCED_ACCOUNTS = (
     (
         "demo_supervisor",
-        "laboratory supervisor: client organizations, sites, contacts, portal access",
+        "laboratory supervisor: client organizations, sites, contacts, portal access, species "
+        "and breeds",
     ),
     (
         "demo_client_services",
         "client services: client organizations, sites, contacts, portal access",
     ),
-    ("demo_technologist", "technologist: reads client organizations"),
-    ("demo_pathologist", "pathologist: reads client organizations"),
-    ("demo_billing", "billing: reads client organizations"),
+    ("demo_technologist", "technologist: reads client organizations and species"),
+    ("demo_pathologist", "pathologist: reads client organizations and species"),
+    ("demo_billing", "billing: reads client organizations and species"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
     ("demo_client_farm", "client portal of a dairy farm, one premises only"),
 )
@@ -462,9 +463,11 @@ def held_authority(user):
 def seeded_reach(username):
     """What the announcement says `username` can read or change, from the seed's definitions.
 
-    Staff: whether it manages client organizations (clients.permissions.MANAGE_ROLES). Portal: its
-    own organization, and the listed sites, or every active site of a whole-organization grant.
+    Staff: whether it manages client organizations (clients.permissions.MANAGE_ROLES) and keeps
+    species and breeds (animals.permissions.KEEPER_ROLES). Portal: its own organization, and the
+    listed sites, or every active site of a whole-organization grant.
     """
+    from animals.permissions import KEEPER_ROLES
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
 
@@ -473,7 +476,10 @@ def seeded_reach(username):
         roles = set(authority["roles"])
         if "admin" in roles:
             roles |= set(ROLES)
-        return {"manages client organizations": bool(roles & set(MANAGE_ROLES))}
+        return {
+            "manages client organizations": bool(roles & set(MANAGE_ROLES)),
+            "keeps species and breeds": bool(roles & set(KEEPER_ROLES)),
+        }
     code, _, sites = authority["portal"]
     if sites is None:
         sites = frozenset(
@@ -486,11 +492,15 @@ def seeded_reach(username):
 
 def held_reach(user):
     """What `user` can read or change now, evaluated with the checks every page uses."""
+    from animals.permissions import can_keep_species
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
 
     if user.client_id is None:
-        return {"manages client organizations": can_manage_clients(user)}
+        return {
+            "manages client organizations": can_manage_clients(user),
+            "keeps species and breeds": can_keep_species(user),
+        }
     return {
         "organizations": {user.client.account_number},
         "sites": frozenset(portal_sites(user).values_list("code", flat=True)),

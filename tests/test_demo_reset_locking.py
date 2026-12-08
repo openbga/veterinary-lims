@@ -127,10 +127,20 @@ def test_a_staff_account_that_gained_a_role_reaches_beyond_its_announcement(demo
 
     call_command("seed_demo", verbosity=0)
     pathologist = User.objects.get(username="demo_pathologist")
-    assert seed_demo.held_reach(pathologist) == {"manages client organizations": False}
+    assert seed_demo.held_reach(pathologist) == {
+        "manages client organizations": False,
+        "keeps species and breeds": False,
+    }
     pathologist.groups.add(Group.objects.get(name="client_services"))
-    assert seed_demo.held_reach(pathologist) == {"manages client organizations": True}
+    assert seed_demo.held_reach(pathologist) == {
+        "manages client organizations": True,
+        "keeps species and breeds": False,
+    }
     refused("demo_pathologist can read manages client organizations")
+    pathologist.groups.remove(Group.objects.get(name="client_services"))
+    pathologist.groups.add(Group.objects.get(name="supervisor"))
+    assert seed_demo.held_reach(pathologist)["keeps species and breeds"]
+    refused("demo_pathologist can read keeps species and breeds")
 
 
 def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
@@ -140,9 +150,18 @@ def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
         assert f"**{name}**: {sentence}" in body
         user = User.objects.get(username=name)
         assert seed_demo.held_reach(user) == seed_demo.seeded_reach(name), name
-    assert seed_demo.seeded_reach("demo_supervisor") == {"manages client organizations": True}
-    assert seed_demo.seeded_reach("demo_client_services") == {"manages client organizations": True}
-    assert seed_demo.seeded_reach("demo_technologist") == {"manages client organizations": False}
+    assert seed_demo.seeded_reach("demo_supervisor") == {
+        "manages client organizations": True,
+        "keeps species and breeds": True,
+    }
+    assert seed_demo.seeded_reach("demo_client_services") == {
+        "manages client organizations": True,
+        "keeps species and breeds": False,
+    }
+    assert seed_demo.seeded_reach("demo_technologist") == {
+        "manages client organizations": False,
+        "keeps species and breeds": False,
+    }
     assert seed_demo.seeded_reach("demo_client_farm")["sites"] == {"NORTH"}
     whole = seed_demo.seeded_reach("demo_client")
     assert whole["organizations"] == {"EXCAH"} and len(whole["sites"]) >= 1
