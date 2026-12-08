@@ -62,6 +62,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Sections, specimen types and units | The laboratory's sections with an optional lead supervisor, specimen types with their container or tube, the coolant they travel on and whether they can be divided, and units with the symbol printed on reports exactly as written, an optional UCUM code the laboratory fills in and a description; each with a code that never changes once saved, retired instead of deleted and not offered for new records once retired |
 | Animals and their identifiers | Animals kept under a client organization, numbered `AN-000123` from a counter that never reuses a number, with a name, species, breed, sex, a date of birth or an estimated age with the day it was given, colour and markings and, for a practice's patient, the owner's name; any number of identifiers stored exactly as written (microchip, official animal identification number checked to be 15 digits, NUES and other ear tags, tattoo, brand, registration number, the client's own); search by name, number or identifier; the client's page lists its animals; a duplicate identifier within an organization asks for confirmation; deactivated, never deleted |
 | Test catalog | Orderable tests with a code that never changes, a name, a section, the species each is offered for (every species when none is chosen), the specimen types it accepts, a turnaround target as text and a note for submitters; each test's components, the lines a result reports, numeric with a unit and decimal places, a choice from a list the laboratory keeps, or text, in print order; every saved change kept as a numbered revision that never changes, so orders and results keep what they were made against; tests, components, choice lists and their values retired instead of deleted; read by every staff role and filtered by section, species and specimen type |
+| Accessions with their animals | The accession, the laboratory's record of one submission, received by client services or a supervisor and numbered at once (`26-000123`: a two-digit year and a sequence that starts again each year, with an optional prefix of up to four letters an administrator sets) from a counter that never gives a number twice; the submitting organization, site and veterinarian with a licence or accreditation number, the owner or producer (an organization or a name), the bill-to organization, the client's reference, the purpose of testing, the collection date, when, how and by whom it was received, routine or STAT, and the clinical history; its animals chosen from the submitter's or the owner's or recorded on the same page, each with a copy of its species, breed, sex and age at collection; a list with filters and search, an accession page, corrections with a reason, and cancellation with a reason |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -101,31 +102,6 @@ export outbox), and the interfaces that wait for a partner.
 - **Depends on:** Test catalog with result components.
 - **Leaves out:** critical limits (Critical results and the call log); intervals by method or
   instrument; interval studies and statistics; intervals for choice and text results.
-
-### Receive an accession with its animals
-
-- **Delivers:** the accession, the laboratory's record of one submission, opened by client services
-  or a supervisor when it arrives. It takes the accession number at once (year and a sequence, for
-  example `26-000123`, with an optional prefix the administrator sets; [open
-  decision](#open-decisions) 1), and records: the submitting organization and site, the submitting
-  veterinarian (a contact of that organization) and their licence or accreditation number where
-  given, the owner or producer (an organization, or a name as text), the bill-to organization (the
-  submitter unless changed), the client's own reference number, the purpose of testing (diagnostic,
-  regulatory, surveillance, research, export, other), the collection date, the date and time
-  received, who received it and how it came (courier, mail, drop-off), routine or STAT, and the
-  history as text. Its animals are chosen from the submitter's or owner's animals or created on the
-  same page, and the accession keeps a copy of each animal's species, breed, sex and age at
-  collection. An accession list with filters (status, client, received dates, STAT) and search by
-  number, client reference or animal; an accession page that shows everything in one place; and
-  cancellation with a reason. A number is never reused.
-- **Basis:** ISO/IEC 17025:2017 §7.4.2 (unambiguous identification of test items), as reproduced in
-  the FDA and Vet-LIRN white paper (2022).
-- **Depends on:** Animals and their identifiers.
-- **Port from:** OpenBGA Environmental LIMS `receipt/models.py` and `receipt/services.py` (an order
-  received with its samples, numbered at receipt, corrected with a reason in
-  `receipt/corrections.py`).
-- **Leaves out:** specimens (next item); groups of animals; report recipients other than the
-  submitter (Report recipients and the delivery record); requests submitted in the portal; prices.
 
 ### Specimens, condition on receipt and rejection
 

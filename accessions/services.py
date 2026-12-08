@@ -19,6 +19,8 @@ The submitting veterinarian's licence number and the owner's name are a person's
 change history records that they were given or changed, never their values.
 """
 
+import datetime
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -159,6 +161,9 @@ def _check_details(accession, *, stored=None):
 
     for name in TEXT_FIELDS:
         setattr(accession, name, (getattr(accession, name) or "").strip())
+    if accession.received_at is not None and timezone.is_aware(accession.received_at):
+        # As the database gives it back, so an unchanged time compares equal to the stored one.
+        accession.received_at = accession.received_at.astimezone(datetime.UTC)
     stored = stored or {}
     if accession.owner_id == accession.submitter_id:
         accession.owner = None  # the submitter owns its animals: no owner organization to name

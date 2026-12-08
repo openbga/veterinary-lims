@@ -9,9 +9,9 @@ results, independent review and a versioned report that the client reads in a po
 mattering at every step. Each deployment serves one laboratory.
 
 The project is at its first milestone: the frame that this work builds on, the laboratory's
-species and breeds, sections, specimen types and units, animals with their identifiers, and the
-test catalog. Accessioning, specimens, orders, results, review and reports are planned and not in
-the repository yet. See the
+species and breeds, sections, specimen types and units, animals with their identifiers, the test
+catalog, and accessions received with their animals. Specimens, orders, results, review and reports
+are planned and not in the repository yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
 [Project site](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
@@ -25,6 +25,7 @@ the repository yet. See the
 | Sections, specimen types and units | Keep the laboratory's sections with a lead supervisor, the specimen types it receives with their container, coolant and whether they can be divided, and the units its results are reported in, with the symbol printed exactly as written and an optional UCUM code. Codes never change; retired records stay on the records that use them. |
 | Animals | Record each animal under the client organization whose patient or stock it is, numbered `AN-000123`, with its species, breed, sex, date of birth or estimated age, colour and markings and, for a practice's patient, the owner's name. Give it any number of identifiers exactly as written (microchip, official animal identification number, ear tags, tattoo, brand, registration number, the client's own); find an animal by name, number or identifier; a duplicate identifier within an organization asks for confirmation. |
 | Test catalog | Keep the tests the laboratory offers: section, the species each is offered for, the specimen types it accepts, a turnaround target and a note for submitters, and the components its result reports (numeric with a unit and decimal places, a choice from the laboratory's lists, or text) in print order. Each saved change is kept as a revision that never changes. |
+| Accessions | Receive a submission and number it at once (`26-000123`, a yearly sequence with an optional prefix), with the submitting organization, site and veterinarian, the owner or producer, who pays, the client's reference, the purpose of testing, the collection date, when, how and by whom it came, routine or STAT, and the clinical history. Choose its animals or record new ones on the same page; the accession keeps each animal's species, breed, sex and age at collection. Search and filter the list, correct details with a reason, and cancel with a reason; a number is never given twice. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |

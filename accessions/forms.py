@@ -247,6 +247,10 @@ class CorrectForm(AccessionDetailsForm):
 
     def clean(self):
         data = super().clean()
+        stored, typed = self.instance.received_at, data.get("received_at")
+        # The form shows minutes: a time left as shown keeps its stored seconds.
+        if stored and typed and typed == stored.replace(second=0, microsecond=0):
+            data["received_at"] = stored
         if data.get("owner") and data.get("owner_name"):
             self.add_error(
                 "owner_name", "Choose an owner organization or write the owner's name, not both."

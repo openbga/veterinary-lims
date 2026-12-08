@@ -8,9 +8,9 @@ served locally. [Browser dependency versions and licenses](../static/vendor/READ
 
 This repository holds the frame, what every laboratory workflow needs before it has records of its
 own, and the first of the domain: the laboratory's species and breeds, sections, specimen types
-and units, and animals with their identifiers. The rest of the domain (submissions, specimens,
-tests, results, review, reports) is planned work that registers its pieces with the frame
-([roadmap](roadmap.md)); this page describes what exists.
+and units, animals with their identifiers, and accessions received with their animals. The rest of
+the domain (specimens, tests, results, review, reports) is planned work that registers its pieces
+with the frame ([roadmap](roadmap.md)); this page describes what exists.
 
 ## Application boundaries
 
@@ -22,6 +22,7 @@ tests, results, review, reports) is planned work that registers its pieces with 
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`). Reference intervals arrive with their roadmap item |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`) |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -55,8 +56,10 @@ have a client organization and cannot hold staff roles or capabilities. Client o
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
 by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
 (`catalog/permissions.py`), as are tests, components and choice lists; animals by the client
-services, technologist and supervisor roles (`animals/permissions.py`); every staff role reads them
-all.
+services, technologist and supervisor roles (`animals/permissions.py`); accessions are received,
+corrected and cancelled by the client services and supervisor roles, and the number prefix is set
+by the admin role (`accessions/permissions.py`); every staff role reads them all. No portal page
+shows accessions yet.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -521,7 +524,7 @@ and returns it under the row's lock, in the transaction that saves the record. C
 queue on that row and each reads the last committed value, so a number is never given twice, and a
 save that rolls back returns its number, so failures leave no gap. A database trigger
 (`core.numbering.counter_rules_sql`) refuses lowering or deleting a counter. The accession number
-will use the same function with its own counter keyed by year.
+uses the same function with its own counter keyed by year (below).
 
 An identifier (`AnimalIdentifier`) is a scheme and a value stored exactly as written, apart from
 surrounding spaces (as every text field), with a matching key in `value_key` for search, the
@@ -578,6 +581,40 @@ audit payloads; the history says only that it changed.
 estimated age and the day it was given; a record that copies the age at collection uses it.
 `create_animal` runs inside a caller's transaction, so a page that records animals with another
 record creates them in its own change.
+
+## Accessions
+
+An accession (`accessions.models.Accession`) is the laboratory's record of one submission. It is
+numbered when it is received: `accessions.numbering.take_number` reads the prefix an administrator
+set (`AccessionSettings`, one row, held FOR SHARE so a prefix change waits for a receipt that read
+the old one) and takes the next sequence of the year of receipt, in the laboratory's time zone,
+from `AccessionCounter` (`core.numbering`, keyed by the four-digit year). The number is
+`{prefix}{YY}-{NNNNNN}` (open decision 1); unique (`year`, `sequence`) means a prefix change can
+never repeat a sequence. A cancelled accession keeps its number. The number gives each submission
+an identification that never changes or repeats, which is the part of ISO/IEC 17025:2017 §7.4.2
+(unambiguous identification of test items, as reproduced in the FDA and Vet-LIRN white paper of
+2022-08-15) this record supports; specimens extend it with their own item.
+
+Its animals are subjects (`Subject`, `kind` animal; groups come later): each points at the animal
+and keeps a copy of its species, breed, sex and age at collection
+(`animals.vocabulary.age_at` on the collection date), so a later change to the animal does not
+change the accession. A corrected collection date moves each copied age by the same number of days.
+`accessions.selectors.accession_subjects` is how later apps read an accession's animals.
+
+`accessions.services.receive_accession` takes its locks in the order `animals.services` documents:
+the acting account (`accounts.acting.holding`, which `create_animal` reuses), the identifier lock of
+each organization a new animal with identifiers goes under, the submitting, owner and bill-to
+organizations, the site and veterinarian and the chosen animals FOR SHARE, the numbering settings,
+the accession counter, and then each new animal through `create_animal` (its species and breed, the
+animal counter). Counters are taken in the order of their tables' names. Corrections
+(`correct_accession`) and cancellation (`cancel_accession`) need a reason and the record's
+revision; the status is changed only by services and has room for the values later items add.
+Triggers in `accessions/migrations/0002_accession_database_rules.py` refuse changing the number,
+year, sequence or submitting organization, a site or veterinarian of another organization, an
+animal that is neither the submitter's nor the owner's, changing the copy a subject took, any change
+to a cancelled accession, and deleting accessions, subjects or the settings. The veterinarian's
+licence number and the owner's name stay out of audit payloads: the history records that they were
+given or changed.
 
 ## Stored records and files
 

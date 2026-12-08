@@ -3,7 +3,8 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, announcements, account administration and the public demonstration.
+catalog, animals, receiving accessions, announcements, account administration and the public
+demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -20,12 +21,12 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 | Role | Group name | What it does today |
 | --- | --- | --- |
-| Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; reads species |
-| Technologist | `technologist` | Records animals; reads client organizations, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, animals, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, species and the laboratory profile |
+| Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; reads species |
+| Technologist | `technologist` | Records animals; reads client organizations, accessions, species and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations, animals, accessions, species and the laboratory profile |
+| Billing | `billing` | Reads client organizations, animals, accessions, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -195,6 +196,42 @@ choice list each have a code that never changes once saved, and each is retired 
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
+## Receive an accession
+
+Client services, Laboratory supervisors and Administrators receive submissions under
+**Accessioning**, **Accessions**; every staff role reads them. A portal account sees no accession
+yet.
+
+1. In **Accessions**, choose **Receive accession**. Choose the submitting organization and, when
+   the animals belong to another organization the laboratory keeps (a farm a practice submits for),
+   the owner or producer organization, then **Continue**.
+2. Give the site, the submitting veterinarian (a contact of the submitting organization) and their
+   licence or accreditation number where given, the client's reference, the owner's name when the
+   owner is a person, the bill-to organization (the submitter unless changed), the collection date,
+   when it was received and by whom (now and you, unless changed), how it came (courier, mail,
+   drop-off, other), routine or STAT, the purpose of testing and the clinical history.
+3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
+   or identifier. For an animal the laboratory does not have yet, choose **Add new animal** and give
+   its organization, species, sex and, where known, name, breed, date of birth or estimated age and
+   an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
+   estimated age is the age on the collection date, and a practice's new patient takes the owner's
+   name given above.
+4. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
+   of receipt in the laboratory's time zone and a sequence that starts again each year), and keeps a
+   copy of each animal's species, breed, sex and age at collection: a later change to the animal
+   does not change it.
+5. On the accession's page, **Correct details** changes any detail except the number, the
+   submitting organization and the animals, with a reason. A corrected collection date moves each
+   animal's age with it. **Cancel accession** cancels it with a reason; it keeps its number, which is
+   never given again, and is not changed after.
+
+Find accessions in the list by number, client's reference or an animal's name, number or
+identifier, and filter by status, priority, organization (the submitter or the owner) and the days
+received. Each change is recorded on the accession's page with the values before and after and the
+reason; the licence number and the owner's name are recorded as changed, never shown. An
+Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
+numbers** on the list.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -254,7 +291,10 @@ calves sharing a farm tag and one animal deactivated. Nine tests across clinical
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
-The sign-in page lists the
+Six accessions have been received over the last days: a practice's dog with its owner named, a
+STAT cat, a mixed clinic's submission for the dairy with a heifer recorded on receipt, an agency's
+surveillance submission, and an owner's horse for export received twice, the second cancelled; one
+has a corrected reference in its history. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -278,26 +318,16 @@ item's acceptance criteria decide the details, and this section is updated as it
    where the laboratory has them, per sex, age range or breed, with the source. Use **Which interval
    applies** to check a species, sex and age.
 
-#### 2. Receive an accession
+#### 2. Record specimens on an accession
 
-**Planned** ([Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals)
-and [Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection)).
+**Planned** ([Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection)).
+Receiving the accession and its animals is built: see [Receive an accession](#receive-an-accession).
 
-1. In **Accessions**, choose **Receive**. The accession number, such as `26-000123`, is shown at
-   once: write it on the submission form.
-2. Choose the submitting organization and site, then the submitting veterinarian. Enter the owner
-   or producer, the client's reference number, the purpose of testing, the collection date, how it
-   came and whether it is STAT. The bill-to organization is the submitter unless changed.
-3. Under **Animals**, search the organization's animals by name or identifier, or choose **New
-   animal** and give species, breed, sex and age. The accession keeps the animal's details as they
-   are on the day of collection.
-4. Under **Specimens**, add each specimen for its animal with its type. Record the coolant state and
-   any container problem.
-5. Decide each specimen: **Accept**, **Accept with deviation** (describe it, record whether the
+1. On the accession, under **Specimens**, add each specimen for its animal with its type. Record the
+   coolant state and any container problem.
+2. Decide each specimen: **Accept**, **Accept with deviation** (describe it, record whether the
    client was consulted and asked to go ahead, and which results it may affect) or **Reject** with a
    reason.
-6. Paste the history from the form into **History** and choose **Save**.
-
 On a phone, each step is its own section of the page and the thumb bar carries **Save** and **Next**.
 
 #### 3. Order tests

@@ -28,7 +28,7 @@ register(
     Lookup(
         "accession-animals",
         staff(_animals),
-        ("name", "number", "identifiers__value"),
+        ("name", "number", "identifiers__value", "identifiers__value_key"),
         ("name", "number", "pk"),
         label=_label,
     )
