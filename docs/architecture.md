@@ -619,7 +619,13 @@ identifiers goes under, the submitting, owner and bill-to organizations, the sit
 and the chosen animals FOR SHARE, the numbering settings, the accession counter, and then each new
 animal through `create_animal` (its species and breed, the animal counter), with the owner's name
 and the day of an estimate taken from the submission. All of the services' use of
-`animals.services` is in `accessions/animal_records.py`. Counters are taken in the order of their
+`animals.services` is in `accessions/animal_records.py`. A new animal whose identifier another
+animal of its organization holds is confirmed per animal: `create_animal` raises
+`DuplicateIdentifier` with a token it signs over what the notice shows, the receipt page carries
+that token in the animal's row and sends it back with "save anyway", and the service counts it only
+when the same facts hold under the organization's identifier lock. Two new animals of one
+organization with the same identifier are refused on the receipt itself. The animal choice and the
+list search match animals with `animals.selectors.search_animals`. Counters are taken in the order of their
 tables' names. Service arguments are typed at the boundary (a flag is a bool, a revision or id a
 whole number, an iterable is read once). Corrections (`correct_accession`) and cancellation
 (`cancel_accession`) need a reason and the record's revision; the status is changed only by

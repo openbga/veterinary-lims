@@ -88,6 +88,14 @@ def receive_data(user, clinic, received_at, **changes):
     return {**data, **changes}
 
 
+def drawn_value(response, name):
+    """The value of the hidden field `name` as the page draws it (what a browser posts back)."""
+    import re
+
+    found = re.search(rf'name="{re.escape(name)}" value="([^"]*)"', response.content.decode())
+    return found.group(1) if found else ""
+
+
 def row(index, **values):
     prefix = f"animal-{index}-"
     return {prefix + name: value for name, value in values.items()}
@@ -554,9 +562,22 @@ def test_an_identifier_another_animal_holds_offers_save_anyway_and_confirming_sa
     assert "confirm_duplicates" in held.context["form"].fields
     assert "Lookalike" in body  # what was typed is kept
     assert Accession.objects.count() == 0 and Animal.objects.count() == 1
-    saved = client.post(
+    token = drawn_value(held, "animal-0-confirmation")
+    assert token and drawn_value(held, "confirm_duplicates_offered") == "1"
+    # Ticking the box with a token the page did not carry confirms nothing.
+    refused = client.post(
         receive_url(clinic),
         {**data, "confirm_duplicates": "on", "confirm_duplicates_offered": "1"},
+    )
+    assert refused.status_code == 200 and Accession.objects.count() == 0
+    saved = client.post(
+        receive_url(clinic),
+        {
+            **data,
+            "confirm_duplicates": "on",
+            "confirm_duplicates_offered": "1",
+            "animal-0-confirmation": token,
+        },
     )
     assert saved.status_code == 302
     assert Animal.objects.count() == 2 and Accession.objects.get().subjects.count() == 1

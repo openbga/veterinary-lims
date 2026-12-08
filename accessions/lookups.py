@@ -1,21 +1,34 @@
 """The remote option list of an accession's animals (core.lookups): the active animals of the
 organizations named in the address (`?client=<id>&client=<id>`, the submitter and the owner
 organization), for staff. The receipt's own field (accessions.forms.ReceiveForm) still decides
-which animals may be chosen, and accessions.services checks them again under lock."""
+which animals may be chosen, and accessions.services checks them again under lock.
+
+What the person types is matched by animals.selectors.search_animals, as the Animals list matches
+it (name, number, or an identifier by its matching key); accessions computes no key of its own.
+"""
+
+from django.db.models import CharField, Value
 
 from core.ids import whole_number
-from core.lookups import Lookup, register, staff
+from core.lookups import MAX_QUERY, Lookup, register, staff
 
 
 def _animals(request):
+    from animals.selectors import search_animals
+
     from .selectors import offered_animals
 
     ids = [whole_number(value) for value in request.GET.getlist("client")[:2]]
-    return (
-        offered_animals([pk for pk in ids if pk is not None])
-        .select_related("species", "breed")
-        .distinct()
+    text = request.GET.get("q", "")[:MAX_QUERY]
+    animals = offered_animals([pk for pk in ids if pk is not None]).select_related(
+        "species", "breed"
     )
+    # The frame then filters by each typed word in SEARCH; the typed text itself, carried as an
+    # annotation, contains every one of its words, so that filter keeps what search_animals chose.
+    return search_animals(animals, text).annotate(asked=Value(text, output_field=CharField()))
+
+
+SEARCH = ("asked",)
 
 
 def _label(animal):
@@ -28,7 +41,7 @@ register(
     Lookup(
         "accession-animals",
         staff(_animals),
-        ("name", "number", "identifiers__value", "identifiers__value_key"),
+        SEARCH,
         ("name", "number", "pk"),
         label=_label,
     )

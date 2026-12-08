@@ -733,8 +733,50 @@ def test_the_duplicate_notice_page_carries_the_marker_that_keeps_save_anyway_off
     page = response.content.decode()
     assert response.status_code == 200 and 'name="confirm_duplicates_offered"' in page
     assert 'name="confirm_duplicates"' in page
+    from .test_views import drawn_value
+
     confirmed = client.post(
         receive_url(clinic),
-        {**data, "confirm_duplicates": "on", "confirm_duplicates_offered": "1"},
+        {
+            **data,
+            "confirm_duplicates": "on",
+            "confirm_duplicates_offered": drawn_value(response, "confirm_duplicates_offered"),
+            "animal-0-confirmation": drawn_value(response, "animal-0-confirmation"),
+        },
     )
     assert confirmed.status_code == 302 and Accession.objects.count() == 1
+
+
+# --- Unapplying across the animals and accessions apps ------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_user):
+    executor = _executor()
+    plan = [
+        (migration.app_label, migration.name)
+        for migration, backwards in executor.migration_plan([("animals", "0002_database_rules")])
+        if backwards
+    ]
+    assert plan == [
+        ("animals", "0005_species_and_breed_keep_their_ids"),
+        ("accessions", "0002_accession_database_rules"),
+        ("accessions", "0001_accessions_and_subjects"),
+        ("animals", "0004_animal_database_rules"),
+        ("animals", "0003_animals_and_identifiers"),
+    ]
+    executor.migrate([("animals", "0002_database_rules")])
+    assert _tables() == set()
+    executor = _executor()
+    executor.migrate(executor.loader.graph.leaf_nodes())
+    assert "accessions_subject" in _tables()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_unapplying_animals_with_an_accession_is_refused_before_anything_is_dropped(cs, rex, today):
+    receive_accession(
+        actor=cs, submitter_id=rex.client_id, animals=[rex.pk], collected_on=today, route="courier"
+    )
+    with pytest.raises(IntegrityError, match="animals.0005"):
+        _executor().migrate([("animals", "0002_database_rules")])
+    assert "accessions_subject" in _tables() and Accession.objects.count() == 1

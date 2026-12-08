@@ -8,7 +8,7 @@ on staff pages) before it shows what they return. No portal page reads accession
 from django.db.models import Prefetch, Q
 
 from animals.models import Animal, AnimalIdentifier
-from animals.selectors import identifier_key
+from animals.selectors import search_animals
 
 from .models import Accession, Subject
 
@@ -59,13 +59,11 @@ def search_accessions(queryset, text):
     text = (text or "").strip()
     if not text:
         return queryset
-    animals = Q(name__icontains=text) | Q(number__icontains=text)
-    animals |= Q(identifiers__value__icontains=text)
-    key = identifier_key(text)
-    if key:
-        animals |= Q(identifiers__value_key__contains=key)
+    # Animals are matched as the Animals list matches them (animals.selectors.search_animals,
+    # identifiers by their matching key).
+    animals = search_animals(Animal.objects.all(), text).values("pk")
     condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
-    condition |= Q(subjects__animal__in=Animal.objects.filter(animals).values("pk"))
+    condition |= Q(subjects__animal__in=animals)
     return queryset.filter(condition).distinct()
 
 

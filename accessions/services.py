@@ -45,6 +45,7 @@ from jobs.locks import share_lock
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
+    identifier_key,
     record_animal,
 )
 from .days import laboratory_date
@@ -326,6 +327,10 @@ def _held_animals(ids, accession):
 # What a new animal of the receipt takes from the submission, whatever the caller gives: the
 # owner's name and the day an estimated age was given.
 FROM_SUBMISSION = ("owner_name", "estimated_age_given_on")
+SAME_IDENTIFIER = (
+    "Another new animal of this organization on the receipt has this identifier. Record one, or "
+    "correct the identifier."
+)
 
 
 def _new_animal_rows(new_animals):
@@ -337,9 +342,22 @@ def _new_animal_rows(new_animals):
         row = dict(row)
         try:
             row["client_id"] = _key(row.get("client_id"), "client")
+            token = row.get("confirmation", "")
+            if not isinstance(token, str):
+                raise ValidationError({"confirmation": "Give the confirmation as it was issued."})
+            row["identifiers"] = [(scheme, value) for scheme, value in row.get("identifiers") or ()]
         except ValidationError as exc:
             raise NewAnimalError(index, exc) from exc
         rows.append(row)
+    seen = set()
+    for index, row in enumerate(rows):
+        for scheme, value in row["identifiers"]:
+            key = (row["client_id"], scheme, identifier_key(value or ""))
+            if key in seen:
+                # The first one's animal is made in this receipt: a notice could name no animal
+                # that stays the same from one attempt to the next.
+                raise NewAnimalError(index, ValidationError({"identifier_value": SAME_IDENTIFIER}))
+            seen.add(key)
     return rows
 
 
@@ -351,7 +369,7 @@ def _new_animal_details(row, accession, client):
     details = {
         name: value
         for name, value in row.items()
-        if name not in ("client_id", "identifiers", *FROM_SUBMISSION)
+        if name not in ("client_id", "identifiers", "confirmation", *FROM_SUBMISSION)
     }
     details["owner_name"] = (
         accession.owner_name if client.organization_type in PRACTICE_TYPES else ""
@@ -379,8 +397,10 @@ def receive_accession(
     accession.
 
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
-    refusal raises NewAnimalError naming it; an identifier another animal of its organization
-    holds raises animals.services.DuplicateIdentifier unless `confirm_duplicates` (a bool)."""
+    refusal raises NewAnimalError naming it. An identifier another animal of its organization
+    holds raises animals.services.DuplicateIdentifier, with `index` (the new animal, from 0) and
+    `confirmation` (the signed token of what its notice shows), unless the person confirmed:
+    `confirm_duplicates` (a bool) and that row's `confirmation` token."""
     require_receiver(actor)  # who asks, before anything is locked
     confirm_duplicates = _flag(confirm_duplicates, "confirm_duplicates")
     submitter_id = _key(submitter_id, "submitter")
@@ -415,12 +435,14 @@ def receive_accession(
                 animal = record_animal(
                     actor=current,
                     client_id=row["client_id"],
-                    identifiers=list(row.get("identifiers") or ()),
+                    identifiers=row["identifiers"],
                     confirm_duplicates=confirm_duplicates,
+                    confirmation=row.get("confirmation", ""),
                     reason=f"Recorded on receipt of accession {accession.number}",
                     details=_new_animal_details(row, accession, client),
                 )
-            except DuplicateIdentifier:
+            except DuplicateIdentifier as exc:
+                exc.index = index  # the new animal whose notice this is
                 raise
             except ValidationError as exc:
                 raise NewAnimalError(index, exc) from exc

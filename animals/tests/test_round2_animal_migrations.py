@@ -256,7 +256,8 @@ def test_service_history_blocks_rollback_after_truncating_animal_and_identifier_
         ("animal.created", "animals.animal", str(animal.pk)),
         ("animal_identifier.added", "animals.animalidentifier", str(identifier.pk)),
     }
-    execute("TRUNCATE animals_animalidentifier, animals_animal RESTART IDENTITY")
+    # CASCADE: accession subjects (accessions, empty here) refer to animals.
+    execute("TRUNCATE animals_animalidentifier, animals_animal RESTART IDENTITY CASCADE")
     assert not Animal.objects.exists() and not AnimalIdentifier.objects.exists()
     try:
         with pytest.raises(

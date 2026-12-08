@@ -72,7 +72,7 @@ ANNOUNCED_ACCOUNTS = (
     (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests and choice lists, accessions",
+        "species, breeds, sections, specimen types, units, tests, choice lists and accessions",
     ),
     (
         "demo_client_services",

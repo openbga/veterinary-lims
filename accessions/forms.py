@@ -403,6 +403,11 @@ class NewAnimalForm(AnimalForm):
             "birth_date"
         ].help_text = "Give a date of birth, or an estimated age on the collection date."
         self.fields["client"].widget.attrs.setdefault("class", "form-select")
+        # The signed token of the duplicate notice the server issued for this animal
+        # (animals.services.DuplicateIdentifier.confirmation), sent back with "save anyway".
+        self.fields["confirmation"] = forms.CharField(
+            widget=forms.HiddenInput, required=False, max_length=4000
+        )
 
     def clean(self):
         data = super().clean()
@@ -411,16 +416,18 @@ class NewAnimalForm(AnimalForm):
 
     def has_changed(self):
         """Whether anything was typed: choosing the row's organization alone leaves it blank."""
-        return any(name != "client" for name in self.changed_data)
+        return any(name not in ("client", "confirmation") for name in self.changed_data)
 
     def row(self):
         """This row as accessions.services.receive_accession takes a new animal."""
         details = self.details()
-        details.pop("estimated_age_given_on", None)
+        for name in ("estimated_age_given_on", "confirmation"):
+            details.pop(name, None)
         return {
             **details,
             "client_id": self.cleaned_data["client"],
             "identifiers": self.identifiers(),
+            "confirmation": self.cleaned_data.get("confirmation") or "",
         }
 
 

@@ -12,6 +12,8 @@ Every name, number and reference is invented; the licence number is synthetic.
 
 import datetime
 
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
@@ -27,13 +29,28 @@ REASON = "Demonstration seed"
 
 
 def _animal(client, *, name=None, identifier=None):
-    """The seeded animal of `client` by name, or by an identifier it holds."""
+    """The seeded animal of `client` by name, or by an identifier it holds; None when the animals
+    seed left that example out."""
     if identifier is not None:
         held = AnimalIdentifier.objects.filter(
             animal__client=client, value=identifier, is_active=True
         )
-        return held.order_by("animal__number").first().animal
-    return Animal.objects.get(client=client, name=name)
+        found = held.order_by("animal__number").first()
+        return found.animal if found is not None else None
+    return Animal.objects.filter(client=client, name=name).order_by("number").first()
+
+
+def _receipt(**details):
+    """Receive one example accession in its own savepoint: the accession, or None when an animal
+    it needs is not there (the animals seed left it out) or the laboratory's configuration
+    refuses it, which leaves nothing of it behind."""
+    if any(animal is None for animal in details.get("animals", ())):
+        return None
+    try:
+        with transaction.atomic():
+            return receive_accession(**details)
+    except ValidationError:
+        return None
 
 
 def _contact(client, name):
@@ -75,7 +92,7 @@ def seed_records(ctx):
     hospital, clinic, dairy = clients["EXCAH"], clients["EXMAC"], clients["EXDAIRY"]
     agency, owner = clients["EXAGENCY"], clients["EXOWNER"]
 
-    first = receive_accession(
+    first = _receipt(
         actor=actor,
         submitter_id=hospital.pk,
         submitter_site=_site(hospital, "MAIN"),
@@ -88,14 +105,15 @@ def seed_records(ctx):
         history="Vomiting for two days, eating less. No vaccinations in the last month.",
         animals=[_animal(hospital, name="Biscuit")],
     )
-    correct_accession(
-        actor=actor,
-        accession_id=first.pk,
-        expected_revision=first.revision,
-        reason="Demonstration seed: the reference on the form reads CAH-8821",
-        client_reference="CAH-8821",
-    )
-    receive_accession(
+    if first is not None:
+        correct_accession(
+            actor=actor,
+            accession_id=first.pk,
+            expected_revision=first.revision,
+            reason="Demonstration seed: the reference on the form reads CAH-8821",
+            client_reference="CAH-8821",
+        )
+    stat = _receipt(
         actor=actor,
         submitter_id=hospital.pk,
         submitter_site=_site(hospital, "EAST"),
@@ -109,7 +127,23 @@ def seed_records(ctx):
         history="Sudden lethargy and pale gums since this morning.",
         animals=[_animal(hospital, name="Pepper")],
     )
-    receive_accession(
+    cattle = Species.objects.filter(code="CATTLE").first()
+    heifer = (
+        [
+            {
+                "client_id": dairy.pk,
+                "species": cattle,
+                "breed": Breed.objects.filter(species=cattle, name="Jersey").first(),
+                "sex": "female",
+                "estimated_age_value": 2,
+                "estimated_age_unit": "years",
+                "identifiers": [("ear_tag", "Barn 131")],
+            }
+        ]
+        if cattle is not None
+        else []
+    )
+    herd = _receipt(
         actor=actor,
         submitter_id=clinic.pk,
         submitter_site=_site(clinic, "AMB"),
@@ -124,19 +158,10 @@ def seed_records(ctx):
         route="courier",
         history="Two cows off feed after a ration change; milk yield down across the pen.",
         animals=[_animal(dairy, identifier="840 003 123 456 701")],
-        new_animals=[
-            {
-                "client_id": dairy.pk,
-                "species": Species.objects.get(code="CATTLE"),
-                "breed": Breed.objects.get(species__code="CATTLE", name="Jersey"),
-                "sex": "female",
-                "estimated_age_value": 2,
-                "estimated_age_unit": "years",
-                "identifiers": [("ear_tag", "Barn 131")],
-            }
-        ],
+        new_animals=heifer,
     )
-    receive_accession(
+    calf = _animal(dairy, identifier="Calf 42")
+    survey = _receipt(
         actor=actor,
         submitter_id=agency.pk,
         veterinarian=_contact(agency, "Synthetic Field Veterinarian"),
@@ -148,9 +173,10 @@ def seed_records(ctx):
         route="mail",
         received_by=supervisor,
         history="Routine programme sampling of young stock.",
-        animals=[_animal(dairy, identifier="Calf 42").pk],
+        animals=[calf.pk if calf is not None else None],
     )
     export = {
+        "actor": actor,
         "submitter_id": owner.pk,
         "client_reference": "EXP-MAPLE-1",
         "purpose": "export",
@@ -159,15 +185,23 @@ def seed_records(ctx):
         "route": "mail",
         "animals": [_animal(owner, name="Maple")],
     }
-    receive_accession(actor=actor, **export)
-    again = export_at + datetime.timedelta(minutes=15)
-    twice = receive_accession(actor=actor, **{**export, "received_at": again})
-    cancel_accession(
-        actor=actor,
-        accession_id=twice.pk,
-        expected_revision=twice.revision,
-        reason="Demonstration seed: the same submission was received twice; the first is kept",
-    )
+    kept = _receipt(**export)
+    twice = None
+    if kept is not None:
+        twice = _receipt(**{**export, "received_at": export_at + datetime.timedelta(minutes=15)})
+    if twice is not None:
+        cancel_accession(
+            actor=actor,
+            accession_id=twice.pk,
+            expected_revision=twice.revision,
+            reason="Demonstration seed: the same submission was received twice; the first is kept",
+        )
+    left_out = [first, stat, herd, survey, kept, twice].count(None)
+    if left_out and ctx.stdout is not None:
+        ctx.stdout.write(
+            f"Left out {left_out} example accession{'s' if left_out != 1 else ''} whose animals "
+            "the animals seed left out or the laboratory's configuration refuses."
+        )
 
 
 def seed_setup(ctx):

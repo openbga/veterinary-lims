@@ -319,9 +319,15 @@ def _rows_changed(data, organizations):
     return data
 
 
-def _offered(data):
+def _offered(data, exc, formset):
+    """The posted data, drawn again with the "save anyway" box: the new animal the notice is about
+    carries the token the service signed over what the notice shows (its row's hidden
+    confirmation), and the box is cleared, so the person confirms what this page shows."""
     data = data.copy()
+    changed = [index for index, row in enumerate(formset.forms) if row.has_changed()]
+    data[f"{NEW_ANIMALS_PREFIX}-{changed[exc.index]}-confirmation"] = exc.confirmation
     data["confirm_duplicates_offered"] = "1"
+    data.pop("confirm_duplicates", None)
     return data
 
 
@@ -378,13 +384,16 @@ def accession_receive(request):
                         submitter_id=submitter.pk,
                         animals=[animal.pk for animal in form.cleaned_data["animals"]],
                         new_animals=[row.row() for row in formset.forms if row.has_changed()],
-                        confirm_duplicates=form.cleaned_data.get("confirm_duplicates", False),
+                        confirm_duplicates=bool(form.cleaned_data.get("confirm_duplicates")),
                         **form.details(),
                     )
                 except DuplicateIdentifier as exc:
                     holders = _holders(exc)
-                    form = ReceiveForm(_offered(data), duplicates=True, **kwargs)
+                    data = _offered(data, exc, formset)
+                    form = ReceiveForm(data, duplicates=True, **kwargs)
+                    formset = NewAnimals(data, **rows)
                     form.is_valid()  # cleaned again; the notice above the form says why it waits
+                    formset.is_valid()
                 except NewAnimalError as exc:
                     changed = [row for row in formset.forms if row.has_changed()]
                     _errors(changed[exc.index], exc.error)

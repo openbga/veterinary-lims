@@ -298,11 +298,85 @@ def test_a_duplicate_identifier_asks_for_confirmation(receive, rex, dog):
         "species": dog,
         "identifiers": [("microchip", "985 112 000 000 888")],
     }
-    with pytest.raises(DuplicateIdentifier):
+    with pytest.raises(DuplicateIdentifier) as notice:
         receive(new_animals=[row])
+    assert notice.value.index == 0 and notice.value.confirmation
     assert not Accession.objects.exists()
-    accession = receive(new_animals=[row], confirm_duplicates=True)
+    # Ticking the box without the token the notice was issued with confirms nothing.
+    with pytest.raises(DuplicateIdentifier):
+        receive(new_animals=[row], confirm_duplicates=True)
+    # A forged or altered token confirms nothing either; a fresh one is issued.
+    with pytest.raises(DuplicateIdentifier) as again:
+        receive(new_animals=[{**row, "confirmation": "forged"}], confirm_duplicates=True)
+    assert again.value.confirmation == notice.value.confirmation
+    # The token without the box confirms nothing.
+    with pytest.raises(DuplicateIdentifier):
+        receive(new_animals=[{**row, "confirmation": notice.value.confirmation}])
+    accession = receive(
+        new_animals=[{**row, "confirmation": notice.value.confirmation}], confirm_duplicates=True
+    )
     assert accession.subjects.get().animal.identifiers.get().value == "985 112 000 000 888"
+
+
+def test_a_token_of_another_person_or_of_other_holders_confirms_nothing(
+    make_user, receive, rex, dog, clinic
+):
+    rex.identifiers.create(scheme="microchip", value="985112000000888")
+    row = {
+        "client_id": clinic.pk,
+        "species": dog,
+        "identifiers": [("microchip", "985112000000888")],
+    }
+    with pytest.raises(DuplicateIdentifier) as notice:
+        receive(new_animals=[row])
+    token = notice.value.confirmation
+    other = make_user("other-cs", "client_services")
+    with pytest.raises(DuplicateIdentifier):
+        receive(actor=other, new_animals=[{**row, "confirmation": token}], confirm_duplicates=True)
+    # Another animal now holds it too: the notice shown no longer says what holds.
+    twin = Animal.objects.create(number="AN-000960", client=clinic, species=dog)
+    twin.identifiers.create(scheme="microchip", value="985 112 000 000 888")
+    with pytest.raises(DuplicateIdentifier) as fresh:
+        receive(new_animals=[{**row, "confirmation": token}], confirm_duplicates=True)
+    assert fresh.value.confirmation != token
+    assert not Accession.objects.exists()
+
+
+def test_each_new_animal_gets_its_own_notice(receive, rex, cow, farm, dog, cattle):
+    rex.identifiers.create(scheme="microchip", value="985112000000888")
+    cow.identifiers.create(scheme="ear_tag", value="Barn 9")
+    rows = [
+        {"client_id": rex.client_id, "species": dog, "name": "Plain"},
+        {"client_id": farm.pk, "species": cattle, "identifiers": [("ear_tag", "barn 9")]},
+        {
+            "client_id": rex.client_id,
+            "species": dog,
+            "identifiers": [("microchip", "985112000000888")],
+        },
+    ]
+    with pytest.raises(DuplicateIdentifier) as first:
+        receive(owner=farm, new_animals=rows)
+    assert first.value.index == 1
+    rows[1]["confirmation"] = first.value.confirmation
+    with pytest.raises(DuplicateIdentifier) as second:
+        receive(owner=farm, new_animals=rows, confirm_duplicates=True)
+    assert second.value.index == 2
+    rows[2]["confirmation"] = second.value.confirmation
+    accession = receive(owner=farm, new_animals=rows, confirm_duplicates=True)
+    assert accession.subjects.count() == 3
+
+
+def test_two_new_animals_with_the_same_identifier_are_refused(receive, clinic, dog):
+    from accessions.services import NewAnimalError
+
+    rows = [
+        {"client_id": clinic.pk, "species": dog, "identifiers": [("ear_tag", "Pen 4")]},
+        {"client_id": clinic.pk, "species": dog, "identifiers": [("ear_tag", "PEN-4")]},
+    ]
+    with pytest.raises(NewAnimalError) as refused:
+        receive(new_animals=rows)
+    assert refused.value.index == 1 and "identifier_value" in refused.value.message_dict
+    assert not Animal.objects.exists()
 
 
 @pytest.mark.parametrize(

@@ -79,7 +79,10 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         assert accession_tables.isdisjoint(tables_before)
 
         with monkeypatch.context() as previous_release:
-            previous_release.setattr(seeding, "SEED_APPS", ("clients", "animals"))
+            # The release before accessions (catalog reached main first).
+            previous_release.setattr(
+                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+            )
             call_command("seed_demo", verbosity=0)
         before = stored_rows(*original_models)
         assert all(before.values())
