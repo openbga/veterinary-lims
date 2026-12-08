@@ -316,6 +316,7 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
         futures = [in_thread(pool, lambda s=s, k=k: worker(s, k)) for s, k in enumerate(plans)]
         for future in futures:
             future.result(seconds + 60)
+    print(f"stress {seconds:g}s: {counts}")  # shown with -rP, for the handoff's counts
     assert counts["deadlocks"] == 0, counts
     assert counts["errors"] == [], counts
     assert counts["done"] > 20, counts
