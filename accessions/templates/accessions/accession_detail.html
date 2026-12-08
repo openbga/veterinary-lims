@@ -57,7 +57,7 @@ their order, each with its animal and copied details), can_receive, cancelled_no
           <td>{% if subject.breed %}{{ subject.breed.name }}{% elif subject.breed_text %}{{ subject.breed_text }} <span class="vr-muted">(as written)</span>{% else %}—{% endif %}</td>
           <td>{{ subject.get_sex_display }}</td>
           <td>{{ subject.age_text|default:"Not recorded" }}</td>
-          <td>{% for identifier in subject.animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+          <td>{% if subject.animal.active_identifiers %}<ul class="list-unstyled mb-0">{% for identifier in subject.animal.active_identifiers %}<li>{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
