@@ -40,7 +40,7 @@ def race(*jobs):
 def test_equal_pair_in_concurrent_transactions(setting, paths, isolation, make_user):
     second = {**setting, "keeper": make_user("other-reviewer", "supervisor")}
     snapshots = Barrier(2)
-    refusals = []
+    refusals = []  # one per writer refused for its isolation, as (path, message)
 
     def save(path, catalog):
         try:
@@ -55,14 +55,14 @@ def test_equal_pair_in_concurrent_transactions(setting, paths, isolation, make_u
                     interval(catalog)
         except ValidationError as exc:
             if "READ COMMITTED" in str(exc):
-                refusals.append(str(exc))
+                refusals.append((path, str(exc)))
             else:
                 assert "Another interval" in str(exc)
         except IntegrityError as exc:
             assert "same specificity" in str(exc)
         except DatabaseError as exc:
             if "READ COMMITTED" in str(exc):
-                refusals.append(str(exc))
+                refusals.append((path, str(exc)))
             elif exc.__cause__.sqlstate != "40001":
                 raise
         else:
@@ -71,10 +71,12 @@ def test_equal_pair_in_concurrent_transactions(setting, paths, isolation, make_u
 
     outcomes = race(lambda: save(paths[0], setting), lambda: save(paths[1], second))
     if isolation == "REPEATABLE READ":
-        # Ruled (RI-02): the services and the database refuse an interval saved at an isolation
-        # stricter than READ COMMITTED, saying why, so no equal pair commits there.
+        # Ruled (RI-02, R2-10): the services and the database refuse an interval saved at an
+        # isolation stricter than READ COMMITTED, saying why: each writer is refused for that
+        # reason, and no row and no audit event is left.
         assert (sum(outcomes), ReferenceInterval.objects.count()) == (0, 0)
-        assert refusals and all("READ COMMITTED" in message for message in refusals)
+        assert sorted(path for path, _message in refusals) == sorted(paths)
+        assert not AuditEvent.objects.filter(action="referenceinterval.created").exists()
         return
     assert (sum(outcomes), ReferenceInterval.objects.count()) == (1, 1)
     assert AuditEvent.objects.filter(action="referenceinterval.created").count() == sum(
@@ -108,8 +110,13 @@ def change_unit(setting, unit):
     ],
 )
 def test_unit_change_with_dated_intervals(setting, path, start, end, blocked):
-    today = intervals.today()
+    # R2-11: days counted from the database's UTC date, which its rule reads. The laboratory's
+    # day is within one day of it, so each expectation holds on both paths at any hour: an end
+    # two days ahead has not been reached anywhere, an end on the UTC date may not have been,
+    # and one two days back has been everywhere.
+    today = db_rules.db_today()
     intervals.create_interval(
+        unit_shown=intervals.UNCLAIMED,
         actor=setting["keeper"],
         component=setting["wbc"],
         species=setting["dog"],
@@ -170,6 +177,7 @@ def test_concurrent_interval_lifecycle_and_catalog_edits(setting, make_user):
         for i in range(12):
             start = intervals.today() + timedelta(days=i)
             row = intervals.create_interval(
+                unit_shown=intervals.UNCLAIMED,
                 actor=actors[0],
                 species=setting["dog"],
                 component=component,

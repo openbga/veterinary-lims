@@ -6,7 +6,7 @@ on the account as it holds it). Every page that shows a demonstration interval s
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -50,6 +50,21 @@ DEMO_NOTICE = (
     "intervals for any population and must not be used to interpret results."
 )
 LABELS = {"source": "Source", "valid_to": "Ends on"}
+# A deadlock or serialization failure PostgreSQL may still raise (raw SQL or a migration running
+# beside the page): never a server error. The page keeps what was typed and asks for a new save.
+RETRYABLE = {"40P01", "40001"}
+SAVED_MEANWHILE = (
+    "Something this change depends on was changed while it was being saved. Your input has been "
+    "kept; check the page and save again."
+)
+
+
+def _retryable(exc):
+    return getattr(exc.__cause__, "sqlstate", None) in RETRYABLE
+
+
+# The session's record of each unit's revision as the add form last showed it to this person.
+UNITS_SHOWN = "catalog.interval_units_shown"
 EMPTY = {"source": "Not recorded", "valid_to": "No end"}
 
 
@@ -175,16 +190,32 @@ def interval_create(request):
     prefilled = numeric_components().filter(pk=chosen).first() if chosen is not None else None
     if prefilled is not None:
         initial["component"] = component_value(prefilled)
-    form = IntervalForm(request.POST if request.method == "POST" else None, initial=initial)
+    shown = {int(unit): revision for unit, revision in request.session.get(UNITS_SHOWN, {}).items()}
+    form = IntervalForm(
+        request.POST if request.method == "POST" else None,
+        initial=initial,
+        shown_revisions=shown,
+    )
     list_url = reverse("catalog:interval-list")
     if request.method == "POST" and form.is_valid():
         try:
             interval = intervals.create_interval(actor=request.user, **form.cleaned_data)
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            if not _retryable(exc):
+                raise
+            form.add_error(None, SAVED_MEANWHILE)
         else:
             messages.success(request, "Reference interval added.")
             return redirect("catalog:interval-detail", pk=interval.pk)
+    if form.is_bound:
+        # Drawn again: the units as they now stand are what this page shows, so a post after
+        # reading the message claims them, not the ones the earlier page showed.
+        form.data = form.data.copy()
+        form.data["units_shown"] = form.fields["units_shown"].initial
+    # What this person is shown, for a post that does not carry units_shown.
+    request.session[UNITS_SHOWN] = {str(unit.pk): unit.revision for unit in form.offered_units}
     return render(
         request,
         "catalog/interval_form.html",
@@ -224,6 +255,10 @@ def interval_edit(request, pk):
             )
         except ValidationError as exc:
             _errors(form, exc)
+        except DatabaseError as exc:
+            if not _retryable(exc):
+                raise
+            form.add_error(None, SAVED_MEANWHILE)
         else:
             messages.success(request, "Changes recorded with their reason.")
             return redirect(record_url)

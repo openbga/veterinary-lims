@@ -8,11 +8,12 @@ interval keeps naming what it was compared with:
   exactly as typed, its unit, its first day, whether it is a demonstration value, and who added it
   when, never change. Its source text can be corrected. Its end, once given, is never removed. No
   interval is ever deleted: ending is the only way one stops applying.
-- What applied on a day already past is not rewritten. The database has no laboratory clock, only
-  its own date (CURRENT_DATE), and a laboratory's day is within one day of it in any zone, so the
-  database refuses conservatively: an end set earlier than CURRENT_DATE - 1, and any change to an
-  end on CURRENT_DATE + 1 or earlier (it may already have been reached in the laboratory's zone).
-  It may refuse for up to a day what catalog.intervals, the exact rule, would allow.
+- What applied on a day already past is not rewritten. The database has no laboratory clock. It
+  reads the UTC date, (now() AT TIME ZONE 'UTC')::date, which no session's time zone moves and
+  which is within one day of any laboratory's day, and refuses conservatively: an end set earlier
+  than the UTC date - 1, and any change to an end on the UTC date + 1 or earlier (it may already
+  have been reached in the laboratory's zone). It may refuse for up to a day what
+  catalog.intervals, the exact rule, would allow.
 - An interval is added only to a numeric component, in the component's unit, and a breed it names
   is a breed of its species.
 - Two intervals of one component and species that would match the same subject on the same day
@@ -21,12 +22,12 @@ interval keeps naming what it was compared with:
   The check holds the component's row (FOR NO KEY UPDATE) first, as catalog.intervals does, so two
   such intervals saved at the same time are decided one after the other and the second is refused.
 - A component's unit does not change while one of its intervals has no end, or an end later than
-  CURRENT_DATE - 1, so the limits and the results entered against the component stay in one unit.
+  the UTC date - 1, so the limits and the results entered against the component stay in one unit.
   This may refuse for up to a day after an interval has ended in the laboratory's zone;
   catalog.intervals.check_unit_change is the exact rule.
-- The equal-match check is sound only when each statement sees what the previous holder of the
-  component's lock committed: it refuses at an isolation stricter than READ COMMITTED (the rule of
-  core.preferences), saying why.
+- The equal-match check and the unit check read under the component's lock, which is sound only
+  when each statement sees what the previous holder of that lock committed: both refuse at an
+  isolation stricter than READ COMMITTED (the rule of core.preferences), saying why.
 - A limit and an age bound are finite numbers; a limit has at most 6 decimal places and 12 digits
   before the point.
 
@@ -69,6 +70,8 @@ $$;
 
 FUNCTIONS = r"""
 CREATE FUNCTION catalog_refinterval_is_fixed() RETURNS trigger AS $$
+DECLARE
+    utc_day date := (now() AT TIME ZONE 'UTC')::date;
 BEGIN
     IF NEW.id IS DISTINCT FROM OLD.id THEN
         RAISE EXCEPTION 'The id of a reference interval never changes.'
@@ -100,15 +103,16 @@ BEGIN
         RAISE EXCEPTION 'A reference interval''s end, once given, is never removed.'
             USING ERRCODE = 'check_violation';
     END IF;
-    -- No laboratory clock here: CURRENT_DATE is within a day of any laboratory's day, so these
-    -- refuse conservatively, up to a day earlier than catalog.intervals, which is exact.
+    -- No laboratory clock here: the UTC date (no session's time zone moves it) is within a day
+    -- of any laboratory's day, so these refuse conservatively, up to a day earlier than
+    -- catalog.intervals, which is exact.
     IF NEW.valid_to IS DISTINCT FROM OLD.valid_to THEN
-        IF OLD.valid_to IS NOT NULL AND OLD.valid_to <= CURRENT_DATE + 1 THEN
+        IF OLD.valid_to IS NOT NULL AND OLD.valid_to <= utc_day + 1 THEN
             RAISE EXCEPTION 'A reference interval''s end within a day of today, or past, no '
                 'longer moves: it may already have been reached.'
                 USING ERRCODE = 'check_violation';
         END IF;
-        IF NEW.valid_to < CURRENT_DATE - 1 THEN
+        IF NEW.valid_to < utc_day - 1 THEN
             RAISE EXCEPTION 'A reference interval''s end is not set earlier than yesterday: what '
                 'applied on a day already past is not rewritten.'
                 USING ERRCODE = 'check_violation';
@@ -194,11 +198,25 @@ $$ LANGUAGE plpgsql;
 
 CREATE FUNCTION catalog_refinterval_component_unit() RETURNS trigger AS $$
 BEGIN
-    IF NEW.unit_id IS DISTINCT FROM OLD.unit_id AND EXISTS (
+    IF NEW.unit_id IS NOT DISTINCT FROM OLD.unit_id THEN
+        RETURN NEW;
+    END IF;
+    -- The check below reads the component's intervals, whose writers hold this row first: at a
+    -- stricter isolation it reads a snapshot older than this row's lock and could miss an
+    -- interval committed meanwhile.
+    IF current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted')
+    THEN
+        RAISE EXCEPTION 'A component''s unit changes only at READ COMMITTED isolation: at % the '
+            'check of its reference intervals reads a snapshot older than the component''s lock.',
+            upper(current_setting('transaction_isolation'))
+            USING ERRCODE = 'invalid_transaction_state';
+    END IF;
+    IF EXISTS (
         SELECT 1 FROM catalog_referenceinterval
-        WHERE component_id = NEW.id AND (valid_to IS NULL OR valid_to > CURRENT_DATE - 1)
+        WHERE component_id = NEW.id
+            AND (valid_to IS NULL OR valid_to > (now() AT TIME ZONE 'UTC')::date - 1)
     ) THEN
-        -- CURRENT_DATE - 1: an end on the database's yesterday has been reached in every zone.
+        -- The UTC date - 1: an end on that day has been reached in every zone.
         -- This may refuse for up to a day after an interval has ended in the laboratory's zone;
         -- catalog.intervals.check_unit_change is the exact rule.
         RAISE EXCEPTION 'A component''s unit does not change while one of its reference '

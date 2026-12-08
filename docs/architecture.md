@@ -564,24 +564,34 @@ excluded; the unit typed is kept for showing it, a month being 30.4375 days and 
 `animals.vocabulary`) and a breed of that species. Its limits are PostgreSQL `numeric` with no fixed
 scale, so `0.50` is kept and printed as typed and compares equal to `0.5`. Its unit is the
 component's when saved, and the component's unit does not change while one of its intervals has
-not ended. It is in use from `valid_from` until `valid_to`, the first day it no longer applies.
+not ended. Adding one requires a claim of the unit the limits were typed or written for
+(`catalog.intervals.UnitShown`: the unit record and the revision of its wording, as the add form
+showed them; `UnitWritten`: the symbol a file's limits are for, as the demonstration seed states),
+compared under the locks with the component's unit as it now stands: any difference saves
+nothing and says what the unit now is. It is in use from `valid_from` until `valid_to`, the first day it no longer applies.
 Results ask one question, `catalog.selectors.interval_for(component, species=, sex=, age_days=,
 breed=, on=)`, which returns the single interval that applies or none: the most specific match by
 the tuple (breed set, age range set, sex level), with Male and Female covering castrated and spayed
 animals and an unknown sex, age or breed matching only intervals that leave it open. Two intervals
 that would match one subject on one day with equal specificity are refused when saved, holding the
 component's row `FOR NO KEY UPDATE`; a database trigger repeats the check under the same lock, so
-two saves at once are decided one after the other, whatever path makes them. What an interval
+two saves at once are decided one after the other, whatever path makes them. The interval services
+take the catalog's one lock order: adding one takes the component (step 3), then the intervals of
+that component and species it compares with, ascending id (step 4), then the species, the breed and
+the unit `FOR SHARE` (step 5); correcting one takes the component, then those intervals; neither
+takes a reference record before the component. What an interval
 applies to, its limits, unit and first day never change and no interval is deleted
 (`catalog/migrations/0006_reference_interval_rules.py`): only the source text is corrected and an
 end given, today or later, so ending is the only way an interval stops applying and a result that
 names one always finds it. "Today" is the laboratory's day in the `TIME_ZONE` setting
-(`catalog.intervals.today`), whatever zone is active on the thread. The database has only its own
-date, within a day of any laboratory's, so its rules are conservative where the services are
-exact: it refuses an end set earlier than its yesterday, a change to an end on its tomorrow or
-earlier, and a component's unit change while an interval has no end or one later than its
-yesterday, and so may refuse for up to a day what the services allow. The services and the
-equal-match trigger refuse a save at an isolation stricter than READ COMMITTED (the rule of
+(`catalog.intervals.today`), whatever zone is active on the thread. The database has no laboratory
+clock: it reads the UTC date, `(now() AT TIME ZONE 'UTC')::date`, which no session's time zone
+moves and which is within a day of any laboratory's, so its rules are conservative where the
+services are exact: it refuses an end set earlier than the UTC date's yesterday, a change to an
+end on its tomorrow or earlier, and a component's unit change while an interval has no end or one
+later than its yesterday, and so may refuse for up to a day what the services allow; the services
+turn each such refusal into a message on the field. The services, the equal-match trigger and the
+component's unit check (service and trigger) refuse at an isolation stricter than READ COMMITTED (the rule of
 `core.preferences`), where a check under a lock reads a snapshot older than the lock. Every change
 goes through the services: a direct SQL update is not a supported correction, and it neither
 advances an interval's revision nor records an audit event. A result copies the limits and unit it was compared with. The product

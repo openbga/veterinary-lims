@@ -2,8 +2,6 @@
 filter and the preview. catalog.intervals decides again on what it locks; these say what is wrong
 field by field before anything is saved."""
 
-import re
-
 from django import forms
 from django.db.models import Exists, OuterRef
 
@@ -11,9 +9,18 @@ from animals.models import Breed, Species
 from animals.selectors import offered_species
 from animals.vocabulary import AgeUnit, Sex, sex_choices
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StyledForm
+from core.ids import whole_number
 
 from .interval_models import AGE_DECIMALS, LIMIT_DECIMALS, LIMIT_WHOLE_DIGITS, IntervalSex
-from .intervals import AGE_WITHOUT_AMOUNT, EVERY_BREED, EVERY_SEX, UNSHOWN, today
+from .intervals import (
+    AGE_WITHOUT_AMOUNT,
+    EVERY_BREED,
+    EVERY_SEX,
+    UNIT_CHANGED,
+    UnitShown,
+    today,
+    unit_wording,
+)
 from .models import Component, ResultKind, Test
 
 AGE_UNIT_CHOICES = [("", "Unit"), *AgeUnit.choices]
@@ -35,13 +42,24 @@ def numeric_components():
     )
 
 
-WHOLE = re.compile(r"[0-9]+")  # ASCII digits only: str.isdigit accepts ² and the like
+# Whole numbers from queries and posts: the frame's bounded parser (ASCII digits, at most 19).
+__all__ = ["whole_number"]
 
 
-def whole_number(value):
-    """`value` (text from a query or a post) as an int when it is ASCII digits only, else None."""
-    value = (value or "").strip()
-    return int(value) if WHOLE.fullmatch(value) else None
+def units_shown_value(units):
+    """The hidden field that says which wording of each unit a form showed: "id:revision ..."."""
+    return " ".join(f"{unit.pk}:{unit.revision}" for unit in units)
+
+
+def parse_units_shown(value):
+    """{unit id: revision} from units_shown_value's text; parts it cannot read are left out."""
+    shown = {}
+    for part in str(value or "").split():
+        unit, _sep, revision = part.partition(":")
+        unit, revision = whole_number(unit), whole_number(revision)
+        if unit is not None and revision is not None:
+            shown[unit] = revision
+    return shown
 
 
 def component_label(component):
@@ -55,9 +73,9 @@ def component_value(component):
     return f"{component.pk}:{component.unit_id or ''}"
 
 
-def _component_choices():
+def _component_choices(components):
     groups = {}
-    for component in numeric_components():
+    for component in components:
         groups.setdefault(component.test.name, []).append(
             (component_value(component), component_label(component))
         )
@@ -182,6 +200,7 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         ),
     )
 
+    units_shown = forms.CharField(required=False, widget=forms.HiddenInput)
     component = ComponentChoiceField(
         label="Component",
         help_text="A numeric component of an active test. The interval is in its unit.",
@@ -214,21 +233,38 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         required=False,
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, shown_revisions=None, **kwargs):
+        """`shown_revisions`: {unit id: revision} this person was last shown (the view keeps it
+        in the session), read when a post does not carry units_shown."""
         super().__init__(*args, **kwargs)
-        self.fields["component"].choices = _component_choices()
+        components = list(numeric_components())
+        self.fields["component"].choices = _component_choices(components)
+        self.offered_units = sorted(
+            {component.unit for component in components if component.unit_id},
+            key=lambda unit: unit.pk,
+        )
+        self.fields["units_shown"].initial = units_shown_value(self.offered_units)
+        self.shown_revisions = shown_revisions or {}
         self.fields["species"].queryset = offered_species()
         self.fields["breed"].choices = _breed_choices(EVERY_BREED)
         self.fields["valid_from"].initial = today()
 
     def clean_component(self):
+        """The component, and the claim of the unit its option showed: the unit record from the
+        option ("12:5"; "12:" for no unit) and that unit's wording from units_shown, or from
+        what this person was last shown. catalog.intervals compares the claim under the
+        component's lock. A post that names the component alone is refused here, naming the
+        unit as it now is, and the form is drawn again with it."""
         pk, sep, unit = (self.cleaned_data.get("component") or "").partition(":")
         component = _Chosen.record(Component, pk, "Choose from the list.")
         if component is None:
             raise forms.ValidationError("Choose the component.")
-        # The unit the chosen option showed: catalog.intervals compares it under the component's
-        # lock and saves nothing if the component's unit has changed since.
-        self.unit_shown = (int(unit) if unit else None) if sep else UNSHOWN
+        unit_id = whole_number(unit) if unit else None
+        posted = parse_units_shown(self.data.get("units_shown")) if self.is_bound else {}
+        revision = posted.get(unit_id, self.shown_revisions.get(unit_id))
+        if not sep or (unit_id is not None and revision is None):
+            raise forms.ValidationError(UNIT_CHANGED.format(unit=unit_wording(component.unit)))
+        self.unit_shown = UnitShown(unit_id, revision)
         return component
 
     def clean_breed(self):
@@ -236,6 +272,7 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
 
     def clean(self):
         data = super().clean()
+        data.pop("units_shown", None)
         if "component" in data:
             data["unit_shown"] = self.unit_shown
         for prefix in ("age_from", "age_under"):

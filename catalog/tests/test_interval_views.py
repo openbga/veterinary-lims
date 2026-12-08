@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from animals.models import Breed
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import INTERVAL_CHANGED, create_interval, update_interval
+from catalog.intervals import INTERVAL_CHANGED, UNCLAIMED, create_interval, update_interval
 from core.models import AuditEvent
 
 from .conftest import KEEPERS, NOT_KEEPERS, READERS
@@ -30,6 +30,7 @@ def numeric(antibody_test):
 @pytest.fixture
 def interval(keeper, numeric, dog):
     return create_interval(
+        unit_shown=UNCLAIMED,
         actor=keeper,
         component=numeric,
         species=dog,
@@ -65,8 +66,10 @@ def main(response):
 
 
 def new_interval(numeric, dog, **changes):
+    unit = numeric.unit
     data = {
-        "component": numeric.pk,
+        "component": f"{numeric.pk}:{unit.pk if unit else ''}",
+        "units_shown": f"{unit.pk}:{unit.revision}" if unit else "",
         "species": dog.pk,
         "sex": "",
         "age_from": "",
@@ -256,6 +259,7 @@ def test_demonstration_values_are_marked_on_every_page_that_shows_them(
     demo = ReferenceInterval.objects.get(pk=interval.pk)
     # is_demo never changes once saved: add a demonstration interval the way the seed does.
     demo = create_interval(
+        unit_shown=UNCLAIMED,
         actor=keeper,
         component=interval.component,
         species=dog,
@@ -285,6 +289,7 @@ def test_the_preview_answers_with_the_most_specific_interval(
     client, keeper, interval, antibody_test, numeric, dog
 ):
     female = create_interval(
+        unit_shown=UNCLAIMED,
         actor=keeper,
         component=numeric,
         species=dog,
@@ -320,6 +325,7 @@ def test_the_preview_refuses_a_breed_of_another_species(client, keeper, antibody
 
 def test_the_list_filters_by_status_and_test(client, keeper, interval, numeric, dog):
     future = create_interval(
+        unit_shown=UNCLAIMED,
         actor=keeper,
         component=numeric,
         species=dog,
@@ -340,6 +346,7 @@ def test_the_list_filters_by_status_and_test(client, keeper, interval, numeric, 
 def test_the_list_keeps_its_query_budget(client, keeper, numeric, dog, make_user):
     for n in range(30):
         create_interval(
+            unit_shown=UNCLAIMED,
             actor=keeper,
             component=numeric,
             species=dog,

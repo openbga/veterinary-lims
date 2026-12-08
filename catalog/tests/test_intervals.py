@@ -13,6 +13,7 @@ from animals.vocabulary import Sex, age_in_days
 from catalog import intervals
 from catalog.interval_models import IntervalSex, ReferenceInterval
 from catalog.intervals import (
+    UNCLAIMED,
     age_range_label,
     applicable_intervals,
     create_interval,
@@ -91,7 +92,7 @@ def add(keeper, wbc, dog):
         details.setdefault("valid_from", DAY)
         details.setdefault("species", dog)
         details.setdefault("component", wbc)
-        return create_interval(actor=keeper, **details)
+        return create_interval(unit_shown=UNCLAIMED, actor=keeper, **details)
 
     return make
 
@@ -456,7 +457,15 @@ def test_only_keepers_add_or_change_intervals(add, make_user, role, wbc, dog):
     interval = add()
     other = make_user(f"other-{role}", role)
     with pytest.raises(PermissionDenied):
-        create_interval(actor=other, component=wbc, species=dog, low=1, source="x", valid_from=DAY)
+        create_interval(
+            unit_shown=UNCLAIMED,
+            actor=other,
+            component=wbc,
+            species=dog,
+            low=1,
+            source="x",
+            valid_from=DAY,
+        )
     with pytest.raises(PermissionDenied):
         update_interval(
             actor=other, interval_id=interval.pk, expected_revision=1, reason="x", source="y"

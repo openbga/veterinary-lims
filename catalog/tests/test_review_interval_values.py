@@ -12,7 +12,7 @@ from django.utils import timezone
 from animals.models import Breed
 from catalog.interval_forms import IntervalEditForm, IntervalForm
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import create_interval, update_interval
+from catalog.intervals import UNCLAIMED, create_interval, update_interval
 from core.models import AuditEvent
 
 pytestmark = pytest.mark.django_db
@@ -20,6 +20,16 @@ START = date(2026, 1, 1)
 LOW = "0.50"
 HIGH = "2.250"
 SOURCE = "Synthetic laboratory study"
+
+
+def claimed(component):
+    """What the add form posts for `component`: its option, the component and the unit its label
+    shows, and the unit's wording as shown (units_shown). The claim is required (round 3)."""
+    unit = component.unit
+    return {
+        "component": f"{component.pk}:{unit.pk if unit else ''}",
+        "units_shown": f"{unit.pk}:{unit.revision}" if unit else "",
+    }
 
 
 @pytest.fixture
@@ -38,7 +48,7 @@ def add_interval(keeper, component, dog):
             "source": SOURCE,
             "valid_from": START,
         }
-        return create_interval(actor=keeper, **(data | changes))
+        return create_interval(unit_shown=UNCLAIMED, actor=keeper, **(data | changes))
 
     return add
 
@@ -79,7 +89,8 @@ def test_exact_limits_round_trip_from_create_form_to_audit_and_pages(
     posted = client.post(
         reverse("catalog:interval-create"),
         {
-            "component": component.pk,
+            # Round 3: a post claims the unit it showed (was "component": component.pk).
+            **claimed(component),
             "species": dog.pk,
             "low": low,
             "high": high,
@@ -142,7 +153,8 @@ def test_invalid_limits_fail_through_form_service_and_raw_insert(
     response = client.post(
         reverse("catalog:interval-create"),
         {
-            "component": component.pk,
+            # Round 3: a post claims the unit it showed (was "component": component.pk).
+            **claimed(component),
             "species": dog.pk,
             "low": low,
             "high": high,

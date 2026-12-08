@@ -36,12 +36,17 @@ applies, today or later, never earlier: what applied on a day already past stays
 Nothing deletes an interval, so ending is the only way one stops applying, and a result that
 names one always finds it. Each change is audited in its transaction.
 
-Lock order: the acting account (accounts.acting.hold_actor), then FOR SHARE the species and breed
-a new interval names (so retiring one waits for the change), then the component FOR NO KEY UPDATE,
-then the interval. catalog.lab_tests takes a component FOR UPDATE after its test; nothing here
-locks a test, so the two never wait for each other in a circle.
+Lock order: the catalog's one order (catalog.lab_tests; docs/architecture.md), never going back
+up it. create_interval: the acting account, then the component (step 3, FOR NO KEY UPDATE), then
+the intervals of that component and species it compares with (step 4, ascending id, FOR SHARE),
+then the species, the breed and the component's unit FOR SHARE (step 5, in that order), each
+once. update_interval: the acting account, the component (3), then that component's intervals of
+the interval's species, ascending id, FOR NO KEY UPDATE (4); it takes nothing at step 5.
+check_unit_change runs inside catalog.lab_tests.update_component, which holds the component; it
+only reads intervals. The database's equal-match trigger takes the component first as well.
 """
 
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -65,7 +70,7 @@ from .interval_models import (
     IntervalSex,
     ReferenceInterval,
 )
-from .models import Component, ResultKind
+from .models import Component, ResultKind, Unit
 from .permissions import require_catalog_keeper
 from .services import NO_CHANGE, _held_keeper, _reason
 
@@ -141,8 +146,38 @@ ISOLATION = (
     "component's lock, and could miss one saved meanwhile."
 )
 DEMO_MARK = "Demonstration values"
-# create_interval's unit_shown when the caller did not say which unit it showed.
-UNSHOWN = object()
+END_TOO_EARLY = (
+    "The database's date is ahead of the laboratory's, and an end is not set earlier than the "
+    "database's yesterday. Choose a later day."
+)
+
+
+@dataclass(frozen=True)
+class UnitShown:
+    """The unit a person saw beside the limits they typed: the unit record (`unit_id`, None for
+    no unit) and, when known, its wording as shown (`revision`: a corrected symbol or UCUM code
+    advances it). The add form claims both."""
+
+    unit_id: int | None
+    revision: int | None = None
+
+
+@dataclass(frozen=True)
+class UnitWritten:
+    """The unit a file's limits were written for, by the symbol a report prints (the
+    demonstration seed's)."""
+
+    symbol: str | None
+
+
+class _Unclaimed:
+    def __repr__(self):
+        return "UNCLAIMED"
+
+
+# create_interval's unit_shown for a caller that has no unit to claim, said by name. Only tests'
+# own factories use it (catalog/tests/test_interval_claims.py checks the application never does).
+UNCLAIMED = _Unclaimed()
 
 
 def today():
@@ -499,11 +534,28 @@ def _refuse_conflicts(interval):
 
 
 def _held_component(component_id):
+    """Step 3 of the catalog's lock order: the component, FOR NO KEY UPDATE, read under that
+    lock. Its unit is read separately, under its own lock at step 5 (_held_unit)."""
     return (
         Component.objects.select_for_update(no_key=True, of=("self",))
-        .select_related("test", "unit")
+        .select_related("test")
         .get(pk=component_id)
     )
+
+
+def _held_intervals(component_id, species_id, *, mode="share"):
+    """Step 4: the intervals of a component and species, ascending id, held until the
+    transaction ends (FOR SHARE to compare with; FOR NO KEY UPDATE when one of them changes).
+    Every writer of an interval holds its component first, so these are stable already; holding
+    them keeps the order the catalog's other services expect."""
+    rows = ReferenceInterval.objects.filter(
+        component_id=component_id, species_id=species_id
+    ).order_by("pk")
+    if mode == "share":
+        share_lock(ReferenceInterval, list(rows.values_list("pk", flat=True)))
+        return list(rows)
+    # ORDER BY under FOR NO KEY UPDATE: PostgreSQL locks the rows in the sorted order.
+    return list(rows.select_for_update(no_key=True, of=("self",)))
 
 
 def interval_state(interval):
@@ -523,6 +575,7 @@ def create_interval(
     species,
     source,
     valid_from,
+    unit_shown,
     sex="",
     age_from=None,
     age_from_unit="",
@@ -534,15 +587,21 @@ def create_interval(
     valid_to=None,
     reason="",
     is_demo=False,
-    unit_shown=UNSHOWN,
 ):
     """Add a reference interval for a numeric component of an active test, in the component's
     unit. `age_from` and `age_under` are amounts of their units, as typed (6 and months).
     Refused when another interval would match some subject equally (see the module docstring).
     `is_demo` marks the demonstration's invented values; only the demonstration seed sets it.
-    `unit_shown` is the id of the component's unit (None for none) the caller showed beside the
-    limits it took; when the component's unit is another by the time it is locked, nothing is
-    saved."""
+
+    `unit_shown` is required: the unit the limits were typed or written for. A UnitShown (the
+    unit record and, from the add form, its revision), a unit id or None (the record alone, no
+    unit), or a UnitWritten (a file's symbol). It is compared under the locks with the
+    component's unit as it now stands; any difference saves nothing and says what the unit now
+    is. Only tests' own factories pass UNCLAIMED.
+
+    Locks, in the catalog's order: the acting account; the component (3); the intervals of the
+    component and species it is compared with (4); the species, the breed and the unit FOR SHARE
+    (5)."""
     actor = _held_keeper(actor)
     _require_read_committed()
     if component is None:
@@ -550,23 +609,24 @@ def create_interval(
     if species is None:
         raise ValidationError({"species": "Choose the species."})
     species_id, breed_id = _id(species), _id(breed)
+    held = _held_component(_id(component))
+    if held.kind != ResultKind.NUMERIC:
+        raise ValidationError({"component": NOT_NUMERIC})
+    _held_intervals(held.pk, species_id)
     share_lock(Species, [species_id])
+    if breed_id is not None:
+        share_lock(Breed, [breed_id])
+    unit = _held_unit(held.unit_id)
+    _check_claim(unit_shown, unit)
     species = Species.objects.get(pk=species_id)
     if not species.is_active:
         raise ValidationError({"species": SPECIES_RETIRED.format(species=species)})
     if breed_id is not None:
-        share_lock(Breed, [breed_id])
         breed = Breed.objects.filter(pk=breed_id).first()
         if breed is None or breed.species_id != species.pk:
             raise ValidationError({"breed": BREED_OF_OTHER.format(species=species)})
         if not breed.is_active:
             raise ValidationError({"breed": BREED_RETIRED.format(breed=breed.name)})
-    held = _held_component(_id(component))
-    if held.kind != ResultKind.NUMERIC:
-        raise ValidationError({"component": NOT_NUMERIC})
-    if unit_shown is not UNSHOWN and _id(unit_shown) != held.unit_id:
-        unit = held.unit.symbol if held.unit_id else "no unit"
-        raise ValidationError({"component": UNIT_CHANGED.format(unit=unit)})
     if not held.is_active:
         raise ValidationError({"component": COMPONENT_RETIRED})
     if not held.test.is_active:
@@ -595,7 +655,7 @@ def create_interval(
         breed_id=breed_id,
         low=_limit(low, "low"),
         high=_limit(high, "high"),
-        unit=held.unit,
+        unit=unit,
         source=(source or "").strip(),
         valid_from=valid_from,
         valid_to=valid_to,
@@ -617,6 +677,39 @@ def create_interval(
     return interval
 
 
+def _held_unit(unit_id):
+    """Step 5: the component's unit FOR SHARE, read under that lock (None for no unit)."""
+    if unit_id is None:
+        return None
+    share_lock(Unit, [unit_id])
+    return Unit.objects.get(pk=unit_id)
+
+
+def unit_wording(unit):
+    return unit.symbol if unit is not None else "no unit"
+
+
+def _check_claim(claim, unit):
+    """Refuse when `claim` (see create_interval) does not name `unit`, the component's unit as
+    read under its lock, as it now stands."""
+    if claim is UNCLAIMED:
+        return
+    if claim is None or isinstance(claim, int):
+        claim = UnitShown(claim)
+    if isinstance(claim, UnitWritten):
+        same = (unit is None and claim.symbol is None) or (
+            unit is not None and unit.symbol == claim.symbol
+        )
+    elif isinstance(claim, UnitShown):
+        same = claim.unit_id == (unit.pk if unit is not None else None) and (
+            unit is None or claim.revision is None or claim.revision == unit.revision
+        )
+    else:
+        raise TypeError("Say which unit the limits are for (catalog.intervals.UnitShown).")
+    if not same:
+        raise ValidationError({"component": UNIT_CHANGED.format(unit=unit_wording(unit))})
+
+
 @transaction.atomic
 def update_interval(*, actor, interval_id, expected_revision, reason, **data):
     """Correct an interval's source, or give or move its end (`valid_to`). An end is today or
@@ -634,11 +727,15 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
         .values_list("component_id", flat=True)
         .get()
     )
+    # Locks: the component (3), then its intervals of this species, the one changed among them,
+    # ascending id (4). Nothing at step 5: what the interval names never changes.
+    species_id = (
+        ReferenceInterval.objects.filter(pk=interval_id).values_list("species_id", flat=True).get()
+    )
     _held_component(component_id)
-    interval = (
-        ReferenceInterval.objects.select_for_update(of=("self",))
-        .select_related("species", "breed", "unit")
-        .get(pk=interval_id)
+    _held_intervals(component_id, species_id, mode="update")
+    interval = ReferenceInterval.objects.select_related("species", "breed", "unit").get(
+        pk=interval_id
     )
     if interval.revision != expected_revision:
         raise ValidationError(INTERVAL_CHANGED)
@@ -667,12 +764,13 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
     try:
         with transaction.atomic():
             interval.save(update_fields=["source", "valid_to", "revision"])
-    except IntegrityError:
-        # The database's own day may be one ahead of the laboratory's: it refuses to move an end
-        # it cannot be sure has not been reached (migration 0006). The service's rule is exact;
-        # this is the only change it allows that the database may still refuse.
-        if before["valid_to"] is not None and interval.valid_to != _date(before["valid_to"]):
-            raise ValidationError({"valid_to": END_NEAR}) from None
+    except IntegrityError as exc:
+        # The database has only the UTC date, within a day of the laboratory's: it refuses an end
+        # it cannot be sure is not past, or a move of one that may have been reached (migration
+        # 0006). The service's rule is exact; no such refusal reaches the person as an error.
+        if interval.valid_to != (before["valid_to"] and _date(before["valid_to"])):
+            moved = before["valid_to"] is not None and "no longer moves" in str(exc)
+            raise ValidationError({"valid_to": END_NEAR if moved else END_TOO_EARLY}) from None
         raise
     record_event(
         actor=actor,
@@ -694,6 +792,11 @@ def check_unit_change(component, unit_id):
     database."""
     if getattr(component, "unit_id", None) == unit_id:
         return
+    # The decision reads the intervals under the component's lock: sound only at READ COMMITTED.
+    try:
+        _require_read_committed()
+    except ValidationError:
+        raise ValidationError({"unit": ISOLATION}) from None
     day = today()
     intervals = ReferenceInterval.objects.filter(component_id=component.pk)
     if intervals.exclude(valid_to__lte=day).exists():
@@ -701,7 +804,7 @@ def check_unit_change(component, unit_id):
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT EXISTS (SELECT 1 FROM catalog_referenceinterval WHERE component_id = %s "
-            "AND valid_to > CURRENT_DATE - 1)",
+            "AND valid_to > (now() AT TIME ZONE 'UTC')::date - 1)",
             [component.pk],
         )
         if cursor.fetchone()[0]:

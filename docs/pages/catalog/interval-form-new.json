@@ -52,7 +52,7 @@
       "items": [
         {
           "label": "Component",
-          "description": "Required. The choices are the active numeric components of active tests, grouped by test and shown as the component's name with its unit, or no unit. The interval is in that unit. The choice remembers the unit it showed: if the component's unit is changed before you save, nothing is saved, what you typed is kept, and the form says the unit is now another, so you can check the limits and choose the component again. A component that is not numeric is refused with Reference intervals are kept for numeric components only. A retired component or test is refused: This component is retired. Choose an active one. and This component's test is retired. Choose a component of an active test."
+          "description": "Required. The choices are the active numeric components of active tests, grouped by test and shown as the component's name with its unit, or no unit. The interval is in that unit. The form remembers the unit it showed beside your limits, and how that unit was written: if the component's unit is changed, or the unit's symbol or UCUM code is corrected, before you save, nothing is saved, what you typed is kept, and the form says what the unit is now, so you can check the limits and save again. A component that is not numeric is refused with Reference intervals are kept for numeric components only. A retired component or test is refused: This component is retired. Choose an active one. and This component's test is retired. Choose a component of an active test."
         },
         {
           "label": "Species",

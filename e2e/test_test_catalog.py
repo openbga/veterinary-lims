@@ -234,9 +234,10 @@ def test_a_role_that_only_reads_sees_no_controls_to_change(page: Page, demo, vie
     expect(page.get_by_role("heading", level=1, name="Chemistry profile")).to_be_visible()
     components = page.get_by_role("region", name=re.compile("^Components"))
     expect(components.get_by_text("Glucose", exact=True)).to_be_visible()
-    # Reference intervals' link to the test's intervals reads for every role: no other link here.
-    links = components.get_by_role("link")
-    expect(links.filter(has_not_text="Reference intervals")).to_have_count(0)
+    # The one read link to this test's reference intervals (a later item) shows for every role,
+    # exempted by its address; any other link here is a control the role must not see.
+    read_link = f"/intervals/?test={Test.objects.get(code='CHEM').pk}"
+    expect(components.locator(f'a:not([href="{read_link}"])')).to_have_count(0)
     expect(page.get_by_role("region", name=re.compile("^Revisions"))).to_be_visible()
     for label in CONTROLS:
         expect(page.get_by_role("link", name=label)).to_have_count(0)

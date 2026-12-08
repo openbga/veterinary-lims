@@ -15,7 +15,7 @@ from animals.models import Species
 from catalog import intervals
 from catalog.interval_forms import IntervalForm, IntervalPreviewForm, whole_number
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import END_NEAR, ISOLATION, create_interval, update_interval
+from catalog.intervals import END_NEAR, ISOLATION, UNCLAIMED, create_interval, update_interval
 from catalog.lab_tests import update_component
 from catalog.models import Unit
 from core.models import AuditEvent
@@ -38,8 +38,12 @@ def add(setting, **details):
     details.setdefault("low", "1")
     details.setdefault("source", "Synthetic study")
     details.setdefault("valid_from", db_today() - datetime.timedelta(days=30))
+    details.setdefault("unit_shown", UNCLAIMED)  # a test factory: it says it claims no unit
     return create_interval(
-        actor=setting["keeper"], component=setting["wbc"], species=setting["dog"], **details
+        actor=setting["keeper"],
+        component=setting["wbc"],
+        species=setting["dog"],
+        **details,
     )
 
 
@@ -62,7 +66,10 @@ def test_the_service_saves_nothing_when_the_unit_shown_is_not_the_components(set
     assert add(setting, unit_shown=setting["unit"].pk).unit == setting["unit"]
 
 
-def test_a_post_naming_the_component_alone_takes_its_current_unit(client, setting):
+def test_a_post_naming_the_component_alone_is_refused_and_redrawn_with_its_unit(client, setting):
+    """R2-01: the claim is required. A post naming the component by id alone saves nothing,
+    keeps what was typed, names the unit as it now is, and the form drawn again carries that
+    unit's wording, so the next save claims it."""
     client.force_login(setting["keeper"])
     data = {
         "component": setting["wbc"].pk,
@@ -71,8 +78,62 @@ def test_a_post_naming_the_component_alone_takes_its_current_unit(client, settin
         "source": "Synthetic",
         "valid_from": "2026-01-01",
     }
-    assert client.post(reverse("catalog:interval-create"), data).status_code == 302
-    assert ReferenceInterval.objects.get().unit == setting["unit"]
+    response = client.post(reverse("catalog:interval-create"), data)
+    assert response.status_code == 200
+    form = response.context["form"]
+    assert "unit is now ×10³/µL" in form.errors["component"][0]
+    assert form["low"].value() == "1"
+    unit = setting["unit"]
+    assert form["units_shown"].value() == f"{unit.pk}:{unit.revision}"
+    assert not ReferenceInterval.objects.exists()
+    again = data | {"component": f"{setting['wbc'].pk}:{unit.pk}"}
+    assert client.post(reverse("catalog:interval-create"), again).status_code == 302
+
+
+def test_a_claim_without_the_units_wording_is_read_from_what_was_last_shown(client, setting):
+    """A post without units_shown is compared with the wording the add form last showed this
+    person (the session); with neither, it is refused."""
+    client.force_login(setting["keeper"])
+    unit = setting["unit"]
+    data = {
+        "component": f"{setting['wbc'].pk}:{unit.pk}",
+        "species": setting["dog"].pk,
+        "low": "1",
+        "source": "Synthetic",
+        "valid_from": "2026-01-01",
+    }
+    refused = client.post(reverse("catalog:interval-create"), data)
+    assert "component" in refused.context["form"].errors  # nothing shown yet
+    assert client.post(reverse("catalog:interval-create"), data).status_code == 302  # now shown
+
+
+def test_a_stale_units_shown_is_refused_even_with_the_page_last_drawn_current(client, setting):
+    """The posted wording wins over the session's: a form opened before a correction is refused
+    though a later page showed the corrected unit."""
+    from catalog.services import update_unit
+
+    client.force_login(setting["keeper"])
+    unit = setting["unit"]
+    old = f"{unit.pk}:{unit.revision}"
+    update_unit(
+        actor=setting["keeper"],
+        unit_id=unit.pk,
+        expected_revision=unit.revision,
+        reason="Correct the symbol",
+        symbol="×10^3/µL",
+    )
+    client.get(reverse("catalog:interval-create"))  # another page shows the corrected unit
+    data = {
+        "component": f"{setting['wbc'].pk}:{unit.pk}",
+        "units_shown": old,
+        "species": setting["dog"].pk,
+        "low": "1",
+        "source": "Synthetic",
+        "valid_from": "2026-01-01",
+    }
+    response = client.post(reverse("catalog:interval-create"), data)
+    assert "unit is now ×10^3/µL" in response.context["form"].errors["component"][0]
+    assert not ReferenceInterval.objects.exists()
 
 
 @pytest.mark.parametrize("value", ["abc", "1:x", ":", "²", "999999:1"])
@@ -161,9 +222,16 @@ def test_the_service_says_why_when_the_database_will_not_move_a_near_end(setting
 
 
 def test_a_component_unit_change_waits_a_day_after_an_end_in_both_paths(setting):
+    """An end on the database's UTC date has not been reached everywhere: the database refuses
+    the unit change. The service decides from the laboratory's day (R2-11: either expectation is
+    computed from its own clock, so this holds at any hour): when the laboratory has reached that
+    end, it says the unit can change from tomorrow; when its day is still before it, the
+    interval has not ended."""
     other = Unit.objects.create(code="G-L", symbol="×10⁹/L")
-    add(setting, valid_to=db_today())
-    with pytest.raises(ValidationError, match="from tomorrow"):
+    end = db_today()
+    add(setting, valid_to=end)
+    expected = intervals.UNIT_ENDED_LATELY if end <= intervals.today() else intervals.UNIT_IN_USE
+    with pytest.raises(ValidationError, match=re.escape(expected)):
         update_component(
             actor=setting["keeper"],
             component_id=setting["wbc"].pk,
@@ -321,6 +389,7 @@ def test_the_seed_skips_an_interval_that_conflicts_with_the_laboratorys(demo_env
             added["lab"] = real_create(
                 actor=supervisor,
                 component=potassium,
+                unit_shown=potassium.unit_id,
                 species=dog,
                 low="3.0",
                 high="6.0",
@@ -389,7 +458,17 @@ def test_a_negative_zero_age_is_zero(setting):
 
 @pytest.mark.parametrize(
     ("value", "number"),
-    [("12", 12), (" 7 ", 7), ("²", None), ("٣", None), ("12a", None), ("-1", None), ("", None)],
+    # The frame's parser (core.ids): ASCII digits only, at most 19, no spaces.
+    [
+        ("12", 12),
+        (" 7 ", None),
+        ("²", None),
+        ("٣", None),
+        ("12a", None),
+        ("-1", None),
+        ("", None),
+        ("9" * 20, None),
+    ],
 )
 def test_whole_number_takes_ascii_digits_only(value, number):
     assert whole_number(value) == number
@@ -416,3 +495,49 @@ def test_the_edit_page_answers_a_bad_revision_with_a_form_error(client, setting,
     assert response.context["form"].errors
     kept.refresh_from_db()
     assert (kept.source, kept.revision) == ("Synthetic study", 1)
+
+
+# The catalog's lock order: what PostgreSQL may still raise is not a server error on a page.
+
+
+@pytest.mark.parametrize("sqlstate", ["40P01", "40001"])
+@pytest.mark.parametrize("page", ["create", "edit"])
+def test_a_deadlock_or_serialization_failure_keeps_the_input(
+    client, setting, monkeypatch, sqlstate, page
+):
+    from catalog import interval_views
+
+    class Cause(Exception):
+        pass
+
+    def fail(**kwargs):
+        cause = Cause()
+        cause.sqlstate = sqlstate
+        raise DatabaseError("simulated") from cause
+
+    kept = add(setting)
+    client.force_login(setting["keeper"])
+    unit = setting["unit"]
+    if page == "create":
+        monkeypatch.setattr(interval_views.intervals, "create_interval", fail)
+        url = reverse("catalog:interval-create")
+        data = {
+            "component": f"{setting['wbc'].pk}:{unit.pk}",
+            "units_shown": f"{unit.pk}:{unit.revision}",
+            "species": setting["dog"].pk,
+            "sex": "male",
+            "low": "1.25",
+            "source": "Synthetic",
+            "valid_from": "2026-01-01",
+        }
+        typed = ("low", "1.25")
+    else:
+        monkeypatch.setattr(interval_views.intervals, "update_interval", fail)
+        url = reverse("catalog:interval-edit", args=[kept.pk])
+        data = {"source": "Typed source", "reason": "x", "expected_revision": 1, "valid_to": ""}
+        typed = ("source", "Typed source")
+    response = client.post(url, data)
+    assert response.status_code == 200
+    form = response.context["form"]
+    assert interval_views.SAVED_MEANWHILE in form.non_field_errors()
+    assert form[typed[0]].value() == typed[1]

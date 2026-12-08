@@ -31,7 +31,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   known gets an interval that leaves it open. Two intervals that would apply to the same animal on the
   same day equally are refused when saved. Which interval applies shows, for a test's components, the
   interval that applies to a species, sex, age and breed on a day. Only the source and the end change,
-  each with a reason, and an interval is ended, never deleted. A component's unit no longer changes
+  each with a reason, and an interval is ended, never deleted. If a component's unit, or the way
+  that unit is written, changes while the add form is open, nothing is saved, what was typed is
+  kept, and the form says what the unit is now. A component's unit no longer changes
   while one of its intervals has not ended. Laboratory supervisors and administrators keep the
   intervals; every staff role reads them. The product ships none; the demonstration's are invented and
   marked as demonstration values wherever they are shown.
@@ -47,16 +49,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   its unit, first day or demonstration mark, the removal of an end, and any deletion; refuse an
   interval of a component that is not numeric, in another unit, or with a breed of another species;
   refuse two intervals that would match a subject equally, holding the component's row; refuse a
-  change of a component's unit while one of its intervals has no end, or an end later than the
-  database's yesterday; refuse an end set before the database's yesterday and a change to an end on
-  its tomorrow or earlier (the database has only its own date, so these may refuse for up to a day
-  what the application allows); refuse a save at an isolation stricter than READ COMMITTED; and
+  change of a component's unit while one of its intervals has no end, or an end later than the UTC
+  date's yesterday; refuse an end set before the UTC date's yesterday and a change to an end on its
+  tomorrow or earlier (the database reads the UTC date, which no session's time zone moves, so these
+  may refuse for up to a day what the application allows); refuse a save of an interval, or a change
+  of a component's unit, at an isolation stricter than READ COMMITTED; and
   check that limits and ages are finite and a limit's digits. They
   change no existing row. `setup_lab` loads no intervals. The demonstration seed adds them to the
   blood count and chemistry profile; an existing demonstration shows them after its next reset, or
   after `seed_demo` on a database that has no intervals yet; there the seed leaves out any interval
-  the laboratory's own changes refuse (a retired component, species or breed, a conflict with its
-  own interval), changes nothing the laboratory changed, and says how many it left out.
+  the laboratory's own changes refuse (a retired component, species or breed, a component now in
+  another unit than the one the demonstration's limits are written for, a conflict with its own
+  interval), changes nothing the laboratory changed, and says how many it left out.
 
   </details>
 

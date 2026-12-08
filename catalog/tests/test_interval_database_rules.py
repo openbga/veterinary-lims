@@ -16,7 +16,7 @@ from django.db.migrations.executor import MigrationExecutor
 
 from animals.models import Breed, Species, TaxonomicGroup
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import create_interval
+from catalog.intervals import UNCLAIMED, create_interval
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Component, ResultKind, Section, SpecimenType, Unit
 from core.models import AuditEvent
@@ -60,6 +60,7 @@ def interval(setting, **details):
     details.setdefault("low", "0.50")
     details.setdefault("high", "16.9")
     return create_interval(
+        unit_shown=UNCLAIMED,
         actor=setting["keeper"],
         component=setting["wbc"],
         species=setting["dog"],
@@ -70,9 +71,10 @@ def interval(setting, **details):
 
 
 def db_today():
-    """The database's own date, which its rules about ends read (migration 0006)."""
+    """The UTC date as the database reads it, which its rules about ends read (migration 0006):
+    no session's time zone moves it."""
     with connection.cursor() as cursor:
-        cursor.execute("SELECT CURRENT_DATE")
+        cursor.execute("SELECT (now() AT TIME ZONE 'UTC')::date")
         return cursor.fetchone()[0]
 
 
@@ -253,6 +255,7 @@ def test_many_supervisors_racing_keep_one(setting, make_user):
         start.wait(15)
         try:
             create_interval(
+                unit_shown=UNCLAIMED,
                 actor=keeper,
                 component=setting["wbc"],
                 species=setting["dog"],

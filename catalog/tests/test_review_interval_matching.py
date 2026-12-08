@@ -43,6 +43,7 @@ def test_selectors_against_subject_matrix(setting, client):
             else {}
         )
         row = intervals.create_interval(
+            unit_shown=intervals.UNCLAIMED,
             actor=setting["keeper"],
             component=component,
             species=dog,
@@ -98,6 +99,7 @@ def test_historical_preview_after_retirement(setting, client, retired):
     component, dog = setting["wbc"], setting["dog"]
     breed = Breed.objects.create(species=dog, name="Synthetic hound")
     row = intervals.create_interval(
+        unit_shown=intervals.UNCLAIMED,
         actor=setting["keeper"],
         species=dog,
         breed=breed,
@@ -227,6 +229,7 @@ def test_new_interval_cannot_take_a_retired_unit(setting):
     unit = setting["unit"]
     type(unit).objects.filter(pk=unit.pk).update(is_active=False)
     added = intervals.create_interval(
+        unit_shown=intervals.UNCLAIMED,
         actor=setting["keeper"],
         species=setting["dog"],
         component=setting["wbc"],
@@ -250,9 +253,9 @@ def test_preview_validates_the_sex_vocabulary_of_the_species(setting, client, se
         source="Synthetic",
     )
     with pytest.raises(ValidationError, match="does not use"):
-        intervals.create_interval(**subject, sex=sex)
+        intervals.create_interval(unit_shown=intervals.UNCLAIMED, **subject, sex=sex)
     base_sex = Sex.MALE if sex == Sex.MALE_CASTRATED else Sex.FEMALE
-    row = intervals.create_interval(**subject, sex=base_sex)
+    row = intervals.create_interval(unit_shown=intervals.UNCLAIMED, **subject, sex=base_sex)
     assert interval_for(setting["wbc"], species=species, sex=base_sex, on=DAY) == row
     client.force_login(setting["keeper"])
     response = client.get(

@@ -16,7 +16,7 @@ from django.utils.html import escape
 from animals.models import Breed
 from animals.services import update_breed, update_species
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import INTERVAL_CHANGED, create_interval, today, update_interval
+from catalog.intervals import INTERVAL_CHANGED, UNCLAIMED, create_interval, today, update_interval
 from catalog.lab_tests import add_component, create_test, update_component, update_test
 from catalog.models import ResultKind, Unit
 from core.models import AuditEvent
@@ -44,7 +44,7 @@ def save_interval(keeper, component, dog):
             "source": "Synthetic reference study",
             "valid_from": today() - timedelta(days=7),
         }
-        return create_interval(actor=keeper, **(data | changes))
+        return create_interval(unit_shown=UNCLAIMED, actor=keeper, **(data | changes))
 
     return save
 
@@ -75,8 +75,9 @@ def _url(action, interval=None):
 
 
 def _create_data(numeric, species, **changes):
+    # Round 3: a post claims the unit it showed (was "component": numeric.pk).
     return {
-        "component": numeric.pk,
+        **claimed(numeric),
         "species": species.pk,
         "sex": "male",
         "low": "0.40",
@@ -84,6 +85,16 @@ def _create_data(numeric, species, **changes):
         "source": "Synthetic second study",
         "valid_from": today().isoformat(),
     } | changes
+
+
+def claimed(component):
+    """What the add form posts for `component`: its option, the component and the unit its label
+    shows, and the unit's wording as shown (units_shown). The claim is required (round 3)."""
+    unit = component.unit
+    return {
+        "component": f"{component.pk}:{unit.pk if unit else ''}",
+        "units_shown": f"{unit.pk}:{unit.revision}" if unit else "",
+    }
 
 
 def _create_data_from_form(response, component, species, **changes):
@@ -206,12 +217,12 @@ def test_interval_service_permissions(account, interval, component, dog, role):
         "reason": "Correct the synthetic citation",
     }
     if role in KEEPERS:
-        assert create_interval(**create).created_by == actor
+        assert create_interval(unit_shown=UNCLAIMED, **create).created_by == actor
         assert update_interval(**edit).revision == 2
         assert _events().count() == 3
     else:
         with pytest.raises(PermissionDenied):
-            create_interval(**create)
+            create_interval(unit_shown=UNCLAIMED, **create)
         with pytest.raises(PermissionDenied):
             update_interval(**edit)
         assert ReferenceInterval.objects.count() == 1
