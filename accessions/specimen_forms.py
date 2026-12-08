@@ -1,0 +1,400 @@
+"""Forms of the specimen pages: record a specimen, decide one on receipt, correct one, and keep the
+laboratory's rejection reasons.
+
+A specimen form carries a signed claim of what it showed (`shown`): the name of each specimen type
+and the wording of each rejection reason it offered. On a post it gives the service the name and
+wording of the ones chosen (`type_shown`, `reason_shown`), which accessions.specimens compares
+under lock; drawn again, it carries what it shows then. On a post the type and reason fields
+accept any record, retired or not, so that a choice retired since the page was drawn is refused
+by the service with what was typed kept; a page drawn afresh offers only active ones and the
+specimen's own.
+"""
+
+from django import forms
+from django.core import signing
+
+from animals.forms import CodeField
+from catalog.models import SpecimenType
+from catalog.selectors import offered_specimen_types
+from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
+
+from .models import Subject
+from .specimen_models import (
+    MAX_CONTAINERS,
+    PERSON_NOTE,
+    ContainerProblem,
+    CoolantState,
+    Decision,
+    RejectionReason,
+)
+from .specimen_selectors import offered_rejection_reasons
+from .specimens import DECISION_FIELDS, DEVIATION_FIELDS, REJECTION_FIELDS
+
+DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+SHOWN_SALT = "accessions.specimen-form.shown"
+SHOWN_STALE = "This page is out of date. Reload it, check your choices and save again."
+REASON_KEPT = f"{REASON_HELP} {PERSON_NOTE}"
+
+
+class ShownInput(forms.HiddenInput):
+    """The signed claim of what the form shows, worked out when it is drawn, whatever was
+    posted."""
+
+    def __init__(self, token, attrs=None):
+        super().__init__(attrs)
+        self.token = token
+
+    def format_value(self, value):
+        return self.token()
+
+
+class SubjectChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, subject):
+        parts = [subject.animal.number, subject.animal.name, subject.species.common_name]
+        return " · ".join(part for part in parts if part)
+
+
+class TypeChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, specimen_type):
+        name = specimen_type.name
+        return name if specimen_type.is_active else f"{name} (retired)"
+
+
+class ReasonChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, reason):
+        return reason.label if reason.is_active else f"{reason.label} (retired)"
+
+
+def _textarea(rows=2):
+    return forms.Textarea(attrs={"rows": rows})
+
+
+class SpecimenForm(GroupedForm, StyledForm, forms.Form):
+    """Every field a specimen has; the add, decide and correct forms take the ones they need.
+    `accession` is the accession, `specimen` the specimen being decided or corrected."""
+
+    subject = SubjectChoiceField(
+        queryset=Subject.objects.none(),
+        label="Animal",
+        empty_label="Choose the animal",
+        widget=forms.Select,
+        help_text="One of the accession's animals.",
+    )
+    specimen_type = TypeChoiceField(
+        queryset=SpecimenType.objects.none(),
+        label="Specimen type",
+        empty_label="Choose the specimen type",
+        widget=forms.Select,
+    )
+    containers = forms.IntegerField(
+        label="Containers",
+        min_value=1,
+        max_value=MAX_CONTAINERS,
+        initial=1,
+        help_text="How many tubes, cups, jars or bags it came in.",
+    )
+    collected_on = forms.DateField(
+        label="Collection date",
+        widget=DATE,
+        help_text="Shows the accession's collection date. Change it only when this specimen was "
+        "collected on another day.",
+    )
+    coolant_state = forms.ChoiceField(
+        label="Coolant on arrival",
+        choices=[("", "Choose what was found"), *CoolantState.choices],
+        widget=forms.Select,
+        help_text="The coolant as it was found when the package was opened.",
+    )
+    container_problems = forms.MultipleChoiceField(
+        label="Container problems",
+        required=False,
+        choices=ContainerProblem.choices,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        help_text="Leave all clear when the containers arrived intact and labelled.",
+    )
+    decision = forms.ChoiceField(
+        label="Decision",
+        choices=Decision.choices,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        help_text="A pending or rejected specimen takes no tests.",
+    )
+    deviation = forms.CharField(
+        label="Deviation",
+        required=False,
+        max_length=2000,
+        widget=_textarea(),
+        help_text="How it departs from what the laboratory specifies, for example haemolysed or "
+        f"warm on arrival. {PERSON_NOTE}",
+    )
+    client_consulted = forms.BooleanField(label="Client consulted", required=False)
+    client_asked = forms.BooleanField(
+        label="Client asked for testing to go ahead",
+        required=False,
+        help_text="Tick when the client, consulted, asked the laboratory to test it all the same.",
+    )
+    report_statement = forms.CharField(
+        label="Statement for the report",
+        required=False,
+        max_length=2000,
+        widget=_textarea(),
+        help_text=f"Printed on the report: which results the deviation may affect. {PERSON_NOTE}",
+    )
+    rejection_reason = ReasonChoiceField(
+        queryset=RejectionReason.objects.none(),
+        label="Reason for rejecting",
+        required=False,
+        empty_label="Choose a reason",
+        widget=forms.Select,
+        help_text="From the laboratory's list of rejection reasons.",
+    )
+    rejection_note = forms.CharField(
+        label="Note on the rejection",
+        required=False,
+        max_length=2000,
+        widget=_textarea(),
+        help_text=f"What was found, and what the client was told. {PERSON_NOTE}",
+    )
+    shown = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    groups = (
+        (
+            "Specimen",
+            (
+                ("subject", "col-md-6"),
+                ("specimen_type", "col-md-6"),
+                ("containers", "col-md-3"),
+                ("collected_on", "col-md-4"),
+            ),
+        ),
+        ("On arrival", (("coolant_state", "col-md-6"), ("container_problems", "col-md-6"))),
+        ("Decision", (("decision", "col-12"),)),
+        (
+            "Accepted with a deviation",
+            (
+                ("deviation", "col-12"),
+                ("client_consulted", "col-md-6"),
+                ("client_asked", "col-md-6"),
+                ("report_statement", "col-12"),
+            ),
+        ),
+        ("Rejected", (("rejection_reason", "col-md-6"), ("rejection_note", "col-12"))),
+        ("Change record", (("reason", "col-12"),)),
+    )
+    # The fields of this form; the others are removed.
+    fields_used = ()
+
+    def __init__(self, *args, accession, specimen=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.accession, self.specimen = accession, specimen
+        for name in list(self.fields):
+            if name not in self.fields_used and name != "shown":
+                del self.fields[name]
+        stored_type = specimen.specimen_type_id if specimen else None
+        stored_reason = specimen.rejection_reason_id if specimen else None
+        if "subject" in self.fields:
+            self.fields["subject"].queryset = Subject.objects.filter(
+                accession_id=accession.pk
+            ).select_related("animal", "species")
+            if self.fields["subject"].queryset.count() == 1 and not self.is_bound:
+                self.initial.setdefault("subject", self.fields["subject"].queryset.first().pk)
+        if "specimen_type" in self.fields:
+            self.fields["specimen_type"].queryset = (
+                SpecimenType.objects.order_by("name", "pk")
+                if self.is_bound
+                else offered_specimen_types(stored_type)
+            )
+        if "rejection_reason" in self.fields:
+            self.fields["rejection_reason"].queryset = (
+                RejectionReason.objects.order_by("label", "pk")
+                if self.is_bound
+                else offered_rejection_reasons(stored_reason)
+            )
+        self.fields["shown"].widget = ShownInput(self.shown_token)
+        self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
+
+    # --- The claim of what the form shows ---
+
+    def _offered(self):
+        types = self.fields.get("specimen_type")
+        reasons = self.fields.get("rejection_reason")
+        stored_type = self.specimen.specimen_type_id if self.specimen else None
+        stored_reason = self.specimen.rejection_reason_id if self.specimen else None
+        return {
+            "a": self.accession.pk,
+            "t": (
+                {str(row.pk): row.name for row in offered_specimen_types(stored_type)}
+                if types is not None
+                else {}
+            ),
+            "r": (
+                {str(row.pk): row.label for row in offered_rejection_reasons(stored_reason)}
+                if reasons is not None
+                else {}
+            ),
+        }
+
+    def shown_token(self):
+        return signing.dumps(self._offered(), salt=SHOWN_SALT, compress=True)
+
+    def _posted_claim(self):
+        try:
+            claim = signing.loads(self.data.get("shown") or "", salt=SHOWN_SALT)
+        except signing.BadSignature:
+            return None
+        if not isinstance(claim, dict) or claim.get("a") != self.accession.pk:
+            return None
+        return claim
+
+    def clean(self):
+        data = super().clean()
+        decision = data.get("decision")
+        if decision is not None:
+            # The fields of another decision are left out, whatever was typed in them.
+            if decision != Decision.DEVIATION:
+                for name in DEVIATION_FIELDS:
+                    data.pop(name, None)
+            if decision != Decision.REJECTED:
+                for name in REJECTION_FIELDS:
+                    data.pop(name, None)
+        claim = self._posted_claim()
+        chosen_type = data.get("specimen_type")
+        chosen_reason = data.get("rejection_reason")
+        if (chosen_type is not None or chosen_reason is not None) and claim is None:
+            raise forms.ValidationError(SHOWN_STALE)
+        self.type_shown = self.reason_shown = None
+        if chosen_type is not None:
+            self.type_shown = claim["t"].get(str(chosen_type.pk))
+            if self.type_shown is None:
+                self.add_error("specimen_type", "Choose a specimen type from the list.")
+        if chosen_reason is not None:
+            self.reason_shown = claim["r"].get(str(chosen_reason.pk))
+            if self.reason_shown is None:
+                self.add_error("rejection_reason", "Choose a reason from the list.")
+        return data
+
+    def values(self):
+        """What the service takes: the fields given, records by id, and the claims."""
+        out = {}
+        for name in self.fields_used:
+            if name in ("reason", "expected_revision") or name not in self.cleaned_data:
+                continue
+            value = self.cleaned_data[name]
+            out[name] = getattr(value, "pk", value)
+        if "decision" in out:
+            for name in DECISION_FIELDS:
+                out.setdefault(name, {"client_consulted": False, "client_asked": False}.get(name))
+            for name in ("deviation", "report_statement", "rejection_note"):
+                if out.get(name) is None:
+                    out[name] = ""
+        if "specimen_type" in out:
+            out["type_shown"] = self.type_shown
+        if out.get("rejection_reason") is not None:
+            out["reason_shown"] = self.reason_shown
+        return out
+
+
+ADD_FIELDS = (
+    "subject",
+    "specimen_type",
+    "containers",
+    "collected_on",
+    "coolant_state",
+    "container_problems",
+    *DECISION_FIELDS,
+)
+
+
+class AddSpecimenForm(SpecimenForm):
+    fields_used = ADD_FIELDS
+
+    def __init__(self, *args, accession, **kwargs):
+        super().__init__(*args, accession=accession, **kwargs)
+        self.initial.setdefault("collected_on", accession.collected_on)
+        self.initial.setdefault("decision", Decision.ACCEPTED)
+        self.initial.setdefault("containers", 1)
+
+
+class DecideForm(SpecimenForm):
+    fields_used = (*DECISION_FIELDS, "expected_revision")
+
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+
+    def __init__(self, *args, accession, specimen, **kwargs):
+        super().__init__(*args, accession=accession, specimen=specimen, **kwargs)
+        self.fields["decision"].choices = [
+            choice for choice in Decision.choices if choice[0] != Decision.PENDING
+        ]
+        self.initial.setdefault("expected_revision", specimen.revision)
+
+
+class CorrectSpecimenForm(SpecimenForm):
+    fields_used = (*ADD_FIELDS, "reason", "expected_revision")
+
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    reason = forms.CharField(
+        label="Reason for correction", help_text=REASON_KEPT, widget=_textarea()
+    )
+
+    def __init__(self, *args, accession, specimen, **kwargs):
+        super().__init__(*args, accession=accession, specimen=specimen, **kwargs)
+        if not specimen.is_pending:
+            self.fields["decision"].choices = [
+                choice for choice in Decision.choices if choice[0] != Decision.PENDING
+            ]
+        initial = {
+            "subject": specimen.subject_id,
+            "specimen_type": specimen.specimen_type_id,
+            "containers": specimen.containers,
+            "collected_on": specimen.collected_on or accession.collected_on,
+            "coolant_state": specimen.coolant_state,
+            "container_problems": list(specimen.container_problems),
+            "decision": specimen.decision,
+            "deviation": specimen.deviation,
+            "client_consulted": specimen.client_consulted,
+            "client_asked": specimen.client_asked,
+            "report_statement": specimen.report_statement,
+            "rejection_reason": specimen.rejection_reason_id,
+            "rejection_note": specimen.rejection_note,
+            "expected_revision": specimen.revision,
+        }
+        for name, value in initial.items():
+            self.initial.setdefault(name, value)
+
+
+# --- Rejection reasons --------------------------------------------------------------------------
+
+
+class RejectionReasonForm(GroupedForm, StyledForm, forms.ModelForm):
+    groups = (
+        ("Rejection reason", (("label", "col-md-8"), ("code", "col-md-4"))),
+        ("Status", (("is_active", "col-12"),)),
+        ("Change record", (("reason", "col-12"),)),
+    )
+
+    class Meta:
+        model = RejectionReason
+        fields = ["label", "code"]
+        field_classes = {"code": CodeField}
+
+    def _post_clean(self):
+        pass  # accessions.specimens checks the record under its lock
+
+
+class RejectionReasonEditForm(RejectionReasonForm):
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    reason = forms.CharField(label="Reason for change", help_text=REASON_HELP, widget=_textarea())
+
+    class Meta(RejectionReasonForm.Meta):
+        fields = ["label", "is_active"]
+        help_texts = {
+            "is_active": "Clear to retire the reason. Specimens rejected with it keep it; it is "
+            "no longer offered."
+        }
+
+
+class ReasonFilter(ActiveFilter):
+    active = forms.ChoiceField(
+        required=False,
+        choices=[("", "All statuses"), ("all", "All"), ("yes", "Active"), ("no", "Retired")],
+        label="Status",
+    )

@@ -11,3 +11,8 @@ urlpatterns = [
     path("<int:pk>/correct/", views.accession_correct, name="correct"),
     path("<int:pk>/cancel/", views.accession_cancel, name="cancel"),
 ]
+
+# Specimens and rejection reasons (the specimens item).
+from .specimen_urls import urlpatterns as specimen_urlpatterns  # noqa: E402
+
+urlpatterns += specimen_urlpatterns

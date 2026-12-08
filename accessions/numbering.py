@@ -80,3 +80,9 @@ def take_number(received_at):
     year = numbering_year(received_at)
     sequence = next_number(AccessionCounter, str(year))
     return year, sequence, format_number(prefix, year, sequence)
+
+
+def format_specimen_code(accession_number, sequence):
+    """A specimen's identifier: its accession's number, a hyphen and its place on the accession
+    (`26-000123-1`). Derived specimens will add a point and their own place (`26-000123-1.2`)."""
+    return f"{accession_number}-{sequence}"

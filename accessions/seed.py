@@ -23,6 +23,7 @@ from clients.models import ClientContact, ClientSite
 from .days import laboratory_date
 from .models import Accession
 from .services import cancel_accession, correct_accession, receive_accession
+from .specimen_seed import seed_reasons, seed_specimens
 
 SEED_ACTOR = "demo_client_services"
 REASON = "Demonstration seed"
@@ -196,6 +197,9 @@ def seed_records(ctx):
             expected_revision=twice.revision,
             reason="Demonstration seed: the same submission was received twice; the first is kept",
         )
+    seed_specimens(
+        ctx, {"first": first, "stat": stat, "herd": herd, "survey": survey, "kept": kept}
+    )  # the specimens item
     left_out = [first, stat, herd, survey, kept, twice].count(None)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(
@@ -205,4 +209,6 @@ def seed_records(ctx):
 
 
 def seed_setup(ctx):
-    """Nothing to set up: the demonstration numbers accessions without a prefix."""
+    """The demonstration numbers accessions without a prefix; the specimens item adds its example
+    rejection reasons."""
+    seed_reasons(ctx)

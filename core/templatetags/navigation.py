@@ -92,6 +92,10 @@ STAFF_NAV = (
             "accessions:correct",
             "accessions:cancel",
             "accessions:numbering",
+            "accessions:specimen-add",
+            "accessions:specimen-detail",
+            "accessions:specimen-decide",
+            "accessions:specimen-correct",
         ),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
@@ -185,6 +189,17 @@ STAFF_NAV = (
             "catalog:interval-preview",
         ),
     ),
+    NavItem(
+        "rejection-reasons",
+        "Rejection reasons",
+        "accessions:rejection-reason-list",
+        "x-octagon",
+        (
+            "accessions:rejection-reason-create",
+            "accessions:rejection-reason-detail",
+            "accessions:rejection-reason-edit",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -241,6 +256,7 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "rejection-reasons",
         ),
     ),
     (
@@ -270,6 +286,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),

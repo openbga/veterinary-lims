@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's reasons for rejecting a specimen. Context (core.lists.list_response): page_obj
+(RejectionReason), filter_form (accessions.specimen_forms.ReasonFilter), q, sort, per_page,
+active_filters and the toolbar context; can_keep_reasons (accessions.specimen_permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_reasons %}<a class="btn btn-primary" href="{% url 'accessions:rejection-reason-create' %}">{% icon name="plus-lg" %}New rejection reason</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_reasons %}{% url 'accessions:rejection-reason-create' as create_url %}{% endif %}
+{% panel title="Rejection reasons" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter rejection reasons" grid="accessions.rejection_reasons" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="rejection reasons" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No rejection reasons are hidden by an invalid filter." no_results_title="No rejection reasons match these filters" empty_title="No rejection reasons yet" empty_body="Add the reasons the laboratory rejects a specimen for, such as a leaked container or a specimen too haemolysed to test." action_url=create_url action_label="New rejection reason" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="accessions.rejection_reasons" data-vr-grid-version="1" aria-labelledby="rejection-reasons-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Wording" asc="label" desc="-label" col="label" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for reason in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'accessions:rejection-reason-detail' reason.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ reason.label }}</a></th>
+          <td class="vr-id">{{ reason.code }}</td>
+          <td>{% if reason.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
