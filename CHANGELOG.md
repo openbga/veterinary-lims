@@ -47,10 +47,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   its unit, first day or demonstration mark, the removal of an end, and any deletion; refuse an
   interval of a component that is not numeric, in another unit, or with a breed of another species;
   refuse two intervals that would match a subject equally, holding the component's row; refuse a
-  change of a component's unit while one of its intervals has no end; and check a limit's digits. They
+  change of a component's unit while one of its intervals has no end, or an end later than the
+  database's yesterday; refuse an end set before the database's yesterday and a change to an end on
+  its tomorrow or earlier (the database has only its own date, so these may refuse for up to a day
+  what the application allows); refuse a save at an isolation stricter than READ COMMITTED; and
+  check that limits and ages are finite and a limit's digits. They
   change no existing row. `setup_lab` loads no intervals. The demonstration seed adds them to the
   blood count and chemistry profile; an existing demonstration shows them after its next reset, or
-  after `seed_demo` on a database that has no intervals yet.
+  after `seed_demo` on a database that has no intervals yet; there the seed leaves out any interval
+  the laboratory's own changes refuse (a retired component, species or breed, a conflict with its
+  own interval), changes nothing the laboratory changed, and says how many it left out.
 
   </details>
 

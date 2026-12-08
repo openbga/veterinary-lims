@@ -258,6 +258,7 @@ class Migration(migrations.Migration):
                             models.Q(("age_from_days__isnull", True), ("age_from_unit", "")),
                             models.Q(
                                 ("age_from_days__gte", 0),
+                                ("age_from_days__isnull", False),
                                 ("age_from_unit__in", ["days", "weeks", "months", "years"]),
                             ),
                             _connector="OR",
@@ -270,6 +271,7 @@ class Migration(migrations.Migration):
                             models.Q(("age_under_days__isnull", True), ("age_under_unit", "")),
                             models.Q(
                                 ("age_under_days__gt", 0),
+                                ("age_under_days__isnull", False),
                                 ("age_under_unit__in", ["days", "weeks", "months", "years"]),
                             ),
                             _connector="OR",

@@ -35,7 +35,7 @@
   ],
   "good_to_know": [
     "Limits, species, sex, age, breed, unit and first day are shown above the form and never change. To change one, end this interval and add another.",
-    "An end is today or later, is never removed, and is fixed once its day has come: what applied on a past day stays as it was.",
+    "An end is today or later, is never removed, and is fixed once its day has come: what applied on a past day stays as it was. Today is the laboratory's day in its time zone.",
     "Moving an end later is refused when another interval would then match the same animals on the same days with equal specificity.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the interval after you opened the form, saving is refused.",
     "An interval is never deleted. Ending it is the only way it stops applying."
@@ -53,7 +53,7 @@
         },
         {
           "label": "Ends on",
-          "description": "Optional while no end is given or while the end is still ahead. The first day the interval no longer applies. Results already entered keep the limits they were compared with. It is today or later, and cannot be before the first day in use. Once the end has come (today or earlier) the field is disabled and reads This interval has ended. Its end no longer changes."
+          "description": "Optional while no end is given or while the end is still ahead. The first day the interval no longer applies. Results already entered keep the limits they were compared with. It is today or later, and cannot be before the first day in use. Once the end has come (today or earlier) the field is disabled and reads This interval has ended. Its end no longer changes. An end on the day after today is also kept as it is when the database, whose date can be a day ahead of the laboratory's, cannot be sure it has not been reached: saving says This end is within a day of the database's date, so it may already have been reached in another time zone and can no longer be moved. Leave it as it is."
         },
         {
           "label": "Reason for change",

@@ -25,6 +25,7 @@ from animals.vocabulary import AgeUnit, Sex
 LIMIT_WHOLE_DIGITS = 12
 LIMIT_DECIMALS = 6
 AGE_DECIMALS = 2
+AGE_WHOLE_DIGITS = 6  # what a form's age field holds: 8 digits, 2 after the point
 
 
 class IntervalSex(models.TextChoices):
@@ -157,7 +158,12 @@ class ReferenceInterval(models.Model):
             models.CheckConstraint(
                 condition=(
                     Q(age_from_days__isnull=True, age_from_unit="")
-                    | Q(age_from_days__gte=0, age_from_unit__in=AgeUnit.values)
+                    # isnull=False keeps a unit without an age from passing as SQL's unknown.
+                    | Q(
+                        age_from_days__isnull=False,
+                        age_from_days__gte=0,
+                        age_from_unit__in=AgeUnit.values,
+                    )
                 ),
                 name="refinterval_age_from",
                 violation_error_message="Give the lower age with its unit, or neither.",
@@ -165,7 +171,11 @@ class ReferenceInterval(models.Model):
             models.CheckConstraint(
                 condition=(
                     Q(age_under_days__isnull=True, age_under_unit="")
-                    | Q(age_under_days__gt=0, age_under_unit__in=AgeUnit.values)
+                    | Q(
+                        age_under_days__isnull=False,
+                        age_under_days__gt=0,
+                        age_under_unit__in=AgeUnit.values,
+                    )
                 ),
                 name="refinterval_age_under",
                 violation_error_message="Give the upper age with its unit, or neither.",

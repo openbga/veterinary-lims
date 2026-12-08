@@ -52,7 +52,7 @@
       "items": [
         {
           "label": "Component",
-          "description": "Required. The choices are the active numeric components of active tests, grouped by test and shown as the component's name with its unit, or no unit. The interval is in that unit. A component that is not numeric is refused with Reference intervals are kept for numeric components only. A retired component or test is refused: This component is retired. Choose an active one. and This component's test is retired. Choose a component of an active test."
+          "description": "Required. The choices are the active numeric components of active tests, grouped by test and shown as the component's name with its unit, or no unit. The interval is in that unit. The choice remembers the unit it showed: if the component's unit is changed before you save, nothing is saved, what you typed is kept, and the form says the unit is now another, so you can check the limits and choose the component again. A component that is not numeric is refused with Reference intervals are kept for numeric components only. A retired component or test is refused: This component is retired. Choose an active one. and This component's test is retired. Choose a component of an active test."
         },
         {
           "label": "Species",
@@ -68,7 +68,7 @@
         },
         {
           "label": "Age from Unit",
-          "description": "Days, Weeks, Months or Years. Required when an age is typed: Choose the unit of this age. A month counts as 30.4375 days and a year as 365.25 days, so 12 months and 1 year are the same age."
+          "description": "Days, Weeks, Months or Years. Required when an age is typed: Choose the unit of this age. A unit without an age is refused on the age: Give the age for this unit, or clear the unit. A month counts as 30.4375 days and a year as 365.25 days, so 12 months and 1 year are the same age."
         },
         {
           "label": "Age under",

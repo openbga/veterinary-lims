@@ -163,7 +163,8 @@ def test_a_keeper_adds_an_interval_with_limits_kept_as_typed(client, keeper, num
 def test_the_component_can_be_chosen_in_the_address(client, keeper, numeric):
     client.force_login(keeper)
     page = body(client.get(reverse("catalog:interval-create") + f"?component={numeric.pk}"))
-    assert re.search(rf'<option value="{numeric.pk}" selected\s*>', page)
+    # The option carries the unit its label shows, so a post says which unit was seen.
+    assert re.search(rf'<option value="{numeric.pk}:{numeric.unit_id}" selected\s*>', page)
     other = body(client.get(reverse("catalog:interval-create") + "?component=abc"))
     assert not re.search(r"selected\s*>Antibody index", other)
 

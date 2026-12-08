@@ -7,7 +7,7 @@ and a breed, on a day (today unless changed). Read by GET, so a preview is a lin
 (catalog.interval_forms.IntervalPreviewForm), asked (the form was submitted), subject (the cleaned
 question, or None), rows (one per active numeric component of the test in print order: component,
 label, applies, the ReferenceInterval that applies or None, and passed_over, the less specific
-ones that also match), any_demo, demo_notice, list_url. The answer is
+ones that also match), any_demo (any of them, winning or passed over, is a demonstration value), demo_notice, list_url. The answer is
 catalog.intervals.interval_for's, which results use.
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs section="Reference intervals" section_url=list_url current=page_title %}{% endblock %}
@@ -45,7 +45,7 @@ catalog.intervals.interval_for's, which results use.
           <td><a href="{% url 'catalog:interval-detail' row.applies.pk %}" class="vr-nowrap">{{ row.applies.limits_display }}</a>{% if row.applies.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</td>
           <td>{{ row.applies.subject_display }}</td>
           <td>{{ row.applies.source }}</td>
-          <td>{% for other in row.passed_over %}<a href="{% url 'catalog:interval-detail' other.pk %}">{{ other.subject_display }}</a>{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td>
+          <td>{% for other in row.passed_over %}<a href="{% url 'catalog:interval-detail' other.pk %}">{{ other.subject_display }}</a>{% if other.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td>
           {% else %}
           <td>{% status label="No interval applies" tone="neutral" plain=True %}</td><td>—</td><td>—</td><td>—</td>
           {% endif %}

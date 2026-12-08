@@ -69,7 +69,7 @@
         },
         {
           "label": "Unit",
-          "description": "Numeric results only; optional, for a value with no unit such as a ratio (No unit). The choices are active units, plus the component's own unit if it has since been retired. A new choice that is retired is refused. Any other kind refuses a unit with Only a numeric result has a unit. Changing a numeric component's unit is refused while one of its reference intervals has not ended: This component has reference intervals that have not ended. End them, as of today at the latest, before changing its unit, then add intervals in the new unit."
+          "description": "Numeric results only; optional, for a value with no unit such as a ratio (No unit). The choices are active units, plus the component's own unit if it has since been retired. A new choice that is retired is refused. Any other kind refuses a unit with Only a numeric result has a unit. Changing a numeric component's unit is refused while one of its reference intervals has not ended: This component has reference intervals that have not ended. End them, as of today at the latest, before changing its unit, then add intervals in the new unit. An interval that ended today still holds the unit until tomorrow: One of this component's reference intervals ended within the last day. Its unit can change from tomorrow, once the end has been reached in every time zone."
         },
         {
           "label": "Decimal places",

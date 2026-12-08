@@ -2,16 +2,18 @@
 filter and the preview. catalog.intervals decides again on what it locks; these say what is wrong
 field by field before anything is saved."""
 
+import re
+
 from django import forms
 from django.db.models import Exists, OuterRef
 
 from animals.models import Breed, Species
 from animals.selectors import offered_species
-from animals.vocabulary import AgeUnit, Sex
+from animals.vocabulary import AgeUnit, Sex, sex_choices
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StyledForm
 
 from .interval_models import AGE_DECIMALS, LIMIT_DECIMALS, LIMIT_WHOLE_DIGITS, IntervalSex
-from .intervals import EVERY_BREED, EVERY_SEX, today
+from .intervals import AGE_WITHOUT_AMOUNT, EVERY_BREED, EVERY_SEX, UNSHOWN, today
 from .models import Component, ResultKind, Test
 
 AGE_UNIT_CHOICES = [("", "Unit"), *AgeUnit.choices]
@@ -33,30 +35,75 @@ def numeric_components():
     )
 
 
+WHOLE = re.compile(r"[0-9]+")  # ASCII digits only: str.isdigit accepts ² and the like
+
+
+def whole_number(value):
+    """`value` (text from a query or a post) as an int when it is ASCII digits only, else None."""
+    value = (value or "").strip()
+    return int(value) if WHOLE.fullmatch(value) else None
+
+
 def component_label(component):
     unit = component.unit.symbol if component.unit_id else "no unit"
     return f"{component.name} ({unit})"
+
+
+def component_value(component):
+    """A component's choice value: its id and the id of the unit its label shows ("12:5", or
+    "12:" for no unit), so a post says which unit the person saw beside the limits."""
+    return f"{component.pk}:{component.unit_id or ''}"
 
 
 def _component_choices():
     groups = {}
     for component in numeric_components():
         groups.setdefault(component.test.name, []).append(
-            (component.pk, component_label(component))
+            (component_value(component), component_label(component))
         )
     return [("", "Choose a component")] + [(test, items) for test, items in groups.items()]
 
 
-def _breed_choices(empty_label):
+def _retired(name, record):
+    return name if record.is_active else f"{name} (retired)"
+
+
+def _breed_choices(empty_label, *, retired=False):
+    """Breeds grouped by species, active ones of active species; with `retired`, every breed,
+    retired ones (or those of a retired species) marked."""
     groups = {}
-    breeds = (
-        Breed.objects.filter(is_active=True, species__is_active=True)
-        .select_related("species")
-        .order_by("species__common_name", "species__pk", "name", "pk")
+    breeds = Breed.objects.select_related("species").order_by(
+        "species__common_name", "species__pk", "name", "pk"
     )
+    if not retired:
+        breeds = breeds.filter(is_active=True, species__is_active=True)
     for breed in breeds:
-        groups.setdefault(breed.species.common_name, []).append((breed.pk, breed.name))
+        name = breed.name if breed.is_active else f"{breed.name} (retired)"
+        species = _retired(breed.species.common_name, breed.species)
+        groups.setdefault(species, []).append((breed.pk, name))
     return [("", empty_label)] + [(species, items) for species, items in groups.items()]
+
+
+class ComponentChoiceField(forms.ChoiceField):
+    """The add form's component: a choice of `component_value`s. A post naming the component by
+    its id alone (a client that does not say which unit it showed) is accepted too, and then
+    takes the component's unit as it stands."""
+
+    def valid_value(self, value):
+        pk, _sep, _unit = str(value).partition(":")
+        return any(
+            str(option).partition(":")[0] == pk
+            for _group, options in self.choices
+            if isinstance(options, list | tuple)
+            for option, _label in options
+        )
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        pk, sep, unit = value.partition(":")
+        if value and (whole_number(pk) is None or (unit and whole_number(unit) is None)):
+            raise forms.ValidationError("Choose from the list.")
+        return value
 
 
 def _age_field(label, help_text):
@@ -135,7 +182,7 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         ),
     )
 
-    component = forms.ChoiceField(
+    component = ComponentChoiceField(
         label="Component",
         help_text="A numeric component of an active test. The interval is in its unit.",
     )
@@ -175,11 +222,13 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         self.fields["valid_from"].initial = today()
 
     def clean_component(self):
-        component = _Chosen.record(
-            Component, self.cleaned_data.get("component"), "Choose from the list."
-        )
+        pk, sep, unit = (self.cleaned_data.get("component") or "").partition(":")
+        component = _Chosen.record(Component, pk, "Choose from the list.")
         if component is None:
             raise forms.ValidationError("Choose the component.")
+        # The unit the chosen option showed: catalog.intervals compares it under the component's
+        # lock and saves nothing if the component's unit has changed since.
+        self.unit_shown = (int(unit) if unit else None) if sep else UNSHOWN
         return component
 
     def clean_breed(self):
@@ -187,9 +236,17 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
 
     def clean(self):
         data = super().clean()
+        if "component" in data:
+            data["unit_shown"] = self.unit_shown
         for prefix in ("age_from", "age_under"):
             if data.get(prefix) is not None and not data.get(f"{prefix}_unit"):
                 self.add_error(f"{prefix}_unit", "Choose the unit of this age.")
+            if (
+                data.get(f"{prefix}_unit")
+                and data.get(prefix) is None
+                and prefix not in self.errors
+            ):
+                self.add_error(prefix, AGE_WITHOUT_AMOUNT)
         if data.get("low") is None and data.get("high") is None and "low" not in self.errors:
             self.add_error("low", "Give a low limit, a high limit or both.")
         start, end = data.get("valid_from"), data.get("valid_to")
@@ -254,13 +311,22 @@ class IntervalFilter(SearchFilter):
     status = forms.ChoiceField(required=False, choices=STATUS_CHOICES, label="Status")
 
 
-class IntervalPreviewForm(StyledForm, forms.Form):
-    """Which interval applies to a subject: read by GET, so a preview is a link."""
+class _MarkedChoiceField(forms.ModelChoiceField):
+    """A choice of records, retired ones offered and marked as such."""
 
-    test = forms.ModelChoiceField(
+    def label_from_instance(self, obj):
+        return _retired(str(obj), obj)
+
+
+class IntervalPreviewForm(StyledForm, forms.Form):
+    """Which interval applies to a subject: read by GET, so a preview is a link. Retired tests,
+    species and breeds are offered too, marked, so that the preview answers for a past day as
+    the selector does."""
+
+    test = _MarkedChoiceField(
         queryset=Test.objects.none(), empty_label="Choose a test", label="Test"
     )
-    species = forms.ModelChoiceField(
+    species = _MarkedChoiceField(
         queryset=Species.objects.none(), empty_label="Choose a species", label="Species"
     )
     sex = forms.ChoiceField(
@@ -276,14 +342,12 @@ class IntervalPreviewForm(StyledForm, forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["test"].queryset = Test.objects.filter(
-            Exists(
-                Component.objects.filter(
-                    test=OuterRef("pk"), kind=ResultKind.NUMERIC, is_active=True
-                )
-            )
-        ).order_by("name", "pk")
-        self.fields["species"].queryset = offered_species()
-        self.fields["breed"].choices = _breed_choices("Unknown or not listed")
+            Exists(Component.objects.filter(test=OuterRef("pk"), kind=ResultKind.NUMERIC))
+        ).order_by("-is_active", "name", "pk")
+        self.fields["species"].queryset = Species.objects.order_by(
+            "-is_active", "common_name", "pk"
+        )
+        self.fields["breed"].choices = _breed_choices("Unknown or not listed", retired=True)
         self.fields["age_unit"].initial = AgeUnit.YEARS
 
     def clean_breed(self):
@@ -294,6 +358,14 @@ class IntervalPreviewForm(StyledForm, forms.Form):
         breed, species = data.get("breed"), data.get("species")
         if breed and species and breed.species_id != species.pk:
             self.add_error("breed", f"Choose a breed of {species}, or Unknown.")
+        sex = data.get("sex")
+        if species and sex and sex not in {value for value, _label in sex_choices(species)}:
+            offered = ", ".join(
+                label.lower() for value, label in sex_choices(species) if value != Sex.UNKNOWN
+            )
+            self.add_error(
+                "sex", f"{species.common_name} does not use castrated and spayed: choose {offered}."
+            )
         if data.get("age") is not None and not data.get("age_unit"):
             self.add_error("age_unit", "Choose the unit of the age.")
         data["on"] = data.get("on") or today()

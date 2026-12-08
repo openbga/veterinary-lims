@@ -129,8 +129,10 @@ def test_a_sealed_demo_of_the_previous_release_migrates_seeds_and_resets(demo_en
 
 
 # 0001's refusal, or, when the test catalog holds records, the refusal of its later migrations
-# (unapplied first), which guards the same way.
-REFUSED = r"catalog\.000[134]_\w+ cannot be unapplied"
+# (unapplied first), which guards the same way. Reference intervals (0005, 0006) come later still
+# and guard the same way: with the demonstration's intervals or their history, theirs refuses
+# first.
+REFUSED = r"catalog\.000[13456]_\w+ cannot be unapplied"
 
 
 @pytest.mark.django_db(transaction=True)

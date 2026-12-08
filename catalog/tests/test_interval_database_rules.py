@@ -69,6 +69,13 @@ def interval(setting, **details):
     )
 
 
+def db_today():
+    """The database's own date, which its rules about ends read (migration 0006)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT CURRENT_DATE")
+        return cursor.fetchone()[0]
+
+
 def raw(sql, params=()):
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute(sql, params)
@@ -125,7 +132,7 @@ def test_what_an_interval_is_never_changes(setting, column, value):
 
 def test_the_source_and_end_can_change_and_the_end_is_never_removed(setting):
     kept = interval(setting)
-    ReferenceInterval.objects.filter(pk=kept.pk).update(source="Corrected", valid_to=DAY)
+    ReferenceInterval.objects.filter(pk=kept.pk).update(source="Corrected", valid_to=db_today())
     with pytest.raises(IntegrityError, match="never removed"):
         ReferenceInterval.objects.filter(pk=kept.pk).update(valid_to=None)
 
@@ -147,10 +154,13 @@ def test_an_equal_match_inserted_with_sql_is_refused(setting):
 
 
 def test_moving_an_end_into_an_equal_match_with_sql_is_refused(setting):
-    first = interval(setting, valid_to=datetime.date(2026, 2, 1))
-    raw_insert(setting, valid_from=datetime.date(2026, 2, 1))
+    end = db_today() + datetime.timedelta(days=10)
+    first = interval(setting, valid_to=end)
+    raw_insert(setting, valid_from=end)
     with pytest.raises(IntegrityError, match="same specificity"):
-        ReferenceInterval.objects.filter(pk=first.pk).update(valid_to=datetime.date(2026, 3, 1))
+        ReferenceInterval.objects.filter(pk=first.pk).update(
+            valid_to=end + datetime.timedelta(days=30)
+        )
 
 
 @pytest.mark.parametrize(
@@ -183,11 +193,14 @@ def test_only_numeric_components_and_breeds_of_the_species(setting):
 def test_a_components_unit_does_not_change_while_an_interval_has_no_end(setting):
     kept = interval(setting)
     other = Unit.objects.create(code="G-L", symbol="×10⁹/L")
-    with pytest.raises(IntegrityError, match="has no end"):
+    with pytest.raises(IntegrityError, match="has not ended"):
         raw(
             "UPDATE catalog_component SET unit_id = %s WHERE id = %s", [other.pk, kept.component_id]
         )
-    ReferenceInterval.objects.filter(pk=kept.pk).update(valid_to=DAY)
+    # Ended on the database's yesterday: reached in every zone, so the unit may change.
+    ReferenceInterval.objects.filter(pk=kept.pk).update(
+        valid_to=db_today() - datetime.timedelta(days=1)
+    )
     Component.objects.filter(pk=kept.component_id).update(unit=other)
 
 

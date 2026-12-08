@@ -271,8 +271,16 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
 
 
 @pytest.mark.django_db(transaction=True)
-def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_works(demo_env):
-    call_command("seed_demo", verbosity=0)
+def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_works(
+    demo_env, monkeypatch
+):
+    # Seeded without the demonstration's reference intervals, whose own guard (0006) would
+    # otherwise refuse first: this test is about 0004's guard.
+    import catalog.demo_intervals
+
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
+        call_command("seed_demo", verbosity=0)
     seeded = stored_rows(TEST_CATALOG_MODELS)
     assert all(seeded.values())
     audit = stored_rows((AuditEvent,))

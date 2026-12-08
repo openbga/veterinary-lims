@@ -22,14 +22,16 @@ from catalog.intervals import (
     update_interval,
 )
 from catalog.lab_tests import add_component, create_test, update_component
-from catalog.models import ResultKind, Section, Unit
+from catalog.models import Component, ResultKind, Section, Unit
 from catalog.selectors import interval_for as selector_interval_for
 from core.models import AuditEvent
 
 from .conftest import NOT_KEEPERS
 
-DAY = datetime.date(2026, 1, 1)
-TODAY = datetime.date(2026, 6, 15)
+# The laboratory's real day: the database checks ends against its own date (migration 0006), so
+# these tests keep the dates they rely on relative to it.
+TODAY = intervals.today()
+DAY = TODAY - datetime.timedelta(days=165)
 
 
 @pytest.fixture(autouse=True)
@@ -203,17 +205,18 @@ def test_age_ranges_include_their_lower_age_and_exclude_their_upper(add, wbc, do
 @pytest.mark.parametrize(
     ("day", "expected"),
     [
-        (datetime.date(2025, 12, 31), None),
+        (TODAY - datetime.timedelta(days=166), None),
         (DAY, "old"),
-        (datetime.date(2026, 2, 28), "old"),
-        (datetime.date(2026, 3, 1), "new"),  # the old one's end is the new one's first day
-        (datetime.date(2030, 1, 1), "new"),
+        (TODAY - datetime.timedelta(days=107), "old"),
+        # The old one's end is the new one's first day.
+        (TODAY - datetime.timedelta(days=106), "new"),
+        (TODAY + datetime.timedelta(days=1296), "new"),
     ],
 )
 def test_days_in_use_include_the_first_and_exclude_the_end(add, wbc, dog, day, expected):
     made = {
-        "old": add(valid_to=datetime.date(2026, 3, 1)),
-        "new": add(valid_from=datetime.date(2026, 3, 1), low="6.0"),
+        "old": add(valid_to=TODAY - datetime.timedelta(days=106)),
+        "new": add(valid_from=TODAY - datetime.timedelta(days=106), low="6.0"),
     }
     assert answer(wbc, dog, on=day) == made.get(expected)
 
@@ -270,10 +273,10 @@ def test_float_ages_and_non_date_days_are_refused(add, wbc, dog):
             {"age_from": 1, "age_from_unit": "years"},
             {"age_under": 13, "age_under_unit": "months"},
         ),
-        ({}, {"valid_from": datetime.date(2027, 1, 1)}),
+        ({}, {"valid_from": TODAY + datetime.timedelta(days=200)}),
         (
-            {"valid_to": datetime.date(2026, 7, 1)},
-            {"valid_from": datetime.date(2026, 6, 30)},
+            {"valid_to": TODAY + datetime.timedelta(days=16)},
+            {"valid_from": TODAY + datetime.timedelta(days=15)},
         ),
     ],
 )
@@ -293,15 +296,21 @@ def test_two_intervals_that_would_match_a_subject_equally_are_refused(add, first
         ({"age_under": 1, "age_under_unit": "years"}, {"age_from": 1, "age_from_unit": "years"}),
         ({"age_under": 12, "age_under_unit": "months"}, {"age_from": 1, "age_from_unit": "years"}),
         ({}, {"age_from": 1, "age_from_unit": "years"}),
-        ({"valid_to": datetime.date(2026, 7, 1)}, {"valid_from": datetime.date(2026, 7, 1)}),
+        (
+            {"valid_to": TODAY + datetime.timedelta(days=16)},
+            {"valid_from": TODAY + datetime.timedelta(days=16)},
+        ),
         # Ended on its first day: it never applied, so it matches nothing.
-        ({"valid_to": DAY, "valid_from": DAY}, {}),
+        ("withdrawn", {}),
     ],
 )
-def test_intervals_that_differ_in_specificity_or_never_meet_are_kept(add, first, second):
-    if first.get("valid_to") == DAY:
-        interval = add(valid_to=datetime.date(2026, 1, 2))
-        ReferenceInterval.objects.filter(pk=interval.pk).update(valid_to=DAY)
+def test_intervals_that_differ_in_specificity_or_never_meet_are_kept(add, keeper, first, second):
+    if first == "withdrawn":
+        start = TODAY + datetime.timedelta(days=5)
+        interval = add(valid_from=start)
+        update_interval(
+            actor=keeper, interval_id=interval.pk, expected_revision=1, reason="x", valid_to=start
+        )
     else:
         add(**first)
     add(**second)
@@ -325,15 +334,15 @@ def test_another_species_or_component_never_conflicts(add, keeper, cat, blood_co
 
 
 def test_moving_an_end_later_into_another_interval_is_refused(add, keeper):
-    first = add(valid_to=datetime.date(2026, 7, 1))
-    add(valid_from=datetime.date(2026, 7, 1))
+    first = add(valid_to=TODAY + datetime.timedelta(days=16))
+    add(valid_from=TODAY + datetime.timedelta(days=16))
     with pytest.raises(ValidationError, match="Another interval already applies"):
         update_interval(
             actor=keeper,
             interval_id=first.pk,
             expected_revision=1,
             reason="Extend",
-            valid_to=datetime.date(2026, 8, 1),
+            valid_to=TODAY + datetime.timedelta(days=47),
         )
 
 
@@ -580,12 +589,24 @@ def test_a_components_unit_does_not_change_while_an_interval_has_not_ended(add, 
     update_interval(
         actor=keeper, interval_id=interval.pk, expected_revision=1, reason="Unit", valid_to=TODAY
     )
+    # Ended today: the database, with only its own date, cannot yet be sure it has been reached
+    # everywhere, so the service says when the unit can change instead of the database refusing.
+    with pytest.raises(ValidationError, match="from tomorrow"):
+        update_component(
+            actor=keeper, component_id=wbc.pk, expected_revision=1, reason="x", unit=other
+        )
+    assert Component.objects.get(pk=wbc.pk).unit_id != other.pk
+
+
+def test_a_components_unit_changes_once_every_interval_ended_before_yesterday(add, keeper, wbc, db):
+    other = Unit.objects.create(code="G-L", symbol="×10⁹/L")
+    ended = add(valid_to=TODAY - datetime.timedelta(days=2))
     update_component(
         actor=keeper, component_id=wbc.pk, expected_revision=1, reason="Unit", unit=other
     )
     assert add(valid_from=TODAY).unit == other
-    interval.refresh_from_db()
-    assert interval.unit.symbol == "×10³/µL"  # the ended one keeps the unit it was kept in
+    ended.refresh_from_db()
+    assert ended.unit.symbol == "×10³/µL"  # the ended one keeps the unit it was kept in
 
 
 def test_other_component_changes_are_not_held_up_by_intervals(add, keeper, wbc):

@@ -575,7 +575,16 @@ two saves at once are decided one after the other, whatever path makes them. Wha
 applies to, its limits, unit and first day never change and no interval is deleted
 (`catalog/migrations/0006_reference_interval_rules.py`): only the source text is corrected and an
 end given, today or later, so ending is the only way an interval stops applying and a result that
-names one always finds it. A result copies the limits and unit it was compared with. The product
+names one always finds it. "Today" is the laboratory's day in the `TIME_ZONE` setting
+(`catalog.intervals.today`), whatever zone is active on the thread. The database has only its own
+date, within a day of any laboratory's, so its rules are conservative where the services are
+exact: it refuses an end set earlier than its yesterday, a change to an end on its tomorrow or
+earlier, and a component's unit change while an interval has no end or one later than its
+yesterday, and so may refuse for up to a day what the services allow. The services and the
+equal-match trigger refuse a save at an isolation stricter than READ COMMITTED (the rule of
+`core.preferences`), where a check under a lock reads a snapshot older than the lock. Every change
+goes through the services: a direct SQL update is not a supported correction, and it neither
+advances an interval's revision nor records an audit event. A result copies the limits and unit it was compared with. The product
 ships no intervals ([open decision](roadmap.md#open-decisions) 2); the demonstration's carry
 `is_demo`, and every page that shows one says "Demonstration values".
 

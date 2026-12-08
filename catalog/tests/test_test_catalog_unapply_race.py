@@ -42,13 +42,18 @@ def applied():
         return [row[0] for row in cursor.fetchall()]
 
 
+# Reference intervals' trigger on catalog_component (0006), which the reverse to 0003 drops
+# first, as it may on an empty database: not one of 0004's rules.
+LATER_TRIGGERS = ("catalog_component_interval_unit",)
+
+
 def rules():
     """The triggers on the test catalog's tables (0004's rules)."""
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal "
-            "AND tgrelid::regclass::text = ANY(%s)",
-            [list(TEST_CATALOG_TABLES)],
+            "AND tgrelid::regclass::text = ANY(%s) AND NOT tgname = ANY(%s)",
+            [list(TEST_CATALOG_TABLES), list(LATER_TRIGGERS)],
         )
         return cursor.fetchone()[0]
 
@@ -110,7 +115,7 @@ def test_a_list_committed_while_0004s_guard_waits_refuses_the_reverse_and_keeps_
             commit=True,
         )
         assert outcome is not None and f"catalog.{RULES} cannot be unapplied" in str(outcome)
-        assert applied()[-1] == RULES
+        assert RULES in applied()  # later migrations (reference intervals) may have gone first
         assert rules() == rules_before  # no trigger dropped
         race_list = ChoiceList.objects.get(code="RACE")
         events = AuditEvent.objects.filter(
@@ -136,7 +141,7 @@ def test_a_list_rolled_back_while_0004s_guard_waits_lets_the_reverse_go_ahead(ma
         assert not ChoiceList.objects.exists()
     finally:
         migrate()
-    assert applied()[-1] == RULES and rules() > 0
+    assert RULES in applied() and rules() > 0
 
 
 @pytest.mark.django_db(transaction=True)

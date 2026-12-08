@@ -49,15 +49,15 @@
       "items": [
         {
           "label": "Test",
-          "description": "Required. The tests that have at least one active numeric component."
+          "description": "Required. The tests that have at least one numeric component, active ones first; a retired test is offered too, marked (retired), so the preview can answer for a past day."
         },
         {
           "label": "Species",
-          "description": "Required. Active species."
+          "description": "Required. Every species, active ones first; a retired species is marked (retired)."
         },
         {
           "label": "Sex",
-          "description": "Optional. Unknown, Male, Female, Castrated male or Spayed female. Unknown matches only intervals with no sex. Male matches male and castrated animals, Female matches female and spayed animals."
+          "description": "Optional. Unknown, Male, Female, Castrated male or Spayed female. Unknown matches only intervals with no sex. Male matches male and castrated animals, Female matches female and spayed animals. For a species that does not use castrated and spayed, choosing either is refused on the field."
         },
         {
           "label": "Age",
@@ -69,7 +69,7 @@
         },
         {
           "label": "Breed",
-          "description": "Optional. Unknown or not listed, or an active breed grouped under its species. A breed of another species than the one chosen is refused: Choose a breed of the species, or Unknown. An unknown breed matches only intervals with no breed."
+          "description": "Optional. Unknown or not listed, or a breed grouped under its species; retired breeds and those of a retired species are offered too, marked (retired). A breed of another species than the one chosen is refused: Choose a breed of the species, or Unknown. An unknown breed matches only intervals with no breed."
         },
         {
           "label": "On",
@@ -84,7 +84,7 @@
     {
       "title": "Intervals that apply",
       "paragraphs": [
-        "Under the title the page repeats the test, the species and the day. It lists one row for each active numeric component of the test, in print order. Inactive components and components that are not numeric are not listed. When any interval shown is a demonstration value the page shows the Demonstration values notice."
+        "Under the title the page repeats the test, the species and the day. It lists one row for each numeric component of the test, active ones first in print order, a retired one marked (retired), since a result entered before it was retired still has an interval. Components that are not numeric are not listed. When any interval shown, under Interval that applies or Also matched, is a demonstration value the page shows the Demonstration values notice."
       ],
       "items": [
         {
@@ -105,7 +105,7 @@
         },
         {
           "label": "Also matched",
-          "description": "The less specific intervals that also match the animal on the day, most specific first, each opening its page; a dash when there are none. The interval that applies was preferred to them."
+          "description": "The less specific intervals that also match the animal on the day, most specific first, each opening its page and marked Demonstration values when invented; a dash when there are none. The interval that applies was preferred to them."
         },
         {
           "label": "No interval applies",

@@ -8,6 +8,11 @@ interval keeps naming what it was compared with:
   exactly as typed, its unit, its first day, whether it is a demonstration value, and who added it
   when, never change. Its source text can be corrected. Its end, once given, is never removed. No
   interval is ever deleted: ending is the only way one stops applying.
+- What applied on a day already past is not rewritten. The database has no laboratory clock, only
+  its own date (CURRENT_DATE), and a laboratory's day is within one day of it in any zone, so the
+  database refuses conservatively: an end set earlier than CURRENT_DATE - 1, and any change to an
+  end on CURRENT_DATE + 1 or earlier (it may already have been reached in the laboratory's zone).
+  It may refuse for up to a day what catalog.intervals, the exact rule, would allow.
 - An interval is added only to a numeric component, in the component's unit, and a breed it names
   is a breed of its species.
 - Two intervals of one component and species that would match the same subject on the same day
@@ -15,9 +20,15 @@ interval keeps naming what it was compared with:
   overlapping age ranges or both with none) are refused when the second is added or its end moved.
   The check holds the component's row (FOR NO KEY UPDATE) first, as catalog.intervals does, so two
   such intervals saved at the same time are decided one after the other and the second is refused.
-- A component's unit does not change while one of its intervals has no end, so the limits and the
-  results entered against the component stay in one unit.
-- A limit has at most 6 decimal places and 12 digits before the point.
+- A component's unit does not change while one of its intervals has no end, or an end later than
+  CURRENT_DATE - 1, so the limits and the results entered against the component stay in one unit.
+  This may refuse for up to a day after an interval has ended in the laboratory's zone;
+  catalog.intervals.check_unit_change is the exact rule.
+- The equal-match check is sound only when each statement sees what the previous holder of the
+  component's lock committed: it refuses at an isolation stricter than READ COMMITTED (the rule of
+  core.preferences), saying why.
+- A limit and an age bound are finite numbers; a limit has at most 6 decimal places and 12 digits
+  before the point.
 
 Functions are this migration's own (named catalog_refinterval_*): nothing here depends on another
 migration's functions. reset_demo, and the test runner's flush, empty the table with TRUNCATE,
@@ -89,6 +100,20 @@ BEGIN
         RAISE EXCEPTION 'A reference interval''s end, once given, is never removed.'
             USING ERRCODE = 'check_violation';
     END IF;
+    -- No laboratory clock here: CURRENT_DATE is within a day of any laboratory's day, so these
+    -- refuse conservatively, up to a day earlier than catalog.intervals, which is exact.
+    IF NEW.valid_to IS DISTINCT FROM OLD.valid_to THEN
+        IF OLD.valid_to IS NOT NULL AND OLD.valid_to <= CURRENT_DATE + 1 THEN
+            RAISE EXCEPTION 'A reference interval''s end within a day of today, or past, no '
+                'longer moves: it may already have been reached.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.valid_to < CURRENT_DATE - 1 THEN
+            RAISE EXCEPTION 'A reference interval''s end is not set earlier than yesterday: what '
+                'applied on a day already past is not rewritten.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -107,6 +132,16 @@ DECLARE
     breed_species bigint;
     other bigint;
 BEGIN
+    -- The check below reads under the component's lock, which shows a writer what the previous
+    -- holder committed only at READ COMMITTED; at a stricter isolation it reads a snapshot taken
+    -- before the lock and could miss an equal interval saved meanwhile.
+    IF current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted')
+    THEN
+        RAISE EXCEPTION 'Reference intervals are saved only at READ COMMITTED isolation: at % '
+            'the check for an equal interval reads a snapshot older than the component''s lock.',
+            upper(current_setting('transaction_isolation'))
+            USING ERRCODE = 'invalid_transaction_state';
+    END IF;
     -- Every save of an interval's matching or dates holds its component first, so that two
     -- saves for one component are decided one after the other.
     SELECT kind, unit_id INTO component_kind, component_unit
@@ -161,10 +196,13 @@ CREATE FUNCTION catalog_refinterval_component_unit() RETURNS trigger AS $$
 BEGIN
     IF NEW.unit_id IS DISTINCT FROM OLD.unit_id AND EXISTS (
         SELECT 1 FROM catalog_referenceinterval
-        WHERE component_id = NEW.id AND valid_to IS NULL
+        WHERE component_id = NEW.id AND (valid_to IS NULL OR valid_to > CURRENT_DATE - 1)
     ) THEN
+        -- CURRENT_DATE - 1: an end on the database's yesterday has been reached in every zone.
+        -- This may refuse for up to a day after an interval has ended in the laboratory's zone;
+        -- catalog.intervals.check_unit_change is the exact rule.
         RAISE EXCEPTION 'A component''s unit does not change while one of its reference '
-            'intervals has no end.'
+            'intervals has not ended.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
@@ -192,11 +230,23 @@ ALTER TABLE catalog_referenceinterval
     ADD CONSTRAINT refinterval_low_digits
         CHECK (low IS NULL OR (scale(low) <= 6 AND abs(low) < 1000000000000)),
     ADD CONSTRAINT refinterval_high_digits
-        CHECK (high IS NULL OR (scale(high) <= 6 AND abs(high) < 1000000000000));
+        CHECK (high IS NULL OR (scale(high) <= 6 AND abs(high) < 1000000000000)),
+    ADD CONSTRAINT refinterval_limits_finite
+        CHECK (
+            (low IS NULL OR low NOT IN ('NaN', 'Infinity', '-Infinity'))
+            AND (high IS NULL OR high NOT IN ('NaN', 'Infinity', '-Infinity'))
+        ),
+    ADD CONSTRAINT refinterval_ages_finite
+        CHECK (
+            (age_from_days IS NULL OR age_from_days NOT IN ('NaN', 'Infinity', '-Infinity'))
+            AND (age_under_days IS NULL OR age_under_days NOT IN ('NaN', 'Infinity', '-Infinity'))
+        );
 """
 
 DROP = """
 ALTER TABLE catalog_referenceinterval
+    DROP CONSTRAINT IF EXISTS refinterval_ages_finite,
+    DROP CONSTRAINT IF EXISTS refinterval_limits_finite,
     DROP CONSTRAINT IF EXISTS refinterval_high_digits,
     DROP CONSTRAINT IF EXISTS refinterval_low_digits;
 DROP TRIGGER IF EXISTS catalog_component_interval_unit ON catalog_component;

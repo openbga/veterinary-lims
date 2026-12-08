@@ -12,13 +12,15 @@ runs, so the demonstration shows the same states after each reset.
 
 import datetime
 
-from django.utils import timezone
+from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from accounts.models import User
 from animals.models import Breed, Species
 
 from .interval_models import ReferenceInterval
 from .intervals import create_interval, update_interval
+from .intervals import today as intervals_today
 from .models import Component
 
 SEED_ACTOR = "demo_supervisor"
@@ -72,67 +74,90 @@ SCHEDULED = (("CHEM", "K", "CAT", ("3.5", "5.4"), ("3.6", "5.5")),)
 
 def seed_reference_intervals(ctx):
     """Add the demonstration's reference intervals once, when there are none and the demonstration
-    tests are there (a laboratory's own catalog gets none)."""
+    tests are there (a laboratory's own catalog gets none).
+
+    Each interval is added in its own savepoint, through the services, so that what the
+    laboratory has changed since the demonstration's catalog was seeded decides: an interval the
+    services refuse (a retired component, test, species or breed, a breed or species no longer
+    there, a conflict with an interval the laboratory added) is left out, and the rest are added.
+    Nothing the laboratory changed is changed. How many were left out is reported."""
     if ReferenceInterval.objects.exists():
         return
     components = {
-        (test, code): component
-        for test, code, component in (
-            (component.test.code, component.code, component)
-            for component in Component.objects.filter(
-                test__code__in=("CBC", "CHEM"), kind="numeric"
-            ).select_related("test")
-        )
+        (component.test.code, component.code): component
+        for component in Component.objects.filter(
+            test__code__in=("CBC", "CHEM"), kind="numeric"
+        ).select_related("test")
     }
-    needed = {(test, code) for test, code, *_rest in DEMO_INTERVALS + REPLACED + SCHEDULED}
-    if not needed <= set(components):
+    if not components:
         return
     actor = User.objects.get(username=SEED_ACTOR)
     species = {animal.code: animal for animal in Species.objects.filter(code__in=("DOG", "CAT"))}
-    if set(species) != {"DOG", "CAT"}:
-        return
-    today = timezone.localdate()
+    today = intervals_today()
     in_use_from = today - datetime.timedelta(days=365)
+    planned, made = 0, []
 
     def add(test, code, animal, low, high, valid_from, valid_to=None, **subject):
+        """The interval added, or None when the laboratory's records leave it out."""
+        nonlocal planned
+        planned += 1
         breed = subject.pop("breed", None)
+        if (test, code) not in components or animal not in species:
+            return None
         if breed:
             breed = Breed.objects.filter(species=species[animal], name=breed).first()
             if breed is None:  # a laboratory set up before the demonstration's breeds
                 return None
-        return create_interval(
-            actor=actor,
-            component=components[test, code],
-            species=species[animal],
-            breed=breed,
-            low=low,
-            high=high,
-            source=SOURCE,
-            valid_from=valid_from,
-            valid_to=valid_to,
-            is_demo=True,
-            reason=REASON,
-            **subject,
-        )
+        try:
+            with transaction.atomic():
+                interval = create_interval(
+                    actor=actor,
+                    component=components[test, code],
+                    species=species[animal],
+                    breed=breed,
+                    low=low,
+                    high=high,
+                    source=SOURCE,
+                    valid_from=valid_from,
+                    valid_to=valid_to,
+                    is_demo=True,
+                    reason=REASON,
+                    **subject,
+                )
+        except ValidationError:
+            return None
+        made.append(interval)
+        return interval
 
-    made = []
     for test, code, animal, low, high, subject in DEMO_INTERVALS:
-        made.append(add(test, code, animal, low, high, in_use_from, **dict(subject)))
+        add(test, code, animal, low, high, in_use_from, **dict(subject))
     for test, code, animal, old, new in REPLACED:
-        made.append(
-            add(test, code, animal, *old, today - datetime.timedelta(days=730), in_use_from)
-        )
-        made.append(add(test, code, animal, *new, in_use_from))
+        add(test, code, animal, *old, today - datetime.timedelta(days=730), in_use_from)
+        add(test, code, animal, *new, in_use_from)
     next_month = today + datetime.timedelta(days=30)
     for test, code, animal, now, later in SCHEDULED:
         current = add(test, code, animal, *now, in_use_from)
-        update_interval(
-            actor=actor,
-            interval_id=current.pk,
-            expected_revision=current.revision,
-            reason="Demonstration seed: replaced by the new analyser's limits next month",
-            valid_to=next_month,
+        if current is not None:
+            try:
+                with transaction.atomic():
+                    update_interval(
+                        actor=actor,
+                        interval_id=current.pk,
+                        expected_revision=current.revision,
+                        reason="Demonstration seed: replaced by the new analyser's limits next "
+                        "month",
+                        valid_to=next_month,
+                    )
+            except ValidationError:
+                current = None
+        if current is not None:
+            add(test, code, animal, *later, next_month)
+        else:
+            planned += 1  # the replacement is left out with what it replaces
+    left_out = planned - len(made)
+    if left_out and ctx.stdout is not None:
+        ctx.stdout.write(
+            f"Reference intervals: {left_out} of {planned} demonstration intervals left out, "
+            "as the laboratory's records refuse them."
         )
-        made.append(current)
-        made.append(add(test, code, animal, *later, next_month))
-    ctx.created["reference_intervals"] = [interval for interval in made if interval]
+    ctx.created["reference_intervals"] = made

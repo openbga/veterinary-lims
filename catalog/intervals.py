@@ -44,18 +44,22 @@ locks a test, so the two never wait for each other in a circle.
 
 from datetime import date
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from animals.models import Breed, Species
 from animals.vocabulary import DAYS_PER_UNIT, NEUTERED_SEXES, AgeUnit, Sex, sex_choices
 from core.audit import record_event, snapshot
+from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
 from .interval_models import (
     AGE_DECIMALS,
+    AGE_WHOLE_DIGITS,
     LIMIT_DECIMALS,
     LIMIT_WHOLE_DIGITS,
     IntervalSex,
@@ -117,12 +121,46 @@ UNIT_IN_USE = (
     "This component has reference intervals that have not ended. End them, as of today at the "
     "latest, before changing its unit, then add intervals in the new unit."
 )
+UNIT_ENDED_LATELY = (
+    "One of this component's reference intervals ended within the last day. Its unit can change "
+    "from tomorrow, once the end has been reached in every time zone."
+)
 SOURCE_MAX = ReferenceInterval._meta.get_field("source").max_length
+UNIT_CHANGED = (
+    "This component's unit is now {unit}, not the one shown when the form was opened. Check the "
+    "limits are in {unit}, choose the component again and save."
+)
+AGE_WITHOUT_AMOUNT = "Give the age for this unit, or clear the unit."
+END_NEAR = (
+    "This end is within a day of the database's date, so it may already have been reached in "
+    "another time zone and can no longer be moved. Leave it as it is."
+)
+ISOLATION = (
+    "Reference intervals are saved only at READ COMMITTED isolation: at a stricter level the "
+    "check for an interval that would match the same animals reads a snapshot taken before the "
+    "component's lock, and could miss one saved meanwhile."
+)
+DEMO_MARK = "Demonstration values"
+# create_interval's unit_shown when the caller did not say which unit it showed.
+UNSHOWN = object()
 
 
 def today():
-    """The laboratory's date now (TIME_ZONE)."""
-    return timezone.localdate()
+    """The laboratory's day now: the date in the deployment's TIME_ZONE setting, whatever zone
+    is active on the thread. Every default, end check and "has it ended" decision of reference
+    intervals reads it."""
+    return timezone.now().astimezone(ZoneInfo(settings.TIME_ZONE)).date()
+
+
+def _require_read_committed():
+    """Refuse the change at an isolation stricter than READ COMMITTED (core.preferences'
+    rule): the equal-match check reads under the component's lock, which is sound only when
+    each statement sees what the previous holder committed. The database refuses the same
+    (migration 0006)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError(ISOLATION)
 
 
 # Matching
@@ -186,6 +224,10 @@ def matches(interval, *, species, sex, age_days, breed, on):
         and age_matches(interval, age_days)
         and (interval.breed_id is None or interval.breed_id == _id(breed))
     )
+
+
+def _date(value):
+    return value if isinstance(value, date) else date.fromisoformat(value)
 
 
 def _id(record):
@@ -353,7 +395,10 @@ def describe(interval):
     days = f"from {interval.valid_from:%Y-%m-%d}"
     if interval.valid_to:
         days += f" until {interval.valid_to:%Y-%m-%d}"
-    return f"{subject_label(interval)}, {limits_label(interval)}, {days}"
+    limits = limits_label(interval)
+    if interval.is_demo:
+        limits += f" ({DEMO_MARK})"
+    return f"{subject_label(interval)}, {limits}, {days}"
 
 
 # Checks
@@ -372,21 +417,25 @@ def _limit(value, field):
         raise ValidationError({field: "Enter a number."}) from None
     if not value.is_finite():
         raise ValidationError({field: "Enter a number."})
+    # The size is judged before an exponent is written out: 1E+1000 is refused, not expanded.
+    if value and value.adjusted() >= LIMIT_WHOLE_DIGITS:
+        raise ValidationError(
+            {field: f"Use {LIMIT_WHOLE_DIGITS} digits or fewer before the point."}
+        )
     exponent = value.as_tuple().exponent
     if exponent > 0:
         value = value.quantize(Decimal(1))
     elif -exponent > LIMIT_DECIMALS:
         raise ValidationError({field: f"Use {LIMIT_DECIMALS} decimal places or fewer."})
-    if abs(value) >= Decimal(10) ** LIMIT_WHOLE_DIGITS:
-        raise ValidationError(
-            {field: f"Use {LIMIT_WHOLE_DIGITS} digits or fewer before the point."}
-        )
-    return value
+    # PostgreSQL keeps no negative zero: -0.000 is stored, shown and audited as 0.000.
+    return value.copy_abs() if value.is_zero() else value
 
 
 def _age_days(amount, unit, field):
     """An age typed as `amount` `unit`s, as days; None when no amount is given."""
     if amount is None or amount == "":
+        if unit:
+            raise ValidationError({field: AGE_WITHOUT_AMOUNT})
         return None, ""
     if isinstance(amount, float):
         raise TypeError("Give an age as a Decimal or text, never a float.")
@@ -396,6 +445,9 @@ def _age_days(amount, unit, field):
         raise ValidationError({field: "Enter a number."}) from None
     if not amount.is_finite() or amount < 0:
         raise ValidationError({field: "Enter an age of zero or more."})
+    if amount and amount.adjusted() >= AGE_WHOLE_DIGITS:
+        raise ValidationError({field: f"Use {AGE_WHOLE_DIGITS} digits or fewer for an age."})
+    amount = amount.copy_abs() if amount.is_zero() else amount
     if -amount.as_tuple().exponent > AGE_DECIMALS:
         raise ValidationError({field: f"Use {AGE_DECIMALS} decimal places or fewer."})
     if unit not in AgeUnit.values:
@@ -482,12 +534,17 @@ def create_interval(
     valid_to=None,
     reason="",
     is_demo=False,
+    unit_shown=UNSHOWN,
 ):
     """Add a reference interval for a numeric component of an active test, in the component's
     unit. `age_from` and `age_under` are amounts of their units, as typed (6 and months).
     Refused when another interval would match some subject equally (see the module docstring).
-    `is_demo` marks the demonstration's invented values; only the demonstration seed sets it."""
+    `is_demo` marks the demonstration's invented values; only the demonstration seed sets it.
+    `unit_shown` is the id of the component's unit (None for none) the caller showed beside the
+    limits it took; when the component's unit is another by the time it is locked, nothing is
+    saved."""
     actor = _held_keeper(actor)
+    _require_read_committed()
     if component is None:
         raise ValidationError({"component": "Choose the component."})
     if species is None:
@@ -507,6 +564,9 @@ def create_interval(
     held = _held_component(_id(component))
     if held.kind != ResultKind.NUMERIC:
         raise ValidationError({"component": NOT_NUMERIC})
+    if unit_shown is not UNSHOWN and _id(unit_shown) != held.unit_id:
+        unit = held.unit.symbol if held.unit_id else "no unit"
+        raise ValidationError({"component": UNIT_CHANGED.format(unit=unit)})
     if not held.is_active:
         raise ValidationError({"component": COMPONENT_RETIRED})
     if not held.test.is_active:
@@ -568,6 +628,7 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
         raise ValidationError(FIXED)
     reason = _reason(reason)
     actor = _held_keeper(actor)
+    _require_read_committed()
     component_id = (
         ReferenceInterval.objects.filter(pk=interval_id)
         .values_list("component_id", flat=True)
@@ -603,7 +664,16 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
         raise ValidationError(NO_CHANGE)
     _refuse_conflicts(interval)
     interval.revision += 1
-    interval.save(update_fields=["source", "valid_to", "revision"])
+    try:
+        with transaction.atomic():
+            interval.save(update_fields=["source", "valid_to", "revision"])
+    except IntegrityError:
+        # The database's own day may be one ahead of the laboratory's: it refuses to move an end
+        # it cannot be sure has not been reached (migration 0006). The service's rule is exact;
+        # this is the only change it allows that the database may still refuse.
+        if before["valid_to"] is not None and interval.valid_to != _date(before["valid_to"]):
+            raise ValidationError({"valid_to": END_NEAR}) from None
+        raise
     record_event(
         actor=actor,
         action="referenceinterval.updated",
@@ -617,13 +687,22 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
 
 def check_unit_change(component, unit_id):
     """Refuse changing `component`'s unit to `unit_id` while one of its intervals has not ended
-    by today. catalog.lab_tests.update_component calls it holding the component's row; the
-    database refuses the change while one has no end at all (migration 0006)."""
+    by the laboratory's today: the exact rule. catalog.lab_tests.update_component calls it
+    holding the component's row. The database, which has only its own date, refuses while one
+    has an end later than its yesterday (migration 0006); an interval that ended within that day
+    is refused here too, with a message saying when the unit can change, rather than by the
+    database."""
     if getattr(component, "unit_id", None) == unit_id:
         return
     day = today()
-    open_intervals = ReferenceInterval.objects.filter(component_id=component.pk).exclude(
-        valid_to__lte=day
-    )
-    if open_intervals.exists():
+    intervals = ReferenceInterval.objects.filter(component_id=component.pk)
+    if intervals.exclude(valid_to__lte=day).exists():
         raise ValidationError({"unit": UNIT_IN_USE})
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT EXISTS (SELECT 1 FROM catalog_referenceinterval WHERE component_id = %s "
+            "AND valid_to > CURRENT_DATE - 1)",
+            [component.pk],
+        )
+        if cursor.fetchone()[0]:
+            raise ValidationError({"unit": UNIT_ENDED_LATELY})

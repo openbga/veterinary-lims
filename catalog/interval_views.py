@@ -25,7 +25,9 @@ from .interval_forms import (
     IntervalForm,
     IntervalPreviewForm,
     component_label,
+    component_value,
     numeric_components,
+    whole_number,
 )
 from .interval_models import ReferenceInterval
 from .models import Component, ResultKind
@@ -169,9 +171,10 @@ def interval_detail(request, pk):
 def interval_create(request):
     require_catalog_keeper(request.user)
     initial = {}
-    chosen = request.GET.get("component", "")
-    if chosen.isdigit() and numeric_components().filter(pk=chosen).exists():
-        initial["component"] = chosen
+    chosen = whole_number(request.GET.get("component"))
+    prefilled = numeric_components().filter(pk=chosen).first() if chosen is not None else None
+    if prefilled is not None:
+        initial["component"] = component_value(prefilled)
     form = IntervalForm(request.POST if request.method == "POST" else None, initial=initial)
     list_url = reverse("catalog:interval-list")
     if request.method == "POST" and form.is_valid():
@@ -228,8 +231,8 @@ def interval_edit(request, pk):
         current = ReferenceInterval.objects.filter(pk=interval.pk).values_list(
             "revision", flat=True
         )
-        posted = form.data.get("expected_revision", "")
-        if posted.isdigit() and int(posted) != current.first():
+        posted = whole_number(form.data.get("expected_revision"))
+        if posted is not None and posted != current.first():
             form.add_error(None, intervals.INTERVAL_CHANGED)
     title = f"Edit interval: {interval.component.name}"
     return render(
@@ -275,10 +278,11 @@ def interval_preview(request):
                 "breed": data["breed"],
                 "on": data["on"],
             }
+            # Retired components too, marked: the selector still answers for them on a past day.
             components = (
-                Component.objects.filter(test=data["test"], kind=ResultKind.NUMERIC, is_active=True)
+                Component.objects.filter(test=data["test"], kind=ResultKind.NUMERIC)
                 .select_related("unit")
-                .order_by("order", "code", "pk")
+                .order_by("-is_active", "order", "code", "pk")
             )
             for component in components:
                 found = intervals.applicable_intervals(
@@ -292,7 +296,8 @@ def interval_preview(request):
                 rows.append(
                     {
                         "component": component,
-                        "label": component_label(component),
+                        "label": component_label(component)
+                        + ("" if component.is_active else " (retired)"),
                         "applies": found[0] if found else None,
                         "passed_over": found[1:],
                     }
@@ -303,7 +308,11 @@ def interval_preview(request):
             "asked": asked,
             "subject": subject,
             "rows": rows,
-            "any_demo": any(row["applies"] and row["applies"].is_demo for row in rows),
+            "any_demo": any(
+                shown.is_demo
+                for row in rows
+                for shown in ([row["applies"]] if row["applies"] else []) + list(row["passed_over"])
+            ),
             "demo_notice": DEMO_NOTICE,
             "list_url": reverse("catalog:interval-list"),
             **roles,
