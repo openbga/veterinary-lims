@@ -5,9 +5,10 @@ the record's revision and records an attributed audit event in the same transact
 Lock order of a receipt, fitted into the one animals.services documents: the acting account and
 the account named as receiver, both held as an actor is (accounts.acting.hold_actors, in the
 order of their gates, and scope, so animals.services.create_animal reuses the reading); each
-organization's identifier lock (animals.services.hold_identifiers) for the new animals that carry
-identifiers, by organization id; the submitting, owner and bill-to organizations FOR SHARE; the
-submitting site and veterinarian FOR SHARE; the chosen animals FOR SHARE; the numbering settings
+organization's identifier lock (animals.services.hold_identifiers) of the new animals, with or
+without identifiers (create_animal takes it for every new animal), by organization id; the
+submitting, owner and bill-to organizations FOR SHARE; the submitting site and veterinarian FOR
+SHARE; the chosen animals FOR SHARE; the numbering settings
 FOR SHARE; the accession counter (accessions.numbering.take_number); then each new animal through
 create_animal (its species and breed FOR SHARE, its row, its identifiers, the animal counter).
 The two counters are taken in the order of their tables' names (core.numbering): the accession
@@ -462,7 +463,9 @@ def receive_accession(
     receiver_id = actor.pk if received_by is None else _key(received_by, "received_by", User)
     with _holding_accounts(actor, receiver_id) as (current, receiver):
         current = _check_role(current, require_receiver)
-        hold_animal_identifiers(row["client_id"] for row in rows if row.get("identifiers"))
+        # create_animal takes its organization's identifier lock for every new animal, with or
+        # without identifiers (animals.services): all of them here, first, before any row lock.
+        hold_animal_identifiers(row["client_id"] for row in rows)
         values.setdefault("received_at", timezone.now())
         accession = Accession(
             submitter_id=submitter_id, created_by=current, received_by_id=receiver_id, **values

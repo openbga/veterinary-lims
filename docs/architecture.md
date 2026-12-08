@@ -616,8 +616,8 @@ later consistent subject.
 
 `accessions.services.receive_accession` takes its locks in the order `animals.services` documents:
 the acting account and the account named as receiver, held as an actor is (`hold_actors` and
-`scope`, which `create_animal` reuses), the identifier lock of each organization a new animal with
-identifiers goes under, the submitting, owner and bill-to organizations, the site and veterinarian
+`scope`, which `create_animal` reuses), the identifier lock of each organization a new animal goes under
+(with or without identifiers, as `create_animal` takes it), the submitting, owner and bill-to organizations, the site and veterinarian
 and the chosen animals FOR SHARE, the numbering settings, the accession counter, and then each new
 animal through `create_animal` (its species and breed, the animal counter), with the owner's name
 and the day of an estimate taken from the submission. All of the services' use of

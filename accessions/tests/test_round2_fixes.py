@@ -16,6 +16,7 @@ from accessions.services import (
     STRICTER_ISOLATION,
     cancel_accession,
     correct_accession,
+    receive_accession,
     update_numbering,
 )
 from animals.models import Animal
@@ -240,3 +241,42 @@ def test_a_time_in_the_skipped_hour_is_refused_and_a_forged_default_is_not_trust
     data = typed(cs, clinic, rex, now, "2026-03-10T07:00", utc(2026, 3, 10, 11).isoformat())
     assert client.post(receive_url(clinic), data).status_code == 200
     assert Accession.objects.count() == 1
+
+
+# --- Lock order after the animals item's last change --------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_receipts_with_and_without_identified_new_animals_at_once_never_deadlock(make_user):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from animals.models import Species
+    from clients.models import Client
+
+    from .test_database import other_thread
+
+    actors = [make_user(f"cs{n}", "client_services") for n in range(4)]
+    clinic = Client.objects.create(name="Example Clinic", organization_type="companion_practice")
+    dog = Species.objects.create(code="DOG", common_name="Dog", group="canine")
+    today = timezone.localdate()
+    start = threading.Barrier(4)
+
+    def worker(n):
+        start.wait(15)
+        for i in range(5):
+            # create_animal takes the organization's identifier lock with or without
+            # identifiers: half the receipts' new animals carry one, half do not.
+            identifiers = [("ear_tag", f"W{n}-{i}")] if (n + i) % 2 else []
+            receive_accession(
+                actor=actors[n],
+                submitter_id=clinic.pk,
+                new_animals=[{"client_id": clinic.pk, "species": dog, "identifiers": identifiers}],
+                collected_on=today,
+                route="courier",
+            )
+
+    with ThreadPoolExecutor(4) as pool:
+        for future in [other_thread(pool, lambda n=n: worker(n)) for n in range(4)]:
+            future.result(90)
+    assert Accession.objects.count() == 20 and Animal.objects.count() == 20
