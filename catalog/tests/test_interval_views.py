@@ -349,8 +349,8 @@ def test_the_list_keeps_its_query_budget(client, keeper, numeric, dog, make_user
         response = client.get(reverse("catalog:interval-list"), {"per_page": 25})
     assert response.status_code == 200
     assert len(response.context["page_obj"]) == 25
-    # A count and the page of intervals (read once) with their component, test, species, breed and unit;
-    # the rest is the frame's own (session, roles, preferences).
+    # A count and the page of intervals, each read with its component, test, species, breed and
+    # unit; the rest is the frame's own (session, roles, preferences).
     catalog = [query["sql"] for query in queries if "catalog_" in query["sql"]]
     assert len(catalog) <= 3, catalog
     assert len(queries) <= 40

@@ -39,7 +39,7 @@ its changes are in this page's history.
   {% endfill %}
 
 {% panel title="Components" heading_id="components-heading" count=components|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_keep_catalog and test.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:component-create' test.pk %}">Add component</a>{% endif %}{% endfill %}
+  {% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:interval-list' %}?test={{ test.pk }}">Reference intervals</a>{% if can_keep_catalog and test.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:component-create' test.pk %}">Add component</a>{% endif %}{% endfill %}
   {% if can_keep_catalog and not test.is_active %}<p class="vr-muted small">Reactivate the test to add components.</p>{% endif %}
   {% list_results items=components empty_title="No components yet" empty_body="Add the lines this test's result reports, in the order they are printed." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
