@@ -55,10 +55,10 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions. Planned: cancels orders; opens amendments; places holds |
-| Technologist | Records animals and their identifiers. Planned: records specimen condition, orders tests, enters results from worklists |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens and keeps the rejection reasons. Planned: cancels orders; opens amendments; places holds |
+| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt. Planned: orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions. Planned: records specimens, rejects specimens, orders tests |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects specimens. Planned: orders tests |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
 
@@ -110,7 +110,7 @@ requests that client services receive into accessions
 ## Entities and relationships
 
 **Planned**, apart from the client records above, species and breeds, animals with their
-identifiers, and accessions with their animals.
+identifiers, and accessions with their animals and specimens.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -134,7 +134,7 @@ Accession --< Charge line --> Invoice
 | Group | Organization, premises, kind, species, production class | One species per group |
 | Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, clinical history, status | Built. A number is never reused; the number and the submitting organization never change; details are corrected with a reason; cancelled with a reason, never deleted |
 | Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built for animals (groups are planned). A copy taken when the accession is received, so later edits to the animal do not change it; a corrected collection date works the age again from the copied date of birth or estimate |
-| Specimen | Identifier, subject, type, containers, collection date, coolant state, container problems, decision (accepted, accepted with deviation, rejected) with reason, parent | Identifiers extend the accession number and are never reused |
+| Specimen | Identifier, subject, type, containers, collection date, coolant state, container problems, decision (accepted, accepted with deviation, rejected) with reason, parent | Built, apart from the parent (derived specimens are planned). Identifiers extend the accession number and are never reused; a pending or rejected specimen takes no tests; corrected with a reason, never deleted |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
 | Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
@@ -145,12 +145,12 @@ Accession --< Charge line --> Invoice
 
 ## Identifiers
 
-Accession and animal numbers are built; the others are **Planned** with the items that use them.
+Accession, animal and specimen numbers are built; the others are **Planned** with the items that use them.
 
 | Identifier | Form | Rule |
 | --- | --- | --- |
 | Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Built. Given when the accession is received; never reused, a cancelled accession keeps it; the year is the year of receipt in the laboratory's time zone |
-| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Printed on labels as text, Code 128 and QR |
+| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation. Planned: derived specimens, and printing on labels as text, Code 128 and QR |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
 | Invoice number | `INV-000123` | Given at issue |
@@ -207,10 +207,14 @@ The demonstration's intervals are invented and marked as demonstration values wh
 Client services or a supervisor opens the accession when the submission arrives, and it takes its
 number at once. The submitting organization and veterinarian, owner or producer, bill-to party,
 client reference, purpose of testing, collection date, time received, who received it, the route and
-the history are recorded, with the animals. Each specimen is accepted, accepted with a deviation, or
+the history are recorded, with the animals. Client services, a technologist or a supervisor records each
+specimen of an animal: its type, the number of containers, its collection date where it differs, the
+coolant as found on arrival and any container problems (broken, leaked, unlabelled, wrong tube). Each
+specimen is accepted, accepted with a deviation, or
 rejected with a reason. A deviation is recorded with whether the client was consulted and asked for
 testing to go ahead, and the report states which results it may affect. A rejected specimen takes no
-tests and is listed on the report. Corrections after receipt need a reason and keep the first values.
+tests and is listed on the report. A specimen may wait for its decision; until it is accepted it takes
+no tests. Corrections after receipt need a reason and keep the first values.
 
 ### Ordering
 
@@ -341,7 +345,7 @@ Each requirement below is built by exactly one roadmap item.
 | 4 | A test catalog by species with result components | Test catalog with result components ([built](roadmap.md#built)) |
 | 5 | Reference intervals by species, sex, age and breed | Reference intervals by species, sex and age ([built](roadmap.md#built)) |
 | 6 | An accession with submitter, owner, bill-to, purpose, receipt details and animals, numbered at once | [Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals) |
-| 7 | Specimen condition on receipt, deviations and rejection | [Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection) |
+| 7 | Specimen condition on receipt, deviations and rejection | Specimens, condition on receipt and rejection ([built](roadmap.md#built)) |
 | 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | [Order tests on specimens](roadmap.md#order-tests-on-specimens) |
 | 9 | Numeric, choice and text results with the interval applied and kept | [Enter results with species reference intervals](roadmap.md#enter-results-with-species-reference-intervals) |
 | 10 | Independent review by an authorized person who did not enter the results | [Independent review of results](roadmap.md#independent-review-of-results) |
