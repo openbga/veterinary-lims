@@ -12,7 +12,7 @@ The project is at its first milestone: the frame that this work builds on. Acces
 specimens, tests, results, review and reports are planned and not in the repository yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
-[Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
+[Project site](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
 
 ## What you can do today
 
