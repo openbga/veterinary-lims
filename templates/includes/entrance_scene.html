@@ -1,0 +1,18 @@
+{% comment %}
+Decorative entrance illustration (the sign-in page's left side): a wheat-gold morning sky with the
+headline, a country town on a rise where the diagnostic laboratory stands among its clients (an
+animal clinic with a sample cooler on its step, a barn with a silo, a farmhouse, a meadow with
+sheep and a cow): courier vans bring submissions in and cartons of supplies are stacked by the
+laboratory's door. The art is a CSS background (app.css .vr-scene): static/img/entrance/
+scene-light.svg or scene-dark.svg by the page's data-bs-theme, built by
+tools/entrance_scene/build.py. No script; the sky colour shows while it loads. The art is a
+background, so assistive technology skips it; the headline and subline are plain paragraphs (not
+headings: the page's heading is "Sign in") and are read first, before the sign-in panel. Below
+992px the whole scene, text included, is not shown.
+{% endcomment %}
+<div class="vr-scene">
+  <div class="vr-scene-headline">
+    <p class="vr-scene-title">Every submission, in good order</p>
+    <p class="vr-scene-sub">Client practices, producers and agencies, their submissions and results, kept by your veterinary diagnostic laboratory in one place.</p>
+  </div>
+</div>

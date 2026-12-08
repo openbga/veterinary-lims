@@ -1,0 +1,78 @@
+/* Entrance scene palette: the --sc-* colours for morning (light) and evening (dark), and the
+   classes the scene's shapes use. build.py embeds one theme's block plus the classes in each SVG.
+   Chestnut: warm taupe hills, a wheat-gold sky low on the horizon, olive trees and fields, a
+   chestnut-trimmed laboratory with the paw-and-drop mark, a barn, sheep and a cow. */
+
+/* theme: light */
+svg {
+  --sc-sky-top: #efe6dc; --sc-sky-mid: #f6efe7; --sc-sky-low: #f9dfc6; --sc-glow: #f5c08f; --sc-sun: #fff1e0;
+  --sc-cloud: #fdf9f5; --sc-cloud-o: 0.85; --sc-day: 1; --sc-night: 0;
+  --sc-ridge1: #e0d3c6; --sc-ridge2: #d0c0b0; --sc-haze: #f4ece3;
+  --sc-hill1: #bba796; --sc-trees1: #9e8b7a; --sc-hill2: #a9927f;
+  --sc-bldg-far: #dacdbf; --sc-bldg: #f8f1ea; --sc-roof: #9a4824; --sc-door: #86401f; --sc-awning: #e3a24f;
+  --sc-band: #d8b190; --sc-frame: #8d7b6c; --sc-chimney: #ad9886; --sc-steam: #fbf7f3;
+  --sc-barn: #c0673f; --sc-silo: #e6dbcf; --sc-fence: #f8f1ea;
+  --sc-wool: #fdfaf6; --sc-animal: #4a3a32;
+  --sc-lab: #fcf8f4; --sc-lab-wing: #f1e6dc; --sc-lab-trim: #86401f;
+  --sc-emblem: #86401f; --sc-paw: #fdf6f1; --sc-flask-fill: #f3c98b; --sc-mast: #86401f;
+  --sc-window: #c9b7a6; --sc-window-lit: #ad927b;
+  --sc-road-line: #f4ece4; --sc-van: #fdf9f6; --sc-tyre: #4a3a32; --sc-hub: #dacdbf;
+  --sc-box: #ddbb95; --sc-box-tape: #c99c70;
+  --sc-street: #bcab9b; --sc-meadow-far: #b9b48a; --sc-meadow-near: #9f9a6d; --sc-path: #ebdfd2;
+  --sc-trunk: #6a5446; --sc-leaf1: #6f7650; --sc-leaf2: #858c5f; --sc-leaf3: #a0a676; --sc-grass: #7d7d55;
+  --sc-moon: #f6efe8; --sc-star: #ffffff; --sc-grain-o: 0.14;
+  /* Headline */
+  --sc-headline: #2c1d15; --sc-subline: #5c4a3f;
+}
+
+/* theme: dark */
+svg {
+  --sc-sky-top: #15100d; --sc-sky-mid: #1d1511; --sc-sky-low: #35231a; --sc-glow: #5c3a28; --sc-sun: #f6eee8;
+  --sc-cloud: #2e221c; --sc-cloud-o: 0.55; --sc-day: 0; --sc-night: 1;
+  --sc-ridge1: #2c211b; --sc-ridge2: #261d18; --sc-haze: #2e231d;
+  --sc-hill1: #211a16; --sc-trees1: #19130f; --sc-hill2: #1d1713;
+  --sc-bldg-far: #2c221d; --sc-bldg: #3c2f28; --sc-roof: #5e4030; --sc-door: #f3c98b; --sc-awning: #9a6a35;
+  --sc-band: #4f3a2e; --sc-frame: #4c3d34; --sc-chimney: #30251f; --sc-steam: #3c3029;
+  --sc-barn: #5a3424; --sc-silo: #3a2e27; --sc-fence: #4a3b32;
+  --sc-wool: #6e5f55; --sc-animal: #120d0b;
+  --sc-lab: #46362d; --sc-lab-wing: #3d2f27; --sc-lab-trim: #e3a581;
+  --sc-emblem: #e3a581; --sc-paw: #2a1509; --sc-flask-fill: #fdf6f1; --sc-mast: #e3a581;
+  --sc-window: #2c211b; --sc-window-lit: #f3b77f;
+  --sc-road-line: #3f3029; --sc-van: #4f3c31; --sc-tyre: #0f0b09; --sc-hub: #5e4030;
+  --sc-box: #6e5242; --sc-box-tape: #57402f;
+  --sc-street: #271d18; --sc-meadow-far: #1f1d18; --sc-meadow-near: #171612; --sc-path: #2c2522;
+  --sc-trunk: #15100f; --sc-leaf1: #1a1c14; --sc-leaf2: #22251a; --sc-leaf3: #2c3021; --sc-grass: #2f3122;
+  --sc-moon: #f6eee8; --sc-star: #ffffff; --sc-grain-o: 0.18;
+  /* Headline */
+  --sc-headline: #f5ede7; --sc-subline: #c8b7ab;
+}
+
+/* Fill classes */
+.sc-s-sky-top { stop-color: var(--sc-sky-top); } .sc-s-sky-mid { stop-color: var(--sc-sky-mid); }
+.sc-s-sky-low { stop-color: var(--sc-sky-low); } .sc-s-glow { stop-color: var(--sc-glow); }
+.sc-s-moon { stop-color: var(--sc-moon); } .sc-s-haze { stop-color: var(--sc-haze); }
+.sc-day { opacity: var(--sc-day); } .sc-night { opacity: var(--sc-night); }
+.sc-sun { fill: var(--sc-sun); } .sc-moonface { fill: var(--sc-moon); } .sc-star { fill: var(--sc-star); }
+.sc-cloud { fill: var(--sc-cloud); opacity: var(--sc-cloud-o); }
+.sc-ridge1 { fill: var(--sc-ridge1); } .sc-ridge2 { fill: var(--sc-ridge2); }
+.sc-hill1 { fill: var(--sc-hill1); } .sc-trees1 { fill: var(--sc-trees1); } .sc-hill2 { fill: var(--sc-hill2); }
+.sc-bldg-far { fill: var(--sc-bldg-far); } .sc-bldg { fill: var(--sc-bldg); } .sc-roof { fill: var(--sc-roof); }
+.sc-door { fill: var(--sc-door); } .sc-awning { fill: var(--sc-awning); } .sc-band { fill: var(--sc-band); }
+.sc-frame { stroke: var(--sc-frame); } .sc-chimney { fill: var(--sc-chimney); }
+.sc-steam { fill: var(--sc-steam); opacity: 0.8; }
+.sc-barn { fill: var(--sc-barn); } .sc-silo { fill: var(--sc-silo); } .sc-fence { stroke: var(--sc-fence); }
+.sc-wool { fill: var(--sc-wool); } .sc-animal { fill: var(--sc-animal); }
+.sc-animal-line { stroke: var(--sc-animal); fill: none; }
+.sc-lab { fill: var(--sc-lab); } .sc-lab-wing { fill: var(--sc-lab-wing); } .sc-lab-trim { fill: var(--sc-lab-trim); }
+.sc-emblem { fill: var(--sc-emblem); } .sc-paw { fill: var(--sc-paw); } .sc-flask-fill { fill: var(--sc-flask-fill); }
+.sc-mast { fill: var(--sc-mast); }
+.sc-window { fill: var(--sc-window); } .sc-window-lit { fill: var(--sc-window-lit); }
+.sc-road-line { stroke: var(--sc-road-line); } .sc-van { fill: var(--sc-van); }
+.sc-tyre { fill: var(--sc-tyre); } .sc-hub { fill: var(--sc-hub); }
+.sc-box { fill: var(--sc-box); } .sc-box-tape { fill: var(--sc-box-tape); }
+.sc-street { fill: var(--sc-street); } .sc-meadow-far { fill: var(--sc-meadow-far); }
+.sc-meadow-near { fill: var(--sc-meadow-near); } .sc-path { fill: var(--sc-path); }
+.sc-trunk { fill: var(--sc-trunk); } .sc-leaf1 { fill: var(--sc-leaf1); } .sc-leaf2 { fill: var(--sc-leaf2); }
+.sc-leaf3 { fill: var(--sc-leaf3); opacity: 0.9; }
+.sc-grass { stroke: var(--sc-grass); stroke-width: 1.2; }
+.sc-grainlayer { opacity: var(--sc-grain-o); mix-blend-mode: soft-light; }

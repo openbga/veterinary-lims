@@ -1,0 +1,319 @@
+# OpenBGA Veterinary LIMS operations
+
+Use the [installation guide](../README.md) to set up the application. The procedures below
+cover recovery, access controls and the optional public demonstration.
+
+## What is protected
+
+PostgreSQL holds the application state, including accounts and MFA credentials, client
+records, tickets and conversations, form answers, attachment bytes, lab logos and audit
+events. Back up the entire database. The container filesystem is disposable.
+
+Keep the database backup encrypted and restrict access. It contains the authentication
+secrets and recovery codes stored by django-allauth. Back up the deployment configuration
+and secret keys separately in a secret manager. Reusing the deployment's secret key on
+recovery preserves signed sessions, tokens and the seal used by a demonstration database.
+
+The database enforces restrictions on updating and deleting history. A database owner or
+superuser can change the schema or disable triggers. Restrict database administration and
+keep separately protected backups.
+
+## Decisions the operator must make
+
+Set recovery time and recovery point objectives, backup retention, an encrypted off-provider
+destination and a restore-test schedule. Check that the provider's plan meets those
+objectives. Give each person a separate account so that audit events and independent
+complaint reviews identify the people involved.
+
+## Take a backup
+
+Use PostgreSQL 17 client tools. Configure connection details using PostgreSQL service
+definitions and a protected password file. The examples use service names `veterinary_lims_source`
+and `veterinary_lims_restore`. Give the second service its own empty database on an isolated
+instance. Confirm the database and host before running a restore.
+
+```sh
+pg_dump --dbname=service=veterinary_lims_source --format=directory --jobs=4 --no-owner --file=veterinary-lims.dump
+```
+
+Encrypt and copy the backup to its destination. Record the time, application revision and
+database version. To compare source and restored counts, suspend writes while taking the
+dump and recording the source counts. Queries issued separately from the dump can otherwise
+see a different snapshot.
+
+## Restore into an isolated database
+
+```sh
+pg_restore --exit-on-error --no-owner --no-privileges --jobs=4 \
+  --dbname=service=veterinary_lims_restore veterinary-lims.dump
+```
+
+Use a role with permission to create the objects in the empty database. Grant the application
+role its usual privileges before testing. A provider's point-in-time recovery can also
+supply an isolated restored database.
+
+## Verify the restore
+
+1. Start the same application revision with its database connection pointed at the restore.
+   Keep outbound mail disabled. Run `python manage.py migrate --check`.
+2. Compare these counts with the source summary taken while writes were suspended. An
+   installation that captures additional business records can include their tables too.
+
+   ```sql
+   select 'accounts', count(*) from accounts_user
+   union all select 'organizations', count(*) from clients_client
+   union all select 'tickets', count(*) from desk_servicerequest
+   union all select 'entries', count(*) from desk_requestentry
+   union all select 'attachments', count(*) from attachments_attachment
+   union all select 'audit events', count(*) from core_auditevent
+   union all select 'access records', count(*) from core_accessrecord;
+   ```
+3. Check stored files and logos. Both queries should return zero.
+
+   ```sql
+   select count(*) from attachments_attachment a
+   left join attachments_attachmentblob b on b.attachment_id = a.id
+   where b.data is null or octet_length(b.data) <> a.size
+      or encode(sha256(b.data), 'hex') <> a.sha256;
+   select count(*) from core_lablogo where encode(sha256(image), 'hex') <> sha256;
+   ```
+4. Compare non-internal triggers against the original database and verify the restore
+   serves `/ready/`. Sign in, open a known ticket and download an attachment using an
+   account entitled to read it. Record the result of the drill.
+
+## Recover production
+
+For a bad application release, check whether the previous revision works with the current
+schema before redeploying it. Restoring an older database discards newer writes.
+
+For data loss, stop writes and retain the damaged database. Restore to a separate database,
+verify it and reconcile records created since the backup with the laboratory. Switch the
+application to the verified database. Keep the old copy for the laboratory's recovery and
+retention requirements.
+
+## Security settings
+
+Setup > Security settings shows administrators the values this deployment runs with, among them
+the session limits, the failed sign-in limit, `SECURE_HSTS_SECONDS`, `CONTENT_SECURITY_POLICY` and
+whether email sign-in codes are available. The session limits are set on that page; deployment
+settings are changed on the host, not on that page. The page compares the configuration files as they were when the application started, so
+restart the application after changing them, and do not replace them while it starts or runs.
+Bytecode compiled in unchecked-hash mode is not compared with its source, so do not ship the
+configuration that way. The [safeguards reference](safeguards.md) separates what the application does from what
+stays with the laboratory and its host.
+
+## Marking a password as compromised during an upgrade
+
+A superuser marks a password as compromised in the admin console. Only server processes running a
+release that has this feature know about marks: while a deployment is still replacing processes of
+an earlier release, or after rolling back to one, a process of the earlier release lets the marked
+password sign in on its own and serves that session, and a password set there does not lift the
+mark (set it again once the deployment has finished). A process of this release ends such a session
+at its next request for a page there. Mark passwords once every process runs the new release, and check open
+marks after a rollback; for an urgent case while processes are being replaced, also clear Active on
+the account until the deployment has finished, which every release refuses at sign-in. Reversing the `accounts` migration 0008 deletes every mark, open or lifted,
+with the copies of the marked passwords' stored hashes; the audit events stay. Removing a password
+hasher from `PASSWORD_HASHERS` that a mark's stored hash uses stops that password being refused as
+a new one; Security settings then reports the setting as changed.
+
+## Sign-in history
+
+The `accounts` migration 0009 adds the table `accounts_signinevent`, the column
+`accounts_accountsession.factor` (with a database default, so a release still running during the
+upgrade keeps signing people in) and database triggers: the database writes each session's
+sign-in and sign-out to the history, and refuses to change or delete an entry. A session started by
+the earlier release while the deployment runs shows its sign-in without what it proved. The
+history starts at the upgrade: a session open then shows only its sign-out. While the deployment
+replaces the earlier release's processes, the failed attempts they handle, and the refusals they
+make without starting a session, are not in the history (the earlier release's sign-in log may
+have some of them); a sign-in such a process refuses by starting its session ended (a password
+marked as compromised, given alone) is, since the database writes it. Refusals by the failed
+sign-in limit add at most one entry a minute for each account, step and address, so a flood of
+refused attempts does not add a row each. A wrong password or code that is checked adds one entry
+to the history of the account it is recorded for (at sign-in, a wrong password whose name matches
+no account, or several, adds none; on re-authentication it belongs to the signed-in person). At
+sign-in the failed sign-in limit bounds the passwords and the second factor's codes checked, and
+each emailed sign-in allows a few wrong codes in all, resends included; the account menu's Change
+password has a limit of its own (five a minute for each account), and the admin console's own
+Change password has none. Entries are kept, with
+no retention period and no setting to remove them; accounts are deactivated, not deleted, and an
+account deleted by other means leaves its history in place, under its id. Do not delete accounts:
+if one were deleted and the account id sequence then reset (Django's `loaddata` does), a new
+account could be given the deleted one's id and would list its entries. Reversing migration 0009 deletes the whole history. The
+browser and address recorded are those the request reported; the address follows
+`ALLAUTH_TRUSTED_PROXY_COUNT` or `ALLAUTH_TRUSTED_CLIENT_IP_HEADER` (see below), so behind a proxy
+without either, every entry shows the proxy's address. The sign-in log gains one line: a sign-in
+whose session starts ended because its account was deactivated while it was under way is logged
+as `signout.deactivated` once that commits (a refusal before any session starts adds no line);
+its other lines are unchanged.
+
+## Access records
+
+The `core` migration 0009 adds the table `core_accessrecord`, a trigger that refuses to change or
+delete a row, and the column `core_auditevent.request_ref` with a database default, so a release
+still running during the upgrade keeps recording change events (without a request ID). A process
+of the new release records the reads it serves from the moment the migration has applied; a process
+of the earlier release, while it still serves requests, records none, so the records are complete
+from the moment no earlier process serves traffic. Change events recorded before the upgrade keep a
+blank request ID.
+
+An access record is written for each ticket page, audit history, Who opened it, Form details or
+complaint form page drawn, each file downloaded, each patient-marked answer or person-level key
+shown and each new ticket opened with Request again, so the table grows by about one row per such
+page view, plus one for each patient-marked answer a portal ticket page shows, plus one for each
+ticket whose entries a client organization's timeline page shows (up to 25 for a page). It holds
+account and ticket ids, two short codes, the file, answer or link id and the request ID, never
+content. Records are kept with no retention period and no setting to remove them; accounts and
+tickets are never deleted by the application, and a record of an account deleted by other means
+stays under its id. If a record cannot be written (the database refuses the insert), the page is
+not sent and the request fails with a server error, logged by `veterinary_lims.request` with its request
+ID. Reversing migration 0009 deletes every access record and every change event's request ID.
+
+This release sends no Django error report: `config/logging.py` replaces Django's handlers,
+including the one that mails `ADMINS`, and with `DEBUG` off the error page shows nothing of the
+request. A deployment that adds a mail handler or another reporter of Django's error report gets
+the request's posted values, the names of uploaded files and the variables of the code that failed,
+which can include ticket text; do not add one where tickets can hold patient information. A
+password asked for again and a sign-in's credentials are hidden from such a report in this
+application's own code, but Django's sign-in passes the password to its authentication backend as
+an argument its report filter does not hide.
+
+## Sign-in limits behind a proxy
+
+Failed sign-ins, password resets and sign-in code requests are rate limited. By default the
+address is the connecting peer. If a proxy serves everyone, requests can share one
+per-address limit. Set `ALLAUTH_TRUSTED_PROXY_COUNT` to the number of trusted proxies
+appending to `X-Forwarded-For`, or set `ALLAUTH_TRUSTED_CLIENT_IP_HEADER` to a header
+your platform overwrites with the visitor's address. Verify the selected value from a known
+client. Make sure visitors cannot supply that value themselves. The counters are kept in the
+database table `veterinary_lims_cache`, which a migration creates, so every worker and instance shares
+them. Their keys are HMACs made with `SECRET_KEY`: the table holds no name or address, and
+rotating the key starts every count afresh. Every write or deletion removes the entries that have
+expired, and none is removed to make room; an expired entry stays until the cache is next
+written, which a sign-in attempt does and opening a page does not. A completed sign-in with a second factor, and a password reset, clear the failures
+counted for their network address, and the reset those counted for the account's email addresses.
+Replacing `CACHES` with a per-process cache would give
+each worker its own counters again, and the Security settings page would say the configuration
+changed. The same setting chooses the address recorded for
+each session at sign-in and shown on Where you are signed in, and for each entry of the sign-in
+history; without it, every session shows the proxy's address.
+
+## Browser security headers
+
+The default Content Security Policy restricts resources to the application's origin.
+The Permissions Policy disables camera, microphone, geolocation, payment and USB access.
+`CONTENT_SECURITY_POLICY` replaces the entire policy. Review any replacement before deployment.
+
+## Request size
+
+The application rejects declared bodies larger than `MAX_REQUEST_BODY_BYTES` (12 MiB
+by default). Configure a body-size limit at the reverse proxy to cover requests without
+a declared length. Attachment type, count and file-size checks also apply in the application.
+
+## HTTPS policy
+
+With `DEBUG=false`, HTTP redirects to HTTPS and cookies are secure. The default
+`SECURE_HSTS_SECONDS` is one hour. Increase it once every applicable host works over HTTPS.
+Enable `SECURE_HSTS_INCLUDE_SUBDOMAINS` only if all subdomains support HTTPS.
+
+## Email
+
+Production mail is disabled until configured. Set the SMTP values in [.env.example](../.env.example)
+and verify delivery with a test account. Store credentials in the host's secret settings.
+Set `PUBLIC_URL` to the external HTTPS origin so sign-in links reach the correct deployment.
+
+Ticket notices include the number, a fixed event description, the laboratory name and a
+sign-in link. Each is recorded with the change and sent after the change commits. An SMTP
+failure leaves the ticket change in place: the notice waits and the scheduled jobs retry it. The
+`veterinary_lims.notifications` logger records each failed attempt with the notice id, the ticket number,
+the recipient's account id and the error's class, never an address or the server's message.
+Administrators see failed notices and those waiting to be retried on the Scheduled jobs page.
+With `EMAIL_BACKEND` set to the dummy backend, notices are recorded as not sent and are never sent
+later, even after mail is configured. `EMAIL_TIMEOUT` (10 seconds by default) bounds how long a
+send waits for the mail server. The attempt right after a change stops at the first notice the
+server does not take, and once one timeout has been spent, so a slow server delays a save (a bulk
+action over many tickets included) by about one timeout, and the rest wait for the scheduled
+jobs. A run of `send_notices` stops after three failed sends in a row and leaves the
+rest for the next run.
+
+## Scheduled jobs
+
+Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
+same image, settings and database as the web service. One run retries waiting notices, sends
+service target notices, closes resolved tickets after the period an administrator sets (none
+by default), counts the nonconformance module's trend rules (`count_trends`, before
+`send_notices`, so the supervisors' notices of a trend it reaches go out in the same run; nothing
+while the module is off) and removes typing kept across a sign-out once 24 hours have passed since
+that sign-out. Without it, notices are still sent once right after each change, nothing else
+happens, a trend rule is counted only when a supervisor saves it, and kept typing is no longer
+given back after its 24 hours but stays in the database until a run removes it.
+
+- Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
+  exits normally.
+- A failed job exits with an error status, so the scheduler can alert. The `veterinary_lims.jobs` logger
+  records each job's counts and any error's class and frames.
+- The Scheduled jobs page (Setup) shows each job's last run and warns when no run started in the
+  last 30 minutes.
+- Use `--job <name>` to run one job by hand, for example `--job send_notices`.
+
+On Render, a cron job with the web service's image works: schedule `*/5 * * * *`, command
+`python manage.py run_scheduled_jobs`, and the web service's `DATABASE_URL`, `SECRET_KEY`,
+`TIME_ZONE` and mail settings. It is a separate paid service that `render.yaml` does not create.
+Deploy it from the same release as the web service.
+
+Upgrade note: clocks already past their target when this release is installed are marked as
+noticed by migration `service_levels.0003`, so the first run does not notify old breaches.
+
+## Logs
+
+`veterinary_lims.request` records the generated request ID, HTTP method, matched route, status
+and duration. Use the `X-Request-ID` response header to correlate an error. Change events
+(`core_auditevent.request_ref`) and access records (`core_accessrecord.request_ref`) keep the same
+ID, so a log line can be matched with what that request changed or read.
+`veterinary_lims.signin` records sign-ins, failures, explicit sign-outs and sessions ended by the session
+limits (`signout.inactivity`, `signout.maximum`), a deactivation (`signout.deactivated`), a new
+password (`signout.new_password`), the person from another of their sessions
+(`signout.signed_out_elsewhere`) or a superuser (`signout.administrator`). Treat usernames as
+personal data. Set access and retention limits for platform and proxy logs too.
+Keep credentials, bodies, URLs carrying tokens and ticket contents out of operational logs.
+
+## Software bill of materials
+
+Each release published on GitHub carries a software bill of materials (SBOM) of the container
+image, in SPDX and CycloneDX formats, and each run of the security checks keeps one for 90 days
+([What is checked](../SECURITY.md#what-is-checked)). It lists the operating-system packages,
+Python, and the Python and browser packages in the image. An image built later, by you or by a
+host that builds from the Dockerfile, can contain newer operating-system packages from the
+updated base image. To describe what you run, generate an SBOM from your own image and scan it,
+from a checkout of the release you deploy (its `.syft.yaml` and `.grype.yaml` apply):
+
+```sh
+mkdir -p build
+syft scan docker:veterinary-lims:local --config .syft.yaml --output cyclonedx-json@1.6=build/veterinary-lims.cdx.json
+grype sbom:build/veterinary-lims.cdx.json --config .grype.yaml
+```
+
+The project's checks cover its source and image, not your host, configuration or network.
+
+## Public demonstration
+
+Use a dedicated deployment with synthetic data. To display shared sign-in credentials,
+run `seed_demo --announce-accounts` with a public `DEMO_PASSWORD` and a different,
+private `DEMO_ADMIN_PASSWORD`. The seed checks that announced accounts have the expected
+permissions, organization and site access. It publishes credentials only when it can verify
+that the demonstration was initialized from an empty database.
+
+For a scheduled reset, set `ALLOW_DEMO_RESET=true` **only on the demonstration reset job**.
+The reset erases application records, including sessions, sign-in history, audit history and access records, and reseeds in
+one transaction. It requires an empty or sealed demonstration database and matching
+migrations. A laboratory initialized with `setup_lab` is ineligible.
+
+`render.demo.yaml` defines an optional paid cron job for an existing demonstration web
+service and database. The job shares their source revision, database connection and signing
+key. Set both demo passwords when configuring it. Its default schedule is 08:00 UTC daily.
+Change the schedule and the public reset notice together. A regular deployment uses
+`render.yaml`; its deploy button creates no reset job.
+
+Deploy each release to the web service and reset job together. If using automatic deploys,
+point both services at the same branch and enable deployment after CI passes. A web deploy
+applies migrations. Seed changes take effect on the next demonstration reset.
