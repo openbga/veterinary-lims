@@ -38,7 +38,7 @@ def test_confirmation_focus_and_saved_reason_remain_readable(page, view):
     password = page.get_by_label("Your password")
     submit = page.get_by_role("button", name="Deactivate", exact=True)
     expect(reason).to_be_focused()
-    expect(page.locator("ul.vr-held")).to_contain_text("E2E bench chemistry")
+    expect(page.locator("ul.vr-held")).to_contain_text("Laboratory supervisor")
     if view.phone:
         assert submit.bounding_box()["height"] >= 44
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
@@ -56,17 +56,3 @@ def test_confirmation_focus_and_saved_reason_remain_readable(page, view):
     saved.scroll_into_view_if_needed()
     assert_text_fits(saved)
     assert page.console_errors == []
-
-
-def test_the_preview_fits_a_long_team_name(page, view):
-    person = make_staff()
-    team = person.team_memberships.get().team
-    team.name = "AnalyticalInstrumentation" + "Reference" * 5
-    team.full_clean()
-    team.save(update_fields=["name"])
-    make_owner()
-    sign_in(page, OWNER, OWNER_PASSWORD)
-    page.goto(f"/admin/accounts/user/{person.pk}/deactivate/")
-    team_line = page.locator("ul.vr-held li").filter(has_text=team.name)
-    expect(team_line).to_have_text(f"Teams: {team.name}")
-    assert_text_fits(team_line)

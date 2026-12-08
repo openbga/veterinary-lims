@@ -6,6 +6,7 @@ from django.urls import reverse
 from accounts.models import User
 from accounts.roles import effective_roles, has_capability, has_role
 from clients.models import Client
+from tests.conftest import CAPABILITY
 
 
 @pytest.mark.django_db
@@ -26,7 +27,7 @@ def test_anonymous_redirect_and_registration_closed(client):
 
 @pytest.mark.django_db
 def test_real_login_and_logout_require_post(client, staff):
-    user = staff("technician", "technical")
+    user = staff("technician", "technologist")
     response = client.post(
         reverse("account_login"), {"login": user.username, "password": "test-password-729!"}
     )
@@ -39,7 +40,7 @@ def test_real_login_and_logout_require_post(client, staff):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("role", ["account_manager", "admin"])
+@pytest.mark.parametrize("role", ["client_services", "admin"])
 def test_client_cannot_read_or_mutate_staff_routes_even_with_group(client, role):
     customer = Client.objects.create(name="Example Clinic")
     user = User.objects.create_user(
@@ -47,7 +48,7 @@ def test_client_cannot_read_or_mutate_staff_routes_even_with_group(client, role)
     )
     group, _ = Group.objects.get_or_create(name=role)
     user.groups.add(group)
-    assert not has_role(user, "account_manager")
+    assert not has_role(user, "client_services")
     client.force_login(user)
     for route in ["client-list", "client-create"]:
         assert client.get(reverse(f"clients:{route}")).status_code == 403
@@ -55,18 +56,19 @@ def test_client_cannot_read_or_mutate_staff_routes_even_with_group(client, role)
 
 
 @pytest.mark.django_db
-def test_admin_has_operational_roles_without_membership_or_capabilities(client, staff):
+def test_admin_has_operational_roles_without_membership_or_capabilities(client, staff, capability):
     admin = staff("admin", "admin")
     assert not admin.is_staff and not admin.is_superuser
     assert effective_roles(admin) == {
         "admin",
         "supervisor",
+        "technologist",
+        "pathologist",
         "client_services",
-        "account_manager",
-        "technical",
+        "billing",
     }
     assert not has_role(admin, "unrecognized_role")
-    assert not has_capability(admin, "view_patient_information")
+    assert not has_capability(admin, CAPABILITY)
     client.force_login(admin)
     page = client.get(reverse("dashboard"))
     assert page.context["user_roles"] == effective_roles(admin)
@@ -78,9 +80,11 @@ def test_admin_has_operational_roles_without_membership_or_capabilities(client, 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    "kind", ["anonymous", "inactive_admin", "client_admin", "superuser", "technical"]
+    "kind", ["anonymous", "inactive_admin", "client_admin", "superuser", "technologist"]
 )
-def test_operational_admin_access_does_not_escape_internal_active_role_boundary(staff, kind):
+def test_operational_admin_access_does_not_escape_internal_active_role_boundary(
+    staff, kind, capability
+):
     from clients.services import create_client
 
     if kind == "anonymous":
@@ -96,12 +100,12 @@ def test_operational_admin_access_does_not_escape_internal_active_role_boundary(
         )
         user.groups.add(Group.objects.get_or_create(name="admin")[0])
     else:
-        user = staff(kind, "technical" if kind == "technical" else "admin")
+        user = staff(kind, "technologist" if kind == "technologist" else "admin")
         if kind == "inactive_admin":
             user.is_active = False
         user.save()
-    assert not has_role(user, "account_manager", "client_services")
-    assert not has_capability(user, "view_patient_information")
+    assert not has_role(user, "supervisor", "client_services")
+    assert not has_capability(user, CAPABILITY)
     with pytest.raises(PermissionDenied):
         create_client(actor=user, name="Unauthorized client", reason="Test")
     assert not Client.objects.filter(name="Unauthorized client").exists()
@@ -112,67 +116,51 @@ def test_csrf_required_for_mutations(staff):
     from django.test import Client as Browser
 
     browser = Browser(enforce_csrf_checks=True)
-    browser.force_login(staff("technician", "technical"))
+    browser.force_login(staff("technician", "technologist"))
     assert browser.post(reverse("clients:client-create"), {}).status_code == 403
 
 
 @pytest.mark.django_db
-def test_capability_is_an_explicit_grant_never_implied_by_a_role(staff):
-    from django.contrib.auth.models import Permission
-
+def test_capability_is_an_explicit_grant_never_implied_by_a_role(staff, capability):
     from accounts.roles import require_capability
 
     supervisor = staff("supervisor", "supervisor")
-    permission = Permission.objects.get(
-        content_type__app_label="accounts", codename="view_patient_information"
-    )
-    assert not has_capability(supervisor, "view_patient_information")
+    permission = capability
+    assert not has_capability(supervisor, CAPABILITY)
     with pytest.raises(PermissionDenied):
-        require_capability(supervisor, "view_patient_information")
+        require_capability(supervisor, CAPABILITY)
     supervisor.user_permissions.add(permission)
     supervisor = User.objects.get(pk=supervisor.pk)  # permission caches live on the instance
-    assert has_capability(supervisor, "view_patient_information")
-    require_capability(supervisor, "view_patient_information")
+    assert has_capability(supervisor, CAPABILITY)
+    require_capability(supervisor, CAPABILITY)
     assert has_role(supervisor, "supervisor")
     supervisor.user_permissions.remove(permission)
-    assert not has_capability(User.objects.get(pk=supervisor.pk), "view_patient_information")
+    assert not has_capability(User.objects.get(pk=supervisor.pk), CAPABILITY)
     with pytest.raises(ValueError):
         has_capability(supervisor, "authorize_release")
 
 
 @pytest.mark.django_db
-def test_capability_can_come_from_a_group(staff):
-    from django.contrib.auth.models import Permission
-
-    technician = staff("technician", "technical")
-    technician.groups.get().permissions.add(
-        Permission.objects.get(
-            content_type__app_label="accounts", codename="view_patient_information"
-        )
-    )
-    assert has_capability(technician, "view_patient_information")
+def test_capability_can_come_from_a_group(staff, capability):
+    technician = staff("technician", "technologist")
+    technician.groups.get().permissions.add(capability)
+    assert has_capability(technician, CAPABILITY)
 
 
 @pytest.mark.django_db
-def test_admin_and_superuser_status_imply_no_capability(staff):
+def test_admin_and_superuser_status_imply_no_capability(staff, capability):
     admin = staff("admin", "admin")
     admin.is_staff = admin.is_superuser = True
     admin.save()
-    assert not has_capability(admin, "view_patient_information")
+    assert not has_capability(admin, CAPABILITY)
 
 
 @pytest.mark.django_db
-def test_capability_does_not_override_client_boundary(db):
-    from django.contrib.auth.models import Permission
-
+def test_capability_does_not_override_client_boundary(db, capability):
     customer = Client.objects.create(name="Example Clinic")
     user = User.objects.create_user("customer", "customer@example.invalid", client=customer)
-    user.user_permissions.add(
-        Permission.objects.get(
-            content_type__app_label="accounts", codename="view_patient_information"
-        )
-    )
-    assert not has_capability(user, "view_patient_information")
+    user.user_permissions.add(capability)
+    assert not has_capability(user, CAPABILITY)
 
 
 @pytest.mark.django_db

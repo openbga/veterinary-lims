@@ -117,11 +117,11 @@ STAFF = [
     "/",
     "/clients/",
     "/clients/new/",
-    "/requests/",
-    "/setup/categories/",
-    "/import/organizations/",
+    "/lab/profile/",
+    "/lab/announcements/",
+    "/lab/security/",
 ]
-PORTAL = ["/portal/", "/portal/requests/", "/portal/forms/"]
+PORTAL = ["/portal/"]
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
@@ -129,8 +129,8 @@ def test_every_control_answers_the_pointer_with_one_cue(page: Page, demo, theme)
     page.emulate_media(color_scheme=theme)
     problems: list = []
     for account, pages, record in (
-        ("demo_admin", STAFF, "/requests/"),
-        ("demo_client", PORTAL, "/portal/requests/"),
+        ("demo_admin", STAFF, "/clients/"),
+        ("demo_client", PORTAL, None),
     ):
         seen: set = set()
         sign_in(page, account, demo.password)
@@ -139,15 +139,16 @@ def test_every_control_answers_the_pointer_with_one_cue(page: Page, demo, theme)
             page.goto(url)
             page.wait_for_load_state("networkidle")
             sweep(page, url, seen, problems)
-        # A record page, with its facts, breadcrumbs and (for staff) the composer's radios.
-        page.goto(record)
-        page.locator("a.vr-row-link").first.click()
-        page.wait_for_load_state("networkidle")
-        sweep(page, f"{record}<record>", seen, problems)
+        # A record page (staff), with its facts, breadcrumbs and panels.
+        if record:
+            page.goto(record)
+            page.locator("a.vr-row-link").first.click()
+            page.wait_for_load_state("networkidle")
+            sweep(page, f"{record}<record>", seen, problems)
         # A menu: its items are links and buttons side by side.
         page.locator(".vr-topbar [data-bs-toggle=dropdown]").last.click()
         page.locator(".vr-topbar .dropdown-menu.show").wait_for()
-        sweep(page, f"{record}<record> account menu", seen, problems)
+        sweep(page, f"{record or account} account menu", seen, problems)
         page.keyboard.press("Escape")
         page.context.clear_cookies()
     assert not problems, "\n".join(problems)
@@ -195,7 +196,7 @@ def test_text_links_underline_and_controls_answer_on_their_surface(page: Page, d
     assert not rest["underlined"] and under["underlined"]
 
     # The quiet button has no fill at rest and takes one on hover, like every other button.
-    page.goto("/import/organizations/")
+    page.goto("/clients/new/")
     rest, under = look_on_hover(page, ".vr-form-actions .btn-link")
     assert not rest["filled"] and under["filled"] and not under["underlined"]
 
@@ -214,11 +215,8 @@ def test_text_links_underline_and_controls_answer_on_their_surface(page: Page, d
         arg=[box.element_handle(), at_rest],
     )
 
-    # The portal's form tiles and its navigation answer with their fill alone.
+    # The portal's navigation answers with its fill alone.
     sign_in(page, "demo_client", demo.password)
     page.wait_for_load_state("networkidle")
-    for control in (".vr-service-tile", ".vr-portal-nav .nav-link:not([aria-current])"):
-        rest, under = look_on_hover(page, control)
-        assert not under["underlined"] and rest["fill"] != under["fill"], control
     rest, under = look_on_hover(page, ".vr-portal-nav .nav-link[aria-current]")
     assert not under["underlined"]

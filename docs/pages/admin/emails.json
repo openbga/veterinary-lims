@@ -3,19 +3,19 @@
   "routes": [
     "admin:account_emailaddress_changelist"
   ],
-  "title": "Authentication email addresses",
+  "title": "Email addresses",
   "purpose": "Look up the email addresses accounts use for sign-in codes and password reset, and whether each is verified.",
   "summary": "Look up the sign-in email addresses of accounts and whether each is verified. This list is read only.",
   "tasks": [
     {
       "title": "Find an account's addresses",
       "steps": [
-        "Search by email, username or name, or filter by primary and verified.",
+        "Type an email, username or name in the search box and select [[Search]], or filter by [[By primary]] and [[By verified]].",
         "Select the address to see its record."
       ]
     },
     {
-      "title": "Help a user with an unverified address",
+      "title": "Help a person with an unverified address",
       "steps": [
         "Ask them to verify it from their own Email addresses page. Addresses cannot be verified here."
       ]
@@ -23,28 +23,28 @@
   ],
   "good_to_know": [
     "Nothing can be added, edited, verified or deleted here.",
-    "These are sign-in addresses, not client contacts.",
-    "Only superusers can open this list."
+    "These are sign-in addresses, not client contacts. An account's own email is edited on its page under Users.",
+    "Only an account with Staff and Superuser status can open this list."
   ],
   "sections": [
     {
       "title": "Access and columns",
       "paragraphs": [
-        "Requires an active account with both Staff and Superuser status. A laboratory admin role, Staff status alone or individual authenticator or email-address model permissions granted to a user or group do not open this page.",
-        "These are Django administration tables, not operational grids. The server uses 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector, Columns dialog, row checkbox or bulk action. Linked sortable headings change order; repeated heading clicks change direction or remove that ordering. The sidebar navigation filter only filters module links, not table records."
+        "Requires an active account with Staff and Superuser status, the deployment owner's access. A laboratory role alone, or Django model permissions given to an account or group, do not open it. Staff and Superuser status open this console only: they give no laboratory role and no capability.",
+        "This is a Django administration list, not an application grid. It shows 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector, Columns dialog, row checkbox or bulk action. A sortable heading changes the order; selecting it again reverses it, and the small cross beside it removes that ordering."
       ],
       "items": [
         {
-          "label": "Email",
-          "description": "Address, opening its read-only record. Sortable."
+          "label": "Email address",
+          "description": "The address, and the link to its read-only record. Sortable."
         },
         {
           "label": "User",
-          "description": "Account the address belongs to. Sortable."
+          "description": "The account the address belongs to. Sortable."
         },
         {
           "label": "Primary",
-          "description": "The account’s preferred address. Sortable."
+          "description": "Whether it is the account's preferred address. Sortable."
         },
         {
           "label": "Verified",
@@ -55,17 +55,16 @@
     {
       "title": "Search and filters",
       "paragraphs": [
-        "Search matches case-insensitive substrings. Space-separated terms must each match at least one field; quote a phrase to match it as one term. Clearing the search restores the full list while keeping filters.",
-        "Sidebar filters use links, with All restoring that filter. Show counts or Hide counts toggles per-option counts, and Clear all filters clears active sidebar restrictions. Filtering applies to all records and resets paging.",
-        "Initial order is newest record identity first."
+        "The sidebar filters are links, and All restores a filter. Show counts or Hide counts toggles the count beside each option, and Clear all filters removes every active filter. Filtering covers all records and returns to the first page.",
+        "The list opens with the newest record first."
       ],
       "items": [
         {
           "label": "Search",
-          "description": "Email, plus the account’s username, first name, last name and account email."
+          "description": "Matches case-insensitive text in the address and in the account's username, first name, last name and email. Space-separated terms must each match one of those; quote a phrase to match it as one term."
         },
         {
-          "label": "primary / verified",
+          "label": "By primary / By verified",
           "description": "All, Yes or No for each flag."
         }
       ]
@@ -73,16 +72,12 @@
     {
       "title": "Read only",
       "paragraphs": [
-        "Addresses cannot be added, edited, verified or deleted here. Account holders manage and verify their own addresses from their own Email addresses page; an account’s own email field is edited on its user record."
+        "Addresses cannot be added, edited, verified or deleted here. Account holders manage and verify their own addresses on their Email addresses page; an account's own email field is edited on its page under Users."
       ]
     }
   ],
   "sources": [
     "accounts/admin.py",
-    "accounts/models.py",
-    "accounts/roles.py",
-    "core/admin.py",
-    "config/settings.py",
-    "uv.lock"
+    "templates/admin/base_site.html"
   ]
 }

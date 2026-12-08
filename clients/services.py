@@ -69,11 +69,11 @@ _OWNERS = "_held_owners"
 
 @contextlib.contextmanager
 def owners_scope(readings):
-    """For a block of work: hold_owners of an account in `readings` ({id: (account, roles)}, held
-    by this transaction before the block, as an import holds the owners its file names) returns
-    that reading and locks nothing again, so a row's service never waits for a membership taken
-    or given after the file was read while it holds organizations. Every savepoint the block
-    opens comes after those holds, so none can release them."""
+    """For a block of work: hold_owners of an account in `readings` ({id: (account, roles)}, held by
+    this transaction before the block, as a change of several organizations holds their owners
+    first) returns that reading and locks nothing again, so a row's service never waits for a
+    membership taken or given after the block began while it holds organizations. Every savepoint
+    the block opens comes after those holds, so none can release them."""
     if not connection.in_atomic_block:
         raise RuntimeError("A scope of held owners lasts for a transaction; open one first.")
     conn = transaction.get_connection()
@@ -128,12 +128,10 @@ CHANGED = "This client organization changed. Reload and review the current recor
 
 def hold_directory():
     """Take the organization directory lock until the transaction ends, before the change locks
-    any organization. Taken, after holding the actor, by whatever changes how an import finds or
-    checks records, or may lock several organizations in an order of its own:
+    any organization. Taken, after holding the actor, by whatever changes how organizations,
+    sites and contacts are found by their codes, names and emails, or may lock several
+    organizations in an order of its own:
 
-    - an import, which finds organizations by account code, checks new ones' names, finds sites
-      by code and contacts by email, and locks organizations in the file's order
-      (dataimport.importing._importing);
     - creating an organization;
     - changing an organization's name, account code or parent (its own row, then the new
       parent's chain upwards, _check_parent);
@@ -143,8 +141,8 @@ def hold_directory():
     - the demonstration seed, after holding the accounts it acts as.
 
     One of them at a time: the second waits for the first to commit, then reads and locks what it
-    needs, so neither ends in a deadlock and an import reads names, codes and emails as the change
-    before it left them. Changing an organization's other details, taking it out of its group, a
+    needs, so neither ends in a deadlock and each reads names, codes and emails as the change before
+    it left them. Changing an organization's other details, taking it out of its group, a
     site's or a contact's other details and links do not take it. Taking it again in the same
     transaction does not wait."""
     if not connection.in_atomic_block:

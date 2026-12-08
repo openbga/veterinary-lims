@@ -78,7 +78,7 @@ def test_signed_in_account_administrator_reaches_the_admin(owner, client):
 
 
 def test_signed_in_account_cannot_switch_user_through_the_admin_login(owner, client, staff):
-    technician = staff("technician_one", "technical")
+    technician = staff("technician_one", "technologist")
     client.force_login(technician)
 
     response = client.post("/admin/login/", {"username": "owner", "password": PASSWORD})

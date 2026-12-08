@@ -61,7 +61,7 @@ def test_an_account_page_in_the_admin_console_asks_once(page: Page, demo):
     owner = User.objects.get(username="demo_admin")
     owner.is_staff = owner.is_superuser = True
     owner.save(update_fields=["is_staff", "is_superuser"])
-    person = User.objects.get(username="demo_technical")
+    person = User.objects.get(username="demo_technologist")
     sign_in(page, owner.username, demo.password)
     url = reverse("admin:accounts_user_change", args=[person.pk])
     for size in (NARROW, {"width": 1366, "height": 860}):

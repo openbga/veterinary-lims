@@ -16,7 +16,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 def test_open_page_warns_on_the_shortened_schedule(page, demo):
     page.clock.install()
-    sign_in(page, "demo_account_manager", demo.password)
+    sign_in(page, "demo_client_services", demo.password)
     page.goto(reverse("clients:client-list"))
     session_limits.save_limits(
         actor=User.objects.get(username="demo_admin"),
@@ -32,7 +32,7 @@ def test_open_page_warns_on_the_shortened_schedule(page, demo):
     idle_time = timedelta(minutes=3, seconds=20)
     assert (
         AccountSession.objects.filter(
-            user__username="demo_account_manager", ended_at__isnull=True
+            user__username="demo_client_services", ended_at__isnull=True
         ).update(last_active_at=Now() - idle_time)
         == 1
     )

@@ -67,7 +67,7 @@ def test_admin_requires_a_second_factor_of_a_role(page: Page, demo):
 
 def test_a_required_person_sets_up_an_app_and_goes_on(page: Page, demo, view):
     SecondFactorRule.objects.create(pk=1, roles=["client_services"], revision=1)
-    page.goto("/requests/?view=all")
+    page.goto("/clients/?active=yes")
     sign_in(page, "demo_client_services", demo.password, visit=False)
 
     # Only the setup page, without the menu, Find or What's new.
@@ -81,7 +81,7 @@ def test_a_required_person_sets_up_an_app_and_goes_on(page: Page, demo, view):
     expect(page.get_by_role("navigation", name="Quick actions")).to_have_count(0)
     expect(page.get_by_role("button", name="Menu")).to_have_count(0)
     assert page.evaluate(OVERFLOW) <= 0
-    page.goto("/requests/")
+    page.goto("/clients/")
     expect(page).to_have_url(re.compile(r"/account/second-factor/$"))
 
     # The setup: the password again, then the app's code.
@@ -98,7 +98,7 @@ def test_a_required_person_sets_up_an_app_and_goes_on(page: Page, demo, view):
 
     # Continue goes on to the page the sign-in was opening, with the navigation back.
     page.get_by_role("link", name="Continue", exact=True).click()
-    expect(page).to_have_url(re.compile(r"/requests/\?view=all$"))
+    expect(page).to_have_url(re.compile(r"/clients/\?active=yes$"))
     if view.phone:
         expect(page.get_by_role("navigation", name="Quick actions")).to_be_visible()
     else:
@@ -110,7 +110,7 @@ def test_a_required_person_sets_up_an_app_and_goes_on(page: Page, demo, view):
 
 def test_a_person_the_rule_does_not_cover_is_not_held(page: Page, demo):
     SecondFactorRule.objects.create(pk=1, roles=["client_services"], revision=1)
-    sign_in(page, "demo_technical", demo.password)
+    sign_in(page, "demo_technologist", demo.password)
     expect(page).not_to_have_url(re.compile(r"/account/second-factor/"))
     expect(page.get_by_role("navigation", name="Primary")).to_be_visible()
     sign_out(page)

@@ -4,11 +4,25 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import DESKTOP, NARROW, Lab
+from conftest import DESKTOP, NARROW, Lab, View
 from helpers import sign_in, sign_out
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+
+def test_sign_in_opens_the_dashboard_in_every_view(page: Page, demo: Lab, view: View):
+    """Sign in with the form, at a desktop and a phone width in both themes: the dashboard opens
+    with the lab's name, and a wrong password is refused inline."""
+    sign_in(page, "demo_supervisor", "not-the-password")
+    expect(page.get_by_role("alert")).to_contain_text("not correct")
+    sign_in(page, "demo_supervisor", demo.password, visit=False)
+    expect(page).to_have_url(re.compile(r"/$"))
+    expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
+    expect(page.locator(".vr-topbar")).to_contain_text("Example Veterinary Diagnostic Laboratory")
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", view.theme)
+    assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
+    assert page.console_errors == []
 
 
 def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
@@ -19,14 +33,14 @@ def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
     expect(page).to_have_url(re.compile(r"/accounts/login/\?next=/clients/$"))
 
     # A wrong password is rejected inline and keeps the typed login.
-    sign_in(page, "demo_account_manager", "not-the-password", visit=False)
+    sign_in(page, "demo_client_services", "not-the-password", visit=False)
     expect(page.get_by_role("alert")).to_contain_text("not correct")
     expect(page.get_by_label(re.compile("^(Username or email|Login)"))).to_have_value(
-        "demo_account_manager"
+        "demo_client_services"
     )
 
-    # The account manager signs in, returns to the requested page and may add organizations.
-    sign_in(page, "demo_account_manager", demo.password, visit=False)
+    # Client services signs in, returns to the requested page and may add organizations.
+    sign_in(page, "demo_client_services", demo.password, visit=False)
     expect(page).to_have_url(re.compile(r"/clients/$"))
     expect(page.get_by_role("heading", level=1, name="Client organizations")).to_be_visible()
     page.goto("/")
@@ -35,8 +49,8 @@ def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
     assert page.console_errors == []
     sign_out(page)
 
-    # The technical role reads but has no button to add one, and the server refuses the URL.
-    sign_in(page, "demo_technical", demo.password)
+    # The technologist role reads but has no button to add one, and the server refuses the URL.
+    sign_in(page, "demo_technologist", demo.password)
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
     expect(page.get_by_role("link", name="New organization")).to_have_count(0)
     response = page.goto("/clients/new/")
@@ -46,25 +60,17 @@ def test_staff_roles_land_on_workspace_and_denied_actions_are_refused(
     sign_out(page)
 
 
-# The demonstration switches the optional nonconformance module on, so every staff role has it.
-STAFF_ITEMS = [
-    "Dashboard",
-    "Tickets",
-    "Teams",
-    "Client organizations",
-    "Nonconformances",
-    "Laboratory profile",
-]
+STAFF_ITEMS = ["Dashboard", "Client organizations", "Laboratory profile"]
 ADMIN_ONLY = ["Record retention", "Scheduled jobs", "Announcements"]
 
 
 def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_as):
     sign_in_as("client")
     expect(page).to_have_url(re.compile(r"/portal/$"))
-    expect(page.get_by_role("heading", level=1, name="Example Family Clinic")).to_be_visible()
-    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(
-        ["Home", "Tickets"]
-    )
+    expect(
+        page.get_by_role("heading", level=1, name="Example Companion Animal Hospital")
+    ).to_be_visible()
+    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(["Home"])
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)
     for path in ("/clients/", "/clients/new/", "/lab/profile/", "/lab/announcements/"):
@@ -77,12 +83,13 @@ def test_portal_account_sees_only_its_own_organization_and_staff_have_no_portal(
 ):
     from clients.models import Client
 
-    sign_in_as("client_water")
-    heading = page.get_by_role("heading", level=1, name="Example County Water Authority")
+    sign_in_as("client_farm")
+    heading = page.get_by_role("heading", level=1, name="Example Dairy Farm")
     expect(heading).to_be_visible()
-    expect(page.get_by_role("main")).not_to_contain_text("Example Family Clinic")
+    expect(page.get_by_role("main")).not_to_contain_text("Example Companion Animal Hospital")
+    expect(page.get_by_role("main")).not_to_contain_text("Example Valley Veterinary Group")
     # Another organization's record is a staff page: the portal account is refused it.
-    clinic = Client.objects.get(name="Example Family Clinic")
+    clinic = Client.objects.get(name="Example Companion Animal Hospital")
     assert page.goto(f"/clients/{clinic.pk}/").status == 403
     page.goto("/portal/")
     sign_out(page)
@@ -99,8 +106,8 @@ def test_portal_account_sees_only_its_own_organization_and_staff_have_no_portal(
         ("admin", ["Accounts & roles"]),  # a deployment-owner (superuser) destination
         ("supervisor", [*ADMIN_ONLY, "Accounts & roles"]),
         ("client_services", [*ADMIN_ONLY, "Accounts & roles"]),
-        ("account_manager", [*ADMIN_ONLY, "Accounts & roles"]),
-        ("technical", [*ADMIN_ONLY, "Accounts & roles"]),
+        ("client_services", [*ADMIN_ONLY, "Accounts & roles"]),
+        ("technologist", [*ADMIN_ONLY, "Accounts & roles"]),
     ],
 )
 def test_role_menu_on_desktop_and_mobile(page: Page, sign_in_as, request, viewport, role, absent):
@@ -113,15 +120,9 @@ def test_role_menu_on_desktop_and_mobile(page: Page, sign_in_as, request, viewpo
     expect(nav).to_be_visible()
     for label in absent:
         expect(nav.get_by_role("link", name=label, exact=True)).to_have_count(0)
-    # The demonstration supervisor also holds "Can review access and audit records" (desk.story):
-    # Audit review, under Oversight, for that account only.
-    reviews = role == "supervisor"
-    expect(nav.locator(".vr-nav-heading")).to_have_text(
-        ["Service desk", "Clients", "Quality", *(["Oversight"] if reviews else []), "Setup"]
-    )
+    expect(nav.locator(".vr-nav-heading")).to_have_text(["Clients", "Setup"])
     for label in STAFF_ITEMS + (ADMIN_ONLY if role == "admin" else []):
         expect(nav.get_by_role("link", name=label, exact=True)).to_be_visible()
-    expect(nav.get_by_role("link", name="Audit review", exact=True)).to_have_count(int(reviews))
     destination = "Client organizations"
     link = nav.get_by_role("link", name=destination, exact=True)
     # Keyboard activation works in the responsive menu as well as the desktop rail.

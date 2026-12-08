@@ -38,7 +38,7 @@ def test_staff_portal_entrance_and_admin_pages_link_to_source(
     sign_in = client.get(reverse("account_login")).content.decode()
     assert link in sign_in
 
-    client.force_login(staff("source-staff", "technical"))
+    client.force_login(staff("source-staff", "technologist"))
     dashboard = client.get(reverse("dashboard")).content.decode()
     assert dashboard.count(link) == 1 and re.search(r'<footer class="vr-app-foot[ "]', dashboard)
     missing = client.get("/no-such-page/")

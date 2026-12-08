@@ -61,8 +61,8 @@ def test_admin_and_identity_widgets_use_local_scripts(page, demo):
 def test_staff_and_portal_pages_run_under_the_policy_without_violations(page, demo):
     from clients.models import Client
 
-    clinic = Client.objects.get(name="Example Family Clinic")
-    sign_in(page, "demo_account_manager", demo.password)
+    clinic = Client.objects.get(name="Example Companion Animal Hospital")
+    sign_in(page, "demo_client_services", demo.password)
     for route in (
         reverse("dashboard"),
         reverse("clients:client-list"),

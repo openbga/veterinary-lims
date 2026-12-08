@@ -20,7 +20,7 @@ def test_open_whats_new_see_entries_and_the_indicator_clears(page: Page):
     newest = entries[0]
     # A returning user who saw everything except the newest change (there may be only one entry,
     # so the marker is written out rather than derived from the older entries).
-    user = make_user("e2e_whats_new", "e2e-password-4821!", "technical")
+    user = make_user("e2e_whats_new", "e2e-password-4821!", "technologist")
     UserPreference.objects.create(
         user=user,
         key=WHATS_NEW_KEY,

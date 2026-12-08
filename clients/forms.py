@@ -26,7 +26,8 @@ class ParentField(forms.ModelChoiceField):
             empty_label="No parent organization",
             widget=RemoteSelect("clients"),
             label="Parent organization",
-            help_text="The health system, utility or sponsor this organization belongs to, if any.",
+            help_text="The practice group, owner, cooperative or agency this organization "
+            "belongs to, if any.",
             **kwargs,
         )
 

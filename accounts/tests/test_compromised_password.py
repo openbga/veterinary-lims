@@ -325,10 +325,10 @@ def test_a_sign_in_with_a_second_factor_reaches_only_the_new_password_page(owner
     TOTP.activate(person, secret)
     mark(owner, person)
     browser = BrowserClient()
-    response = sign_in_with_code(browser, person, secret, next_page="/requests/")
+    response = sign_in_with_code(browser, person, secret, next_page="/clients/")
     assert response.status_code == 302
     assert row_of(browser).ended_at is None
-    held = browser.get("/requests/")
+    held = browser.get("/clients/")
     assert held.status_code == 302 and held["Location"] == NEW_PAGE
     page = browser.get(NEW_PAGE)
     assert page.status_code == 200 and page.context["password_change_pending"] is True
@@ -337,15 +337,15 @@ def test_a_sign_in_with_a_second_factor_reaches_only_the_new_password_page(owner
     for route in ("account-sessions", "account_change_password", "mfa_index", "whats-new"):
         assert f'href="{reverse(route)}"' not in text
     # A script, a partial update and the form dialog are told where to go.
-    script = browser.get("/requests/", headers={"Sec-Fetch-Dest": "empty"})
+    script = browser.get("/clients/", headers={"Sec-Fetch-Dest": "empty"})
     assert script.status_code == 403
     assert json.loads(script.content) == {"password_change_required": True, "location": NEW_PAGE}
-    partial = browser.get("/requests/", headers={"HX-Request": "true"})
+    partial = browser.get("/clients/", headers={"HX-Request": "true"})
     assert partial.status_code == 204 and partial["HX-Redirect"] == NEW_PAGE
-    dialog = browser.get(reverse("desk:request-create"), headers={"X-VR-Form": "1"})
+    dialog = browser.get(reverse("announcement-create"), headers={"X-VR-Form": "1"})
     assert dialog.status_code == 204 and dialog["HX-Redirect"] == NEW_PAGE
     # A form posted without script is sent there too, and changes nothing.
-    posted = browser.post(reverse("desk:request-create"), {"subject": "x"})
+    posted = browser.post(reverse("announcement-create"), {"subject": "x"})
     assert posted.status_code == 302 and posted["Location"] == NEW_PAGE
     # Signing out and the session's own status still work.
     assert browser.get(reverse("account-session")).status_code == 200
@@ -361,20 +361,20 @@ def test_choosing_a_new_password_lifts_the_mark_and_goes_on(owner, person):
     mark(owner, person)
     browser = BrowserClient()
     sign_in_with_code(browser, person, secret)
-    browser.get("/requests/")  # remembered for after
+    browser.get("/clients/")  # remembered for after
     short = choose(browser, person, "short")
     assert short.status_code == 200 and short.context["form"].errors
     same = choose(browser, person, PASSWORD)
     assert same.status_code == 200
     assert "marked as compromised" in str(same.context["form"].errors)
     saved = choose(browser, person, NEW_PASSWORD)
-    assert saved.status_code == 302 and saved["Location"] == "/requests/"
+    assert saved.status_code == 302 and saved["Location"] == "/clients/"
     entry = CompromisedPassword.objects.get(user=person)
     assert entry.lifted_at is not None
     person.refresh_from_db()
     assert person.check_password(NEW_PASSWORD)
     # This session goes on; the page no longer holds it.
-    assert browser.get("/requests/").status_code == 200
+    assert browser.get("/clients/").status_code == 200
     assert browser.get(NEW_PAGE)["Location"] == "/"
     assert row_of(other).ending == Ending.MARKED_COMPROMISED
     event = AuditEvent.objects.get(action=compromised.CHANGED_ACTION, object_id=str(person.pk))

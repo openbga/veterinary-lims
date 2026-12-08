@@ -6,110 +6,80 @@ browser uses ordinary URLs and forms, with HTMX for partial updates. The applica
 online access. Python dependencies are pinned in [uv.lock](../uv.lock) and browser assets are
 served locally. [Browser dependency versions and licenses](../static/vendor/README.md)
 
+This repository holds the frame: what every laboratory workflow needs before it has records of its
+own. The domain (submissions, specimens, tests, results, review, reports) is planned work that
+registers its pieces with the frame ([roadmap](roadmap.md)); this page describes what exists.
+
 ## Application boundaries
 
 | Package | Responsibility |
 | --- | --- |
-| `config` | Runtime settings, URL configuration and logging |
-| `accounts` | User identities, roles, capabilities, authentication, sessions and their limits, and initial setup |
-| `core` | Laboratory profile and contacts (the laboratory director included), the security settings facts and session limits, optional module switches, audit events, sign-offs, navigation, preferences, page help, announcements, What's new, shared controls and demonstration commands |
-| `clients` | Organization directory, sites, contacts and portal access grants |
-| `teams` and `taxonomy` | Team membership, ticket categories, priorities and laboratory presets |
-| `desk` | Ticket lifecycle, conversation, assignment, complaint records, saved views, search, notices and emergency access |
-| `service_levels` and `links` | Business calendars and ticket clocks, and references to records in external systems |
-| `request_forms` | Form definitions, offerings, catalogs and captured values |
-| `attachments` | Upload inspection, file metadata, bytes, withdrawal and authorized downloads, and the download answer every file download in the application uses |
-| `dataimport` | CSV previews and transactional updates for the client directory |
-| `jobs` | The notification outbox, the scheduled jobs command, its settings and the account the jobs act as |
-| `nonconformance` | The optional nonconformance and corrective action module: records, actions, linked tickets, linked records in other systems, links between records, files and monthly counts; CAPAs with their linked nonconformances, plans, action verifications, action evidence, requests for more time and approved plan revisions, the laboratory's CAPA lists, and each nonconformance's CAPA decision; trend rules, the trends they reach with the records each counted, and each trend's CAPA decision; the recurrence watch each CAPA closing starts, the nonconformances it marks as possible recurrences and the decision on each |
-| `documents` | The optional controlled documents module: documents, their versions and files, approval with a sign-off, effective and retirement dates, and the download of a version's file |
-| `internal_audits` | The optional internal audits module: audits with their auditors and statements, checklists, what was examined and its files, findings and the nonconformances or CAPAs linked to each finding, the report signed by the lead auditor and its acknowledgement by the manager, the laboratory's finding classes, the audit programme with its items, approved revisions and coverage, and the audit summary for management review |
-| `audit_review` | The audit review workspace over the change history, access records and sign-in history, its counts by person, its exports and the record of its own use, and the signed review records with their notes and the review interval; the Access review section (`access_review` URLs at `/access-review/`): the access report, the unused accounts with their period, the signed access reviews, and the uses of emergency access with their reviews |
+| `config` | Runtime settings, URL configuration, logging and the digests the security settings compare |
+| `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, the account administration console and the initial setup command |
+| `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
+| `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
+| `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
+| `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
 Views and forms handle HTTP input, display and validation. Domain services use the Django ORM,
 database constraints and explicit transactions. An action that affects multiple records checks
-its authorization and the current state, makes the changes and records their audit events in
-the same transaction. Row locks and expected revisions protect decisions against concurrent
-changes. A form posted with an earlier revision of its record is shown again, to anyone who may
-still read the record, with what was typed and the reason it cannot be saved: nothing is written.
-A ticket's page, on the desk and in the portal, is read and drawn in one snapshot of the database
-(`core.concurrency.one_reading`), the signed-in account and its access included, so the revision
-its forms carry is the one of the ticket as it shows it: details, conversation, status and links.
-The reply and entry posts run outside any request transaction (their services open their own),
-so the page drawn again after a refusal has a snapshot of its own too. What drawing writes (the
-What's new mark, only while the account has none) is saved after the snapshot
-(`core.concurrency.after_reading`).
-After its last lock a change reads the acting account and its scope again before it writes. The
-deployment's `TIME_ZONE` defines local input and display; no request activates another zone. The laboratory profile
-records the zone selected at setup.
+its authorization and the current state, makes the changes and records their audit events in the
+same transaction. Row locks and expected revisions protect decisions against concurrent changes.
+A form posted with an earlier revision of its record is shown again, to anyone who may still read
+the record, with what was typed and the reason it cannot be saved: nothing is written. After its
+last lock a change reads the acting account and its scope again before it writes. A page whose
+parts must agree is read and drawn in one snapshot of the database (`core.concurrency.one_reading`,
+the signed-in account included); what drawing writes is saved after the snapshot
+(`core.concurrency.after_reading`). The deployment's `TIME_ZONE` defines local input and display;
+no request activates another zone. The laboratory profile records the zone selected at setup.
+
+Feature apps extend the frame through registries rather than by editing it: attachment owners
+(`attachments/owners.py`), scheduled jobs and notice topics (`jobs/registry.py`), navigation items
+and sections (`core/templatetags/navigation.py`), capabilities (`accounts/roles.py`), and page
+help (`docs/pages`).
 
 ## Authorization
 
-Role and capability checks live in [accounts/roles.py](../accounts/roles.py). An admin role
-includes the operational roles. A person or group needs an explicit grant for patient
-information; emergency access (below) gives what it gives on one ticket, for a fixed time, to an
-account holding another explicit grant, `use_emergency_access`. Four more grants, one for each
-type of controlled document (`approve_procedures`, `approve_policies`, `approve_forms`,
-`approve_external_documents`), let an account with a laboratory role approve versions of that
-type. A superuser can administer accounts. Portal accounts have a client organization
-and cannot hold staff roles or capabilities.
+Role and capability checks live in [accounts/roles.py](../accounts/roles.py). The six roles are
+Django groups created by `setup_lab`: `admin`, `supervisor`, `technologist`, `pathologist`,
+`client_services` and `billing`. The admin role includes the operational roles
+(`effective_roles`). A capability is an explicit grant, to a person or a group, for a step that
+needs a named person rather than a role; no role implies one, and the frame defines none
+(`CAPABILITIES` is empty). Superuser and staff status only open the admin console. Portal accounts
+have a client organization and cannot hold staff roles or capabilities. Client organizations are
+changed by the supervisor and client services roles (`clients/permissions.py`); every staff role
+reads them.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
 takes a last day; the end stored is the start of the next day in `TIME_ZONE` as set when the day
 is saved, so a later zone change does not move it. Each form sends back, hidden, the day it
-showed: a day sent back unchanged keeps the stored end (`grant_ends.chosen_end`), so a save made
-after a zone change does not move an end nobody edited, and only an end of access granted for the
-account's current organization is kept; any other day is a new choice (today or later, within 100
-years). There is one clock: every check compares the
-end with `transaction_timestamp()`, the database's time at the start of the checking transaction,
-in the statement that reads the grant, so every process agrees and every check within one change
-or one page reading gives the same answer. The choke points are `accounts.roles.direct_grants`
-(every check of whether an account holds a capability directly: `has_capability`, the sidebar's
-`roles_and_capabilities`, the Security settings holder counts, the access report's capability
-filter, the access review's choice of staff accounts and whether a removal is still held) and
-`clients.portal.current_access` (every portal scope reading); the second-factor rule's SQL repeats
-the same condition. Pages that list stored grants, ended ones included, read each grant with its
-end and whether it has ended (the access report's rows and the access review's list of grants in
-one statement, `audit_review.access_report.direct_with_ends`; the admin account list from two
-prefetches) and leave out or mark the ended ones. An ended grant stays stored, giving nothing; removing a direct
-grant deletes its end and a grant given anew starts without one (an `m2m_changed` receiver).
-Saving a `CapabilityEnd` takes the account's access gate exclusively (a `pre_save` receiver, like
-a removal); a portal access's end is changed only by the Set access form and the portal access
-services, which take the gate and advance the access's revision. The move trigger of
-`clients.0007`, replaced in `clients.0008`, empties the end with the rest of the access and
-advances the revision; the gate is the moving caller's (an attributed move takes it). A page that
-sent back no shown day is read as showing the day of the end the save holds, after the gate. Drawn
-again after a refusal, the account page carries the day of the end the refused save held under
-the gate, or, when it held none, says again that none was sent; Set access carries the day it
-read, which the access's revision checks.
-Known limits: a change that checked the grant before the end and commits after it is a holder's
-change, since nothing waits for an end; other code that saves a `PortalAccess` (its end or its
-scope) neither takes the gate nor advances the revision, as before this change; paths that bypass
-`save()` (`QuerySet.update`, raw SQL) take no gate; and a form cannot tell an altered (or emptied)
-shown day: a day sent equal to it keeps the stored end, and any other day is a new choice, checked
-as one, so after a zone change an unedited day sent with an emptied shown day is stored again in
-the new zone.
+showed: a day sent back unchanged keeps the stored end (`grant_ends.chosen_end`), and any other
+day is a new choice (today or later, within 100 years). There is one clock: every check compares
+the end with `transaction_timestamp()`, the database's time at the start of the checking
+transaction, in the statement that reads the grant, so every process agrees. The choke points are
+`accounts.roles.direct_grants` (every check of whether an account holds a capability directly)
+and `clients.portal.current_access` (every portal scope reading); the second-factor rule's SQL
+repeats the same condition. An ended grant stays stored, giving nothing; removing a direct grant
+deletes its end and a grant given anew starts without one. Known limits: a change that checked
+the grant before the end and commits after it is a holder's change, since nothing waits for an
+end, and paths that bypass `save()` (`QuerySet.update`, raw SQL) take no gate.
 
-Use the same scoped query in lists, pages, lookups, counts and actions. Staff ticket
-queries start with `staff_requests`. A ticket's own page and what it shows (its files, form
-details, links and the reveals of its patient information) start from `openable_requests`, which
-adds each restricted ticket the account opened with emergency access; every list, search, count,
-timeline, notice and change stays on `staff_requests`. Portal queries start with `portal_requests`, which combines
-organization, site grants, the originating account and the ticket's restriction. Client-visible
-conversation is defined in `desk/visibility.py`. Checking the ticket URL alone is insufficient
-for a file download. It must also pass the visibility rules for the entry and file.
-
-Person-level links have no web address. A staff reveal needs the explicit capability or
-emergency access in force on the ticket (`desk.emergency.patient_grant`), and an exact-key search
-needs the capability; each produces an audit event that omits the key. A non-person link can open
-an HTTPS URL only on the external system's configured host. The application does not fetch
-records from that URL. [Product access rules](product.md#roles-and-capabilities)
+Use the same scoped query in lists, pages, lookups, counts and actions. Portal reads start from
+`clients.portal` (`client_scope`, `current_access`, `portal_sites`, `portal_contacts`): every query
+starts from the signed-in account's own organization, a record of another organization is
+indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
+no grant, an ended grant or a grant left from another organization sees only what it sent itself,
+no site and only the contacts who serve the whole organization. An account's kind is fixed for
+life (a database trigger refuses turning one into the other), and moving a portal account to
+another organization resets its portal access in the same transaction (`clients/signals.py`).
+Checking a record's URL alone is insufficient for a file download: the registered owner's
+`readable` selector must also pass (`attachments/owners.py`).
 
 A form that changes roles, capabilities, security settings or another account's sign-in factors
 mixes in `accounts.confirmation.ConfirmIdentity`: in the account administration the account, new
-account, password, compromised-password, authenticator-removal and role forms, the session
-limits and second-factor rule forms, and the form that starts emergency access. Unless the browser's session holds a re-authentication of
+account, password, compromised-password, authenticator-removal and role forms, and the session
+limits and second-factor rule forms. Unless the browser's session holds a re-authentication of
 every factor the account has now, each within `ACCOUNT_REAUTHENTICATION_TIMEOUT` (the sign-in does
 not count), the form adds the password and code fields and checks them before its own `clean()`,
 so nothing is locked, decided or saved for a request that has not confirmed; the view's access
@@ -119,441 +89,100 @@ the same records; a password re-authentication counts only while the account kee
 that was checked (a keyed digest of its hash in the session), a code only while it keeps the
 authenticator the code came from and when it was given after its newest app was added. Failures go
 through the adapter and allauth's signals into the sign-in history, as below. The confirmation
-fields never count as a changed field. Ending sessions does not ask. The confirmation is read
-when the save is checked and not held through the save: a factor changed by another request
-between that check and the commit does not stop that save. Tests run as confirmed unless marked
+fields never count as a changed field. Ending sessions does not ask. The confirmation is read when
+the save is checked and not held through the save. Tests run as confirmed unless marked
 `confirmation` (the root and e2e `conftest.py`). `start_session` drops the re-authentication
-records at every sign-in, even of the same account in the same browser, so a confirmation never
-outlives the sign-in it was given in.
+records at every sign-in, even of the same account in the same browser.
 [Confirm it is you](../accounts/confirmation.py)
 
-Where the laboratory turns it on (`core.models.RevealConfirmationRule`, one row written when an
-administrator first saves it, so a database never saved asks nothing), the views that reveal a
-patient-marked answer or a person-level key ask for the same confirmation once per browser session.
-Each decides in the reveal's transaction, after holding the acting account and before reading
-anything: `may_reveal` takes the rule's advisory lock shared (a save takes it exclusive), and passes
-when the rule is off, the session carries this sign-in's mark, or `accounts.confirmation.current`
-holds, which then sets the mark. The mark names the account and the sign-in's session row
-(`accounts.sessions.SESSION_KEY`), so it lasts for that sign-in only: a sign-out empties the
-session, and a new sign-in, even of the same account in the same browser, has a new row. Otherwise
-the view answers with a redirect (`HX-Redirect` under HTMX) to `account-confirm-reveal`, which sets
-the mark, without showing its form, when `current` holds, or once the confirmation is accepted, and
-returns to the page on screen; the person reveals again.
-[Confirm before revealing](../core/reveal_confirmation.py)
+## The acting account and the access gate
+
+A change decides who may act from the acting account: active, a staff role or, for a portal
+account, the access it holds. Reading the account again after the change's locks is not enough on
+its own: PostgreSQL checks the rows a change names (its author, the audit event's actor, the
+organization) at COMMIT, because Django declares foreign keys `DEFERRABLE INITIALLY DEFERRED`, and
+that check can wait for another change. `accounts.acting.hold_actor` therefore holds the rows the
+decision rests on `FOR KEY SHARE`, before the change's first other lock and until it commits: the
+account, for staff its role memberships and groups and its capability grants, and for a portal
+account its access and the sites it grants.
+
+Each account also has an access gate, a transaction-level advisory lock. A change holds its
+account's gate shared (`hold_actor`); whatever takes access away takes the gate of each account it
+affects exclusively (`close_access`), in id order, before any row it locks: a save that
+deactivates an account or moves a portal account to another organization
+(`accounts.models.User.save`), the account page in the admin console, the role group page, a
+portal access change, setting or moving the end of a capability given directly, and every removal
+of a role, a capability or a portal site (the receivers in `accounts/acting.py`). It waits for that
+person's changes under way. Advisory locks queue in order, so a change the person starts meanwhile
+waits behind it, then reads the new state and is refused. Additions made on their own (a role
+given in code, a capability added to a role) wait for nothing. A new password saved alone takes
+the gate shared (`share_access`), after the session-ending lock below. `try_hold_access` takes the
+gates without waiting, for scheduled work that must never wait. Because a person's own change
+holds their account before any record, it and that person's deactivation wait for each other one
+way, never in a cycle. [Acting account](../accounts/acting.py)
+
+The account page in the admin console carries the account as it was drawn (a fingerprint of the
+values it draws, `accounts.admin.PAGE_FIELDS`). After the gate it locks the account's row `FOR NO
+KEY UPDATE`, refuses the save when what it reads then differs from what the page showed, writes
+only the columns it edits, and saves roles and capability grants as the difference from that
+reading, so the audit records only what this save added or removed.
+
+Changes to client organizations, sites and contacts hold their actor and take the organization
+directory lock (`clients.services.hold_directory`, a transaction-level advisory lock) when they
+could change how organizations are found or checked: creating an organization, changing its name,
+account code or parent (which locks the organization and then walks up the new parent's chain),
+changing a site's code, and adding a contact or changing its name or email. They take turns, so a
+parent that would now close a loop is refused and a code taken meanwhile is refused as a
+duplicate. An organization's account owner is locked as `hold_owners` describes (the account `FOR
+NO KEY UPDATE`, then its roles), after the directory lock and before any organization's row, so a
+deactivation or role removal either committed before and refuses the owner, or waits for the save.
+The demonstration seed holds the accounts it acts as (`accounts.acting.scope`).
+[Client services](../clients/services.py)
 
 ## Access records
 
 A sensitive read leaves a `core.models.AccessRecord` ([core/access.py](../core/access.py)): the
-account that made the request, as signed in when its view was called (`AccessBindMiddleware`
-keeps it in `process_view`, so a page that signs the browser out while it is drawn is still
-recorded for it; by id, no database constraint, as for the sign-in history), the capacity
-(laboratory or client; an account's kind never changes), the kind of read,
-the ticket's id, the file, answer or person-level link read (`object_type`, `object_id`, checked
-against the kind by a constraint), the request ID that `core.request_logging` generates and, for a
-read of a restricted ticket a staff account opened with emergency access, that use
-(`emergency_use_id`, by id; a constraint allows it only on a laboratory record), never what was
-shown. The views call `access.note` once access is decided and what they show is read:
-the staff and portal ticket pages (also when drawn again after a refused entry or reply), the audit
-history, Who opened it (`desk.views.request_access`, `desk.opened`, whose pager draws every page as
-of the newest record when the first was drawn, so new records never move a row to the next page),
-the Form details page and the complaint forms (`_action_form`'s `access_kind`), after the drawing;
-a download after the file's bytes are read; a staff reveal of an answer or a person-level key after
-it is read in the reveal's transaction; the `request_form_details` tag for each patient-marked
-answer it draws for a portal account (`request_forms.selectors.client_values` gives each row's
-value id and mark); the client timeline for each ticket whose entries its page shows; and Request
-again for the ticket its answers come from (`request_forms.selectors.repeat_from`). Every access
-record is about a ticket; a download of a nonconformance's file writes a row of its own table
-instead (`nonconformance.models.FileDownload`), which `access.keep` binds to the answer in the same
-way and which the audit review workspace does not read. A refusal raised before the note records nothing. `AccessBindMiddleware`, the innermost, moves what the view
-noted onto the answer it returned, and drops it when the view raised (`process_exception`);
-`AccessRecordMiddleware`, inside the request log middleware and outside the session middleware,
-writes in one statement what the answer it is about to send carries, so a page drawn in
-`one_reading` writes after its reading has ended, and an answer another layer put in the view's
-place (Django's 400 when the session was deleted in another tab while the page was drawn) carries
-nothing. A HEAD request and an answer of 500 or more record nothing; when the write fails, the
-middleware raises and the answer becomes a server error, so nothing read is sent without its
-record. The table is kept apart from `AuditEvent`, so a ticket's history lists its changes only; a
-trigger (core migration 0009, `prevent_record_mutation`) refuses `UPDATE` and `DELETE`, and the
-model has no permissions and no admin. Change events gain the same request ID
-(`AuditEvent.request_ref`, filled from the request being served by the field's default, blank
-outside one, with a database default so that a release still running during the migration keeps
-inserting events). Not covered: a record whose write was under way, in another
-request, when Who opened it drew its first page can still take a place in the later pages (ids are
-given out before a write commits); its pages never show a record written after that, and only
-records of the ticket. Request again decides from its reading of the earlier ticket whether it
-copied something: a site deactivated before the form reads its sites again, or typing kept across a
-sign-out given back over the copied answers (accounts.kept), leaves the notice and the record
-although the form shows none of them. Code that signs another account in during a request (nothing in this
-release does) does not change the account recorded. This release's views draw their pages at once;
-a deployment's own template-response hook or post-render callback that replaces or rewrites a deferred page leaves the
-records with the answer Django ends with, whatever it shows.
-[Access records](../core/access.py)
-
-## Audit review workspace
-
-`audit_review` reads `AuditEvent`, `AccessRecord` and `SignInEvent`. Its lists write only its own
-`WorkspaceUse`; its review records (below) write `Review`, `ReviewNote` and `ReviewSchedule`, each
-with an `AuditEvent`. Its views (`audit_review.views`) decide access, the filters' choices and the
-rows in one reading (`one_reading`, `reading_account`): an active staff account with a laboratory
-role and the `review_audit_records` capability (`audit_review.permissions`; `has_capability` reads
-the grant on the account or a group). Each list (`audit_review.sources`) orders by
-`(-occurred_at, -pk)` over a new `-occurred_at` index per table (core 0010, accounts 0010) and is
-read as of `upto` (`sources.newest`), which the pager's and the export's links carry and the view
-clamps to what is newest now: the newest id for the tables whose ids follow the order rows are
-written (a sign-out by a session limit is written with the earlier moment the limit passed, so a
-time would let it into an earlier reading), and for `AuditEvent`, whose ids are random, the moment
-by the application's clock, which also times each event, taken before the reading's snapshot. As
-for Who opened it, a row whose write was under way in another request at that moment can still take
-a place in the later pages; so can a change saved by a process whose clock runs behind. The
-organization filter reads which accounts and tickets belong to the organization at each page and
-export, so an account moved since the first page counts for its new organization. A day filter runs
-from the day's first local midnight to the next day's (`sources._day_start`), so on a day whose
-clocks went back across midnight the repeated hour's rows belong to the later day. The ticket and
-organization filters on Changes match `object_type` and `object_id` against subqueries of the
-ticket's parts (`TICKET_PARTS`) and the organization's records, cast to text. Rows are built from
-ids and codes: names as they stand now, never `before`, `after` or `reason`; access rows reuse
-`desk.opened.describe`, which names a file or an answer only when it belongs to the record's ticket.
-The export is the same reading as CSV (UTF-8 with a byte order mark, formula-leading cells prefixed
-with an apostrophe), at most `EXPORT_LIMIT` rows, built in memory. Each page shown and each export
-hands a `WorkspaceUse` to `core.access.keep`, so it is written by `AccessRecordMiddleware` with the
-answer on the access records' terms (none for a refusal, a redirect, HEAD or a 500, and a failed
-write fails the answer); `core.access.write` writes each table in one statement, in one transaction
-when there are several. A trigger (audit_review migration 0001) refuses `UPDATE` and `DELETE`. The
-sidebar shows Audit review from `accounts.roles.roles_and_capabilities`, which reads the role groups
-and the capabilities in one statement (`CAPABILITY_ITEMS` in `core.templatetags.navigation`).
-
-`audit_review.hours` judges business hours in the database: it turns an active
-`BusinessCalendar`'s opening intervals over the period (`service_levels.business_time.open_intervals`,
-holidays closed, the day before included for an opening that runs past midnight) into a PostgreSQL
-`tstzmultirange` literal, and `Outside` tests `occurred_at` against it, so an opening moment is
-inside and a closing moment outside. The calendar is read when the page is drawn, at most
-`MOST_DAYS` (366) days at a time. The lists' "Outside the hours of" filter and the People tab both
-use it; the Event and What choices that stand for several kinds are `sources.GROUPS`.
-`audit_review.people` draws the People tab: one grouped count per table (`SignInEvent`,
-`AccessRecord`, `AuditEvent`) by account, each as of its own marker (the same `upto` the lists use,
-carried as `upto_changes`, `upto_access` and `upto_sign_ins`), merged and sorted in Python and paged
-50 at a time. Unlike the Changes list, the tab's Changes marker is the time of the newest change
-its reading's snapshot holds that is not timed ahead of this server's clock, or 0 when there is
-none since 1970 (`people.newest_change`, read after the reading's first query), so the three counts
-come from one snapshot, and Changes is also held by that marker. Being held by a time, Changes can
-still take on a later page a change saved while the first page was drawn, or by a server whose
-clock is behind, ahead of or set back from this one's; a change timed ahead of this server's clock
-counts from the time it names. Its own links also
-carry the period and calendar the first page applied (`reading_from`, `reading_to`,
-`reading_calendar`, which are not filters), so later pages and the export keep them past midnight
-or a change of the calendars, and refuse a calendar no longer active. `people.link` gives each
-count the address of its list with the person, period, marker, group and calendar, so the list
-returns exactly the rows counted. Its pages and exports are
-`WorkspaceUse` rows of the source `people`, which audit_review migration 0002 adds to the allowed
-values without rewriting a row.
-
-`audit_review.reviews` keeps the review records. `Review` holds the period, the lists examined
-(`EXAMINED`, a subset of `Source`, in an array checked by a constraint) and other records examined,
-the outcome, findings and follow-up, and the sign-off: `signed_by` (an id without a foreign key
-constraint, as for access records), the signer's name, username and roles as they stood
-(`roles_label`), the meaning (`Meaning.REVIEWED`), `signed_at` by the application's clock and
-`checksum`, the SHA-256 of `signed_content`: those fields as JSON with sorted keys and no spaces,
-notes excluded. `sign_review` holds the acting account (`accounts.acting`) and checks
-`may_review` and the checked password's hash on it, takes `SIGNING_LOCK` (an advisory lock held
-until it commits, so numbers follow the order signings commit in), then takes the id from the
-table's sequence so the number (`AR-` and at least six digits) is part of what is signed, and writes the
-review and its `audit_review.signed` event in one transaction. The view checks the password before calling it (`review_forms.signing_refusal`, through
-the allauth adapter's `reauthenticate`, so a refusal is a failed re-authentication in the sign-in
-history and counts toward the failed sign-in limit, and nothing is written to the session).
-`ReviewNote` rows are added by `add_note` under a row lock on the review, refused when the page's
-revision (1 plus the number of notes) is stale. Triggers from audit_review migration 0003 refuse
-`UPDATE` and `DELETE` on both tables with core's `prevent_record_mutation`; `reset_demo`'s
-`TRUNCATE` is not seen by row triggers. `ReviewSchedule` is one row (`id = 1`), written the first
-time the interval is saved, with a `revision` checked under an advisory lock and the change
-recorded as `audit_review.interval_changed` with a reason. `status()` works out where reviews stand
-on each request: the last review is the one with the highest number (signed last, in the order
-signings commit), and the next due day is the local date of its `signed_at` plus the interval, so
-servers whose clocks disagree can give a later signing an earlier time; gaps are computed from
-every review's period. The Reviews list is read as of the newest review
-id (`upto`), like the other lists, and its pages, each review page and its export are
-`WorkspaceUse` rows of the source `reviews`, which migration 0003 adds; the Changes list names a
-review's events by its number.
-[Audit review](../audit_review/views.py)
-
-## Access review
-
-`audit_review.access_report` draws the Access review section, mounted at `/access-review/` with
-the namespace `access_review` (`audit_review.access_urls`, `audit_review.access_views`), for the
-same holders as the workspace (`require_reviewer`). Each page and export runs in one reading
-(`one_reading`, `reading_account`) and describes the accounts as they stand at that moment, not
-as of a first page: `describe` reads a page's groups, direct capability grants, group grants,
-teams, portal access, authenticators and the second-factor rule in a few queries per batch of 500
-accounts. Whether the rule covers an account comes from `core.second_factor.covered_among`, which
-answers `requires` for many active accounts in one statement. The scheduled jobs' account
-(`jobs.actor.system_account_id`) is its own kind.
-
-Who gave a role, capability or admin console access comes from `AuditEvent`, read in order of
-`(occurred_at, id)` (`grant_history`): the time each change was recorded by the application's clock,
-then its random id, so two changes recorded at the same moment, or by a server whose clock runs
-behind another's, can be replayed in another order than they were made, and who gave a role can then
-be shown wrongly or not at all. Account events `account.created`, `account.updated`,
-`setup.account_created` and `setup.account_roles_added` carry `groups`, `permissions` and the
-`is_active`, `is_staff` and `is_superuser` flags before and after; the seed's
-`account.capability_granted` names one capability; group events `group.created`, `group.updated` and
-`setup.group_created` carry a group's permissions and name. A `group.updated` that changes `name`
-moves the memberships recorded under the old name to the new one. Known limit: the application never
-removes a group, so a name belongs to one group; a group removed outside the application and
-replaced under the same name is not told apart from it, and who gave a membership of the removed
-group can be shown for the replacement. Every writer of an account's roles (the account page when
-the save changes roles, the add-account page, `setup_lab`) names them from
-`accounts.setup.held_role_names`, which reads them `FOR SHARE` as the change is recorded, and the
-role group page holds the group's row before reading its values for the audit, so a rename or a
-second save waits and the history names each grant in the order it was made; an account save that
-does not change the account's roles names them as read, so a rename committed while it saves can
-leave the earlier name in its event (no change of roles is read from it). Known limit, which
-predates Access review: when the role group page takes a capability away, it reads the members whose
-access gates it takes before it holds the group's row, so a member who joins, or a grant made, in
-between is gated only by the removal's own signal (`accounts.acting`), after the row; were that
-member's roles being changed at the same moment, PostgreSQL would refuse one of the two saves as a
-deadlock. For each item held now the latest event that gave it, not taken away since, is shown;
-otherwise "Not in the change history". A capability through a group names both the grant to the
-group and the account's membership. Actor names are read as they stand now. `seed_demo` records an
-`account.created` event (actor `demo_admin`, the account's snapshot without its email address:
-`accounts.setup.seed_snapshot`) for each demonstration staff account it creates, so their roles are
-attributed.
-
-The Unused accounts list (`unused_accounts`) keeps active accounts, without the jobs' account, whose
-`last_login` is before now minus the period, or that never signed in and whose `date_joined` is
-before then, ordered by `Coalesce(last_login, date_joined)` (longest unused first), then id. The
-period is `UnusedPeriod`, one row (`id = 1`, days null or 1 to 366, both checked by constraints)
-written the first time it is saved, never by a migration. `set_period` holds the acting account,
-takes `PERIOD_LOCK` (`pg_advisory_xact_lock(19565, 0)`), refuses a `revision` other than the one the
-form showed, and records `access_review.unused_period_changed` with a reason; the form's own reading
-takes the same lock shared. The two lists' pages and exports are `WorkspaceUse` rows of the sources
-`accounts` and `unused`, which audit_review migration 0004 adds to the allowed values (the check
-constraint is dropped and recreated, no row rewritten) along with the `UnusedPeriod` table.
-
-`audit_review.access_reviews` keeps the signed access reviews (the Reviews tab,
-`audit_review.access_review_views`). A review covers one `AccessScope`: active staff accounts
-without the jobs' account, or active portal accounts, of every organization or of one; at most
-`MOST_ACCOUNTS` accounts (their gates are held until it commits) and `MOST_GRANTS` grants (one form
-field each, under Django's field limit). `read_grants` reads each account's grants as they stand:
-the console flags, group memberships with the capabilities each group gives, capabilities given
-directly whose end has not passed (with their last day), and a portal account with its
-`PortalAccess` (its last day, or none once it has ended). An end passing before the signing reads
-again is a changed grant. A grant's identity is its account, kind and
-code; its form field is named from a digest of everything shown about it, so a decision is never
-carried over to changed words, and the form posts a `fingerprint` of every grant it showed.
-`sign_access_review` reads the ids of the accounts the scope covers before any lock, takes their
-access gates shared with the signer's, in key order (`accounts.acting.share_access`, the order
-`close_access` uses), before anything else it locks, then holds the acting account (`hold_actor`)
-and checks `may_review` and the checked password's hash on it. It reads the accounts and grants
-again and compares them, with the scope and organization, with the posted fingerprint; any
-difference refuses the signing, and the view draws the form again over the new reading, keeping the
-decisions whose field names are unchanged. Then it reads the signer's roles and takes the moment of
-signing, so everything recorded was read before it. Until the review commits, what takes a reviewed
-account's gate exclusively waits (the account's page, removing a role, a capability or a team
-membership, portal access). Known limit, one rule: what changes without that gate goes on, such as
-a name of a group, site or organization, a capability added to a group on its page, or an account
-created or made active; such a change saved while the signing reads can be recorded as it was just
-before.
-Numbers (`AC-` and at least six digits) come from the table's sequence under the advisory lock
-`(19566, 0)`, so they follow the order signings commit in. The review, an `AccessReviewItem` for each
-grant with its decision, and the `access_review.signed` event (no email address field) are written in one
-transaction, with a SHA-256 of `signed_content`. Triggers from audit_review migration 0005 refuse
-`UPDATE` and `DELETE` on both tables with `prevent_record_mutation`; reversing the migration is
-refused while any access review or a use of the tab is recorded. The review records decisions and
-changes no account. `still_held` reads, when a review page or its export is drawn, whether each grant
-decided for removal is still held: a deactivated or missing account holds nothing, and a portal
-account is held while it is active in the organization it was reviewed in. The tab's pages, each
-review page, both exports and each drawing of the form are `WorkspaceUse` rows of the source
-`grant_review` ("Access review: reviews"), which migration 0005 adds to the allowed values.
-[Access review](../audit_review/access_report.py)
-
-`accounts.deactivation` keeps what an account held when a save deactivated it
-(`accounts.models.Deactivation`, migration `accounts.0012`, whose trigger refuses `UPDATE` and
-`DELETE`). `User.save` decides that it deactivates the account (the stored row active, the save
-writing `is_active` false) once it holds the account's access gate and row; it reads `holdings`
-(the access report's `describe` without history: kind, organization, console flags, roles,
-capabilities with how each is held, teams and portal access, in words) before it writes anything,
-and inserts the record after the account's row, in the same transaction, with `changed_by`, the
-Deactivate page's reason, the tickets `desk.signals` returned and the database's clock. Every
-deactivation through `save()` leaves one; `QuerySet.update`, raw SQL and deactivations before the
-migration leave none. The Deactivate page (`AccountAdmin.deactivate_view`, `deactivate`) takes the
-access gates of the owner and the account in id order (`close_access`), reads the owner again (an
-active superuser with staff status), refuses the owner's own account, an inactive account and the
-jobs' account, locks the account's row FOR NO KEY UPDATE, compares a fingerprint of `holdings`
-with the one the page was drawn with, hands that reading to the save as the record's (so the
-record is the list the page showed), then saves `is_active` alone and records `account.updated`
-with the reason; two owners deactivating each other take turns and the second is refused. Known
-limit: the reading sees what had committed when it was read, so an addition that takes no gate of the
-account (a member added to a team or made its lead, a capability added to a group, code, the
-database directly) and commits after it is not in the record and does not refuse the Deactivate
-page's save; the account page, portal access and every removal take the gate.
-[Deactivation](../accounts/deactivation.py)
-
-## Emergency access
-
-`desk.emergency` gives, for `MINUTES` (60, fixed in this release, not a setting), one of two things
-on one ticket: to a staff account without `view_patient_information`, what that capability gives
-there (reveals of the ticket's patient-marked answers and person-level key, one at a time); or, to
-an account that cannot read a restricted ticket, opening it read-only (below). It is for an active staff account with a
-laboratory role that holds `use_emergency_access` (`accounts.roles.EMERGENCY_CAPABILITY`,
-`is_eligible`); accounts migration 0013 declares the permission and gives it to nobody, and
-reversing it deletes the permission with its grants. `desk.models.EmergencyAccess` is one use: the
-account by id without a database constraint (as for access records), its name, username and roles
-(`audit_review.reviews.roles_label`) as they stood, the ticket (`PROTECT`), the kind
-(`EmergencyKind`: `patient_information` or `restricted_ticket`), the reason as a code
-(`EmergencyReason`), the explanation (at most 1,000 characters), `started_at`, `ends_at` and the
-request ID. `EmergencyReview` is its review, keyed by the use: the reviewer by id and as they stood,
-the outcome (`EmergencyOutcome`), the note (at most 2,000 characters) and `reviewed_at`. Check
-constraints hold the kind, reason and outcome to their choices, `ends_at` after `started_at` and the
-explanation and note non-empty. Neither model has permissions or an admin.
-
-There is one clock, as for grant ends: `started_at` is `transaction_timestamp()`
-(`accounts.grant_ends.TransactionTime`) and `ends_at` that plus `DURATION`, both computed by the
-insert, and every check reads the use in the statement that compares `ends_at` with
-`transaction_timestamp()`. `patient_grant(user, ticket_id)` is the one decision: `BY_CAPABILITY`
-when `request_forms.selectors.may_see_patient_information` holds, otherwise the account's latest use
-in force on the ticket (`in_force`) while `is_eligible` holds, otherwise None; the caller has
-decided that the account may open the ticket (`openable_requests`). `revealable_value` (with `reveal_value`),
-`staff_values`, the Form details page's earlier values, `links.services.reveal_person_key`,
-`links.views._attachment_for(reveal=True)` and the Links section (`links.templatetags.record_links`)
-ask it; under a use the Links section shows a current person-level row's masked label as text and
-its Reveal key, without a link to the link page or the row's actions, and keeps removed person-level
-rows as placeholders. Everything else stays on the capability (`may_see_patient_information`,
-`can_see_person_links`): Find by patient key, the link pages (`person_link_readable`), removing,
-adding or editing a person-level link, and entering or correcting a patient-information field
-(`request_forms.definition`). When a use gave the grant, the reveal's event
-(`request_form.value_revealed`, `external_link.person_revealed`) carries the use's id as `emergency`
-in `after` (`emergency_marker`); the access record is the usual one. The reveal views hold the
-acting account (`hold_actor`) and the check reads the capability and the role as the account holds
-them in that transaction, so removing either, or deactivating the account, waits for a reveal under
-way and stops what the use gives at once; nothing marks the use, so giving them back before its end
-gives it again. A page drawn while a use was in force still offers Reveal; a reveal sent after the
-end is refused as for anyone without the grant. The ticket page's banner and offer come from
-`ticket_state`, read in the page's reading: the offer needs an eligible account with no grant on the
-ticket and a current person-level link or a current patient-marked answer with a value, one the
-ticket shows (a cleared answer shows nothing; `has_hidden_patient_information`).
-
-`desk.emergency_views.request_emergency` (`desk:request-emergency`, a form dialog surface) draws its
-page in one reading (`one_reading`, `reading_account`): 404 for a ticket `openable_requests` does not
-return, 403 for an account `is_eligible` refuses, and no form for an account with the capability, a
-use in force or a ticket with nothing hidden from it (`nothing_hidden`, Nothing to reveal).
-`EmergencyAccessForm` mixes in `ConfirmIdentity`. A POST decides access before the form is built:
-the ticket (`_openable_or_404`, 404) and `is_eligible` (403), so a refused request checks no
-password; `start` then decides again under its locks. `start` holds the acting account, then takes
-`START_LOCK`, the advisory lock `pg_advisory_xact_lock(19570, id)` keyed by the account (its id
-modulo 2^31 - 1), so two starts by one person take turns; then it reads the account again
-(`desk.services.current_staff`), checks the capability and the ticket through `openable_requests`,
-refuses an account holding `view_patient_information`, one with a use already in force on the ticket
-(`AlreadyInForce`, which the view answers with a redirect to the ticket) and a ticket with no
-patient information hidden from it (`NOTHING_HIDDEN`, from `has_hidden_patient_information`), and
-writes the use, the event `emergency_access.started` (`after`: the ticket, kind, reason code,
-`started_at` and `ends_at`; never the explanation) and the notices in one transaction.
-
-`told(use)` lists the active staff accounts in the supervisor or admin group and the active accounts
-with a laboratory role holding `review_audit_records` (directly, through `direct_grants`, or through
-a group), without the person and the scheduled jobs' account, that have an email address. Each gets
-an outbox notice under the topic `desk.emergency` (`jobs.registry.NOTICE_TOPICS`), with the ticket
-number as its reference, the event `emergency_access` and the use's id, given its first attempt
-after the commit. At each attempt `prepare_emergency_notice` drops it when the use is gone, the
-recipient is no longer an active staff account with an address, is the person, or is neither a
-reviewer (`audit_review.permissions.may_review`) nor a supervisor
-(`desk.permissions.is_supervisor`); otherwise it words it from `desk.notifications`' allow-list (the
-ticket number, `PHRASES["emergency_access"]`, the laboratory's name and a sign-in link to
-`access_review:emergency-use` for a reviewer, `desk:request-access` for a supervisor who is not
-one). Before deciding, it holds without waiting the recipient's account row, its group memberships
-(`jobs.locks.hold_group_names`, which give its roles) and its grants of `review_audit_records`, its
-own in force and those of the groups held, until the notice is sent (`_hold_recipient`, the outbox's
-contract), and decides from the rows it holds alone: a change to any of them under way leaves the
-notice for a later attempt, and a grant given after the reading does not choose the review page. It reads no notice preference, so the notices go whatever the
-recipients chose for their own email notices. The Scheduled jobs page
-(`jobs.selectors.notices_needing_attention`) names the ticket of a failed or retrying emergency
-notice through its use, to a reader who may read that ticket, with the event Emergency access used.
-
-The Emergency access tab of Access review (`audit_review.emergency`, `audit_review.emergency_views`;
-`access_review:emergency` and `access_review:emergency-use`, for `require_reviewer`) draws each page
-in one reading. `uses()` works out `in_force` (against `TransactionTime`) and `reviewed` in the same
-statement; the list is paged 50 at a time as of the newest use id when its first page was drawn
-(`upto`), and the status filter is applied in each page's reading. `reveals(use)` reads the reveal
-events whose `after` names the use and describes them by the answer's label or the link's record
-type as they stand now, never by a value. `record_review` holds the acting account, locks the use's
-row (`SELECT ... FOR UPDATE OF` the use) so two reviews of one use take turns, reads the account
-again and checks `may_review`, that it is not the person who used the access, that there is no
-review yet and that the use has ended by `transaction_timestamp()`, then writes the review
-(`reviewed_at` from `TransactionTime`) and the event `emergency_access.reviewed` (`after`: the
-outcome and `reviewed_at`; never the note) in one transaction. A refusal draws the page again from a
-new reading. Each list page and each use page drawn is a `WorkspaceUse` of the source `emergency`
-("Access review: emergency access"), which audit_review migration 0006 adds to the allowed values
-(the check constraint dropped and recreated, no row rewritten). In the audit review workspace a use
-is one of its ticket's parts (`TICKET_PARTS`, by `ticket_id`), so the Changes list's ticket and
-organization filters take its events, named `Emergency access EA-000001 on` the ticket (the number
-is `EA-` and at least six digits from the id), and the Workspace use list describes the tab's
-filters `emergency_status` and `emergency_use` as the status's label and the use's number
-(`audit_review.sources`).
-
-Desk migration 0008 adds the two tables and their triggers: `emergency_access_immutable` and
-`emergency_review_immutable` refuse `UPDATE` and `DELETE` with core's `prevent_record_mutation`, and
-`emergency_review_allowed` refuses a review whose reviewer is the person who used the access or
-whose use has not ended by `transaction_timestamp()`. Reversing it is refused once a use is
-recorded; `reset_demo`'s `TRUNCATE` is not seen by the row triggers. Desk migration 0009 widens the
-kind's check constraint to both kinds.
-
-Opening a restricted ticket is a use of kind `restricted_ticket`. `openable_requests(user)` is
-`staff_requests` plus `opened_ticket_ids(user)`: the tickets of the account's uses of that kind that have started and whose
-`ends_at` has not passed by `transaction_timestamp()`, with `is_eligible` decided inside the same
-subquery, read in the statement that decides, so removing the capability or the role, or deactivating the account,
-stops it at once and giving them back before the end gives it again. Only the ticket's page
-(`desk.views._openable_or_404`), its downloads (`attachments.services.readable_attachment`), the
-form details it shows (`request_forms.selectors.staff_values`), the reveals
-(`revealable`, `links.services.reveal_person_key`, `links.views._attachment_for(reveal=True)`) and
-the patient-information start page read through it; the action routes, the Form details page, the
-link pages, the complaint forms, the audit history and Who opened it keep `staff_requests`, so they
-answer 404. A caller that records the read takes the use for `access.note(emergency_use=...)` from
-the same reading as its access decision (`opening`, `open_grant`), so a record names the use exactly
-when the use let the account in; an account that joins the team meanwhile reads it the usual way and
-its records name none. The page drawn for a use (`ticket_state`'s `opened`, the template's `read_only`) draws no
-action, composer, Edit form details, link action or link to a link page (`record_links`'
-`can_change` and `link_pages`) and no complaint action, and shows the banner; patient information
-stays on `patient_grant`, so a use of the other kind can be started on the opened ticket and its
-reveal events name that use while their access records name the opening. `desk.opened` gives such a
-row the use's number beside its capacity: Who opened it draws it under the capacity, and the Audit
-review workspace's Access records list and export read `Laboratory staff, emergency access
-EA-000012`.
-
-`desk.emergency_views.request_emergency_open` (`desk:request-emergency-open`, a form dialog surface)
-is reached from Find, which, for a number the account cannot open, offers it only when
-`may_offer_opening` holds (an eligible account, a ticket that exists); to anyone else a ticket it
-cannot open answers 404 there, as everywhere, and one it can read without the capability 403
-(`_open_access`). The page shows the ticket's number and team only, Not needed when the account can
-open it already and the end of a use in force; a POST decides access before the form is built, then
-`start(kind=RESTRICTED_TICKET)` decides again under the same locks: an eligible account
-(`view_patient_information` does not matter), a ticket that exists and that `staff_requests` does not
-return (`OPEN_NOT_NEEDED` otherwise) and no use of that kind in force on it (`AlreadyInForce`). The
-notices are those of the other kind with the event `emergency_ticket` (`PHRASES["emergency_ticket"]`;
-the Scheduled jobs page's label Emergency access used to open a restricted ticket).
-`audit_review.emergency.activity(use)` gives a use's page its reveals for the other kind and, for this
-one, `opened(use)`: the access records naming the use, of its person and ticket, described by
-`desk.opened.describe`. Core migration 0011 adds `AccessRecord.emergency_use_id` (nullable, no
-database constraint to the use, as for the account), the check constraint
-`access_record_emergency_staff` (null or a laboratory record) and a partial index on it with
-`occurred_at`.
-[Emergency access](../desk/emergency.py)
+account that made the request, as signed in when its view was called (`AccessBindMiddleware` keeps
+it in `process_view`, so a page that signs the browser out while it is drawn is still recorded for
+it; by id, no database constraint, as for the sign-in history), the capacity (laboratory or client;
+an account's kind never changes), the kind of read (`record`, `history`, `access` or `file`), the
+record read (`object_type` as a model label and `object_id`, generic so that any app's records fit),
+and the request ID that `core.request_logging` generates, never what was shown. Feature views call
+`access.note` once access is decided and what they show is read; `attachments.views.download` does
+for every file download, after the bytes are read. A refusal raised before the note records
+nothing. `AccessBindMiddleware`, the innermost middleware, moves what the view noted onto the answer
+it returned and drops it when the view raised (`process_exception`); `AccessRecordMiddleware`,
+inside the request log middleware and outside the session middleware, writes in one statement what
+the answer it is about to send carries, so a page drawn in `one_reading` writes after its reading
+has ended, and an answer another layer put in the view's place carries nothing. A HEAD request and
+an answer of 500 or more record nothing; when the write fails, the middleware raises and the answer
+becomes a server error, so nothing read is sent without its record. `access.keep` hands the same
+middleware a row of another append-only table, written on the same terms. The table is kept apart
+from `AuditEvent`, so a record's history lists its changes only; a trigger
+(`prevent_record_mutation`, core migration 0002) refuses `UPDATE` and `DELETE`, and the model has
+no permissions and no admin. Change events carry the same request ID (`AuditEvent.request_ref`).
+Not covered: code that signs another account in during a request (nothing here does) does not
+change the account recorded, and a deployment's own template-response hook that replaces a
+deferred page leaves the records with the answer Django ends with.
 
 ## Security settings
 
-`core.security_settings` reads what protects sign-in, sessions and patient information from the
-running configuration and the database on each request and stores nothing. Each fact describes
-this release's configuration and follows the deployment settings read from the environment. The
-code-level settings a fact depends on are listed with their release values (`RELEASE`), and the
-settings module and the digests of `config/settings.py` and `config/logging.py` are pinned. The
-settings record both digests while the configuration loads, through each module's own loader
-(`config.digest`), so the comparison is of the configuration's source files as read while it
-loads. It does not identify the bytecode Python ran: Python's cache can run older bytecode in rare
-cases (bytecode compiled in unchecked-hash mode, or a source replaced within the same second at the
-same size). The image writes no bytecode for its own source. When a deployment loads another settings module, the page names that module
-instead of the files. When a deployment changes one, the fact says so and names it instead of
-describing it. Whoever changes either file checks the
-facts and updates the pinned digest (a test fails until then). The page and the
-laboratory profile read in one snapshot (`core.concurrency.one_reading`) and are drawn after it. A laboratory setting
-on that page is a row with a revision, written the first time it is saved: its change holds the
-acting account (`accounts.acting`), takes its lock, checks the revision the form showed and the
+`core.security_settings` reads what protects sign-in and sessions from the running configuration
+and the database on each request and stores nothing. It groups its facts as Sign-in, Sessions,
+Records and history, and Connection. Each fact describes this release's configuration and follows
+the deployment settings read from the environment. The code-level settings a fact depends on are
+listed with their release values (`RELEASE`), and the settings module and the digests of
+`config/settings.py` and `config/logging.py` are pinned. The settings record both digests while the
+configuration loads, through each module's own loader (`config.digest`), so the comparison is of
+the configuration's source files as read while it loads. It does not identify the bytecode Python
+ran: Python's cache can run older bytecode in rare cases (bytecode compiled in unchecked-hash mode,
+or a source replaced within the same second at the same size). The image writes no bytecode for its
+own source. When a deployment loads another settings module, the page names that module instead of
+the files. When a deployment changes one, the fact says so and names it instead of describing it.
+Whoever changes either file checks the facts and updates the pinned digest (a test fails until
+then). The page and the laboratory profile read in one snapshot and are drawn after it. A laboratory
+setting on that page is a row with a revision, written the first time it is saved: its change holds
+the acting account (`accounts.acting`), takes its lock, checks the revision the form showed and the
 role as the account is held, requires a reason and records one audit event, as the session limits
 do in `core.session_limits`. The same change updates [the safeguards reference](safeguards.md).
 [Security settings](../core/security_settings.py)
@@ -562,1484 +191,299 @@ do in `core.session_limits`. The same change updates [the safeguards reference](
 
 `core.second_factor` holds the laboratory's rule (`SecondFactorRule`, one row, saved like the
 session limits) and turns it into one condition on the accounts table, used both to decide for one
-account and to count them, so the page and the sign-in agree. Roles are matched as
-`effective_roles` counts them and the patient-information grant as `has_capability` does (on the
-account, while its end has not passed, or a group). At sign-in, `accounts.sessions.start_session` records on the new
-`AccountSession` row whether the rule covered the account then (`second_factor_required`).
-`accounts.enrolment.EnrolmentMiddleware`, after `SessionLimitMiddleware`, reads in one statement
-on each request that flag, whether the account has an authenticator of a type the deployment offers
+account and to count them, so the page and the sign-in agree. The rule covers every staff account,
+staff with chosen roles (matched as `effective_roles` counts them), accounts that can open the
+admin console, and portal accounts. At sign-in, `accounts.sessions.start_session` records on the
+new `AccountSession` row whether the rule covered the account then (`second_factor_required`).
+`accounts.enrolment.EnrolmentMiddleware`, after `SessionLimitMiddleware`, reads in one statement on
+each request that flag, whether the account has an authenticator of a type the deployment offers
 (`MFA_SUPPORTED_TYPES`) other than recovery codes, and whether the rule as it stands still covers
 the active account; while the flag is set, there is none and the rule covers it, only the setup
 routes (`ALLOWED_VIEWS`) are reached. Other requests are sent to the setup page: redirected (the
-first GET opened in the window is remembered for Continue: the start page when it is the setup
-page itself, and the next one when it is another setup route), told to load it in the whole window
-(HTMX and the form dialog) or refused with JSON for scripts. The setup page draws whether the
-session waits, why, and the account's recovery codes from one snapshot. Deciding at sign-in keeps open sessions and
-their unsaved forms going when the rule changes; deciding each request from the factor keeps a
-session that removes its only authenticator held. The rule, the account, its groups and its grants are read in one
-statement (`core.second_factor`: the setup page's reasons and the Security settings counts too).
-Continue's page is kept in the browser's session, which Django writes as a whole, so two tabs
-choosing Continue at the same moment can both go there (a strict xfail documents it). Two
-limitations of allauth's own sign-in steps predate this and are documented with strict xfails: a
-stored credential of a type the deployment does not offer (a security key kept from an earlier
-configuration), when it is the account's only authenticator, leaves password sign-in asking for a
-code the account cannot give; for an account holding only recovery codes, allauth's overview
-offers Generate, whose submission explains that an app is needed first; and an account
-without a password whose recovery codes are all used is asked for a code to confirm before adding
-an app; a superuser removes the stored credential in the admin console (Authenticators). After a
-re-authentication that resumes a posted setup form, the help shown is the re-authentication page's. allauth's
-refusal to add an authenticator while an address record is unverified is off
-(`MFA_ALLOW_UNVERIFIED_EMAIL`): sign-up is closed, and on a deployment without outgoing email a
-required account holding an unverified address could otherwise never enrol (an account with no
-address record was never refused).
-[Required second factor](../accounts/enrolment.py)
+first GET opened in the window is remembered for Continue), told to load it in the whole window
+(HTMX and the form dialog) or refused with JSON for scripts. Deciding at sign-in keeps open
+sessions and their unsaved forms going when the rule changes; deciding each request from the factor
+keeps a session that removes its only authenticator held. The rule, the account and its groups
+are read in one statement. Continue's page is kept in the browser's session, which Django writes as
+a whole, so two tabs choosing Continue at the same moment can both go there. Limitations of
+allauth's own sign-in steps are documented with strict xfails in the tests: a stored credential of
+a type the deployment does not offer, when it is the account's only authenticator, leaves password
+sign-in asking for a code the account cannot give, and an account without a password whose
+recovery codes are all used is asked for a code to confirm before adding an app; a superuser
+removes the stored credential in the admin console (Authenticators). allauth's refusal to add an
+authenticator while an address record is unverified is off (`MFA_ALLOW_UNVERIFIED_EMAIL`): sign-up
+is closed, and on a deployment without outgoing email a required account holding an unverified
+address could otherwise never enrol. [Required second factor](../accounts/enrolment.py)
 
 ## Sessions
 
 Each sign-in is an `AccountSession` row, created by Django's `user_logged_in` signal once every
 sign-in step has passed and carried in the browser's session by its id
-([accounts/sessions.py](../accounts/sessions.py)). `SessionLimitMiddleware` runs after the
-session, authentication, message and locked-credentials middleware. Before anything acts for the
-account it reads the row and the limits for the account's audience (staff or client portal, as
-the account is when the request arrives) in one statement, by the database's clock. A missing,
-foreign or ended row signs the browser out. A row past a limit is locked and read again: if it
-had still passed a limit as of the request, by its values and the limits as they stand, it ends
-with the limit passed first and the moment it passed, the browser is signed out and a notice is
-kept for the sign-in page; if it had been extended or a limit lengthened meanwhile, the request
-goes on. A request that goes on counts as activity once it reaches its view, after its CSRF check
-and the locked-credentials check: one statement moves the last activity to the database's clock
-at that moment (never back), with the limits read in the same statement, and matches only an open
-row inside both limits. A row another transaction holds at that moment (another request of the
-session, a change or an ending under way) is skipped, not waited for, except by Stay signed in.
-The status address the page asks before warning is not activity. A page opened with GET then goes
-on as a signed-out visitor and its sign-in returns to it; a form, a dialog or a script request is
-answered at once, the sign-in set to return to the page the person was on, and so is any such
-request a view sends to sign in and back to its own address while the browser is not signed in.
-`NoStoreMiddleware`, the outermost layer, marks every answer to a signed-in session, and to a
-request with a session cookie answered before that was known, `no-store`, except static files and
-a response that opts out (`vr_cacheable`, the laboratory's logo).
+([accounts/sessions.py](../accounts/sessions.py)). `SessionLimitMiddleware` runs after the session,
+authentication, message and locked-credentials middleware. Before anything acts for the account it
+reads the row and the limits for the account's audience (staff or client portal) in one statement,
+by the database's clock. A missing, foreign or ended row signs the browser out. A row past a limit
+is locked and read again: if it had still passed a limit as of the request, by its values and the
+limits as they stand, it ends with the limit passed first and the moment it passed, the browser is
+signed out and a notice is kept for the sign-in page; if it had been extended or a limit
+lengthened meanwhile, the request goes on. A request that goes on counts as activity once it
+reaches its view, after its CSRF check and the locked-credentials check: one statement moves the
+last activity to the database's clock at that moment (never back) and matches only an open row
+inside both limits. A row another transaction holds at that moment is skipped, not waited for,
+except by Stay signed in. The status address the page asks before warning is not activity. A page
+opened with GET then goes on as a signed-out visitor and its sign-in returns to it; a form, a
+dialog or a script request is answered at once. `NoStoreMiddleware`, the outermost layer, marks
+every answer to a signed-in session, and to a request with a session cookie answered before that
+was known, `no-store`, except static files and a response that opts out (`vr_cacheable`, the
+laboratory's logo). The limits are rows of `core.SessionLimit`, one per audience, absent until
+first saved.
 
-A change that holds its acting account (`accounts.acting.hold_actor`) also holds the request's
-session row `FOR SHARE` and is refused (`SessionEnded`, not a permission refusal, answered like a session found ended) once
-the row has ended or passed a limit, so ending a session waits for such a change under way.
-Deactivating an account ends all its rows in the same transaction (`accounts.models.User.save`);
-any change of the stored password ends all of them except, when the account changes its own
-password other than by an emailed reset and the request keeps Django's session valid, the row of
-the request making the change. Rows are ended before the account's row is written, so a change
-holding a session can still take the account's row. Rows a browser abandoned stay open until they
-pass a limit; they are closed as expired, and logged, when the account next signs in or its
-sessions are ended. The rows are kept after they end. The limits are rows of `core.SessionLimit`,
-one per audience, absent until first saved.
-
-Passwords are checked by the validators in `AUTH_PASSWORD_VALIDATORS` (`accounts.passwords`),
-which every form that sets one runs, and `setup_lab`, `changepassword` (replaced by
-`accounts.password_command`, which saves the password alone) and the demonstration's seed. The
-checks read what they compare when the password is checked, just before the save: the length
-reads the second-factor rule and the account in one statement (`core.second_factor.requires`),
-and the account's names are read again (`current_account`), so a page drawn under one rule or
-name is checked against the ones in force then. A rule saved between that check and the save
-applies from the next password (a strict xfail documents it). The form's guidance is drawn when
-the page is, and drawn again from the length a check used, so a refusal and the guidance beside
-it name the same length. The checks against common and expected passwords compare the whole
-password and take time proportional to its length. A reset link's token also covers whether the
-account is a shared demonstration account (`accounts.tokens`). allauth's sign-in limits and its
-other counters live in the database cache `core.cache.SharedCache` (`CACHES`, the table
-`veterinary_lims_cache` created by `core` migration 0007, outside the models so that reset_demo neither
-reads nor erases it); allauth serialises each count with a lock entry added to the same table,
-and the table's primary key makes that addition atomic across processes. Keys are HMACs, every
-write removes expired entries and never a live one, and an entry lasts at least as long as asked.
-Two allauth behaviours remain, documented with strict xfails: a completed second factor, and a
-password reset, clear the failures counted for their address; and giving back an attempt removes
-every attempt recorded at the same clock reading.
-
-A row records the browser's `User-Agent` (printable, cut to 300 characters) and the client address
-at sign-in, by the trusted proxy settings the sign-in limits use; a release still running while the
-migration applies goes on inserting rows through the column's database default. Where you are
-signed in (`accounts.session_list`) lists the account's rows that are open and inside both limits
-by the database's clock, and the person ends one other row or every other row; a superuser ends
-every row of an account from the account administration, with a reason (on their own account,
-every row but the one in use). Each of these endings takes, before anything else, a
-session-ending advisory lock for the account whose rows it ends and for the acting account, in key
-order, then holds the acting account (`hold_actor`, which holds the acting session `FOR SHARE`).
-Two sessions ending each other therefore take turns, and the second is refused because its own row
-has ended, instead of each holding its own row and waiting for the other's. Signing in again in
-the same browser takes the account's session-ending lock too. A save of a new password alone,
-which takes no access gate exclusively and ends the rows before writing the account's row (an
-access change locks the account's row first), takes the session-ending lock and then the access
-gate shared, so it takes turns with the person's own endings and with an access change, but not
-with the person's other changes. Every ending of rows (these, a deactivation, a new password, signing in again in
-the same browser, Sign out, the cleanup of expired rows) locks all its rows in one statement, in
+A change that holds its acting account (`hold_actor`) also holds the request's session row `FOR
+SHARE` and is refused (`SessionEnded`, answered like a session found ended) once the row has ended
+or passed a limit, so ending a session waits for such a change under way. Deactivating an account
+ends all its rows in the same transaction (`accounts.models.User.save`); any change of the stored
+password ends all of them except, when the account changes its own password other than by an
+emailed reset and the request keeps Django's session valid, the row of the request making the
+change. Rows a browser abandoned stay open until they pass a limit; they are closed as expired,
+and logged, when the account next signs in or its sessions are ended. The rows are kept after they
+end. A row records the browser's `User-Agent` (printable, cut to 300 characters) and the client
+address at sign-in, by the trusted proxy settings the sign-in limits use. Where you are signed in
+(`accounts.session_list`) lists the account's rows that are open and inside both limits, and the
+person ends one other row or every other row; a superuser ends every row of an account from the
+account administration, with a reason. Each of these endings takes, before anything else, a
+session-ending advisory lock for each account whose rows it ends and for the acting account, in key
+order, then holds the acting account. Every ending of rows locks all its rows in one statement, in
 id order, waiting for a change under way that holds one, then decides each in a new statement of
-the same transaction, so that what committed during the wait counts: a row that has passed a limit
-by the database's clock then ends as expired, at the moment its limit passed; any other ends as
-asked. One `account.sessions_ended` audit event names the rows ended as asked, never their browser
-or address. Every other row open when the change is saved ends, including rows that signed in
-after the page was drawn; the confirmation counts those by their sign-in time against the
-database's clock when the page read the rows.
+the same transaction: a row that has passed a limit by the database's clock then ends as expired,
+at the moment its limit passed; any other ends as asked. One `account.sessions_ended` audit event
+names the rows ended as asked, never their browser or address.
+
+Passwords are checked by the validators in `AUTH_PASSWORD_VALIDATORS` (`accounts.passwords`):
+15 characters, or 8 where the laboratory requires a second sign-in factor of the account, no
+common or expected password, no composition rule, and no password marked as compromised for the
+account. Every form that sets one runs them, and so do `setup_lab`, `changepassword` (replaced by
+`accounts.password_command`, which saves the password alone) and the demonstration seed. The
+checks read what they compare when the password is checked, just before the save: the length reads
+the second-factor rule and the account in one statement (`core.second_factor.requires`). A reset
+link's token also covers whether the account is a shared demonstration account
+(`accounts.tokens`). allauth's sign-in limits and its other counters live in the database cache
+`core.cache.SharedCache` (`CACHES`, the table `veterinary_lims_cache` created by a `core`
+migration, outside the models so that `reset_demo` neither reads nor erases it); allauth
+serialises each count with a lock entry added to the same table, and the table's primary key makes
+that addition atomic across processes. Keys are HMACs, every write removes expired entries and
+never a live one, and an entry lasts at least as long as asked. Two allauth behaviours remain,
+documented with strict xfails: a completed second factor, and a password reset, clear the failures
+counted for their address; and giving back an attempt removes every attempt recorded at the same
+clock reading.
 
 Marking a password as compromised (`accounts.compromised`) takes the session-ending locks of the
-superuser and the account, holds the superuser (`hold_actor`), then locks the account's row
-`FOR NO KEY UPDATE`, so a password saved with the whole account (setup, a command) has committed
-or waits; it decides from that reading, including a keyed fingerprint of the stored password that
-the page was drawn with (`drawn_password`, an HMAC under the deployment's secret key), records a
-`CompromisedPassword` row with a copy of the stored hash, ends the account's rows
-(`password_compromised`) and records one `account.password_marked_compromised` event without the
-hash. A sign-in takes the same session-ending lock in `start_session`, so it either started before
-the mark and is ended by it, or reads the mark: a sign-in whose steps, as allauth recorded them in
-the browser's session, include no second factor or emailed code inserts its row already ended. An
-open row of a marked account has therefore proved more than the password, and
-`PasswordChangeMiddleware` (after `EnrolmentMiddleware`, which goes first) holds it to Choose a new
-password; the mark is read in the same statement as the second factor's hold
-(`accounts.enrolment.holds`). The middleware also checks the sign-in's recorded steps again at each
-request, before either hold, and ends a marked account's session that proved only the password, as
-a process of an earlier release could have opened one. `User.save` lifts the open mark in the same
-transaction when a password is chosen (`set_password`, `_password` set), not when Django upgrades
-a hash at sign-in. Such a save for a marked account, from a request acting through a session of
-that account, first holds that session (`hold_acting_session`, after the locks a mark takes) and is
-refused when it has ended, so a change checked against the old password before the mark cannot
-lift it. `MarkedPasswordValidator` compares a new password with each mark's hash. All of this runs
-in the application: a process of an earlier release, still serving during a deployment or after a
-rollback, neither enforces nor lifts a mark (docs/operations.md).
+superuser and the account, holds the superuser, then locks the account's row `FOR NO KEY UPDATE`,
+so a password saved with the whole account (setup, a command) has committed or waits. It decides
+from that reading, including a keyed fingerprint of the stored password that the page was drawn
+with (`drawn_password`, an HMAC under the deployment's secret key), records a `CompromisedPassword`
+row with a copy of the stored hash, ends the account's rows and records one
+`account.password_marked_compromised` event without the hash. A sign-in takes the same
+session-ending lock in `start_session`, so it either started before the mark and is ended by it, or
+reads the mark: a sign-in whose steps include no second factor or emailed code inserts its row
+already ended. An open row of a marked account has therefore proved more than the password, and
+`PasswordChangeMiddleware` (after `EnrolmentMiddleware`) holds it to Choose a new password.
+`User.save` lifts the open mark in the same transaction when a password is chosen.
+`MarkedPasswordValidator` compares a new password with each mark's hash. All of this runs in the
+application: a process of an earlier release, still serving during a deployment or after a
+rollback, neither enforces nor lifts a mark ([operations](operations.md)).
 
 Each account's sign-in history is a `SignInEvent` row per entry
-([accounts/signin_history.py](../accounts/signin_history.py)): the kind (signed in, sign-in
-refused, sign-in failed, too many failed attempts, re-authentication failed, signed out), the
-factor a sign-in proved or the step an attempt failed at (`SignInFactor`), the session ending, the
-session's id (not a foreign key: the session row is state, this is history), and the browser and
-address as `accounts.sessions.reported_by` gives them. Triggers added by `accounts` migration 0009
-write a row for each `AccountSession` inserted (signed in, or sign-in refused for a row inserted
-already ended, which is how a marked password alone is refused) and for each row whose `ended_at`
-is first set (signed out), with the session row's own times, ending, browser and address, in the
-statement that starts or ends the session. Every path that starts or ends a session, including a
-release still running while the migration applies, therefore leaves its entry in the same
-transaction; such a release's sessions carry no `factor` (the column's database default is blank),
-and their sign-ins show the factor as not recorded. `start_session` stores the factor on the row
-from the steps allauth recorded in the browser's session (`sign_in_factor`: the last password or
-emailed code and the second factor after it, re-authentications left out), read when allauth
-completes the sign-in. After the account's session-ending lock it closes the browser's earlier
-session and the abandoned ones (ending one waits for a change under way that holds it), then
-holds the account's row and reads it as held: an account deactivated while the sign-in was under
-way starts its session ended (`Account deactivated`), refused. A row past a limit is
-ended at the moment its limit passed, so its sign-out entry carries that time even when it is
-written later. The application writes the other kinds, through `accounts.signin_history.record`:
-`accounts.adapter` a password not accepted at sign-in (`authentication_failed`) or on
-re-authentication (`reauthenticate`, which decides it), one refused by the failed sign-in limit
-(`pre_authenticate`) and the right password or emailed code of a deactivated account
-(`pre_login`, for the account it was accepted for); `accounts.signin_log` an emailed code that
-was entered, or a second factor, not accepted, from allauth's signals;
-`accounts.forms.RecordedLockout` a second factor refused by the limit before it was checked; the
-two Change password forms a current password not accepted. A refusal by the limit is written
-only when none for the same account, step and address was written in the last minute, under an
-advisory lock for the account (`SIGN_IN_LOCKOUTS`), so that two at once take turns; the second
-step has no request limit of its own. A password checked by `reauthenticate` belongs to the
-account being re-authenticated (the adapter marks the check, not whoever is signed in). A wrong
-password at sign-in, or one the limit refused, is recorded only for the one account its username
-or email address names in any letter case (`accounts.signin_log.accounts_named`, the sign-in
-log's match), and not at all when it names none or several; a wrong code, or one refused at the
-code step, belongs to the account already identified there; a refused sign-in to the account
-whose password or code was accepted. No history entry holds a submitted identifier, password or
-code (allauth keeps the identifier typed among the sign-in's steps in the browser's session until
-it signs out). The factor is read by `ClosedSignupAdapter.login` before Django signs the browser
-in; a Django `login()` called otherwise records none, and `accounts.compromised` then reads the
-browser's session with the same reader. A third trigger refuses `UPDATE` and `DELETE`
-on `accounts_signinevent`; `reset_demo` empties it with `TRUNCATE`, which row triggers do not see,
-and the account reference has no database constraint (`db_constraint=False`, `DO_NOTHING`): an
-entry outlives its account, and writing one inside a session's start or end takes no lock on the
-account's row. The table has no model permissions and no admin; the
-page (`accounts.session_views.sign_in_history_page`) reads the account's own rows of the last 90
-days by the database's clock, at most 100, newest first, with whether the account is a shared
-demonstration account in the same statement (`signin_history.recent`), and hides the browser and
-address of every row but the current session's for such an account. Where you are signed in reads
-that flag with its sessions in the same way (`session_list.reading`).
+([accounts/signin_history.py](../accounts/signin_history.py)): the kind (signed in, sign-in refused,
+sign-in failed, too many failed attempts, re-authentication failed, signed out), the factor a
+sign-in proved or the step an attempt failed at (`SignInFactor`), the session ending, the session's
+id (not a foreign key: the session row is state, this is history), and the browser and address as
+`accounts.sessions.reported_by` gives them. Triggers (`accounts` migration 0003) write a row for
+each `AccountSession` inserted (signed in, or sign-in refused for a row inserted already ended,
+which is how a marked password alone is refused) and for each row whose `ended_at` is first set
+(signed out), in the statement that starts or ends the session, so every path that starts or ends a
+session leaves its entry in the same transaction. A third trigger refuses `UPDATE` and `DELETE`;
+`reset_demo` empties the table with `TRUNCATE`, which row triggers do not see, and the account
+reference has no database constraint (`db_constraint=False`, `DO_NOTHING`): an entry outlives its
+account. The application writes the other kinds through `accounts.signin_history.record`:
+`accounts.adapter` a password not accepted at sign-in or on re-authentication, one refused by the
+failed sign-in limit and the right password or emailed code of a deactivated account;
+`accounts.signin_log` an emailed code that was entered, or a second factor, not accepted, from
+allauth's signals; `accounts.forms.RecordedLockout` a second factor refused by the limit before it
+was checked; and the two Change password forms a current password not accepted. A refusal by the
+limit is written only when none for the same account, step and address was written in the last
+minute, under an advisory lock for the account. A wrong password at sign-in is recorded only for
+the one account its username or email address names in any letter case
+(`accounts.signin_log.accounts_named`), and not at all when it names none or several. No history
+entry holds a submitted identifier, password or code. The table has no model permissions and no
+admin; the page (`accounts.session_views.sign_in_history_page`) reads the account's own rows of the
+last 90 days, at most 100, newest first, and hides the browser and address of every row but the
+current session's for a shared demonstration account.
 
-What a person was typing is kept across a sign-out by a limit ([accounts/kept.py](../accounts/kept.py)).
-A full-page form drawn with `{% form_page keep=... %}` carries a hidden token signed for its
-account, its session row, the form's key and the names of the fields that may be kept: visible
-fields a person types in or chooses from, ticked lists and an item list's quantity boxes
-included, never a file, a hidden value such as a revision or one the form lists as holding patient
-information, and a list fetched as one types only where the form names it in `kept_fetched` (the
-chosen record's id, given back only while the field's own records still hold it); a form with more
-than 200 such fields gets no token.
+What a person was typing is kept across a sign-out by a limit
+([accounts/kept.py](../accounts/kept.py)). A full-page form drawn with `{% form_page keep=... %}`
+carries a hidden token signed for its account, its session row, the form's key and the names of the
+fields that may be kept: visible fields a person types in or chooses from, never a file, a hidden
+value such as a revision, a password or a field the form lists in `never_kept_fields`; a form with
+more than 200 such fields gets no token. In this release the new client organization form keeps
+(key `client-new`, passed as `keep` to `core/record_form.html`); feature forms opt in the same way.
 Once the page learns that its session has ended it sends what is typed with the token to
 `account/session/keep/`, which needs no session and no CSRF token (the signed token is the proof)
-and is not activity. A form posted after its session ended is kept from its post: when the
-middleware refuses it, when a view sends it to sign in (with or without a referrer), and when its
-CSRF check fails because the person signed in again in another tab. A copy is inserted, in one
-statement by the clock when it runs, only when the token's row ended by a limit less than 24 hours
-earlier, the account is active, no Sign out came after (an ending recorded by any release, or the
-account's discard moment), no copy for that form already given back in that browser came from a
-later session, and a typed field holds text; the request form's own fields are read again first,
-under a share lock on the form that a change of its fields takes first, and only names that still
-exist and hold no patient information are kept. Each copy records the kind of control each value
-came from. The first copy for a row and form stands. Each copy is bound to the browser by the
-digest of a value in a cookie of its own (`veterinary_lims_kept`), set with every page that draws such a
-form and with every answer that held a copy; a page drawn for a browser without it derives the
-value from its session row with a keyed hash, so every answer of that session sets the same value
-in whatever order they arrive, and a shared account never hands one person's typing to another.
-The cookie lasts as long as a page's token (48 hours). Not covered: in a browser that has no
-cookie yet, answers of two different sign-ins arriving in either order leave one sign-in's value,
-and a copy kept under the other is not given back; and if the cookie is deleted while two pages of
-an ended session send their typing, each gets its own value and only one copy comes back (nothing
-on the server can tell which answer the browser kept, and the cookie is HttpOnly). The same form drawn for the same account in that browser on a page opened
-with GET (not a prefetch) is drawn with the newest eligible copy as its initial values, before
-its fields render, so nothing depends on scripts; a ticked box takes a value only from a ticked
-box and only the value a ticked box posts, one answer carries between one choice and several, a
-date its input cannot hold (still being typed, or impossible) is handed to the date editor as text
-(without scripts the page says it was not put back), and a choice no longer offered or a field no
-longer on the form, also one left out when the copy was kept, is left as drawn, and the page says
-so (also when nothing could be put back). The copies for that form are locked `FOR UPDATE SKIP LOCKED` and
-emptied in a savepoint of the page's reading, so the opted-in pages draw inside a reading and a
-page that fails rolls the take back: a page that finds the newest copy held by another page gives
-nothing back (never an older copy), and one whose reading began before another committed the take
-gets a serialization refusal, rolled back to the savepoint, and gives nothing back either. Discard is a link that opens the page again. A refused
-save drawn again gives nothing back. Sign out, and Sign out arriving just after the session passed
-a limit with its CSRF check passed, records the account's discard moment and removes its copies after taking a per-account
-advisory lock that keeping takes shared, so no copy from an earlier session is inserted
-afterwards. The scheduled job removes copies 24 hours after their session ended, skipping one a
-page holds at that moment. Copies have no audit event and are never logged. The two addresses a
-refused reply is drawn at (`desk:request-entry`, `portal:request-reply`) send a GET on to their
-ticket with the list it was opened from, so signing in again from such a page opens the ticket;
-the composer posts to an address that carries its queue.
+and is not activity. A form posted after its session ended is kept from its post. A copy is
+inserted, in one statement by the clock when it runs, only when the token's row ended by a limit
+less than 24 hours earlier, the account is active, no Sign out came after, and a typed field holds
+text. Each copy is bound to the browser by the digest of a value in a cookie of its own
+(`veterinary_lims_kept`), so a shared account never hands one person's typing to another. The same
+form drawn for the same account in that browser on a page opened with GET is drawn with the newest
+eligible copy as its initial values, before its fields render, so nothing depends on scripts; a
+choice no longer offered or a field no longer on the form is left as drawn, and the page says so.
+The copies are locked `FOR UPDATE SKIP LOCKED` and emptied in a savepoint of the page's reading, so
+a page that fails rolls the take back and a page that finds the copy held by another gives nothing
+back. A form that posts the revision it was drawn from names that field in `kept_revision`; the
+copy keeps it and the save is checked against the record as it stood when the person typed. Sign
+out discards the copies, and the scheduled job `remove_kept_typing` removes them 24 hours after
+their session ended. Copies have no audit event and are never logged. Not covered: in a browser
+that has no cookie yet, answers of two different sign-ins arriving in either order leave one
+sign-in's value; and if the cookie is deleted while two pages of an ended session send their
+typing, only one copy comes back.
 
-The desk's new ticket keeps its own fields, the ticket form picker and the chosen ticket form's
-fields as one copy (`accounts.kept.Parts`, key `staff-ticket`). Its marker is drawn in the category
-section, so the htmx request that draws the section again for another category or form issues a
-new token naming that form's fields; a section request never gives a copy back. The ticket form's
-recheck names the picker as its chooser: a copy whose picker value is not the form whose fields the
-token drew (the picker changed and the session ended before the section came back), or whose form
-is gone, keeps none of that form's fields (Some required details are not known yet included) and
-keeps the rest; without a chooser (the portal's request form page, which is the form's own) a copy
-of a form that is gone is not kept. The page takes the copy before it draws anything (`take`), draws
-the ticket's own fields from it (`draw`), decides the category, the organization and the ticket form
-from what was drawn, as the section would (`request_forms.intake.slot`), and then works out the
-marker and draws the copy in every part (`prepare` with the copy taken). The page is drawn in one
-reading with the account read in it (the view is not atomic for the request; a save keeps the
-request's transaction where the deployment sets ATOMIC_REQUESTS); when PostgreSQL refuses one of the ticket form's share locks
-because the row changed after the reading began, the reading is rolled back, the take with it, and
-drawn once more. The section is not drawn in one reading (nor in a request's transaction), so that
-a change of a ticket form never waits for it: the slot reads the list of forms once, chooses from it,
-reads the chosen form's definition after it, and draws that list (a form the definition shows
-retired, moved or withdrawn is neither drawn nor listed, and the chosen form is labelled from its
-definition, as read between two equal lists). A submission reads the list before and after its
-picker and form in the same way, and a refused save is drawn again from that moment (the list, the
-form and its category as read then, nothing read again), less a form removed since or not offered
-to the request's organization, which the picker then names as the reason for No form. "Some
-required details are not known yet" is kept only while the form would draw it. Not covered: a
-setup change and its reversal both committed between two reads of one page (a form retired and
-restored with other instructions) look like no change, so that page can show the list of one
-moment with the instructions of the other; the next submit is checked against the current
-definition as always. A refused save lists every form of the category (those for selected
-organizations marked), as it did before; the offer to the ticket's organization is checked when it
-is saved. When three readings in a row each see a setup change, the form is not drawn and the page
-shows the last reading's list with the category as read at its start. A page drawn in its own
-reading makes its small writes (the first What's new visit) once
-the reading has ended, so a failure of such a write comes after a copy of kept typing was taken. A copy taken for a form grown past 200 fields since is still
-drawn, with its notice, without a token. The new ticket is a dedicated form page in the shared form
-dialog. A copy held for a form in the dialog makes signing in again open that form's own page: the
-keep address answers, for each form sent, whether a copy is held, and the page sends
-`data-vr-form-url` of the dialog's page as `next` for a form held; a form posted after its session
-ended and kept from its post, from the dialog or from a page the browser does not name, is answered
-with a sign-in that returns to the address it was posted to. An htmx request that finds the session
-ended (401 `{"signed_in": false}`) no longer goes to sign in at once: the page sends what is typed
-first, as at the end of its countdown, also when the element that asked has left the page by then
-(the refusal, like the keep address for each form, says whether what that form sent is the copy
-held: stored now, or the same answers from the same controls stored before, so another tab's copy
-never lets this page go),
-and it goes to the sign-in address the server gave when it has no dialog form of its own to return
-to (only this site's sign-in page with a `next` on this site). While the dialog has a form
-disabled for a request (taken as under way when it is sent, with each control's state from when it
-was asked for), the page collects the controls the dialog disabled; while the dialog loads another
-page over the form (Discard, a link) it collects nothing of that form; a chosen option disabled by
-itself or its group is not collected, as the form would not send it. The kept notice comes from the request that stored
-a copy and is not added while it already waits. Not covered: a copy of another form stored after
-the sign-in page has shown the notice is announced again, and a repeated delivery whose first
-answer was lost is not announced. Once a copy is held for the dialog's
-form the dialog lets the page go without asking, and the composer only for its own copy; a refusal
-leaves the dialog's question in place until then. An answer without `held` (an earlier release)
-counts every form held only when its count covers them all. The dialog announces when it has set up its form (`vr:form-ready`), and the
-page's script notes how the form was drawn then and after each htmx swap; a page that held unsent
-text when it was drawn counts as unsent after the section is drawn again; Discard inside the dialog
-loads the form again in place and puts the focus in its first text box. A Discard load that fails offers Try
-again, which repeats it, asking first when the form was edited since; one that answers with no form
-(Not found, or the record because the form is no longer offered) opens its address as a page. Not
-covered: after a Discard load failed, a Close or a save that is then abandoned (Keep editing, a save
-cancelled before it is sent) drops the focus rule, so Try again's form takes the dialog's own focus.
-
-The nonconformance forms keep the revision they post
-([nonconformance/views.py](../nonconformance/views.py)). A form that posts the revision of the
-record it was drawn from names that hidden field in `kept_revision`; its token carries the revision
-as drawn (on a refused save, as posted; a form whose revision is not a whole number gets no token),
-and the copy keeps it (`KeptDraft.revision`). A page giving such a copy back draws that revision in
-the field instead of the one it read, draws its token again with it, and says when the two differ,
-so the save is checked against the record as it stood when the person typed and is refused as
-changed since, with the typing kept, when the record changed after it. The copy's revision is drawn
-whenever a copy is given back, also when nothing of it fits the form any more; a copy none of whose
-answers can be drawn leaves the whole form as it starts (no emptied answer is put back unannounced).
-Two deliveries of the same answers count as the same copy whether it was stored without a revision
-or with 0. A copy that holds no revision (kept by the
-previous release while both ran during an upgrade) is drawn with 0, which no record has, and its
-token carries 0, so its save is refused, the page says the version is not known, and the typing can
-be kept again. A revision is a whole number up to what the column stores. Each form is kept under a key naming the form and
-its record (`nc-12-edit`, `nc-12-action-4-done`, `nc-12-link-3-remove`, `nc-from-ticket-7` with the
-ticket's revision, `nc-new` with none). A form page opened with GET is drawn in one reading with the
-account read in it and takes its copy before it decides what to draw: a copy typed against an
-earlier revision is drawn like a form posted from an earlier reading, also where this reading no
-longer allows the change or offers the form (a closed record, a finished action, a removed link, a
-complaint whose record was opened or reviewed meanwhile), and the service answers its save; any
-other copy is given back only where the form is drawn anyway. A page not drawn after all (a
-redirect or a refusal) rolls the take back, so the copy waits for a later visit. A POST is not drawn
-in a reading: its service takes its own locks.
-
-## Optional modules
-
-An optional module's switch lives in `core.modules`. Its pages and reads start from selectors
-that answer 404 while it is off, and menu and page links check the same switch. Each write holds
-a shared lock on the switch, so turning a module off waits for writes already under way. A
-module's records stay in place while it is off. [Optional modules](../core/modules.py)
-
-## Sign-offs and controlled documents
+## Sign-offs
 
 A sign-off (`core.models.SignOff`, written only by `core.signoffs.sign`) is one person's signature
 on one record, named by `record_type` (an app label and model name) and `record_id` without a
-foreign key, so one table serves every module that asks for a signature. The module decides who may
-sign, checks the password entered again (`audit_review.review_forms.signing_refusal`, as for signed
-reviews), holds the acting account and locks its record, then calls `sign()` in the transaction of
-the change the signature makes and its audit event; `sign()` refuses to run outside one. `content`
-is exactly what was signed: the facts the module passes, the record named, the meaning (`approved`,
-`reviewed` or `acknowledged`), and the signer's id, name, username and roles as they stood
-(`roles_label`), with the time by the application's clock, as JSON with sorted keys and no spaces.
-`checksum` is its SHA-256. The signer is kept by id without a foreign key constraint, as for access
-records. Pages show who signed, with which roles and when, from the sign-off's own columns, and `intact()`
-compares those columns with the content and the content with the checksum. The trigger
-`sign_off_immutable` (core migration 0012, core's `prevent_record_mutation`) refuses `UPDATE` and
-`DELETE`; reversing the migration is refused while a sign-off or a laboratory director is recorded,
-and `reset_demo`'s `TRUNCATE` is not seen by row triggers. Controlled documents, the approval of a
-CAPA's plan, the closing of a CAPA or a nonconformance, an internal audit's report and an audit
-programme's approval (`internal_audits.programme`) sign with the meaning Approved, a controlled document's periodic review with the meaning Reviewed, and an internal audit's acknowledgement with the meaning Acknowledged. The same migration adds the director as a third `LabContact` kind;
-`core.lab_profile.contacts()`, which Security settings and the profile's contacts panel list, leaves
-it out, and `director()` reads it.
+foreign key, so one table serves every feature that asks for a signature. The feature decides who
+may sign, checks the password entered again, holds the acting account and locks its record, then
+calls `sign()` in the transaction of the change the signature makes and its audit event; `sign()`
+refuses to run outside one. `content` is exactly what was signed: the facts the feature passes, the
+record named, the meaning (`approved`, `reviewed` or `acknowledged`), and the signer's id, name,
+username and roles as they stood (`roles_label`), with the time by the application's clock, as JSON
+with sorted keys and no spaces. `checksum` is its SHA-256. The signer is kept by id without a
+foreign key constraint, as for access records. Pages show who signed, with which roles and when,
+from the sign-off's own columns, and `intact()` compares those columns with the content and the
+content with the checksum. The trigger `sign_off_immutable` refuses `UPDATE` and `DELETE`, and
+`reset_demo`'s `TRUNCATE` is not seen by row triggers. The frame has no feature that signs yet. The
+laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
+settings and the profile's contacts panel list, leaves it out, and `director()` reads it, so that
+signed records can show the name beside a signature. Naming a director gives no one any right.
 
-The `documents` app is the optional module `documents`. A `Document` holds the laboratory's number
-(unique ignoring case), title, type, owner team, its retirement (day, who and why, set once) and a
-`revision`. A `Version` holds one upload: its label (unique within the document, ignoring case,
-among versions not withdrawn), change summary and the file's inspected facts, a stored state
-(`draft`, `in_review`, `approved`, `withdrawn`), and who did each step and when: sent for approval,
-the approval (a one-to-one link to its `SignOff`), withdrawal with a reason, the effective date and
-the retirement day. The bytes are in `VersionFile`, a table of their own, so no query on versions
-loads them. `Version.status(today)` works out Approved, Approved effective later, Effective and
-Retired from the dates by the deployment's calendar, so no job runs on the day. Partial unique
-constraints keep one version on its way per document (`document_one_open_version`: a draft, one in
-review or one approved without a date; the services also count one approved for a later day) and
-one version with an effective date and no retirement day (`document_one_unretired_version`); the
-next effective date, or the document's retirement, sets that version's retirement day. Triggers
-from documents migration 0001 refuse deleting a document, a version or a file; changing a
-document's number, type or creator, or its retirement once set; changing a version's file, label,
-change summary or uploader; changing a withdrawn version; going back a step (from approved to
-anything but withdrawn, from in review to draft); changing a step once recorded; and changing a
-file's bytes. Reversing the migration is refused while a document exists.
-
-`Version.needs_reading` records whether people need to read the version: true or false for every
-version uploaded since documents migration 0003, null for one uploaded before (shown as Not
-recorded: uploaded before this was asked; nothing is presumed for it). `services.add_version` takes
-it as a boolean, yes by default, and the upload form records yes unless No new reading needed is
-chosen, a form sent without the question included. The migration adds the column without a
-default, so earlier rows stay null, and then gives it the database default true for later inserts:
-a worker of the previous release, still serving during a deployment or after a code rollback,
-leaves the column out and uploads a version that people need to read instead of failing. Its
-trigger `document_version_reading` refuses a version inserted with null and any change to the
-answer, and refuses an approval whose sign-off's signed version facts carry another answer than the
-version's, or carry none for a version that needs no new reading. A worker of the previous release
-signs without the answer: it can still approve a version that people need to read (that approval's
-signed facts leave the answer out), and its approval of a version that needs no new reading is
-refused, so that request fails and nothing is saved; the approval succeeds on the new release.
-Reversing the migration is refused once any version has an answer. The answer is in the
-`document.version_added` event's values when this release uploads the version, and in what this
-release's approver signs. The history's Version uploaded line names the event's answer, or, for an
-event the previous release wrote without it, the version's recorded answer, which is set when the
-row is inserted and never changes. An upload form drawn by this release and sent to the previous
-one during a deployment records yes whatever it chose (the previous release does not read the
-field and the column's default applies): this fails towards asking people to read, this release's
-document page shows the answer recorded (the previous release's pages do not show it), and the
-upload help tells the supervisor to check it once the upgrade has finished and to upload again
-when it is not their choice
-(`documents/tests/test_review_master_list_round2_workers.py`, a strict xfail).
-
-Periodic review adds `Document.review_months` (null for no review period, otherwise 1 to 60 by the
-check constraint `document_review_months`) and the `Review` model: the document, the version, the
-outcome (`no_change` or `revision_needed`), a note that the check constraint
-`document_review_revision_noted` requires for a revision, `reviewed_on` (the laboratory's date at
-the decision) and a one-to-one link to its `SignOff`. Documents migration 0002 adds the column, the
-table and two triggers: `document_review_immutable` refuses `UPDATE` and `DELETE`
-(`prevent_record_mutation`), and `document_review_insert` accepts a row only for a version of its
-own document, the document with no retirement day, the version approved and in effect on
-`reviewed_on`, and a sign-off of record type `documents.version` for that version with the meaning
-`reviewed` whose signed `record.review` outcome and note equal the row's. Reversing the migration is
-refused while a review or a review period exists. Nothing about the next review is stored:
-`selectors.with_review`, applied after `with_current`, works it out in SQL on each reading as the
-review period after the later of the version in effect's effective date and its latest review that
-found no change needed (`PlusMonths`, PostgreSQL's date plus a month interval, so 31 January plus one
-month is the last day of February; `services.add_months` is the same in Python). It is null without
-a period, without a version in effect or once `retired_on` is set. `review_code` gives the state on
-the laboratory's today: `revision_needed` when the latest review of the version in effect found one,
-whatever the date; then `overdue`, `due` (within `services.REVIEW_DUE_DAYS`, 30) or `not_due`;
-`review_rank` sorts the list's Next review column with undated documents last, and `review_due`
-is the list's Review due view. `services.set_review_period` (supervisors, with a reason, records
-`document.review_period_set`) and `services.review_version` (approvers of the type) refuse a
-document with a retirement day. `review_version` takes its locks in the same order as
-`approve_version`: the acting account, the module's switch, then the document; it then reads the
-signer again (both services do, so a name committed while they waited for the document is the name
-compared and signed), checks the capability, the password hash, the revision and that the version
-is in effect today (`review_refusal`), and signs with the meaning Reviewed over
-`services.review_facts` (the document's id, number, title and type; the version's id, label,
-effective date and file checksum, size and type; the outcome, the note and the review period).
-`reviewed_on` is the laboratory's day of the signature's time, and `review_refusal` is asked again
-for that day, so a review signed just after midnight is of that day's version or is refused with
-its signature undone. It then writes the review, advances the revision and records
-`document.reviewed` with coded values and the sign-off's id, meaning, roles, time and checksum,
-never the note. No scheduled job runs and no setting is added.
-
-Every change goes through `documents.services` in one transaction, which takes its locks in one
-order: the acting account first (`hold_actor`), deciding from the account as held; then the
-module's switch, shared (`core.modules.lock_enabled`), so turning the module off waits for changes
-under way and refuses later ones; then the document's row, and a version's row after it. The
-document's `revision` advances with every change to the document or any of its versions, and each
-form posts the revision its page showed, so it is the stale-edit check of every form of the
-document's page: a different revision is refused with the input kept and the form drawn again as
-the document now stands. A title changed after the approval form was drawn therefore refuses the
-signing. Each change records a `document.*` audit event on the document with the values before
-and after; a file's name never reaches an event. Approving checks the password in the view
-(`signing_refusal`, so a refusal counts as a failed re-authentication), and the service refuses
-when the account as held no longer has the password hash that was checked. What an approver signs
-is `services.signed_facts`: the document's number, title and type, and the version's label, change
-summary, `needs_reading` (null for a version uploaded before it was asked) and file checksum, size
-and type, so the answer is part of the checksummed content of every approval this release signs
-(see `Version.needs_reading` above for a worker of the previous release).
-
-Reads start from `documents.selectors`. `staff_documents` needs the module on (404 otherwise, for
-every audience) and a laboratory role (403 for a signed-in account without one). Every staff role reads every document and its version in effect; supervisors and
-holders of the approval capability for the document's type read every version
-(`reads_every_version`), and `readable_version` answers 404 for any other version, its download
-included. A page, and a form opened with GET, is drawn in one reading with the account read in it
-(`core.concurrency.one_reading`) on one laboratory day (`services.one_day`: every
-`laboratory_today()` inside answers the day the drawing started on), so its facts, its controls and
-the revision its forms post come from one moment; the list's count and rows too. A form refused and
-drawn again reads the document, and what the form shows of it, in a new reading and posts that
-reading's revision. A signing drawn from an earlier revision, of a version whose state no longer allows it, or
-showing other facts or another signer's name than it would now (`shown_digest`), is refused before
-its password is checked; a change saved after that decision, while the password is being checked,
-is refused by the service after the check. The download serves the stored bytes as an attachment under a generated name (the
-document's number and the version's label), with the type decided at upload, `nosniff`, a sandboxing
-content security policy and no caching.
-
-The master list (`views.master_list`, `documents:master-list`, GET only, never cached) reads in one
-reading on one laboratory day, like the list, and both start from `views._listed`:
-`staff_documents` with `with_current`, `with_review` and `selectors.with_approval`, which adds the
-version in effect's approval as signed (`current_approver`, the sign-off's `signer_name`, and
-`current_approved_on`, the laboratory's day of its `signed_at`, whatever zone a request has
-activated). The list's export button carries only the filter form's fields
-(`views._filter_query`), never its page, page size or sort; the export validates them with
-`DocumentFilter`, applies the list's search, filters and Show view (`views._refine`) and orders by
-number and id. A filter the form refuses redirects to the list with the same query, which shows the
-error. It reads at most `EXPORT_LIMIT` (10,000) plus one rows; more redirects to the list with an
-error message. The CSV (UTF-8 with a byte order mark) holds only what every staff role reads: the
-version in effect, its approval, the review period, the latest review's day and outcome of that
-version (never its note), the next review and its state, and the retirement day; Status never says
-a version is in review. Free-text cells that start with a character in `views.CELL_STARTS`
-(`dataimport.importing.FORMULA_STARTS` and a line feed), also after leading spaces or other white
-space (any but a tab, carriage return or line feed, which are among those characters), get an
-apostrophe in front. The file name's stamp is the time the export starts, in the
-deployment's zone, and the rows are read on that moment's laboratory day (`services.one_day(day)`),
-so an export that passes midnight names the day of its rows. The list shows the same approval and last review as hidden columns; the grid's
-version is 2, so layouts saved for version 1 are not applied.
-
-Managing needs the supervisor role, which the admin role
-includes (`may_manage`); approving needs a laboratory role and the type's capability
-(`may_approve`). The demonstration seed (`documents.seed`) switches the module on, gives
-`demo_technical` the four capabilities and writes five synthetic documents through the services,
-three with a review period and two reviews that found a revision needed; it
-leaves the laboratory director unnamed (the profile's own seed records contacts only on a profile
-never changed). A form refused and drawn again rereads the document, the version and the account,
-on that day's date, and says the document changed when its revision is no longer the one the form
-was sent with. Under `ATOMIC_REQUESTS`, which this project does not use, the list and a redrawn form
-read inside the request's transaction at READ COMMITTED, so their parts can come from different
-moments; every save is still decided under the document's lock against the revision it posts. [Controlled documents](../documents/services.py) and [sign-offs](../core/signoffs.py)
-
-## Internal audits
-
-The `internal_audits` app is the optional module `internal_audits`, mounted at `/audits/`. Its
-tables: `Audit` (number `AUD-` and six digits, scope, criteria, planned dates, team responsible,
-manager, status, the steps taken with who and when, the report's summary, the report's and the
-acknowledgement's sign-offs by id, and a `revision`); `AuditAuditor` (each person named, the lead
-flagged, their statement with whether they belonged to the team responsible and the reason, and
-removal kept on the row); `ChecklistQuestion` (numbered in the audit, its answer and note, removal
-kept); `Finding` (numbered in the audit, its class as chosen with whether that class needed
-corrective action, the response date, withdrawal and closing each with who, when and why);
-`FindingLink` (exactly one nonconformance or CAPA, whether it was opened from the finding, removal
-with a reason); and `AuditSettings` (one row: the two lists of finding classes and their own
-revision). Check constraints keep each status with exactly the steps it has taken and each
-recorded step complete. Triggers from internal_audits migration 0001 refuse deleting an audit, an
-auditor, a question, a finding, a link or the settings row; changing an
-audit's number or creator, a step once recorded or a status going back; changing the plan, the
-auditors, the questions or the findings as reported once the report is signed, or adding an
-auditor, a question or a finding to it (each check holds the audit's row FOR SHARE), and the
-manager once the report is acknowledged; and changing a statement, a removal, a withdrawal, a
-closing or a link once set, a link only being removable once. Reversing the migration is refused
-while an audit exists. accounts migration 0015 adds the capability Can conduct internal audits
-(`accounts.roles.AUDIT_CAPABILITY`), granted to nobody, and nonconformance migration 0011 adds the
-CAPA origin Audit finding.
-
-internal_audits migration 0002 adds what was examined. `ExaminedRecord` names exactly one target by
-its `kind` (a check constraint): a ticket, a nonconformance, a CAPA, a controlled document with the
-`documents.Version` in effect on the laboratory's date when it was added (or none), or a
-`links.ExternalRecordLink`, with a note; a partial unique constraint lists each target once per
-audit among the rows not removed, and removal keeps who, when and the reason on the row. `AuditFile`
-holds a file's description, name, type, size and SHA-256 (inspected with `attachments.inspection`,
-as a nonconformance's files are) and its withdrawal; its bytes are in `AuditFileBlob`, read only by
-the download, and `AuditFileDownload` records each download (account, time, file, request ID) with
-the answer it is about (`core.access.keep`). Its triggers refuse deleting a record examined or a
-file; changing a record examined except to remove it once, and a file except for a withdrawal once,
-which is allowed whatever the audit's state; adding or removing a record examined, or adding a file,
-once the audit is reported (`internal_audits_reported`); a person-level link examined (the link held
-FOR SHARE while the row is inserted); a version that is not of the document examined; changing or
-deleting a file's bytes or a download row; and changing the record type or person-level flag of a
-link an audit examined, now or once. A further trigger on the audit (on insert and update) refuses a
-report or an acknowledgement, set from that migration on, whose sign-off is not of this audit with
-the step's meaning (Approved, Acknowledged) or whose signed facts lack what was examined and the
-files, so a worker of the previous release, still serving during a deployment, cannot sign one that
-leaves them out; what the two sections hold is computed by the services, not checked there.
-Reversing the migration is refused while a record examined or a file exists; it locks the audits
-table, then the links table, then both tables before it checks, in the order every change takes
-them, so an addition or a signing under way commits first and is seen, none starts after the check,
-and the reversal holds nothing such a change still needs. Reversing it is a maintenance step, run
-with the application stopped: beside live traffic, a page that reads records in other systems and
-then audits (a nonconformance's page) can meet it in the other order, and PostgreSQL then ends one
-of the two as a deadlock victim; nothing is lost, and the reversal can be run again. A document's
-version is the one in effect on the laboratory's date of the moment the row records as its time (one
-reading of the clock). A record examined is removed as its number or identifier names it: its
-ticket's subject, its title or its label, changed elsewhere after the Remove form was drawn, does
-not make the form stale. A form whose record left the reader's reach (gone) is drawn again with the
-audit alone: no notes, and titles that name no record. The Examined table's links are touch targets
-in the phone layout, as every table's links are; at wider layouts a coarse pointer gets the text's
-own height.
-
-Every change goes through `internal_audits.services` in one transaction, with its locks in the
-order the module's docstring states: the acting account, the module's switch, the audit, then what
-the change touches (an auditor, a question, a finding, a link, a record examined, a file), the
-people it names, a ticket examined, and last the nonconformance or controlled documents module's
-switch and its records, or an external system and its link (`links.services`). A ticket is listed
-only when the auditor may open it (`desk.selectors.staff_requests`), and it is held FOR SHARE while
-it is added, so a move to another team or category waits for the change; a document is held FOR
-SHARE while the version in effect is read. A supervisor's withdrawal of a file takes the audit's
-lock in any state. The audit's `revision` advances with every change to
-it, its auditors, questions, findings and links, so it is the stale-edit check of every form on
-the audit's page. Raising a nonconformance or starting a CAPA from a finding calls
-`nonconformance.services` and `capa_services`, which decide who may open one. Each change records
-an `internal_audit.*` audit event on the audit with the values before and after. The report and
-the acknowledgement sign through `core.signoffs`, as CAPA closings do: the view checks the
-password, the page carries a digest of what it shows (`nonconformance.signing.facts_digest`), and
-the service holds the people the facts name and the signer, reads the facts again
-(`services.report_facts`, `acknowledgement_facts`) and refuses a signing whose facts or password
-hash differ from what was shown and checked. The facts include what was examined and the files
-(`services.examined_facts`): records by number, never a title or subject that can change, a
-document with its version's label, and a record in another system with its system, type, scheme,
-identifier and label, whose links and systems the signing holds FOR SHARE
-(`nonconformance.signing.hold_links`); the tickets in them are those the signer may open, as read
-at signing, and the acknowledgement's those the manager may open.
-
-Reads start from `internal_audits.selectors`: the module on (404 otherwise) and a laboratory role
-(403 otherwise); every staff role reads every audit and finding. `answering_links` gives the
-nonconformance and CAPA pages the findings a record answers, while this module is on.
-`examined_rows` leaves out a ticket the reader may not open now, and the audit's history leaves out
-the events about it; `readable_file` refuses a withdrawn file to anyone but a supervisor;
-`examining` gives a link's own page the audits that examined it. Views draw a page and its forms in
-one reading and use the nonconformance module's form helpers. The demonstration seed
-(`internal_audits.seed`) switches the module on once, writes the example finding classes and four
-synthetic audits in different states through the services, one finding linking a seeded
-nonconformance and one a seeded CAPA, lists documents and a story ticket seeded in the same run (by
-identity, from `core.seeding.SeedContext.created`, never by a number a laboratory may have used) and
-an accession of the example LIS whose link it creates itself (`only_new`, decided under the system's
-lock; left out otherwise) as examined and adds a synthetic temperature record as a file, and gives
-nobody the capability. It is written for the demonstration's database, which `reset_demo` empties
-before seeding. The examples' text names the example laboratory's procedures by number. The
-reception example looks up its nonconformance by title; the complaint example looks for the
-implementing courier CAPA by title and otherwise uses the first CAPA not closed, whatever its title.
-The signed summaries refer to the example quality records even when the seed creates or links none
-(the nonconformance module off). Run for the first time on a database where people had entered
-records, the examples can name or link those records; only what it lists as examined is taken by
-identity. [Internal audits](../internal_audits/services.py)
-
-internal_audits migration 0003 adds the audit programme. `Programme` holds the number (`PRG-` and
-six digits), title, period (at most 1,096 days, checked by the service), approach, a stored status
-(`draft`, `approved`, `changed`) with `approved_revision` (0 before the first approval, a check
-constraint keeping the two consistent) and its own `revision`; `ProgrammeItem` holds an item
-numbered in the programme, its text, `audits_due` (1 to 12), the factors chosen, the reason,
-`approved_in` (the revision that first approved it, null until then) and removal with who, when
-and the reason; `ProgrammeApproval` holds each approved revision's number and its sign-off by id;
-and `AuditCoverage` names an item an audit's plan is planned from, taken off the plan with who and
-when on the row. Its triggers refuse deleting any of these rows or changing their ids; a new
-programme with an approved revision, or a new item approved or removed; changing a programme's
-number, author or creation time, or moving its approved revision anywhere but to the next approval
-written for it; changing an item's programme, number, author or first approval, setting that
-first approval to an approval of its programme whose signed facts do not list it, or changing
-anything of a removed item; an approval that is not the programme's next revision or whose sign-off
-is not of this programme and this revision with the meaning Approved, or that commits without the
-programme advanced to it and every item it signed as new approved in it (a deferred check);
-changing an approval; and changing a coverage row except to take it off
-once. These checks hold what the services write together; a writer with direct database access
-who writes a consistent sign-off of their own (its checksum is not keyed) is outside what they can
-tell apart. A coverage row is inserted only for an item that is not
-removed and that an approval has included (the item held FOR SHARE), and is neither inserted nor
-taken off once the audit is reported (`internal_audits_reported`). Reversing the migration is
-refused while a programme exists; it locks the audits table, then the programme tables, in the
-order every change takes them.
-
-Changes to a programme go through `internal_audits.programme_services`, with its locks in the order
-its docstring states: the acting account, the module's switch, the programme, the signer's account
-(an approval), then its items; a change to an item locks the programme first, so the programme's
-`revision` is the stale-edit check of every form on its page. Each change records an
-`audit_programme.*` audit event on the programme with the values before and after, and the
-programme's history shows coded values from them (statuses, item numbers, revisions) and the
-reason typed, never the stored text of the programme or its items. An
-approval signs `approval_facts` through `core.signoffs` (record type `internal_audits.programme`)
-as the report does, with the digest of what the page showed (the signer read again for each
-drawing of the page), and sets `approved_in` on the items it includes first. A revision's page draws
-what was signed from the sign-off, and one whose sign-off is not intact, not Approved, not of this
-programme and revision, or missing a value an approval writes is not shown as signed. A change to an
-item that was removed meanwhile is refused with that reason before the stale-edit check, and an
-item's forms read it with its programme in one statement, so a form posted from before a removal
-says so also when a field is invalid. An
-audit's plan (`services.create_audit`, `update_plan`) holds the items it names FOR SHARE after the
-people, so a removal or an approval of one waits for the plan, and accepts a new item only when it
-is live and approved; `plan_payload` records `programme_item_ids`. A plan form posts
-`items_offered` with the field; a form without it (the release before, still serving during a
-deployment) is read as naming the plan's items as they stand, so saving it leaves them as they are
-and a form drawn again after a refusal shows them ticked. The coverage on the programme's
-page (`internal_audits.coverage`) is computed on each read from the items, the audits planned from
-them and their findings' counts; nothing of it is stored. The demonstration seed writes the
-example programme through the services, approved twice, with the four example audits planned from
-its items, only when no programme exists.
-
-The audit summary (`internal_audits.summary`, drawn by `summary_views.summary_page` in one reading,
-GET and HEAD only) counts over the last twelve laboratory months, this one included, in
-`settings.TIME_ZONE` (`nonconformance.summary.period`): each programme whose period has started by today and has not
-ended before the first of those months, with its items' parts by state
-from `coverage.programme_coverage`, audits started and reported by month with the split by a live
-`AuditCoverage` row, the findings of the reports signed by class and by item area, and open
-findings past their response date by class and band. It reads the laboratory's date before its
-one reading of the records, then reads the account, counts and renders the page in that reading,
-and writes no audit, finding, programme or history record.
-
-A finding's class is posted as the form offered it, with the rule it was offered with
-(`services.class_choice`). The service refuses a newly chosen class that the list has since moved
-to the other rule; keeping the finding's own class keeps the rule it was recorded with. Limit of this design, pinned by a strict xfail in the adopted review tests: a form refused
-as stale (the audit changed after it was drawn) says so, and the moved-class message it adds is
-worked out from the finding as it stands when the form is posted, not as it stood when it was
-drawn, so a form whose finding was meanwhile given the same class by someone else does not also
-say that the class moved. Nothing is saved, the typing is kept, and the form drawn again from the
-latest reading offers the classes as they stand.
-
-## Services and hooks
-
-The ticket service owns the transaction for a new ticket or entry. It checks scope, revision and
-state before writing. Its `on_created` callback lets the forms and attachment services store data
-with the ticket and its opening entry. A callback error rolls back the creation. The service also
-calls the clock and notification hooks. [Ticket services](../desk/services.py)
-
-A change that locks a person's rows and tickets locks the person's rows first. An assignment
-locks the assignee's account, roles and team membership, then the tickets, then the team, and
-decides from what it read once the acting account is read again; while it waits for a busy
-ticket it holds up only work about the same person. A new ticket naming an assignee locks that
-person's account, roles and membership of the ticket's team before anything else, its category
-and a request form's definition included; if the team changes in between, the ticket is refused
-and nothing is saved. Deactivating an account locks the account FOR NO KEY UPDATE, then the
-person's open tickets, and then updates the account and returns those tickets to their queues
-([desk/signals.py](../desk/signals.py)); removing a member locks the membership and then those
-tickets. When an assignment and the end of the assignee's work meet, the second waits for the
-person's rows and then decides on what the first saved: the assignment is refused, or the
-deactivation or removal finds the new assignment and returns it to the queue. Neither fails with
-a deadlock. A change that names an assignee without locking the account, such as a client's
-reply that records a notice to the assignee, is checked against that account only when it
-commits, with a key-share lock. The deactivation's no-key lock does not block that check. Its
-update of the account does, until it commits: a full save names the unique username and email,
-and with an update trigger on the table PostgreSQL then locks the row as FOR UPDATE does. The
-tickets are locked before that update, so a reply holding one commits while the deactivation
-waits for it. A reply that comes second waits for the ticket and, as the release changed the
-ticket, is refused as changed; sent again, it finds the ticket unassigned. A nonconformance
-names people (its owner, an action's assignee) by locking the record and then the person, and
-never locks a ticket after
-the person it names. An organization's new account owner is locked as an assignee is (the account
-FOR NO KEY UPDATE, then its roles), after the directory lock and before any organization's row,
-and checked on that reading ([clients/services.py](../clients/services.py) `hold_owners`): a
-deactivation or role removal either committed before and refuses the owner, or waits for the
-save. The edit form keeps showing a current owner who has since left, so saving other details
-keeps them, and offers only active staff with a laboratory role; an import decides each row's
-owner from the reading it held before the rows, and the rows' services use that reading
-(`clients.services.owners_scope`) and lock nothing of the owner again. A ticket created naming that person as its assignee holds the account and checks the
-organization when it commits, so the two wait for each other one way; an import holds every
-owner its file names, in id order, before it reads the rows that lock organizations.
-
-A ticket is locked by its id and the reader's scope is read again after the lock
-(`desk.selectors.locked_in_scope`), so a change that waited while a colleague recategorized the
-ticket is refused as changed, not answered as a missing ticket. A category is locked the same
-way, by its id, with its group held after it, and both are read after the locks. Every change
-reads the acting account again after its last lock and takes its checks of roles and
-capabilities from that reading: the ticket services through `settle`, a list's bulk action right
-after its tickets' locks, a new ticket's creation before it is written, the nonconformance module
-through its own recheck, and file withdrawal, links and form corrections through `settle` or
-`desk.services.locked_staff_request`; who asks is answered before anything about the ticket.
-
-Each of these changes, and an import of external identifiers, holds the acting account from
-before its first other lock until it commits ([accounts/acting.py](../accounts/acting.py)): first
-the account's access gate, a transaction-level advisory lock, shared; then the rows its decisions
-rest on, FOR KEY SHARE (the account, its roles, its capability grants and its team memberships,
-or for a portal account its access and the sites it grants). The database checks the rows a
-change names, such as its author and its creator, only when it commits, and that check can wait,
-so a reading taken after the locks would not be enough on its own. What takes access away takes
-the gate of each account it affects exclusively, before any row it locks: a save that
-deactivates the account or moves a portal account to another organization (which then locks the
-account FOR NO KEY UPDATE), the account page before its check of the remaining owners, the role group
-page, a portal access change, setting or moving the end of a capability given directly, and every
-removal of a role, a capability, a team membership or a portal site. It waits for that person's changes under way. The gate queues in order, as row
-share locks do not, so a change the person starts meanwhile waits behind it, then reads the new
-state and is refused. An access change that affects several accounts, such as the role group
-page, takes their gates one at a time in id order: a member it has not reached yet can still
-start a change, which is saved before it. Because a person's own change holds their account before any ticket, it and
-that person's deactivation or removal from a team wait for each other one way, never in a cycle.
-Updates that take no access away, such as the email notice preference or a capability added to a
-role, do not wait for the gate. A sign-in takes it shared, after the account's session-ending
-lock, so that it and a deactivation never hold what the other needs: it waits for an access change
-of that account under way (such as `setup_lab` giving the account a role), and an access change
-that starts meanwhile waits for it; the person's own changes, which hold it shared too, are not
-waited for (a sign-in that upgrades the stored password hash saves a new password, and waits as a
-password change does; an update of the account's row still waits a moment for
-a change that holds that row, such as an assignment of a ticket to the person or a notice being
-sent to them; `setup_lab`, giving an existing account a role it lacks, takes the gate as the account
-page does, so each records only its own additions); a save on the account's page and every save of a portal account's
-access take the gate and wait for the person's change under way. A password change, by the
-person or on the account's password page, saves the password only: a full save of the account
-as read when the request began would put back a deactivation committed meanwhile. It takes the
-gate shared, so it waits for an access change under way but not for the person's own change. A save that names only other columns (a sign-in's time) leaves the organization as stored
-and never compares it with the copy of the account it read earlier
-([clients/signals.py](../clients/signals.py)). The account page carries the account as it was
-drawn (a fingerprint of the values it draws: names, email, organization, flags, the roles and
-capabilities it holds and the ends of those given directly, `accounts.admin.PAGE_FIELDS`; a role renamed on its own page changes no
-account). After the gate and the remaining owners' rows it
-locks the account's row FOR NO KEY UPDATE, so any other change of the account under way, an
-email corrected on its own included, commits first, and refuses the save when what it reads
-then differs from what the page showed. It writes only the columns it edits, so a password or
-sign-in time recorded meanwhile is kept, and saves roles and capability grants as the
-difference from that reading, so a role added by other means afterwards (nothing locks an
-addition) is kept and the audit records only what this save added or removed, naming each role
-from one reading. Setup changes (teams, categories,
-forms, calendars and the like) do not hold their actor, except creating or changing a client
-organization, a site or a contact, which can wait for the directory lock or an organization an
-import holds, and hold their actor as an import does. An import holds its actor for the whole of its work
-(`accounts.acting.holding`), and the demonstration seed the accounts it acts as that exist when
-it begins (`accounts.acting.scope`); the services they call get that reading and lock nothing
-again. The services that reveal patient
-information read the account again after the hold.
-
-A link change locks the ticket first, then the link's system, then the link; a link on an
-organization locks the organization in the ticket's place. Attaching a link to a ticket, removing
-it, and showing it to the client or hiding it are changes to the ticket and advance its revision;
-Show to client and Hide from client, and a ticket's Add link and Remove link pages, send the
-ticket's revision of the page they came from; it is checked right after the acting account (and
-the capability for a person-level link) is read again, so any change to the ticket since is
-refused as stale. A correction of a link's own label or address is a change to the link (its own
-revision), not to the tickets that carry it; an organization's link pages carry no such check. A
-nonconformance's linked record locks the record in the ticket's place, then the system, then the
-link (`links.services.quality_reference`), and reads the acting account again after the link. A
-link between two nonconformances locks both records in number order, whichever page it comes
-from, so two changes to one pair wait for each other instead of deadlocking
-(`nonconformance.services._work_pair`). A change that touches a CAPA and a nonconformance (a link
-added or removed from either page, and the CAPA decision it sets or clears) locks the CAPA first
-and the nonconformance after it (`nonconformance.capa_services`); starting a CAPA from a
-nonconformance locks the nonconformance and then creates the CAPA, which no other change can hold
-yet. An import of external identifiers
-locks all of the file's organizations, in the order the file names them, then their systems,
-before its first row, so it and a link added at the same moment wait for each other one way.
-Whatever changes how an import finds or checks records, or may lock several organizations in an
-order of its own, first takes the organization directory lock, a transaction-level advisory lock
-([clients/services.py](../clients/services.py) `hold_directory`), after holding its actor:
-every import, before it reads the file; creating an organization; changing an organization's
-name, account code or parent (which locks the organization and then walks up the new parent's
-chain); changing a site's code; adding a contact or changing a contact's email or name; and the
-demonstration seed, which first takes a lock of its own (one seed or reset at a time) and holds
-the accounts it acts as. They take their turns: the second waits for the first to commit and
-decides on what it saved, so a parent that would now close a loop is refused, a code taken
-meanwhile is refused as a duplicate, and an import reads names, codes and emails as the change
-before it left them. An organization change decides whether it needs the lock from a reading before its
-locks; the revision check makes that reading the saved state for every change made through the
-services. Changing an organization's other details, taking it out of its group, a site's or a
-contact's other details and links do not take that lock. A sites or contacts file locks its
-organizations FOR NO KEY UPDATE in file order before its first row, and a contact's served sites are held and
-checked as read under that hold, so a file and a contact saved at the same moment wait for each
-other one way. Should the database still end an import's locks to break a
-deadlock, the file is refused with nothing imported.
-
-Clock hooks update a ticket's first-response and resolution times inside that transaction.
-A clock copies the applicable target, and business time uses the deployment zone and calendar.
-Queries use the same clock states for lists and counts. The notification hooks record one
-notice per recipient in the outbox inside the change's transaction, holding ids, event codes and
-the ticket number only. After commit each notice gets its first attempt. At every attempt the
-topic's handler takes shared locks on the rows its decision rests on (the ticket, the account and
-the category; for a client, the account's portal grants; for staff, its roles, read and held in
-one statement so the decision takes them from that reading, the team, held only against members
-and leads changing, and the account's membership of it; for a passed target, all of the team's
-memberships), decides from that reading whether the notice still applies, and builds the email
-from the ticket number, fixed event text, the laboratory name and a sign-in URL. The notices one
-transaction records get their first attempt together after it commits, sharing one wait for the
-mail server and stopping at its first refusal; a savepoint that rolls back takes its notices and
-their first attempt with it. The locks hold until the notice
-is sent, so a change to those
-rows waits; the ticket is waited for briefly and the rest are taken without waiting
-([jobs/locks.py](../jobs/locks.py)), so an attempt never waits while holding a lock a writer
-needs. A failed attempt is counted and retried later; delivery is
-at least once. [Service clocks](../service_levels/hooks.py), [notifications](../desk/notifications.py)
-and [the outbox](../jobs/outbox.py)
-
-Notices about a person's sign-in factors use the same outbox under the topic `accounts.security`:
-the compromised mark, the admin console's authenticator removal and the person's own two-factor
-pages record one notice per change, with event codes, the actor kind, factor types and the time,
-and the reference "Account". allauth's Activate, Generate and Deactivate views are served by
-`accounts.mfa_views` at allauth's paths and names (`accounts/mfa_urls.py`, included before
-allauth's URLs), running allauth's flow in one transaction that locks the account's row first and
-records the audit event and the notice with it. At each attempt the handler holds the account's
-row shared and sends only while it exists, is active and has an email address, worded from a fixed
-allow-list with the security contact read then; the person's notice preferences do not apply.
-[Security notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
-
-## Scheduled jobs
+## Scheduled jobs and the outbox
 
 `manage.py run_scheduled_jobs` runs every job in [the registry](../jobs/registry.py) once, in
-order, holding a PostgreSQL advisory lock so two runs never overlap. Each job works in short
-transactions and locks each record it changes the way the services do, skipping a record another
-transaction holds until the next run, so people working are never kept waiting. A job that fails
-is logged with its error's class and frames, and the remaining jobs still run. The command exits
-with an error when any job failed. Each job's last run is kept in `JobState` for the Scheduled
-jobs page.
+order, holding a PostgreSQL advisory lock so two runs never overlap. The registry holds
+`send_notices` (`jobs.outbox.deliver_due`) and `remove_kept_typing` (`accounts.kept.remove_expired`);
+jobs that record notices come before the one that sends them, and feature work adds its jobs and
+its notice topics there. Each job works in short transactions and locks each record it changes the
+way the services do, skipping a record another transaction holds until the next run, so people
+working are never kept waiting. A job that fails is logged with its error's class and frames, and
+the remaining jobs still run. The command exits with an error when any job failed. Each job's last
+run is kept in `JobState` for the Scheduled jobs page, which administrators read and which has no
+settings.
 
-A job that changes a record acts as a dedicated "Scheduled jobs" account ([jobs/actor.py](../jobs/actor.py)),
-created on first use, inactive, with no usable password, role or deliverable address. Its id is
-stored in the job settings, not looked up by name. Its name and address are a base name with a
-random suffix drawn when it is created, so a person's account saved at that moment meets neither,
-in any letter case, unless it is given that very suffix, which nobody can know before it is
-drawn: the old base name or address being registered never delays the first run. A job decides
-from records read under its own
-locks: the automatic close locks the settings row and then the ticket, and the breach notice
-locks the ticket and then its clock, the same order as the ticket services, and then, without
-waiting, the access gates of everyone the rule names, shared
-(`accounts.acting.try_hold_access`), and their accounts and its own FOR KEY SHARE, before
-reading who may be told, and their email notice setting locks
-(`desk.notifications.try_hold_notice_settings`; the setting's page takes its lock exclusively): a
-deactivation, a removal of a role or a team membership, or a change of the notice setting
-committed before is seen, one under way leaves the ticket for the next run, and one that starts
-afterwards waits for the job.
-A sign-in or an assignment of the same person does not wait for it. The job's account is looked
-up without the settings row's lock once it exists; a first breach run that meets the settings
-being saved leaves its work to the next run, while the automatic close waits for the save, as
-each of its closes does, because it decides from the period in force. Each breach run has its own identifier, which a
-waiting notice must still match when it is sent. The trend count (`count_trends`, described with
-the trends above) runs before `send_notices`, so the notices of a trend it reaches are sent in the
-same run. Possible recurrences (`nonconformance.recurrence`, below) add a notice topic and no
-periodic work. Later items add their periodic work and their notice topics to the registry.
+A job that changes a record acts as a dedicated "Scheduled jobs" account
+([jobs/actor.py](../jobs/actor.py)), created on first use, inactive, with no usable password, role or
+deliverable address (the reserved `.invalid` domain). Its id is stored in `JobSettings`, not looked
+up by name. Its name and address are a base name with a random suffix drawn when it is created, so a
+person's account saved at that moment meets neither unless it is given that very suffix, which
+nobody can know before it is drawn. A job decides from records read under its own locks, and takes
+the access gates of the people it names without waiting (`accounts.acting.try_hold_access`), leaving
+the record for the next run when one is held.
 
-## Ticket forms
+The notification hooks record one notice per recipient in the outbox inside the change's
+transaction, holding ids, event codes and a record's number only. After commit each notice gets its
+first attempt. At every attempt the topic's handler (`NOTICE_TOPICS`) takes shared locks on the rows
+its decision rests on, decides from that reading whether the notice still applies, and builds the
+email from fixed event text, the laboratory name and a sign-in URL. The notices one transaction
+records get their first attempt together after it commits, sharing one wait for the mail server and
+stopping at its first refusal; a savepoint that rolls back takes its notices with it. The locks hold
+until the notice is sent, so a change to those rows waits; rows are taken without waiting where
+possible ([jobs/locks.py](../jobs/locks.py)), so an attempt never waits while holding a lock a
+writer needs. A failed attempt is counted and retried later; delivery is at least once. [The
+outbox](../jobs/outbox.py)
 
-A form belongs to a category. Its fields define types, validation, catalog choices and who may
-read or enter a value. A signed token binds the submitted form to the definition that the user
-saw. The services recheck the definition, its availability and the account's permitted fields
-when saving. A change that invalidates the definition requires a fresh form. Exact quantities
-are validated as decimals. [Form definitions](../request_forms/definition.py)
-
-A filled ticket keeps snapshots of field labels, types, audiences and patient marks. A correction
-adds a replacement record with a reason. It preserves the earlier value. Visibility follows the
-stricter of the recorded and current field rules. A staff reveal of a protected answer requires
-a scoped ticket and a current value. It writes an audit event without the answer and returns a
-response marked `no-store`. [Form services](../request_forms/services.py) and
-[value visibility](../request_forms/selectors.py)
+The one notice topic today is `accounts.security`: the compromised mark, the admin console's
+authenticator removal and the person's own two-factor pages record one notice per change, with
+event codes, the actor kind, factor types and the time. allauth's Activate, Generate and Deactivate
+views are served by `accounts.mfa_views` at allauth's paths and names (`accounts/mfa_urls.py`,
+included before allauth's URLs), running allauth's flow in one transaction that locks the account's
+row first and records the audit event and the notice with it. At each attempt the handler holds the
+account's row shared and sends only while it exists, is active and has an email address, worded
+from a fixed allow-list with the security contact read then. [Security
+notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
 
 ## Stored records and files
 
-Operational entries present the conversation and state changes. Audit events record who acted,
-when and why. Database triggers protect history, including audit rows, ticket entries, form
-values, attachment bytes, sign-offs, controlled documents with their versions and files,
-nonconformance files with their bytes, a nonconformance's linked records and links to other
-nonconformances, and a CAPA's links to nonconformances, approved plan revisions and requests for
-more time for its actions. A
-withdrawal or correction preserves prior material. Database administrators with control of the
-tables and triggers remain within the deployment's trust boundary. [Backup and restore](operations.md)
+Audit events record who acted, when and why. Database triggers protect history: audit events,
+access records, sign-offs, sign-in history, deactivation records, laboratory logos, and the bytes
+and metadata of attachments (a file's one withdrawal excepted). A withdrawal or correction
+preserves prior material. Database administrators with control of the tables and triggers remain
+within the deployment's trust boundary. [Backup and restore](operations.md)
 
-Logos, attachments and the files of controlled documents and of nonconformances live in PostgreSQL
-with their hashes and metadata, so a database backup includes the files. Lists read metadata
-separately from file contents. Attachment intake, which a controlled document's version and a
-nonconformance's file go through too, checks size, count, file extension and type-specific
-properties of the bytes. That inspection is a format check. Downloads pass through a permission
-check on each request, and every download is answered by `attachments.downloads.file_response`: the
-stored bytes as an attachment under a generated name, with the type decided at upload, `nosniff`, a
-sandboxing content security policy, `Cache-Control: private, no-store` and
-`Cross-Origin-Resource-Policy: same-origin`, so a browser never renders a file in the application's
-origin. [Attachment inspection](../attachments/inspection.py), [file access](../attachments/services.py)
-and [the download answer](../attachments/downloads.py)
+Logos and attachments live in PostgreSQL with their hashes and metadata, so a database backup
+includes the files. Lists read metadata separately from file contents (`AttachmentBlob` holds the
+bytes in a table of its own). Attachment intake checks size, count, file extension and type-specific
+properties of the bytes (`attachments.inspection`: images are opened by Pillow in their format only,
+a PDF must start with its header, Word and Excel files must be packages without macros, text must
+not be markup); the browser's type and the file name are never trusted. The limits are settings
+with defaults (`attachments/limits.py`). That inspection is a format check, not a malware scan.
 
-A nonconformance's file (`nonconformance.models.RecordFile`) keeps its description, its own name
-for display, the inspected facts, who added it and when, and its withdrawal (when, by whom and why,
-set together, once). Its bytes are in `RecordFileBlob`, a table of their own, read only by the
-download, one file at a time. `nonconformance.services.add_files` and `withdraw_file` hold the
-module's switch and lock the record as the module's other changes do, compare the revision the form
-posted, record `nonconformance.file_added` or `nonconformance.file_withdrawn` on the record with the
-file's id, size, type and checksum in its values (never its name, description or content; a
-withdrawal keeps its reason, which may name the file), and advance the
-record's revision; `add_files` inspects each file again under the limits in force
-(`attachments.services.check_batch`). `nonconformance.selectors.readable_file` decides a download:
-a staff role (403 otherwise), the module on and the file under the record in the address (404
-otherwise), and the supervisor role for a withdrawn file (403). Each download it allows writes a
-`FileDownload` row (the account by id without a database constraint, as for access records, the
-record, the file, the request ID and the database's time) through `core.access.keep`, so the file
-is not sent when the row cannot be written; `views.file_downloads` lists them for supervisors, 25 a
-page, every page as of the newest row when the first was drawn. Not covered, as on a ticket's Who
-opened it: a download whose row was being written, in another request, when the first page was
-drawn can still join the later pages and move a row to the next one (ids are given out before a
-write commits), and under `ATOMIC_REQUESTS`, which this project does not use, neither this page
-nor the record page is read at one moment. The row is written after the file is read, by the ids
-of the account, the record and the file: on the demonstration, a reset that falls between the two
-(it restarts the ids) can leave a row that names whatever account, record and file hold those ids
-afterwards. The triggers
-`nonconformance_file_immutable`, `nonconformance_file_blob_immutable` and
-`nonconformance_file_download_immutable` (nonconformance migration 0002, the last with core's
-`prevent_record_mutation`) refuse deleting a file, its bytes or a download row, changing the bytes
-or a download row, and any update of a file but its one withdrawal; reversing the migration is
-refused while a file exists, and `reset_demo`'s `TRUNCATE` is not seen by row triggers.
-[Nonconformance services](../nonconformance/services.py)
-
-A nonconformance's linked record (`nonconformance.models.ExternalLink`) joins the record to a
-shared `links.ExternalRecordLink`, found by its natural key or created as a ticket's link is
-(`links.services.quality_reference`, which refuses person-level types), with its role (involved,
-reviewed, affected or corrected), who added it and when, and its removal (when, by whom and why,
-set together, once); a partial unique constraint allows one current row per record and link. A
-link between two nonconformances (`Relation`) is stored once for the pair, `earlier` being the
-lower number (a check constraint), with its kind (related or recurrence), who added it, when, and
-its removal; a partial unique constraint allows one current row per pair. `link_record`,
-`unlink_record`, `add_relation` and `remove_relation` hold the module's switch, lock the record
-(both records, for a relation), compare the revision the form posted and advance the revision of
-each record they change. Their change events, `nonconformance.record_linked` and
-`record_unlinked` on the record, and `relation_added` and `relation_removed` on both records, keep
-ids and codes only (the row, the link's id, record type and role; or the row, both records and the
-kind), never an identifier or a label, with the reason of a removal; a new link's own
-`external_link.created` event keeps its identifier and label, as on a ticket. The record page
-names a linked record by its link as the link reads now. The list's search matches a current
-link's identifier exactly, ignoring case (`nonconformance.selectors.matching`), and the link's page
-lists the rows that carry it while the module is on for the reader (`selectors.carrying`). The
-triggers `nonconformance_external_link_history` and `nonconformance_relation_history`
-(nonconformance migration 0003) refuse deleting a row and any update but its one removal, and the
-first also refuses inserting a row whose link does not exist yet or is person-level, holding the
-link `FOR SHARE` until the transaction ends; its third trigger,
-`nonconformance_carried_link_type` on `links_externalrecordlink`, refuses changing the record type
-or the person-level flag of a link a nonconformance carries or once carried. Reversing the
-migration is refused while either table holds a row.
-
-A CAPA (`nonconformance.models.Capa`, numbered `CAPA-` and six digits from its id) holds its
-problem, origin, owner, investigation, effectiveness check and closing, a `revision`, and for its
-plan `approved_revision` (0 before the first approval), `plan_changed` and its planned check
-(`check_plan` and `check_from`, both or neither: `capa_check_planned_complete`). An action
-(`CapaAction`) is `planned` (waiting for an approval of its current wording, `approved_in` empty),
-`open`, `done` (marked done, to verify), `verified` or `removed`, kept with who removed it, why and
-`removed_after`, the approved revision current at its removal; check constraints keep each state's
-columns complete (a closed CAPA's closing note, a recorded check's note and time, a done or verified
-action's note (`capa_action_finished_complete`), a verification's verifier and time
-(`capa_action_verified_complete`, which also refuses a verifier who is the action's person or who
-marked it done), the last return to Open with who, when, its reason and what was done as it was marked then
-(`capa_action_return_complete`: all four empty, or all set with a non-blank reason and note) and a
-removal's reason, each
-note and reason holding a character that is not whitespace, by the whitespace the application trims
-(`models.NOT_BLANK`, whatever the database's locale), as must a link's removal reason and a "no CAPA
-needed" reason), and
-`capa_closed_by_other` refuses a closer who is the owner. `capa_services.verify_action` records a
-done action as verified, or not verified with a reason, which sets it back to `open`, clears its
-finishing columns and fills `returned_by`, `returned_at`, `return_reason` and
-`returned_finish_note`, the finish note as it was, which the plan and the Mark done form show while
-the action is open again; the change event also keeps the cleared columns in its `before`, so
-earlier returns stay recorded. A return on a CAPA in `effectiveness_check` (reached with actions
-done before 0005) also moves it to `implementing` and clears its check, as leaving the status by
-`change_status` does (a `capa.status_changed` event with a fixed reason), and
-`record_effectiveness` takes only a CAPA in that status with every action verified or removed,
-from its `check_from` (`check_refusal`). The owner or a supervisor verifies (`can_work`), and
-`verify_refusal` refuses a closed CAPA, an action not `done`, its own person and whoever marked it
-done. A request for more time (`CapaActionExtension`) holds the action, the due date when asked
-(`due_on_before`), the date asked for, the reason, who asked and when, and its state: `asked`,
-`granted`, `refused` or `lapsed`, with who decided, when and a note (required to refuse). Its
-constraints allow one `asked` row per action (`capa_extension_one_waiting`), a date after the due
-date when asked, a non-blank reason, complete decision columns and a decider other than the asker
-for a grant or refusal (`capa_extension_decided_by_other`). `ask_extension` takes an open action
-of a CAPA that is not closed, from its person, the owner or a supervisor, and a date after the due
-date and not before the laboratory's today; `decide_extension` takes a supervisor who did not ask
-and is not the action's person (`decide_refusal`), refuses to grant a date that has passed, and on
-a grant sets the action's `due_on` without marking the plan changed. `finish_action`,
-`update_action` and `remove_action` mark a waiting request `lapsed`, with the acting account as its
-decider. Each step is a `capa_action.*` event on the action (`verified`, `not_verified`,
-`extension_asked`, `extension_granted`, `extension_refused`, `extension_lapsed`; the extension
-events keep its id, state and two dates, the reason or note as the event's reason).
-`unverified_count` joins `unfinished_count` in `effectiveness_refusal` and `close_refusal`, so a
-CAPA moves to Effectiveness check and closes only with every action verified or removed. A link to a nonconformance
-(`CapaLink`) is removed once, with who and why; a partial unique constraint allows one current row
-per pair. An approved revision (`PlanApproval`) holds its number and its sign-off by id
-(`sign_off_id`, unique, without a foreign key, as sign-offs name their records): approving signs
-`capa_services.signed_facts` (the CAPA's details and investigation, the revision's number, each
-action not removed with its kind, text, person, due date, what will show it is done and state, and
-each action the last approved revision signed that is removed since, in that revision's wording,
-read from its signed content by `capa_services.plan_actions`, and the planned check as
-`effectiveness_check`, what and from) as `nonconformance.capa`.
-`capa_selectors.approvals` shows each one, with every signed fact (an action's state when signed
-included), only when `capa_selectors.approval_holds`: `intact()`, the meaning Approved, this CAPA
-(in the sign-off and in its signed facts) and this revision's number; `plan_actions` trusts the last revision's signed content on the same
-terms. The password is checked in the view and the hash it accepted compared
-under lock, as for documents; `approve_refusal` also checks again, under the lock, that the root
-cause is recorded, the plan has an action not removed and its check is planned
-(`check_plan_refusal`). The approval form posts the CAPA's
-revision and `signing.facts_digest` of the facts the page showed and of the signer's id and
-name as it named them (a person's name can change without the CAPA's revision). The view refuses a
-posted checksum that differs from the page it would draw now before the password is checked, and the
-service refuses a signing whose facts or signer differ, so the sign-off's signer name, read as it
-stands when signing, is the one the page showed. A signing refused for a change, before or after its
-password is checked, draws the page again from a new reading, and its form carries that reading's
-revision and checksum. A nonconformance's CAPA decision
-(`NonconformanceCapaDecision`: needed, not needed with a note, or none) is a one-to-one table of its
-own, kept apart from the nonconformance's table, which the migration leaves unchanged;
-`services.close_refusal` reads it and refuses a decision that does not fit the current links
-(CAPA needed with none linked, no CAPA needed with one linked), and `services.reopen` brings it in
-line with them (`_reconcile_capa_decision`), since a closed record's decision does not change when a
-CAPA is linked or removed. Removing a link also posts the nonconformance's revision, since what the
-removal does depends on whether that record is open, and what a session limit keeps of that form is
-kept under both revisions (its key names the nonconformance revision the form carries, the posted
-one after a refused save), so typing against an earlier revision of the nonconformance is not given
-back. An edit of a linked nonconformance itself advances only
-its own revision, not the CAPA's. The laboratory's lists are one `CapaSettings` row (pk 1, created
-at the first save) holding two JSON lists and a revision, which starts at 1 before that save; a risk level or method is checked against
-them under a `FOR NO KEY UPDATE` lock of that row, so a change to the lists waits for it, and a
-CAPA keeps the value it recorded. Every change goes through `nonconformance.capa_services` in one
-transaction that holds the acting account, then the module's switch, locks the CAPA, compares the
-revision the form posted, reads the account again, writes the change with its `capa.*` or
-`capa_action.*` audit event and advances the CAPA's revision; a change to an action or a link
-advances it too, so one revision guards everything the CAPA's page shows. Linking an open
-nonconformance or removing its link also needs its owner or a supervisor, read on the locked
-nonconformance, since it changes that record's CAPA decision. A change that touches a
-nonconformance also advances its revision and records `nonconformance.capa_linked`,
-`capa_unlinked`, `capa_decision_recorded` or `capa_decision_cleared` on it. Reads start from
-`nonconformance.capa_selectors` (a staff role, the module on). The triggers
-`nonconformance_capa_link_history` and `nonconformance_plan_approval_history` (nonconformance
-migration 0004) refuse deleting a link and any update but its one removal, and any update or
-deletion of an approved revision. Reversing the migration is refused while a CAPA, a CAPA decision
-or the lists row exists, and `reset_demo`'s `TRUNCATE` is not seen by row triggers. Migration 0005
-adds the verification and return columns (`returned_finish_note` included), the `verified` state and the extensions table, whose
-trigger `nonconformance_capa_extension_history` refuses deleting a request and any update but its
-one decision, from `asked` to a decided state with every other column unchanged. It rewrites no
-row, so actions already `done` wait to be verified on CAPAs not closed (`capa_selectors.to_verify`
-lists only those; a closed CAPA keeps its `done` actions); reversing it is refused while an extension, a
-verified action or a returned one exists. The
-demonstration seed (`nonconformance.seed`) writes example lists, unless the laboratory has saved
-its own, and two CAPAs through the services; an example risk level or method not on the lists is
-left unrecorded. On the first CAPA one action is verified, with an evidence file and a linked
-record, one was given more time and a request for more time for the third waits for
-`demo_supervisor`; both CAPAs plan their effectiveness check, the first in its approved revision.
-
-A CAPA's effectiveness checks (nonconformance migration 0008) are rows of `CapaCheck`: the CAPA
-(`PROTECT`), a number from 1 (unique per CAPA), the approved revision checked (`plan_revision`), the
-check that revision planned as it stood (`planned`, `planned_from`, both or neither), the result,
-the note, who and when. The trigger `capa_check_immutable` refuses any update or deletion.
-`capa_services.plan_check` sets `check_plan` and `check_from` for the owner or a supervisor while
-the plan can change (`plan_refusal`): a changed day today or later and, when the CAPA's latest check
-found the plan not effective (`latest_failure`, whichever revisions were approved since), after
-that check's laboratory date (`check_day`); a reason once a revision is approved, when it also sets
-`plan_changed`; a `capa.check_planned` event. `submit_refusal` and `approve_refusal` refuse a plan
-whose check is not planned or not planned after that failure (`check_plan_refusal`).
-`failed_check` is the latest failure when it is of the revision approved now:
-`effectiveness_refusal` refuses moving to Effectiveness check while it stands, and `check_refusal`
-refuses recording before `check_from` (the laboratory's date) and while it stands (only a check
-copied by the migration, or written by the release before, can leave one in Effectiveness check).
-`record_effectiveness` inserts a row each time, before it saves the CAPA: effective also fills the
-CAPA's effectiveness columns, which `close_refusal` reads; not effective clears them and moves the
-CAPA to `implementing`, its `capa.effectiveness_recorded` event adding the check's number and
-result to its `after`. The views pass `failure` and `failed`, read with the CAPA, to each refusal.
-
-The migration keeps the release before working while both run during an upgrade, as the deployment
-section asks: `check_plan` has a database default, so a CAPA that release opens is saved, and the
-trigger `capa_check_kept` adds a row for a check written to a CAPA's effectiveness columns that the
-CAPA's latest row does not match (result, note, who, when and revision), as that release records
-one (two checks of one revision with the same result, note, person and time to the microsecond,
-written one after the other by it, read as one),
-numbered next, of the approved revision and with the planned check. Compatible means that release
-keeps working and loses nothing; it still works by its own rules, which know nothing of planned
-checks: while both run, it records a check on any day and after a failed one, approves a plan
-without signing its planned check, closes a CAPA without signing the planned check and the checks
-before, and writes history entries with no check number. This release keeps what it wrote as
-written and reads it so; it does not refuse or redo it afterwards. The migration copies each CAPA's recorded check (its
-effectiveness columns) as its check 1 with no planned check, since earlier checks are in its
-history only. Reversing it locks both tables, then is refused while a CAPA has a planned check or a
-check exists that is not that copy (number 1, of the approved revision, no planned check, and the
-columns' result, note, person and time); `reset_demo`'s `TRUNCATE` is not seen by the triggers.
-
-An action's evidence (nonconformance migration 0007) is files (`CapaEvidenceFile`, with its bytes
-in `CapaEvidenceFileBlob`, read only by the download), records in other systems
-(`CapaEvidenceLink`, a shared `links.ExternalRecordLink` reused through
-`links.services.quality_reference`) and downloads (`CapaEvidenceDownload`, written with the answer
-through `core.access.keep`). Files are inspected and checksummed as a nonconformance's files are,
-and named in a download by the CAPA's number and the file's id. `capa_services` adds files, links
-and removes records for whoever may mark the action done, on an `open` or `done` action of a CAPA
-that is not closed (`evidence_refusal`); a supervisor withdraws a file in any state. Each change
-locks the CAPA, then the action, records a `capa_action.*` event on the action with ids, sizes,
-checksums and codes only, never a name, label or identifier, and advances the CAPA's revision, so
-a Verify form drawn before evidence changed is refused as stale. A linked record's label and its
-system's name change without the CAPA's revision, so the Verify form also carries
-`capa_services.evidence_digest` of the evidence it shows, and `verify_action` holds the action's
-links (`signing.hold_links`) and refuses a verification whose evidence no longer matches. The
-form computes that checksum from the same rows it draws (`evidence_digest_of`), whenever it is
-drawn, so a response always carries the checksum of the evidence it shows. A record's identifier,
-which holds no line break or control character (`links.identifiers.clean_identifier`), is shown
-with every space kept (`.vr-verbatim`); its label and scheme are shown as text, so runs of spaces
-and line breaks inside them show as one space. Values that differ only in such spacing, or in
-characters that look alike (letters of different alphabets, different kinds of space), look alike
-on a page; the signature keeps each exactly as stored. The triggers
-`capa_evidence_file_immutable` and `capa_evidence_link_history` refuse deletion and any update but
-one withdrawal or one removal, the second also an insert of a link that is missing or person-level
-(holding it `FOR SHARE`); `capa_evidence_file_blob_immutable` and
-`capa_evidence_download_immutable` refuse any update or deletion; and
-`nonconformance_carried_link_guard` now also keeps the record type and person-level flag of a link
-a CAPA action carries or carried. Reversing the migration is refused while an evidence file or
-record exists. `capa_selectors.carrying` lists a link's CAPA actions on its page.
-`capa_views.capa_evidence_downloads` lists the downloads for supervisors as `views.file_downloads`
-does, with the same limit: a download whose row was being written when the first page was drawn
-can still join the later pages and move a row to the next one.
-[CAPA services](../nonconformance/capa_services.py)
-
-Closing a CAPA or a nonconformance is a sign-off by the supervisor who closes it, of
-`nonconformance.capa` or `nonconformance.nonconformance`, over what the closing page showed:
-`capa_services.closing_facts` (the CAPA's details and investigation, its approved revision, every
-action with its kind, text, person, due date, granted extensions counted with the first due date,
-what will show it is done, state, marking done, verification or removal and its evidence (files
-with size and SHA-256, withdrawn ones marked, and the records linked now), the effectiveness check,
-the check its plan planned (`planned_check`), the checks recorded before the one signed
-(`earlier_checks`), the nonconformances linked now with their status, and the closing's number) or
-`services.closing_facts` (the record, the decision on reported results and the client notice, its
-actions, the effectiveness check, the CAPA decision with the CAPAs linked now, its linked records,
-related nonconformances and files with their checksums, and the closing's number; never its linked
-tickets, which not every reader may open), with the closing note added. Facts hold what the page
-showed in words, people by id and name, dates as `YYYY-MM-DD` and times as ISO 8601 in UTC.
-`nonconformance/signing.py` holds what the module's signatures share: these helpers,
-`facts_digest` (SHA-256 of the facts and the signer's id and name, as the plan approval uses it
-too), the refusal messages, and `closing_holds`/`closings`, which show a stored closing as signed
-only when its sign-off is `intact()`, means Approved, names this record (in the sign-off and in its
-facts) and carries the closing's number. Each closing is a row of `CapaClosing` or
-`NonconformanceClosing`: the record (`PROTECT`), its number (from 1, one more at each closing,
-unique per record) and its sign-off by id (`sign_off_id`, unique, without a foreign key). Both
-pages go through `views._closing_response`, which draws the facts, the record and the signer in
-one reading and posts the record's revision and the facts' digest; a posted revision or digest
-that differs from a new reading is refused before the password is checked, and the page is drawn
-again from that reading with the closing note kept (what a session limit keeps is the note, never
-the password). `close` then locks the record, checks the role, compares the password hash the view
-accepted, applies `close_refusal`, locks the linked records whose facts it signs, computes the
-facts again under those locks and refuses a digest that differs, signs, inserts the closing row
-and sets `closed_at` to the sign-off's time, in one transaction. The CAPA side of a link is always
-locked first: a CAPA's closing locks the CAPA, then its linked nonconformances in id order; a
-nonconformance's closing locks its linked CAPAs in id order, then the nonconformance (a link
-added or removed in between advances the record's revision, which its lock then refuses). So a
-CAPA and its nonconformance closing at the same moment take turns, and the second signs the first
-as closed or is refused as changed. The people the facts name (owners, action persons, whoever
-marked done, verified, removed, checked or decided) and the signer are then held `FOR SHARE` in id
-order (the signer's own hold, `FOR KEY SHARE`, lets a save of their name through), and the record,
-its people and the signer are read again, never from a relation cached by the first reading, so a
-name signed stays the person's name until the closing commits (a rename waits for it). After
-them `signing.hold_links` holds the records the facts link (a nonconformance's linked records, a
-CAPA's current evidence records) `FOR SHARE`, their systems first and then the links, each in id
-order as `links.services` locks them, so an edit of a label or a system's name waits for the
-closing, and one committed before it is read by the facts computed again (a signing whose facts
-then differ is refused). Related nonconformances' titles are read as they stand when the closing
-reads them. A closing is shown as signed only when its sign-off holds every value
-a closing of its kind writes, each of its JSON kind (`signing.CLOSING_SHAPES`: the closing note,
-the effectiveness result and each action's text never blank, times and dates that parse, nothing
-null that closing requires) and agrees with the rules that let it close (`signing._complete`:
-action statuses and their history, the effectiveness result, the client notice and its details,
-the CAPA decision and the CAPAs linked). An action's evidence has the shape `signing.Since`: absent
-from CAPA closings signed before 0007, which still show as signed, and of its shape wherever
-present; `_complete` refuses a closing that holds it for some actions but not all. A linked
-record's identifier scheme (two records can share a number under different schemes) is signed the
-same way: on every evidence record, and on every linked record of a nonconformance closing signed
-since 0007 (`Since`; all or none). A CAPA closing's `planned_check` and `earlier_checks` are `Since`
-0008 too, and `_complete` requires both or neither, what and from both set or both blank, and each
-earlier check's result one of the result labels. A CAPA closing's `recurrence_watch`
-(`signing.RECURRENCE_WATCH`, the period in days, 0 when none was set) and the `area` and `source`
-of each linked nonconformance are `Since` 0010, and `_complete` requires both or neither: the pairs
-the watch watches for are those items with an area (`recurrence.signed_pairs`). A file's checksum
-is 64 lowercase hexadecimal digits. The order of its times is not checked: each was read from
-the clock of the server process that recorded it, clocks can disagree by a moment, and a genuine
-closing must never be hidden. Content this reader cannot read shows as not matching; the page
-still draws. The checksum is not keyed, so whoever can rewrite a sign-off can write a well-formed
-false one; sealing records against that is the roadmap's tamper-evident audit records. The `capa.closed` and `nonconformance.closed` events add to their `after` the
-closing's number (`closing`), the sign-off's id (`sign_off`), its `meaning`, `signer_roles`,
-`signed_at` and `checksum`; the history shows them as Signed closing N. Reopening clears the
-record's closing columns and keeps its closing rows. The triggers
-`nonconformance_capa_closing_history` and `nonconformance_closing_history` (nonconformance
-migration 0006) refuse any update or deletion of a closing; reversing the migration is refused
-while one exists, and `reset_demo`'s `TRUNCATE` is not seen by row triggers. A record closed before
-0006 has no closing row, and its page says that no signature is kept for that closing. The
-demonstration seed's closed nonconformance is closed through `services.close`, so it carries a
-signed closing by `demo_supervisor`.
-
-Trend rules and trends (nonconformance migration 0009) live in
-[nonconformance/trends.py](../nonconformance/trends.py), with their pages in
-`nonconformance.trend_views` under `/quality/trends/`. A `TrendRule` holds its name, the sources it
-counts (an empty list: every source), its grouping (`all`, `area`, `source`, `area_source`), its
-period (1 to 365 days) and threshold (2 to 999), who wrote it, and its retirement with a reason;
-`changed_at`, the moment the services last wrote, changed or retired it. The services compare a
-new or changed name with those of the rules in use (`models.compared`: NFKC, spaces collapsed,
-`casefold`) under a transaction-level advisory lock (`trends.NAMES_LOCK`), so two saves of one name
-take turns and the second is refused; the database itself does not compare names. A `Trend`
-(numbered `TRD-` and six digits from its id) copies the rule's revision, name, sources, grouping,
-period and threshold when it is reached, with the group (`group_key`, text, compares;
-`group_source`, and `group_area` as written on the oldest record counted), the first laboratory day
-counted (`counted_from`), `reached_at`, the count and the account that reached it, and later its
-decision: `capa_opened` or `capa_linked` with the CAPA, or `no_capa` with a non-blank note
-(`trend_decision_complete`). The trend's page says the rule changed since when the rule's revision
-is no longer the one copied, even if a change was undone. A partial unique constraint allows one
-trend waiting for its decision per rule and group (`trend_one_waiting`). Each record counted is a
-`TrendCount` row that repeats the rule, unique per rule and nonconformance
-(`trend_counted_once_per_rule`), so the database counts a record once per rule.
-
-`count_rule` reads the nonconformances raised from midnight in the laboratory's zone (`TIME_ZONE`,
-whatever zone a caller activated) at the start of `period_start(today, period_days)` (today being
-the last day of the period) up to the moment of counting, of the rule's sources, any status, not
-yet counted by the rule, groups them (`area_key`, the same comparison as rule names; a blank area is
-left out of an area grouping), skips a group with a trend waiting, and records a trend for each
-group at or above the threshold with its `TrendCount` rows, a `trend.reached` event (ids and codes
-only) and its notices. A count sees the rule's groups as they stood at its clock: a
-group whose trend is still waiting, or was decided after that moment, reaches no trend in it, so the
-next trend of a group is counted, and dated, after the decision on the one before it. `create_rule` and `change_rule`
-count the rule in their own transaction; the scheduled job `count_trends`, which runs before
-`send_notices` in [the registry](../jobs/registry.py), counts each rule not retired in a transaction
-of its own as the jobs' account, holding the module's switch and locking the rule without waiting,
-so a rule someone is saving is left for the next run, as is a rule written or changed after the
-run read its clock (its own save counted it then); a rule retired meanwhile is not counted; and it
-does nothing while the module is off. A new rule is counted at the moment it was written
-(`created_at`, read after the names' lock), so its first trend never comes before it.
-
-Limits of this design, each pinned by a strict xfail in the adopted review tests: a run reads each
-record's source and area as they stand when it counts the rule, a moment after its clock, so a
-correction committed in between is counted in a trend dated at the run's clock; the times come from
-the server's clock, which is assumed not to move backwards (one stepped back can order a revision, a
-retirement or a trend before the one it follows); a rule written outside the services has no
-`changed_at` and a run counts it as it stands; and the names' lock decides only for services running
-at PostgreSQL's default READ COMMITTED isolation, as the application does (a writer at REPEATABLE
-READ, or one writing rules outside the services at the same moment, can leave two rules in use with
-one name).
-Every change holds the acting account, then the module's switch, then locks the rule, or for a
-decision the trend; linking a CAPA locks the CAPA first and then the trend, as every change touching
-a CAPA and another record does, advances the CAPA's revision and records `capa.trend_linked` on it
-(the CAPA's history shows Trend linked). Opening a CAPA for a trend creates it with the origin
-Trend through `capa_services`, without linking the nonconformances counted. Each change compares
-the revision the form posted and decides from the account read again under those locks: a
-supervisor (`desk.permissions.is_supervisor`) writes rules and records decisions, and every staff
-role reads both. Rule changes are `trend_rule.created`, `trend_rule.changed` and
-`trend_rule.retired` events, with the reason; decisions are `trend.decided`.
-
-A trend reached records an outbox notice under the topic `nonconformance.trend`
-(`jobs.registry.NOTICE_TOPICS`) for each active staff supervisor or admin with an address who wants
-notices, except the account that reached it and the jobs' account, with the trend's number as its
-reference and the event `trend_reached`. At each attempt `prepare_trend_notice` holds the module's
-switch, the trend `FOR SHARE` and, without waiting, the recipient's account and roles, and drops the
-notice when the module is off, the trend is decided or gone, or the recipient is no longer an active
-staff supervisor with an address who wants notices; otherwise it sends the number, a fixed sentence,
-the laboratory's name and a sign-in link to the trend's page. The Scheduled jobs page names the
-trend of such a notice, as `Trend reached`, while the module is on and the reader may read trends
-(`jobs.selectors.notices_needing_attention`). The release before this one, still serving during an
-upgrade, does not know the topic: its send job counts a failed attempt on such a notice and leaves
-it to be retried, which this release then sends.
-
-The triggers `nonconformance_trend_rule_history` (a rule is never deleted, its sources, grouping and
-author never change, a retired rule never changes), `nonconformance_trend_history` (a trend is never
-deleted, what it counted never changes, its decision is written once) and
-`nonconformance_trend_count_history` (no update or deletion; an inserted row repeats its trend's
-rule, and a trend takes no more rows than its count, read with the trend locked) and the deferred
-constraint trigger `nonconformance_trend_complete` (a trend commits with exactly its count of rows,
-so none is added after the transaction that recorded it) keep this history.
-Reversing the migration is refused while a rule exists, checked with the three tables locked so a
-rule being saved is waited for. The demonstration seed (`seed_trends`) writes three rules
-as `demo_supervisor` once every example record exists, which counts them as they are saved, and
-records No CAPA on the trend of the first.
-
-Recurrence watches (nonconformance migration 0010) live in
-[nonconformance/recurrence.py](../nonconformance/recurrence.py), whose module docstring is their
-specification, with their pages in `nonconformance.recurrence_views` under `/quality/recurrences/`
-and panels on the CAPA's and the nonconformance's pages. `CapaSettings.recurrence_watch_days` is
-the laboratory's period, empty (no watch) or 1 to 730 (`models.WATCH_LIMITS`,
-`capa_settings_watch_days`); the product ships no value. `capa_services.close` signs
-`recurrence.watch_facts` with the closing and then calls `start_watch`, which writes a
-`RecurrenceWatch` for the `CapaClosing` (one per closing) when the period is set and a linked
-nonconformance has an area: the period, `started_at` (the sign-off's `signed_at`), `ends_on`
-(the closing's laboratory day plus the period, in `TIME_ZONE` whatever zone a caller activated),
-`ends_at` (the start of the day after `ends_on` in that zone, fixed at closing), `zone` (that zone,
-in which the pages show the watch's days) and `pairs`, the (area as written, `compared` key, source) of the nonconformances linked then,
-earliest link first, each pair once. `capa_services.reopen` calls `end_watch` before the CAPA leaves Closed,
-which records `ended_at` and `ended_by` on the watch still in force; the trigger
-`nonconformance_capa_reopen_ends_watch` ends a watch still running, with `ended_by` empty, when a
-CAPA leaves Closed any other way (a release before 0010 still serving during an upgrade). A watch is
-in force at a moment from `started_at` and before `ends_at` and `ended_at`: moments only, so a
-later change of `TIME_ZONE` changes no match. The CAPA page shows the last day watched
-(`RecurrenceWatch.ended_on`: `ends_on`, or the day of the last moment before an early end).
-
-`services._create` (raising a record, also from a complaint) and `services.update_details` (a
-change of area or source) call `mark`: for each watch in force when the record was raised whose
-pairs contain its `compared` area and source, except a watch of a CAPA the record is linked to now
-and one that marked it before, it writes a `PossibleRecurrence` (unique per watch and record,
-`recurrence_marked_once`) with the area and source as they stood and who marked it, a
-`nonconformance.possible_recurrence` event on the record and `capa.possible_recurrence` on the
-CAPA (ids and numbers only), and the owner's notice. Marking advances neither record's revision.
-`decide` locks the CAPA, then the mark, compares the mark's revision, and decides from the account
-read again under those locks: the CAPA's owner or a supervisor (`can_decide`). It writes the
-decision (`recurrence` or `not_recurrence`) with a non-blank note (`recurrence_decision_complete`),
-who and when, and records `nonconformance.recurrence_decided` and `capa.recurrence_decided` with the
-note as the reason. Every staff role reads the watches and marks; the pages answer Not found while
-the module is off. A watch's start and end are `capa.recurrence_watch_started` and
-`capa.recurrence_watch_ended` events; an end the trigger records (a reopening by a release before
-0010) names nobody and writes no event, the reopening's own `capa.reopened` event being its
-record.
-
-Limits of this design, each pinned by a strict xfail in the adopted review tests: the release before
-0010, still serving while an upgrade replaces it, takes no watches' lock, so a reopening or a change
-of owner it makes at the same moment as a raise or correction on this release is not ordered
-against it (a record raised as that reopening commits can be marked; a mark recorded as that owner
-change commits can be addressed to the former owner, whose notice is then dropped at sending); and
-the times come from the server processes' clocks, assumed not to move backwards. The window is the
-moment both releases serve: an upgrade with a single instance, or one that stops the old release
-before the new one serves, has none. Reversing 0010 is a maintenance step, run with the application stopped:
-beside live traffic (a decision, a notice being sent, any CAPA change) PostgreSQL can choose it as
-a deadlock victim, and it then rolls back whole, changing nothing, and can be run again.
-
-The watches' lock (`recurrence.WATCH_LOCK`, a transaction-level advisory lock) orders a closing
-against a record raised at the same moment. Closing and reopening a CAPA, changing its owner and
-saving the CAPA lists hold it exclusively, raising or correcting a nonconformance shared, each right
-after the module's switch and before any row it locks. So a record is raised wholly before a
-closing's watch begins (and is not marked) or after it commits (and is marked), and wholly before or
-after a reopening ends a watch; a closing signs the period as saved; and the CAPA's owner a mark's
-notice goes to stands until the mark commits. A CAPA lists form without the period field (drawn by the
-release before) is given the period read when it is posted, saved only at the revision that form
-showed, so it keeps the period, also when it is drawn again after a refusal. An early end falls
-from the watch's start to before its natural end (`recurrence_watch_ended_while_running`).
-Reversing 0010 takes the watches' lock and then the CAPA table before the others, as the changes
-that write watches do.
-
-A mark records an outbox notice under the topic `nonconformance.recurrence` (event
-`possible_recurrence`, the CAPA's number as its reference) to the CAPA's owner when an active staff
-account with an address who wants notices, other than the account that raised or corrected the
-record and the jobs' account. At each attempt `prepare_recurrence_notice` holds the module's switch,
-the mark `FOR SHARE` and, without waiting, the CAPA, the recipient's account and roles, and drops
-the notice when the module is off, the mark is decided, or the recipient is no longer the CAPA's
-owner and an active staff account with an address who wants notices; otherwise it sends the two
-numbers, a fixed sentence, the laboratory's name and a sign-in link to the CAPA's page. The
-Scheduled jobs page names the CAPA of such a notice, as `Possible recurrence of a closed CAPA`, on
-the same terms as a trend's.
-
-The triggers `nonconformance_recurrence_watch_history` (a watch is never deleted, belongs to its
-closing's CAPA, what it watches, its id included, never changes and its end is recorded once) and
-`nonconformance_possible_recurrence_history` (a mark is never deleted, what was marked, its id
-included, never changes and its decision is recorded once) keep this history. Migration 0010 rewrites no row and
-leaves the period empty; reversing it is refused while a watch exists or a period is set, checked
-with the three tables locked. The demonstration seed (`seed_capas`, `seed_recurrence`) sets a period
-of 180 days and, when no watch exists yet, works a labelling CAPA in specimen reception through to a
-closing about 170 days ago, whose watch marks a record raised 40 days ago in the same area and
-source, left waiting for its owner's decision.
-
-The directory import validates CSV rows and presents their proposed changes. On confirmation it
-checks the preview against current records and applies the file atomically with audit history.
-The import does not provision accounts. [Importer](../dataimport/importing.py)
+A feature registers each kind of record that carries files in `attachments/owners.py` with a
+`readable` selector (the same one the record's pages use, so a file is out of reach exactly when
+its record is), an `attachable` check and the record's page. `attachments.services.attach` stores
+the files in the transaction of the change they come with and records an audit event holding the
+file's id, owner, size, type and checksum, never its name or content. A supervisor withdraws a file
+with a reason (`attachments.views.withdraw`, which a feature mounts under its own routes); a
+withdrawn file never reaches a portal account, and among staff only a supervisor downloads it. Every
+download is answered by `attachments.downloads.file_response`: the stored bytes as an attachment
+under a generated name, with the type decided at upload, `nosniff`, a sandboxing content security
+policy, `Cache-Control: private, no-store` and `Cross-Origin-Resource-Policy: same-origin`, so a
+browser never renders a file in the application's origin, and each download writes an access record
+before the file is sent. [Attachment inspection](../attachments/inspection.py), [file
+access](../attachments/services.py) and [the download answer](../attachments/downloads.py)
 
 ## User experience
 
-Django forms and template components provide the same labels, error feedback and keyboard
-behavior across pages. List filtering, sorting and pagination run on the authorized queryset.
-DataTables manages column presentation. Table layout and other presentation preferences belong
-to individual accounts: stored in the database ([core/preferences.py](../core/preferences.py)),
-read once for each request and never copied into the session, because two tabs of one sign-in
-can answer at the same moment and each saves its whole session as it ends. A change made in the
-page (a column shown or hidden, the sidebar collapsed) is posted at once (`static/js/preferences.js`,
-with `keepalive`, so that it completes when the page is left); two changes of one setting made
-within a moment of each other, in one tab or two, each write the setting as they are handled: the one
-written last is kept, which can differ from the order they were made, and a refusal answered late
-can still say a setting was not saved after a later save of it succeeded. Every save compares
-with what is stored, not with what the request read: a list's page size and sort, and the What's
-new mark, are combined with the stored value holding its row, and a list saves only the page
-size and sort it applied with valid filters, once the response is ready (not a sort it does not
-offer, not with refused filters, nothing for a lookup or an error). A list's links and forms
-re-send only what the person chose on that page, not values added from their saved settings,
-so they put back no value the person did not choose there; an empty page size or sort (a filter
-form's unset field) counts as not chosen. The staff queue's ticket links and its Save view add
-the order the queue showed (`order` in their `list` value), which Previous, Next and the stored
-view use, while every way back from the ticket drops it. A sort the queue offers takes precedence
-over `order` (in a value the queue builds they are the same); an older address with a typed
-`order` and a missing or retired sort follows the `order`. A ticket page carries no `list` value
-over 4,000 characters, or with more parameters than a request may carry besides the one `order`;
-Save view takes the whole value and stores only valid filters. The queue's own links assume
-Django's limit of 1,000 parameters, which this project does not change: a deployment that lowers
-it below the queue's filters plus a saved view's id gets refusals from those links. Changes to
-several tickets post to the queue's address as chosen and return to it; a refused change is drawn
-as a GET of that address after the change (the saved page size and sort, the saved views and the
-teams read then), saving nothing. A saved view's order
-is applied by the queue, not sent as a sort, so opening the view saves no sort for the person
-(an address from before this change that carries the sort is a choice, as it was), and a way
-back to the view applies its order again unless the person chose a sort there. The order shown is
-the sort chosen on the address, else a saved view's offered order, else the person's saved sort,
-else the list's default; a chosen sort the list does not offer shows the default. Saved views' audit events written from this change on record that a view
-keeps a search, not its text; events written earlier keep theirs (history is not rewritten). A person keeps at most 300; an
-addition counts and inserts holding that person's additions lock, a transaction-level advisory
-lock keyed like the access gate, so two at the same moment cannot both take the last place,
-while changing or removing a stored one takes no lock. The count needs READ COMMITTED, Django's
-default; a save checks its own transaction's isolation and is refused in one with an older
-snapshot. The first page's What's new mark is recorded as that page is drawn, for the account it
-is drawn for: it can take a last free place before the page's list choice is saved, and it is
-kept when the page is then replaced (an address without its trailing slash draws a 404 page
-before redirecting) or fails after drawing the top bar, unless the page was drawn inside its
-own reading (a ticket page), which discards it, or `ATOMIC_REQUESTS` rolls the request back. A
-mark drawn for an account deactivated meanwhile still records, for that account only. The seen
-mark keeps at most 400 entry ids; ids of another release's entries, whose dates this process
-does not know, are kept until that bound, ahead of a visit's own ids when theirs is the newer
-mark. A page drawn for an account removed at that moment, What's new included, draws without
-recording its mark (the preferences table's reference to that account; the transaction writes
-only that person's rows). A save the preferences refuse (the limit of 300, an isolation other
-than READ COMMITTED, a row changed under every attempt) leaves the page as drawn without
-recording the visit; a database failure, also of another table's reference, is raised, and
-under `ATOMIC_REQUESTS`, which this project does not use, the removal shows only when the request
-commits, so that page fails. A stored mark that does not read back exactly as written, or cannot
-be written back at all (a JSON number beyond double precision or range, which the application
-never writes), is not repaired by a page's first mark: it counts as none until a What's new
-visit with entries to mark replaces it. A stored page size that is not a whole number counts as
-none, and choosing that size replaces it. A stored value Python cannot read at all (an integer
-of more than 4,300 digits, which only another writer can store) fails that person's pages until
-it is removed. Processes of an earlier
-release take no such lock and keep a copy in the session, so while a deploy replaces processes
-one by one the limit and the next-page guarantee hold only between processes of this release.
-[UI standards](ui-standards.md)
+Django forms and template components provide the same labels, error feedback and keyboard behavior
+across pages. List filtering, sorting and pagination run on the authorized queryset
+(`core/lists.py`, `core/grids.py`). DataTables manages column presentation. Table layout and other
+presentation preferences belong to individual accounts: stored in the database
+([core/preferences.py](../core/preferences.py)), read once for each request and never copied into
+the session, because two tabs of one sign-in can answer at the same moment and each saves its whole
+session as it ends. A change made in the page (a column shown or hidden, the sidebar collapsed) is
+posted at once (`static/js/preferences.js`, with `keepalive`); two changes of one setting made
+within a moment of each other each write the setting as they are handled, and the one written last
+is kept. Every save compares with what is stored, not with what the request read: a list's page
+size and sort, and the What's new mark, are combined with the stored value holding its row, and a
+list saves only the page size and sort it applied with valid filters, once the response is ready
+(not a sort it does not offer, not with refused filters, nothing for a lookup or an error). A
+person keeps at most 300 preferences; an addition counts and inserts holding that person's additions
+lock, so two at the same moment cannot both take the last place, and the count needs READ COMMITTED,
+Django's default. The first page's What's new mark is recorded as that page is drawn, for the account
+it is drawn for, and keeps at most 400 entry ids. A save the preferences refuse leaves the page as
+drawn without recording the visit. [UI standards](ui-standards.md)
 
-Page help is versioned content selected by the authorized page's route and variant. Downloads
-and POST actions are explained on the pages that invoke them. Staff What's new and the generated
-changelog read the same entries from `changelog.d/`.
-[Page help](../docs/pages) and [release notes](../CHANGELOG.md)
+Page help is versioned content selected by the authorized page's route and variant
+(`core/page_docs.py`, [docs/pages](pages)); a test fails when a mounted page has none. Downloads and
+POST actions are explained on the pages that invoke them. Staff What's new and the generated
+changelog read the same entries from `changelog.d/`. [Release notes](../CHANGELOG.md)
 
 ## Deployment and recovery
 
 The Docker image runs Gunicorn and serves static assets through WhiteNoise. PostgreSQL holds the
-persistent data. Migrate once before serving a new release, and keep migrations compatible
-with any older instances still serving traffic. Publish subsequent schema changes as new
-migrations. A code rollback does not reverse a migration.
+persistent data. Migrate once before serving a new release, and keep migrations compatible with any
+older instances still serving traffic. Publish subsequent schema changes as new migrations. A code
+rollback does not reverse a migration.
 
 `/health/` checks the process and `/ready/` checks database readiness. The normal deployment and
-the resettable demonstration have separate Blueprints. Only the demonstration enables the reset
-command. A reset checks the database's identity and schema, locks application tables and
-reseeds in one transaction. Operators choose their host, mail delivery, backups, retention,
-recovery objectives and access policy. [Deployment](../README.md) and [operations](operations.md)
+the resettable demonstration have separate Blueprints (`render.yaml`, `render.demo.yaml`). Only the
+demonstration enables the reset command. A reset checks the database's identity and schema, locks
+application tables and reseeds in one transaction. Operators choose their host, mail delivery,
+backups, retention, recovery objectives and access policy. [Deployment](../README.md) and
+[operations](operations.md)
 
 ## Verification
 
-Run server tests with PostgreSQL, collect static files before testing templates, and exercise
-staff and portal journeys at desktop and phone widths. Use a separate database for restore
-checks. The contributor guide lists the test commands. [Contributing](../CONTRIBUTING.md)
+Run server tests with PostgreSQL, collect static files before testing templates, and exercise staff
+and portal journeys at desktop and phone widths. Use a separate database for restore checks. The
+contributor guide lists the test commands. [Contributing](../CONTRIBUTING.md)
 
 Pull requests and a weekly run on `main` also go through static analysis, a dependency audit, a
 secret scan and a scan of the container image, and build a software bill of materials. The audit

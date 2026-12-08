@@ -71,7 +71,7 @@ def identity_data(**changes):
 def certificate_data(**changes):
     data = {
         "authority": "Example State Laboratory Program",
-        "program": "Drinking water",
+        "program": "Bovine diagnostics",
         "number": "EX-00001",
         "valid_from": "",
         "valid_until": "",
@@ -104,7 +104,7 @@ def test_other_staff_read_without_controls_and_cannot_change_anything(
     ]
     actions = [reverse("lab-logo-remove"), reverse("lab-certificate-remove", args=[listed.pk])]
 
-    technician = staff("profile-page-technical", "technical")
+    technician = staff("profile-page-technical", "technologist")
     client.force_login(technician)
     page = client.get(page_url)
     assert page.status_code == 200 and not page.context["can_manage"]
@@ -320,7 +320,7 @@ def test_image_route_serves_the_stored_bytes(client, lab, admin, staff):
     upload.seek(0)
     lab_profile.set_logo(actor=admin, uploaded=upload)
     sha = LabLogo.objects.get().sha256
-    client.force_login(staff("profile-page-technical", "technical"))
+    client.force_login(staff("profile-page-technical", "technologist"))
     response = client.get(reverse("lab-logo-image", args=[sha]))
     assert response.status_code == 200 and response.content == data
     assert response["Content-Type"] == "image/jpeg"

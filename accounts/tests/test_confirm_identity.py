@@ -17,7 +17,7 @@ from allauth.mfa.totp.internal.auth import (
     yield_hotp_counters_from_time,
 )
 from django.contrib.admin.models import LogEntry
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.test import Client as HttpClient
 from django.urls import reverse
@@ -53,7 +53,7 @@ def lab_admin(make_user):
 
 @pytest.fixture
 def person(make_user):
-    return make_user("person", "technical")
+    return make_user("person", "technologist")
 
 
 def http_for(user):
@@ -184,7 +184,7 @@ def test_current_needs_every_factor_the_account_has_within_the_window(
 
 
 def test_records_of_another_account_do_not_count(person, make_user):
-    other = make_user("other", "technical")
+    other = make_user("other", "technologist")
     http = http_for(person)
     records(http, other, "password")
     assert confirmation.current(request_for(http, person)) is False
@@ -230,28 +230,28 @@ def test_an_unconfirmed_account_save_asks_and_changes_nothing(owner, person):
         http,
         person,
         groups=[
-            Group.objects.get(name="technical").pk,
+            Group.objects.get(name="technologist").pk,
             Group.objects.get_or_create(name="admin")[0].pk,
         ],
     )
     assert response.status_code == 200
     assert "Enter your password to save this change." in response.content.decode()
     person.refresh_from_db()
-    assert roles_of(person) == {"technical"}
+    assert roles_of(person) == {"technologist"}
     assert not AuditEvent.objects.filter(action="account.updated").exists()
     assert not LogEntry.objects.exists()
 
 
 def test_a_confirmed_account_save_saves_and_records_nothing_typed(owner, person, caplog):
     admin_role = Group.objects.get_or_create(name="admin")[0]
-    technical = Group.objects.get(name="technical")
+    technologist = Group.objects.get(name="technologist")
     http = http_for(owner)
     with caplog.at_level(logging.DEBUG):
         response = account_change(
-            http, person, groups=[technical.pk, admin_role.pk], confirm_password=PASSWORD
+            http, person, groups=[technologist.pk, admin_role.pk], confirm_password=PASSWORD
         )
     assert response.status_code == 302, response.content.decode()[:2000]
-    assert roles_of(person) == {"technical", "admin"}
+    assert roles_of(person) == {"technologist", "admin"}
     event = AuditEvent.objects.get(action="account.updated")
     assert PASSWORD not in str(event.before) + str(event.after) + str(event.reason)
     entry = LogEntry.objects.get()
@@ -484,9 +484,9 @@ def test_removing_an_authenticator_asks(owner, person):
     assert AuditEvent.objects.filter(action="account.authenticator_removed").count() == 1
 
 
-def test_a_role_page_asks(owner):
-    group = Group.objects.get_or_create(name="technical")[0]
-    permission = Permission.objects.get(codename="view_patient_information")
+def test_a_role_page_asks(owner, capability):
+    group = Group.objects.get_or_create(name="technologist")[0]
+    permission = capability
     http = http_for(owner)
     url = reverse("admin:auth_group_change", args=[group.pk])
     page = http.get(url)
@@ -592,7 +592,7 @@ def test_no_password_is_checked_for_a_request_that_may_not_make_the_change(perso
     """A request refused for its access is refused before any confirmation is checked: no failed
     re-authentication is recorded and nothing is drawn."""
     staff_only = make_user("console", is_staff=True)
-    target = make_user("target", "technical")
+    target = make_user("target", "technologist")
     http = http_for(staff_only)
     response = http.post(
         reverse("admin:accounts_user_change", args=[target.pk]),

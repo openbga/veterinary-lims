@@ -91,8 +91,8 @@ def help_text(file):
         ("admin", 200),
         ("supervisor", 403),
         ("client_services", 403),
-        ("account_manager", 403),
-        ("technical", 403),
+        ("client_services", 403),
+        ("technologist", 403),
         ("no_role", 403),
         ("superuser", 403),
         ("portal", 403),
@@ -139,7 +139,7 @@ def test_direct_settings_and_setup_pages(client, make_user, audience, status):
 
 def test_signin_uses_the_rule_in_force_when_the_last_factor_completes(client, make_user, policy):
     admin = make_user("review_signin_admin", "admin")
-    user = make_user("review_signin", "technical")
+    user = make_user("review_signin", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     staged = password_sign_in(client, user)
@@ -157,8 +157,8 @@ def test_signin_uses_the_rule_in_force_when_the_last_factor_completes(client, ma
 
 
 def test_current_rule_and_account_decision_use_one_statement(make_user, policy):
-    user = make_user("review_snapshot", "technical")
-    policy.SecondFactorRule.objects.create(pk=1, roles=["technical"])
+    user = make_user("review_snapshot", "technologist")
+    policy.SecondFactorRule.objects.create(pk=1, roles=["technologist"])
     with CaptureQueriesContext(connection) as queries:
         assert policy.requires(user)
     assert len(queries) == 1, (
@@ -168,27 +168,27 @@ def test_current_rule_and_account_decision_use_one_statement(make_user, policy):
 
 def test_a_head_request_leaves_the_first_browser_page_for_continue(client, make_user, policy):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    user = make_user("review_head", "technical")
+    user = make_user("review_head", "technologist")
     password_sign_in(client, user)
     assert client.head("/whats-new/").url == SETUP
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     activate_app(client)
-    assert client.get(SETUP).url == "/requests/"
+    assert client.get(SETUP).url == "/clients/"
 
 
 def test_a_head_request_leaves_continue_for_the_next_get(client, make_user, policy):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    password_sign_in(client, make_user("review_head_continue", "technical"))
-    assert client.get("/requests/").url == SETUP
+    password_sign_in(client, make_user("review_head_continue", "technologist"))
+    assert client.get("/clients/").url == SETUP
     activate_app(client)
     assert client.head(SETUP).status_code == 302
-    assert client.get(SETUP).url == "/requests/"
+    assert client.get(SETUP).url == "/clients/"
 
 
 @pytest.mark.parametrize("has_codes", [False, True], ids=["recovery-page", "overview"])
 def test_continue_offers_the_start_page_after_direct_setup(client, make_user, policy, has_codes):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    user = make_user("review_direct", "technical")
+    user = make_user("review_direct", "technologist")
     if has_codes:
         RecoveryCodes.activate(user)
     assert password_sign_in(client, user, SETUP).url == SETUP
@@ -207,10 +207,10 @@ def test_a_person_with_existing_codes_is_told_where_activation_takes_them(
     client, make_user, policy
 ):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    user = make_user("review_existing_codes", "technical")
+    user = make_user("review_existing_codes", "technologist")
     RecoveryCodes.activate(user)
     password_sign_in(client, user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     page = client.get(SETUP)
     assert page.status_code == 200
     destination, _ = activate_app(client)
@@ -223,7 +223,7 @@ def test_an_emailed_code_user_can_use_a_remaining_recovery_code_to_confirm_setup
 ):
     """The same account can replace its lost app on both sides of the upgrade."""
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("review_email_only", "technical")
+    user = make_user("review_email_only", "technologist")
     user.set_unusable_password()
     user.save(update_fields=["password"])
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
@@ -258,7 +258,7 @@ def test_email_help_matches_what_an_enrolled_owner_can_do(client, make_user, are
     from allauth.mfa.internal.flows.add import validate_can_add_authenticator
     from django.core.exceptions import ValidationError
 
-    user = make_user("review_email_help", "technical")
+    user = make_user("review_email_help", "technologist")
     help_doc = help_text("accounts/email.json")
     if area == "activation":
         EmailAddress.objects.create(user=user, email=user.email, verified=False, primary=True)
@@ -286,7 +286,7 @@ def test_email_help_matches_what_an_enrolled_owner_can_do(client, make_user, are
 
 
 def test_account_without_any_email_row_can_enrol(client, make_user):
-    user = make_user("review_no_email", "technical")
+    user = make_user("review_no_email", "technologist")
     user.email = ""
     user.save(update_fields=["email"])
     password_sign_in(client, user)
@@ -303,18 +303,20 @@ def test_settings_help_explains_the_displayed_second_factor_source(client, make_
     assert client.get(SECURITY).status_code == 200
     label = next(f.source_label for g in in_force() for f in g.facts if f.key == "second-factor")
     sections = json.loads(help_text("core/security-settings.json"))["sections"]
-    description = next(
-        item["description"]
-        for section in sections
-        for item in section.get("items", [])
-        if item["label"] == "Set by"
+    # The section about what is in force explains the Set by column, in its paragraphs or items.
+    section = next(section for section in sections if section["title"] == "What is in force")
+    description = " ".join(
+        [
+            *section.get("paragraphs", []),
+            *(item["description"] for item in section.get("items", [])),
+        ]
     )
     assert label in description
 
 
 def test_required_enrolment_log_matches_the_sign_in_help(client, make_user, caplog, policy):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    user = make_user("review_first_signin", "technical")
+    user = make_user("review_first_signin", "technologist")
     caplog.set_level(logging.INFO, logger="veterinary_lims.signin")
     password_sign_in(client, user)
     assert client.get(SETUP).status_code == 200
@@ -338,7 +340,7 @@ def test_enrolment_logs_audit_messages_and_addresses_keep_private_codes_out(
     settings.ACCOUNT_EMAIL_NOTIFICATIONS = True
     caplog.set_level(logging.INFO, logger="veterinary_lims.signin")
     caplog.set_level(logging.INFO, logger="veterinary_lims.request")
-    user = make_user("review_private", "technical")
+    user = make_user("review_private", "technologist")
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
     if find_spec("core.second_factor"):
         from core import second_factor
@@ -348,7 +350,7 @@ def test_enrolment_logs_audit_messages_and_addresses_keep_private_codes_out(
             actor=admin, new={"staff": True}, expected_revision=0, reason="Synthetic policy."
         )
     password_sign_in(client, user)
-    initial_page = "/requests/?view=all"
+    initial_page = "/clients/?view=all"
     client.get(initial_page)
     activated, secret = activate_app(client)
     page = client.get(activated.url)
@@ -383,26 +385,17 @@ def test_enrolment_logs_audit_messages_and_addresses_keep_private_codes_out(
 
 
 def test_panel_counts_match_session_flags_for_overlapping_groups(policy, make_user, client):
-    from django.contrib.auth.models import Group, Permission
-
     from jobs.actor import system_account
 
     admin = make_user("review_count_admin", "admin")
     client.force_login(admin)
     supervisor = make_user("review_count_sup", "supervisor")
-    tech = make_user("review_count_tech", "technical", is_staff=True)
+    tech = make_user("review_count_tech", "technologist", is_staff=True)
     custom = make_user("review_count_custom")
     unassigned = make_user("review_count_unassigned")
     portal = make_user("review_count_portal", client=Organization.objects.create(name="Test lab"))
     inactive = make_user("review_count_inactive", "admin", is_active=False, is_staff=True)
     jobs = system_account()
-    grant = Permission.objects.get(
-        codename="view_patient_information", content_type__app_label="accounts"
-    )
-    group = Group.objects.create(name="Review permission group")
-    group.permissions.add(grant)
-    custom.groups.add(group)
-    tech.user_permissions.add(grant)
     TOTP.activate(custom, generate_totp_secret())
     RecoveryCodes.activate(supervisor)
 
@@ -410,15 +403,11 @@ def test_panel_counts_match_session_flags_for_overlapping_groups(policy, make_us
     cases = [
         ({"staff": True}, {admin, supervisor, tech, custom, unassigned}),
         ({"roles": ["supervisor"]}, {admin, supervisor}),
-        ({"roles": ["technical"]}, {admin, tech}),
+        ({"roles": ["technologist"]}, {admin, tech}),
         ({"roles": ["admin"]}, {admin}),
-        ({"patient_information": True}, {custom, tech}),
         ({"admin_console": True}, {tech}),
         ({"portal": True}, {portal}),
-        (
-            {"roles": ["supervisor"], "patient_information": True, "admin_console": True},
-            {admin, supervisor, tech, custom},
-        ),
+        ({"roles": ["supervisor"], "admin_console": True}, {admin, supervisor, tech}),
     ]
     for revision, (parts, covered) in enumerate(cases):
         current, changed = policy.save_rule(
@@ -445,25 +434,19 @@ def test_panel_counts_match_session_flags_for_overlapping_groups(policy, make_us
 def test_setup_reason_labels_describe_one_saved_membership(policy, make_user):
     from concurrent.futures import ThreadPoolExecutor
 
-    from django.contrib.auth.models import Group, Permission
+    from django.contrib.auth.models import Group
     from django.db import OperationalError, connection, transaction
 
     account = make_user("review_reason_label", "supervisor")
-    supervisor = Group.objects.get(name="supervisor")
-    technical = Group.objects.get_or_create(name="technical")[0]
-    grant = Permission.objects.get(
-        codename="view_patient_information", content_type__app_label="accounts"
-    )
-    supervisor.permissions.add(grant)
+    technologist = Group.objects.get_or_create(name="technologist")[0]
     rule = policy.rule()
-    rule.roles = ["supervisor", "technical"]
-    rule.patient_information = True
+    rule.roles = ["supervisor", "technologist"]
 
     def save_new_membership():
         try:
             with transaction.atomic(), connection.cursor() as cursor:
                 cursor.execute("SET LOCAL lock_timeout = '1s'")
-                account.groups.set([technical])
+                account.groups.set([technologist])
         except OperationalError as exc:
             if getattr(exc.__cause__, "sqlstate", None) != "55P03":
                 raise
@@ -485,8 +468,8 @@ def test_setup_reason_labels_describe_one_saved_membership(policy, make_user):
         labels = policy.reasons(account, current=rule)
     assert changed, "The test did not observe an account read."
     assert labels in (
-        ["the Supervisor role", "staff who can view patient information"],
-        ["the Technical staff role"],
+        ["the Laboratory supervisor role"],
+        ["the Technologist role"],
     )
 
 
@@ -512,8 +495,7 @@ def test_stale_rule_form_keeps_all_choices_and_only_audits_first_admin(policy, m
             "expected_revision": second_revision,
             "staff": "on",
             "admin_console": "on",
-            "patient_information": "on",
-            "roles": ["technical", "supervisor"],
+            "roles": ["technologist", "supervisor"],
             "reason": "Staff rollout.",
         },
     )
@@ -521,8 +503,8 @@ def test_stale_rule_form_keeps_all_choices_and_only_audits_first_admin(policy, m
     assert "changed after you opened this form" in stale.content.decode()
     form = stale.context["form"]
     assert form["reason"].value() == "Staff rollout."
-    assert set(form["roles"].value()) == {"technical", "supervisor"}
-    assert all(form[field].value() for field in ("admin_console", "patient_information", "staff"))
+    assert set(form["roles"].value()) == {"technologist", "supervisor"}
+    assert all(form[field].value() for field in ("admin_console", "staff"))
     assert not form["portal"].value()
     assert str(form["expected_revision"].value()) == "0"
     assert policy.rule().revision == 1
@@ -533,7 +515,6 @@ def test_stale_rule_form_keeps_all_choices_and_only_audits_first_admin(policy, m
         "roles": [],
         "admin_console": False,
         "staff": False,
-        "patient_information": False,
         "portal": True,
     }
 
@@ -544,66 +525,6 @@ def test_stale_rule_form_keeps_all_choices_and_only_audits_first_admin(policy, m
     assert denied.status_code == 403
     assert policy.rule().revision == 1
     assert AuditEvent.objects.filter(action=policy.ACTION).count() == 1
-
-
-@pytest.mark.django_db(transaction=True)
-def test_upgrade_preserves_sessions_and_accepts_a_waiting_previous_release_insert(make_user):
-    """Apply both migrations with a live old-format row and an overlapping old-format writer."""
-    from concurrent.futures import ThreadPoolExecutor
-    from queue import Queue
-    from time import monotonic, sleep
-
-    from django.db import connection, connections, transaction
-    from django.db.migrations.executor import MigrationExecutor
-
-    factor = pytest.importorskip("core.second_factor")
-    person = make_user("review-migration")
-    previous = [("accounts", "0006_kept_draft_revision"), ("core", "0005_sessionlimit")]
-    executor = MigrationExecutor(connection)
-    latest = executor.loader.graph.leaf_nodes()
-    old_sessions = executor.loader.project_state(previous).apps.get_model(
-        "accounts", "AccountSession"
-    )
-    writer_pid = Queue()
-
-    def sign_in_using_old_columns():
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SET lock_timeout = '15s'")
-                cursor.execute("SELECT pg_backend_pid()")
-                writer_pid.put(cursor.fetchone()[0])
-            return old_sessions.objects.create(user_id=person.pk).pk
-        finally:
-            connections.close_all()
-
-    try:
-        executor.migrate(previous)
-        before = old_sessions.objects.create(user_id=person.pk, user_agent="Example Browser")
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            with transaction.atomic():
-                MigrationExecutor(connection).migrate(latest)
-                writer = pool.submit(sign_in_using_old_columns)
-                pid = writer_pid.get(timeout=8)
-                deadline = monotonic() + 8
-                with connection.cursor() as cursor:
-                    while monotonic() < deadline:
-                        cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
-                        if cursor.fetchone()[0]:
-                            break
-                        sleep(0.02)
-                    else:
-                        pytest.fail("The previous-release insert never waited for the migration.")
-            after = writer.result(timeout=8)
-    finally:
-        MigrationExecutor(connection).migrate(latest)
-
-    rows = AccountSession.objects.filter(user=person).in_bulk()
-    assert set(rows) == {before.pk, after}
-    assert rows[before.pk].user_agent == "Example Browser"
-    assert rows[before.pk].started_at == before.started_at
-    assert all(not row.second_factor_required and row.ended_at is None for row in rows.values())
-    assert not factor.SecondFactorRule.objects.exists()
-    assert factor.counts() == (0, 0)
 
 
 def test_demo_reseed_keeps_the_rule_and_reset_restores_unrestricted_shared_signin(
@@ -622,14 +543,14 @@ def test_demo_reseed_keeps_the_rule_and_reset_restores_unrestricted_shared_signi
     call_command("seed_demo", announce_accounts=True, verbosity=0)
     assert not factor.SecondFactorRule.objects.exists()
     admin = User.objects.get(username="demo_admin")
-    shared = User.objects.get(username="demo_technical")
+    shared = User.objects.get(username="demo_technologist")
     assert shared.credentials_locked
     factor.save_rule(
-        actor=admin, new={"roles": ["technical"]}, expected_revision=0, reason="Demo review."
+        actor=admin, new={"roles": ["technologist"]}, expected_revision=0, reason="Demo review."
     )
 
     call_command("seed_demo", announce_accounts=True, verbosity=0)
-    assert factor.rule().roles == ["technical"] and factor.rule().revision == 1
+    assert factor.rule().roles == ["technologist"] and factor.rule().revision == 1
     assert AuditEvent.objects.filter(action=factor.ACTION).count() == 1
     client.force_login(shared)
     setup = client.get(reverse("account-second-factor"))
@@ -642,7 +563,7 @@ def test_demo_reseed_keeps_the_rule_and_reset_restores_unrestricted_shared_signi
     assert not factor.SecondFactorRule.objects.exists()
     assert not AuditEvent.objects.filter(action=factor.ACTION).exists()
     assert not AccountSession.objects.exists()
-    restored = User.objects.get(username="demo_technical")
+    restored = User.objects.get(username="demo_technologist")
     assert restored.credentials_locked
     login = client.post(
         reverse("account_login"),
@@ -654,8 +575,8 @@ def test_demo_reseed_keeps_the_rule_and_reset_restores_unrestricted_shared_signi
 
 
 def test_standard_password_post_to_login_keeps_the_open_identity(client, make_user, policy):
-    current = make_user("review_open_account", "technical")
-    other = make_user("review_other_account", "technical")
+    current = make_user("review_open_account", "technologist")
+    other = make_user("review_other_account", "technologist")
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
     password_sign_in(client, current)
     first_id = client.session["_account_session"]
@@ -675,12 +596,12 @@ def test_an_expired_waiting_session_returns_to_sign_in(client, make_user, policy
 
     from django.utils import timezone
 
-    user = make_user("review_expired", "technical")
+    user = make_user("review_expired", "technologist")
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
     password_sign_in(client, user)
     past = timezone.now() - timedelta(days=5)
     AccountSession.objects.filter(user=user).update(started_at=past, last_active_at=past)
-    answer = client.get("/requests/")
+    answer = client.get("/clients/")
     assert urlsplit(answer.url).path == reverse("account_login")
     assert "no-store" in answer["Cache-Control"]
     assert "_auth_user_id" not in client.session
@@ -691,7 +612,7 @@ def test_the_waiting_shell_stays_without_work_navigation_on_a_missing_page(
     client, make_user, policy
 ):
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    password_sign_in(client, make_user("review_missing_page", "technical"))
+    password_sign_in(client, make_user("review_missing_page", "technologist"))
     response = client.get("/review-missing-bookmark/", follow=True)
     assert response.status_code in (200, 404) and "no-store" in response["Cache-Control"]
     shows_work_navigation = b'aria-label="Primary"' in response.content
@@ -704,11 +625,11 @@ def test_waiting_file_and_background_requests_are_refused_without_remembering_a_
     from accounts.enrolment import NEXT_KEY
 
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    password_sign_in(client, make_user("review_resources", "technical"))
+    password_sign_in(client, make_user("review_resources", "technologist"))
     for route, headers, status in (
         (reverse("attachments:download", args=[1]), {"Sec-Fetch-Dest": "empty"}, 403),
-        ("/requests/", {"HX-Request": "true"}, 204),
-        (reverse("desk:request-create"), {"X-VR-Form": "1"}, 204),
+        ("/clients/", {"HX-Request": "true"}, 204),
+        (reverse("announcement-create"), {"X-VR-Form": "1"}, 204),
     ):
         response = client.get(route, headers=headers)
         assert response.status_code == status and "no-store" in response["Cache-Control"]
@@ -752,7 +673,7 @@ def test_both_enrolled_browsers_observe_the_owners_changes_at_the_next_request(
         assert status.status_code == 200 and status.json()["signed_in"]
         assert "no-store" in status["Cache-Control"]
 
-    user = make_user("review_two_enrolled", "technical")
+    user = make_user("review_two_enrolled", "technologist")
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
@@ -775,11 +696,11 @@ def test_both_enrolled_browsers_observe_the_owners_changes_at_the_next_request(
     during_status_request(remove_app)
     assert not Authenticator.objects.filter(user=user, type="totp").exists()
     for browser in (first, second):
-        assert browser.get("/requests/").url == SETUP
+        assert browser.get("/clients/").url == SETUP
     during_status_request(lambda: activate_app(first))
     assert Authenticator.objects.filter(user=user, type="totp").exists()
     for browser in (first, second):
-        assert browser.get(SETUP).url == "/requests/"
+        assert browser.get(SETUP).url == "/clients/"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -798,8 +719,8 @@ def test_two_tabs_consume_one_completed_enrolments_continue_only_once(
     from django.db import connections
 
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
-    password_sign_in(client, make_user("review_continue_tabs", "technical"))
-    destination = "/requests/?view=all"
+    password_sign_in(client, make_user("review_continue_tabs", "technologist"))
+    destination = "/clients/?view=all"
     assert client.get(destination).url == SETUP
     activate_app(client)
     # Two tabs of this one fully enrolled browser have the same session cookie.
@@ -843,93 +764,34 @@ def test_architecture_distinguishes_an_absent_address_from_an_unverified_row(mak
     assert "would leave a required account without email unable to enrol" not in architecture
 
 
-def test_patient_grant_help_includes_custom_permission_groups(policy, make_user):
-    from django.contrib.auth.models import Group, Permission
-
-    from core.lab_profile_forms import SecondFactorRuleForm
-
-    person = make_user("review_custom_group_help")
-    group = Group.objects.create(name="Review specimen records")
-    group.permissions.add(
-        Permission.objects.get(
-            codename="view_patient_information", content_type__app_label="accounts"
-        )
-    )
-    person.groups.add(group)
-    rule = policy.rule()
-    rule.patient_information = True
-    assert policy.requires(person, rule)
-
-    drawer = json.loads(help_text("core/second-factor-form.json"))
-    field = SecondFactorRuleForm().fields["patient_information"]
-    description = next(
-        item["description"]
-        for section in drawer["sections"]
-        for item in section.get("items", [])
-        if item["label"] == field.label
-    )
-    narrow = [
-        text
-        for text in (field.help_text, description)
-        if "through a role group" in text and "custom group" not in text
-    ]
-    assert not narrow, narrow
-
-
-@pytest.mark.parametrize("grant_source", ["direct", "group"])
-def test_removing_and_restoring_a_grant_updates_a_waiting_setup_page(
-    client, make_user, policy, grant_source
-):
-    from django.contrib.auth.models import Group, Permission
-
-    user = make_user("review_changing_grant", "technical")
-    grant = Permission.objects.get(
-        codename=policy.PATIENT_CAPABILITY, content_type__app_label="accounts"
-    )
-    if grant_source == "group":
-        group = Group.objects.create(name="Review grant group")
-        user.groups.add(group)
-        grants = group.permissions
-    else:
-        grants = user.user_permissions
-    grants.add(grant)
-    policy.SecondFactorRule.objects.create(pk=1, patient_information=True)
-    password_sign_in(client, user)
-    assert client.get(SETUP).context["reasons"] == ["staff who can view patient information"]
-    grants.remove(grant)
-    assert client.get(SETUP).url == reverse("dashboard")
-    grants.add(grant)
-    assert client.get(SETUP).context["reasons"] == ["staff who can view patient information"]
-
-
 def test_a_replacement_signin_has_its_own_continue_destination(client, make_user, settings, policy):
     # allauth normally redirects an already signed-in user. With its sign-in form enabled
     # for signed-in users as well, two real password submissions exercise start_session.
     settings.ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = False
-    user = make_user("review_signed_in_twice", "technical")
+    user = make_user("review_signed_in_twice", "technologist")
     policy.SecondFactorRule.objects.create(pk=1, staff=True)
     password_sign_in(client, user, "/whats-new/")
     assert client.get("/whats-new/").url == SETUP
     old_row = client.session["_account_session"]
-    assert password_sign_in(client, user, "/requests/").url == "/requests/"
+    assert password_sign_in(client, user, "/clients/").url == "/clients/"
     assert client.session["_account_session"] != old_row
     assert AccountSession.objects.get(pk=old_row).ending == AccountSession.Ending.SIGNED_IN_AGAIN
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     activate_app(client)
-    assert client.get(SETUP).url == "/requests/"
+    assert client.get(SETUP).url == "/clients/"
 
 
 def test_reinstating_the_rule_matches_the_open_session_help(client, make_user, policy):
-    user = make_user("review_reinstated", "technical")
-    current = policy.SecondFactorRule.objects.create(pk=1, roles=["technical"])
+    user = make_user("review_reinstated", "technologist")
+    current = policy.SecondFactorRule.objects.create(pk=1, roles=["technologist"])
     password_sign_in(client, user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     current.roles = []
     current.save()
-    assert client.get("/requests/").status_code == 200
-    current.roles = ["technical"]
+    assert client.get("/clients/").status_code == 200
+    current.roles = ["technologist"]
     current.save()
-    interrupted = client.get("/requests/").get("Location") == SETUP
+    interrupted = client.get("/clients/").get("Location") == SETUP
     claims_no_interruption = "Sessions already open are not interrupted" in help_text(
         "core/second-factor-form.json"
     )
@@ -984,7 +846,7 @@ def test_the_activated_jobs_identity_is_counted_but_remains_ineligible_for_signi
 def test_the_app_inventory_distinguishes_a_saved_security_key_from_an_authenticator_app(make_user):
     from core.security_settings import in_force
 
-    user = make_user("review_key_inventory", "technical")
+    user = make_user("review_key_inventory", "technologist")
     # Counting reads only the stored type. Model an installation which kept its credential
     # row after returning to the release configuration. No credential is used to sign in.
     Authenticator.objects.create(user=user, type=Authenticator.Type.WEBAUTHN, data={})
@@ -1011,11 +873,11 @@ def test_a_setup_page_has_reasons_from_the_rule_that_sent_the_person_there(
     from accounts import enrolment
 
     admin = make_user("review_reason_editor", "admin")
-    person = make_user("review_setup_display", "technical")
+    person = make_user("review_setup_display", "technologist")
     editor, reader = Browser(), Browser()
     editor.force_login(admin)
     policy.save_rule(
-        actor=admin, new={"roles": ["technical"]}, expected_revision=0, reason="Rollout."
+        actor=admin, new={"roles": ["technologist"]}, expected_revision=0, reason="Rollout."
     )
     password_sign_in(reader, person)
 
@@ -1045,4 +907,4 @@ def test_a_setup_page_has_reasons_from_the_rule_that_sent_the_person_there(
         assert page.url == reverse("dashboard")
     else:
         assert page.status_code == 200
-        assert page.context["reasons"] == ["the Technical staff role"]
+        assert page.context["reasons"] == ["the Technologist role"]

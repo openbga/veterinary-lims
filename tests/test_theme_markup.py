@@ -25,7 +25,7 @@ def today(zone):
 
 @pytest.mark.parametrize("zone", [FAR_EAST, FAR_WEST])
 def test_dateline_and_record_foot_use_the_laboratory_time_zone(zone, staff):
-    viewer = staff("theme-viewer", "technical")
+    viewer = staff("theme-viewer", "technologist")
     with override_settings(TIME_ZONE=zone):
         dateline = render_to_string("includes/dateline.html")
         foot = render_to_string(
@@ -55,7 +55,7 @@ def test_record_page_has_foot_line_and_dashboard_has_dateline(client, staff, set
         **settings.STORAGES,
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
-    manager = staff("theme-manager", "account_manager")
+    manager = staff("theme-manager", "client_services")
     organization = Client.objects.create(name="Example Clinic", account_number="EXCLIN")
     client.force_login(manager)
 

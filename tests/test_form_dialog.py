@@ -34,7 +34,7 @@ def test_redirect_to_next_form_keeps_native_or_dialog_transport(enhanced):
 
 @pytest.mark.django_db
 def test_form_fragment_retains_validation_and_success_message(client, staff):
-    client.force_login(staff("dialog_manager", "account_manager"))
+    client.force_login(staff("dialog_manager", "client_services"))
     url = reverse("clients:client-create")
     ordinary = client.get(url)
     assert b"<!doctype html>" in ordinary.content
@@ -65,7 +65,7 @@ def test_dialog_header_does_not_bypass_access_or_csrf(client, staff):
     response = client.get(url, headers={"X-VR-Form": "1"})
     assert response.status_code == 204
     assert response["HX-Redirect"].startswith(reverse("account_login"))
-    user = staff("dialog_technical", "technical")
+    user = staff("dialog_technical", "technologist")
     client.force_login(user)
     denied = client.get(url)
     assert denied.status_code == 403
@@ -75,7 +75,7 @@ def test_dialog_header_does_not_bypass_access_or_csrf(client, staff):
     from django.test import Client as HttpClient
 
     strict_client = HttpClient(enforce_csrf_checks=True)
-    strict_client.force_login(staff("dialog_csrf", "account_manager"))
+    strict_client.force_login(staff("dialog_csrf", "client_services"))
     assert (
         strict_client.post(url, {"name": "No token"}, headers={"X-VR-Form": "1"}).status_code == 403
     )

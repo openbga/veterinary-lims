@@ -65,7 +65,7 @@ def signin_settings(settings):
 
 @pytest.fixture
 def person(make_user):
-    return make_user("confirm_reader", "technical")
+    return make_user("confirm_reader", "technologist")
 
 
 @pytest.fixture
@@ -347,7 +347,7 @@ def rollout_snapshot(owner, person):
 def test_password_only_session_ends_on_dispatch_before_either_hold(
     person, owner, client, kind, route
 ):
-    SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technical"]})
+    SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technologist"]})
     assert sign_in(client, person).status_code == 302
     row = session_row(client)
     assert row.ended_at is None and row.second_factor_required
@@ -509,13 +509,16 @@ def test_mark_help_qualifies_the_reset_advice_when_the_laboratory_sends_no_mail(
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = False
     client.force_login(owner)
     page = client.get(reverse("admin:accounts_user_compromised", args=[person.pk]))
-    task = next(
-        task
-        for task in page.context["page_documentation"]["tasks"]
-        if task["title"] == "Tell the person what to do"
+    sections = page.context["page_documentation"]["sections"]
+    item = next(
+        item
+        for section in sections
+        for item in section.get("items", [])
+        if item["label"] == "What the person does next"
     )
-    advice = next(s for s in task["steps"] if "Forgot your password?" in s)
-    reset_clause = advice.split("or sign in")[0].split("or you set")[0].lower()
+    advice = item["description"]
+    assert "Forgot your password?" in advice
+    reset_clause = advice.split("Forgot your password?")[0].split(";")[-1].lower()
     assert "sends no email" in page.content.decode()
     assert any(word in reset_clause for word in ("where", "if ", "when", "enabled", "available")), (
         advice
@@ -587,7 +590,7 @@ def test_verified_email_session_follows_the_required_hold_and_stays_open(
     person, owner, client, waiting
 ):
     if waiting:
-        SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technical"]})
+        SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technologist"]})
     entry = mark(owner, person)
     assert real_signin(client, person, "email-code").status_code == 302
     row = session_row(client)
@@ -676,7 +679,7 @@ def test_completed_signin_is_logged_once_on_the_admin_and_enrolment_entry_paths(
         assert client.get(reverse("admin:index")).status_code == 200
     else:
         account = person
-        SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technical"]})
+        SecondFactorRule.objects.update_or_create(pk=1, defaults={"roles": ["technologist"]})
         assert sign_in(client, person).status_code == 302
         assert client.get(reverse("dashboard")).url == reverse("account-second-factor")
     assert session_row(client).ended_at is None

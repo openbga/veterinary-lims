@@ -15,11 +15,11 @@ from accounts.tests.test_second_factor_enrolment import SETUP, require, sign_in
 @pytest.mark.django_db
 def test_continue_returns_to_first_work_page_requested_after_opening_setup(client, make_user):
     require(staff=True)
-    user = make_user("setup_then_work", "technical")
+    user = make_user("setup_then_work", "technologist")
     assert sign_in(client, user, next_page=SETUP).url == SETUP
     assert client.get(SETUP).status_code == 200
 
-    first_work_page = "/requests/?view=all"
+    first_work_page = "/clients/?view=all"
     redirected = client.get(first_work_page, follow=True, HTTP_SEC_FETCH_DEST="document")
     assert redirected.redirect_chain == [(SETUP, 302)]
     assert redirected.status_code == 200

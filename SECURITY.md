@@ -9,8 +9,8 @@ Submit a [private vulnerability report](https://github.com/openbga/veterinary-li
 Include the affected component and commit, the role you used, what you observed and how a
 maintainer can verify it. Include a suggested fix if you have one.
 
-Use synthetic data only. Never include real laboratory, client, patient or personal data in a report,
-and do not test against a deployment you do not operate.
+Use synthetic data only. Never include real laboratory, client, animal-owner, animal or other
+personal data in a report, and do not test against a deployment you do not operate.
 
 Reports are handled on a best-effort basis by the maintainers. We will confirm receipt, keep
 you informed while we investigate, and credit you in the advisory unless you prefer otherwise.

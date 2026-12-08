@@ -10,10 +10,10 @@
 //   - A copy given back is drawn in the fields by the server; a field given back with a value that
 //     the page leaves out (data-vr-kept-given) shows the sentence on what was not put back. Discard
 //     opens the page again (the
-//     copy is taken by then); this script lets it go without the composer's question about unsent
-//     text (static/js/ticket-draft.js) and then puts the focus in the form's first text box.
-//   - A marker drawn again with part of its form (the desk's new ticket draws it in the category
-//     section, which htmx draws again with the ticket form's fields): the controls drawn with it
+//     copy is taken by then); this script lets it go without a page's own question about unsent
+//     text and then puts the focus in the form's first text box.
+//   - A marker drawn again with part of its form (a section htmx draws again with the fields of
+//     the form chosen in it): the controls drawn with it
 //     are compared with how they were drawn then, and a form that held unsent text when the page
 //     was drawn (data-vr-kept-bound) still counts as unsent.
 //   - A form in the shared form dialog (static/js/form-dialog.js) is noted as drawn once the dialog

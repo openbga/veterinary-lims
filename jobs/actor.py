@@ -1,7 +1,8 @@
 """The account the scheduled jobs act as.
 
-Timeline entries and audit events always name an account. A change a scheduled job makes (a
-record closed after a period the laboratory set, say) names this one, "Scheduled jobs", so nobody's name is put to a change they did not make.
+Timeline entries and audit events always name an account. A change a scheduled job makes (a record
+closed after a period the laboratory set, say) names this one, "Scheduled jobs", so nobody's name is
+put to a change they did not make.
 
 It is created the first time a job needs it: inactive, with no usable password, no role, no work
 assigned and an address in the reserved .invalid domain (RFC 6761), so nobody can sign in as it, be

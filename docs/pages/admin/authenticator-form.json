@@ -5,12 +5,12 @@
   ],
   "title": "Authenticator record",
   "purpose": "Review one enrolled sign-in factor and, when its owner has lost it, remove it.",
-  "summary": "Review one enrolled sign-in factor and remove it when its owner has lost it.",
+  "summary": "Review one enrolled sign-in factor and remove it when its owner has lost it. The record is read only and shows no secret.",
   "tasks": [
     {
       "title": "Remove this factor",
       "steps": [
-        "Select [[Delete]] and confirm. The owner then enrolls again from their own Two-factor authentication pages."
+        "Select [[Delete]], confirm it is you and select [[Yes, I’m sure]]. The owner can then enroll again from their own Two-factor authentication pages."
       ]
     },
     {
@@ -21,15 +21,15 @@
     }
   ],
   "good_to_know": [
-    "Removing an authenticator app leaves the user's recovery codes. Remove each record that should stop working.",
+    "Removing an authenticator app leaves the person's recovery codes record, and removing recovery codes leaves the app. Remove each record that should stop working.",
     "The secret and recovery codes are never displayed.",
-    "Django's History is separate from the account's audit history."
+    "History here is the console's log, separate from the audit event a removal records."
   ],
   "sections": [
     {
       "title": "Access",
       "paragraphs": [
-        "Requires an active account with both Staff and Superuser status. A laboratory admin role, Staff status alone or individual authenticator or email-address model permissions granted to a user or group do not open this page.",
+        "Requires an active account with Staff and Superuser status, the deployment owner's access. A laboratory role alone, or Django model permissions given to an account or group, do not open it. Staff and Superuser status open this console only: they give no laboratory role and no capability.",
         "The record is read only. Its secret and any recovery codes are never displayed."
       ]
     },
@@ -38,11 +38,11 @@
       "items": [
         {
           "label": "User",
-          "description": "Account that enrolled this factor."
+          "description": "The account that enrolled this factor."
         },
         {
           "label": "Type",
-          "description": "Recovery codes or TOTP Authenticator."
+          "description": "TOTP Authenticator or Recovery codes."
         },
         {
           "label": "Created at",
@@ -50,7 +50,7 @@
         },
         {
           "label": "Last used at",
-          "description": "Most recent successful use, or a dash if never used."
+          "description": "The most recent successful use, or a dash if never used."
         }
       ]
     },
@@ -59,7 +59,7 @@
       "items": [
         {
           "label": "Delete",
-          "description": "Opens the removal confirmation for this one factor. Use it when the owner can no longer use the factor; they then enroll again from their own Two-factor authentication pages."
+          "description": "Opens the removal confirmation for this one factor. Use it when the owner can no longer use the factor."
         },
         {
           "label": "Close",
@@ -67,31 +67,23 @@
         },
         {
           "label": "History",
-          "description": "Opens Django administration history for this record. The account’s audit history is separate."
+          "description": "The administration entries recorded for this record."
         },
         {
-          "label": "Home / app / model breadcrumbs",
-          "description": "Return to administration home, the application module or the authenticator list."
-        },
-        {
-          "label": "View site",
-          "description": "Header link to the operational application. Log out submits immediate sign-out."
+          "label": "Breadcrumbs",
+          "description": "The Home, section, list and record breadcrumbs lead back through the console. The View site link in the header opens the application. Log out signs out at once."
         }
       ]
     },
     {
       "title": "Related factors",
       "paragraphs": [
-        "A user who enrolled an authenticator app normally also has a separate Recovery codes record. Removing one does not remove the other; open and remove each record that should no longer work."
+        "A person who enrolled an authenticator app normally also has a separate Recovery codes record. Removing one does not remove the other; open and remove each record that should no longer work."
       ]
     }
   ],
   "sources": [
     "accounts/admin.py",
-    "accounts/models.py",
-    "accounts/roles.py",
-    "core/admin.py",
-    "config/settings.py",
-    "uv.lock"
+    "templates/admin/base_site.html"
   ]
 }

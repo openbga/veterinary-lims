@@ -144,8 +144,7 @@ def sign_in_history_page(request):
             "recent_days": signin_history.RECENT_DAYS,
             "recent_limit": signin_history.RECENT_LIMIT,
             "empty_body": f"Nothing was recorded for your account in the last "
-            f"{signin_history.RECENT_DAYS} days. Sign-in history starts from the release that "
-            f"added it.",
+            f"{signin_history.RECENT_DAYS} days.",
         },
     )
 

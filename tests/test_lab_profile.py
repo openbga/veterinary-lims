@@ -49,7 +49,7 @@ def certificate(**fields):
 def test_only_the_admin_role_changes_the_profile(lab, admin, staff):
     listed, _ = lab_profile.save_certificate(actor=admin, instance=certificate())
     lab_profile.set_logo(actor=admin, uploaded=image_file())
-    for role in ("supervisor", "client_services", "account_manager", "technical"):
+    for role in ("supervisor", "client_services", "technologist", "pathologist", "billing"):
         user = staff(f"profile-{role}", role)
         attempts = (
             lambda u=user: lab_profile.save_identity(actor=u, values={"city": "Testville"}),

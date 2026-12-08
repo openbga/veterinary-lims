@@ -23,7 +23,7 @@ def owner():
 
 @pytest.fixture
 def person():
-    return make_user("review-operator", PHRASE, "technical")
+    return make_user("review-operator", PHRASE, "technologist")
 
 
 def check_phone_controls(view, *controls):

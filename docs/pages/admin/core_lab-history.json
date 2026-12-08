@@ -3,36 +3,36 @@
   "routes": [
     "admin:core_lab_history"
   ],
-  "title": "Laboratory administration history",
-  "purpose": "Read maintenance actions recorded by Django administration for this object.",
-  "summary": "Read the maintenance actions Django administration recorded for this laboratory record, oldest first.",
+  "title": "Laboratory history",
+  "purpose": "Read the maintenance actions the console recorded for this laboratory record.",
+  "summary": "Read the maintenance actions recorded in this console for this laboratory record, oldest first.",
   "tasks": [
     {
       "title": "Read what changed and who changed it",
       "steps": [
-        "Read Date/time, User and Action for each entry.",
+        "Read [[Date/time]], [[User]] and [[Action]] for each entry.",
         "Use the page numbers to move through older or newer entries."
       ]
     },
     {
       "title": "Go back to the laboratory record",
       "steps": [
-        "Select the laboratory record in the breadcrumbs."
+        "Select the laboratory record's name in the breadcrumbs."
       ]
     }
   ],
   "good_to_know": [
-    "This shows only actions taken in Django administration.",
-    "Retention changes also have their own audit event, with the reason and the full statement before and after.",
-    "No change history does not mean nothing happened to the record."
+    "This shows only actions taken in this console.",
+    "Changes the account holder makes in the application are not entered here.",
+    "No change history does not mean nothing happened to the record.",
+    "A change to the retention statement is also recorded as an audit event with the reason and the statement before and after. The Record retention page lists them."
   ],
   "sections": [
     {
       "title": "Access and scope",
       "paragraphs": [
-        "Requires active Staff status, Superuser status and the laboratory admin role.",
-        "Retention changes have a separate attributed domain audit event retaining reason and full before/after statement and revision.",
-        "Shows only this object’s Django administration LogEntry records, oldest action first, 100 per page. It is read only and is not a full scientific provenance or authentication-usage history."
+        "Requires an active account with Staff and Superuser status and the Administrator role.",
+        "Shows only the administration log entries for this laboratory record, oldest first, 100 per page, with an entry count. It is read only. It is the console's own log of changes made in this console; it is not a snapshot of every old and new value, and changes the person makes themselves are not entered here."
       ]
     },
     {
@@ -40,15 +40,15 @@
       "items": [
         {
           "label": "Date/time",
-          "description": "Administration action timestamp in the display time zone."
+          "description": "When the action was recorded, in the display time zone."
         },
         {
           "label": "User",
-          "description": "Acting administrator’s username and full name when present."
+          "description": "The acting administrator's username, with the full name when there is one."
         },
         {
           "label": "Action",
-          "description": "Django’s rendered change message, usually added/changed fields. It is not a snapshot of every old/new value or the complete domain reason."
+          "description": "The console's change message, usually which fields were added or changed. It is not a snapshot of old and new values or the reason given."
         }
       ]
     },
@@ -57,25 +57,23 @@
       "items": [
         {
           "label": "Numbered pages",
-          "description": "Move through older-to-newer 100-entry pages with an entry count; no search or sort controls."
+          "description": "Move through the 100-entry pages. There are no search or sort controls."
         },
         {
-          "label": "Home / app / model / object breadcrumbs",
-          "description": "Return through the permitted maintenance hierarchy."
+          "label": "Breadcrumbs",
+          "description": "Lead back through the console to the list and to the record."
         },
         {
           "label": "No change history",
-          "description": "Explains that this object may not have been added through administration. Absence here does not mean no domain or self-service events exist."
+          "description": "The page says this object doesn't have a change history and probably wasn't added via this admin site. That does not mean nothing happened to it elsewhere."
         }
       ]
     }
   ],
   "sources": [
     "accounts/admin.py",
-    "accounts/models.py",
-    "accounts/roles.py",
     "core/admin.py",
     "config/settings.py",
-    "uv.lock"
+    "templates/admin/base_site.html"
   ]
 }

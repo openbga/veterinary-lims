@@ -279,7 +279,7 @@ def indicator(response):
 def test_a_first_visit_has_nothing_new_and_records_the_newest_entries_as_seen(
     client, staff, entries
 ):
-    user = staff("wn-new", "technical")
+    user = staff("wn-new", "technologist")
     client.force_login(user)
     assert indicator(client.get(reverse("dashboard"))) == ("What's new", False)
     stored = UserPreference.objects.get(user=user, key=WHATS_NEW_KEY).value
@@ -287,7 +287,7 @@ def test_a_first_visit_has_nothing_new_and_records_the_newest_entries_as_seen(
     html = client.get(reverse("whats-new")).content.decode()
     assert "data-new" not in html and "Tidy spacing" in html  # every entry, none New
 
-    other = staff("wn-other", "technical")  # seen is per user: a new account starts clear too
+    other = staff("wn-other", "technologist")  # seen is per user: a new account starts clear too
     client.force_login(other)
     assert indicator(client.get(reverse("dashboard"))) == ("What's new", False)
 
@@ -296,7 +296,7 @@ def test_a_first_visit_has_nothing_new_and_records_the_newest_entries_as_seen(
 def test_indicator_counts_entries_newer_than_the_mark_and_opening_the_list_clears_it(
     client, staff, entries
 ):
-    user = staff("wn-staff", "technical")
+    user = staff("wn-staff", "technologist")
     client.force_login(user)
     client.get(reverse("dashboard"))  # first visit: marks the current entries as seen
 
@@ -319,7 +319,7 @@ def test_indicator_counts_entries_newer_than_the_mark_and_opening_the_list_clear
 @pytest.mark.django_db
 def test_list_shows_groups_impacts_entries_and_permitted_links(client, staff, entries):
     user = staff(
-        "wn-pm", "account_manager"
+        "wn-pm", "client_services"
     )  # has Client organizations, not Announcements, in the menu
     client.force_login(user)
     html = client.get(reverse("whats-new")).content.decode()
@@ -351,7 +351,7 @@ def test_monthly_highlights_prioritize_unread_then_featured_then_impact(client, 
     featured = entry("2026-11-14", "Featured change", "low", highlight=True)
     routine = entry("2026-11-19", "Routine change", "low")
     entries.extend([featured, routine])
-    client.force_login(staff("wn-highlights", "technical"))
+    client.force_login(staff("wn-highlights", "technologist"))
     url = reverse("whats-new")
 
     def highlighted(page):
@@ -369,7 +369,7 @@ def test_monthly_highlights_prioritize_unread_then_featured_then_impact(client, 
 @pytest.mark.django_db
 def test_empty_list_has_an_empty_state(client, staff, monkeypatch):
     monkeypatch.setattr(changelog, "entries", lambda: ())
-    client.force_login(staff("wn-empty", "technical"))
+    client.force_login(staff("wn-empty", "technologist"))
     response = client.get(reverse("whats-new"))
     assert "No changes recorded yet" in response.content.decode()
     assert indicator(response) == ("What's new", False)
@@ -399,7 +399,7 @@ def test_staff_without_a_role_may_open_it_and_clients_and_visitors_may_not(clien
 
 @pytest.mark.django_db
 def test_the_seen_marker_cannot_be_written_through_the_preferences_endpoint(client, staff):
-    client.force_login(staff("wn-post", "technical"))
+    client.force_login(staff("wn-post", "technologist"))
     response = client.post(
         reverse("preference"),
         '{"key": "whats_new.seen", "value": {"date": "2099-01-01", "ids": []}}',

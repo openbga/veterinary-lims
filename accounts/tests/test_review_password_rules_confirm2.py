@@ -208,7 +208,7 @@ def test_reset_uses_the_settings_approved_before_erasure(demo_settings, monkeypa
     admin = User.objects.get(username="demo_admin")
     portal = User.objects.get(username="demo_client")
     checks_per_account = Counter(checked)
-    assert len(checks_per_account) == 7
+    assert len(checks_per_account) == 8
     original_values = (admin.check_password(ADMIN_PHRASE), portal.check_password(PHRASE))
     later_values = (
         admin.check_password("Orange folio beside the window"),

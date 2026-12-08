@@ -19,9 +19,11 @@ from accounts.roles import CAPABILITIES, direct_grants, has_capability, roles_an
 from accounts.tests.test_confirm_identity import page_data
 from core.models import AuditEvent
 
+from .conftest import declare_capabilities
+
 pytestmark = pytest.mark.django_db
-PATIENT = "view_patient_information"
-REVIEW = "review_audit_records"
+FIRST = "example_capability"
+SECOND = "other_example_capability"
 
 
 def capability(codename):
@@ -42,6 +44,15 @@ def future():
     return timezone.now() + timedelta(days=3)
 
 
+@pytest.fixture(autouse=True)
+def example_capabilities(db, monkeypatch):
+    return declare_capabilities(
+        monkeypatch,
+        {FIRST: "Can do an example", SECOND: "Can do another example"},
+        account_page=True,
+    )
+
+
 @pytest.fixture
 def owner(make_user):
     return make_user("owner", "admin", is_staff=True, is_superuser=True)
@@ -51,55 +62,32 @@ def owner(make_user):
 
 
 def test_a_grant_with_an_end_to_come_holds_and_an_ended_one_gives_nothing(make_user):
-    holder = make_user("holder", "technical")
-    give(holder, PATIENT, future())
-    assert has_capability(holder, PATIENT)
-    assert roles_and_capabilities(holder)[1] == {PATIENT}
+    holder = make_user("holder", "technologist")
+    give(holder, FIRST, future())
+    assert has_capability(holder, FIRST)
+    assert roles_and_capabilities(holder)[1] == {FIRST}
     CapabilityEnd.objects.filter(user=holder).update(ends_at=past())
-    assert not has_capability(holder, PATIENT)
-    assert roles_and_capabilities(holder) == ({"technical"}, set())
+    assert not has_capability(holder, FIRST)
+    assert roles_and_capabilities(holder) == ({"technologist"}, set())
     # Still stored on the account, giving nothing, until removed.
-    assert holder.user_permissions.filter(codename=PATIENT).exists()
+    assert holder.user_permissions.filter(codename=FIRST).exists()
     assert not direct_grants(user_id=holder.pk).exists()
 
 
 def test_an_end_applies_to_the_direct_grant_only_not_a_roles(make_user):
     holder = make_user("member", "supervisor")
-    Group.objects.get(name="supervisor").permissions.add(capability(PATIENT))
-    give(holder, PATIENT, past())
-    assert has_capability(holder, PATIENT)  # through the role
-    assert roles_and_capabilities(holder)[1] == {PATIENT}
+    Group.objects.get(name="supervisor").permissions.add(capability(FIRST))
+    give(holder, FIRST, past())
+    assert has_capability(holder, FIRST)  # through the role
+    assert roles_and_capabilities(holder)[1] == {FIRST}
 
 
 def test_ending_one_capability_leaves_the_other(make_user):
     holder = make_user("both", "supervisor")
-    give(holder, PATIENT, past())
-    give(holder, REVIEW)
-    assert roles_and_capabilities(holder)[1] == {REVIEW}
-    assert has_capability(holder, REVIEW) and not has_capability(holder, PATIENT)
-
-
-def test_the_second_factor_rule_and_security_settings_count_only_grants_in_force(make_user):
-    from core import second_factor
-    from core.models import SecondFactorRule
-    from core.security_settings import patient_capability_holders
-
-    ended = make_user("ended", "technical")
-    give(ended, PATIENT, past())
-    ending = make_user("ending", "technical")
-    give(ending, PATIENT, future())
-    SecondFactorRule.objects.update_or_create(pk=1, defaults={"patient_information": True})
-    assert set(second_factor.covered_among([ended.pk, ending.pk])) == {ending.pk}
-    assert patient_capability_holders() == 1
-
-
-def test_the_audit_review_workspace_follows_the_end(make_user, client):
-    reviewer = make_user("reviewer", "supervisor")
-    give(reviewer, REVIEW, future())
-    client.force_login(reviewer)
-    assert client.get(reverse("audit_review:changes")).status_code == 200
-    CapabilityEnd.objects.filter(user=reviewer).update(ends_at=past())
-    assert client.get(reverse("audit_review:changes")).status_code == 403
+    give(holder, FIRST, past())
+    give(holder, SECOND)
+    assert roles_and_capabilities(holder)[1] == {SECOND}
+    assert has_capability(holder, SECOND) and not has_capability(holder, FIRST)
 
 
 def test_checks_in_one_transaction_agree_on_the_moment(make_user):
@@ -111,41 +99,39 @@ def test_checks_in_one_transaction_agree_on_the_moment(make_user):
         with connection.cursor() as cursor:
             cursor.execute("SELECT transaction_timestamp(), clock_timestamp()")
             start, _clock = cursor.fetchone()
-        holder = make_user("moment", "technical")
-        give(holder, PATIENT, start + timedelta(microseconds=1))
-        assert has_capability(holder, PATIENT)
-        assert has_capability(holder, PATIENT)  # still: the moment is the transaction's start
+        holder = make_user("moment", "technologist")
+        give(holder, FIRST, start + timedelta(microseconds=1))
+        assert has_capability(holder, FIRST)
+        assert has_capability(holder, FIRST)  # still: the moment is the transaction's start
 
 
 # --- the end goes with its grant ---------------------------------------------------------------
 
 
 def test_removing_the_grant_removes_its_end_and_a_grant_given_anew_has_none(make_user):
-    holder = make_user("again", "technical")
-    give(holder, PATIENT, past())
-    holder.user_permissions.remove(capability(PATIENT))
+    holder = make_user("again", "technologist")
+    give(holder, FIRST, past())
+    holder.user_permissions.remove(capability(FIRST))
     assert not CapabilityEnd.objects.filter(user=holder).exists()
-    give(holder, PATIENT, past())
+    give(holder, FIRST, past())
     holder.user_permissions.clear()
     assert not CapabilityEnd.objects.exists()
-    give(holder, PATIENT, past())
-    capability(PATIENT).user_set.remove(holder)  # from the permission's side
+    give(holder, FIRST, past())
+    capability(FIRST).user_set.remove(holder)  # from the permission's side
     assert not CapabilityEnd.objects.exists()
     # An end left behind by a path that bypasses the signals does not end a grant given anew.
-    CapabilityEnd.objects.create(user=holder, permission=capability(PATIENT), ends_at=past())
-    holder.user_permissions.add(capability(PATIENT))
+    CapabilityEnd.objects.create(user=holder, permission=capability(FIRST), ends_at=past())
+    holder.user_permissions.add(capability(FIRST))
     assert not CapabilityEnd.objects.exists()
-    assert has_capability(holder, PATIENT)
+    assert has_capability(holder, FIRST)
 
 
 def test_setting_an_end_takes_the_accounts_access_gate(make_user, monkeypatch):
-    holder = make_user("gated", "technical")
-    give(holder, PATIENT)
+    holder = make_user("gated", "technologist")
+    give(holder, FIRST)
     closed = []
     monkeypatch.setattr("accounts.acting.close_access", lambda ids: closed.append(list(ids)))
-    end = CapabilityEnd.objects.create(
-        user=holder, permission=capability(PATIENT), ends_at=future()
-    )
+    end = CapabilityEnd.objects.create(user=holder, permission=capability(FIRST), ends_at=future())
     end.ends_at = past()
     end.save()
     assert closed == [[holder.pk], [holder.pk]]
@@ -191,43 +177,43 @@ def change(http, account, **changes):
 
 
 def test_a_superuser_sets_a_last_day_with_the_grant_and_it_is_audited(owner, make_user, client):
-    person = make_user("temp", "technical")
+    person = make_user("temp", "technologist")
     client.force_login(owner)
     day = grant_ends.today() + timedelta(days=10)
     _form, response = change(
         client,
         person,
-        user_permissions=[capability(PATIENT).pk],
-        **{end_field(PATIENT): day.isoformat()},
+        user_permissions=[capability(FIRST).pk],
+        **{end_field(FIRST): day.isoformat()},
     )
     assert response.status_code == 302, response.content[:2000]
     end = CapabilityEnd.objects.get(user=person)
     assert end.ends_at == grant_ends.end_of(day)
-    assert has_capability(person, PATIENT)
+    assert has_capability(person, FIRST)
     event = AuditEvent.objects.filter(action="account.updated", object_id=str(person.pk)).get()
     assert event.before["capability_ends"] == {}
     assert event.after["capability_ends"] == {
-        f"accounts.{PATIENT}": grant_ends.iso(grant_ends.end_of(day))
+        f"accounts.{FIRST}": grant_ends.iso(grant_ends.end_of(day))
     }
-    assert event.after["permissions"] == [f"accounts.{PATIENT}"]
+    assert event.after["permissions"] == [f"accounts.{FIRST}"]
     # The page drawn again shows the day.
     form = (
         client.get(reverse("admin:accounts_user_change", args=[person.pk]))
         .context["adminform"]
         .form
     )
-    assert form.initial[end_field(PATIENT)] == day
+    assert form.initial[end_field(FIRST)] == day
 
 
 def test_an_end_only_change_is_saved_and_clearing_it_removes_the_end(owner, make_user, client):
-    person = make_user("shorten", "technical")
-    give(person, PATIENT, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
+    person = make_user("shorten", "technologist")
+    give(person, FIRST, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
     client.force_login(owner)
     day = grant_ends.today() + timedelta(days=2)
-    _form, response = change(client, person, **{end_field(PATIENT): day.isoformat()})
+    _form, response = change(client, person, **{end_field(FIRST): day.isoformat()})
     assert response.status_code == 302
     assert CapabilityEnd.objects.get(user=person).ends_at == grant_ends.end_of(day)
-    _form, response = change(client, person, **{end_field(PATIENT): ""})
+    _form, response = change(client, person, **{end_field(FIRST): ""})
     assert response.status_code == 302
     assert not CapabilityEnd.objects.filter(user=person).exists()
     events = AuditEvent.objects.filter(action="account.updated", object_id=str(person.pk))
@@ -251,41 +237,41 @@ def test_an_end_only_change_is_saved_and_clearing_it_removes_the_end(owner, make
 
 def test_a_day_for_a_capability_not_given_directly_is_refused(owner, make_user, client):
     person = make_user("nogrant", "supervisor")
-    Group.objects.get(name="supervisor").permissions.add(capability(PATIENT))  # through the role
+    Group.objects.get(name="supervisor").permissions.add(capability(FIRST))  # through the role
     client.force_login(owner)
     day = grant_ends.today() + timedelta(days=5)
-    _form, response = change(client, person, **{end_field(PATIENT): day.isoformat()})
+    _form, response = change(client, person, **{end_field(FIRST): day.isoformat()})
     assert response.status_code == 200
-    assert NOT_DIRECT in response.context["adminform"].form.errors[end_field(PATIENT)]
+    assert NOT_DIRECT in response.context["adminform"].form.errors[end_field(FIRST)]
     assert not CapabilityEnd.objects.exists()
     assert not AuditEvent.objects.filter(action="account.updated").exists()
 
 
 def test_a_new_day_in_the_past_is_refused_and_a_kept_past_day_is_not(owner, make_user, client):
-    person = make_user("pastday", "technical")
+    person = make_user("pastday", "technologist")
     client.force_login(owner)
     yesterday = grant_ends.today() - timedelta(days=1)
     _form, response = change(
         client,
         person,
-        user_permissions=[capability(PATIENT).pk],
-        **{end_field(PATIENT): yesterday.isoformat()},
+        user_permissions=[capability(FIRST).pk],
+        **{end_field(FIRST): yesterday.isoformat()},
     )
     assert response.status_code == 200
-    assert grant_ends.PAST_DAY in response.context["adminform"].form.errors[end_field(PATIENT)]
+    assert grant_ends.PAST_DAY in response.context["adminform"].form.errors[end_field(FIRST)]
     assert not person.user_permissions.exists()
     # An end already past, kept as it is while another field changes, is saved as it stands.
-    give(person, PATIENT, grant_ends.end_of(yesterday))
+    give(person, FIRST, grant_ends.end_of(yesterday))
     form, response = change(client, person, first_name="Renamed")
-    assert "Ended" in form.fields[end_field(PATIENT)].help_text
+    assert "Ended" in form.fields[end_field(FIRST)].help_text
     assert response.status_code == 302
     assert CapabilityEnd.objects.get(user=person).ends_at == grant_ends.end_of(yesterday)
-    assert not has_capability(person, PATIENT)
+    assert not has_capability(person, FIRST)
 
 
 def test_an_end_changed_after_the_page_was_opened_refuses_the_save(owner, make_user, client):
-    person = make_user("stale", "technical")
-    give(person, PATIENT, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
+    person = make_user("stale", "technologist")
+    give(person, FIRST, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
     client.force_login(owner)
     url = reverse("admin:accounts_user_change", args=[person.pk])
     form = client.get(url).context["adminform"].form
@@ -301,25 +287,25 @@ def test_an_end_changed_after_the_page_was_opened_refuses_the_save(owner, make_u
     # An end added elsewhere since the page opened refuses it too.
     CapabilityEnd.objects.all().delete()
     form = client.get(url).context["adminform"].form
-    CapabilityEnd.objects.create(user=person, permission=capability(PATIENT), ends_at=future())
+    CapabilityEnd.objects.create(user=person, permission=capability(FIRST), ends_at=future())
     response = client.post(url, page_data(form, first_name="Late"))
     assert CHANGED_SINCE_DRAWN in response.context["adminform"].form.non_field_errors()
 
 
 def test_removing_the_capability_on_the_page_removes_its_end(owner, make_user, client):
-    person = make_user("remove", "technical")
-    give(person, PATIENT, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
+    person = make_user("remove", "technologist")
+    give(person, FIRST, grant_ends.end_of(grant_ends.today() + timedelta(days=30)))
     client.force_login(owner)
-    _form, response = change(client, person, user_permissions=[], **{end_field(PATIENT): ""})
+    _form, response = change(client, person, user_permissions=[], **{end_field(FIRST): ""})
     assert response.status_code == 302
     assert not CapabilityEnd.objects.exists() and not person.user_permissions.exists()
     event = AuditEvent.objects.get(action="account.updated", object_id=str(person.pk))
-    assert list(event.before["capability_ends"]) == [f"accounts.{PATIENT}"]
+    assert list(event.before["capability_ends"]) == [f"accounts.{FIRST}"]
     assert event.after["capability_ends"] == {} and event.after["permissions"] == []
 
 
 def test_an_account_without_ends_records_no_end_key(owner, make_user, client):
-    person = make_user("plain", "technical")
+    person = make_user("plain", "technologist")
     client.force_login(owner)
     _form, response = change(client, person, first_name="Plain")
     assert response.status_code == 302
@@ -328,16 +314,16 @@ def test_an_account_without_ends_records_no_end_key(owner, make_user, client):
 
 
 def test_the_account_list_leaves_out_an_ended_capability(owner, make_user, client):
-    ended = make_user("ended1", "technical")
-    give(ended, PATIENT, past())
-    ending = make_user("ending1", "technical")
-    give(ending, PATIENT, future())
+    ended = make_user("ended1", "technologist")
+    give(ended, FIRST, past())
+    ending = make_user("ending1", "technologist")
+    give(ending, FIRST, future())
     client.force_login(owner)
     response = client.get(reverse("admin:accounts_user_changelist"))
     rows = {u.username: u for u in response.context["cl"].result_list}
     admin_view = response.context["cl"].model_admin
     assert admin_view.capabilities(rows["ended1"]) == "—"
-    assert admin_view.capabilities(rows["ending1"]) == "Can view patient information"
+    assert admin_view.capabilities(rows["ending1"]) == "Can do an example"
     assert admin_view.capabilities(User.objects.get(pk=ended.pk)) == "—"  # without the prefetch
 
 
@@ -347,21 +333,21 @@ def test_the_account_list_leaves_out_an_ended_capability(owner, make_user, clien
 def test_a_day_sent_back_as_shown_keeps_the_end_and_a_changed_one_is_new_after_a_zone_change(
     owner, make_user, client
 ):
-    person = make_user("zones", "technical")
+    person = make_user("zones", "technologist")
     client.force_login(owner)
     day = grant_ends.today() + timedelta(days=40)
     with override_settings(TIME_ZONE="Etc/UTC"):
-        give(person, PATIENT, grant_ends.end_of(day))
+        give(person, FIRST, grant_ends.end_of(day))
         stored = CapabilityEnd.objects.get(user=person).ends_at
         url = reverse("admin:accounts_user_change", args=[person.pk])
         form = client.get(url).context["adminform"].form
         kept = page_data(form, first_name="Kept")
-        moved = page_data(form, **{end_field(PATIENT): (day + timedelta(days=2)).isoformat()})
+        moved = page_data(form, **{end_field(FIRST): (day + timedelta(days=2)).isoformat()})
     with override_settings(TIME_ZONE="Asia/Tokyo"):
         assert client.post(url, kept).status_code == 302
         assert CapabilityEnd.objects.get(user=person).ends_at == stored
         form = client.get(url).context["adminform"].form  # the page as it now reads
-        assert form.initial[end_field(PATIENT)] == day + timedelta(days=1)
+        assert form.initial[end_field(FIRST)] == day + timedelta(days=1)
         moved["drawn"] = form.initial["drawn"]
         assert client.post(url, moved).status_code == 302
         assert CapabilityEnd.objects.get(user=person).ends_at == grant_ends.end_of(
@@ -370,20 +356,20 @@ def test_a_day_sent_back_as_shown_keeps_the_end_and_a_changed_one_is_new_after_a
 
 
 def test_a_page_that_sends_no_shown_day_is_read_as_showing_the_stored_day(owner, make_user, client):
-    person = make_user("noshown", "technical")
-    give(person, PATIENT, grant_ends.end_of(grant_ends.today() - timedelta(days=3)))
+    person = make_user("noshown", "technologist")
+    give(person, FIRST, grant_ends.end_of(grant_ends.today() - timedelta(days=3)))
     client.force_login(owner)
     url = reverse("admin:accounts_user_change", args=[person.pk])
     form = client.get(url).context["adminform"].form
     data = page_data(form, first_name="Legacy")
-    data.pop(f"shown_last_day_{PATIENT}")
+    data.pop(f"shown_last_day_{FIRST}")
     assert client.post(url, data).status_code == 302  # the past day as stored: not a new choice
     # A different day, from a page that did not send what it showed, is a new choice.
     data = page_data(client.get(url).context["adminform"].form)
-    data.pop(f"shown_last_day_{PATIENT}")
-    data[end_field(PATIENT)] = (grant_ends.today() - timedelta(days=1)).isoformat()
+    data.pop(f"shown_last_day_{FIRST}")
+    data[end_field(FIRST)] = (grant_ends.today() - timedelta(days=1)).isoformat()
     response = client.post(url, data)
-    assert grant_ends.PAST_DAY in response.context["adminform"].form.errors[end_field(PATIENT)]
+    assert grant_ends.PAST_DAY in response.context["adminform"].form.errors[end_field(FIRST)]
 
 
 def moved_back_at_the_gate(monkeypatch, rows, ends_at):
@@ -412,16 +398,16 @@ def test_a_page_that_sends_no_shown_day_is_read_against_the_end_the_save_holds(
     gate, not of the end read when the form was built: an end moved, then moved back, leaves the
     page's fingerprint as drawn, and the day chosen must still be saved (review confirmation
     round, C01)."""
-    person = make_user(f"held-{posted}", "technical")
+    person = make_user(f"held-{posted}", "technologist")
     drawn_day = grant_ends.today() + timedelta(days=21)
     moved_day = drawn_day + timedelta(days=10)
-    give(person, PATIENT, grant_ends.end_of(drawn_day))
+    give(person, FIRST, grant_ends.end_of(drawn_day))
     client.force_login(owner)
     url = reverse("admin:accounts_user_change", args=[person.pk])
     data = page_data(client.get(url).context["adminform"].form, first_name="Held")
-    data.pop(f"shown_last_day_{PATIENT}")
+    data.pop(f"shown_last_day_{FIRST}")
     chosen = {"moved-day": moved_day, "drawn-day": drawn_day, "cleared": None}[posted]
-    data[end_field(PATIENT)] = chosen.isoformat() if chosen else ""
+    data[end_field(FIRST)] = chosen.isoformat() if chosen else ""
     ends = CapabilityEnd.objects.filter(user=person)
     ends.update(ends_at=grant_ends.end_of(moved_day))  # as the post is read
     moved_back_at_the_gate(monkeypatch, ends, grant_ends.end_of(drawn_day))
@@ -430,7 +416,7 @@ def test_a_page_that_sends_no_shown_day_is_read_against_the_end_the_save_holds(
     assert person.first_name == "Held"
     assert [end.ends_at for end in ends] == ([grant_ends.end_of(chosen)] if chosen else [])
     event = AuditEvent.objects.get(action="account.updated", object_id=str(person.pk))
-    label = f"accounts.{PATIENT}"
+    label = f"accounts.{FIRST}"
     assert event.before["capability_ends"] == {label: grant_ends.iso(grant_ends.end_of(drawn_day))}
     assert event.after.get("capability_ends", {}).get(label) == (
         grant_ends.iso(grant_ends.end_of(chosen)) if chosen else None
@@ -449,20 +435,20 @@ def test_a_page_that_sent_no_shown_day_is_drawn_again_with_only_what_the_save_he
     check of another capability's day, keeps the held day)."""
     from accounts.admin import UNSENT, shown_field
 
-    person = make_user(f"redrawn-{refused_at}", "technical")
+    person = make_user(f"redrawn-{refused_at}", "technologist")
     drawn_day = grant_ends.today() + timedelta(days=21)
     moved_day = drawn_day + timedelta(days=10)
-    give(person, PATIENT, grant_ends.end_of(drawn_day))
+    give(person, FIRST, grant_ends.end_of(drawn_day))
     client.force_login(owner)
     url = reverse("admin:accounts_user_change", args=[person.pk])
     after_the_gate = refused_at != "at-the-gate"
     data = page_data(client.get(url).context["adminform"].form)
     if refused_at == "own-end-check":  # a day for a capability not given directly
-        data[end_field(REVIEW)] = (drawn_day + timedelta(days=1)).isoformat()
+        data[end_field(SECOND)] = (drawn_day + timedelta(days=1)).isoformat()
     else:
         data["email"] = "not-an-address"
-    data.pop(shown_field(PATIENT))
-    data[end_field(PATIENT)] = moved_day.isoformat()  # the day chosen
+    data.pop(shown_field(FIRST))
+    data[end_field(FIRST)] = moved_day.isoformat()  # the day chosen
     ends = CapabilityEnd.objects.filter(user=person)
     ends.update(ends_at=grant_ends.end_of(moved_day))  # as the post is read
     if after_the_gate:
@@ -471,16 +457,16 @@ def test_a_page_that_sent_no_shown_day_is_drawn_again_with_only_what_the_save_he
     assert refused.status_code == 200
     redrawn = refused.context["adminform"].form
     if refused_at == "own-end-check":
-        assert NOT_DIRECT in redrawn.errors[end_field(REVIEW)]
+        assert NOT_DIRECT in redrawn.errors[end_field(SECOND)]
     stale = CHANGED_SINCE_DRAWN in redrawn.non_field_errors()
     assert stale == (not after_the_gate)
-    marker = redrawn[shown_field(PATIENT)].value()
+    marker = redrawn[shown_field(FIRST)].value()
     assert marker == (drawn_day.isoformat() if after_the_gate else UNSENT)
-    assert str(redrawn[end_field(PATIENT)].value()) == moved_day.isoformat()
+    assert str(redrawn[end_field(FIRST)].value()) == moved_day.isoformat()
     if stale:
         ends.update(ends_at=grant_ends.end_of(drawn_day))  # moved back before the next save
-    retry = page_data(redrawn, email="redrawn@example.invalid", **{end_field(REVIEW): ""})
-    retry[shown_field(PATIENT)] = marker  # as the page drew it
+    retry = page_data(redrawn, email="redrawn@example.invalid", **{end_field(SECOND): ""})
+    retry[shown_field(FIRST)] = marker  # as the page drew it
     assert client.post(url, retry).status_code == 302
     assert ends.get().ends_at == grant_ends.end_of(moved_day)
 
@@ -500,32 +486,32 @@ def test_the_seeds_day_is_the_later_of_the_two_clocks_days(monkeypatch):
 
 @pytest.mark.parametrize("years", [99, 101])
 def test_a_new_day_more_than_a_hundred_years_ahead_is_refused(owner, make_user, client, years):
-    person = make_user(f"far{years}", "technical")
+    person = make_user(f"far{years}", "technologist")
     client.force_login(owner)
     day = grant_ends.today() + timedelta(days=365 * years)
     _form, response = change(
-        client, person, user_permissions=[capability(PATIENT).pk], **{end_field(PATIENT): day}
+        client, person, user_permissions=[capability(FIRST).pk], **{end_field(FIRST): day}
     )
     if years == 99:
         assert response.status_code == 302
         assert CapabilityEnd.objects.get(user=person).ends_at == grant_ends.end_of(day)
     else:
         assert response.status_code == 200
-        errors = response.context["adminform"].form.errors[end_field(PATIENT)]
+        errors = response.context["adminform"].form.errors[end_field(FIRST)]
         assert grant_ends.TOO_LATE in errors
         assert not person.user_permissions.exists()
 
 
 def test_the_ended_help_is_drawn_again_on_a_refused_page(owner, make_user, client):
-    person = make_user("helpagain", "technical")
-    give(person, PATIENT, past())
+    person = make_user("helpagain", "technologist")
+    give(person, FIRST, past())
     client.force_login(owner)
     form, response = change(
         client,
         person,
-        **{end_field(REVIEW): (grant_ends.today() + timedelta(days=3)).isoformat()},
+        **{end_field(SECOND): (grant_ends.today() + timedelta(days=3)).isoformat()},
     )
     assert response.status_code == 200  # the review capability is not given directly
     refused = response.context["adminform"].form
-    assert refused.fields[end_field(PATIENT)].help_text.startswith("Ended:")
-    assert not refused.fields[end_field(REVIEW)].help_text.startswith("Ended:")
+    assert refused.fields[end_field(FIRST)].help_text.startswith("Ended:")
+    assert not refused.fields[end_field(SECOND)].help_text.startswith("Ended:")

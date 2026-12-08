@@ -118,6 +118,10 @@
           "description": "Returns to the client list when creating, or to the organization's page when editing, without saving."
         },
         {
+          "label": "Typing kept at a sign-out",
+          "description": "The new organization form keeps what you typed when a session limit signs you out, in this browser and for your account only, and gives it back once in the same form when you sign in again. It is kept for 24 hours. The edit form does not keep typing."
+        },
+        {
           "label": "Changed by someone else",
           "description": "If the organization changed after you opened the form, saving is refused with This client organization changed. Reload and review the current record. This also happens when a value you left as it was is no longer offered, such as an owner who was replaced and deactivated meanwhile."
         },

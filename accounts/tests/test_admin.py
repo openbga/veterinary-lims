@@ -45,7 +45,7 @@ def test_client_user_can_be_created_only_without_staff_access(owner, client):
     bad = add_user(client, client=example.pk, is_staff="on")
     assert bad.status_code == 200 and b"cannot be staff" in bad.content
     assert not User.objects.filter(username="newuser").exists()
-    group = Group.objects.get_or_create(name="technical")[0]
+    group = Group.objects.get_or_create(name="technologist")[0]
     assert add_user(client, client=example.pk, groups=[group.pk]).status_code == 200
     assert add_user(client, client=example.pk).status_code == 302
     created = User.objects.get(username="newuser")
@@ -55,34 +55,34 @@ def test_client_user_can_be_created_only_without_staff_access(owner, client):
     assert "password" not in event.after and event.reason == "Django admin"
 
 
-def test_staff_creation_grants_roles_without_capabilities(owner, client):
+def test_staff_creation_grants_roles_without_capabilities(owner, client, capability):
     client.force_login(owner)
     group = Group.objects.get_or_create(name="supervisor")[0]
     assert add_user(client, groups=[group.pk]).status_code == 302
     created = User.objects.get(username="newuser")
     assert [g.name for g in created.groups.all()] == ["supervisor"]
-    assert not has_capability(created, "view_patient_information")
+    assert not has_capability(created, "example_capability")
     assert AuditEvent.objects.get(action="account.created").after["groups"] == ["supervisor"]
 
 
-def test_group_permission_changes_are_audited_and_role_names_are_fixed(owner, client):
+def test_group_permission_changes_are_audited_and_role_names_are_fixed(owner, client, capability):
     client.force_login(owner)
     group = Group.objects.get_or_create(name="supervisor")[0]
-    patient = Permission.objects.get(codename="view_patient_information")
+    chosen = capability
     url = reverse("admin:auth_group_change", args=[group.pk])
-    response = client.post(url, {"name": "renamed", "permissions": [patient.pk]})
+    response = client.post(url, {"name": "renamed", "permissions": [chosen.pk]})
     assert response.status_code == 302
     group.refresh_from_db()
     assert group.name == "supervisor"  # role names are read-only
     event = AuditEvent.objects.get(action="group.updated")
     assert event.before["permissions"] == []
-    assert event.after["permissions"] == ["accounts.view_patient_information"]
+    assert event.after["permissions"] == ["accounts.example_capability"]
     assert event.actor == owner
 
 
 def test_password_change_is_audited_without_the_value(owner, make_user, client):
     client.force_login(owner)
-    target = make_user("target", "technical")
+    target = make_user("target", "technologist")
     url = reverse("admin:auth_user_password_change", args=[target.pk])
     secret = "yet-another-long-secret-31"
     response = client.post(
@@ -115,21 +115,21 @@ def test_users_cannot_be_deleted_and_last_superuser_cannot_be_removed(owner, cli
     assert any("at least one active superuser" in e for e in form.non_field_errors())
 
 
-def test_user_list_shows_roles_capabilities_and_client(owner, make_user, client):
+def test_user_list_shows_roles_capabilities_and_client(owner, make_user, client, capability):
     make_user("lead1", "supervisor")
     group = Group.objects.get(name="supervisor")
-    group.permissions.add(Permission.objects.get(codename="view_patient_information"))
+    group.permissions.add(capability)
     make_user("clerk1", "client_services")
-    direct = make_user("direct1", "technical")
-    direct.user_permissions.add(Permission.objects.get(codename="view_patient_information"))
+    direct = make_user("direct1", "technologist")
+    direct.user_permissions.add(capability)
     make_user("portal1", client=Client.objects.create(name="Example Clinic"))
     client.force_login(owner)
     url = reverse("admin:accounts_user_changelist")
     response = client.get(url)
     rows = {u.username: u for u in response.context["cl"].result_list}
     admin_view = response.context["cl"].model_admin
-    assert admin_view.capabilities(rows["lead1"]) == "Can view patient information"  # via group
-    assert admin_view.capabilities(rows["direct1"]) == "Can view patient information"
+    assert admin_view.capabilities(rows["lead1"]) == "Can do an example"  # via group
+    assert admin_view.capabilities(rows["direct1"]) == "Can do an example"
     assert admin_view.capabilities(rows["clerk1"]) == "—"
     assert admin_view.capabilities(rows["portal1"]) == "—"
     assert admin_view.capabilities(rows["owner"]) == "—"  # admin and superuser imply none

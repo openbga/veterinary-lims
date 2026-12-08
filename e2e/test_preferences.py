@@ -27,8 +27,8 @@ def settled(page: Page):
 
 def test_grid_columns_page_size_and_sort_are_saved_per_user(page: Page, demo):
     assert make_clients(60) > 50  # more than one page at 25 and at 50 rows
-    make_user("pref_first", PASSWORD, "technical")
-    make_user("pref_second", PASSWORD, "technical")
+    make_user("pref_first", PASSWORD, "technologist")
+    make_user("pref_second", PASSWORD, "technologist")
 
     sign_in(page, "pref_first", PASSWORD)
     page.goto("/clients/")
@@ -72,8 +72,8 @@ def test_grid_columns_page_size_and_sort_are_saved_per_user(page: Page, demo):
 
 
 def test_sidebar_collapses_to_an_icon_rail_and_remembers_it(page: Page, demo):
-    make_user("rail_first", PASSWORD, "technical")
-    make_user("rail_second", PASSWORD, "technical")
+    make_user("rail_first", PASSWORD, "technologist")
+    make_user("rail_second", PASSWORD, "technologist")
     page.set_viewport_size({"width": 1280, "height": DESKTOP["height"]})
     sign_in(page, "rail_first", PASSWORD)
     page.goto("/clients/")
@@ -120,7 +120,7 @@ def test_a_layout_refused_at_the_limit_says_it_applies_to_this_page_only(page: P
     from core.preferences import MAX_PREFERENCES
 
     make_clients(3)
-    user = make_user("pref_full", PASSWORD, "technical")
+    user = make_user("pref_full", PASSWORD, "technologist")
     UserPreference.objects.bulk_create(
         UserPreference(user=user, key=f"page:list{n}", value={"per_page": 25})
         for n in range(MAX_PREFERENCES)
@@ -140,29 +140,25 @@ def test_a_layout_refused_at_the_limit_says_it_applies_to_this_page_only(page: P
     expect(notice).to_have_count(0)
 
 
-def test_cancelling_save_view_in_its_dialog_leaves_the_list_as_drawn(page: Page, demo):
-    """Save view opens in a dialog over the ticket list. Cancel closes it and leaves the list as it
-    was drawn; a reload follows the saved sort that another tab changed meanwhile (the Save view
-    help's Cancel). Desktop: the dialog is the same on a phone."""
+def test_a_saved_sort_is_followed_and_another_tab_s_change_shows_on_reload(page: Page, demo):
+    """The list follows the sort saved for the person (page:clients:client-list); a change another
+    tab of theirs saved meanwhile shows from the next page. Desktop: a phone sorts the same way
+    through its filter sheet."""
     page.set_viewport_size(DESKTOP)
     from core.models import UserPreference
 
-    user = make_user("pref_queue", PASSWORD, "client_services")
-    stored = UserPreference.objects.filter(user=user, key="page:desk:request-list")
-    UserPreference.objects.create(user=user, key="page:desk:request-list", value={"sort": "number"})
-    sign_in(page, "pref_queue", PASSWORD)
-    page.goto("/requests/?view=all")
-    rows = page.locator('table[data-vr-grid="desk.requests"] tbody .vr-row-link')
+    user = make_user("pref_sorted", PASSWORD, "client_services")
+    key = "page:clients:client-list"
+    stored = UserPreference.objects.filter(user=user, key=key)
+    UserPreference.objects.create(user=user, key=key, value={"sort": "name"})
+    sign_in(page, "pref_sorted", PASSWORD)
+    page.goto("/clients/")
+    rows = page.locator("table.vr-table tbody .vr-row-link")
     drawn = rows.all_inner_texts()
     assert len(drawn) > 2 and drawn == sorted(drawn)
-    page.get_by_role("link", name="Save view", exact=True).click()
-    dialog = page.get_by_role("dialog", name="Save view")
-    expect(dialog).to_be_visible()
-    stored.update(value={"sort": "-number"})  # what another tab of this person saves meanwhile
-    dialog.get_by_role("link", name="Cancel", exact=True).click()
-    expect(dialog).to_be_hidden()
-    assert rows.all_inner_texts() == drawn
+    stored.update(value={"sort": "-name"})  # what another tab of this person saves meanwhile
+    assert rows.all_inner_texts() == drawn  # the page already drawn is unchanged
     page.reload()
     reloaded = rows.all_inner_texts()
     assert reloaded == sorted(reloaded, reverse=True) and reloaded[0] > drawn[0]
-    assert stored.get().value == {"sort": "-number"}
+    assert stored.get().value == {"sort": "-name"}

@@ -11,7 +11,7 @@ from allauth.mfa.totp.internal.auth import (
     TOTP,
     generate_totp_secret,
 )
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.urls import reverse
 
@@ -38,7 +38,7 @@ def fresh_limits():
 
 def require(**parts):
     rule = SecondFactorRule.objects.filter(pk=1).first() or SecondFactorRule(pk=1)
-    for name in ("staff", "patient_information", "admin_console", "portal"):
+    for name in ("staff", "admin_console", "portal"):
         setattr(rule, name, parts.get(name, False))
     rule.roles = parts.get("roles", [])
     rule.save()
@@ -77,15 +77,15 @@ def portal_account(make_user):
 @pytest.mark.parametrize(
     ("parts", "roles", "extra", "covered"),
     [
-        ({"staff": True}, ("technical",), {}, True),
+        ({"staff": True}, ("technologist",), {}, True),
         ({"staff": True}, (), {}, True),  # a staff account without a role
         ({"roles": ["supervisor"]}, ("supervisor",), {}, True),
         ({"roles": ["supervisor"]}, ("admin",), {}, True),  # admin does every role's work
-        ({"roles": ["supervisor"]}, ("technical",), {}, False),
+        ({"roles": ["supervisor"]}, ("technologist",), {}, False),
         ({"roles": ["admin"]}, ("supervisor",), {}, False),
-        ({"admin_console": True}, ("technical",), {"is_staff": True}, True),
-        ({"admin_console": True}, ("technical",), {}, False),
-        ({"portal": True}, ("technical",), {}, False),
+        ({"admin_console": True}, ("technologist",), {"is_staff": True}, True),
+        ({"admin_console": True}, ("technologist",), {}, False),
+        ({"portal": True}, ("technologist",), {}, False),
         ({}, ("admin",), {"is_staff": True, "is_superuser": True}, False),
     ],
 )
@@ -101,22 +101,6 @@ def test_sign_in_records_whether_the_rule_covers_the_account(
         assert response.status_code == 302 and response.url == SETUP
     else:
         assert response.status_code == 200
-
-
-def test_the_patient_information_part_counts_a_grant_to_the_account_or_its_group(client, make_user):
-    require(patient_information=True)
-    grant = Permission.objects.get(
-        codename="view_patient_information", content_type__app_label="accounts"
-    )
-    direct = make_user("direct_grant", "technical")
-    direct.user_permissions.add(grant)
-    by_group = make_user("group_grant", "supervisor")
-    Group.objects.get(name="supervisor").permissions.add(grant)
-    without = make_user("no_grant", "technical")
-    for user, covered in ((direct, True), (by_group, True), (without, False)):
-        client.logout()
-        sign_in(client, user)
-        assert session_row(client).second_factor_required is covered, user.username
 
 
 def test_a_portal_account_is_covered_only_by_the_portal_part(client, make_user):
@@ -152,11 +136,11 @@ def test_nothing_is_required_until_an_administrator_saves_the_rule(client, make_
 def test_a_waiting_session_reaches_only_the_setup_pages(client, make_user):
     require(staff=True)
     user = make_user("waiting_person", "supervisor", is_staff=True)
-    response = sign_in(client, user, next_page="/requests/")
-    assert response.url == "/requests/"
-    response = client.get("/requests/")
+    response = sign_in(client, user, next_page="/clients/")
+    assert response.url == "/clients/"
+    response = client.get("/clients/")
     assert response.status_code == 302 and response.url == SETUP
-    assert client.session[NEXT_KEY] == "/requests/"
+    assert client.session[NEXT_KEY] == "/clients/"
 
     page = client.get(SETUP)
     assert page.status_code == 200
@@ -179,7 +163,7 @@ def test_a_waiting_session_reaches_only_the_setup_pages(client, make_user):
     # Everything else is sent to the setup page: pages, the admin console, files, forms.
     for path in (
         "/",
-        "/requests/",
+        "/clients/",
         "/lab/profile/",
         "/admin/",
         "/account/sessions/",
@@ -190,7 +174,7 @@ def test_a_waiting_session_reaches_only_the_setup_pages(client, make_user):
     assert client.get(reverse("account_change_password")).url == SETUP
     assert client.get(reverse("account_email")).url == SETUP
     # The page remembered is the first one the sign-in was opening.
-    assert client.session[NEXT_KEY] == "/requests/"
+    assert client.session[NEXT_KEY] == "/clients/"
 
 
 def test_requests_other_than_pages_are_refused_with_where_to_go(client, make_user):
@@ -203,13 +187,13 @@ def test_requests_other_than_pages_are_refused_with_where_to_go(client, make_use
     assert response.status_code == 403
     assert json.loads(response.content) == {"second_factor_required": True, "location": SETUP}
     # A partial update.
-    response = client.get("/requests/", HTTP_HX_REQUEST="true")
+    response = client.get("/clients/", HTTP_HX_REQUEST="true")
     assert response.status_code == 204 and response["HX-Redirect"] == SETUP
     # The shared form dialog: told to load the setup page in the whole window.
-    response = client.get(reverse("desk:request-create"), HTTP_X_VR_FORM="1")
+    response = client.get(reverse("announcement-create"), HTTP_X_VR_FORM="1")
     assert response.status_code == 204 and response["HX-Redirect"] == SETUP
     # A form posted without script is sent there too, and nothing is remembered for it.
-    response = client.post(reverse("desk:request-create"), {"subject": "x"})
+    response = client.post(reverse("announcement-create"), {"subject": "x"})
     assert response.status_code == 302 and response.url == SETUP
     assert NEXT_KEY not in client.session
     # A lookup a page's control asks.
@@ -219,7 +203,7 @@ def test_requests_other_than_pages_are_refused_with_where_to_go(client, make_use
 
 def test_sign_out_works_from_a_waiting_session(client, make_user):
     require(staff=True)
-    sign_in(client, make_user("waiting_sign_out", "technical"))
+    sign_in(client, make_user("waiting_sign_out", "technologist"))
     row_id = client.session["_account_session"]
     response = client.post(reverse("account_logout"))
     assert response.status_code == 302
@@ -230,8 +214,8 @@ def test_sign_out_works_from_a_waiting_session(client, make_user):
 def test_adding_an_authenticator_opens_the_rest_and_continue_goes_on_once(client, make_user):
     require(roles=["client_services"])
     user = make_user("enrolling_person", "client_services")
-    sign_in(client, user, next_page="/requests/?view=all")
-    assert client.get("/requests/?view=all").url == SETUP
+    sign_in(client, user, next_page="/clients/?view=all")
+    assert client.get("/clients/?view=all").url == SETUP
 
     reauthenticate(client)
     page = client.get(reverse("mfa_activate_totp"))
@@ -248,9 +232,9 @@ def test_adding_an_authenticator_opens_the_rest_and_continue_goes_on_once(client
     assert 'aria-label="Primary"' in codes.content.decode()  # the navigation is back
 
     response = client.get(SETUP)
-    assert response.status_code == 302 and response.url == "/requests/?view=all"
+    assert response.status_code == 302 and response.url == "/clients/?view=all"
     assert NEXT_KEY not in client.session
-    assert client.get("/requests/?view=all").status_code == 200
+    assert client.get("/clients/?view=all").status_code == 200
     # Continue is taken once; afterwards the setup page leads to the start page.
     assert client.get(SETUP).url == reverse("dashboard")
     assert session_row(client).second_factor_required is True
@@ -258,7 +242,7 @@ def test_adding_an_authenticator_opens_the_rest_and_continue_goes_on_once(client
 
 def test_an_enrolled_account_signs_in_with_its_factor_and_is_not_held(client, make_user):
     require(staff=True)
-    user = make_user("enrolled_person", "technical")
+    user = make_user("enrolled_person", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     response = sign_in(client, user)
@@ -273,7 +257,7 @@ def test_recovery_codes_alone_are_not_a_second_factor(client, make_user):
     from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 
     require(staff=True)
-    user = make_user("codes_only", "technical")
+    user = make_user("codes_only", "technologist")
     RecoveryCodes.activate(user)
     sign_in(client, user)
     assert client.get("/").url == SETUP
@@ -282,7 +266,7 @@ def test_recovery_codes_alone_are_not_a_second_factor(client, make_user):
 def test_an_emailed_code_sign_in_is_held_too(client, make_user, settings):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
     require(staff=True)
-    user = make_user("emailed_code_person", "technical")
+    user = make_user("emailed_code_person", "technologist")
     request_code(client, user.email)
     client.post(reverse("account_confirm_login_code"), {"code": mailed_code()})
     assert client.session["_auth_user_id"] == str(user.pk)
@@ -294,7 +278,7 @@ def test_an_emailed_code_sign_in_is_held_too(client, make_user, settings):
 
 
 def test_a_rule_saved_after_sign_in_applies_from_the_next_sign_in(client, make_user):
-    user = make_user("signed_in_before", "technical")
+    user = make_user("signed_in_before", "technologist")
     sign_in(client, user)
     require(staff=True)
     assert client.get("/").status_code == 200  # this session is not interrupted
@@ -304,15 +288,15 @@ def test_a_rule_saved_after_sign_in_applies_from_the_next_sign_in(client, make_u
 
 
 def test_a_waiting_session_goes_on_when_the_rule_no_longer_covers_the_account(client, make_user):
-    rule = require(roles=["technical"])
-    user = make_user("released_by_rule", "technical")
+    rule = require(roles=["technologist"])
+    user = make_user("released_by_rule", "technologist")
     sign_in(client, user)
     assert client.get("/").url == SETUP
     rule.roles = ["supervisor"]
     rule.save()
     assert client.get("/").status_code == 200
     # Covered again while the session is still open: held again, as it was at sign-in.
-    rule.roles = ["technical"]
+    rule.roles = ["technologist"]
     rule.save()
     assert client.get("/").url == SETUP
     user.groups.clear()
@@ -321,7 +305,7 @@ def test_a_waiting_session_goes_on_when_the_rule_no_longer_covers_the_account(cl
 
 def test_removing_the_authenticator_sends_the_session_back_to_setup(client, make_user):
     require(staff=True)
-    user = make_user("removes_factor", "technical")
+    user = make_user("removes_factor", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     response = sign_in(client, user)
@@ -336,7 +320,7 @@ def test_removing_the_authenticator_sends_the_session_back_to_setup(client, make
 
 
 def test_a_session_not_covered_at_sign_in_keeps_going_after_removing_its_factor(client, make_user):
-    user = make_user("not_covered_removes", "technical")
+    user = make_user("not_covered_removes", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     response = sign_in(client, user)
@@ -386,7 +370,7 @@ def test_the_allowed_pages_are_the_setup_ones():
 
 def test_continue_never_leaves_the_site(client, make_user):
     require(staff=True)
-    user = make_user("continue_elsewhere", "technical")
+    user = make_user("continue_elsewhere", "technologist")
     sign_in(client, user)
     session = client.session
     session[NEXT_KEY] = "//elsewhere.example/path"
@@ -404,8 +388,8 @@ def test_each_decision_reads_the_rule_and_the_account_in_one_statement(make_user
 
     from core import second_factor
 
-    require(roles=["technical"], patient_information=True, portal=True)
-    user = make_user("one_statement", "technical")
+    require(roles=["technologist"], portal=True)
+    user = make_user("one_statement", "technologist")
     for read in (
         lambda: second_factor.requires(user),
         lambda: second_factor.reasons(user),
@@ -422,7 +406,7 @@ def test_an_account_without_a_password_confirms_with_a_recovery_code(client, mak
 
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
     require(staff=True)
-    user = make_user("codes_confirm", "technical")
+    user = make_user("codes_confirm", "technologist")
     user.set_unusable_password()
     user.save(update_fields=["password"])
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
@@ -433,15 +417,15 @@ def test_an_account_without_a_password_confirms_with_a_recovery_code(client, mak
     prompt = client.get(reverse("mfa_activate_totp"), follow=True)
     assert prompt.resolver_match.view_name == "mfa_reauthenticate"
     # Still waiting: the confirmation page opens, nothing else does.
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     response = client.post(prompt.request["PATH_INFO"], {"code": codes.get_unused_codes()[0]})
     assert response.status_code == 302
     assert client.get(reverse("mfa_activate_totp")).status_code == 200
 
 
 def test_a_page_not_found_keeps_the_shell_of_the_session(client, make_user):
-    require(roles=["technical"])
-    waiting = make_user("missing_waiting", "technical")
+    require(roles=["technologist"])
+    waiting = make_user("missing_waiting", "technologist")
     sign_in(client, waiting)
     html = client.get("/no-such-page/").content.decode()
     assert 'aria-label="Primary"' not in html
@@ -454,10 +438,10 @@ def test_a_page_not_found_keeps_the_shell_of_the_session(client, make_user):
 
 def test_the_account_menu_offers_only_two_factor_and_sign_out_while_waiting(client, make_user):
     require(staff=True)
-    sign_in(client, make_user("menu_waiting", "technical"))
+    sign_in(client, make_user("menu_waiting", "technologist"))
     html = client.get(SETUP).content.decode()
     assert reverse("mfa_index") in html and reverse("account_logout") in html
-    for name in ("account_change_password", "account_email", "account-sessions", "email-notices"):
+    for name in ("account_change_password", "account_email", "account-sessions"):
         assert f'href="{reverse(name)}"' not in html, name
     TOTP.activate(User := session_row(client).user, generate_totp_secret())  # noqa: N806
     html = client.get(reverse("mfa_index")).content.decode()
@@ -470,7 +454,7 @@ def test_a_credential_type_the_deployment_does_not_offer_is_not_a_second_factor(
     from core import second_factor
 
     require(staff=True)
-    user = make_user("webauthn_only", "technical")
+    user = make_user("webauthn_only", "technologist")
     Authenticator.objects.create(user=user, type=Authenticator.Type.WEBAUTHN, data={})
     assert second_factor.has_second_factor(user) is False
     assert second_factor.counts() == (1, 1)
@@ -478,24 +462,24 @@ def test_a_credential_type_the_deployment_does_not_offer_is_not_a_second_factor(
 
 def test_a_head_request_neither_remembers_a_page_nor_takes_one(client, make_user):
     require(staff=True)
-    user = make_user("head_requests", "technical")
+    user = make_user("head_requests", "technologist")
     sign_in(client, user)
     assert client.head("/whats-new/").url == SETUP
     assert NEXT_KEY not in client.session
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     TOTP.activate(user, generate_totp_secret())
-    assert client.head(SETUP).url == "/requests/"
-    assert client.session[NEXT_KEY] == "/requests/"
-    assert client.get(SETUP).url == "/requests/"
+    assert client.head(SETUP).url == "/clients/"
+    assert client.session[NEXT_KEY] == "/clients/"
+    assert client.get(SETUP).url == "/clients/"
 
 
 def test_opening_the_setup_page_first_remembers_the_start_page(client, make_user):
     require(staff=True)
-    user = make_user("setup_first", "technical")
+    user = make_user("setup_first", "technologist")
     sign_in(client, user, next_page=SETUP)
     assert client.get(SETUP).status_code == 200
     assert client.session[NEXT_KEY] == reverse("dashboard")
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     assert client.session[NEXT_KEY] == reverse("dashboard")  # the first page stays
 
 
@@ -509,7 +493,7 @@ def test_the_gate_reads_the_flag_the_factor_and_the_rule_in_one_statement(client
     from accounts import enrolment
 
     require(staff=True)
-    sign_in(client, make_user("gate_one_statement", "technical"))
+    sign_in(client, make_user("gate_one_statement", "technologist"))
     request = client.get(SETUP).wsgi_request
     with CaptureQueriesContext(connection) as queries:
         assert enrolment.pending(request) is True
@@ -517,15 +501,16 @@ def test_the_gate_reads_the_flag_the_factor_and_the_rule_in_one_statement(client
 
 
 def test_a_stored_name_that_is_not_a_role_neither_covers_nor_survives_a_save(make_user):
-    from django.contrib.auth.models import Group
 
     from core import second_factor
     from core.models import AuditEvent
 
     member = make_user("stray_group_member")
-    member.groups.add(Group.objects.create(name="Technical"))  # not the role group "technical"
+    member.groups.add(
+        Group.objects.create(name="Technologist")
+    )  # not the role group "technologist"
     rule = require()
-    SecondFactorRule.objects.filter(pk=1).update(roles=["Technical"])
+    SecondFactorRule.objects.filter(pk=1).update(roles=["Technologist"])
     assert second_factor.requires(member) is False
     assert second_factor.counts() == (0, 0)
     admin = make_user("stray_admin", "admin")
@@ -534,28 +519,28 @@ def test_a_stored_name_that_is_not_a_role_neither_covers_nor_survives_a_save(mak
     )
     assert changed and SecondFactorRule.objects.get(pk=1).roles == []
     event = AuditEvent.objects.get(action=second_factor.ACTION)
-    assert event.before["roles"] == ["Technical"] and event.after["roles"] == []
+    assert event.before["roles"] == ["Technologist"] and event.after["roles"] == []
 
 
 def test_a_waiting_session_opens_its_existing_codes_but_stays_held(client, make_user):
     from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 
     require(staff=True)
-    user = make_user("codes_while_waiting", "technical")
+    user = make_user("codes_while_waiting", "technologist")
     RecoveryCodes.activate(user)
     sign_in(client, user)
     client.post(reverse("account_reauthenticate"), {"password": PASSWORD})
     assert client.get(reverse("mfa_view_recovery_codes")).status_code == 200
     assert client.get(reverse("mfa_download_recovery_codes")).status_code == 200
     client.get(reverse("mfa_generate_recovery_codes"))
-    assert client.get("/requests/").url == SETUP  # codes are not a second factor
+    assert client.get("/clients/").url == SETUP  # codes are not a second factor
 
 
 def test_the_setup_page_words_used_up_codes(client, make_user):
     from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 
     require(staff=True)
-    user = make_user("used_up_codes", "technical")
+    user = make_user("used_up_codes", "technologist")
     codes = RecoveryCodes.activate(user)
     for code in codes.get_unused_codes():
         codes.validate_code(code)
@@ -569,24 +554,24 @@ def test_the_setup_page_words_used_up_codes(client, make_user):
 
 def test_the_setup_pages_are_not_remembered_for_continue(client, make_user):
     require(staff=True)
-    user = make_user("allowed_first", "technical")
+    user = make_user("allowed_first", "technologist")
     sign_in(client, user, next_page=reverse("mfa_activate_totp"))
     for name in ("mfa_index", "account-session", "mfa_activate_totp", "account_reauthenticate"):
         client.get(reverse(name))
     assert NEXT_KEY not in client.session
     client.get(SETUP)
     assert client.session[NEXT_KEY] == reverse("dashboard")
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     assert client.session[NEXT_KEY] == reverse("dashboard")
 
 
 def test_the_overview_offers_continue_only_once_the_session_is_released(client, make_user):
     require(staff=True)
-    user = make_user("overview_continue", "technical")
+    user = make_user("overview_continue", "technologist")
     sign_in(client, user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     TOTP.activate(user, generate_totp_secret())
-    require(staff=True, roles=["technical"])  # still covered; the factor releases the session
+    require(staff=True, roles=["technologist"])  # still covered; the factor releases the session
     assert f'href="{SETUP}">Continue</a>' in client.get(reverse("mfa_index")).content.decode()
     Authenticator.objects.filter(user=user, type=Authenticator.Type.TOTP).delete()
     TOTP.activate(user, generate_totp_secret())
@@ -598,10 +583,10 @@ def test_a_waiting_overview_does_not_offer_continue(client, make_user):
     from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 
     require(staff=True)
-    user = make_user("overview_waiting", "technical")
+    user = make_user("overview_waiting", "technologist")
     RecoveryCodes.activate(user)
     sign_in(client, user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     client.post(reverse("account_reauthenticate"), {"password": PASSWORD})
     for name in ("mfa_index", "mfa_view_recovery_codes"):
         assert f'href="{SETUP}">Continue</a>' not in client.get(reverse(name)).content.decode()

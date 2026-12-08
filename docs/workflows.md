@@ -1,529 +1,148 @@
 # OpenBGA Veterinary LIMS workflows
 
-This guide follows a ticket from the first call to closure. The Help drawer on each staff and
-portal page lists its fields, actions, permissions and messages. A demonstration installation
-uses synthetic accounts and records.
+This guide follows the journeys the application supports today: signing in, setting up a
+laboratory, client organizations and portal access, announcements, account administration and the
+public demonstration. Accessioning, specimens, tests, results, review and reports are planned
+work and are not described here ([roadmap](roadmap.md)). The Help drawer on each staff and portal
+page lists its fields, actions, permissions and messages. A demonstration installation uses
+synthetic accounts and records.
+
+## Roles
+
+A person's role decides what the menu shows and what the server allows. An account holds one or
+more roles. Client portal accounts belong to one organization and hold no role.
+
+| Role | Group name | What it does today |
+| --- | --- | --- |
+| Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs) and does the work of every other role |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access |
+| Technologist | `technologist` | Reads client organizations and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations and the laboratory profile |
+| Billing | `billing` | Reads client organizations and the laboratory profile |
+
+Capabilities are explicit permissions for steps that need a named person rather than a role. They
+can be given to a person (with a last day) or to a role group in the admin console. This release
+defines none. Staff and Superuser status open only the admin console, which is deployment-owner
+work, and give no role.
 
 ## Signing in and accounts
 
-Sign in with the account the laboratory provides. A superuser creates accounts in **Accounts &
-roles**. Staff and client portal accounts are distinct. Users can enroll an authenticator and
-save recovery codes; where the laboratory requires one of their account, they set it up at sign-in
-before anything else. Password resets and sign-in codes depend on the deployment's email settings.
-Saving a change to an account or a role, the session limits or the second-factor rule, and
-starting emergency access, asks the person for their password again, and a code where their
-account has an authenticator app, unless they confirmed in that browser in the last 5 minutes.
-[Sign-in configuration](operations.md#sign-in-limits-behind-a-proxy)
-
-## Roles and capabilities
-
-Staff can work tickets within their scope. Supervisors can work across restricted teams and
-review eligible complaints. Client portal accounts belong to one organization. The separate
-**Can view patient information** grant controls staff access to person-level links and marked
-form answers. The **Can use emergency access** grant lets staff, in an emergency and for 60
-minutes, reveal the marked answers and person-level key of one ticket when they lack that grant, or
-read one restricted ticket outside their team without changing it (journey 14). The
-**Can review access and audit records** grant opens **Audit review**, under
-Oversight in the sidebar: choose **Changes**, **Access records**, **Sign-ins** or **Workspace use**,
-narrow it by person, organization, action, ticket number, days or **Outside the hours of** a
-business calendar, and select **Export CSV** to keep what was reviewed. **People** counts each
-account's sign-ins, failed sign-ins, tickets opened, files downloaded, patient information shown
-and changes over a period, with how much fell outside business hours; select a count to open the
-rows behind it. **Reviews** keeps the signed record of each review (journey 13). Each page opened
-there and each export is itself recorded. The same grant opens **Access review**: **Accounts** lists every
-account with its roles and capabilities and who gave them, **Unused accounts** lists active
-accounts with no sign-in for the laboratory's period, **Reviews** keeps the signed access
-reviews (journey 13), and **Emergency access** lists each use of emergency access for its review
-(journey 14). Where the controlled documents module is on, the grants **Can approve procedures**,
-**Can approve policies**, **Can approve forms** and **Can approve external documents** name who
-approves versions of each type of document (journey 15). Where the internal audits module is on,
-the grant **Can conduct internal audits** lets staff who are not supervisors write the audit
-programme, plan audits and be named as auditors (journey 19); only supervisors approve the
-programme.
-[Full access table](product.md#roles-and-capabilities)
-
-## Staff journeys
-
-### 1. Log a ticket from a phone call
-
-In **Tickets**, choose **New ticket**. To start with an organization filled in, use **New ticket
-for this organization** from its record. Choose a category to see its guidance, proposed team and
-priority. Choose a ticket form if one fits the call.
-
-Enter a subject and what the caller asked. Choose the caller's organization, site or contact if
-known. Put an order or sample number in **Reference given**. Staff intake defaults to an internal
-note. Choose a reply if the client should see it. If a form asks for a required detail the caller
-cannot give, select **Some required details are not known yet**. Choose **Log ticket** and give the
-caller the ticket number. It will look like `REQ-000123`.
-
-### 2. Find a ticket
-
-Open **Tickets** and select a queue such as **My open**, **Unassigned in my teams** or **Waiting on
-client**. Apply filters for status, assignee, organization, dates or service clock. On a phone
-**Filter and sort** opens the list controls. Use **Find** to search by ticket number, organization,
-contact, subject or a linked record identifier. For an exact patient, participant or donor key,
-use the separate patient-information search. The application audits that search.
-
-### 3. Read and answer a ticket
-
-Open the ticket number to see its details and conversation. Use **Reply** for a message the
-client should read, **Note** for an internal entry, or **Log contact** for an exchange outside
-the application. Select the matching outcome when logging a call. A reply is visible to clients
-who can read the ticket. A notice on the composer tells you if it will reach nobody.
-
-Attach files to a reply or note before posting. To correct a posted message, add a new entry.
-A supervisor can withdraw a reply or attachment from client view with a reason. To update an
-answer on a ticket form, use **Edit form details**. Give a reason when replacing or clearing a
-value. A protected answer requires the patient-information grant.
-
-Opening a ticket or its form details, downloading a file and revealing a protected answer are
-each recorded with the person and the time, never what they saw; so is a client portal account
-opening its own ticket. A supervisor reads these records, newest first, under **More**, **Who
-opened it**, and the changes under **Audit history**.
-
-### 4. Assign, take or move a ticket
-
-Choose **Take it** to assign a ticket to yourself if you belong to its team. **Assign** lists
-teams and their active members. Select the team alone to leave the ticket in its unassigned
-queue, or select a person under that team. The change appears in the ticket history. The ticket
-list also supports assignment of several selected tickets.
-
-### 5. Change status, resolve, close or reopen
-
-Use **Status** when responsibility for the next action changes. Waiting on client pauses the
-resolution clock. Waiting on third party pauses it if the target is configured that way.
-Resolve with an internal summary. Closing is final and is available only after resolution.
-Reopen a resolved ticket with a reason. A client reply also reopens one that was resolved or
-waiting on the client. A closed ticket can have a new linked follow-up. If an administrator has
-set a period on the Scheduled jobs page, resolved tickets close by themselves that many days
-after they were resolved; complaints wait for their review.
-
-### 6. Handle a complaint
-
-A complaint category marks the ticket at intake. Staff can also mark a ticket as a complaint
-with a reason. The assignee or a supervisor records the investigation decision and rationale,
-findings, actions, corrective-action reference and communication of the outcome. Resolve the
-immediate issue when appropriate. Before closure, a supervisor who never held the assignment or
-recorded or revised the investigation decision must review the complaint. The **Complaints
-awaiting review** queue helps supervisors find this work. With the nonconformance module on, open the corrective action
-as a nonconformance from the complaint's record instead of typing a reference.
-
-### 7. Record a nonconformance
-
-When the laboratory uses the nonconformance module, open **Nonconformances** and choose **New
-nonconformance**, or choose **Open nonconformance** in a complaint's record. Describe what happened
-and refer to orders, samples or reports by their numbers, never by patient. A supervisor chooses
-the owner. The owner records containment, root cause and similar cases, the decision on results
-already reported and whether the client was told. Add actions with a person and a due date and
-move the record through its statuses. In Verification, record the effectiveness check. Before it
-closes, record under CAPA whether it needs a corrective and preventive action: **Record CAPA
-decision** with the reason none is needed or the number of a CAPA to link, or **Start a CAPA**
-(journey 16). Another supervisor then selects **Close nonconformance**, reads **What you sign**,
-writes the **Closing note**, enters **Your password** and selects **Sign and close**. The signed
-closing stays on the record if a supervisor later reopens it with **Reopen nonconformance** and a
-reason. **Corrective actions** lists open and overdue actions.
-
-To keep evidence with the record, such as a photo, a printout or a temperature log, the owner or a
-supervisor selects **Add files** under Files, chooses the files, says what they show in
-**Description** and selects **Add files**. Cover any patient name or identifier on a file first:
-every staff member can download it. A file cannot be changed or deleted. When one was added by
-mistake, a supervisor selects **Withdraw** beside it and gives a reason; it stays listed as
-withdrawn, and only supervisors can still download it. Each download is recorded: a supervisor
-selects **Who downloaded its files** under Files to see who downloaded which file and when.
-
-When deciding on results already reported, describe in **What was reviewed and the conclusion**
-how they were reviewed and what you concluded. Then link each order, sample or report reviewed:
-under Linked records select **Link a record**, choose the system and record type, type the
-identifier as that system writes it, mark it **Reviewed, not affected** or **Reviewed, affected**
-and select **Link record**. Link the record where the problem happened as **Involved**, and a
-corrected or replacement report as **Corrected or replacement**. Never link a patient, participant
-or donor: those types are not offered. When the same problem happened before, open the record
-with the higher number, select **Link a nonconformance** under Related nonconformances, type the
-other record's number and choose **This nonconformance is a recurrence of it**; choose **Related** for records
-that are connected in another way. Both records list the link. A link added by mistake is removed
-with **Remove** and a reason; the history keeps it.
-
-### 8. Link an external record
-
-From a ticket or organization, add a link, choose its source system and type, then enter the
-source identifier. If clients should see a non-person link, select **Show to client** where
-offered. Web addresses must use HTTPS on the configured system host. For a patient, participant
-or donor link, staff with the explicit grant can enter the source key and a masked label.
-Revealing it records an audit event and an access record. Open the source system separately to look up that person.
-A nonconformance links records from its own page (Record a nonconformance, above). A link's page
-lists the tickets you can read, the organizations and, while that module is on, the
-nonconformances that carry it.
-
-### 9. Look up a client or contact
-
-Find the organization by name or account code. Its page brings together open tickets, contact
-details, sites, portal access and links to other systems. Use **Timeline** to review recent
-activity across the organization. Staff see only tickets within their scope.
-
-### 10. Maintain organizations, sites and portal access
-
-Account managers and client services staff can create or update these records. From an organization
-add a site or contact, or use **Set access** beside a portal account to choose its linked contact
-and its organization-wide or site-specific scope. For access needed only for a while, set
-**Last day of this access (optional)** to today or a later day; after that day ends, in the
-laboratory's time zone, the account is treated as one without a grant until you set a later day
-or clear it. The organization's **Sees** column shows the last day, or that the access ended.
-Without an access grant, the account can read only tickets it raised in its current organization.
-
-For a bulk update, open **Spreadsheet import**. Download the corresponding CSV template. Load
-organizations before their sites, contacts or external identifiers. Check the preview for creates,
-updates, unchanged rows and errors. Confirm the file only when the changes match your intent.
-
-### 11. Save a view
-
-Set the filters and sort on **Tickets**, then select **Save view**. Give it a name.
-A supervisor can share a view with a team or all staff. Each reader sees only tickets their
-account may open.
-
-### 12. Set up the desk
-
-Administrators set up teams and ticket categories first. Category presets provide starting
-points for different kinds of laboratories. Adjust routing, client labels and restrictions, then
-load standard forms for the categories in use. Configure catalogs, form fields and which clients
-may use each form. Set business calendars and service targets where a clock is needed. Register
-external systems before using their identifiers in links or imports.
-
-### 13. Review the activity records
-
-Holders of the **Can review access and audit records** grant open **Audit review** and then
-**Reviews**. **Where reviews stand** shows when the next review is due and from which day activity
-is not reviewed yet. The first time, a reviewer selects **Set interval** and enters the laboratory's
-interval in days with a reason; nothing is set until then.
-
-Examine the period on **Changes**, **Access records**, **Sign-ins**, **People** and **Workspace
-use**, setting **From** and **To**, and open a row's record where something needs a closer look.
-Then select **Record a review**. The period starts at the day after the last day reviewed. Tick the
-lists you went through, note any records examined outside the application, choose the outcome and
-write the findings and the follow-up, referring to tickets and accounts by number or username and
-never to a patient. Enter your password and select **Sign review**. The signed review cannot be
-changed. To correct it, or to record what the follow-up came to, open it and choose **Add a note**.
-Use **Export CSV** to keep a copy of the reviews with their checksums.
-
-To review who holds access, open **Access review**. On **Accounts**, narrow by **Role**,
-**Capability** or **Second factor** and read under each role and capability who gave it and when;
-"Not in the change history" means no recorded change gave it, or a later recorded change took it
-away and it came back by a path that records nothing, so find out how the account got it.
-On **Unused accounts**, the first time, select **Set the period** and enter the laboratory's
-number of days with a reason. Deactivate an account that is no longer needed with **Deactivate**
-on its page in the account administration, giving a reason: the page lists what the account holds
-first, and the account's page then keeps what it held when it was deactivated. Access review
-changes no account, role or grant, only its own period. Export either list with **Export CSV** to
-keep it with the review.
-
-To record an access review, open **Reviews** in Access review and select **Record an access
-review**. Choose **Staff accounts**, or **Client portal accounts** and an **Organization**, and
-select **Show**. Every grant each active account holds now is listed: choose **Keep** or **Remove**
-for each, write the findings and who removes what in **Follow-up**, enter your password and select
-**Sign access review**. If an account or its grants changed meanwhile, the form is drawn again with
-the changed grants marked **New or changed**; decide them and sign again. Signing removes nothing:
-a superuser then removes each grant decided for removal, or deactivates the portal account, on the
-account's page in the admin console. The review's page shows each removal as **Still held** or
-**No longer held** as the accounts stand when it is opened.
-
-### 14. Use emergency access and review it
-
-Staff the laboratory has given **Can use emergency access**, and who cannot see patient
-information, use it when a ticket's patient information is needed urgently and nobody who can see
-it is available. On the ticket, the notice **Patient information hidden** offers **Use emergency
-access**. Choose the reason under **Why you need it**, describe the emergency in **What the
-emergency is** without names, identifiers or dates of birth, confirm it is you if the page asks,
-and select **Start emergency access**. For the next 60 minutes a banner on the ticket says until
-when you can select **Reveal** on a patient-marked answer or **Reveal key** on the person-level
-link; each reveal is recorded. Nothing else opens: other tickets, **Find by patient key** and the
-link pages stay closed. Where the deployment sends email, supervisors and reviewers are sent a
-notice.
-
-The same grant lets staff read a restricted ticket outside their team when nobody on its team and no
-supervisor is available. Type the ticket's number in the search box and select **Find**. The notice
-**Restricted ticket** offers **Use emergency access**; the page it opens shows only the
-ticket's number and team. Give the reason and describe the emergency as above, confirm it is you if
-the page asks, and select **Open with emergency access**. For the next 60 minutes the ticket opens
-read-only, with a banner saying until when: read its conversation, details, form details and links,
-and download its files. Nothing on it can be changed, and it stays out of your lists and searches,
-so open it again from **Find** by its number. Its patient information stays hidden unless you can
-view patient information; on the ticket, **Use emergency access** starts a separate use for it. The
-record of each time you open the ticket or download one of its files names the use.
-
-Once the use has ended, a holder of **Can review access and audit records** other than the person
-who used it opens **Access review**, then **Emergency access**, chooses **Waiting for review** in
-**Status** and selects **Show**. Open the use and read who used it, the reason and explanation, and
-what was revealed under it, or, for a use that opened a restricted ticket, what was opened under
-it. Choose the **Outcome** and write **What you checked and found**, for
-example whom you asked and whether the reason held, without patient information, then select
-**Record review**. The review cannot be changed, and what follows a use found not appropriate is
-the laboratory's to decide.
-
-### 15. Control a document
-
-Where the laboratory uses the controlled documents module, a supervisor opens **Controlled
-documents** under Quality and selects **New document**. Enter the laboratory's own **Number**, such
-as SOP-CHEM-012, the **Title**, the **Type** and the **Owner team**, and select **Create document**;
-the number and type cannot be changed later. On the document's page, select **Upload a version**,
-choose the file, check the **Version** label, describe what changed in **Change summary**, answer
-**Do people need to read this version?** and select **Upload version**. Keep **Yes, people need to
-read it** unless the change does not change the work, such as a corrected spelling or layout; then
-choose **No new reading needed** and say so in the change summary. The answer cannot be changed
-later. The version is a draft. When it is ready, select **Send for approval**. The
-application sends no notice, so tell the approvers.
-
-An approver holds the grant for the document's type. They find the version with **Show** set to
-**In review**, open the document and select **Approve version**. Download the file from the form,
-read it, check **What you sign**, which includes **Reading**, enter **Your password** and select **Sign approval**. The approval
-cannot be changed or taken back. A version that should not be used is withdrawn instead, with
-**Withdraw version** and a reason; a supervisor can also withdraw a draft or an approved version
-that has no effective date yet.
-
-The supervisor then selects **Set effective date** and chooses the day, today or up to 366 days
-ahead. From that day the version is in effect and the one before it is retired; until then staff
-keep reading the old version. Every staff member reads the version in effect on the document's page
-and downloads it there. To stop using a document, a supervisor opens **More**, selects **Retire
-document**, chooses the day in **Retire from** and gives a reason, once no version is on its way.
-Nothing is deleted, and the document's history keeps each step with who took it and when.
-
-To have a document reviewed periodically, a supervisor selects **Set review period** in the
-document's **Periodic review** panel, enters **Review period, in months**, from 1 to 60, gives a
-**Reason** and selects **Save review period**. The next review then falls due that many months after
-the version took effect, or after its last review that found no change needed. The application
-sends no reminder. An approver of the type sets **Show** to **Review due** on Controlled documents
-and selects **Apply** to list the documents whose review is overdue, falls due within 30 days or
-found a revision needed. They open one and select **Review version** with the version's label,
-download and read the file, choose **No change needed** or **Revision needed** under **What the
-review found**, write a **Note** (required for a revision), enter **Your password** and select
-**Sign review**. No change needed sets the next review one period after the day of the review.
-Revision needed marks the document until a new version takes effect or a later review of the same
-version finds no change needed; a supervisor uploads the revised version as a draft and takes it
-through approval as above.
-
-For the master list, anyone with a staff role opens **Controlled documents**, searches or filters
-the list to the documents needed (or leaves it on Current) and selects **Export master list**. A CSV
-file downloads with every document of that view, sorted by number, with its version in effect,
-effective date, approver and approval day, review period, last and next review and retirement day.
-An export holds at most 10,000 documents; narrow the filters if the view lists more.
-
-### 16. Work a CAPA
-
-Where the nonconformance module is on, a CAPA answers one or more nonconformances, or prevents a
-problem that has not happened yet. A supervisor opens **CAPAs**, selects **New CAPA**, gives the
-**Title**, the **Problem statement** and what it is **Opened for**, and chooses the **Owner**. The
-owner of an open nonconformance can instead select **Start a CAPA** on its page, which links the
-two; a supervisor then chooses the CAPA's owner. For a complaint, link the nonconformance opened
-from it. **Link a nonconformance** under Nonconformances adds each record the CAPA answers, closed
-ones included; an open one is linked by its own owner or a supervisor, here or with **Record CAPA
-decision** on its page.
-
-The owner selects **Record investigation** and records the **Extent**, the **Risk** with its
-reasoning, the **Root cause** and the **Method**, choosing the level and the method from the
-laboratory's **CAPA lists**, which supervisors keep. Under Plan, **Add action** for each correction,
-corrective action or preventive action, with a **Person**, a **Due date** and **What will show it is
-done**. Under Effectiveness check, **Plan check** with **What will be checked** and the day it **Can
-be done from**, then select **Send plan for approval**. The application sends no notice, so tell a
-supervisor.
-
-A supervisor selects **Approve plan**, reads **What you sign**, enters **Your password** and selects
-**Sign approval**, or returns the plan with **Return plan for changes** and a reason. The approval
-opens the actions and moves the CAPA to Implementing. Each person marks their action done with
-**Mark done**, describing **What was done** and the record, result or check that shows it, with
-its number; **CAPA actions** lists open and overdue actions. A later change to the plan, such as a
-new action, a due date changed with **Change action**, a removed action or a changed planned check,
-waits for a new approval, and the CAPA's page keeps every approved revision.
-
-Before or after marking it done, and until it is verified, the action's person, the owner or a
-supervisor adds what shows it was done under Evidence on the CAPA's page: **Add files** with one
-**Description** for the files chosen, such as a scan of the signed training sheet, or **Link a
-record** for a record in another system, such as a change request, by its **Identifier**. Do not
-add a file or label that names a patient. A record linked by mistake is removed with **Remove** and
-a reason; a file added by mistake is withdrawn by a supervisor with **Withdraw** and a reason.
-
-A done action waits as Done, to verify. The owner or a supervisor who is neither its person nor
-whoever marked it done selects **Verify**, compares what was done and the action's evidence, shown
-on the form, with what will show it is done, and records **Verified** or **Not verified** with what is missing, which returns the action to Open
-for its person. On a CAPA that reached Effectiveness check with actions done before verification
-existed, Not verified also moves the CAPA back to Implementing and clears the result of its
-check, which stays listed. **To verify**
-in **Show** on **CAPA actions** lists the actions waiting.
-
-When an action needs longer, its person, the owner or a supervisor selects **Ask for more time**,
-gives the **New due date** and the **Reason**. A supervisor who did not ask and is not the action's
-person selects **Decide** under More time and grants it, which moves the due date without a new
-approval, or refuses it with a reason. **More time asked** in **Show** lists the requests waiting.
-The application sends no notice, so tell a supervisor.
-
-When every action is verified or removed, the owner moves the CAPA to Effectiveness check with
-**Change status** and, from the day the check can be done, selects **Record effectiveness** and
-records **Effective** or **Not effective** with **What was checked**. Not effective returns the CAPA
-to Implementing: change the plan, plan the next check on a later day with **Change planned check**
-and send the plan for approval; once the new revision is approved and its actions are verified, the
-CAPA moves to Effectiveness check again. Every check stays listed on the CAPA. Once a
-check found it effective, a supervisor who is not the owner selects **Close CAPA**, reads **What
-you sign**, writes the **Closing note**, enters **Your password** and selects **Sign and close**.
-The nonconformances it answers close on their own pages. A supervisor can reopen a closed CAPA with
-**Reopen CAPA** and a reason; its signed closing stays on the CAPA, and closing it again signs a new
-one.
-
-### 17. Watch for trends
-
-Where the nonconformance module is on, a supervisor opens **Trends** under Quality, selects **Trend
-rules** and then **New rule** for each pattern the laboratory watches for. They give the rule a
-**Name**, such as Labelling errors, tick the **Sources counted** (none for every source), choose the
-**Grouping** (**By area**, **By source**, **By area and source** or **All together**), and enter the
-**Period in days** and the **Threshold**, for example 3 or more in 30 days by area. **Save rule**
-counts the rule at once; after that the scheduled jobs count it at each run. The sources and the
-grouping are fixed once saved: to count something else, write a new rule and **Retire** the old one
-with a reason. **Change** adjusts the name, period or threshold, with a reason, and counts the rule
-again.
-
-When a group's nonconformances not yet counted by the rule reach the threshold within the period,
-the rule reaches a trend, such as TRD-000012, and the other supervisors get an email notice with its
-number only. **Trends** opens on the trends waiting for a decision. The supervisor opens one, reads
-**What was reached** and the **Nonconformances counted**, and decides whether a CAPA is needed:
-**Start a CAPA**, with the title and problem statement offered from the trend, then **Link a
-nonconformance** on the new CAPA for each record it answers; or **Link a CAPA or record no CAPA**,
-choosing **Link an open CAPA** with its **CAPA number**, or **No CAPA is needed** with **Why no CAPA
-is needed**. The decision is recorded once. Until it is, that rule and group reach no other trend;
-the records already counted are never counted again by the same rule. Other staff read the rules
-and the trends but do not record decisions.
-
-### 18. Watch for a recurrence after a CAPA closes
-
-Where the nonconformance module is on, a supervisor opens **CAPAs** under Quality, selects **CAPA
-lists** and enters **Recurrence watch (days)**, from 1 to 730, for example 180, then selects **Save
-lists**. Until a period is saved, a CAPA closed starts no watch. A watch covers the areas and
-sources of the nonconformances linked to the CAPA when it closes, so link the records it answers
-before closing; a CAPA opened for a trend should have the records the trend counted linked. **What
-you sign** on the closing page lists the watch the closing will start, or says why none starts.
-
-After the closing, each new nonconformance raised within the period with one of those areas and
-sources, or corrected to one, is marked as a possible recurrence: the CAPA's **Recurrence watch**
-panel lists it, the record shows a **Possible recurrence** panel, and the CAPA's owner gets an email
-notice naming the two numbers. **Recurrences** under Quality opens on the marks waiting for a
-decision; **Waiting on my CAPAs** in **Show** lists those of the CAPAs you own. The owner or a
-supervisor selects **Record decision**, chooses **A recurrence** or **Not a recurrence** under **Is
-it a recurrence?**, writes the **Note** and selects **Record decision**. The decision is recorded
-once, on both records. If it is a recurrence, a supervisor reopens the CAPA to change its plan, which
-ends its watch, or a CAPA is started from the new record. Other staff read the watches and the marks
-but do not record decisions.
-
-### 19. Plan, conduct and follow up an internal audit
-
-Where the internal audits module is on, a supervisor first opens **Internal audits** under Quality,
-selects **Audit findings**, then **Finding classes**, and lists the laboratory's classes, one per
-line, in **Classes that need corrective action** and **Classes that need none**, then selects
-**Save classes**.
-
-To plan the period's audits, a supervisor or a holder of **Can conduct internal audits** selects
-**Audit programmes**, then **Write a programme**, enters the **Title**, **Period from**, **Period
-to** and **Methods, responsibilities and reporting**, and selects **Write programme**. On the
-programme, **Add an item** adds each area or process: the **Area**, any **Processes** and
-**Requirements and documents**, **Audits in the period** (4 in a year of whole months gives one due
-each quarter), what applies under **What the frequency takes into account** and the **Reason for
-the frequency**, then **Add item**. A supervisor then selects **Approve programme**, reads **What you
-sign**, enters **Your password** and selects **Approve programme**. Audits are planned only from
-items an approval has included; a change made afterwards, such as an item added or removed with a
-reason, marks the programme **Changed since approval** until a supervisor approves it again. The
-**Coverage** panel shows each item's parts of the period as **Audited**, **In progress**,
-**Overdue**, **Planned**, **Due** or **Not yet due**, with the open findings of its audits.
-
-A supervisor or a holder of **Can conduct internal audits** selects **Plan an audit**, either on the
-Internal audits list or beside an item in the programme's **Coverage** panel, which ticks the item
-under **Programme items** and fills in its area, processes and requirements. Enter the
-**Title**, **Areas audited** and **Audit criteria**, the processes and documents audited, **Planned
-from** and **Planned to**, and choose the **Team responsible**, the **Manager**, the **Lead
-auditor** and any **Other auditors**; the manager cannot be one of the auditors. Select **Plan
-audit**. On the audit's page, **Add questions** writes the checklist, one question per line, with
-the clause they come from. Each auditor selects **Make statement**; one who belongs to the team
-responsible says why they audit it all the same. The lead auditor selects **Start audit**.
-
-While the audit is in progress, each auditor who has made their statement selects **Answer** beside
-each question and chooses **Conforming**, **Finding**, **Observation** or **Not examined**, with a
-**Note**. For each finding, select **Record finding**, describe **What was found**, choose the
-**Class**, give the **Requirement** and the **Evidence**, and set **Response due** when the class
-needs corrective action. A finding recorded in error is withdrawn with **Withdraw** and a reason.
-To record what you examined, select **Add what was examined**, choose **Ticket**, **Nonconformance
-or CAPA** or **Controlled document**, type its **Number** and, in **Note (optional)**, what you
-looked at, then select **Add**; a controlled document is recorded with the version in effect that
-day. For an order, sample or report in another system, select **Add a record in another system**,
-choose the **System** and **Record type**, type the **Identifier** and select **Add record**. Never
-list a patient, research participant or donor. A record listed by mistake is removed with **Remove**
-and a reason. To keep copies of what you examined, select **Add files**, choose the **Files**, say
-what they show in **Description** and select **Add files**; a file that should not have been added,
-such as one that names a patient, is withdrawn by a supervisor with **Withdraw** and a reason.
-When every auditor has made their statement and every question is answered, the lead auditor
-selects **Sign report**, reads **What you sign**, writes the **Summary and conclusions**, enters
-**Your password** and selects **Sign report**. The audit, its checklist, what was examined, its
-files and its findings then no longer change, and the report lists what was examined and the files
-with their checksums. The application sends no notice, so tell the manager.
-
-The manager named on the audit selects **Acknowledge report**, reads it and signs with their
-password. Under each finding, audit staff or the manager select **Raise a nonconformance** or **Link
-a record** for one that exists, or a supervisor selects **Start a CAPA**; the record is then worked
-on its own page (journeys 7 and 16). When the action is carried out and checked, an auditor named on
-the audit or a supervisor, not the manager, selects **Close finding** and records **What was carried
-out and how it was checked**. A finding whose class needs corrective action closes only with a
-record linked, which need not be closed first. **Audit findings** with **Show** set to **Response
-overdue** lists the findings past their response date. The audit closes when its report is
-acknowledged and every finding is closed.
-
-For a management review, any staff member selects **Audit summary** on the Internal audits list. It
-counts, over the last twelve months, each programme's items by the state of their parts, the audits
-started and the reports signed by month, the findings of those reports by class and by area, and
-the open findings past their response date, which **Overdue findings** lists on Audit findings.
-
-## Client journeys
-
-### 20. Sign in and see open tickets
-
-The portal home offers services and lists open tickets, including those waiting for you. Choose
-**Tickets** for the fuller list. Access depends on the organization and sites assigned to your
-account. A restricted ticket appears only to the client account that raised it.
-
-### 21. Raise a ticket
-
-Select a service, such as **Request a pickup**, or use **New ticket** for another topic. Choose
-a site when asked. Fill the required details, include an order or sample number in **Your
-reference** if relevant and send. Keep the ticket number for follow-up. If a form is still
-available, **Request again** on a previous ticket starts another with eligible answers copied.
-Check them and enter any dates, times, confirmations or patient details again.
-
-### 22. Follow a ticket and reply
-
-Open a ticket to see its status, the conversation and any form details, files or references
-shared with you. Send a reply to answer the laboratory. Replying to a resolved ticket or one
-waiting for you returns it to the laboratory. To continue a closed ticket, select **New
-follow-up ticket**. The new record links back to the closed one.
+Sign in at `/accounts/login/` with the account the laboratory issued; there is no public
+sign-up. Users can add an authenticator app and save recovery codes from the account menu. Where
+the laboratory requires a second factor of their account, they set it up at sign-in before
+anything else. Password resets and emailed sign-in codes depend on the deployment's email
+settings; the demonstration sends no email.
+
+Saving a change to an account or a role, the session limits or the second-factor rule asks the
+person for their password again, and a code where their account has an authenticator app, unless
+they confirmed in that browser in the last 5 minutes (Confirm it is you).
+
+Sessions end after a period without activity and after a longest session, both set by the
+administrator on Security settings, separately for staff and client portal accounts. Pages warn
+before signing out and offer Stay signed in. Each person sees where their account is signed in
+from the account menu and signs out the sessions they do not recognize. Sign-in history, also in
+the account menu, lists their own recent sign-ins, sign-outs and failed attempts. A new client
+organization form keeps what was typed when a limit signs the person out and gives it back once
+after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-limits-behind-a-proxy)
+
+## Setting up a laboratory
+
+1. On a fresh database run `migrate`, `collectstatic` and `setup_lab` with the laboratory's name
+   and the first administrator ([README](../README.md#set-up-your-laboratory)). The command
+   creates the laboratory, the six role groups and the administrator, who also has Staff and
+   Superuser status.
+2. Sign in as that administrator. In **Laboratory profile** enter the address, phone, email and
+   website, upload a logo, record the certificates the laboratory holds and the laboratory
+   director, and name the security and privacy contacts (also reachable from **Security
+   settings**). Each change to a contact asks for a reason.
+3. In **Security settings** read what protects sign-in and sessions in this deployment, set the
+   session limits for staff and client portal accounts, and choose which accounts must have a
+   second sign-in factor.
+4. Enter the laboratory's own statement of how long electronic records are kept in **Record
+   retention** (edited in the admin console). The statement schedules nothing.
+5. In **Accounts & roles** (the admin console) create the staff accounts and give each its roles.
+6. Run `run_scheduled_jobs` every few minutes from the host's scheduler so notices are retried
+   and kept typing is removed on time ([Scheduled jobs](operations.md#scheduled-jobs)). The
+   **Scheduled jobs** page shows each job's last run.
+
+## Client organizations and portal access
+
+Laboratory supervisors, Client services staff and Administrators create and change these records;
+every staff role reads them.
+
+1. In **Client organizations** select **New organization**. Only the name is required. Add the
+   type (practice, producer, animal owner, agency and so on), an account code, a parent
+   organization such as a practice group, an account owner among the staff, and the mailing
+   address. Search matches the name, account code, email, phone and city. **More filters** narrows
+   by organization type and state, and finds organizations with no active contact.
+2. On the organization's page add **sites** (a clinic, a farm or premises, a field or collection
+   site) and **contacts**. A contact needs an email address or a phone number, has
+   responsibilities that route work, and may serve listed sites or, with none listed, the whole
+   organization. A contact is a record, not a sign-in account.
+3. A superuser creates the organization's portal accounts with **Add portal account**. Select
+   **Set access** on an account to link a contact and to choose whether it sees the whole
+   organization or listed sites. For access needed only for a while, set **Last day of this
+   access (optional)**; after that day ends in the laboratory's time zone the account sees only
+   what it sent itself. Changing access that was saved before asks for a reason.
+4. Select **Timeline** on the organization's page to read every recorded change to the
+   organization, its sites, contacts and portal access, with who made it and why.
+
+Changes need a reason where a record exists already, and are refused when someone else changed
+the record after the form was opened. An organization, site or contact is deactivated, not
+deleted, and stays readable with its history.
+
+## What a portal account sees
+
+A portal account signs in at the same page and lands on the portal home. It shows the
+organization's details, the sites and contacts that the account's access allows, and the
+laboratory's name, address and contact details. The account cannot change any of it; it asks the
+laboratory. An account with no access set, or after its last day, sees no sites and only the
+contacts who serve the whole organization. Staff-only notes and site instructions are never
+shown. The portal has a top navigation bar and no sidebar.
+
+## Announcements
+
+Administrators publish notices from **Announcements** for staff (the dashboard), clients (the
+portal home) or the sign-in page. A notice has a title, a message, an importance and an optional
+start and end time. Status (Scheduled, Showing, Ended or Withdrawn) is worked out from the times
+and cannot be set by hand. **Withdraw** stops a notice at once and cannot be undone. The sign-in
+page is public: put nothing about clients or the laboratory's operations there.
+
+## Account administration
+
+Only an account with Staff and Superuser status opens **Accounts & roles**. There a superuser
+creates and changes accounts (name, email, organization for a portal account, roles, Active),
+sets a person's password, ends sessions and removes a lost authenticator. A role group's page
+holds its permissions; its members are chosen on each account's page.
+Every save asks for confirmation (Confirm it is you) and is recorded with the values before and
+after, never a password.
+
+- **Deactivate** an account instead of deleting it. The page shows what the account holds, asks
+  for a reason, ends every session of the account and records what it held. Roles and portal
+  access stay on a deactivated account and give nothing until it is made active again.
+- **End sessions** ends every session of an account without deactivating it, with a reason.
+- **Mark a password as compromised** when someone else may know it: its sessions end, the
+  password no longer signs the account in on its own, and the person must choose a new one.
+- Where the deployment sends email, the account holder is told when an authenticator app is added
+  or removed, when recovery codes are issued, and when a superuser marks their password.
 
 ## Time zones and notifications
 
-Forms and pages use the deployment's time zone. Its business calendars use the same zone.
-The laboratory profile records the zone selected at setup. An administrator can synchronize the
-profile copy with `setup_lab --sync-timezone`.
+Forms and pages use the deployment's time zone (`TIME_ZONE`). The laboratory profile records the
+zone selected at setup; an administrator can align the profile's copy with
+`setup_lab --sync-timezone`. Email notices identify the change and tell the recipient to sign in;
+they never carry record content. A notice is recorded with the change and sent after it commits;
+a failure leaves the change in place and the scheduled jobs retry it. With email off, notices are
+recorded as not sent.
 
-When email is configured, a notice identifies the ticket and directs the recipient to sign in.
-Read the message and download files inside the application. Staff can change their own email
-notice preference. The assignee and the team's leads also get a notice when a ticket passes a
-service target. Supervisors get a notice, naming only the trend's number, when a trend rule reaches
-a trend (journey 17), and a CAPA's owner, naming only the two numbers, when a new nonconformance may
-be a recurrence of its problem (journey 18). The demonstration sends no email.
+## The public demonstration
 
-## Laboratory information
-
-Staff can consult the laboratory profile, its recorded certificates, its security and privacy
-contacts, its laboratory director and its retention statement. An administrator keeps the contacts
-current from the profile or from Setup > Security settings, and the laboratory director from the
-profile, giving a reason for each change. Naming a director gives no one any right; controlled
-documents show the name beside approvals. Security settings also lists
-what protects sign-in, sessions and patient information and who sets each item, and there an
-administrator sets after how long without activity, and after how long at most, staff and client
-portal sessions are signed out. Pages warn before signing out and offer Stay signed in. Each
-person sees where their account is signed in, from the account menu, and signs out the sessions
-they do not recognize; Sign-in history, also in the account menu, lists their own recent sign-ins,
-sign-outs and failed attempts. A superuser ends a person's sessions from the admin console, with a reason,
-and marks a password someone else may know as compromised, which ends its sessions and makes the
-person choose a new one.
-Administrators can publish announcements for staff, clients or the sign-in page. Anyone visiting
-sign-in can read an announcement addressed there. The Help drawer describes these audiences and
-the controls on each page. [Product scope and record keeping](product.md#record-keeping-and-laboratory-policy)
+The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
+account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
+`demo_client_services`, `demo_billing`) and two portal accounts. `demo_client` belongs to a
+companion-animal hospital and sees its whole organization; `demo_client_farm` belongs to a dairy
+farm and sees one premises until a last day about three months ahead. The sign-in page lists the
+shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
+database and seeds it again, so nothing entered there lasts ([Public
+demonstration](operations.md#public-demonstration)). Use synthetic data only.

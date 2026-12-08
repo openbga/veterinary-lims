@@ -135,7 +135,7 @@ def test_an_unknown_contact_is_not_found(client, lab, admin, staff):
     client.force_login(admin)
     assert client.get(url).status_code == 404
     assert client.post(url, contact_data()).status_code == 404
-    client.force_login(staff("security-unknown-tech", "technical"))
+    client.force_login(staff("security-unknown-tech", "technologist"))
     assert client.get(url).status_code == 403  # the role is checked first
 
 

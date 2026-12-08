@@ -122,6 +122,8 @@ def client_create(request):
             "page_title": "New client organization",
             "submit_label": "Create organization",
             "form": form,
+            # What was typed is kept when a session limit signs the person out (accounts.kept).
+            "keep": "client-new",
             "crumbs": [("Client organizations", list_url), ("New organization", None)],
             "cancel_url": list_url,
         },

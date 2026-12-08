@@ -22,7 +22,7 @@ def menu_of(combobox):
     return combobox.page.locator(f"[id='{combobox.get_attribute('aria-controls')}']")
 
 
-def open_contact_dialog(page: Page, name: str = "Example Family Clinic"):
+def open_contact_dialog(page: Page, name: str = "Example Companion Animal Hospital"):
     from clients.models import Client
 
     client = Client.objects.get(name=name)
@@ -36,7 +36,7 @@ def open_contact_dialog(page: Page, name: str = "Example Family Clinic"):
 def test_dialog_select_searches_long_lists(page: Page, sign_in_as):
     from clients.models import Client
 
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.goto(reverse("clients:client-list"))
     page.get_by_role("link", name="New organization", exact=True).first.click()
     dialog = page.locator("#vr-form-dialog")
@@ -90,7 +90,7 @@ def test_dialog_short_list_types_ahead_and_accepts_other(page: Page, sign_in_as)
 
 
 def test_filter_bar_select_applies_the_chosen_option(page: Page, sign_in_as):
-    sign_in_as("technical")
+    sign_in_as("technologist")
     page.goto(reverse("clients:client-list"))
     page.get_by_role("button", name="More filters").click()
     state = page.get_by_role("combobox", name="State")
@@ -264,7 +264,7 @@ def test_file_component_names_the_chosen_file_and_accepts_a_drop(page: Page, sig
 
 
 def test_clear_button_and_keys_reset_a_filter_and_an_optional_dialog_field(page: Page, sign_in_as):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     # A filter select: the x (shown on hover) and Delete return it to its "Any ..." choice; the
     # filter still waits for Apply.
     page.goto(reverse("clients:client-list"))

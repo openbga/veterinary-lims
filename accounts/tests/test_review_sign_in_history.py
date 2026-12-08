@@ -220,7 +220,7 @@ def test_inactive_jobs_account_records_its_refusal_without_starting_a_session(cl
 
 @pytest.mark.parametrize("step", ["password", "second_factor"])
 def test_reauthentication_lockout_records_the_step_checked(client, make_user, settings, step):
-    user = make_user("review-reauth-limits", "technical")
+    user = make_user("review-reauth-limits", "technologist")
     client.force_login(user)
     if step == "second_factor":
         secret = generate_totp_secret()
@@ -285,7 +285,7 @@ def test_each_audience_reads_only_its_own_entries(client, make_user, role):
 def test_held_sessions_return_to_the_required_step(client, make_user, gate):
     from accounts import compromised
 
-    user = make_user("review-held-person", "technical")
+    user = make_user("review-held-person", "technologist")
     if gate == "second-factor":
         require(staff=True)
         assert sign_in(client, user).status_code == 302
@@ -323,7 +323,7 @@ def test_shared_notice_reflects_the_account_when_the_page_is_read(
         module, reader = signin_history, "recent"
     else:
         module, reader = session_list, "reading"
-    user = make_user("review-published", "technical")
+    user = make_user("review-published", "technologist")
     client.force_login(user)
     original = getattr(module, reader)
 
@@ -347,7 +347,7 @@ def test_shared_notice_reflects_the_account_when_the_page_is_read(
 def test_history_window_independently_of_the_entry_limit(client, make_user):
     from accounts.models import SignInEvent
 
-    user = make_user("review-cutoff", "technical")
+    user = make_user("review-cutoff", "technologist")
     client.force_login(user)
     now = timezone.now()
     recent = SignInEvent.objects.create(
@@ -368,7 +368,7 @@ def test_history_window_independently_of_the_entry_limit(client, make_user):
 def test_bounded_page_queries_and_warning_at_full_capacity(client, make_user):
     from accounts.models import SignInEvent
 
-    user = make_user("review-full-history", "technical")
+    user = make_user("review-full-history", "technologist")
     client.force_login(user)
     now = timezone.now()
     SignInEvent.objects.bulk_create(
@@ -395,7 +395,7 @@ def test_bounded_page_queries_and_warning_at_full_capacity(client, make_user):
 def test_empty_state_for_a_reading_without_events(rf, make_user):
     from accounts.session_views import sign_in_history_page
 
-    user = make_user("review-pre-upgrade", "technical")
+    user = make_user("review-pre-upgrade", "technologist")
     request = rf.get("/account/sign-ins/")
     request.user = user
     from django.contrib.sessions.middleware import SessionMiddleware
@@ -409,7 +409,7 @@ def test_empty_state_for_a_reading_without_events(rf, make_user):
 def test_browser_description_is_classified_before_display(make_user):
     from accounts.models import SignInEvent
 
-    user = make_user("review-browser-label", "technical")
+    user = make_user("review-browser-label", "technologist")
     description = "Review & Research <Synthetic-Device> Firefox/140.0 Windows NT"
     http = Client(HTTP_USER_AGENT=description, REMOTE_ADDR="192.0.2.40")
     assert sign_in(http, user).status_code == 302
@@ -511,7 +511,7 @@ def test_emailed_code_and_second_factor_have_one_start_after_both_steps(
     from accounts.models import SignInEvent
 
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("review-email-second", "technical")
+    user = make_user("review-email-second", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     recoveries = RecoveryCodes.activate(user).get_unused_codes()
@@ -570,7 +570,7 @@ def test_a_replacement_django_session_with_no_steps_has_an_unknown_factor(make_u
     from accounts.models import AccountSession, SignInEvent
     from accounts.sessions import SESSION_KEY
 
-    user = make_user("review-new-session-proof", "technical")
+    user = make_user("review-new-session-proof", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     http = Client(HTTP_USER_AGENT="Review browser", REMOTE_ADDR="192.0.2.37")
@@ -592,74 +592,6 @@ def test_a_replacement_django_session_with_no_steps_has_an_unknown_factor(make_u
         ("signed_out", first.pk, "", "signed_in_again"),
         ("signed_in", second.pk, "", ""),
     ]
-
-
-@pytest.mark.django_db(transaction=True)
-def test_upgrade_keeps_preexisting_sessions_and_accepts_the_old_model():
-    from django.db import connection
-    from django.db.migrations.executor import MigrationExecutor
-    from django.utils import timezone
-
-    from accounts.models import AccountSession, SignInEvent, User
-
-    previous = [("accounts", "0008_compromised_password")]
-    executor = MigrationExecutor(connection)
-    latest = executor.loader.graph.leaf_nodes()
-    old_session = executor.loader.project_state(previous).apps.get_model(
-        "accounts", "AccountSession"
-    )
-    executor.migrate(previous)
-    try:
-        user = User.objects.create_user("review-history-upgrade")
-        old_fields = {"user_id": user.pk, "address": "192.0.2.18", "user_agent": "Synthetic Tablet"}
-        opened = old_session.objects.create(**old_fields)
-        ended = old_session.objects.create(
-            **old_fields, ending="signed_out", ended_at=timezone.now()
-        )
-        before = list(old_session.objects.filter(user_id=user.pk).order_by("id").values())
-    finally:
-        MigrationExecutor(connection).migrate(latest)
-
-    after = list(AccountSession.objects.filter(user_id=user.pk).order_by("id").values())
-    assert [record.pop("factor") for record in after] == ["", ""]
-    assert after == before
-    histories = SignInEvent.objects.filter(user_id=user.pk)
-    assert not histories.exists()
-
-    # A process still running 0008 writes all the columns it knows; PostgreSQL supplies factor.
-    mixed = old_session.objects.create(**old_fields)
-    finish = timezone.now()
-    assert (
-        old_session.objects.filter(pk__in=(opened.pk, mixed.pk)).update(
-            ended_at=finish, ending="signed_out"
-        )
-        == 2
-    )
-    columns = ("session", "kind", "occurred_at", "factor", "ending", "user_agent", "address")
-    observed = set(histories.values_list(*columns))
-    browser = (old_fields["user_agent"], old_fields["address"])
-    assert observed == {
-        (mixed.pk, "signed_in", mixed.started_at, "", "", *browser),
-        (mixed.pk, "signed_out", finish, "", "signed_out", *browser),
-        (opened.pk, "signed_out", finish, "", "signed_out", *browser),
-    }
-    assert histories.count() == len(observed)
-    assert not histories.filter(session=ended.pk).exists()
-
-    MigrationExecutor(connection).migrate(previous)
-    try:
-        assert SignInEvent._meta.db_table not in connection.introspection.table_names()
-        assert set(old_session.objects.filter(user_id=user.pk).values_list("pk", flat=True)) == {
-            opened.pk,
-            ended.pk,
-            mixed.pk,
-        }
-        while_reversed = old_session.objects.create(**old_fields)
-    finally:
-        MigrationExecutor(connection).migrate(latest)
-    assert not histories.exists()
-    old_session.objects.filter(pk=while_reversed.pk).update(ended_at=finish, ending="signed_out")
-    assert list(histories.values_list("session", "kind")) == [(while_reversed.pk, "signed_out")]
 
 
 def test_session_transition_and_its_history_roll_back_together():
@@ -702,7 +634,7 @@ def test_demo_seed_preserves_sign_in_history_and_reset_restarts_it(monkeypatch):
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
     options = {"announce_accounts": True, "stdout": StringIO()}
     call_command("seed_demo", **options)
-    account = User.objects.get(username="demo_technical")
+    account = User.objects.get(username="demo_technologist")
     browser = Client()
     browser.force_login(account)
     browser.post(reverse("account_logout"))
@@ -714,7 +646,7 @@ def test_demo_seed_preserves_sign_in_history_and_reset_restarts_it(monkeypatch):
     call_command("reset_demo", interactive=False, **options)
     assert not SignInEvent.objects.exists()
     assert not AccountSession.objects.exists()
-    restored = User.objects.get(username="demo_technical")
+    restored = User.objects.get(username="demo_technologist")
     assert restored.credentials_locked
     Client().force_login(restored)
     assert SignInEvent.objects.get().kind == "signed_in"
@@ -757,7 +689,7 @@ def _session_events(row):
 def test_two_simultaneous_browser_sign_ins_each_keep_their_own_start(make_user):
     from accounts.models import SignInEvent, SignInFactor
 
-    account = make_user("history-colleague", "technical")
+    account = make_user("history-colleague", "technologist")
     EmailAddress.objects.create(user=account, email=account.email, verified=True, primary=True)
     first = Client(HTTP_USER_AGENT="Firefox/120", REMOTE_ADDR="192.0.2.31")
     second = Client(HTTP_USER_AGENT="Chrome/120", REMOTE_ADDR="192.0.2.32")
@@ -783,7 +715,7 @@ def test_two_simultaneous_browser_sign_ins_each_keep_their_own_start(make_user):
 def test_concurrent_sign_in_and_deactivation_account_for_each_session(make_user):
     from accounts.models import SignInEvent
 
-    account = make_user("history-retiring", "technical")
+    account = make_user("history-retiring", "technologist")
     EmailAddress.objects.create(user=account, email=account.email, verified=True, primary=True)
     earlier = Client()
     earlier.force_login(account)
@@ -834,7 +766,7 @@ def test_concurrent_sign_in_and_deactivation_account_for_each_session(make_user)
 def test_simultaneous_sign_out_and_admin_ending_leave_one_ending(make_user):
     from accounts.models import SignInEvent
 
-    account = make_user("history-signing-out", "technical")
+    account = make_user("history-signing-out", "technologist")
     owner = make_user("history-finishing-sessions", is_staff=True, is_superuser=True)
     member, admin = Client(), Client()
     member.force_login(account)
@@ -861,7 +793,7 @@ def test_longest_session_ending_uses_the_deadline_in_history(make_user):
     from accounts.models import SignInEvent
     from core.models import SessionLimit
 
-    user = make_user("history-overall-limit", "technical")
+    user = make_user("history-overall-limit", "technologist")
     SessionLimit.objects.create(audience="staff", inactivity_minutes=30, maximum_hours=12)
     browser = Client()
     browser.force_login(user)
@@ -878,13 +810,44 @@ def test_longest_session_ending_uses_the_deadline_in_history(make_user):
 
 @pytest.mark.django_db(transaction=True)
 def test_history_keeps_the_ending_when_a_refused_changes_limit_was_lengthened(make_user):
-    from tests.test_review_session_limits_confirm3 import finish, refused_request
+    from django.contrib.auth import SESSION_KEY as AUTH
+    from django.contrib.messages.storage.fallback import FallbackStorage
+    from django.db import transaction
+    from django.test import RequestFactory
 
     from accounts.models import SignInEvent
+    from core.models import SessionLimit
 
-    user = make_user("history-changed-limit", "technical")
-    request, row, _ = refused_request(user)
-    finish(request)
+    user = make_user("history-changed-limit", "technologist")
+    # A write refused because the session was idle past a limit that another administrator then
+    # lengthened: the ending recorded is the refusal, whatever the limit is by the time it ends.
+    browser = Client()
+    browser.force_login(user)
+    row = AccountSession.objects.get(pk=browser.session[sessions.SESSION_KEY])
+    policy = SessionLimit.objects.create(audience="staff", inactivity_minutes=5, maximum_hours=12)
+    request = RequestFactory().post("/")
+    request.user, request.session = user, browser.session
+    request._messages = FallbackStorage(request)
+    hour, minute = timedelta(hours=1), timedelta(minutes=1)
+    AccountSession.objects.filter(pk=row.pk).update(
+        started_at=Now() - hour, last_active_at=Now() - 10 * minute
+    )
+    row.refresh_from_db()
+    uid, start, last, _, now, minutes, hours = sessions._read(str(row.pk), user)
+    request.account_session = sessions.SessionState(
+        str(row.pk), uid, start, last, now, minutes * minute, hours * hour
+    )
+    token = sessions._current.set((user.pk, str(row.pk)))
+    try:
+        with transaction.atomic():
+            assert not sessions.hold_acting_session(user.pk)
+    finally:
+        sessions._current.reset(token)
+    SessionLimit.objects.filter(pk=policy.pk).update(inactivity_minutes=30)
+    response = sessions.SessionLimitMiddleware(lambda request: None).process_exception(
+        request, sessions.SessionEnded()
+    )
+    assert response.status_code == 302 and AUTH not in request.session
     row.refresh_from_db()
     assert row.ending == AccountSession.Ending.CHANGE_REFUSED
     assert _session_events(row)[1:] == [
@@ -893,7 +856,7 @@ def test_history_keeps_the_ending_when_a_refused_changes_limit_was_lengthened(ma
 
 
 def test_shared_html_omits_other_visitors_browser_and_address_everywhere(make_user):
-    user = make_user("review-shared-output", "technical", credentials_locked=True)
+    user = make_user("review-shared-output", "technologist", credentials_locked=True)
     first = Client(
         HTTP_USER_AGENT="Synthetic Earlier Device OPR/12 Linux", REMOTE_ADDR="192.0.2.142"
     )

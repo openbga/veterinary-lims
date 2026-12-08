@@ -63,7 +63,7 @@ def test_policy_role_revision_reason_and_audit_atomicity(staff):
         statement="Lab-approved schedule",
         reason="Record policy",
     )
-    wrong = staff("policy_technical", "technical")
+    wrong = staff("policy_technical", "technologist")
     wrong.is_superuser = True
     wrong.save()
     with pytest.raises(PermissionDenied):
@@ -82,7 +82,7 @@ def test_policy_role_revision_reason_and_audit_atomicity(staff):
 def test_staff_reads_statement_and_owner_admin_rejects_stale_changes(client, staff):
     actor = owner(staff)
     lab = Lab.objects.create(name="Synthetic policy lab")
-    reader = staff("policy_reader", "technical")
+    reader = staff("policy_reader", "technologist")
     client.force_login(reader)
     url = reverse("record-retention")
     page = client.get(url)

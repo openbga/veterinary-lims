@@ -1,6 +1,6 @@
 """Sign-offs: one person's signature on one record, kept as history (core.models.SignOff).
 
-A module that asks for a signature (controlled documents: documents.services) decides who may
+A module that asks for a signature (the release of a report, say) decides who may
 sign and checks the password entered again at signing (accounts.confirmation via the module's
 form), holds the acting account (accounts.acting.hold_actor) and locks its record, and then calls
 sign() in the same transaction as the change the signature makes and its audit event.

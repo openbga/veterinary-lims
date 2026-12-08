@@ -62,7 +62,7 @@ def mark_in_admin(page: Page, person):
 def test_a_marked_password_is_replaced_before_anything_else(page: Page, view, live_server):
     from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 
-    person = make_user("e2e_marked", PASSWORD, "technical")
+    person = make_user("e2e_marked", PASSWORD, "technologist")
     secret = generate_totp_secret()
     TOTP.activate(person, secret)
     make_owner()
@@ -82,7 +82,7 @@ def test_a_marked_password_is_replaced_before_anything_else(page: Page, view, li
     expect(page.locator(".vr-thumbbar")).to_have_count(0)
     assert page.evaluate(OVERFLOW) <= 0
     # Another page sends the person back here.
-    page.goto("/requests/")
+    page.goto("/clients/")
     expect(page).to_have_url(re.compile(r"/account/new-password/$"))
 
     main = page.get_by_role("main")
@@ -98,8 +98,8 @@ def test_a_marked_password_is_replaced_before_anything_else(page: Page, view, li
     main.get_by_role("button", name="Save new password").click()
     expect(page.get_by_text("Your new password is saved.")).to_be_visible()
     expect(page).not_to_have_url(re.compile(r"/account/new-password/$"))
-    page.goto("/requests/")
-    expect(page).to_have_url(re.compile(r"/requests/$"))
+    page.goto("/clients/")
+    expect(page).to_have_url(re.compile(r"/clients/$"))
     assert page.console_errors == []
 
     person.refresh_from_db()
@@ -110,7 +110,7 @@ def test_a_marked_password_is_replaced_before_anything_else(page: Page, view, li
 
 
 def test_the_marked_password_alone_is_signed_out_with_what_to_do(page: Page, live_server):
-    person = make_user("e2e_alone", PASSWORD, "technical")
+    person = make_user("e2e_alone", PASSWORD, "technologist")
     make_owner()
     sign_in(page, "e2e_owner", OWNER_PASSWORD)
     expect(page.get_by_role("heading", level=1)).to_be_visible()

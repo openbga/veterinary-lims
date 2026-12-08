@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def manager(make_user):
-    return make_user("manager", "account_manager")
+    return make_user("manager", "client_services")
 
 
 @pytest.mark.parametrize("role", MANAGERS)
@@ -73,7 +73,7 @@ def test_every_service_refuses_accounts_without_a_client_manager_role(
 
 
 def test_inactive_manager_is_refused(make_user):
-    actor = make_user("former", "account_manager")
+    actor = make_user("former", "client_services")
     actor.is_active = False
     actor.save()
     with pytest.raises(PermissionDenied):

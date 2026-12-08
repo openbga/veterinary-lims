@@ -22,11 +22,17 @@ pytestmark = pytest.mark.django_db(transaction=True)
 # The starting limits, for staff and for the client portal (core.session_limits.DEFAULTS).
 INACTIVITY = timedelta(minutes=30)
 LONGEST = timedelta(hours=12)
-STAFF = "demo_account_manager"
+STAFF = "demo_client_services"
 PORTAL = "demo_client"
 NOTICE = "You were signed out after 30 minutes without activity. Sign in again to continue."
 INACTIVITY_TEXT = re.compile(
     r"^You will be signed out in [01]:\d\d because there has been no activity\.$"
+)
+# With a form open that keeps what is typed (New client organization), the warning says so too.
+INACTIVITY_KEPT_TEXT = re.compile(
+    r"^You will be signed out in [01]:\d\d because there has been no activity\. "
+    r"If you are signed out, what you have typed in the form is kept for 24 hours and comes back "
+    r"when you sign in again\. Files you chose are not kept\.$"
 )
 LONGEST_TEXT = re.compile(
     r"^Your session reaches its longest length in [34]:\d\d\. "
@@ -201,7 +207,7 @@ def test_the_warning_opens_over_a_form_and_gives_it_back(page: Page, demo):
 
     dialog = warning(page)
     expect(dialog).to_be_visible()
-    expect(dialog).to_have_accessible_description(INACTIVITY_TEXT)
+    expect(dialog).to_have_accessible_description(INACTIVITY_KEPT_TEXT)
     stay = dialog.get_by_role("button", name="Stay signed in")
     expect(stay).to_be_focused()
     stay.click()
@@ -247,8 +253,10 @@ def returns_to(page: Page) -> str:
 
 def test_a_dialog_opened_or_saved_after_the_session_ended_goes_to_sign_in(page: Page, demo):
     """The server decides, whatever the page believes: a form dialog opened, or a dialog's form
-    saved, after the session passed its limit lands on the sign-in page with the notice, set to
-    return to the page the dialog was opened on, and saves nothing."""
+    saved, after the session passed its limit lands on the sign-in page with the notice and saves
+    nothing. Opening returns to the page the dialog was opened on; a saved form keeps what was
+    typed (New client organization keeps typing) and returns to the form to get it back."""
+    from accounts.models import KeptDraft
     from clients.models import Client
 
     clients = reverse("clients:client-list")
@@ -270,5 +278,6 @@ def test_a_dialog_opened_or_saved_after_the_session_ended_goes_to_sign_in(page: 
     dialog.get_by_role("button", name="Create organization").click()
     page.wait_for_url(re.compile(r"/accounts/login/"))
     expect(page.get_by_text(NOTICE)).to_be_visible()
-    assert returns_to(page) == "/clients/"
+    assert returns_to(page) == "/clients/new/"
     assert not Client.objects.filter(name="Example Late Clinic").exists()
+    assert KeptDraft.objects.get().values["name"] == "Example Late Clinic"

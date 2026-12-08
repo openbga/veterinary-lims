@@ -255,7 +255,11 @@ def seed_records(ctx):
     actor = User.objects.get(username=SEED_ACTOR)
     ctx.created["clients"] = _seed_clients(actor)
     for username, last_name, email, account, contact_email, site_codes in DEMO_PORTAL_ACCOUNTS:
-        client = Client.objects.get(account_number=account)
+        client = Client.objects.filter(account_number=account).first()
+        if client is None:
+            # The database held other organizations before the seed, so it created none of its
+            # own (_seed_clients): there is no demonstration organization to open a portal for.
+            continue
         fields = portal_account_fields(username, last_name, email)
         portal_user, new = User.objects.get_or_create(
             username=fields.pop("username"), defaults={**fields, "client": client}

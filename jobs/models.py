@@ -120,7 +120,6 @@ class JobSettings(models.Model):
         on_delete=models.PROTECT,
         related_name="+",
     )
-    revision = models.PositiveIntegerField(default=1)
 
     class Meta:
         verbose_name = "scheduled job settings"

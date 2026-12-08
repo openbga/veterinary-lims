@@ -4,196 +4,146 @@
     "security-settings"
   ],
   "title": "Security settings",
-  "purpose": "See the laboratory's security and privacy contacts, set the session limits, who must have a second sign-in factor and whether staff confirm it is them before revealing patient information, and see what protects sign-in, sessions and patient information here, with who sets each part.",
-  "summary": "Your security and privacy contacts, the session limits and sign-in rules you set, and what protects sign-in, sessions and patient information here. Only the admin role can open this page.",
+  "purpose": "See what protects sign-in, sessions and records in this deployment, and who sets each part; the Administrator role sets the session limits, the second sign-in factor rule and the security and privacy contacts here.",
+  "summary": "What protects sign-in, sessions and records in this deployment, and where each setting is changed. Only the Administrator role can open this page and change the settings on it.",
   "tasks": [
     {
-      "title": "Record or change a contact",
+      "title": "Change how long a session lasts",
       "steps": [
-        "Under Security and privacy contacts select [[Security contact]] or [[Privacy contact]].",
-        "Enter the name or office and any title, email and phone, explain why in [[Reason]] and select [[Save changes]]."
-      ]
-    },
-    {
-      "title": "Change when sessions are signed out",
-      "steps": [
-        "Under Session limits select [[Staff]] or [[Client portal]].",
-        "Set [[Sign out after no activity for]] (5 to 60 minutes) and [[Longest session]] (1 to 24 hours), explain why in [[Reason]] and select [[Save changes]]."
+        "In the [[Session limits]] panel, select [[Staff]] or [[Client portal]].",
+        "Set the minutes without activity and the longest session in hours, write the reason and save."
       ]
     },
     {
       "title": "Require a second sign-in factor",
       "steps": [
-        "Under Second sign-in factor select [[Edit]].",
-        "Tick the accounts that must have one, explain why in [[Reason]] and select [[Save changes]]. It applies at each account's next sign-in."
+        "In the [[Second sign-in factor]] panel, select [[Edit]].",
+        "Check the accounts that must have one, write the reason and select [[Save changes]]."
       ]
     },
     {
-      "title": "Ask staff to confirm before revealing patient information",
+      "title": "Name the security or privacy contact",
       "steps": [
-        "Under Revealing patient information select [[Edit]].",
-        "Tick [[Confirm it is you before the first reveal in a session]], explain why in [[Reason]] and select [[Save changes]]."
+        "In the contacts panel, select [[Security contact]] or [[Privacy contact]], enter the details and a reason, and save."
       ]
     },
     {
-      "title": "Find out who sets a protection",
+      "title": "Find where a setting is changed",
       "steps": [
-        "Find the setting in its group (Sign-in, Sessions, Patient information or Connection) and read [[Set by]].",
-        "A deployment setting names its environment variable. Ask whoever runs the deployment to change it."
+        "Find the setting in the Sign-in, Sessions, Records and history or Connection panels.",
+        "Read the [[Set by]] column. It names the page, the configuration or the deployment setting that decides it."
       ]
     }
   ],
   "good_to_know": [
-    "You change the contacts, the session limits, the second-factor rule and the confirmation before revealing here, each with a reason; all but the contacts ask you to confirm it is you.",
-    "A shorter limit applies from each session's next request: a session already idle longer is signed out then.",
-    "A second-factor rule applies at each account's next sign-in; sessions it did not cover at sign-in are not interrupted.",
-    "Values are read from the running application each time the page opens. The page does not rate the deployment or say whether it meets any rule.",
-    "Staff see the contacts on the laboratory profile. Client portal accounts do not see them."
+    "Each value is read from the running application when the page opens. The page states what is in force; it does not rate the deployment or say whether it meets any rule.",
+    "Only the session limits, the second sign-in factor rule and the two contacts are changed here. Every other value is changed where Set by says.",
+    "Saving a session limit or the second sign-in factor rule asks you to confirm it is you, unless you confirmed recently in this browser. Every change needs a reason.",
+    "A new second sign-in factor rule applies at each account's next sign-in. Sessions the rule did not cover are not interrupted."
   ],
   "sections": [
     {
-      "title": "Access",
-      "paragraphs": [
-        "Only the admin laboratory role can open this page, and the Setup menu lists it only for that role. Other staff roles, client portal accounts and a superuser without a laboratory role are refused. Every staff role reads the contacts on the laboratory profile instead."
-      ]
-    },
-    {
       "title": "Security and privacy contacts",
       "paragraphs": [
-        "The person or office your laboratory names for questions about the security of its systems and the person or office it names for the privacy of patient information, as the laboratory records them. The application checks nothing against them and sends them nothing."
+        "The people or offices the laboratory names as its security contact and its privacy contact. Nothing in the application is checked against them and they give no account any right. The page returns here after saving a contact opened from this page."
       ],
       "items": [
         {
-          "label": "Contact",
-          "description": "Security contact or Privacy contact. The name opens the contact's form; after saving or cancelling you return to this page. It is plain text when the laboratory is not set up yet."
-        },
-        {
-          "label": "Name or office",
-          "description": "The person or office. Not recorded when the contact has never been saved or was cleared."
-        },
-        {
-          "label": "Title or role, Email, Phone",
-          "description": "As recorded, or a dash when blank. The email address opens your mail program."
+          "label": "Contact, Name or office, Title or role, Email, Phone",
+          "description": "As recorded; Not recorded when a contact has never been set. The Contact name opens the contact form for the Administrator role when a laboratory is set up."
         }
       ]
     },
     {
       "title": "Session limits",
-      "paragraphs": [
-        "After how long without activity a session is signed out, and how long a session may last at most, for staff accounts and for client portal accounts. Saving either audience's limits asks you to confirm it is you (your password, and a code if you have an authenticator app) unless you did in this browser in the last 5 minutes. Limits never saved show the starting values, 30 minutes and 12 hours. The server checks both on every request; a page warns 2 minutes before signing out for no activity, with Stay signed in, and 5 minutes before the longest session ends.",
-        "Opening a page, saving, searching or Stay signed in counts as activity. Reading or typing on a page does not. Signing in again returns to the page. When a limit signs a person out, what they were typing in a ticket's reply, note or logged contact, a new ticket logged by staff, a portal reply, a new portal ticket or a nonconformance form is kept for 24 hours, for them in that browser only, and comes back in that form when they sign in again (a nonconformance form's save is refused if the record changed since); typing in other forms is lost. The admin console does not warn before signing out."
-      ],
       "items": [
         {
           "label": "Accounts",
-          "description": "Staff or Client portal. The name opens that audience's form; after saving or cancelling you return to this page. A portal account follows the Client portal limits and every other account the Staff limits, as the account is when each request arrives."
+          "description": "Staff or Client portal. The name opens the limits form for the Administrator role."
         },
         {
           "label": "Sign out after no activity for",
-          "description": "Minutes, from 5 to 60."
+          "description": "Minutes, from 5 to 60. Before limits are saved the starting value is 30 minutes."
         },
         {
           "label": "Longest session",
-          "description": "Hours, from 1 to 24, counted from sign-in whatever the activity. Nothing extends it."
+          "description": "Hours, from 1 to 24, counted from sign-in whatever the activity. Before limits are saved the starting value is 12 hours."
+        },
+        {
+          "label": "Footer note",
+          "description": "Pages warn 2 minutes before signing out for no activity, with Stay signed in, and 5 minutes before the longest session ends; the admin console does not warn."
         }
       ]
     },
     {
       "title": "Second sign-in factor",
-      "paragraphs": [
-        "Which accounts the laboratory requires to have a second sign-in factor (an authenticator app, with recovery codes), as the rule stands when the page opens. Nothing is required until the rule is first saved. Edit opens the rule's form; after saving or cancelling you return to this page. Saving it asks you to confirm it is you, as for the session limits.",
-        "Whether the rule covers an account is decided when it signs in. An account it covers without an authenticator app is sent to Set up a second sign-in factor after signing in and opens nothing else first. A session the rule did not cover at sign-in is not interrupted; a session it covered is sent to set one up whenever its account has none while the rule still covers it. Recovery codes alone do not count."
-      ],
       "items": [
         {
-          "label": "Accounts",
-          "description": "Every staff account; Staff with these roles; Staff who can view patient information; Accounts that can open the admin console; Client portal accounts."
+          "label": "Accounts / Second factor",
+          "description": "One row for each part of the rule: Every staff account, Staff with these roles (named when any is chosen), Accounts that can open the admin console, Client portal accounts. Each shows Required or Not required. Nothing is required until a rule is saved."
         },
         {
-          "label": "Second factor",
-          "description": "Required (with the roles chosen, for the roles row) or Not required."
+          "label": "Edit",
+          "description": "Administrators only. Opens the second sign-in factor rule form."
         },
         {
-          "label": "Active accounts required to have one",
-          "description": "Under the table once the rule covers anyone: how many active accounts it covers now and how many of them have no authenticator app yet."
+          "label": "Footer note",
+          "description": "When the rule covers active accounts, the number required to have a factor and how many of them have none yet. An account required to have a factor and without one sets it up at its next sign-in and reaches nothing else first."
         }
       ]
     },
     {
-      "title": "Revealing patient information",
+      "title": "What is in force",
       "paragraphs": [
-        "Whether staff confirm it is them before the first reveal of patient information in each session, as the setting stands when the page opens. Nothing is asked until it is first saved. Edit opens its form; after saving or cancelling you return to this page. Saving it asks you to confirm it is you, as for the session limits.",
-        "When it is asked, the first Reveal of a patient-information value or Reveal key of a person-level link in a browser session sends the person to Confirm it is you (their password and, where they have an authenticator app, a code from it or a recovery code (an account without a password gives the code alone)) before anything is shown. Later reveals in that sign-in are not asked; a new sign-in asks again. A confirmation they gave in that session in the last 5 minutes for another change counts; signing in does not. It is not asked before a search by a person-level key or for what client portal accounts see. Each reveal is recorded either way."
+        "Four panels list the settings read from the running deployment: Sign-in, Sessions, Records and history, and Connection. Each is a table with the columns Setting, In force, Set by and Details. Set by says where the value is changed: This release, Application configuration, Deployment setting (with the setting's name), Each person, Accounts & roles, Not available yet, Session limits, above, or Second sign-in factor, above (the panels on this page). A setting a deployment changed from this release's configuration says Changed in the application configuration and names what to check."
       ],
       "items": [
         {
-          "label": "Confirm it is you before the first reveal in a session",
-          "description": "Asked once in each session, or Not asked."
+          "label": "Sign-in",
+          "description": "New accounts, Passwords, Second sign-in factor, Changing the second factor, Changing access and security settings, Failed sign-ins, Sign-in with an emailed code, Record of sign-ins, Sign-in history."
+        },
+        {
+          "label": "Sessions",
+          "description": "Sign-out after a period without activity, Longest session, Closing the browser, Deactivating an account, A new password, Where you are signed in, Ending a person's sessions, A password marked as compromised, Pages kept by the browser, Typing at a sign-out, Session cookie."
+        },
+        {
+          "label": "Records and history",
+          "description": "Change history, Access records, Kept out of."
+        },
+        {
+          "label": "Connection",
+          "description": "HTTPS and Content security policy."
+        },
+        {
+          "label": "About this page",
+          "description": "Says that each value is read from the running application when the page opens, explains Set by, and states that the page does not rate the deployment or say whether it meets any rule or standard."
         }
       ]
     },
     {
-      "title": "Groups of settings",
-      "paragraphs": [
-        "Sign-in: how accounts are created, the password rule (15 characters, or 8 for accounts the second-factor rule covers, which it names as the rule stands now), the second sign-in factor (Optional, or whom the rule above requires it of) with the number of active staff and client portal accounts that have one, what changing the second factor asks for, what Changing access and security settings asks for (the person's password, and their second factor where they have one, again before saving a change to an account or a role in the admin console, or to the session limits, the second-factor rule or the confirmation before revealing patient information here, unless they gave them in that browser in the last 5 minutes; ending an account's sessions does not ask), the limit on failed sign-ins (counted in the database, so every server process counts the same attempts), sign-in with an emailed code, where sign-ins are recorded, and the sign-in history the database keeps for each account (what it holds, that no entry can be changed or deleted, that each person reads their own, and that staff who can review access and audit records read every account's in Audit review).",
-        "Sessions: sign-out after a period without activity and the longest session (both from Session limits above), what closing the browser does, what deactivating an account and setting a new password do to its sessions, that each person sees where they are signed in and signs out the others (with where the recorded address comes from behind a proxy), that a superuser ends a person's sessions from the admin console with a reason, what marking a password as compromised does and who marks one, that the browser keeps no copy of the pages, and how the session cookie is sent.",
-        "Patient information: how many active staff accounts can view patient information, Can review access and audit records (how many active staff accounts with a laboratory role hold it, and what its holders read and export in Audit review), Activity review interval (Every so many days, or Not set: holders of that capability set it on Audit review's Reviews tab, where they record and sign each review), how many active ticket form fields are marked as holding patient information, Confirmation before a reveal (from Revealing patient information above: Asked once in each session or Not asked, with what it asks), Can use emergency access (how many active staff accounts with a laboratory role hold it, that emergency access is off while nobody holds it, and what a holder can do with it for 60 minutes after giving a reason: open one restricted ticket they cannot otherwise open, to read it without changing it, and, without the permission to view patient information, reveal the patient information on one ticket), how person-level links and the client portal show it, and where it is kept out of.",
-        "Connection: whether HTTPS is required and which content security policy is in force."
-      ],
+      "title": "History and navigation",
       "items": [
         {
-          "label": "Setting",
-          "description": "What the row is about."
+          "label": "On this page",
+          "description": "Links that jump to each panel."
         },
-        {
-          "label": "In force",
-          "description": "The value the running application uses now, worked out when the page opens. Counts are of active accounts or active fields at that moment."
-        },
-        {
-          "label": "Set by",
-          "description": "Where the value is changed. Session limits, above, Second sign-in factor, above, and Revealing patient information, above: you change it on this page. This release: behaviour written into the application, changed only by a new release. Application configuration: a value in the application's configuration: config/settings.py and config/logging.py in this release, or another settings module a deployment loads instead. Deployment setting: whoever runs the deployment changes it; the environment variable is named under it. Each person: every person decides for their own account. Accounts & roles: a superuser grants it in the administration. Ticket forms: the admin role marks fields on the ticket form setup pages. Not available yet: the application has no such setting."
-        },
-        {
-          "label": "Details",
-          "description": "What the value means in practice, or a dash. Debug mode notes appear when the deployment runs in debug mode, which in this release's configuration turns off the HTTPS redirect and HTTPS-only session cookies. Changed in the application configuration means that what the value depends on differs from this release's, or could not be read: a setting, config/settings.py, config/logging.py or the settings module; the details name it, and the page describes the value no further."
-        }
-      ]
-    },
-    {
-      "title": "History",
-      "items": [
         {
           "label": "History",
-          "description": "The newest 20 changes to the security contact, the privacy contact, the session limits, the second sign-in factor rule and the confirmation before revealing patient information, shown oldest first: Lab contact changed, with the contact it changed and the name before and after; Lab session limits changed, with the accounts they apply to and each value before and after; Lab second factor rule changed, with whom it requires a second factor of and whom it did before; or Lab reveal confirmation changed, with whether the confirmation is asked once in each session or not asked, and what it was before; then the reason given, the time and the administrator who made it. The laboratory profile's history lists the contact changes too."
+          "description": "The 20 most recent changes to the security and privacy contacts, the session limits and the second sign-in factor rule, newest first, each with what changed (and what it was before), the person, the time and the reason. Changes to the laboratory director are not listed here; they are on the laboratory profile. No changes recorded is the empty state."
         }
       ]
     }
   ],
   "sources": [
-    "audit_review/permissions.py",
-    "config/urls.py",
     "core/security_settings_views.py",
     "core/security_settings.py",
-    "accounts/session_list.py",
-    "core/lab_profile.py",
-    "core/lab_profile_views.py",
-    "core/models.py",
-    "core/templatetags/navigation.py",
-    "templates/core/security_settings.html",
-    "templates/core/_contacts_panel.html",
-    "tests/test_security_settings_pages.py",
     "core/session_limits.py",
-    "templates/core/_session_limits_panel.html",
-    "accounts/sessions.py",
-    "tests/test_session_limits.py",
-    "accounts/kept.py",
     "core/second_factor.py",
-    "templates/core/_second_factor_panel.html",
-    "tests/test_second_factor_rule.py",
+    "core/lab_profile.py",
     "accounts/confirmation.py",
-    "core/reveal_confirmation.py",
-    "templates/core/_reveal_confirmation_panel.html",
-    "tests/test_reveal_confirmation_rule.py",
-    "desk/emergency.py"
+    "templates/core/security_settings.html",
+    "templates/core/_session_limits_panel.html",
+    "templates/core/_second_factor_panel.html",
+    "templates/core/_contacts_panel.html"
   ]
 }

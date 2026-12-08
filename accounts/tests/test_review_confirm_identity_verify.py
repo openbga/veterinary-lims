@@ -256,7 +256,7 @@ def test_concurrent_allauth_pages_keep_both_successful_factor_records(make_user,
 def test_expiry_at_validation_is_explained_on_each_form(owner, make_user, case, monkeypatch):
     browser = factor_browser(owner)
     password_page(browser)
-    user = make_user("verification-target", "technical")
+    user = make_user("verification-target", "technologist")
     url, headers, data = review_form_case(browser, case, user)
     before = review_snapshot()
     stamp = browser.session[AUTHENTICATION_METHODS_SESSION_KEY][-1]["at"]
@@ -473,7 +473,7 @@ HELD = pytest.mark.xfail(
 def test_final_identity_read_and_audit_share_the_writes_transaction(make_user, case):
     """Observe PostgreSQL transactions on an ordinary, authorized save."""
     editor = make_user("transaction-reader", "admin", is_staff=True, is_superuser=True)
-    subject = make_user("transaction-target", "technical")
+    subject = make_user("transaction-target", "technologist")
     browser = factor_browser(editor)
     password_page(browser)
     url, headers, data = review_form_case(browser, case, subject)
@@ -579,11 +579,19 @@ def test_security_fact_summary_allows_for_an_app_only_account(owner):
     assert fact.value != "Needs the password, and the second factor, again"
 
 
+def strings(value):
+    """Every text in a page's documentation, wherever it sits."""
+    if isinstance(value, str):
+        return [value]
+    items = value.values() if isinstance(value, dict) else value if isinstance(value, list) else []
+    return [text for item in items for text in strings(item)]
+
+
 def test_limits_help_accounts_for_proofs_given_at_different_times(owner, settings):
     from pathlib import Path
 
     # Check the actual remaining window against the unqualified claim in the operator help.
-    # The page's section about confirming describes both these forms and the allauth pages.
+    # The page's help about confirming describes these forms and the allauth pages.
     factor_app(owner)
     browser = factor_browser(owner)
     password_page(browser)
@@ -597,14 +605,14 @@ def test_limits_help_accounts_for_proofs_given_at_different_times(owner, setting
     session.save()
     assert factor_prompt(browser) == {"confirm_password", "confirm_code"}
     help_path = Path(settings.BASE_DIR) / "docs/pages/core/session-limits-form.json"
-    sections = json.loads(help_path.read_text())["sections"]
-    section = next(section for section in sections if section["title"] == "Confirm it is you")
+    page = json.loads(help_path.read_text())
     claim = (
         "Once you have confirmed, neither these forms nor the other pages that ask "
         "(the second sign-in factor rule, and account administration for a superuser) "
         "ask again in this browser for 5 minutes."
     )
-    explanation = " ".join(section["paragraphs"])
+    explanation = " ".join(strings(page))
+    assert "confirm it is you" in explanation.lower()
     assert claim not in explanation or any(
         phrase in explanation.lower()
         for phrase in ("from when", "from the time", "earliest", "earlier proof", "older proof")

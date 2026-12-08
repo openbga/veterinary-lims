@@ -19,8 +19,8 @@ def test_staff_pages_have_the_thumb_bar_and_the_portal_does_not(client, make_use
     bar = re.search(r'<nav class="vr-thumbbar" aria-label="Quick actions">(.*?)</nav>', page, re.S)
     assert bar, "staff pages carry the thumb bar"
     assert 'data-bs-target="#vr-nav"' in bar.group(1)
-    # Find (requests and client organizations), the first phone journey.
-    assert f'href="{reverse("desk:request-find")}"' in bar.group(1)
+    # Find (client organizations), the first phone journey.
+    assert f'href="{reverse("clients:client-list")}"' in bar.group(1)
 
     client.force_login(make_user("portal", client=clinic))
     portal = client.get(reverse("portal:home")).content.decode()
@@ -60,7 +60,7 @@ def test_touch_screens_get_44px_controls_and_no_hover_only_reveals():
 
 
 def test_allauth_hand_written_fields_render_bootstrap_controls(client, make_user):
-    user = make_user("staffer", "technical")
+    user = make_user("staffer", "technologist")
     client.force_login(user)
     page = client.get(reverse("account_email")).content.decode()
     radio = re.search(r'<input[^>]*type="radio"[^>]*>', page).group(0)

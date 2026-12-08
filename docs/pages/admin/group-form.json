@@ -4,66 +4,65 @@
     "admin:auth_group_add",
     "admin:auth_group_change"
   ],
-  "title": "Group permissions",
-  "purpose": "Maintain the capabilities granted to a group of users.",
-  "summary": "Choose which permissions a group grants its members.",
+  "title": "Group",
+  "purpose": "Choose the permissions a group of accounts grants its members, or add a group.",
+  "summary": "Choose the permissions a group grants its members. The six role groups keep their names.",
   "tasks": [
     {
       "title": "Change a group's permissions",
       "steps": [
         "Move permissions between Available permissions and Chosen permissions under [[Permissions]].",
-        "Select [[Save]]."
+        "Select [[Save]], then confirm it is you if asked."
       ]
     },
     {
-      "title": "Grant a capability to a group's members",
+      "title": "Add a group",
       "steps": [
-        "Choose the accounts permission, such as Can view patient information or Can use emergency access, and save. A capability is never implied by a role, including admin."
+        "On [[Add group]], type the [[Name]], choose permissions and select [[Save]]."
       ]
     }
   ],
   "good_to_know": [
-    "Members are added on each user's account, not on this form.",
-    "Built-in group names are read only.",
-    "Changes are recorded in the audit history. A later save by someone else replaces yours.",
-    "Groups cannot be deleted.",
-    "Saving, here or on Add group, asks you to confirm it is you (your password, a code, or both, as the page asks), unless you confirmed in this browser in the last 5 minutes."
+    "Members are added on each account's page, not on this form.",
+    "The names of the six role groups are read only. A new group is never a laboratory role.",
+    "This release defines no capability, so a permission chosen here does not open anything in the application.",
+    "Saving asks you to confirm it is you (your password, a code, or both) unless you did in this browser in the last 5 minutes.",
+    "Groups cannot be deleted. Each save is recorded as an audit event, and a later save by someone else replaces yours."
   ],
   "sections": [
     {
       "title": "Access and fields",
       "paragraphs": [
-        "The administration site requires an active account with Staff status. User and group pages additionally require Superuser status; a laboratory admin role alone or individual model permissions do not open them. These technical flags do not themselves confer operational roles or capabilities."
+        "Requires an active account with Staff and Superuser status, the deployment owner's access. A laboratory role alone, or Django model permissions given to an account or group, do not open it. Staff and Superuser status open this console only: they give no laboratory role and no capability."
       ],
       "items": [
         {
           "label": "Name",
-          "description": "Required unique name, at most 150 characters. On existing built-in laboratory groups the name is read only; other existing group names remain editable."
+          "description": "Required, unique, at most 150 characters. Read only for the six role groups (admin, supervisor, technologist, pathologist, client_services, billing); other groups can be renamed."
         },
         {
           "label": "Permissions",
-          "description": "Optional Available permissions and Chosen permissions with filtering, choose/remove and Choose all/Remove all. The accounts permission Can view patient information is the capability that lets active internal members see patient information; no role grants it by itself. The other capabilities are Can review access and audit records, Can use emergency access, and Can approve procedures, Can approve policies, Can approve forms and Can approve external documents, each of which lets members with a laboratory role approve versions of controlled documents of that type. Permissions do not create laboratory roles for arbitrary group names. Removing a permission waits for any change the group's members are saving at that moment, one member at a time: a member it has not reached yet can still save a change before it, and nothing they save after it has the removed capability. Adding a permission waits for nothing."
+          "description": "Optional. Django model permissions, listed as Available permissions and Chosen permissions with a filter box. They grant the group's members those permissions; the application's own access rules are by role (and by capability, of which this release defines none), so a permission here opens nothing in the application."
         }
       ]
     },
     {
       "title": "Membership and history",
       "paragraphs": [
-        "No user/member selector is on this group form; edit membership on each User. Saves record before/after group snapshots in attributed audit events. There is no original-version token on this form, so a later valid save can replace concurrent edits. Delete is disabled."
+        "There is no member picker on this form: edit membership on each account. Each save records an audit event with the group's name and permissions before and after. The form carries no token for the version it opened, so a later valid save replaces a concurrent edit. Removing a permission waits for changes the group's members are saving at that moment. Delete is not offered."
       ]
     },
     {
       "title": "Confirm it is you",
       "paragraphs": [
-        "Every save of a group, new or existing, asks you, the person signed in, to confirm it is you, unless you already confirmed in this browser in the last 5 minutes. The Confirm it is you section then appears before the buttons, and nothing is saved until what you type there is accepted. Signing in does not count: only confirming again does, and a new sign-in, even in the same browser, starts without one. Once you have confirmed, no page that asks (account administration, and the session limits and second sign-in factor rule on Security settings) asks again in this browser for 5 minutes. A page opened while you were confirmed and saved after the 5 minutes passed asks then.",
-        "Confirming on Confirm your password, or with a code before a change to your own two-factor settings, counts too, once every factor your account has was given there within the last 5 minutes: each counts for 5 minutes from when it was given, so the earlier one runs out first. A confirmation here counts for those pages as well. A new password, or a new or different authenticator app, on your account since you confirmed makes the next save ask again, for both. An account with neither a password nor an authenticator app cannot confirm, so it cannot save here until it sets a password.",
-        "When the confirmation is missing or not accepted, nothing is saved, and no audit event or administration history entry is written; the name and permissions you chose stay on the page. A confirmation accepted while another field is refused is kept: the page shows that field's error without the section, and saving again within the 5 minutes does not ask.",
-        "A password or code not accepted is listed in your own Sign-in history as Re-authentication failed and counts toward the failed sign-in limit; an attempt that limit refuses is listed as Too many failed attempts. What you type in these fields is never stored, logged or put in an audit event, and the administration history does not list it among the changed fields."
+        "Every save of a group, new or existing, asks you, the person signed in, to confirm it is you, unless you already did in this browser in the last 5 minutes. A Confirm it is you section then appears before the buttons, and nothing is saved until what you type there is accepted. Signing in does not count as confirming.",
+        "Once you confirm, no page that asks (these account and role pages, and the session limits and second sign-in factor rule on Security settings) asks again in this browser for 5 minutes. Confirming on the Confirm access page, or with a code before a change to your own two-factor settings, counts too once every factor your account has was given there within the 5 minutes. A new password, or a new or different authenticator app, on your account since you confirmed makes the next save ask again.",
+        "When the confirmation is missing or not accepted, nothing is saved and no audit event is recorded. What you typed in the other fields stays on the page. A password or code not accepted is listed in your own Sign-in history as Re-authentication failed and counts toward the failed sign-in limit. What you type there is never stored, logged or put in an audit event."
       ],
       "items": [
         {
           "label": "Your password",
-          "description": "Shown when your account has a password: your own current password. The help under it says what saving asks for and that you are not asked again in this browser for 5 minutes. Left empty: Enter your password to save this change. Not accepted: Incorrect password. Accepted, but the code is not: Enter your password again with the code (the page does not keep it)."
+          "description": "Shown when your account has a password: your own current password, not the password of the account you are changing. Left empty: Enter your password to save this change. Not accepted: Incorrect password. Accepted, but the code is not: Enter your password again with the code (the page does not keep it)."
         },
         {
           "label": "Authenticator or recovery code",
@@ -71,19 +70,19 @@
         },
         {
           "label": "Too many failed login attempts. Try again later.",
-          "description": "The failed sign-in limit refused your password or code before checking it, after too many that were not accepted. Wait a few minutes, then try again."
+          "description": "The failed sign-in limit refused your password or code before it was checked. Wait a few minutes, then try again."
         },
         {
           "label": "Too many attempts to confirm it is you. Wait a minute, then try again.",
-          "description": "Shown after 10 tries within a minute by your account (the Confirm your password pages count too). Nothing was checked, and the refusal is not listed in Sign-in history."
+          "description": "Shown after 10 tries within a minute by your account. Nothing was checked, and the refusal is not listed in Sign-in history."
         },
         {
           "label": "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first.",
-          "description": "Your account has neither a password nor an authenticator app, so it has nothing to confirm with. Set a password from Change password in the account menu, then save again."
+          "description": "Your account has neither a password nor an authenticator app, so it has nothing to confirm with. Set a password from Change password in the account menu, then try again."
         },
         {
           "label": "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again.",
-          "description": "An authenticator app was added to or removed from your account, or your confirmation ran out, while your save was being checked. Nothing is saved. The section now asks for what your account has: fill it in and save again."
+          "description": "An authenticator app was added to or removed from your account, or your confirmation ran out, while the save was being checked. Nothing is saved. The section now asks for what your account has: fill it in and try again."
         }
       ]
     },
@@ -92,43 +91,32 @@
       "items": [
         {
           "label": "Save",
-          "description": "Asks you to confirm it is you first, unless you did in this browser in the last 5 minutes (see Confirm it is you); so do Save and continue editing and Save and add another. Validates and saves, then returns to the model list with preserved filters, except the user-creation flow described separately."
+          "description": "Confirms it is you first when asked, saves, and returns to the list. So do Save and continue editing and Save and add another."
         },
         {
           "label": "Save and continue editing",
-          "description": "Saves and reopens this record’s change form."
+          "description": "Saves and reopens this group's form."
         },
         {
           "label": "Save and add another",
-          "description": "Appears only when creation is permitted; saves and opens a fresh add form."
+          "description": "Saves and opens a blank group form."
         },
         {
           "label": "History",
-          "description": "Existing records only: opens Django administration history, separate from attributed domain audit records."
+          "description": "Existing groups only: the administration entries recorded for this group."
         },
         {
-          "label": "Home / app / model breadcrumbs",
-          "description": "Return to administration home, the application module or the current model list."
-        },
-        {
-          "label": "View site",
-          "description": "Header link to the operational application. Log out submits immediate sign-out; it has no administration confirmation page."
+          "label": "Breadcrumbs",
+          "description": "The Home, section, list and record breadcrumbs lead back through the console. The View site link in the header opens the application. Log out signs out at once."
         }
       ]
     }
   ],
   "sources": [
-    "accounts/acting.py",
     "accounts/admin.py",
-    "accounts/models.py",
     "accounts/roles.py",
-    "core/admin.py",
-    "config/settings.py",
-    "uv.lock",
-    "accounts/tests/test_admin.py",
     "accounts/confirmation.py",
     "templates/admin/auth/group/change_form.html",
-    "templates/admin/includes/confirm_identity.html",
-    "accounts/tests/test_confirm_identity.py"
+    "templates/admin/includes/confirm_identity.html"
   ]
 }

@@ -156,7 +156,7 @@ def test_challenged_form_rechecks_recovery_proof_against_enrolment(make_user, mo
 @pytest.mark.parametrize("case", ["account-add", "account-password"])
 def test_early_admin_refusal_preserves_all_post_field_redaction(make_user, settings, case):
     settings.DEBUG = False
-    staff = make_user("review-staff", "technical", is_staff=True)
+    staff = make_user("review-staff", "technologist", is_staff=True)
     browser = factor_browser(staff)
     url = (
         reverse("admin:accounts_user_add")

@@ -32,7 +32,7 @@
     {
       "title": "Why you are here",
       "paragraphs": [
-        "An administrator of your laboratory chose which accounts must have a second sign-in factor on Security settings: every staff account, staff with chosen roles, staff who can view patient information, accounts that can open the admin console, or client portal accounts. Why it is needed names the parts that cover your account as it stands now.",
+        "An administrator of your laboratory chose which accounts must have a second sign-in factor on Security settings: every staff account, staff with chosen roles, accounts that can open the admin console, or client portal accounts. Why it is needed names the parts that cover your account as it stands now.",
         "Whether the rule covers your account is decided when you sign in. A session it did not cover then is not held, whatever is saved later, until you sign in again; a session it covered comes here whenever your account has no app while the rule covers it."
       ]
     },
@@ -56,7 +56,7 @@
     {
       "title": "What this session can open",
       "paragraphs": [
-        "While your account has no authenticator app, this session opens only this page, Two-factor authentication with the app setup and viewing or downloading any recovery codes your account already has (generating new ones needs the app first), the confirmation the setup asks for, Sign out and sign-in. Any other page, form, dialog or file sends you back here, and the menu, Find, What's new and the other account pages are not shown. Recovery codes alone are not a second factor.",
+        "While your account has no authenticator app, this session opens only this page, Two-factor authentication with the app setup and viewing or downloading any recovery codes your account already has (generating new ones needs the app first), the confirmation the setup asks for, Sign out and sign-in. Any other page, form, dialog or file sends you back here, and the menu, What's new and the other account pages are not shown. Recovery codes alone are not a second factor.",
         "Once the app is set up, everything your roles allow opens again. If the app is removed later, every session of yours the rule covered at sign-in comes back here at its next request while the rule still covers your account. If the rule stops covering your account (a role removed, the rule changed), this session goes on without one for as long as that lasts."
       ]
     }

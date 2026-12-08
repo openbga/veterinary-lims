@@ -4,22 +4,20 @@ user sees only their own organization's workspace."""
 
 import re
 
-import pytest
-from conftest import DESKTOP, NARROW
+from conftest import View
 from helpers import field, make_user, sign_in
 from playwright.sync_api import Page, expect
 
 ORGANIZATION = "E2E Synthetic Diagnostics Group"
 
 
-@pytest.mark.parametrize("viewport", [DESKTOP, NARROW], ids=["desktop", "phone"])
-def test_new_client_organization_and_its_portal_user(page: Page, demo, viewport):
-    """Run at a desktop and a phone width: on a phone the menu and the page's primary action
-    sit in the thumb bar at the bottom of the screen."""
+def test_new_client_organization_and_its_portal_user(page: Page, demo, view: View):
+    """Run at a desktop and a phone width in both themes: on a phone the menu and the page's
+    primary action sit in the thumb bar at the bottom of the screen."""
     from clients.models import Client
 
-    page.set_viewport_size(viewport)
-    phone = viewport == NARROW
+    viewport = view.viewport
+    phone = view.phone
 
     owner = make_user("e2e_owner", demo.password, "admin")
     owner.is_staff = owner.is_superuser = True
@@ -99,8 +97,10 @@ def test_new_client_organization_and_its_portal_user(page: Page, demo, viewport)
     expect(page).to_have_url(re.compile(r"/portal/$"))
     expect(page.get_by_role("heading", level=1, name=ORGANIZATION)).to_be_visible()
     expect(page.get_by_text("E2E Synthetic Practice Lead")).to_be_visible()
-    expect(page.get_by_text("Example Family Clinic")).to_have_count(0)
-    expect(page.get_by_text("Synthetic Office Manager")).to_have_count(0)
+    # Nothing of any other organization: neither its name nor its people.
+    for name in Client.objects.exclude(pk=client.pk).values_list("name", flat=True):
+        expect(page.get_by_text(name)).to_have_count(0)
+    expect(page.get_by_text("Synthetic Practice Manager")).to_have_count(0)
     expect(page.get_by_role("navigation", name="Primary")).to_have_count(0)
     expect(page.get_by_role("navigation", name="Quick actions")).to_have_count(0)
     if phone:
@@ -110,8 +110,15 @@ def test_new_client_organization_and_its_portal_user(page: Page, demo, viewport)
     assert page.evaluate("document.documentElement.scrollWidth") <= viewport["width"]
 
     # Staff pages stay closed to the portal account, including another client's record.
-    other = Client.objects.get(account_number="EXCLIN")
-    for url in ("/clients/", f"/clients/{other.pk}/", f"/clients/{client.pk}/"):
+    other = Client.objects.get(account_number="EXCAH")
+    for url in (
+        "/clients/",
+        "/clients/new/",
+        f"/clients/{other.pk}/",
+        f"/clients/{client.pk}/",
+        "/lab/profile/",
+        "/lab/announcements/",
+    ):
         response = page.goto(url)
         assert response.status == 403, url
     page.goto("/")

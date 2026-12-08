@@ -51,8 +51,8 @@ def test_password_pages_and_settings(page, view, live_server):
     owner = make_user("review-owner", PHRASE, "admin")
     owner.is_staff = owner.is_superuser = True
     owner.save(update_fields=["is_staff", "is_superuser"])
-    managed = make_user("review-managed", PHRASE, "technical")
-    without_password = make_user("review-setting", None, "technical")
+    managed = make_user("review-managed", PHRASE, "technologist")
+    without_password = make_user("review-setting", None, "technologist")
 
     browser_session(page, live_server, owner)
     SecondFactorRule.objects.create(pk=1, admin_console=True, revision=1)

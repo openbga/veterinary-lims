@@ -18,9 +18,11 @@ VIEWPORTS = {"desktop": DESKTOP, "tablet": TABLET, "narrow": NARROW}
 # page key -> (role whose session is used, viewports to capture)
 PAGES = {
     "login": (None, ("desktop", "narrow")),
-    "dashboard": ("account_manager", ("desktop", "tablet")),
-    "clients": ("account_manager", ("desktop", "tablet", "narrow")),
-    "client-detail": ("account_manager", ("desktop", "narrow")),
+    "dashboard": ("client_services", ("desktop", "tablet")),
+    "clients": ("client_services", ("desktop", "tablet", "narrow")),
+    "client-detail": ("client_services", ("desktop", "narrow")),
+    "lab-profile": ("admin", ("desktop", "narrow")),
+    "security-settings": ("admin", ("desktop",)),
     "portal": ("client", ("desktop", "narrow")),
 }
 
@@ -32,12 +34,14 @@ def test_milestone_screenshots(page: Page, demo, browser, browser_context_args, 
     from clients.models import Client
 
     make_clients(30)  # a list long enough to page, beside the demo organizations
-    clinic = Client.objects.get(name="Example Family Clinic")
+    clinic = Client.objects.get(name="Example Companion Animal Hospital")
     urls = {
         "login": "/accounts/login/",
         "dashboard": "/",
         "clients": "/clients/",
         "client-detail": f"/clients/{clinic.pk}/",
+        "lab-profile": "/lab/profile/",
+        "security-settings": "/lab/security/",
         "portal": "/portal/",
     }
 

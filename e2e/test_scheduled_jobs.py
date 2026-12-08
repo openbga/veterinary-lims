@@ -1,61 +1,60 @@
-"""Scheduled jobs in the browser: the administrator opens it from the Setup menu, edits the
-settings in the form dialog, and reads the page at a phone width without sideways scrolling."""
-
-import re
+"""Scheduled jobs in the browser: the administrator opens it from the Setup menu, reads each job
+before and after a run, and reads the page at a phone width without sideways scrolling."""
 
 import pytest
-from helpers import field
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
+JOBS = ("Send email notices", "Remove kept typing")
 
-def test_admin_edits_the_settings_in_the_dialog(page: Page, sign_in_as):
-    from core.models import AuditEvent
-    from jobs.models import JobSettings
+
+def test_admin_opens_the_page_and_reads_the_jobs_before_and_after_a_run(page: Page, sign_in_as):
+    from django.core.management import call_command
 
     sign_in_as("admin")
     page.locator("#vr-nav").get_by_role("link", name="Scheduled jobs", exact=True).click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Scheduled jobs")
     main = page.get_by_role("main")
     expect(main).to_contain_text("The scheduled jobs have never run on this deployment.")
-    expect(main).to_contain_text("Never (tickets stay resolved until someone closes them)")
+    jobs = page.get_by_role("table", name="Jobs")
+    for job in JOBS:
+        row = jobs.get_by_role("row").filter(has_text=job)
+        expect(row).to_contain_text("Never")
+    expect(main).to_contain_text("Nothing needs attention")
 
-    main.get_by_role("link", name="Edit settings", exact=True).click()
-    dialog = page.locator("#vr-form-dialog")
-    expect(dialog).to_be_visible()
-    expect(dialog.get_by_role("heading", name="Edit scheduled job settings")).to_be_visible()
-    days = field(dialog, "Close resolved tickets after")
-    # Out of range: refused in the dialog, which stays open with the input kept.
-    days.fill("400")
-    dialog.get_by_role("button", name="Save changes", exact=True).click()
-    expect(dialog).to_contain_text("Enter a number of days from 1 to 365, or leave it empty.")
-    expect(field(dialog, "Close resolved tickets after")).to_have_value("400")
-    field(dialog, "Close resolved tickets after").fill("30")
-    dialog.get_by_role("button", name="Save changes", exact=True).click()
-    expect(page.get_by_text("Settings saved.")).to_be_visible()
-    expect(dialog).to_be_hidden()
-    expect(main).to_contain_text("30 days")
-    assert JobSettings.objects.get(pk=1).close_resolved_after_days == 30
-    assert AuditEvent.objects.filter(action="jobs.settings_changed").count() == 1
+    call_command("run_scheduled_jobs", verbosity=0)
+    page.reload()
+    expect(main).not_to_contain_text("The scheduled jobs have never run on this deployment.")
+    for job in JOBS:
+        row = jobs.get_by_role("row").filter(has_text=job)
+        expect(row).to_contain_text("Succeeded")
+        expect(row).not_to_contain_text("Never")
     assert page.console_errors == []
+
+
+@pytest.mark.parametrize("role", ["supervisor", "technologist", "client_services"])
+def test_only_the_admin_role_may_open_it(page: Page, sign_in_as, role):
+    sign_in_as(role)
+    assert page.goto("/lab/scheduled-jobs/").status == 403
+    expect(page.locator("#vr-nav").get_by_role("link", name="Scheduled jobs")).to_have_count(0)
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_page_fits_a_phone(page: Page, sign_in_as, theme):
-    from desk.models import ServiceRequest
     from django.utils import timezone
 
     from accounts.models import User
+    from accounts.security_notices import REFERENCE, TOPIC
     from jobs.models import Notice, NoticeStatus
 
-    ticket = ServiceRequest.objects.order_by("pk").first()
+    admin = User.objects.get(username="demo_admin")
     Notice.objects.create(
-        recipient=User.objects.get(username="demo_admin"),
-        topic="desk.request",
-        object_id=ticket.pk,
-        reference=ticket.number,
-        events=["assigned"],
+        recipient=admin,
+        topic=TOPIC,
+        object_id=admin.pk,
+        reference=REFERENCE,
+        events=["authenticator_removed"],
         status=NoticeStatus.FAILED,
         attempts=8,
         last_error="SMTPServerDisconnected",
@@ -67,8 +66,10 @@ def test_the_page_fits_a_phone(page: Page, sign_in_as, theme):
     page.goto("/lab/scheduled-jobs/")
     expect(page.get_by_role("heading", level=1)).to_have_text("Scheduled jobs")
     table = page.get_by_role("table", name="Notices that need attention")
-    expect(table.get_by_role("link", name=ticket.number)).to_be_visible()
-    expect(table).to_contain_text(re.compile("Failed"))
+    expect(table).to_contain_text("Account notice")
+    expect(table).to_contain_text("Authenticator removed")
+    expect(table).to_contain_text("Failed")
+    expect(table).to_contain_text("SMTPServerDisconnected")
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow <= 0, f"page scrolls sideways by {overflow}px"
     assert page.console_errors == []

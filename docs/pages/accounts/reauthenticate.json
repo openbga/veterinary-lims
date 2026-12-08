@@ -3,7 +3,7 @@
   "routes": [
     "account_reauthenticate"
   ],
-  "title": "Confirm your password",
+  "title": "Confirm access",
   "purpose": "Reconfirm your identity before an account-sensitive action.",
   "summary": "Confirm your password before a sensitive account change, such as two-factor settings.",
   "tasks": [

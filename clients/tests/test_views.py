@@ -79,7 +79,7 @@ def test_every_staff_role_reads_the_list_and_the_record(client, make_user, clini
 
 
 def test_opening_an_organization_keeps_the_directory_query(client, make_user, clinic):
-    client.force_login(make_user("directory-reader", "technical"))
+    client.force_login(make_user("directory-reader", "technologist"))
     filters = {"q": "Example", "active": "yes", "sort": "name", "page": "1"}
     listing = client.get(reverse("clients:client-list"), filters)
     query = listing.wsgi_request.GET.urlencode()
@@ -184,7 +184,7 @@ def test_managers_create_edit_and_add_contacts_with_audited_history(client, make
 
 
 def test_a_stale_edit_is_refused_and_keeps_what_was_typed(client, make_user, clinic):
-    client.force_login(make_user("manager", "account_manager"))
+    client.force_login(make_user("manager", "client_services"))
     url = reverse("clients:client-edit", args=[clinic.pk])
     form_opened = edit_data(clinic, phone="555-0111", reason="Typed reason")
     client.post(url, edit_data(clinic, phone="555-0100", city="Changed City", reason="First"))
@@ -214,7 +214,7 @@ def test_a_stale_contact_edit_is_refused_and_keeps_what_was_typed(client, make_u
 
 
 def test_a_reason_is_required_to_edit(client, make_user, clinic, pat):
-    client.force_login(make_user("manager", "account_manager"))
+    client.force_login(make_user("manager", "client_services"))
     for name, url, data in (
         ("client", reverse("clients:client-edit", args=[clinic.pk]), edit_data(clinic, phone="1")),
         (
@@ -233,15 +233,15 @@ def test_a_reason_is_required_to_edit(client, make_user, clinic, pat):
 
 
 def test_an_edit_that_changes_nothing_is_refused(client, make_user, clinic):
-    client.force_login(make_user("manager", "account_manager"))
+    client.force_login(make_user("manager", "client_services"))
     refused = client.post(reverse("clients:client-edit", args=[clinic.pk]), edit_data(clinic))
     assert refused.status_code == 200 and b"Change at least one detail" in refused.content
     clinic.refresh_from_db()
     assert clinic.revision == 1
 
 
-def test_the_account_code_must_be_unique(client, make_user, clinic, water):
-    client.force_login(make_user("manager", "account_manager"))
+def test_the_account_code_must_be_unique(client, make_user, clinic, dairy):
+    client.force_login(make_user("manager", "client_services"))
     refused = client.post(
         reverse("clients:client-create"), {"name": "Another Clinic", "account_number": "EXCLIN"}
     )
@@ -250,15 +250,15 @@ def test_the_account_code_must_be_unique(client, make_user, clinic, water):
     assert b"Another Clinic" in refused.content  # input kept
     assert Client.objects.count() == 2
     refused = client.post(
-        reverse("clients:client-edit", args=[water.pk]), edit_data(water, account_number="EXCLIN")
+        reverse("clients:client-edit", args=[dairy.pk]), edit_data(dairy, account_number="EXCLIN")
     )
     assert refused.status_code == 200 and b"already uses this account code" in refused.content
-    water.refresh_from_db()
-    assert water.account_number == "EXWATER" and water.revision == 1
+    dairy.refresh_from_db()
+    assert dairy.account_number == "EXCOOP" and dairy.revision == 1
 
 
 def test_a_contact_needs_an_email_address_or_a_phone_number(client, make_user, clinic, pat):
-    client.force_login(make_user("manager", "account_manager"))
+    client.force_login(make_user("manager", "client_services"))
     add = reverse("clients:contact-create", args=[clinic.pk])
     refused = client.post(add, {"name": "Sam Example", "role": "Billing"})
     assert refused.status_code == 200
@@ -273,9 +273,9 @@ def test_a_contact_needs_an_email_address_or_a_phone_number(client, make_user, c
     assert pat.email == "pat@clinic.example.invalid" and pat.revision == 1
 
 
-def test_a_contact_of_another_organization_is_not_found_here(client, make_user, clinic, water, pat):
-    client.force_login(make_user("manager", "account_manager"))
-    wrong = reverse("clients:contact-edit", args=[water.pk, pat.pk])
+def test_a_contact_of_another_organization_is_not_found_here(client, make_user, clinic, dairy, pat):
+    client.force_login(make_user("manager", "client_services"))
+    wrong = reverse("clients:contact-edit", args=[dairy.pk, pat.pk])
     assert client.get(wrong).status_code == 404
     assert client.post(wrong, contact_data(pat, phone="555-0150")).status_code == 404
     assert client.get(reverse("clients:client-detail", args=[999999])).status_code == 404
@@ -285,28 +285,28 @@ def test_a_contact_of_another_organization_is_not_found_here(client, make_user, 
 
 def test_an_inactive_organization_is_marked_and_stays_readable(client, make_user, clinic, pat):
     Client.objects.filter(pk=clinic.pk).update(is_active=False)
-    client.force_login(make_user("reader", "technical"))
+    client.force_login(make_user("reader", "technologist"))
     detail = client.get(reverse("clients:client-detail", args=[clinic.pk]))
     assert detail.status_code == 200
     assert b"This organization is inactive" in detail.content and b"Pat Example" in detail.content
 
 
 def test_the_record_page_lists_portal_accounts_of_that_organization_only(
-    client, make_user, clinic, water
+    client, make_user, clinic, dairy
 ):
     make_user("clinic-portal", client=clinic)
-    make_user("water-portal", client=water)
+    make_user("dairy-portal", client=dairy)
     client.force_login(make_user("reader", "supervisor"))
     page = client.get(reverse("clients:client-detail", args=[clinic.pk]))
     assert [u.username for u in page.context["portal_users"]] == ["clinic-portal"]
     assert b"clinic-portal@example.invalid" in page.content
-    assert b"water-portal" not in page.content
+    assert b"dairy-portal" not in page.content
 
 
 @pytest.mark.parametrize(
     "kind, is_superuser, shown",
     [
-        ("account_manager", False, False),
+        ("client_services", False, False),
         ("admin", False, False),
         ("admin", True, True),
         ("supervisor", True, True),
@@ -349,7 +349,7 @@ class TestList:
         )
         ClientContact.objects.create(client=a, name="Pat Example", phone="555-0100")
         b = Client.objects.create(
-            name="Beta Water", account_number="BETA", city="Boston", state="MA"
+            name="Beta Dairy", account_number="BETA", city="Boston", state="MA"
         )
         ClientContact.objects.create(
             client=b, name="Former Person", phone="555-0101", is_active=False
@@ -366,14 +366,14 @@ class TestList:
 
     @pytest.fixture
     def signed_in(self, client, make_user):
-        client.force_login(make_user("reader", "technical"))
+        client.force_login(make_user("reader", "technologist"))
         return client
 
     def test_unfiltered_lists_every_organization_by_name(self, signed_in):
         response = signed_in.get(reverse("clients:client-list"))
         assert [c.name for c in response.context["page_obj"]] == [
             "Alpha Clinic",
-            "Beta Water",
+            "Beta Dairy",
             "Delta Closed",
             "Gamma Works",
         ]

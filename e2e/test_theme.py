@@ -44,7 +44,7 @@ def test_theme_choice_persists_follows_system_and_stays_legible(page: Page, demo
     choose_theme(page, "Light")
     assert root_theme(page) == "light"
     assert stored_choice(page) == "light"
-    sign_in(page, "demo_technical", demo.password, visit=False)
+    sign_in(page, "demo_technologist", demo.password, visit=False)
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
     assert page.evaluate("window.__themeAtBody") == "light"
     light = theme_samples(page)
@@ -93,7 +93,7 @@ def test_theme_choice_persists_follows_system_and_stays_legible(page: Page, demo
     # laboratory profile and the client portal.
     page.get_by_role("link", name="Client organizations", exact=True).first.click()
     failures += contrast_failures(theme_samples(page))
-    page.get_by_role("link", name="Example County Water Authority").click()
+    page.get_by_role("link", name="Example Companion Animal Hospital").click()
     failures += contrast_failures(theme_samples(page))
     page.get_by_role("link", name="Laboratory profile", exact=True).click()
     failures += contrast_failures(theme_samples(page))
@@ -117,7 +117,7 @@ def test_theme_choice_persists_follows_system_and_stays_legible(page: Page, demo
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_form_dialog_and_portal_stay_legible(page: Page, demo, scheme):
     page.emulate_media(color_scheme=scheme)
-    sign_in(page, "demo_account_manager", demo.password)
+    sign_in(page, "demo_client_services", demo.password)
     page.goto("/clients/new/")
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()

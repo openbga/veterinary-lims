@@ -78,7 +78,7 @@
         },
         {
           "label": "Release history",
-          "description": "The changes ship with the application and also appear in its CHANGELOG.md file."
+          "description": "Each change is one entry file in the application's changelog.d folder. The same entries are the source of the CHANGELOG.md file, which the changelog command regenerates."
         }
       ]
     }
@@ -90,6 +90,7 @@
     "core/templatetags/whats_new.py",
     "templates/core/whats_new.html",
     "templates/includes/whats_new_button.html",
-    "tests/test_changelog.py"
+    "tests/test_changelog.py",
+    "changelog.d/2026-12-08-initial-frame.md"
   ]
 }

@@ -194,7 +194,7 @@ def test_seed_validator_sees_the_portal_audience_that_is_saved(seed_settings, se
     with configured(ObserveAudience):
         seed()
     portal_names = set(User.objects.filter(client__isnull=False).values_list("username", flat=True))
-    assert portal_names == {"demo_client", "demo_client_water"}
+    assert portal_names == {"demo_client", "demo_client_farm"}
     seen = settings.CONFIRM_SEED_AUDIENCES
     assert set(seen) == set(User.objects.filter(is_active=True).values_list("username", flat=True))
     assert {name for name, portal in seen.items() if portal} == portal_names
@@ -249,7 +249,7 @@ def test_reset_refuses_invalid_seed_settings_before_erasure(seed_settings, monke
     """Low, pre-existing reset path. Up-front refusal should precede reset's write as well."""
     seed()
     original = User.objects.get(username="demo_admin").password
-    monkeypatch.setenv("DEMO_PASSWORD", "Water Authority 2407")
+    monkeypatch.setenv("DEMO_PASSWORD", "Dairy Farm 2407")
     truncations = []
 
     def count_truncate(execute, sql, params, many, context):

@@ -4,57 +4,66 @@
     "lab-certificate-create",
     "lab-certificate-edit"
   ],
-  "title": "Certificate",
-  "purpose": "Record a certificate your laboratory holds (Add certificate), or change one already listed (Edit). The certificate is listed as recorded; nothing is checked against it.",
-  "summary": "Record a certificate your laboratory holds, or change one already listed. It is listed as you record it.",
+  "title": "Certificate form",
+  "purpose": "Record a certificate the laboratory holds, as issued, or change one already recorded.",
+  "summary": "Record a certificate or accreditation as issued: who issued it, its identifier and its dates. Only the Administrator role can open this page.",
   "tasks": [
     {
-      "title": "Record a certificate",
+      "title": "Add a certificate",
       "steps": [
         "Enter the [[Issuing authority]] and the [[Certificate or laboratory ID]].",
-        "Add the [[Valid from]] and [[Valid until]] dates if the certificate has them.",
-        "Select [[Add certificate]]."
+        "Add the program and dates if the certificate states them, then select [[Add certificate]]."
       ]
     },
     {
-      "title": "Change the order of the list",
+      "title": "Correct or renew a certificate",
       "steps": [
-        "Set [[List position]]. Lower numbers are listed first."
+        "Open it from the Certificates panel on the laboratory profile, change the details and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Put certificates in order",
+      "steps": [
+        "Set [[List position]]. Certificates are listed lowest first."
       ]
     }
   ],
   "good_to_know": [
-    "Nothing is checked against a certificate. It is listed as recorded.",
-    "A blank validity date sets no limit on that side.",
-    "Remove a certificate from the Laboratory profile, not from this form.",
+    "A certificate is listed as recorded. Nothing in the application is checked against it, and listing it is not a claim that the laboratory holds it.",
+    "Its status (Current, Not yet valid, Expired) is worked out from the dates and today's date, not entered.",
+    "To remove a certificate, use Remove on the laboratory profile. Its details stay in the history.",
     "A laboratory can list at most 50 certificates."
   ],
   "sections": [
     {
       "title": "Fields",
       "paragraphs": [
-        "Only the admin laboratory role can open or submit this form. Surrounding spaces are removed from the text fields."
+        "The form is grouped as Certificate, Validity and Listing. Surrounding spaces are removed from the authority, program and ID before saving."
       ],
       "items": [
         {
           "label": "Issuing authority",
-          "description": "Required, up to 160 characters. The body that issued the certificate."
+          "description": "Required, up to 160 characters. The body that issued the certificate, as written on it."
         },
         {
           "label": "Program or scope",
-          "description": "Optional, up to 160 characters. The program or scope named on the certificate. It is shown as entered; the application keeps no register of what a certificate covers."
+          "description": "Optional, up to 160 characters. The program or scope named on the certificate."
         },
         {
           "label": "Certificate or laboratory ID",
-          "description": "Required, up to 80 characters. The number the authority assigned."
+          "description": "Required, up to 80 characters. The certificate number or laboratory ID the authority assigned."
         },
         {
-          "label": "Valid from, Valid until",
-          "description": "Optional dates. Both dates count as valid, and a blank date sets no limit on that side. Valid until cannot be earlier than Valid from."
+          "label": "Valid from",
+          "description": "Optional date. Leave blank when the certificate states no start date."
+        },
+        {
+          "label": "Valid until",
+          "description": "Optional date. Leave blank when the certificate states no end date. It cannot be earlier than Valid from: saving is refused with Valid until cannot be earlier than Valid from."
         },
         {
           "label": "List position",
-          "description": "A whole number, 0 by default. Certificates are listed lowest first, then by issuing authority."
+          "description": "A whole number, 0 by default. Certificates are listed in this order, lowest first; ties are ordered by issuing authority."
         }
       ]
     },
@@ -63,30 +72,24 @@
       "items": [
         {
           "label": "Add certificate / Save changes",
-          "description": "Saves and returns to the Laboratory profile. Each addition and change is audited with the values before and after. An unchanged submission returns with No changes to save. A laboratory can list at most 50 certificates."
+          "description": "Add certificate is on the new form; Save changes is on the edit form. Either returns to the laboratory profile with the message Certificate added or Certificate saved. Each change is audited with the values before and after. A page note says to record the certificate as issued. Saving with nothing changed shows No changes to save."
         },
         {
           "label": "Cancel",
-          "description": "Returns to the Laboratory profile without saving."
+          "description": "Returns to the laboratory profile without saving."
         },
         {
-          "label": "Changed by someone else",
-          "description": "If the certificate changed after you opened the form, saving is refused and your input stays on the form; reload and compare the current values before saving again. If it was removed, the form is not found."
-        },
-        {
-          "label": "Removing",
-          "description": "Done from the Certificates table on the Laboratory profile, not from this form."
+          "label": "Changed meanwhile",
+          "description": "If the certificate changed after you opened the form, saving is refused with a message that the record changed, with your input kept."
         }
       ]
     }
   ],
   "sources": [
-    "config/urls.py",
     "core/lab_profile_views.py",
     "core/lab_profile_forms.py",
     "core/lab_profile.py",
     "core/models.py",
-    "core/concurrency.py",
     "templates/core/lab_profile_form.html"
   ]
 }

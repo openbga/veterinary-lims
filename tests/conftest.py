@@ -34,3 +34,24 @@ def portal_user(db):
         return User.objects.create_user(name, f"{name}@example.invalid", PASSWORD, client=client)
 
     return make
+
+
+CAPABILITY = "sign_out_reports"
+
+
+@pytest.fixture
+def capability(db, monkeypatch):
+    """A synthetic capability, to test the mechanism: the frame declares none (accounts.roles
+    CAPABILITIES is empty). Returns the Permission, on accounts.User like a declared one."""
+    from django.contrib.auth.models import Permission
+    from django.contrib.contenttypes.models import ContentType
+
+    import accounts.roles
+    from accounts.models import User as AccountUser
+
+    monkeypatch.setitem(accounts.roles.CAPABILITIES, CAPABILITY, "Sign out reports")
+    return Permission.objects.create(
+        content_type=ContentType.objects.get_for_model(AccountUser),
+        codename=CAPABILITY,
+        name="Sign out reports",
+    )

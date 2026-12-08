@@ -23,7 +23,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def manager(make_user):
-    return make_user("manager", "account_manager")
+    return make_user("manager", "client_services")
 
 
 def _reparent(actor, client, parent):
@@ -42,9 +42,9 @@ def _reparent(actor, client, parent):
 
 def test_parent_and_type_are_recorded_and_audited(manager):
     system = create_client(
-        actor=manager, name="Example Health System", organization_type="healthcare"
+        actor=manager, name="Example Veterinary Group", organization_type="mixed_practice"
     )
-    hospital = create_client(actor=manager, name="Example General Hospital", parent=system)
+    hospital = create_client(actor=manager, name="Example Animal Hospital", parent=system)
     assert hospital.parent == system
     assert list(system.children.all()) == [hospital]
     created = AuditEvent.objects.get(action="client.created", object_id=str(hospital.pk))
@@ -94,7 +94,7 @@ def test_account_owner_must_be_active_staff(manager, make_user, clinic):
         with pytest.raises(ValidationError) as exc:
             create_client(actor=manager, name="Example Org", account_owner=owner)
         assert "account_owner" in exc.value.message_dict
-    staff = make_user("owner", "account_manager")
+    staff = make_user("owner", "client_services")
     org = create_client(actor=manager, name="Example Org", account_owner=staff)
     assert org.account_owner == staff
     # An owner who later lost their role does not block unrelated edits.
@@ -109,14 +109,14 @@ def test_account_owner_must_be_active_staff(manager, make_user, clinic):
 
 
 def test_client_form_saves_type_parent_and_owner(client, manager, clinic):
-    system = Client.objects.create(name="Example Health System")
+    system = Client.objects.create(name="Example Veterinary Group")
     client.force_login(manager)
     response = client.post(
         reverse("clients:client-edit", args=[clinic.pk]),
         {
             "name": clinic.name,
             "account_number": clinic.account_number,
-            "organization_type": "practice",
+            "organization_type": "companion_practice",
             "parent": system.pk,
             "account_owner": manager.pk,
             "email": clinic.email,
@@ -126,13 +126,13 @@ def test_client_form_saves_type_parent_and_owner(client, manager, clinic):
             "notes": clinic.notes,
             "is_active": "on",
             "expected_revision": clinic.revision,
-            "reason": "Joined the health system",
+            "reason": "Joined the veterinary group",
         },
     )
     assert response.status_code == 302
     clinic.refresh_from_db()
     assert (clinic.organization_type, clinic.parent, clinic.account_owner) == (
-        "practice",
+        "companion_practice",
         system,
         manager,
     )
@@ -140,13 +140,13 @@ def test_client_form_saves_type_parent_and_owner(client, manager, clinic):
     assert "Member organizations" in page and clinic.name in page
 
 
-def test_list_filters_by_organization_type(client, manager, clinic, water):
-    water.organization_type = "utility"
-    water.save()
+def test_list_filters_by_organization_type(client, manager, clinic, dairy):
+    dairy.organization_type = "agency"
+    dairy.save()
     client.force_login(manager)
-    page = client.get(reverse("clients:client-list"), {"organization_type": "utility"})
+    page = client.get(reverse("clients:client-list"), {"organization_type": "agency"})
     names = [c.name for c in page.context["page_obj"]]
-    assert names == [water.name]
+    assert names == [dairy.name]
 
 
 # C3 -----------------------------------------------------------------------------------------
@@ -161,7 +161,10 @@ def test_contact_responsibilities_are_validated_and_ordered(manager, clinic):
         responsibilities=["results", "ordering"],
     )
     assert contact.responsibilities == ["ordering", "results"]
-    assert contact.get_responsibilities_display() == ["Ordering", "Results and reports"]
+    assert contact.get_responsibilities_display() == [
+        "Ordering and submissions",
+        "Results and reports",
+    ]
     with pytest.raises(ValidationError):
         update_contact(
             actor=manager,
@@ -185,7 +188,7 @@ def test_contact_list_has_tap_to_call_and_email(client, manager, clinic):
     assert 'href="tel:5550102"' in page
     assert 'href="mailto:courier@clinic.example.invalid"' in page
     assert 'href="tel:555-0100"' in page  # the organization's main phone
-    assert "Supplies and pickups" in page
+    assert "Supplies and shipping" in page
 
 
 def test_contact_form_saves_responsibilities(client, manager, clinic, pat):
@@ -276,8 +279,8 @@ def test_portal_access_refuses_stale_and_unchanged(manager, portal_account):
         )
 
 
-def test_portal_access_refuses_contact_of_another_organization(manager, portal_account, water):
-    stranger = ClientContact.objects.create(client=water, name="Other", phone="555-0109")
+def test_portal_access_refuses_contact_of_another_organization(manager, portal_account, dairy):
+    stranger = ClientContact.objects.create(client=dairy, name="Other", phone="555-0109")
     with pytest.raises(ValidationError) as exc:
         set_portal_access(
             actor=manager,
@@ -292,7 +295,7 @@ def test_portal_access_refuses_contact_of_another_organization(manager, portal_a
 def test_portal_access_is_for_portal_accounts_and_client_managers(
     make_user, manager, portal_account
 ):
-    staff = make_user("staffer", "technical")
+    staff = make_user("staffer", "technologist")
     with pytest.raises(ValidationError):
         set_portal_access(
             actor=manager,
@@ -317,15 +320,15 @@ def test_portal_access_is_for_portal_accounts_and_client_managers(
         )
 
 
-def test_portal_access_page(client, make_user, manager, portal_account, pat, water):
+def test_portal_access_page(client, make_user, manager, portal_account, pat, dairy):
     url = reverse("clients:portal-access-edit", args=[pat.client_id, portal_account.pk])
-    client.force_login(make_user("tech", "technical"))
+    client.force_login(make_user("tech", "technologist"))
     assert client.get(url).status_code == 403
     client.force_login(manager)
     # Another organization's URL for this account is a 404.
     assert (
         client.get(
-            reverse("clients:portal-access-edit", args=[water.pk, portal_account.pk])
+            reverse("clients:portal-access-edit", args=[dairy.pk, portal_account.pk])
         ).status_code
         == 404
     )

@@ -37,7 +37,7 @@
         },
         {
           "label": "Generate",
-          "description": "Requires sign-in, recent reauthentication and an existing non-recovery authenticator. Replaces the recovery-code record under a user lock with ten new eight-digit single-use codes, invalidating the previous set, then opens Recovery Codes. Where the deployment sends email, the account's email address gets a notice of the change, whatever was chosen on Email notices, and the change is recorded in the audit history (ids, type and times only). The notice says new recovery codes were issued and earlier ones no longer work."
+          "description": "Requires sign-in, recent reauthentication and an existing non-recovery authenticator. Replaces the recovery-code record under a user lock with ten new eight-digit single-use codes, invalidating the previous set, then opens Recovery Codes. Where the deployment sends email, the account's email address gets a notice of the change, and the change is recorded as an audit event (ids, type and times only). The notice says new recovery codes were issued and earlier ones no longer work."
         }
       ]
     },
@@ -54,7 +54,6 @@
     "templates/allauth/layouts/manage.html",
     "uv.lock",
     "accounts/security_notices.py",
-    "accounts/mfa_views.py",
-    "accounts/tests/test_security_notices.py"
+    "accounts/mfa_views.py"
   ]
 }

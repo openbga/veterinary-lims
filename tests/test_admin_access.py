@@ -6,10 +6,11 @@ from django.urls import reverse
 from accounts.roles import has_capability
 from clients.models import Client, ClientContact
 from core.models import AuditEvent
+from tests.conftest import CAPABILITY
 
 
 @pytest.mark.django_db
-def test_admin_creates_client_and_contact_with_audited_changes(client, staff):
+def test_admin_creates_client_and_contact_with_audited_changes(client, staff, capability):
     admin = staff("operational_admin", "admin")
     client.force_login(admin)
     listing = client.get(reverse("clients:client-list"))
@@ -34,4 +35,4 @@ def test_admin_creates_client_and_contact_with_audited_changes(client, staff):
         ).values_list("actor_id", flat=True)
     ) == {admin.pk}
     assert set(admin.groups.values_list("name", flat=True)) == {"admin"}
-    assert not has_capability(admin, "view_patient_information")
+    assert not has_capability(admin, CAPABILITY)

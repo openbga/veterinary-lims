@@ -21,7 +21,7 @@ def test_admin_edits_a_contact_and_staff_read_it_on_the_profile(page: Page, demo
     page.get_by_role("link", name="Security settings", exact=True).click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Security settings")
     main = page.get_by_role("main")
-    for title in ("Sign-in", "Sessions", "Patient information", "Connection"):
+    for title in ("Sign-in", "Sessions", "Records and history", "Connection"):
         expect(main.get_by_role("heading", name=title, exact=True)).to_be_visible()
     expect(main).to_contain_text("Information Security Office")
 

@@ -6,7 +6,7 @@ import pytest
 from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
 
@@ -62,27 +62,25 @@ def test_saving_records_the_rule_before_and_after_with_the_reason():
     admin = make_user("rule_admin", "admin")
     rule, changed = second_factor.save_rule(
         actor=admin,
-        new={"staff": False, "roles": ["technical", "supervisor"], "portal": True},
+        new={"staff": False, "roles": ["technologist", "supervisor"], "portal": True},
         expected_revision=0,
         reason="  Clinic contracts ask for it.  ",
     )
     assert changed and rule.revision == 1
     stored = SecondFactorRule.objects.get(pk=1)
-    assert stored.roles == ["supervisor", "technical"]  # in ROLES order
+    assert stored.roles == ["supervisor", "technologist"]  # in ROLES order
     assert stored.portal and not stored.staff
     event = AuditEvent.objects.get(action=second_factor.ACTION)
     assert event.actor == admin and event.reason == "Clinic contracts ask for it."
     assert event.before == {
         "staff": False,
         "roles": [],
-        "patient_information": False,
         "admin_console": False,
         "portal": False,
     }
     assert event.after == {
         "staff": False,
-        "roles": ["supervisor", "technical"],
-        "patient_information": False,
+        "roles": ["supervisor", "technologist"],
         "admin_console": False,
         "portal": True,
     }
@@ -160,14 +158,14 @@ def test_a_reason_is_required():
 def test_counts_cover_active_accounts_and_count_only_an_authenticator_app():
     admin = make_user("count_admin", "admin")
     second_factor.save_rule(
-        actor=admin, new={"roles": ["technical"]}, expected_revision=0, reason="x"
+        actor=admin, new={"roles": ["technologist"]}, expected_revision=0, reason="x"
     )
-    with_app = make_user("with_app", "technical")
+    with_app = make_user("with_app", "technologist")
     TOTP.activate(with_app, generate_totp_secret())
-    codes_only = make_user("codes_only", "technical")
+    codes_only = make_user("codes_only", "technologist")
     RecoveryCodes.activate(codes_only)
-    make_user("without", "technical")
-    make_user("inactive", "technical", is_active=False)
+    make_user("without", "technologist")
+    make_user("inactive", "technologist", is_active=False)
     make_user("other_role", "client_services")
     # admin counts through the admin role, which does every role's work
     assert second_factor.counts() == (4, 3)
@@ -176,22 +174,15 @@ def test_counts_cover_active_accounts_and_count_only_an_authenticator_app():
 
 def test_reasons_name_the_parts_that_cover_the_account():
     admin = make_user("reasons_admin", "admin")
-    grant = Permission.objects.get(
-        codename="view_patient_information", content_type__app_label="accounts"
-    )
     second_factor.save_rule(
         actor=admin,
-        new={"roles": ["supervisor", "technical"], "patient_information": True},
+        new={"roles": ["supervisor", "technologist"], "portal": True},
         expected_revision=0,
         reason="x",
     )
     person = make_user("reasons_person", "supervisor")
-    person.user_permissions.add(grant)
-    assert second_factor.reasons(person) == [
-        "the Supervisor role",
-        "staff who can view patient information",
-    ]
-    assert second_factor.reasons(admin) == ["the Supervisor or Technical staff role"]
+    assert second_factor.reasons(person) == ["the Laboratory supervisor role"]
+    assert second_factor.reasons(admin) == ["the Laboratory supervisor or Technologist role"]
     assert second_factor.reasons(make_user("reasons_other", "client_services")) == []
 
 
@@ -212,7 +203,7 @@ def test_the_page_lists_the_rule_and_its_history(client):
     page = client.get(reverse("security-settings"))
     html = page.content.decode()
     assert "Second sign-in factor" in html
-    assert html.count('<span class="vr-muted">Not required</span>') == 5
+    assert html.count('<span class="vr-muted">Not required</span>') == 4
     assert f'href="{EDIT}"' in html
     assert fact("second-factor").value == "Optional"
     assert fact("second-factor").source_label == "Second sign-in factor, above"
@@ -221,19 +212,20 @@ def test_the_page_lists_the_rule_and_its_history(client):
         actor=admin,
         new={"roles": ["supervisor"], "admin_console": True},
         expected_revision=0,
-        reason="Supervisors see restricted tickets.",
+        reason="Supervisors open the administration console.",
     )
     html = client.get(reverse("security-settings")).content.decode()
-    assert html.count('<span class="vr-muted">Not required</span>') == 3
-    assert "Required: Supervisor</span>" in html
+    assert html.count('<span class="vr-muted">Not required</span>') == 2
+    assert "Required: Laboratory supervisor</span>" in html
     assert "Active accounts required to have one: 1; without one yet: 1." in html
     assert (
-        "Required of: staff with the Supervisor role; accounts that can open the admin console "
-        "(was: nobody)"
+        "Required of: staff with the Laboratory supervisor role; accounts that can open the "
+        "admin console (was: nobody)"
     ) in html
-    assert "Supervisors see restricted tickets." in html
+    assert "Supervisors open the administration console." in html
     assert fact("second-factor").value == (
-        "Required of staff with the Supervisor role; accounts that can open the admin console"
+        "Required of staff with the Laboratory supervisor role; accounts that can open the "
+        "admin console"
     )
 
 

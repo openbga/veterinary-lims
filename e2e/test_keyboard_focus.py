@@ -23,9 +23,9 @@ def assert_focus_ring(control):
 def test_edit_fields_clear_sticky_actions(page: Page, sign_in_as):
     from clients.models import Client
 
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.set_viewport_size({"width": 390, "height": 600})
-    client = Client.objects.get(name="Example Family Clinic")
+    client = Client.objects.get(name="Example Companion Animal Hospital")
     page.goto(f"/clients/{client.pk}/edit/")
     reason = field(page, "Reason for change")
     reason.focus()
@@ -53,7 +53,7 @@ def test_portal_navigation_has_visible_focus(page: Page, sign_in_as, theme):
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_pager_has_visible_focus(page: Page, sign_in_as, theme):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     assert make_clients(30) > 25
     page.goto("/clients/?q=Synthetic+Organization")
     page.evaluate("theme => document.documentElement.dataset.bsTheme = theme", theme)
@@ -61,7 +61,7 @@ def test_pager_has_visible_focus(page: Page, sign_in_as, theme):
 
 
 def test_theme_choice_returns_keyboard_focus(page: Page, sign_in_as):
-    sign_in_as("technical")
+    sign_in_as("technologist")
     toggle = page.get_by_role("button", name="Theme", exact=True)
     toggle.focus()
     toggle.press("Enter")
@@ -82,7 +82,7 @@ def test_theme_choice_returns_keyboard_focus(page: Page, sign_in_as):
 def test_selects_wait_for_explicit_submission(
     page: Page, sign_in_as, label, value, submit, parameter, submitted
 ):
-    sign_in_as("technical")
+    sign_in_as("technologist")
     page.goto("/clients/")
     if label == "State":
         page.get_by_role("button", name="More filters").click()
@@ -110,7 +110,7 @@ def test_selects_wait_for_explicit_submission(
         )
 
 
-@pytest.mark.parametrize("role", ["admin", "supervisor", "account_manager", "technical"])
+@pytest.mark.parametrize("role", ["admin", "supervisor", "client_services", "technologist"])
 def test_staff_shell_fits_enlarged_text(page: Page, sign_in_as, role):
     sign_in_as(role)
     page.goto("/clients/")
@@ -130,7 +130,7 @@ def test_staff_shell_fits_enlarged_text(page: Page, sign_in_as, role):
 def test_direct_form_dialog_has_page_semantics_and_clean_edges(
     page: Page, sign_in_as, width, height
 ):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.set_viewport_size({"width": width, "height": height})
     page.goto("/clients/new/")
     dialog = page.locator("#vr-form-dialog")
@@ -157,7 +157,7 @@ def test_direct_form_dialog_has_page_semantics_and_clean_edges(
 
 def test_failed_sign_in_focuses_non_field_error(page: Page, demo):
     page.goto("/accounts/login/")
-    page.get_by_label(re.compile("^(Username or email|Login)")).fill("demo_account_manager")
+    page.get_by_label(re.compile("^(Username or email|Login)")).fill("demo_client_services")
     field(page, "Password").fill("synthetic-wrong-password")
     page.get_by_role("button", name="Sign in", exact=True).click()
     error = page.locator('.vr-entrance-panel .alert-danger[role="alert"]')
@@ -187,11 +187,11 @@ def test_page_titles_use_product_name(page: Page, sign_in_as, demo):
     from clients.models import Client
 
     sign_in_as("client")
-    expect(page).to_have_title("Example Family Clinic · OpenBGA Veterinary LIMS")
+    expect(page).to_have_title("Example Companion Animal Hospital · OpenBGA Veterinary LIMS")
     page.context.clear_cookies()
-    sign_in(page, "demo_technical", demo.password)
-    clinic = Client.objects.get(name="Example Family Clinic")
+    sign_in(page, "demo_technologist", demo.password)
+    clinic = Client.objects.get(name="Example Companion Animal Hospital")
     page.goto(f"/clients/{clinic.pk}/")
     expect(page).to_have_title(
-        "Example Family Clinic · Client organizations · OpenBGA Veterinary LIMS"
+        "Example Companion Animal Hospital · Client organizations · OpenBGA Veterinary LIMS"
     )

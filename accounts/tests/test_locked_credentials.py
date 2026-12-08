@@ -32,7 +32,7 @@ def plain_static_storage(settings):
 
 
 def test_shared_account_cannot_reach_any_account_setting(client, make_user):
-    shared = make_user("shared_staff", "technical", credentials_locked=True)
+    shared = make_user("shared_staff", "technologist", credentials_locked=True)
     client.force_login(shared)
     for name in SETTINGS_PAGES:
         response = client.get(reverse(name), follow=True)
@@ -61,7 +61,7 @@ def test_shared_account_cannot_reach_any_account_setting(client, make_user):
 
 
 def test_other_accounts_keep_their_account_settings(client, make_user):
-    own = make_user("own_staff", "technical")
+    own = make_user("own_staff", "technologist")
     client.force_login(own)
     assert client.get(reverse("account_change_password")).status_code == 200
     assert client.get(reverse("mfa_index")).status_code == 200

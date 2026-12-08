@@ -4,7 +4,7 @@ Discard, or Not put back. Put back is a warning when the record the form changes
 since the copy was typed, or the copy does not say which version it was typed against
 (kept.changed: "changed" or "unknown"): its save is refused, so the person copies what they need
 and Discards (also offered on Not put back then). Included by includes/kept_typing.html after its marker, and on its own
-at the top of a form whose marker is drawn elsewhere in it (the desk's new ticket). It must be
+at the top of a form whose marker is drawn elsewhere in it (in a section drawn again in place). It must be
 inside the form: static/js/kept-typing.js looks for its sentence there. Context: kept.
 {% endcomment %}{% load ui %}{% if kept.restored and kept.nothing %}{% notice tone="warning" label="Not put back" hook="vr-kept-notice" class="vr-kept-notice" %}<p class="{% if kept.changed %}mb-2{% else %}mb-0{% endif %}" data-vr-kept-missed>What you were typing here when you were signed out at <time datetime="{{ kept.ended_at|date:'c' }}">{{ kept.ended_at|date:"Y-m-d H:i" }}</time> was kept, but none of it fits the form as it is now, so it could not be put back.</p>
 {% if kept.changed == "unknown" %}<p class="mb-2" data-vr-kept-changed>This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now.</p>

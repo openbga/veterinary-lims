@@ -18,7 +18,7 @@ OVERFLOW = "() => document.documentElement.scrollWidth - window.innerWidth"
 
 
 def test_change_password_states_and_checks_the_rule(page: Page, view, live_server):
-    make_user("e2e_changer", PASSWORD, "technical")
+    make_user("e2e_changer", PASSWORD, "technologist")
     sign_in(page, "e2e_changer", PASSWORD)
     expect(page.get_by_role("main")).to_be_visible()
     page.goto("/accounts/password/change/")

@@ -13,7 +13,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 def test_end_sessions_submit_stays_reachable_after_an_empty_reason(page, view):
     phrase = "A linen notebook for autumn walks"
     owner = User.objects.create_superuser("verify-owner", "owner@example.invalid", phrase)
-    person = make_user("verify-reader", phrase, "technical")
+    person = make_user("verify-reader", phrase, "technologist")
     page.goto(reverse("admin:accounts_user_sessions", args=[person.pk]))
     sign_in(page, owner.username, phrase, visit=False)
     reason = page.get_by_label("Reason")

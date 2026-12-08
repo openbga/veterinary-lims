@@ -23,7 +23,7 @@ def lab():
 
 
 @pytest.fixture
-def contacts(clinic, water):
+def contacts(clinic, dairy):
     return {
         "active": ClientContact.objects.create(
             client=clinic, name="Pat Example", role="Billing", email="pat@clinic.example.invalid"
@@ -32,7 +32,7 @@ def contacts(clinic, water):
             client=clinic, name="Former Person", phone="555-0199", is_active=False
         ),
         "other": ClientContact.objects.create(
-            client=water, name="Wendy Waters", email="wendy@water.example.invalid"
+            client=dairy, name="Dana Dairy", email="dana@dairy.example.invalid"
         ),
     }
 
@@ -50,7 +50,7 @@ def logo_file(size=(120, 60)):
 
 
 def test_a_portal_account_sees_its_own_organization_and_active_contacts(
-    portal, lab, clinic, water, contacts
+    portal, lab, clinic, dairy, contacts
 ):
     response = portal.get(reverse("portal:home"))
     assert response.status_code == 200
@@ -65,25 +65,25 @@ def test_a_portal_account_sees_its_own_organization_and_active_contacts(
     assert "Internal: pays late." not in page  # internal notes stay internal
 
 
-def test_a_portal_account_never_sees_another_organization(portal, lab, clinic, water, contacts):
+def test_a_portal_account_never_sees_another_organization(portal, lab, clinic, dairy, contacts):
     for url in (reverse("portal:home"), reverse("dashboard")):
         page = portal.get(url, follow=True).content.decode()
-        assert "Example Water Authority" not in page and "EXWATER" not in page
-        assert "Wendy Waters" not in page and "wendy@water.example.invalid" not in page
+        assert "Example Dairy Cooperative" not in page and "EXCOOP" not in page
+        assert "Dana Dairy" not in page and "dana@dairy.example.invalid" not in page
         assert "Sampletown" not in page
 
 
-def test_the_other_organizations_account_sees_only_its_own(client, make_user, lab, water, contacts):
-    client.force_login(make_user("portal-water", client=water))
+def test_the_other_organizations_account_sees_only_its_own(client, make_user, lab, dairy, contacts):
+    client.force_login(make_user("portal-dairy", client=dairy))
     response = client.get(reverse("portal:home"))
     page = response.content.decode()
-    assert response.context["client"] == water
-    assert "Wendy Waters" in page
+    assert response.context["client"] == dairy
+    assert "Dana Dairy" in page
     assert "Example Clinic" not in page and "Pat Example" not in page
     assert "pat@clinic.example.invalid" not in page
 
 
-def test_client_scope_never_broadens(clinic, water, contacts, make_user):
+def test_client_scope_never_broadens(clinic, dairy, contacts, make_user):
     user = make_user("scoped", client=clinic)
     scoped = client_scope(ClientContact.objects.all(), user)
     assert {c.name for c in scoped} == {"Pat Example", "Former Person"}

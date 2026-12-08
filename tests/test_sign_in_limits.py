@@ -13,7 +13,7 @@ PROXY = "10.0.0.5"  # the connecting address of every request behind a platform 
 @pytest.fixture
 def technician(db):
     cache.clear()
-    yield User.objects.create_user("technical", "technician@example.invalid", PASSWORD)
+    yield User.objects.create_user("technologist", "technician@example.invalid", PASSWORD)
     cache.clear()
 
 
@@ -29,7 +29,7 @@ def test_trusted_proxy_count_keeps_one_visitors_failures_from_blocking_another(
     fail_sign_ins(HttpClient(REMOTE_ADDR=PROXY, HTTP_X_FORWARDED_FOR="203.0.113.9"))
 
     visitor = HttpClient(REMOTE_ADDR=PROXY, HTTP_X_FORWARDED_FOR="198.51.100.20")
-    response = visitor.post("/accounts/login/", {"login": "technical", "password": PASSWORD})
+    response = visitor.post("/accounts/login/", {"login": "technologist", "password": PASSWORD})
 
     assert response.status_code == 302
     assert visitor.session["_auth_user_id"] == str(technician.pk)
@@ -44,7 +44,9 @@ def test_trusted_proxy_count_ignores_addresses_a_client_prepends(technician, set
         )
 
     same_address = HttpClient(REMOTE_ADDR=PROXY, HTTP_X_FORWARDED_FOR="203.0.113.9")
-    response = same_address.post("/accounts/login/", {"login": "technical", "password": PASSWORD})
+    response = same_address.post(
+        "/accounts/login/", {"login": "technologist", "password": PASSWORD}
+    )
 
     assert "_auth_user_id" not in same_address.session
     assert b"Too many failed login attempts" in response.content
@@ -56,7 +58,7 @@ def test_default_trusts_no_forwarded_address(technician, settings):
 
     # A forged header naming the visitor's address does not move the attacker's failures onto it.
     visitor = HttpClient(REMOTE_ADDR="198.51.100.20")
-    response = visitor.post("/accounts/login/", {"login": "technical", "password": PASSWORD})
+    response = visitor.post("/accounts/login/", {"login": "technologist", "password": PASSWORD})
 
     assert response.status_code == 302
     assert visitor.session["_auth_user_id"] == str(technician.pk)
@@ -71,12 +73,12 @@ def test_trusted_client_header_counts_each_visitor_and_ignores_forwarded_for(tec
         ).post("/accounts/login/", {"login": f"nobody{n}", "password": "wrong-guess-729"})
 
     blocked = HttpClient(REMOTE_ADDR=PROXY, HTTP_X_REAL_IP="203.0.113.9")
-    response = blocked.post("/accounts/login/", {"login": "technical", "password": PASSWORD})
+    response = blocked.post("/accounts/login/", {"login": "technologist", "password": PASSWORD})
     assert "_auth_user_id" not in blocked.session
     assert b"Too many failed login attempts" in response.content
 
     visitor = HttpClient(REMOTE_ADDR=PROXY, HTTP_X_REAL_IP="198.51.100.20")
-    response = visitor.post("/accounts/login/", {"login": "technical", "password": PASSWORD})
+    response = visitor.post("/accounts/login/", {"login": "technologist", "password": PASSWORD})
     assert response.status_code == 302
     assert visitor.session["_auth_user_id"] == str(technician.pk)
 

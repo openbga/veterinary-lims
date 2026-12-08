@@ -5,7 +5,6 @@ whole, no composition rule, and the guidance each password form shows for its ac
 import time
 
 import pytest
-from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -36,7 +35,7 @@ def fresh_limits():
 
 def require(**parts):
     rule = SecondFactorRule.objects.filter(pk=1).first() or SecondFactorRule(pk=1)
-    for name in ("staff", "patient_information", "admin_console", "portal"):
+    for name in ("staff", "admin_console", "portal"):
         setattr(rule, name, parts.get(name, False))
     rule.roles = parts.get("roles", [])
     rule.save()
@@ -53,7 +52,7 @@ def refusal(password, user=None):
 
 
 def test_a_password_alone_needs_fifteen_characters(make_user):
-    person = make_user("tech_one", "technical")
+    person = make_user("tech_one", "technologist")
     assert minimum_length(person) == 15
     assert refusal(FOURTEEN, person) == [
         "This password is too short. It must contain at least 15 characters."
@@ -64,9 +63,9 @@ def test_a_password_alone_needs_fifteen_characters(make_user):
 @pytest.mark.parametrize(
     ("parts", "roles", "extra"),
     [
-        ({"staff": True}, ("technical",), {}),
+        ({"staff": True}, ("technologist",), {}),
         ({"roles": ["supervisor"]}, ("supervisor",), {}),
-        ({"roles": ["technical"]}, ("admin",), {}),  # the admin role does every role's work
+        ({"roles": ["technologist"]}, ("admin",), {}),  # the admin role does every role's work
         ({"admin_console": True}, (), {"is_staff": True}),
     ],
 )
@@ -90,19 +89,8 @@ def test_portal_accounts_under_the_portal_part_need_eight(make_user):
     assert minimum_length(person) == 15
 
 
-def test_the_patient_information_part_counts_a_grant_through_a_group(make_user):
-    from django.contrib.auth.models import Permission
-
-    person = make_user("reader", "technical")
-    require(patient_information=True)
-    assert minimum_length(person) == 15
-    group = Group.objects.get(name="technical")
-    group.permissions.add(Permission.objects.get(codename="view_patient_information"))
-    assert minimum_length(person) == 8
-
-
 def test_the_length_follows_the_rule_and_account_as_they_stand_when_checked(make_user):
-    person = make_user("changing", "technical")
+    person = make_user("changing", "technologist")
     require(staff=True)
     validate_password(EIGHT, person)
     require()  # the rule stops covering the account
@@ -183,7 +171,7 @@ def test_the_whole_password_is_compared_not_a_word_inside_it(password):
 
 def test_the_laboratorys_and_the_accounts_names_are_refused_with_digits_added(make_user):
     Lab.objects.update_or_create(pk=1, defaults={"name": "Riverside Testing Laboratory"})
-    person = make_user("mquinlan", "technical", first_name="Marisol", last_name="Quinlan")
+    person = make_user("mquinlan", "technologist", first_name="Marisol", last_name="Quinlan")
     User.objects.filter(pk=person.pk).update(email="mq.lab@example.invalid")
     person.refresh_from_db()
     for password in (
@@ -199,7 +187,7 @@ def test_the_laboratorys_and_the_accounts_names_are_refused_with_digits_added(ma
 
 
 def test_guidance_states_the_length_for_the_account(make_user):
-    person = make_user("guided", "technical")
+    person = make_user("guided", "technologist")
     assert guidance(person, own=True)[0] == "Your password must contain at least 15 characters."
     require(staff=True)
     assert guidance(person, own=True)[0] == (
@@ -225,7 +213,7 @@ def test_a_very_long_password_is_checked_in_proportionate_time():
 
 
 def test_change_password_page_states_the_rule_and_checks_it_at_the_save(make_user, client):
-    person = make_user("changer", "technical")
+    person = make_user("changer", "technologist")
     client.force_login(person)
     url = reverse("account_change_password")
     page = client.get(url).content.decode()
@@ -256,7 +244,7 @@ def test_change_password_page_states_the_rule_and_checks_it_at_the_save(make_use
 def test_a_covered_account_may_choose_eight(make_user, client):
     from allauth.mfa.models import Authenticator
 
-    person = make_user("covered_changer", "technical")
+    person = make_user("covered_changer", "technologist")
     Authenticator.objects.create(user=person, type=Authenticator.Type.TOTP, data={})
     require(staff=True)
     client.force_login(person)
@@ -270,7 +258,7 @@ def test_a_covered_account_may_choose_eight(make_user, client):
 
 
 def test_a_password_chosen_before_still_signs_in(make_user, client):
-    person = make_user("earlier", "technical")
+    person = make_user("earlier", "technologist")
     User.objects.filter(pk=person.pk).update(password="")
     person.set_password("short-1")  # set directly, as before this rule
     person.save(update_fields=["password"])
@@ -283,7 +271,7 @@ def test_reset_by_email_link_states_and_checks_the_rule(make_user, client, setti
     from allauth.account.forms import default_token_generator
     from allauth.account.utils import user_pk_to_url_str
 
-    person = make_user("resetter", "technical")
+    person = make_user("resetter", "technologist")
     key = default_token_generator.make_token(person)
     url = reverse(
         "account_reset_password_from_key",
@@ -307,7 +295,7 @@ def owner(make_user):
 
 
 def test_admin_password_page_states_the_rule_for_that_account(owner, make_user, client):
-    person = make_user("managed", "technical")
+    person = make_user("managed", "technologist")
     client.force_login(owner)
     url = reverse("admin:auth_user_password_change", args=[person.pk])
     page = client.get(url).content.decode()

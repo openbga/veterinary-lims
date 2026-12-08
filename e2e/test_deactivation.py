@@ -8,10 +8,9 @@ import re
 
 import pytest
 from conftest import View
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
 from helpers import make_user, sign_in
 from playwright.sync_api import Page, expect
-from teams.models import Team, TeamMembership
 
 from accounts.models import Deactivation, User
 
@@ -33,13 +32,6 @@ def make_owner():
 
 def make_staff():
     person = make_user("e2e_leaver", PASSWORD, "supervisor")
-    person.user_permissions.add(
-        Permission.objects.get(
-            content_type__app_label="accounts", codename="view_patient_information"
-        )
-    )
-    team = Team.objects.create(slug="e2e-bench", name="E2E bench chemistry")
-    TeamMembership.objects.create(team=team, user=person)
     return person
 
 
@@ -67,9 +59,8 @@ def test_an_owner_deactivates_a_staff_account_and_reads_the_record(page: Page, v
     open_deactivate(page, person)
     expect(page.get_by_label("Reason")).to_be_focused()
     held = page.locator("ul.vr-held")
-    expect(held).to_contain_text("Roles: ")
+    expect(held).to_contain_text("Roles: Laboratory supervisor")
     expect(held).to_contain_text("Capabilities: ")
-    expect(held).to_contain_text("Teams: E2E bench chemistry")
     expect(held).to_contain_text("Admin console: ")
     no_sideways_scroll(page, view)
 
@@ -83,7 +74,7 @@ def test_an_owner_deactivates_a_staff_account_and_reads_the_record(page: Page, v
     expect(record).to_contain_text(re.compile(rf"Deactivated on .* by {OWNER}\."))
     expect(record).to_contain_text(f"Reason: {REASON}")
     expect(record).to_contain_text("What it held when it was deactivated:")
-    expect(record.locator("ul.vr-held")).to_contain_text("Teams: E2E bench chemistry")
+    expect(record.locator("ul.vr-held")).to_contain_text("Roles: Laboratory supervisor")
     no_sideways_scroll(page, view)
     assert not User.objects.get(pk=person.pk).is_active
     assert Deactivation.objects.filter(user=person).count() == 1
@@ -97,22 +88,22 @@ def test_a_page_opened_before_a_change_is_refused_then_saves(page: Page, view: V
     make_owner()
     sign_in(page, OWNER, OWNER_PASSWORD)
     open_deactivate(page, person)
-    expect(page.locator("ul.vr-held")).not_to_contain_text("Technical staff")
+    expect(page.locator("ul.vr-held")).not_to_contain_text("Technologist")
 
-    person.groups.add(Group.objects.get_or_create(name="technical")[0])
+    person.groups.add(Group.objects.get_or_create(name="technologist")[0])
     page.get_by_label("Reason").fill(REASON)
     page.get_by_role("button", name="Deactivate", exact=True).click()
     expect(
         page.get_by_text("What this account holds changed after you opened this page")
     ).to_be_visible()
     expect(page.get_by_label("Reason")).to_have_value(REASON)
-    expect(page.locator("ul.vr-held")).to_contain_text("Technical staff")
+    expect(page.locator("ul.vr-held")).to_contain_text("Technologist")
     assert User.objects.get(pk=person.pk).is_active
 
     page.get_by_role("button", name="Deactivate", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/admin/accounts/user/{person.pk}/change/$"))
     expect(page.locator(".vr-deactivation")).to_contain_text(f"Reason: {REASON}")
-    expect(page.locator(".vr-deactivation ul.vr-held")).to_contain_text("Technical staff")
+    expect(page.locator(".vr-deactivation ul.vr-held")).to_contain_text("Technologist")
     assert not User.objects.get(pk=person.pk).is_active
     assert page.console_errors == []
 
@@ -122,7 +113,7 @@ def test_a_portal_account_lists_its_portal_access_and_deactivates(page: Page, vi
         pytest.skip("run at phone light")
     from clients.models import Client, PortalAccess
 
-    organization = Client.objects.create(name="E2E Water Utility", account_number="E2EWAT")
+    organization = Client.objects.create(name="E2E Dairy Cooperative", account_number="E2ECOOP")
     portal = make_user("e2e_portal", PASSWORD, client=organization)
     PortalAccess.objects.create(user=portal, client=organization, whole_organization=True)
     make_owner()
@@ -130,7 +121,7 @@ def test_a_portal_account_lists_its_portal_access_and_deactivates(page: Page, vi
 
     open_deactivate(page, portal)
     held = page.locator("ul.vr-held")
-    expect(held).to_contain_text("Portal access: Its organization's tickets")
+    expect(held).to_contain_text("Portal access: Its whole organization")
     expect(held).not_to_contain_text("Roles:")
     no_sideways_scroll(page, view)
 
@@ -138,7 +129,7 @@ def test_a_portal_account_lists_its_portal_access_and_deactivates(page: Page, vi
     page.get_by_role("button", name="Deactivate", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/admin/accounts/user/{portal.pk}/change/$"))
     expect(page.locator(".vr-deactivation")).to_contain_text(
-        "Portal access: Its organization's tickets"
+        "Portal access: Its whole organization"
     )
     assert not User.objects.get(pk=portal.pk).is_active
     no_sideways_scroll(page, view)

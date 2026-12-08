@@ -2037,8 +2037,7 @@ html:hover::-webkit-scrollbar-thumb,
   --vr-line: var(--vr-line-desk);
 }
 
-#vr-nav-records,
-#vr-nav-quality {
+#vr-nav-records {
   --vr-line: var(--vr-line-records);
 }
 

@@ -21,22 +21,31 @@ STAFF = [
     "/clients/new/",
     "/clients/{clinic}/edit/",
     "/clients/{clinic}/contacts/new/",
+    "/clients/{clinic}/sites/new/",
+    "/clients/{clinic}/timeline/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
     "/lab/profile/certificates/new/",
     "/lab/contacts/privacy/",
+    "/lab/contacts/security/",
+    "/lab/security/second-factor/",
+    "/lab/security/sessions/portal/",
+    "/account/sessions/",
+    "/account/sign-ins/",
     "/lab/security/",
     "/lab/announcements/",
     "/lab/announcements/new/",
     "/lab/record-retention/",
     "/lab/scheduled-jobs/",
-    "/lab/scheduled-jobs/settings/",
     "/whats-new/",
     "/accounts/password/change/",
     "/accounts/email/",
     "/accounts/2fa/",
 ]
+# The client portal's pages: the portal account's home, and the home of an account narrowed to
+# the sites of its organization.
+PORTAL = {"demo_client": ["/portal/"], "demo_client_farm": ["/portal/"]}
 
 # Controls a finger must hit. A link is exempt only when it sits in running text.
 PROBE = """() => {
@@ -62,6 +71,14 @@ PROBE = """() => {
 }"""
 
 
+def check_portal_bar(page: Page, where: str, problems: list):
+    """The portal's Home link is a full-height control at the bottom of the screen."""
+    home = page.get_by_role("navigation", name="Portal").get_by_role("link", name="Home")
+    box = home.bounding_box()
+    if box is None or box["height"] < 44:
+        problems.append(f"{where}: portal Home link {box}")
+
+
 def check(page: Page, where: str, problems: list):
     result = page.evaluate(PROBE)
     if result["overflow"] > 0:
@@ -73,7 +90,7 @@ def check(page: Page, where: str, problems: list):
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from clients.models import Client
 
-    clinic = Client.objects.get(account_number="EXCLIN").pk
+    clinic = Client.objects.get(account_number="EXCAH").pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -101,32 +118,19 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     page.get_by_role("dialog").get_by_role("button", name="Save changes").wait_for()
     check(page, "form dialog", problems)
 
-    page.context.clear_cookies()
-    sign_in(page, "demo_client", demo.password)
-    page.goto("/portal/")
-    check(page, "/portal/", problems)
+    for username, urls in PORTAL.items():
+        page.context.clear_cookies()
+        sign_in(page, username, demo.password)
+        for url in urls:
+            page.goto(url)
+            check(page, f"{url} as {username}", problems)
+        check_portal_bar(page, f"{username}", problems)
 
     assert not problems, "\n".join(problems)
 
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
-LISTS = [
-    "/clients/",
-    "/lab/announcements/",
-    "/quality/nonconformances/",
-    "/quality/actions/",
-    "/audit-review/changes/",
-    "/audit-review/access/",
-    "/audit-review/sign-ins/",
-    "/audit-review/people/",
-    "/audit-review/uses/",
-    "/documents/",
-]
-# Lists opened by another account than demo_admin: the audit review needs its capability, which
-# the demonstration gives demo_supervisor. They have no search box, and only People sorts.
-LIST_ACCOUNTS = {url: "demo_supervisor" for url in LISTS if url.startswith("/audit-review/")}
-UNSORTED = set(LIST_ACCOUNTS) - {"/audit-review/people/"}
-NO_SEARCH = set(LIST_ACCOUNTS)
+LISTS = ["/clients/", "/lab/announcements/"]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
 
@@ -173,15 +177,11 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     signed_in = None
     problems = []
     for url in LISTS:
-        account = LIST_ACCOUNTS.get(url, "demo_admin")
+        account = "demo_admin"
         if account != signed_in:
             page.context.clear_cookies()
             sign_in(page, account, demo.password)
             signed_in = account
-            if url in LIST_ACCOUNTS:  # a ticket opened, so that Access records has a row
-                from desk.models import ServiceRequest
-
-                page.goto(f"/requests/{ServiceRequest.objects.order_by('pk').first().pk}/")
         page.goto(url)
         row = page.locator("table.vr-table tbody tr").first
         expect(row).to_be_visible()
@@ -197,8 +197,8 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
         assert button.bounding_box()["height"] >= 44, url
         # The toolbar, its search box and the table's own sort chips are out of the way.
         expect(grid_search(page, re.compile("^Filter"))).to_be_hidden()
-        if url not in UNSORTED:  # the head holds the sort chips, which the sheet copies
-            expect(page.locator("table.vr-table > thead")).to_be_hidden()
+        # The head holds the sort chips, which the sheet copies.
+        expect(page.locator("table.vr-table > thead")).to_be_hidden()
         summary = page.locator(".vr-filter-summary")
         expect(summary).to_contain_text("No filters")
 
@@ -209,13 +209,7 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
         assert box["y"] >= phone["height"] * 0.1, f"{url}: sheet taller than 85% of the screen"
         assert box["y"] + box["height"] >= phone["height"] - 1, f"{url}: sheet not at the bottom"
         check(page, f"{url} filter sheet", problems)
-        if url in UNSORTED:
-            expect(sheet.get_by_role("heading", name="Sort by")).to_be_hidden()
-            sheet.get_by_role("button", name=f"Close {SHEET}").click()
-            expect(sheet).to_be_hidden()
-            continue
-        if url not in NO_SEARCH:
-            expect(sheet.get_by_role("searchbox")).to_be_visible()
+        expect(sheet.get_by_role("searchbox")).to_be_visible()
         expect(sheet.get_by_role("heading", name="Sort by")).to_be_visible()
 
         # Choosing a sort reloads the list sorted, and the summary says so.

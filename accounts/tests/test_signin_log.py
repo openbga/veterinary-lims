@@ -37,7 +37,7 @@ def messages(caplog):
 def test_sign_in_and_out_log_once_with_both_request_ids(
     client, make_user, signin_records, use_email
 ):
-    user = make_user("signin_staff", "technical")
+    user = make_user("signin_staff", "technologist")
     response = client.post(
         reverse("account_login"),
         {"login": user.email if use_email else user.username, "password": PASSWORD},
@@ -81,7 +81,7 @@ def test_password_failures_name_only_stored_accounts(client, make_user, signin_r
 
 def test_throttled_password_attempt_is_also_logged(client, make_user, settings, signin_records):
     settings.ACCOUNT_RATE_LIMITS = {"login_failed": "1/m/key"}
-    user = make_user("signin_throttled", "technical")
+    user = make_user("signin_throttled", "technologist")
     for password in ("wrong-Secret-1", PASSWORD):
         response = client.post(
             reverse("account_login"), {"login": user.username, "password": password}
@@ -92,7 +92,7 @@ def test_throttled_password_attempt_is_also_logged(client, make_user, settings, 
 
 
 def test_mfa_failure_and_completed_sign_in_are_logged(client, make_user, signin_records):
-    user = make_user("signin_mfa", "technical")
+    user = make_user("signin_mfa", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     response = client.post(reverse("account_login"), {"login": user.username, "password": PASSWORD})
@@ -113,7 +113,7 @@ def test_email_code_failures_and_completed_sign_in_are_logged(
     client, make_user, settings, signin_records
 ):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("signin_email_code", "technical")
+    user = make_user("signin_email_code", "technologist")
     request_code(client, user.email)
     code = mailed_code()
     assert not messages(signin_records)
@@ -127,7 +127,7 @@ def test_email_code_failures_and_completed_sign_in_are_logged(
 
 
 def test_stored_username_cannot_forge_log_fields(client, make_user, signin_records):
-    user = make_user("synthetic\nforged=event", "technical")
+    user = make_user("synthetic\nforged=event", "technologist")
     client.force_login(user)
     assert messages(signin_records) == ["signin.success user=synthetic%0Aforged%3Devent"]
 

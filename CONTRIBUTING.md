@@ -9,7 +9,8 @@ report vulnerabilities through the [security policy](SECURITY.md).
 Search existing issues and pull requests. Discuss new workflows, schema changes and dependencies
 in an issue before starting implementation. Branch from `main` and open your pull request
 against `main`. The [product scope](docs/product.md) and [architecture](docs/architecture.md)
-describe the workflows and design constraints.
+describe the intended scope and the design constraints; the [roadmap](docs/roadmap.md) lists the
+planned work.
 
 ## Making a change
 
@@ -146,21 +147,6 @@ When a check fails:
 - **"cannot be trusted"** or **"does not list"**: the check could not prove that it would find a
   problem, so its clean result is not used. Read the message: a scanner or database that did not
   load, a setting that hides the known finding, or a package the listing misses.
-
-### Presentation website
-
-The [product website](https://openbga.github.io/veterinary-lims/) is built from `website/` and published
-from `main` by the `pages` workflow. Its roadmap page is rendered from `docs/roadmap.md` each
-time, so change planned work there. The build needs only Python and stops at a broken link or
-at roadmap Markdown the page cannot show. To preview a change:
-
-```sh
-python3 tools/website/build.py
-python3 -m http.server --bind 127.0.0.1 --directory build/website
-```
-
-After changing a page that appears in the site's screenshots, regenerate them with the command
-in `e2e/test_website_shots.py`, then check their alt text and captions in `website/index.html`.
 
 ## Pull requests
 

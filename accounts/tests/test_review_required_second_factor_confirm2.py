@@ -35,7 +35,7 @@ def clear_limits():
 
 @pytest.mark.parametrize("first", ["status", "download"])
 def test_a_nonpage_response_leaves_the_first_window_page_for_continue(client, make_user, first):
-    user = make_user("destination_reader", "technical")
+    user = make_user("destination_reader", "technologist")
     require(staff=True)
     RecoveryCodes.activate(user)
     sign_in(client, user)
@@ -51,7 +51,7 @@ def test_a_nonpage_response_leaves_the_first_window_page_for_continue(client, ma
         assert response.status_code == 200 and response["Content-Disposition"].startswith(
             "attachment;"
         )
-    intended = "/requests/?view=all"
+    intended = "/clients/?view=all"
     assert client.get(intended, HTTP_SEC_FETCH_DEST="document").url == SETUP
     completed, _secret = activate_app(client)
     assert completed.url == reverse("mfa_index")
@@ -62,7 +62,7 @@ def test_a_nonpage_response_leaves_the_first_window_page_for_continue(client, ma
 
 
 def test_continue_after_opening_activation_does_not_lead_to_deactivation(client, make_user):
-    user = make_user("activation_reader", "technical")
+    user = make_user("activation_reader", "technologist")
     require(staff=True)
     activation = reverse("mfa_activate_totp")
     assert sign_in(client, user, next_page=activation).url == activation
@@ -70,7 +70,7 @@ def test_continue_after_opening_activation_does_not_lead_to_deactivation(client,
     assert prompt.resolver_match.view_name == "account_reauthenticate"
     opened = client.post(prompt.wsgi_request.get_full_path(), {"password": PASSWORD}, follow=True)
     assert opened.resolver_match.view_name == "mfa_activate_totp" and opened.status_code == 200
-    instructions = client.get("/requests/", follow=True)
+    instructions = client.get("/clients/", follow=True)
     assert instructions.resolver_match.view_name == "account-second-factor"
     completed, _secret = activate_app(client)
     assert completed.url == reverse("mfa_view_recovery_codes")
@@ -94,12 +94,12 @@ def test_continue_agrees_with_the_enrolment_shown_when_a_second_browser_finishes
     make_user, monkeypatch, route
 ):
     require(staff=True)
-    user = make_user("completion_reader", "technical")
+    user = make_user("completion_reader", "technologist")
     reader, editor = Client(), Client()
     for browser in (reader, editor):
         sign_in(browser, user)
         reauthenticate(browser)
-    intended = "/requests/?view=all"
+    intended = "/clients/?view=all"
     assert reader.get(intended).url == SETUP
     assert not Authenticator.objects.filter(user=user).exists()
     original = enrolment.pending
@@ -140,11 +140,11 @@ def test_continue_agrees_with_the_enrolment_shown_when_a_second_browser_finishes
 @pytest.mark.parametrize("stray", [False, True])
 def test_a_real_flag_change_audits_the_raw_role_list_and_repeat_save_is_a_noop(make_user, stray):
     editor = make_user("audit_editor", "admin")
-    raw = ["technical", "supervisor", "technical"]
+    raw = ["technologist", "supervisor", "technologist"]
     if stray:
         raw.insert(1, "retired_role")
     stored = SecondFactorRule.objects.create(pk=1, revision=3, roles=raw)
-    change = {"roles": ["supervisor", "technical"], "portal": True}
+    change = {"roles": ["supervisor", "technologist"], "portal": True}
     changed_rule, changed = second_factor.save_rule(
         actor=editor,
         new=change,
@@ -152,7 +152,7 @@ def test_a_real_flag_change_audits_the_raw_role_list_and_repeat_save_is_a_noop(m
         reason="Include client accounts.",
     )
     assert changed and changed_rule.revision == 4 and changed_rule.portal
-    assert changed_rule.roles == ["supervisor", "technical"]
+    assert changed_rule.roles == ["supervisor", "technologist"]
     _rule, repeated = second_factor.save_rule(
         actor=editor, new=change, expected_revision=4, reason="Confirm the recorded selection."
     )
@@ -167,7 +167,7 @@ def test_a_real_flag_change_audits_the_raw_role_list_and_repeat_save_is_a_noop(m
 def test_the_first_visible_page_survives_polls_and_later_window_navigations(
     client, make_user, first_route
 ):
-    user = make_user("first_visible_page", "technical")
+    user = make_user("first_visible_page", "technologist")
     require(staff=True)
     sign_in(client, user)
     overview = reverse("mfa_index")
@@ -182,11 +182,11 @@ def test_the_first_visible_page_survives_polls_and_later_window_navigations(
     assert enrolment.NEXT_KEY not in client.session
     first = reverse(first_route) + "?from=signin"
     assert client.get(first, HTTP_SEC_FETCH_DEST="document").status_code == 200
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     activate_app(client)
     # Adapted on adoption: the setup pages are never remembered for Continue, so after the
     # overview it is the first page outside them (the setup page remembers the start page).
-    expected = reverse("dashboard") if first_route == "account-second-factor" else "/requests/"
+    expected = reverse("dashboard") if first_route == "account-second-factor" else "/clients/"
     assert client.head(SETUP).url == expected
     assert client.get(SETUP).url == expected
     assert enrolment.NEXT_KEY not in client.session

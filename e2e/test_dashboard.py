@@ -15,9 +15,9 @@ def test_work_queues_and_recent_organizations(page: Page, demo, view: View):
     panel = page.get_by_role("region", name="Your work queues")
     recent = page.get_by_role("region", name="Recently added organizations")
     queues = panel.locator(".vr-queue-link")
-    expect(queues.first).to_contain_text("Overdue tickets")
-    expect(queues).to_have_count(4)
-    expect(recent.locator("tbody tr")).to_have_count(8)
+    expect(queues.first).to_contain_text("Active organizations without an active contact")
+    expect(queues).to_have_count(1)
+    expect(recent.locator("tbody tr")).to_have_count(7)  # the seven demonstration organizations
 
     def box(locator):
         return locator.bounding_box()
@@ -39,11 +39,19 @@ def test_work_queues_and_recent_organizations(page: Page, demo, view: View):
     control.click()
     sheet = page.get_by_role("dialog", name="Queue definitions")
     expect(sheet).to_be_focused()
-    expect(sheet).to_contain_text("A service clock is past due.")
-    expect(sheet).not_to_contain_text("Active organizations without an active contact")
+    expect(sheet).to_contain_text("Add the people the laboratory deals with there.")
     page.keyboard.press("Escape")
     expect(sheet).to_be_hidden()
     expect(control).to_be_focused()
 
     queues.first.locator(".vr-queue-count").click()
-    expect(page).to_have_url(re.compile(r"/requests/\?view=overdue$"))
+    expect(page).to_have_url(re.compile(r"/clients/\?active=yes&contacts=none$"))
+    expect(page.get_by_role("heading", level=1, name="Client organizations")).to_be_visible()
+
+
+def test_a_role_that_only_reads_organizations_sees_no_queue_or_add_button(page: Page, demo):
+    sign_in(page, "demo_technologist", demo.password)
+    expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
+    expect(page.get_by_role("region", name="Recently added organizations")).to_be_visible()
+    expect(page.get_by_role("region", name="Your work queues")).to_have_count(0)
+    expect(page.get_by_role("link", name="New organization")).to_have_count(0)

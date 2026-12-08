@@ -50,7 +50,7 @@ def test_code_option_is_hidden_while_mail_cannot_be_delivered(client, settings):
 
 
 def test_emailed_code_signs_in_only_the_requesting_browser(make_user, client, codes_on):
-    user = make_user("technical", "technical")
+    user = make_user("technologist", "technologist")
     assert "Email me a sign-in code" in client.get(reverse("account_login")).content.decode()
 
     request_page = client.get(reverse("account_request_login_code"))
@@ -76,7 +76,7 @@ def test_emailed_code_signs_in_only_the_requesting_browser(make_user, client, co
 
 
 def test_unknown_address_gets_the_same_response_and_no_code(make_user, client, codes_on):
-    make_user("technical", "technical")
+    make_user("technologist", "technologist")
     response = request_code(client, "nobody@example.invalid")
     assert response.url == reverse("account_confirm_login_code")
     assert all("browser window" not in m.body for m in mail.outbox)
@@ -88,7 +88,7 @@ def test_unknown_address_gets_the_same_response_and_no_code(make_user, client, c
 def test_code_has_a_five_minute_lifetime(
     make_user, client, codes_on, monkeypatch, elapsed, succeeds
 ):
-    user = make_user("technical", "technical")
+    user = make_user("technologist", "technologist")
     requested_at = time.time()
     monkeypatch.setattr(code_verification, "time", SimpleNamespace(time=lambda: requested_at))
     request_code(client, user.email)
@@ -107,7 +107,7 @@ def test_code_has_a_five_minute_lifetime(
 
 
 def test_resend_replaces_the_code_and_is_limited(make_user, client, codes_on):
-    user = make_user("technical", "technical")
+    user = make_user("technologist", "technologist")
     request_code(client, user.email)
     original_code = mailed_code()
     confirm_url = reverse("account_confirm_login_code")
@@ -130,7 +130,7 @@ def test_resend_replaces_the_code_and_is_limited(make_user, client, codes_on):
 
 
 def test_three_wrong_codes_abandon_the_pending_sign_in(make_user, client, codes_on):
-    user = make_user("technical", "technical")
+    user = make_user("technologist", "technologist")
     request_code(client, user.email)
     code = mailed_code()
     confirm_url = reverse("account_confirm_login_code")
@@ -144,7 +144,7 @@ def test_three_wrong_codes_abandon_the_pending_sign_in(make_user, client, codes_
 
 
 def test_email_code_does_not_bypass_an_enrolled_second_factor(make_user, client, codes_on):
-    user = make_user("technical", "technical")
+    user = make_user("technologist", "technologist")
     TOTP.activate(user, generate_totp_secret())
     request_code(client, user.email)
 
@@ -172,7 +172,7 @@ def test_an_unverified_address_does_not_block_adding_an_authenticator(client, ma
 
     from accounts.forms import MFAAuthenticateForm, MFAReauthenticateForm
 
-    user = make_user("mfa-help", "technical")
+    user = make_user("mfa-help", "technologist")
     EmailAddress.objects.create(user=user, email=user.email, verified=False, primary=True)
     client.post(reverse("account_login"), {"login": user.username, "password": PASSWORD})
     client.post(reverse("account_reauthenticate"), {"password": PASSWORD})

@@ -50,14 +50,14 @@ def clear_auth_limits():
 
 
 def test_waiting_flag_current_account_rule_and_factor_agree_in_one_read(client, make_user):
-    user = make_user("gate_matrix", "technical")
-    require(roles=["technical"])
+    user = make_user("gate_matrix", "technologist")
+    require(roles=["technologist"])
     sign_in(client, user)
     row = session_row(client)
     for flag, active, covered, enrolled in product((False, True), repeat=4):
         AccountSession.objects.filter(pk=row.pk).update(second_factor_required=flag)
         User.objects.filter(pk=user.pk).update(is_active=active)
-        require(roles=["technical"] if covered else ["supervisor"])
+        require(roles=["technologist"] if covered else ["supervisor"])
         if enrolled:
             TOTP.activate(user, generate_totp_secret())
         with CaptureQueriesContext(connection) as queries:
@@ -75,7 +75,7 @@ def test_waiting_flag_current_account_rule_and_factor_agree_in_one_read(client, 
 
 
 @pytest.mark.parametrize(
-    "stored", [["technical", "supervisor"], ["supervisor", "technical", "technical"]]
+    "stored", [["technologist", "supervisor"], ["supervisor", "technologist", "technologist"]]
 )
 def test_saving_the_same_known_role_choices_leaves_the_revision_and_history_alone(
     client, make_user, stored
@@ -88,7 +88,7 @@ def test_saving_the_same_known_role_choices_leaves_the_revision_and_history_alon
     assert page.status_code == 200
     form = page.context["form"]
     displayed = form.initial["roles"]
-    assert displayed == ["supervisor", "technical"]
+    assert displayed == ["supervisor", "technologist"]
     result = client.post(
         edit, {"roles": displayed, "expected_revision": 4, "reason": "Confirm displayed rule."}
     )
@@ -99,22 +99,22 @@ def test_saving_the_same_known_role_choices_leaves_the_revision_and_history_alon
 
 def test_mixed_retired_and_current_roles_are_cleaned_once_with_the_original_audit_values(make_user):
     admin = make_user("clean_editor", "admin")
-    active = make_user("active_role", "technical")
-    retired = make_user("custom_role_only", "Technical")
-    original = ["Technical", "technical"]
+    active = make_user("active_role", "technologist")
+    retired = make_user("custom_role_only", "Technologist")
+    original = ["Technologist", "technologist"]
     stored = require(roles=original)
     assert second_factor.requires(active)
     assert not second_factor.requires(retired)
     for _ in range(2):
         stored, _changed = second_factor.save_rule(
             actor=admin,
-            new={"roles": ["technical"]},
+            new={"roles": ["technologist"]},
             expected_revision=stored.revision,
-            reason="Keep the technical role.",
+            reason="Keep the technologist role.",
         )
-    assert stored.roles == ["technical"]
+    assert stored.roles == ["technologist"]
     event = AuditEvent.objects.get(action=second_factor.ACTION)
-    assert event.before["roles"] == original and event.after["roles"] == ["technical"]
+    assert event.before["roles"] == original and event.after["roles"] == ["technologist"]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -122,8 +122,8 @@ def test_setup_shell_and_reason_agree_when_the_rule_returns_before_the_page_snap
     client, make_user, monkeypatch
 ):
     admin = make_user("policy_editor", "admin")
-    user = make_user("setup_reader", "technical")
-    rule = require(roles=["technical"])
+    user = make_user("setup_reader", "technologist")
+    rule = require(roles=["technologist"])
     original = enrolment.EnrolmentMiddleware.process_view
     edited = []
 
@@ -131,7 +131,7 @@ def test_setup_shell_and_reason_agree_when_the_rule_returns_before_the_page_snap
         try:
             second_factor.save_rule(
                 actor=admin,
-                new={"roles": ["technical"]},
+                new={"roles": ["technologist"]},
                 expected_revision=rule.revision,
                 reason="Restore the required role.",
             )
@@ -158,16 +158,16 @@ def test_setup_shell_and_reason_agree_when_the_rule_returns_before_the_page_snap
     if page.status_code == 302:
         assert page.url == reverse("dashboard")
         return
-    assert page.context["reasons"] == ["the Technical staff role"]
+    assert page.context["reasons"] == ["the Technologist role"]
     assert b'aria-label="Primary"' not in page.content
 
 
 def test_waiting_recovery_page_offers_continue_only_after_app_activation(client, make_user):
-    user = make_user("continue_reader", "technical")
+    user = make_user("continue_reader", "technologist")
     require(staff=True)
     RecoveryCodes.activate(user)
     sign_in(client, user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     reauthenticate(client)
     codes_url = reverse("mfa_view_recovery_codes")
     before = client.get(codes_url)
@@ -183,7 +183,7 @@ def test_waiting_recovery_page_offers_continue_only_after_app_activation(client,
     assert destination.url == reverse("mfa_index")
     after = client.get(codes_url)
     assert after.status_code == 200 and f'href="{SETUP}">Continue</a>'.encode() in after.content
-    assert client.get(SETUP).url == "/requests/"
+    assert client.get(SETUP).url == "/clients/"
     assert not premature
 
 
@@ -195,7 +195,7 @@ def test_waiting_recovery_page_offers_continue_only_after_app_activation(client,
     ),
 )
 def test_waiting_person_without_a_code_record_is_not_offered_code_generation(client, make_user):
-    user = make_user("no_backups", "technical")
+    user = make_user("no_backups", "technologist")
     require(staff=True)
     sign_in(client, user)
     reauthenticate(client)
@@ -219,7 +219,7 @@ def test_waiting_person_without_a_code_record_is_not_offered_code_generation(cli
 def test_existing_code_generation_explains_the_app_prerequisite_before_confirmation(
     client, make_user
 ):
-    user = make_user("retained_backups", "technical")
+    user = make_user("retained_backups", "technologist")
     require(staff=True)
     record = RecoveryCodes.activate(user)
     sign_in(client, user)
@@ -249,7 +249,7 @@ def test_existing_code_generation_explains_the_app_prerequisite_before_confirmat
 def test_retained_key_guidance_limits_the_warning_to_accounts_it_strands(
     client, make_user, available_method
 ):
-    user = make_user("key_with_backup", "technical")
+    user = make_user("key_with_backup", "technologist")
     Authenticator.objects.create(user=user, type="webauthn", data={})
     if available_method == "totp":
         secret = generate_totp_secret()
@@ -285,7 +285,7 @@ def test_using_the_last_code_to_confirm_setup_leaves_the_appropriate_backup_inst
 ):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
     require(staff=True)
-    user = make_user("last_available", "technical")
+    user = make_user("last_available", "technologist")
     user.set_unusable_password()
     user.save(update_fields=["password"])
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
@@ -311,7 +311,7 @@ def test_using_the_last_code_to_confirm_setup_leaves_the_appropriate_backup_inst
 
 
 def test_continue_remembers_the_recovery_page_opened_first_after_signin(client, make_user):
-    user = make_user("first_recovery_page", "technical")
+    user = make_user("first_recovery_page", "technologist")
     require(staff=True)
     RecoveryCodes.activate(user)
     first = reverse("mfa_view_recovery_codes")
@@ -346,7 +346,7 @@ def test_continue_remembers_the_recovery_page_opened_first_after_signin(client, 
 def test_setup_reports_unused_and_exhausted_codes_without_displaying_or_consuming_them(
     client, make_user, kind, remaining
 ):
-    user = make_user("backup_inventory", "technical")
+    user = make_user("backup_inventory", "technologist")
     require(staff=True)
     codes = None
     if kind == "native":
@@ -387,7 +387,7 @@ def test_setup_reports_unused_and_exhausted_codes_without_displaying_or_consumin
 
 
 def test_view_download_and_replacement_at_the_stages_where_they_are_available(client, make_user):
-    user = make_user("backups_owner", "technical")
+    user = make_user("backups_owner", "technologist")
     require(staff=True)
     codes = RecoveryCodes.activate(user)
     assert codes.validate_code(codes.get_unused_codes()[0])
@@ -405,7 +405,7 @@ def test_view_download_and_replacement_at_the_stages_where_they_are_available(cl
     assert file.content.decode().split() == expected
     codes.instance.refresh_from_db()
     assert codes.get_unused_codes() == expected
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     for code in expected:
         assert codes.validate_code(code)
     assert b"are all used" in client.get(SETUP).content
@@ -419,10 +419,10 @@ def test_view_download_and_replacement_at_the_stages_where_they_are_available(cl
 
 
 def test_only_the_window_get_takes_continue_after_enrolment(client, make_user):
-    user = make_user("navigation", "technical")
+    user = make_user("navigation", "technologist")
     require(staff=True)
     sign_in(client, user)
-    target = "/requests/?view=all"
+    target = "/clients/?view=all"
     assert client.get(target).url == SETUP
     activate_app(client)
     client.head(SETUP)

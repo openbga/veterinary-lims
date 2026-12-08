@@ -20,7 +20,6 @@ from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 from allauth.mfa.totp.internal.auth import SECRET_SESSION_KEY, TOTP, generate_totp_secret
 from django.conf import settings as django_settings
-from django.contrib.auth.models import Group, Permission
 from django.core.cache import cache
 from django.db import connection, connections
 from django.test import Client as Browser
@@ -29,7 +28,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 
 from accounts.enrolment import NEXT_KEY
-from accounts.roles import ROLE_LABELS, ROLES, effective_roles, has_capability
+from accounts.roles import ROLE_LABELS, ROLES, effective_roles
 from accounts.tests.conftest import PASSWORD
 from accounts.tests.test_login import mailed_code, request_code
 from accounts.tests.test_second_factor_enrolment import SETUP, code_for, require, sign_in
@@ -55,8 +54,8 @@ def setup_help():
 
 def test_all_rule_combinations_agree_with_account_roles_grants_and_staff_status(make_user):
     organization = Client.objects.create(name="Example verification clinic")
-    ordinary = make_user("two_roles", "supervisor", "technical", is_staff=True)
-    arbitrary = make_user("custom_group", "Technical")
+    ordinary = make_user("two_roles", "supervisor", "technologist", is_staff=True)
+    arbitrary = make_user("custom_group", "Technologist")
     portal = make_user("clinic", "admin", client=organization, is_staff=True)
     admin = make_user("expanded", "admin")
     inactive = make_user("inactive", "admin", is_active=False, is_staff=True)
@@ -67,21 +66,14 @@ def test_all_rule_combinations_agree_with_account_roles_grants_and_staff_status(
         admin,
         inactive,
         make_user("owner", is_superuser=True),
-        make_user("account", "account_manager"),
+        make_user("account", "client_services"),
         make_user("services", "client_services"),
         make_user("inactive_clinic", client=organization, is_staff=True, is_active=False),
     ]
-    grant = Permission.objects.get(
-        content_type__app_label="accounts", codename="view_patient_information"
-    )
-    ordinary.user_permissions.add(grant)
-    portal.user_permissions.add(grant)
-    Group.objects.get(name="Technical").permissions.add(grant)
     TOTP.activate(ordinary, generate_totp_secret())
     RecoveryCodes.activate(arbitrary)
     enrolled = {ordinary.pk}
     held = {u.pk: effective_roles(u) for u in users}
-    patient = {u.pk for u in users if has_capability(u, "view_patient_information")}
 
     def expected(user, rule):
         if not user.is_active:
@@ -95,17 +87,13 @@ def test_all_rule_combinations_agree_with_account_roles_grants_and_staff_status(
             for match, reason in (
                 (rule.staff and user.client_id is None, "every staff account"),
                 (bool(role), f"the {role} role"),
-                (
-                    rule.patient_information and user.pk in patient,
-                    "staff who can view patient information",
-                ),
                 (rule.admin_console and user.is_staff, "accounts that can open the admin console"),
                 (rule.portal and user.client_id is not None, "client portal accounts"),
             )
             if match
         ]
 
-    for bits in product((False, True), repeat=4):
+    for bits in product((False, True), repeat=len(policy.FLAGS)):
         for n in range(len(ROLES) + 1):
             for roles in combinations(ROLES, n):
                 rule = require(**dict(zip(policy.FLAGS, bits, strict=True)), roles=list(roles))
@@ -123,20 +111,20 @@ def test_all_rule_combinations_agree_with_account_roles_grants_and_staff_status(
 
 
 def test_unsaved_supplied_rule_and_absent_or_different_live_rule(make_user):
-    user = make_user("explicit", "account_manager")
-    supplied = SecondFactorRule(roles=["account_manager"])
-    for saved in (None, {"roles": ["technical"]}):
+    user = make_user("explicit", "client_services")
+    supplied = SecondFactorRule(roles=["client_services"])
+    for saved in (None, {"roles": ["technologist"]}):
         if saved is not None:
             require(**saved)
         assert (policy.requires(user), policy.reasons(user), policy.counts()) == (False, [], (0, 0))
         assert policy.requires(user, supplied)
-        assert policy.reasons(user, supplied) == ["the Account manager role"]
+        assert policy.reasons(user, supplied) == ["the Client services role"]
         assert policy.counts(supplied) == (1, 1)
 
 
 def test_absent_and_supplied_active_rules_each_use_one_statement(make_user):
-    user = make_user("query_count", "technical")
-    for selected in (None, SecondFactorRule(roles=["technical"], staff=True)):
+    user = make_user("query_count", "technologist")
+    for selected in (None, SecondFactorRule(roles=["technologist"], staff=True)):
         for read, args in (
             (policy.requires, (user,)),
             (policy.reasons, (user,)),
@@ -148,9 +136,9 @@ def test_absent_and_supplied_active_rules_each_use_one_statement(make_user):
 
 
 def test_retired_role_in_stored_rule_is_ignored_like_the_same_supplied_values(client, make_user):
-    person = make_user("custom_role", "Technical")
+    person = make_user("custom_role", "Technologist")
     # An unrecognised name may survive a configuration import or role rename.
-    rule = require(roles=["Technical"])
+    rule = require(roles=["Technologist"])
     assert policy.values(rule)["roles"] == []
     supplied = (policy.requires(person, rule), policy.reasons(person, rule), policy.counts(rule))
     live = (policy.requires(person), policy.reasons(person), policy.counts())
@@ -184,11 +172,11 @@ def test_an_admin_can_clear_a_stored_rule_containing_only_a_retired_role(make_us
     ids=["fetch", "partial", "dialog"],
 )
 def test_background_setup_read_preserves_the_first_window_destination(client, make_user, headers):
-    user = make_user("window_first", "technical")
+    user = make_user("window_first", "technologist")
     require(staff=True)
     sign_in(client, user)
     assert client.get(SETUP, **headers).status_code == 200
-    destination = "/requests/?view=all"
+    destination = "/clients/?view=all"
     assert client.get(destination).url == SETUP
     TOTP.activate(user, generate_totp_secret())
     assert client.get(SETUP).url == destination
@@ -197,10 +185,10 @@ def test_background_setup_read_preserves_the_first_window_destination(client, ma
 def test_background_setup_read_after_activation_preserves_continue_for_the_window(
     client, make_user
 ):
-    user = make_user("window_continue", "technical")
+    user = make_user("window_continue", "technologist")
     require(staff=True)
     sign_in(client, user)
-    destination = "/requests/?view=all"
+    destination = "/clients/?view=all"
     assert client.get(destination).url == SETUP
     assert client.session[NEXT_KEY] == destination
     TOTP.activate(user, generate_totp_secret())
@@ -212,7 +200,7 @@ def test_background_setup_read_after_activation_preserves_continue_for_the_windo
 def test_live_gate_and_inventory_after_credential_is_stored(
     client, make_user, settings, stored_type
 ):
-    user = make_user("inventory", "technical")
+    user = make_user("inventory", "technologist")
     require(staff=True)
     sign_in(client, user)
     Authenticator.objects.create(user=user, type=stored_type, data={})
@@ -222,11 +210,19 @@ def test_live_gate_and_inventory_after_credential_is_stored(
         assert _second_factor_counts() == (int(enrolled), 1, 0, 0)
         assert policy.counts() == (1, int(not enrolled))
         assert policy.has_second_factor(user) == enrolled
-        response = client.get("/requests/")
+        response = client.get("/clients/")
         if enrolled:
             assert response.status_code == 200
         else:
             assert response.url == SETUP
+
+
+def visible_main(response):
+    """The words of the page itself (its main region), without the help panel, whose general
+    text mentions the administrator for other reasons."""
+    html = response.content.decode()
+    start = html.index("<main")
+    return " ".join(strip_tags(html[start : html.index("</main>", start)]).casefold().split())
 
 
 @pytest.mark.xfail(
@@ -241,7 +237,7 @@ def test_signin_with_only_a_retired_credential_offers_a_usable_method_or_recover
     client,
     make_user,
 ):
-    person = make_user("retired_key", "technical")
+    person = make_user("retired_key", "technologist")
     require(staff=True)
     # The release sign-in stage checks the retained row's type only.
     Authenticator.objects.create(user=person, type=Authenticator.Type.WEBAUTHN, data={})
@@ -256,23 +252,23 @@ def test_signin_with_only_a_retired_credential_offers_a_usable_method_or_recover
         return
     # If the previous key cannot be used, the challenge must explain the assisted
     # recovery path. Neither a TOTP nor a recovery code exists for this account.
-    visible = " ".join(strip_tags(landing.content.decode()).casefold().split())
+    visible = visible_main(landing)
     assert any(word in visible for word in ("administrator", "contact your", "contact the lab"))
 
 
 @pytest.mark.parametrize("surface", ["facts", "setup-help", "deactivation-help"])
 def test_open_session_explanation_matches_rule_restoration(client, make_user, surface):
-    user = make_user("restored", "technical")
-    require(roles=["technical"])
+    user = make_user("restored", "technologist")
+    require(roles=["technologist"])
     sign_in(client, user)
     require()
     TOTP.activate(user, generate_totp_secret())
     assert client.post(reverse("account_reauthenticate"), {"password": PASSWORD}).status_code == 302
     assert client.post(reverse("mfa_deactivate_totp")).status_code == 302
     assert not policy.has_second_factor(user)
-    assert client.get("/requests/").status_code == 200
-    require(roles=["technical"])
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").status_code == 200
+    require(roles=["technologist"])
+    assert client.get("/clients/").url == SETUP
     if surface == "facts":
         fact = next(f for group in in_force() for f in group.facts if f.key == "second-factor")
         assert "sessions already open are not interrupted" not in fact.note.lower()
@@ -301,10 +297,10 @@ def test_setup_help_qualifies_confirmation_for_an_account_without_a_method(
 ):
     require(staff=True)
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("without_method", "technical")
+    user = make_user("without_method", "technologist")
     sign_in_by_code(client, user)
     assert get_reauthentication_flows(user) == []
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     assert client.get(reverse("mfa_activate_totp")).status_code == 200
     section = next(s for s in setup_help()["sections"] if s["title"] == "Fields and actions")
     action = next(item for item in section["items"] if item["label"] == "Set up authenticator app")
@@ -327,12 +323,12 @@ def test_setup_help_qualifies_confirmation_for_an_account_without_a_method(
 @pytest.mark.parametrize("surface", ["csrf", "unknown", "disabled-module"])
 def test_early_error_pages_draw_the_correct_shell(make_user, audience, surface):
     browser = Browser(enforce_csrf_checks=True)
-    require(roles=["technical"], portal=True)
+    require(roles=["technologist"], portal=True)
     if audience != "anonymous":
         client_org = (
             Client.objects.create(name="Example organization") if audience == "portal" else None
         )
-        role = "supervisor" if audience == "uncovered" else "technical"
+        role = "supervisor" if audience == "uncovered" else "technologist"
         person = make_user(
             "error_reader", role, client=client_org, credentials_locked=audience == "shared"
         )
@@ -367,7 +363,6 @@ def test_portal_menu_returns_on_an_error_after_enrolment(client, make_user):
     assert page.status_code == 404
     assert b'aria-label="Portal"' in page.content
     assert f'href="{reverse("account-sessions")}"'.encode() in page.content
-    assert f'href="{reverse("email-notices")}"'.encode() not in page.content
     assert "no-store" in page["Cache-Control"]
 
 
@@ -375,7 +370,7 @@ def test_public_error_pages_dont_show_the_waiting_accounts_menu(
     client, make_user, settings, monkeypatch
 ):
     require(staff=True)
-    user = make_user("error_shell", "technical")
+    user = make_user("error_shell", "technologist")
     sign_in(client, user)
     settings.DEBUG = False
     bad_host = client.get(SETUP, HTTP_HOST="unrecognized.example.invalid")
@@ -396,25 +391,25 @@ def test_public_error_pages_dont_show_the_waiting_accounts_menu(
 
 def test_early_plain_refusals_and_redirects_have_no_work_menu(client, make_user, settings):
     require(staff=True)
-    person = make_user("early_response", "technical", credentials_locked=True)
+    person = make_user("early_response", "technologist", credentials_locked=True)
     sign_in(client, person)
     locked = client.get(reverse("mfa_index"))
     assert locked.status_code == 302 and locked.url == reverse("dashboard")
-    canonical = client.get("/requests")
-    assert canonical.status_code == 301 and canonical.url == "/requests/"
+    canonical = client.get("/clients")
+    assert canonical.status_code == 301 and canonical.url == "/clients/"
     settings.MAX_REQUEST_BODY_BYTES = 1024
     # A fresh handler picks up the new middleware instance's size limit.
     same = Browser()
     same.cookies = client.cookies.copy()
     for length, status in [("invalid", 400), ("1025", 413)]:
-        response = same.get("/requests/", CONTENT_LENGTH=length)
+        response = same.get("/clients/", CONTENT_LENGTH=length)
         assert response.status_code == status
         assert response["Content-Type"].startswith("text/plain")
         assert "no-store" in response["Cache-Control"]
     settings.SECURE_SSL_REDIRECT = True
     secure = Browser()
     secure.cookies = client.cookies.copy()
-    https = secure.get("/requests/")
+    https = secure.get("/clients/")
     assert https.status_code == 301 and https.url.startswith("https://")
     for early in (https, canonical, locked):
         assert b'aria-label="Primary"' not in early.content
@@ -433,7 +428,7 @@ def sign_in_by_code(browser, user):
 def test_recovery_confirmation_returns_to_setup_and_preserves_the_gate(client, make_user, settings):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
     require(staff=True)
-    user = make_user("confirm_routes", "technical")
+    user = make_user("confirm_routes", "technologist")
     codes = RecoveryCodes.activate(user)
     sign_in_by_code(client, user)
     activate = reverse("mfa_activate_totp")
@@ -441,7 +436,7 @@ def test_recovery_confirmation_returns_to_setup_and_preserves_the_gate(client, m
     assert prompt.resolver_match.view_name == "mfa_reauthenticate"
     confirmation = prompt.wsgi_request.get_full_path()
     assert client.post(confirmation, {"code": ""}).status_code == 200
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     before = len(codes.get_unused_codes())
     response = client.post(confirmation, {"code": codes.get_unused_codes()[0]})
     assert response.status_code == 302 and response.url == activate
@@ -449,11 +444,11 @@ def test_recovery_confirmation_returns_to_setup_and_preserves_the_gate(client, m
     codes.instance.refresh_from_db()
     assert len(codes.get_unused_codes()) == before - 1
     assert not policy.has_second_factor(user)
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
 
 
 def test_waiting_mfa_overview_only_offers_recovery_actions_that_can_open(client, make_user):
-    user = make_user("overview", "technical")
+    user = make_user("overview", "technologist")
     require(staff=True)
     RecoveryCodes.activate(user)
     sign_in(client, user)
@@ -485,18 +480,18 @@ def test_code_only_account_with_spent_codes_gets_assisted_recovery_guidance(
 ):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
     require(staff=True)
-    user = make_user("spent_only", "technical")
+    user = make_user("spent_only", "technologist")
     codes = RecoveryCodes.activate(user)
     for code in codes.get_unused_codes():
         assert codes.validate_code(code)
     sign_in_by_code(client, user)
     assert codes.get_unused_codes() == []
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     prompt = client.get(reverse("mfa_activate_totp"), follow=True)
     if prompt.resolver_match.view_name == "mfa_activate_totp":
         return
     assert prompt.resolver_match.view_name == "mfa_reauthenticate"
-    visible = " ".join(strip_tags(prompt.content.decode()).casefold().split())
+    visible = visible_main(prompt)
     assert any(word in visible for word in ("administrator", "contact your", "contact the lab"))
 
 
@@ -525,7 +520,7 @@ def test_resumed_activation_validation_shows_help_for_the_form_on_screen(
     # confirmation response below, which draws the permitted activation form.
     monkeypatch.setattr(EnrolmentMiddleware, "process_view", observe_route)
     require(staff=True)
-    user = make_user("confirm_help", "technical")
+    user = make_user("confirm_help", "technologist")
     if method == "password":
         sign_in(client, user)
         confirmation = {"password": PASSWORD}
@@ -546,13 +541,13 @@ def test_resumed_activation_validation_shows_help_for_the_form_on_screen(
     confirmation_views = tuple(visited)
     assert "code" in page.context["form"].errors
     assert page.context["form"].__class__.__name__ == "ActivateTOTPForm"
-    assert client.get("/requests/").url == SETUP
+    assert client.get("/clients/").url == SETUP
     assert page.context["page_documentation"]["id"] == "accounts-mfa-activate", confirmation_views
 
 
 @pytest.mark.django_db(transaction=True)
 def test_setup_instructions_match_one_state_during_activation(make_user, monkeypatch):
-    user = make_user("two_browsers", "technical")
+    user = make_user("two_browsers", "technologist")
     require(staff=True)
     reader, editor = Browser(), Browser()
     for browser in (reader, editor):
@@ -593,7 +588,7 @@ def test_setup_instructions_match_one_state_during_activation(make_user, monkeyp
 
 def test_setup_guidance_with_no_unused_recovery_codes(client, make_user):
     require(staff=True)
-    user = make_user("spent_codes", "technical")
+    user = make_user("spent_codes", "technologist")
     codes = RecoveryCodes.activate(user)
     for code in codes.get_unused_codes():
         assert codes.validate_code(code)
@@ -617,11 +612,11 @@ def test_setup_guidance_with_no_unused_recovery_codes(client, make_user):
 
 
 def test_architecture_names_the_credential_types_that_release_the_gate(client, make_user):
-    user = make_user("documented_factor", "technical")
+    user = make_user("documented_factor", "technologist")
     require(staff=True)
     sign_in(client, user)
     Authenticator.objects.create(user=user, type=Authenticator.Type.WEBAUTHN, data={})
-    response = client.get("/requests/")
+    response = client.get("/clients/")
     if response.status_code == 200:
         assert policy.has_second_factor(user)
         return  # On the original feature any non-recovery credential released the gate.
@@ -636,8 +631,8 @@ def test_architecture_names_the_credential_types_that_release_the_gate(client, m
 @pytest.mark.django_db(transaction=True)
 def test_setup_never_demands_an_app_when_no_committed_state_requires_enrolment(client, make_user):
     editor = make_user("rule_author", "admin")
-    person = make_user("already_set_up", "technical")
-    require(roles=["technical"])
+    person = make_user("already_set_up", "technologist")
+    require(roles=["technologist"])
     sign_in(client, person)
     # The session was originally covered. Before opening setup it is released by
     # a rule change. A second browser then adds the app before coverage is restored.
@@ -657,7 +652,7 @@ def test_setup_never_demands_an_app_when_no_committed_state_requires_enrolment(c
             assert other.post(activation, {"code": code}).url == reverse("mfa_view_recovery_codes")
             policy.save_rule(
                 actor=editor,
-                new={"roles": ["technical"]},
+                new={"roles": ["technologist"]},
                 expected_revision=policy.rule().revision,
                 reason="Restore rollout.",
             )

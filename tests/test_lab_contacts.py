@@ -108,7 +108,9 @@ def test_admin_records_a_contact_stripped_with_revisions_and_audit(lab, admin):
     assert LabContact.objects.get(kind="security").revision == 2
 
 
-@pytest.mark.parametrize("role", ["supervisor", "client_services", "account_manager", "technical"])
+@pytest.mark.parametrize(
+    "role", ["supervisor", "client_services", "technologist", "pathologist", "billing"]
+)
 def test_operational_roles_are_refused(lab, staff, role):
     with pytest.raises(PermissionDenied):
         save(staff(f"contact-{role}", role))
@@ -124,7 +126,7 @@ def test_client_portal_account_is_refused(lab, portal_user, client_org):
 
 
 def test_superuser_without_the_admin_role_is_refused(lab, staff):
-    user = staff("contact-super", "technical")
+    user = staff("contact-super", "technologist")
     user.is_superuser = True
     user.save()
     with pytest.raises(PermissionDenied):

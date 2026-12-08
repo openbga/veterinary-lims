@@ -4,81 +4,70 @@
     "announcement-list"
   ],
   "title": "Announcements",
-  "purpose": "Post, find, change and withdraw the notices your laboratory shows on the sign-in page, on the staff dashboard and on the client portal home page.",
-  "summary": "The notices your laboratory shows on the sign-in page, the staff dashboard and the client portal home page. Only the admin role can manage them.",
+  "purpose": "See the notices the laboratory has posted for the sign-in page, the staff dashboard and the client portal home page, and withdraw one that should stop showing.",
+  "summary": "The notices posted for the sign-in page, the staff dashboard and the client portal home page. Only the Administrator role can open this page.",
   "tasks": [
     {
       "title": "Post an announcement",
       "steps": [
-        "Select [[New announcement]], write the title and message, and choose where it shows.",
-        "Set when it starts and, optionally, when it ends, then post it."
-      ]
-    },
-    {
-      "title": "Stop an announcement now",
-      "steps": [
-        "Select [[Withdraw]] on its row and confirm. It stops showing everywhere at once."
+        "Select [[New announcement]].",
+        "Write the title and message, choose where it shows, and select [[Post announcement]]."
       ]
     },
     {
       "title": "Change an announcement",
       "steps": [
-        "Select its title to open its form, change it and save. Its history is on the same page."
+        "Select the announcement's title to open its form.",
+        "Change what you need and select [[Save changes]]."
       ]
     },
     {
-      "title": "Find what readers see right now",
+      "title": "Stop showing an announcement",
       "steps": [
-        "Set [[Status]] to Showing and select [[Apply]]."
+        "Select [[Withdraw]] on its row.",
+        "Confirm in the dialog. It stops showing everywhere straight away."
+      ]
+    },
+    {
+      "title": "Find a showing or scheduled announcement",
+      "steps": [
+        "Set [[Status]] to Showing or Scheduled, or choose where it is shown in [[Shown on]], then select [[Apply]]."
       ]
     }
   ],
   "good_to_know": [
-    "A withdrawn announcement cannot be shown again or changed. Post a new one instead.",
-    "To end an announcement at a known time, set Show until rather than withdrawing it.",
-    "Client portal announcements are seen by every client account, whichever client it belongs to.",
-    "Status is worked out when the page loads from the Show from and Show until times."
+    "Only Administrators can read this list or post, change and withdraw announcements. Other staff and client users only see the announcements that are showing for them.",
+    "A withdrawn announcement cannot be shown again or changed. It stays in the list with its history; post a new one instead.",
+    "An announcement on the sign-in page is public. Anyone can read it before signing in, so keep client and confidential information out of it.",
+    "A scheduled announcement starts showing at its Show from time and, if it has a Show until time, stops then. Status is worked out from those times, not set by hand."
   ],
   "sections": [
     {
-      "title": "Access and where announcements appear",
-      "paragraphs": [
-        "Only the admin laboratory role can open this page or change announcements; other staff, client portal accounts and superusers without the admin role are refused. The Setup menu shows Announcements to the admin role only.",
-        "An announcement is shown in each place chosen for it while its status is Showing. The sign-in page shows it to anyone who opens that page, before signing in. The staff dashboard shows it to signed-in staff with a laboratory role. The client portal home page shows it to every client portal account, whichever client it belongs to. No other page shows announcements, and readers cannot dismiss them.",
-        "Each place lists its current announcements newest Show from first, with the Notice or Important label, the title and the message as plain text, with words between double asterisks in bold."
-      ]
-    },
-    {
-      "title": "Actions",
-      "items": [
-        {
-          "label": "New announcement",
-          "description": "Opens the form to post an announcement now or schedule one."
-        },
-        {
-          "label": "Title row link",
-          "description": "Opens the announcement’s form, which is also its record: change it there and read its history. A withdrawn announcement opens read-only."
-        },
-        {
-          "label": "Withdraw",
-          "description": "Asks for confirmation, then stops showing the announcement everywhere immediately. A withdrawn announcement cannot be shown again or changed; it stays in this list with its history. Use it for an announcement that should end now; to end one at a known time, set Show until instead. Not offered on a row that is already withdrawn."
-        }
-      ]
-    },
-    {
-      "title": "Filters",
+      "title": "Search and actions",
       "items": [
         {
           "label": "Search",
-          "description": "Searches the title and the message."
+          "description": "Matches the title or the message text, ignoring case."
         },
         {
           "label": "Status",
-          "description": "One of Showing, Scheduled, Ended or Withdrawn. Blank lists every status."
+          "description": "Any status, or Showing (current now), Scheduled (starts later), Ended (its Show until time has passed) or Withdrawn."
         },
         {
           "label": "Shown on",
-          "description": "Announcements chosen for the sign-in page, for staff or for the client portal. An announcement chosen for several places matches each of them."
+          "description": "Anywhere, or Sign-in page, Staff or Client portal: keeps announcements that are shown in that place."
+        },
+        {
+          "label": "New announcement",
+          "description": "Opens the form to post an announcement."
+        },
+        {
+          "label": "Title link",
+          "description": "Opens the announcement's form. A withdrawn announcement opens read-only."
+        },
+        {
+          "label": "Withdraw",
+          "description": "On every row that is not already withdrawn. Opens a confirmation, Withdraw announcement, which says it stops showing everywhere straight away and cannot be shown again or changed. After confirming, the list shows a message that the announcement was withdrawn."
         }
       ]
     },
@@ -87,98 +76,63 @@
       "items": [
         {
           "label": "Title",
-          "description": "The heading readers see. Not required to be unique."
+          "description": "The announcement's title. Always shown. Sortable."
         },
         {
           "label": "Status",
-          "description": "Computed when the page loads. Withdrawn: an administrator withdrew it. Scheduled: Show from is still in the future. Ended: Show until has passed. Showing: none of these, so readers see it now."
+          "description": "Showing, Scheduled, Ended or Withdrawn, worked out from the withdrawal and the Show from and Show until times at the moment the page is read. Sortable."
         },
         {
           "label": "Shown on",
-          "description": "The places chosen: Sign-in page, Staff, Client portal."
+          "description": "The places it shows: Sign-in page, Staff, Client portal. Not sortable."
         },
         {
           "label": "Importance",
-          "description": "Notice, or Important for the warning style."
+          "description": "Notice or Important. Sortable."
         },
         {
           "label": "Show from",
-          "description": "When the announcement starts showing, in laboratory local time. Default sort is newest Show from first."
+          "description": "When it starts showing, in the laboratory's time zone. Sortable; the default sort is newest start first."
         },
         {
           "label": "Show until",
-          "description": "When it stops showing, or a dash when it shows until withdrawn."
+          "description": "When it stops showing, or a dash for no end. Sortable."
+        },
+        {
+          "label": "Actions",
+          "description": "The Withdraw button. Always shown."
         }
       ]
     },
     {
-      "title": "Using the table",
+      "title": "Table controls",
       "paragraphs": [
-        "Invalid filters leave the table empty with errors until corrected or cleared. A no-match state differs from an empty list, which offers New announcement."
+        "An invalid filter shows no rows and the message These filters cannot be applied, never the full list. An invalid page size also shows an empty table until it is corrected. With no announcements the empty state suggests posting one, for example a holiday closure or planned maintenance, and offers New announcement."
       ],
       "items": [
         {
-          "label": "Filter and sort (phones)",
-          "description": "On a phone the search, filters, Apply, Clear all, Columns and the sort links are behind one Filter and sort button, so the rows come first. The button shows how many filters are active, and a line under it summarizes the filters and the current sort. Removable filter chips are not shown on a phone; Clear all is in the sheet. Wider screens show the toolbar as usual."
-        },
-        {
-          "label": "Apply",
-          "description": "Combines search and filters across all announcements and starts at page 1. Search is case-insensitive and matches contained text."
-        },
-        {
-          "label": "Clear all and filter chips",
-          "description": "Clear all restores the unfiltered list and default sort. Removing one chip clears that criterion and starts at page 1 while keeping the others."
-        },
-        {
-          "label": "Column headings",
-          "description": "Linked headings sort the full filtered set; record ID breaks ties. Status sorts by its stored key, so the order is Ended, Scheduled, Showing, Withdrawn. Shown on cannot be sorted. Unsupported sort values fall back to the default."
+          "label": "Apply, More filters, Clear all",
+          "description": "Apply combines the search and filters and returns to page 1. Clear all appears when a filter is active. Removing a chip clears that criterion and keeps the others."
         },
         {
           "label": "Columns",
-          "description": "Show, hide or reorder optional columns; Title and the actions stay visible. Preferences are saved for your account, on any workstation. Reset restores the default presentation without changing records or filters."
+          "description": "Show, hide or reorder columns; the Title and Actions columns stay. The layout is saved for your account. Reset columns restores the defaults."
         },
         {
-          "label": "Rows per page and pagination",
-          "description": "Choose 25, 50 or 100 rows; use Show if automatic submission is unavailable. A size change starts at page 1. First, Previous, Next and Last preserve filters and sort; the result count describes the filtered set."
-        }
-      ]
-    },
-    {
-      "title": "Column layout dialog",
-      "items": [
-        {
-          "label": "Column checkboxes",
-          "description": "Changes apply immediately. Check to show an optional column or uncheck to hide it. Always shown columns are fixed."
-        },
-        {
-          "label": "Move column up / down",
-          "description": "Moves an optional column within the displayed order; the first/last position disables the unavailable move. You can also drag movable table headers."
-        },
-        {
-          "label": "Reset columns",
-          "description": "Restores this table’s default order and visibility for your account."
-        },
-        {
-          "label": "Done / Close",
-          "description": "Closes the dialog; layout changes have already been applied and saved locally. No announcement is changed."
+          "label": "Rows per page",
+          "description": "25 by default; choose 25, 50 or 100 and select Show. The footer gives the visible range and the total."
         }
       ]
     }
   ],
   "sources": [
-    "config/urls.py",
     "core/announcement_views.py",
     "core/announcement_forms.py",
     "core/announcements.py",
     "core/models.py",
-    "core/grids.py",
-    "core/templatetags/announcements.py",
+    "core/templatetags/navigation.py",
     "templates/core/announcement_list.html",
-    "templates/includes/announcements.html",
-    "templates/includes/nav_staff.html",
-    "templates/includes/confirm_dialog.html",
-    "templates/includes/grid_columns_dialog.html",
-    "static/js/grid.js",
-    "tests/test_announcements.py"
+    "templates/includes/grid_toolbar.html",
+    "templates/includes/confirm_dialog.html"
   ]
 }

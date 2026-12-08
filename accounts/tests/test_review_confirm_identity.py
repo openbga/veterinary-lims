@@ -17,6 +17,7 @@ from allauth.mfa.totp.internal import auth as totp
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Group, Permission
+from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.db import connections, transaction
 from django.test import Client
@@ -75,7 +76,11 @@ def review_form_case(client, case, target):
     elif case == "edit-role":
         role = Group.objects.create(name="Review group")
         route, args = "admin:auth_group_change", [role.pk]
-        permission = Permission.objects.get(codename="view_patient_information")
+        permission = Permission.objects.get_or_create(
+            codename="example_capability",
+            content_type=ContentType.objects.get_for_model(User),
+            defaults={"name": "Can do an example"},
+        )[0]
         option = {"name": role.name, "permissions": [permission.pk]}
     elif case.startswith("limits"):
         route, args = "session-limits-edit", ["portal" if "portal" in case else "staff"]
@@ -149,7 +154,7 @@ def review_snapshot():
 def test_covered_form_confirmations(client, make_user, review_owner, case, settings):
     """Refusals leave business data intact. The same edit succeeds after confirmation."""
     settings.ACCOUNT_RATE_LIMITS = {"reauthenticate": "1/m/user"}
-    target = make_user("form-subject", "technical")
+    target = make_user("form-subject", "technologist")
     client.force_login(review_owner)
     url, headers, data = review_form_case(client, case, target)
     before = review_snapshot()
@@ -569,8 +574,8 @@ def test_factor_reauthentication_request_limit_is_shared_across_browsers(factor_
         "anonymous",
         "supervisor",
         "client_services",
-        "account_manager",
-        "technical",
+        "client_services",
+        "technologist",
         "staff_status",
         "admin",
         "superuser_only",
@@ -581,14 +586,14 @@ def test_factor_reauthentication_request_limit_is_shared_across_browsers(factor_
 )
 def test_authz_refusals_precede_password_and_code_checks(client, make_user, monkeypatch, audience):
     """The normal role/console gate rejects both opening and submitting each unavailable form."""
-    target = make_user("authz-target", "technical")
+    target = make_user("authz-target", "technologist")
     factor = TOTP.activate(target, generate_totp_secret()).instance
-    group = Group.objects.get(name="technical")
+    group = Group.objects.get(name="technologist")
     staff_flag = audience in {*ROLES, "staff_status", "superuser_only", "deactivated"}
     if audience != "anonymous":
         roles = [audience] if audience in ROLES else []
         if audience == "shared":
-            roles = ["technical"]  # An account published by the demonstration seed.
+            roles = ["technologist"]  # An account published by the demonstration seed.
         actor = make_user(
             "authz-actor",
             *roles,

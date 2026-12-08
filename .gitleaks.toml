@@ -19,8 +19,6 @@ regexTarget = "secret"
 regexes = [
   # A sign-in owner's password in the first-run setup tests.
   '''^a-long-unique-passphrase-93$''',
-  # A made-up donor key for the person-link disclosure tests.
-  '''^SIM-DONOR-11223344$''',
   # The wrong password the sign-in limit tests submit.
   '''^wrong-guess-729$''',
 ]

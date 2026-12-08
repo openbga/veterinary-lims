@@ -25,7 +25,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # Application source: everything except tests, browser journeys, CI,
-          # contributor documentation, the presentation website and development
+          # contributor documentation and development
           # tools. In-app page help (docs/pages/) ships with the application, so
           # it counts.
           is_source() {

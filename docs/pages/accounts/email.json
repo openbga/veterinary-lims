@@ -31,7 +31,7 @@
   "good_to_know": [
     "Re-sending a link does not verify the address. Only following the link does.",
     "You cannot remove the primary address while other addresses remain. Make another one primary first.",
-    "Two-factor authentication needs every address on the account verified, and it blocks adding addresses while it is on.",
+    "Verifying an address is optional. An unverified address does not stop you adding an authenticator app.",
     "Changes here affect only your sign-in account, never any client contact's address."
   ],
   "sections": [

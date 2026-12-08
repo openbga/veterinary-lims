@@ -25,7 +25,7 @@ def open_help(page: Page):
 
 
 def test_help_follows_navigation_and_persists_width_and_closed_state(page: Page, sign_in_as):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     open_help(page)
     panel = page.locator("#vr-documentation")
     dashboard_help = help_id(page)
@@ -62,7 +62,7 @@ def test_help_follows_navigation_and_persists_width_and_closed_state(page: Page,
 
 
 def test_help_tracks_dialog_errors_close_and_save_without_losing_input(page: Page, sign_in_as):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.goto(reverse("clients:client-list"))
     open_help(page)
     original_help = help_id(page)
@@ -172,7 +172,7 @@ def test_help_narrow_anonymous_portal_and_per_user_preferences(page: Page, demo)
 
 
 def test_failed_form_load_keeps_current_help_and_allows_retry(page: Page, sign_in_as):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.goto(reverse("clients:client-list"))
     open_help(page)
     original_help = help_id(page)
@@ -255,7 +255,7 @@ def test_admin_help_follows_index_users_form_and_resizes(page: Page, tmp_path):
 
 
 def test_closed_help_stays_out_of_live_dom_across_pages_and_forms(page: Page, sign_in_as):
-    sign_in_as("account_manager")
+    sign_in_as("client_services")
     page.set_viewport_size(NARROW)
     page.goto(reverse("clients:client-list"))
     # A wider font reproduces the toolbar min-content pressure seen in Linux CI

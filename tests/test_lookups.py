@@ -11,7 +11,7 @@ from core.lookups import LOOKUPS, RemoteSelect
 
 @pytest.fixture
 def clients(db):
-    active = Client.objects.create(name="Alpha Water Utility", city="Exampleville")
+    active = Client.objects.create(name="Alpha Dairy Cooperative", city="Exampleville")
     inactive = Client.objects.create(name="Beta Closed District", is_active=False)
     other = Client.objects.create(name="Gamma Sewer District")
     return active, inactive, other
@@ -32,25 +32,25 @@ def portal_user(client_record):
 
 
 def test_staff_search_and_inactive_records(client, staff, clients):
-    client.force_login(staff("technical1", "technical"))
+    client.force_login(staff("technical1", "technologist"))
     assert values(lookup(client, "clients")) == [
-        "Alpha Water Utility",
+        "Alpha Dairy Cooperative",
         "Beta Closed District",
         "Gamma Sewer District",
     ]
     assert values(lookup(client, "active-clients")) == [
-        "Alpha Water Utility",
+        "Alpha Dairy Cooperative",
         "Gamma Sewer District",
     ]
     # Every word must match a search field; case does not matter.
     assert values(lookup(client, "clients", q="district gam")) == ["Gamma Sewer District"]
-    assert values(lookup(client, "clients", q="exampleville")) == ["Alpha Water Utility"]
+    assert values(lookup(client, "clients", q="exampleville")) == ["Alpha Dairy Cooperative"]
     assert values(lookup(client, "clients", q="nothing")) == []
 
 
 def test_pagination(client, staff, db):
     Client.objects.bulk_create(Client(name=f"Client {n:02}") for n in range(25))
-    client.force_login(staff("technical1", "technical"))
+    client.force_login(staff("technical1", "technologist"))
     first = lookup(client, "clients").json()
     assert len(first["results"]) == LOOKUPS["clients"].page_size == 20 and first["more"]
     second = lookup(client, "clients", page=2).json()
@@ -64,7 +64,7 @@ def test_refused_without_staff_role(client, staff, clients):
     nobody = User.objects.create_user("norole", "norole@example.invalid", "test-password-729!")
     client.force_login(nobody)
     assert lookup(client, "clients").status_code == 403
-    technician = staff("former", "technical")
+    technician = staff("former", "technologist")
     technician.is_active = False
     technician.save()
     client.force_login(technician)
@@ -83,14 +83,14 @@ def test_client_portal_sees_only_its_own_active_contacts(client, staff, clients)
     # Staff lookups refuse portal users, and the portal lookup refuses staff.
     assert lookup(client, "clients").status_code == 403
     assert lookup(client, "staff").status_code == 403
-    client.force_login(staff("manager1", "account_manager"))
+    client.force_login(staff("manager1", "client_services"))
     assert lookup(client, "portal-contacts").status_code == 403
     assert values(lookup(client, "clients", q="sewer")) == ["Gamma Sewer District"]
 
 
 def test_staff_lookup_lists_active_staff_accounts_only(client, staff, clients):
-    technician = staff("technical1", "technical")
-    inactive = staff("inactive1", "technical")
+    technician = staff("technical1", "technologist")
+    inactive = staff("inactive1", "technologist")
     inactive.is_active = False
     inactive.save()
     portal_user(clients[0])
@@ -99,7 +99,7 @@ def test_staff_lookup_lists_active_staff_accounts_only(client, staff, clients):
 
 
 def test_unknown_lookup_and_method(client, staff, db):
-    client.force_login(staff("technical2", "technical"))
+    client.force_login(staff("technical2", "technologist"))
     assert lookup(client, "secrets").status_code == 404
     assert client.post(reverse("lookup", args=["clients"])).status_code == 405
 

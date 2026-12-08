@@ -4,79 +4,80 @@
     "admin:auth_group_changelist"
   ],
   "title": "Groups",
-  "purpose": "Inspect the laboratory role groups and the capabilities they grant.",
-  "summary": "Inspect the role groups, how many members each has and which capabilities each grants. Only superusers can open this list.",
+  "purpose": "Inspect the laboratory role groups, how many accounts each has and which capabilities each grants.",
+  "summary": "The role groups, how many accounts are in each and which capabilities each grants. Only an account with Staff and Superuser status can open this list.",
   "tasks": [
     {
-      "title": "Check a group's permissions",
+      "title": "Check a group",
       "steps": [
         "Select the group's name to open its permissions."
       ]
     },
     {
-      "title": "Create a permission group",
+      "title": "Find who is in a role",
       "steps": [
-        "Select [[Add group]], name it and choose its permissions."
+        "Open [[Users]] and use [[By groups]] in the sidebar. A group's members are changed on each user, not here."
+      ]
+    },
+    {
+      "title": "Add a group",
+      "steps": [
+        "Select [[Add group]], name it and choose its permissions. Confirm it is you when asked."
       ]
     }
   ],
   "good_to_know": [
-    "The built-in groups (admin, supervisor, client_services, account_manager, technical) are the laboratory roles. A new group never becomes a role.",
+    "The six role groups are admin, supervisor, technologist, pathologist, client_services and billing. A group you add never becomes a role.",
     "Members counts inactive accounts too.",
-    "Groups cannot be deleted. Membership is changed on each user, not here.",
-    "No built-in group grants a capability. A capability takes effect only for active internal members."
+    "Groups cannot be deleted.",
+    "No role group grants a capability, and this release defines none. Capabilities granted shows a dash for every group."
   ],
   "sections": [
     {
       "title": "Access",
       "paragraphs": [
-        "The administration site requires an active account with Staff status. User and group pages additionally require Superuser status; a laboratory admin role alone or individual model permissions do not open them. These technical flags do not themselves confer operational roles or capabilities."
+        "Requires an active account with Staff and Superuser status, the deployment owner's access. A laboratory role alone, or Django model permissions given to an account or group, do not open it. Staff and Superuser status open this console only: they give no laboratory role and no capability."
       ]
     },
     {
       "title": "Columns and controls",
       "paragraphs": [
-        "Search matches case-insensitive substrings. Space-separated terms must each match at least one configured field; quote a phrase to match it as one term. The result query includes all matches, not just visible rows. Clearing the search restores the unsearched set while preserving applicable filters.",
-        "These are Django administration tables, not operational grids. The server uses 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector or Columns dialog. Linked sortable headings change order; repeated heading clicks change direction or remove that ordering. The sidebar navigation filter only filters module links, not table records.",
-        "Initial order is Name ascending. Name and Members are sortable; Capabilities granted is not. There are no sidebar filters, row checkboxes or bulk actions."
+        "This is a Django administration list, not an application grid. It shows 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector, Columns dialog, row checkbox or bulk action. A sortable heading changes the order; selecting it again reverses it, and the small cross beside it removes that ordering."
       ],
       "items": [
         {
           "label": "Name",
-          "description": "Unique group identity; opens group permissions."
+          "description": "The group's name, and the link to its page. Sortable. The list opens ordered by name."
         },
         {
           "label": "Members",
-          "description": "Count of assigned users, including inactive members. It is not a member editing control."
+          "description": "How many accounts belong to the group, inactive ones included. Sortable. It is not a control to add members."
         },
         {
           "label": "Capabilities granted",
-          "description": "The capability names the group grants (for example Can view patient information), or a dash when it grants none. Members still need active internal accounts to hold a capability. Not sortable."
+          "description": "The capabilities the group grants, or a dash. No capability is defined in this release, so every group shows a dash. Not sortable."
         },
         {
           "label": "Search",
-          "description": "Matches group name."
+          "description": "Matches the group's name."
         },
         {
           "label": "Add group",
-          "description": "Creates a permission group. Arbitrary new names do not become built-in laboratory roles."
+          "description": "Opens the form to create a group."
         }
       ]
     },
     {
       "title": "Preservation",
       "paragraphs": [
-        "Built-in admin, supervisor, client_services, account_manager and technical names are read only when editing existing groups. Other groups can be renamed. Deletion is disabled for all groups, and permission/name changes are audited."
+        "The names of the six role groups are read only when you open them. Other groups can be renamed. Groups cannot be deleted, and each save of a group's name or permissions is recorded as an audit event with the permissions before and after."
       ]
     }
   ],
   "sources": [
     "accounts/admin.py",
-    "accounts/models.py",
     "accounts/roles.py",
-    "core/admin.py",
-    "config/settings.py",
-    "uv.lock",
-    "accounts/tests/test_admin.py"
+    "accounts/setup.py",
+    "templates/admin/base_site.html"
   ]
 }

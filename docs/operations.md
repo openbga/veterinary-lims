@@ -6,8 +6,8 @@ cover recovery, access controls and the optional public demonstration.
 ## What is protected
 
 PostgreSQL holds the application state, including accounts and MFA credentials, client
-records, tickets and conversations, form answers, attachment bytes, lab logos and audit
-events. Back up the entire database. The container filesystem is disposable.
+records, attachment bytes, laboratory logos and audit events. Back up the entire database. The
+container filesystem is disposable.
 
 Keep the database backup encrypted and restrict access. It contains the authentication
 secrets and recovery codes stored by django-allauth. Back up the deployment configuration
@@ -22,8 +22,9 @@ keep separately protected backups.
 
 Set recovery time and recovery point objectives, backup retention, an encrypted off-provider
 destination and a restore-test schedule. Check that the provider's plan meets those
-objectives. Give each person a separate account so that audit events and independent
-complaint reviews identify the people involved.
+objectives. Give each person a separate account so that audit events identify the people
+involved. Write the laboratory's record retention statement (Setup > Record retention): the
+application never deletes records by itself, and the statement schedules nothing.
 
 ## Take a backup
 
@@ -62,11 +63,12 @@ supply an isolated restored database.
    ```sql
    select 'accounts', count(*) from accounts_user
    union all select 'organizations', count(*) from clients_client
-   union all select 'tickets', count(*) from desk_servicerequest
-   union all select 'entries', count(*) from desk_requestentry
+   union all select 'sites', count(*) from clients_clientsite
+   union all select 'contacts', count(*) from clients_clientcontact
    union all select 'attachments', count(*) from attachments_attachment
    union all select 'audit events', count(*) from core_auditevent
-   union all select 'access records', count(*) from core_accessrecord;
+   union all select 'access records', count(*) from core_accessrecord
+   union all select 'sign-in history', count(*) from accounts_signinevent;
    ```
 3. Check stored files and logos. Both queries should return zero.
 
@@ -78,8 +80,8 @@ supply an isolated restored database.
    select count(*) from core_lablogo where encode(sha256(image), 'hex') <> sha256;
    ```
 4. Compare non-internal triggers against the original database and verify the restore
-   serves `/ready/`. Sign in, open a known ticket and download an attachment using an
-   account entitled to read it. Record the result of the drill.
+   serves `/ready/`. Sign in and open a known client organization. Record the result of the
+   drill.
 
 ## Recover production
 
@@ -95,88 +97,66 @@ retention requirements.
 
 Setup > Security settings shows administrators the values this deployment runs with, among them
 the session limits, the failed sign-in limit, `SECURE_HSTS_SECONDS`, `CONTENT_SECURITY_POLICY` and
-whether email sign-in codes are available. The session limits are set on that page; deployment
-settings are changed on the host, not on that page. The page compares the configuration files as they were when the application started, so
-restart the application after changing them, and do not replace them while it starts or runs.
-Bytecode compiled in unchecked-hash mode is not compared with its source, so do not ship the
-configuration that way. The [safeguards reference](safeguards.md) separates what the application does from what
-stays with the laboratory and its host.
+whether email sign-in codes are available. The session limits and the second-factor rule are set
+on that page; deployment settings are changed on the host, not on that page. The page compares
+the configuration files as they were when the application started, so restart the application
+after changing them, and do not replace them while it starts or runs. Bytecode compiled in
+unchecked-hash mode is not compared with its source, so do not ship the configuration that way.
+The [safeguards reference](safeguards.md) separates what the application does from what stays
+with the laboratory and its host.
 
-## Marking a password as compromised during an upgrade
+## Marking a password as compromised
 
-A superuser marks a password as compromised in the admin console. Only server processes running a
-release that has this feature know about marks: while a deployment is still replacing processes of
-an earlier release, or after rolling back to one, a process of the earlier release lets the marked
-password sign in on its own and serves that session, and a password set there does not lift the
-mark (set it again once the deployment has finished). A process of this release ends such a session
-at its next request for a page there. Mark passwords once every process runs the new release, and check open
-marks after a rollback; for an urgent case while processes are being replaced, also clear Active on
-the account until the deployment has finished, which every release refuses at sign-in. Reversing the `accounts` migration 0008 deletes every mark, open or lifted,
-with the copies of the marked passwords' stored hashes; the audit events stay. Removing a password
-hasher from `PASSWORD_HASHERS` that a mark's stored hash uses stops that password being refused as
-a new one; Security settings then reports the setting as changed.
+A superuser marks a password as compromised in the admin console. The mark ends the account's
+sessions and the password no longer signs the account in on its own; the person must choose a new
+password. Server processes of an earlier release neither enforce nor lift a mark: while a
+deployment is still replacing processes, or after rolling back, mark passwords only once every
+process runs the current release, check open marks after a rollback, and for an urgent case clear
+Active on the account until the deployment has finished. Removing a password hasher from
+`PASSWORD_HASHERS` that a mark's stored hash uses stops that password being refused as a new one;
+Security settings then reports the setting as changed.
 
 ## Sign-in history
 
-The `accounts` migration 0009 adds the table `accounts_signinevent`, the column
-`accounts_accountsession.factor` (with a database default, so a release still running during the
-upgrade keeps signing people in) and database triggers: the database writes each session's
-sign-in and sign-out to the history, and refuses to change or delete an entry. A session started by
-the earlier release while the deployment runs shows its sign-in without what it proved. The
-history starts at the upgrade: a session open then shows only its sign-out. While the deployment
-replaces the earlier release's processes, the failed attempts they handle, and the refusals they
-make without starting a session, are not in the history (the earlier release's sign-in log may
-have some of them); a sign-in such a process refuses by starting its session ended (a password
-marked as compromised, given alone) is, since the database writes it. Refusals by the failed
-sign-in limit add at most one entry a minute for each account, step and address, so a flood of
-refused attempts does not add a row each. A wrong password or code that is checked adds one entry
-to the history of the account it is recorded for (at sign-in, a wrong password whose name matches
-no account, or several, adds none; on re-authentication it belongs to the signed-in person). At
-sign-in the failed sign-in limit bounds the passwords and the second factor's codes checked, and
-each emailed sign-in allows a few wrong codes in all, resends included; the account menu's Change
-password has a limit of its own (five a minute for each account), and the admin console's own
-Change password has none. Entries are kept, with
-no retention period and no setting to remove them; accounts are deactivated, not deleted, and an
-account deleted by other means leaves its history in place, under its id. Do not delete accounts:
-if one were deleted and the account id sequence then reset (Django's `loaddata` does), a new
-account could be given the deleted one's id and would list its entries. Reversing migration 0009 deletes the whole history. The
-browser and address recorded are those the request reported; the address follows
+Each account's sign-ins, sign-outs and refused or failed attempts are kept in the table
+`accounts_signinevent`. Database triggers write each session's sign-in and sign-out and refuse to
+change or delete an entry. Refusals by the failed sign-in limit add at most one entry a minute for
+each account, step and address, so a flood of refused attempts does not add a row each. A wrong
+password or code that is checked adds one entry to the history of the account it is recorded for
+(at sign-in, a wrong password whose name matches no account, or several, adds none; on
+re-authentication it belongs to the signed-in person). At sign-in the failed sign-in limit bounds
+the passwords and the second factor's codes checked, and each emailed sign-in allows a few wrong
+codes in all, resends included; the account menu's Change password has a limit of its own (five a
+minute for each account), and the admin console's own Change password has none. Entries are kept,
+with no retention period and no setting to remove them; accounts are deactivated, not deleted, and
+an account deleted by other means leaves its history in place, under its id. Do not delete
+accounts: if one were deleted and the account id sequence then reset (Django's `loaddata` does),
+a new account could be given the deleted one's id and would list its entries. The browser and
+address recorded are those the request reported; the address follows
 `ALLAUTH_TRUSTED_PROXY_COUNT` or `ALLAUTH_TRUSTED_CLIENT_IP_HEADER` (see below), so behind a proxy
-without either, every entry shows the proxy's address. The sign-in log gains one line: a sign-in
-whose session starts ended because its account was deactivated while it was under way is logged
-as `signout.deactivated` once that commits (a refusal before any session starts adds no line);
-its other lines are unchanged.
+without either, every entry shows the proxy's address. Each person reads their own entries of the
+last 90 days, at most 100, on Sign-in history.
 
 ## Access records
 
-The `core` migration 0009 adds the table `core_accessrecord`, a trigger that refuses to change or
-delete a row, and the column `core_auditevent.request_ref` with a database default, so a release
-still running during the upgrade keeps recording change events (without a request ID). A process
-of the new release records the reads it serves from the moment the migration has applied; a process
-of the earlier release, while it still serves requests, records none, so the records are complete
-from the moment no earlier process serves traffic. Change events recorded before the upgrade keep a
-blank request ID.
-
-An access record is written for each ticket page, audit history, Who opened it, Form details or
-complaint form page drawn, each file downloaded, each patient-marked answer or person-level key
-shown and each new ticket opened with Request again, so the table grows by about one row per such
-page view, plus one for each patient-marked answer a portal ticket page shows, plus one for each
-ticket whose entries a client organization's timeline page shows (up to 25 for a page). It holds
-account and ticket ids, two short codes, the file, answer or link id and the request ID, never
-content. Records are kept with no retention period and no setting to remove them; accounts and
-tickets are never deleted by the application, and a record of an account deleted by other means
-stays under its id. If a record cannot be written (the database refuses the insert), the page is
-not sent and the request fails with a server error, logged by `veterinary_lims.request` with its request
-ID. Reversing migration 0009 deletes every access record and every change event's request ID.
+The table `core_accessrecord` holds one row for each sensitive read that feature pages note
+(`core.access`): the account, the capacity (laboratory staff or client portal), what kind of read
+(a record opened, its change history, who opened it, or a file downloaded), the record's model
+label and id, the request ID and the time, never what was shown. A trigger refuses to change or
+delete a row. Records are kept with no retention period and no setting to remove them. Every file
+download (`attachments:download`) writes one; this release has no page that lists the rows. If a
+record cannot be written (the database refuses the insert), the page is not sent and the request
+fails with a server error, logged by `veterinary_lims.request` with its request ID. Change events
+(`core_auditevent.request_ref`) keep the same request ID.
 
 This release sends no Django error report: `config/logging.py` replaces Django's handlers,
 including the one that mails `ADMINS`, and with `DEBUG` off the error page shows nothing of the
 request. A deployment that adds a mail handler or another reporter of Django's error report gets
-the request's posted values, the names of uploaded files and the variables of the code that failed,
-which can include ticket text; do not add one where tickets can hold patient information. A
-password asked for again and a sign-in's credentials are hidden from such a report in this
-application's own code, but Django's sign-in passes the password to its authentication backend as
-an argument its report filter does not hide.
+the request's posted values, the names of uploaded files and the variables of the code that
+failed, which can include personal data of staff and clients. A password asked for again and a
+sign-in's credentials are hidden from such a report in this application's own code, but Django's
+sign-in passes the password to its authentication backend as an argument its report filter does
+not hide.
 
 ## Sign-in limits behind a proxy
 
@@ -190,13 +170,13 @@ database table `veterinary_lims_cache`, which a migration creates, so every work
 them. Their keys are HMACs made with `SECRET_KEY`: the table holds no name or address, and
 rotating the key starts every count afresh. Every write or deletion removes the entries that have
 expired, and none is removed to make room; an expired entry stays until the cache is next
-written, which a sign-in attempt does and opening a page does not. A completed sign-in with a second factor, and a password reset, clear the failures
-counted for their network address, and the reset those counted for the account's email addresses.
-Replacing `CACHES` with a per-process cache would give
-each worker its own counters again, and the Security settings page would say the configuration
-changed. The same setting chooses the address recorded for
-each session at sign-in and shown on Where you are signed in, and for each entry of the sign-in
-history; without it, every session shows the proxy's address.
+written, which a sign-in attempt does and opening a page does not. A completed sign-in with a
+second factor, and a password reset, clear the failures counted for their network address, and
+the reset those counted for the account's email addresses. Replacing `CACHES` with a per-process
+cache would give each worker its own counters again, and the Security settings page would say the
+configuration changed. The same setting chooses the address recorded for each session at sign-in
+and shown on Where you are signed in, and for each entry of the sign-in history; without it, every
+session shows the proxy's address.
 
 ## Browser security headers
 
@@ -208,7 +188,7 @@ The Permissions Policy disables camera, microphone, geolocation, payment and USB
 
 The application rejects declared bodies larger than `MAX_REQUEST_BODY_BYTES` (12 MiB
 by default). Configure a body-size limit at the reverse proxy to cover requests without
-a declared length. Attachment type, count and file-size checks also apply in the application.
+a declared length. Stored files are also checked for type, count and size in the application.
 
 ## HTTPS policy
 
@@ -218,42 +198,42 @@ Enable `SECURE_HSTS_INCLUDE_SUBDOMAINS` only if all subdomains support HTTPS.
 
 ## Email
 
-Production mail is disabled until configured. Set the SMTP values in [.env.example](../.env.example)
-and verify delivery with a test account. Store credentials in the host's secret settings.
-Set `PUBLIC_URL` to the external HTTPS origin so sign-in links reach the correct deployment.
+Production mail is disabled until configured, and the configuration is provider-neutral: set
+the SMTP values in [.env.example](../.env.example) and verify delivery with a test account.
+Store credentials in the host's secret settings. Set `PUBLIC_URL` to the external HTTPS origin
+so sign-in links reach the correct deployment. "Email me a sign-in code" and password reset by
+email are offered only once a real `EMAIL_BACKEND` is set.
 
-Ticket notices include the number, a fixed event description, the laboratory name and a
-sign-in link. Each is recorded with the change and sent after the change commits. An SMTP
-failure leaves the ticket change in place: the notice waits and the scheduled jobs retry it. The
-`veterinary_lims.notifications` logger records each failed attempt with the notice id, the ticket number,
-the recipient's account id and the error's class, never an address or the server's message.
-Administrators see failed notices and those waiting to be retried on the Scheduled jobs page.
-With `EMAIL_BACKEND` set to the dummy backend, notices are recorded as not sent and are never sent
-later, even after mail is configured. `EMAIL_TIMEOUT` (10 seconds by default) bounds how long a
-send waits for the mail server. The attempt right after a change stops at the first notice the
-server does not take, and once one timeout has been spent, so a slow server delays a save (a bulk
-action over many tickets included) by about one timeout, and the rest wait for the scheduled
-jobs. A run of `send_notices` stops after three failed sends in a row and leaves the
-rest for the next run.
+Notices today are the security notices about a person's sign-in factors (an authenticator added
+or removed, new recovery codes, a password marked as compromised). Each names the laboratory, the
+username, what changed and when, never a code or secret. Each is recorded with the change and sent
+after the change commits. An SMTP failure leaves the change in place: the notice waits and the
+scheduled jobs retry it. The `veterinary_lims.notifications` logger records each failed attempt
+with the notice id, the recipient's account id and the error's class, never an address or the
+server's message. Administrators see failed notices and those waiting to be retried on the
+Scheduled jobs page. With `EMAIL_BACKEND` set to the dummy backend, notices are recorded as not
+sent and are never sent later, even after mail is configured. `EMAIL_TIMEOUT` (10 seconds by
+default) bounds how long a send waits for the mail server. The attempt right after a change stops
+at the first notice the server does not take, and once one timeout has been spent, so a slow
+server delays a save by about one timeout, and the rest wait for the scheduled jobs. A run of
+`send_notices` stops after three failed sends in a row and leaves the rest for the next run.
 
 ## Scheduled jobs
 
 Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
-same image, settings and database as the web service. One run retries waiting notices, sends
-service target notices, closes resolved tickets after the period an administrator sets (none
-by default), counts the nonconformance module's trend rules (`count_trends`, before
-`send_notices`, so the supervisors' notices of a trend it reaches go out in the same run; nothing
-while the module is off) and removes typing kept across a sign-out once 24 hours have passed since
-that sign-out. Without it, notices are still sent once right after each change, nothing else
-happens, a trend rule is counted only when a supervisor saves it, and kept typing is no longer
-given back after its 24 hours but stays in the database until a run removes it.
+same image, settings and database as the web service. One run sends waiting email notices and
+retries those that could not be sent (`send_notices`), and removes typing kept across a sign-out
+once 24 hours have passed since that sign-out (`remove_kept_typing`). Without it, notices are
+still sent once right after each change, and kept typing is no longer given back after its 24
+hours but stays in the database until a run removes it. Feature work adds its periodic jobs to
+`jobs/registry.py`.
 
 - Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
   exits normally.
-- A failed job exits with an error status, so the scheduler can alert. The `veterinary_lims.jobs` logger
-  records each job's counts and any error's class and frames.
+- A failed job exits with an error status, so the scheduler can alert. The `veterinary_lims.jobs`
+  logger records each job's counts and any error's class and frames.
 - The Scheduled jobs page (Setup) shows each job's last run and warns when no run started in the
-  last 30 minutes.
+  last 30 minutes. It has no settings.
 - Use `--job <name>` to run one job by hand, for example `--job send_notices`.
 
 On Render, a cron job with the web service's image works: schedule `*/5 * * * *`, command
@@ -261,21 +241,19 @@ On Render, a cron job with the web service's image works: schedule `*/5 * * * *`
 `TIME_ZONE` and mail settings. It is a separate paid service that `render.yaml` does not create.
 Deploy it from the same release as the web service.
 
-Upgrade note: clocks already past their target when this release is installed are marked as
-noticed by migration `service_levels.0003`, so the first run does not notify old breaches.
-
 ## Logs
 
 `veterinary_lims.request` records the generated request ID, HTTP method, matched route, status
 and duration. Use the `X-Request-ID` response header to correlate an error. Change events
 (`core_auditevent.request_ref`) and access records (`core_accessrecord.request_ref`) keep the same
 ID, so a log line can be matched with what that request changed or read.
-`veterinary_lims.signin` records sign-ins, failures, explicit sign-outs and sessions ended by the session
-limits (`signout.inactivity`, `signout.maximum`), a deactivation (`signout.deactivated`), a new
-password (`signout.new_password`), the person from another of their sessions
-(`signout.signed_out_elsewhere`) or a superuser (`signout.administrator`). Treat usernames as
-personal data. Set access and retention limits for platform and proxy logs too.
-Keep credentials, bodies, URLs carrying tokens and ticket contents out of operational logs.
+`veterinary_lims.signin` records sign-ins, failures, explicit sign-outs and sessions ended by the
+session limits (`signout.inactivity`, `signout.maximum`), a deactivation (`signout.deactivated`),
+a new password (`signout.new_password`), the person from another of their sessions
+(`signout.signed_out_elsewhere`), a superuser (`signout.administrator`) and a password marked as
+compromised (`signout.password_compromised`). Treat usernames as personal data. Set access and
+retention limits for platform and proxy logs too. Keep credentials, bodies, URLs carrying tokens
+and personal data out of operational logs.
 
 ## Software bill of materials
 
@@ -304,15 +282,17 @@ permissions, organization and site access. It publishes credentials only when it
 that the demonstration was initialized from an empty database.
 
 For a scheduled reset, set `ALLOW_DEMO_RESET=true` **only on the demonstration reset job**.
-The reset erases application records, including sessions, sign-in history, audit history and access records, and reseeds in
-one transaction. It requires an empty or sealed demonstration database and matching
-migrations. A laboratory initialized with `setup_lab` is ineligible.
+The reset (`reset_demo --noinput --announce-accounts`) erases application records, including
+sessions, sign-in history, audit history and access records, and reseeds in one transaction. It
+requires an empty or sealed demonstration database and matching migrations. A laboratory
+initialized with `setup_lab` is ineligible. `DEMO_RESET_NOTE` is the last sentence of the sign-in
+page announcement.
 
-`render.demo.yaml` defines an optional paid cron job for an existing demonstration web
-service and database. The job shares their source revision, database connection and signing
-key. Set both demo passwords when configuring it. Its default schedule is 08:00 UTC daily.
-Change the schedule and the public reset notice together. A regular deployment uses
-`render.yaml`; its deploy button creates no reset job.
+`render.demo.yaml` defines an optional paid cron job (`openbga-veterinary-lims-demo-reset`) for
+an existing demonstration web service and database. The job shares their source revision,
+database connection and signing key. Set both demo passwords when configuring it. Its default
+schedule is 08:00 UTC daily. Change the schedule and the public reset notice together. A regular
+deployment uses `render.yaml`; its deploy button creates no reset job.
 
 Deploy each release to the web service and reset job together. If using automatic deploys,
 point both services at the same branch and enable deployment after CI passes. A web deploy

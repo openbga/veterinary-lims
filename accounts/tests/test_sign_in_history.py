@@ -95,7 +95,7 @@ def nothing_typed_is_stored():
 
 
 def test_a_password_sign_in_and_sign_out_are_recorded_with_the_session(make_user):
-    user = make_user("history-staff", "technical")
+    user = make_user("history-staff", "technologist")
     http = browser()
     assert sign_in(http, user.username).status_code == 302
     row = session_row(http)
@@ -120,7 +120,7 @@ def test_a_password_sign_in_and_sign_out_are_recorded_with_the_session(make_user
 
 
 def test_an_authenticator_or_recovery_code_is_recorded_as_the_second_factor(make_user):
-    user = make_user("history-mfa", "technical")
+    user = make_user("history-mfa", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     codes = RecoveryCodes.activate(user).get_unused_codes()
@@ -141,7 +141,7 @@ def test_an_authenticator_or_recovery_code_is_recorded_as_the_second_factor(make
 
 def test_an_emailed_code_sign_in_and_a_wrong_code_are_recorded(make_user, settings):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("history-code", "technical")
+    user = make_user("history-code", "technologist")
     http = browser()
     request_code(http, user.email)
     code = mailed_code()
@@ -156,7 +156,7 @@ def test_an_emailed_code_sign_in_and_a_wrong_code_are_recorded(make_user, settin
 
 
 def test_a_forced_sign_in_without_recorded_steps_has_no_factor(make_user):
-    user = make_user("history-forced", "technical")
+    user = make_user("history-forced", "technologist")
     BrowserClient().force_login(user)
     assert events(user) == [(Kind.SIGNED_IN, "", "")]
 
@@ -167,7 +167,7 @@ def test_a_forced_sign_in_without_recorded_steps_has_no_factor(make_user):
 def test_wrong_passwords_are_recorded_for_the_one_account_they_name(make_user):
     user = make_user("history-target", "supervisor")
     EmailAddress.objects.create(user=user, email="alias-history@example.invalid", verified=True)
-    other = make_user("history-other", "technical")
+    other = make_user("history-other", "technologist")
     http = browser()
     for identifier in ("HISTORY-TARGET", user.email.upper(), "alias-history@example.invalid"):
         assert sign_in(http, identifier, TYPED_SECRET).status_code == 200
@@ -183,8 +183,8 @@ def test_wrong_passwords_are_recorded_for_the_one_account_they_name(make_user):
 
 
 def test_an_identifier_naming_two_accounts_records_nothing(make_user):
-    first = make_user("shared-name@example.invalid", "technical")
-    second = make_user("history-second", "technical")
+    first = make_user("shared-name@example.invalid", "technologist")
+    second = make_user("history-second", "technologist")
     User.objects.filter(pk=second.pk).update(email="Shared-Name@Example.invalid")
     sign_in(browser(), "shared-name@example.invalid", TYPED_SECRET)
     assert events(first) == [] and events(second) == []
@@ -192,7 +192,7 @@ def test_an_identifier_naming_two_accounts_records_nothing(make_user):
 
 def test_attempts_refused_by_the_failed_sign_in_limit_are_lockouts(make_user, settings):
     settings.ACCOUNT_RATE_LIMITS = {"login_failed": "1/m/key"}
-    user = make_user("history-throttled", "technical")
+    user = make_user("history-throttled", "technologist")
     http = browser()
     for password in (TYPED_SECRET, PASSWORD):
         assert sign_in(http, user.username, password).status_code == 200
@@ -204,7 +204,7 @@ def test_attempts_refused_by_the_failed_sign_in_limit_are_lockouts(make_user, se
 
 
 def test_second_factor_failures_and_lockouts_are_recorded(make_user, settings):
-    user = make_user("history-mfa-fail", "technical")
+    user = make_user("history-mfa-fail", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     http = browser()
@@ -223,7 +223,7 @@ def test_second_factor_failures_and_lockouts_are_recorded(make_user, settings):
 
 
 def test_a_deactivated_account_is_refused_with_its_right_password(make_user):
-    user = make_user("history-deactivated", "technical")
+    user = make_user("history-deactivated", "technologist")
     User.objects.filter(pk=user.pk).update(is_active=False)
     http = browser()
     sign_in(http, user.username)
@@ -261,7 +261,7 @@ def test_a_password_marked_as_compromised_ends_sessions_and_refuses_sign_in(make
 
 
 def test_reauthentication_failures_are_recorded_for_the_signed_in_account(make_user):
-    user = make_user("history-reauth", "technical")
+    user = make_user("history-reauth", "technologist")
     http = browser()
     sign_in(http, user.username)
     http.post(reverse("account_reauthenticate"), {"password": TYPED_SECRET})
@@ -281,7 +281,7 @@ def test_reauthentication_failures_are_recorded_for_the_signed_in_account(make_u
 
 def test_every_way_a_session_ends_is_recorded_once(make_user):
     owner = User.objects.create_superuser("history-admin", "history-admin@example.invalid", "x-2!")
-    user = make_user("history-endings", "technical")
+    user = make_user("history-endings", "technologist")
     browsers = [browser() for _ in range(4)]
     for http in browsers:
         sign_in(http, user.username)
@@ -328,7 +328,7 @@ def test_every_way_a_session_ends_is_recorded_once(make_user):
 
 
 def test_a_session_ended_twice_is_recorded_once_and_its_later_saves_add_nothing(make_user):
-    user = make_user("history-once", "technical")
+    user = make_user("history-once", "technologist")
     http = browser()
     sign_in(http, user.username)
     row = session_row(http)
@@ -345,7 +345,7 @@ def test_a_session_ended_twice_is_recorded_once_and_its_later_saves_add_nothing(
 
 def test_a_session_an_earlier_release_starts_is_recorded_without_its_factor(make_user):
     """A release still running while this one migrates inserts sessions without the factor."""
-    user = make_user("history-earlier", "technical")
+    user = make_user("history-earlier", "technologist")
     with connection.cursor() as cursor:
         cursor.execute(
             "INSERT INTO accounts_accountsession (id, user_id, ended_at, ending) "
@@ -366,7 +366,7 @@ def test_a_session_an_earlier_release_starts_is_recorded_without_its_factor(make
 
 @pytest.mark.parametrize("statement", ["UPDATE", "DELETE"])
 def test_the_database_refuses_to_change_or_delete_an_entry(make_user, statement):
-    user = make_user("history-immutable", "technical")
+    user = make_user("history-immutable", "technologist")
     BrowserClient().force_login(user)
     sql = {
         "UPDATE": "UPDATE accounts_signinevent SET kind = 'failed' WHERE user_id = %s",
@@ -381,7 +381,7 @@ def test_the_database_refuses_to_change_or_delete_an_entry(make_user, statement)
 def test_deleting_an_account_keeps_its_history(make_user):
     """The application never deletes an account (it is deactivated); a deletion by other means
     leaves the history in place, and the entry keeps the account's id."""
-    user = make_user("history-kept", "technical")
+    user = make_user("history-kept", "technologist")
     BrowserClient().force_login(user)
     pk = user.pk
     user.delete()
@@ -395,8 +395,8 @@ def test_deleting_an_account_keeps_its_history(make_user):
 
 
 def test_the_page_lists_only_the_persons_own_entries_newest_first(make_user):
-    user = make_user("history-reader", "technical")
-    other = make_user("history-stranger", "technical")
+    user = make_user("history-reader", "technologist")
+    other = make_user("history-stranger", "technologist")
     sign_in(browser(), other.username, TYPED_SECRET)
     sign_in(browser(), user.username, TYPED_SECRET)
     http = browser()
@@ -435,7 +435,7 @@ def test_the_page_needs_a_sign_in(client):
 
 
 def test_the_page_shows_ninety_days_and_at_most_a_hundred_entries(make_user):
-    user = make_user("history-long", "technical")
+    user = make_user("history-long", "technologist")
     with connection.cursor() as cursor:
         cursor.execute(
             "INSERT INTO accounts_signinevent (user_id, occurred_at, kind, factor, ending, "
@@ -473,7 +473,7 @@ def test_a_shared_account_sees_other_visitors_entries_without_browser_or_address
 
 
 def test_the_page_is_linked_from_the_user_menu_and_where_you_are_signed_in(make_user):
-    user = make_user("history-links", "technical")
+    user = make_user("history-links", "technologist")
     http = browser()
     sign_in(http, user.username)
     assert f'href="{PAGE}"' in http.get(reverse("account-sessions")).content.decode()
@@ -481,7 +481,7 @@ def test_the_page_is_linked_from_the_user_menu_and_where_you_are_signed_in(make_
 
 
 def test_the_page_reads_a_bounded_number_of_queries(make_user, django_assert_max_num_queries):
-    user = make_user("history-queries", "technical")
+    user = make_user("history-queries", "technologist")
     http = browser()
     for _ in range(4):  # the fifth failure in five minutes would refuse the sign-in
         sign_in(http, user.username, TYPED_SECRET)
@@ -492,48 +492,6 @@ def test_the_page_reads_a_bounded_number_of_queries(make_user, django_assert_max
 
 
 # --- Upgrade and reversal ----------------------------------------------------------------------
-
-
-@pytest.mark.django_db(transaction=True)
-def test_a_session_open_at_the_upgrade_records_its_sign_out_and_reversal_removes_the_history():
-    from django.db.migrations.executor import MigrationExecutor
-
-    executor = MigrationExecutor(connection)
-    latest = executor.loader.graph.leaf_nodes()
-    before = [("accounts", "0008_compromised_password")]
-    executor.migrate(before)
-    try:
-        then = executor.loader.project_state(before).apps.get_model("accounts", "AccountSession")
-        account = User.objects.create_user("history-upgrade")
-        opened = then.objects.create(user_id=account.pk)
-    finally:
-        MigrationExecutor(connection).migrate(latest)
-
-    assert events(account) == []
-    sessions.end_sessions(account, Ending.ADMINISTRATOR)
-    assert events(account) == [(Kind.SIGNED_OUT, "", Ending.ADMINISTRATOR)]
-    assert SignInEvent.objects.get(user=account).session == opened.pk
-
-    executor = MigrationExecutor(connection)
-    executor.migrate(before)
-    try:
-        with connection.cursor() as cursor:
-            assert "accounts_signinevent" not in connection.introspection.table_names(cursor)
-            cursor.execute(
-                "SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal "
-                "AND tgrelid = 'accounts_accountsession'::regclass"
-            )
-            assert cursor.fetchone()[0] == 0
-        # Sessions start and end as before without the history.
-        then = executor.loader.project_state(before).apps.get_model("accounts", "AccountSession")
-        row = then.objects.create(user_id=account.pk)
-        then.objects.filter(pk=row.pk).update(ended_at=row.started_at, ending="signed_out")
-    finally:
-        MigrationExecutor(connection).migrate(
-            MigrationExecutor(connection).loader.graph.leaf_nodes()
-        )
-    with transaction.atomic():
-        User.objects.filter(pk=account.pk).update(is_active=False)
 
 
 # --- Round 1 review: the cases next to the findings ---------------------------------------------
@@ -566,7 +524,7 @@ def test_a_current_password_not_accepted_on_change_password_is_a_failed_reauthen
 
 
 def test_refusals_by_the_limit_are_recorded_once_a_minute_for_each_address(make_user, settings):
-    user = make_user("history-flood", "technical")
+    user = make_user("history-flood", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     first = browser()
@@ -597,7 +555,7 @@ def test_refusals_by_the_limit_are_recorded_once_a_minute_for_each_address(make_
 
 
 def test_an_account_deactivated_at_the_second_step_is_refused(make_user):
-    user = make_user("history-late-deactivation", "technical")
+    user = make_user("history-late-deactivation", "technologist")
     secret = generate_totp_secret()
     TOTP.activate(user, secret)
     http = browser()
@@ -614,7 +572,7 @@ def test_an_account_deactivated_at_the_second_step_is_refused(make_user):
 
 
 def test_a_later_sign_in_in_the_same_browser_does_not_take_earlier_steps(make_user):
-    user = make_user("history-steps", "technical")
+    user = make_user("history-steps", "technologist")
     http = browser()
     sign_in(http, user.username)
     http.post(reverse("account_reauthenticate"), {"password": PASSWORD})
@@ -626,7 +584,7 @@ def test_a_later_sign_in_in_the_same_browser_does_not_take_earlier_steps(make_us
 @pytest.mark.parametrize("code", ["", "   "])
 def test_an_emailed_code_form_sent_without_a_code_is_not_recorded(make_user, settings, code):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
-    user = make_user("history-blank-code", "technical")
+    user = make_user("history-blank-code", "technologist")
     http = browser()
     request_code(http, user.email)
     http.post(reverse("account_confirm_login_code"), {"code": code})

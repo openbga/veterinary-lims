@@ -56,7 +56,6 @@ class Migration(migrations.Migration):
                         default=1, editable=False, primary_key=True, serialize=False
                     ),
                 ),
-                ("revision", models.PositiveIntegerField(default=1)),
                 (
                     "system_account",
                     models.OneToOneField(

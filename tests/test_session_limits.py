@@ -194,11 +194,11 @@ def test_no_activity_for_the_limit_signs_out_and_returns_to_the_page(agent, capl
     browser = browser_for(agent)
     age(agent, idle=timedelta(minutes=30, seconds=1))
     row = open_row(agent)
-    page = reverse("desk:request-list") + "?view=all"
+    page = reverse("clients:client-list") + "?active=yes"
     with caplog.at_level(logging.INFO, logger="veterinary_lims.signin"):
         response = browser.get(page)
     assert response.status_code == 302
-    assert response["Location"] == reverse("account_login") + "?next=/requests/%3Fview%3Dall"
+    assert response["Location"] == reverse("account_login") + "?next=/clients/%3Factive%3Dyes"
     row.refresh_from_db()
     assert row.ending == Ending.INACTIVITY and row.ended_at is not None
     assert notice(browser) == [
@@ -307,13 +307,15 @@ def test_a_form_sent_from_another_site_is_not_returned_to(agent):
 def test_a_dialog_or_partial_update_after_the_limit_loads_the_sign_in_page(agent):
     browser = browser_for(agent)
     age(agent, idle=timedelta(minutes=31))
-    page = "http://testserver/requests/?view=all"
+    page = "http://testserver/clients/?active=yes"
     for headers in ({"HTTP_HX_REQUEST": "true"}, {"HTTP_X_VR_FORM": "1"}):
-        response = browser.get(reverse("desk:request-create"), HTTP_HX_CURRENT_URL=page, **headers)
+        response = browser.get(
+            reverse("clients:client-create"), HTTP_HX_CURRENT_URL=page, **headers
+        )
         assert response.status_code == 401
-        sign_in = reverse("account_login") + "?next=/requests/%3Fview%3Dall"
+        sign_in = reverse("account_login") + "?next=/clients/%3Factive%3Dyes"
         assert response["HX-Redirect"] == sign_in
-        # The refusal also says whether what this form posted is the copy kept (new-ticket batch).
+        # The refusal also says whether what this form posted is the copy kept in the browser.
         assert response.json() == {"signed_in": False, "sign_in": sign_in, "kept": False}
         browser.force_login(agent)
         age(agent, idle=timedelta(minutes=31))
@@ -372,7 +374,7 @@ def test_a_session_expiring_between_its_reading_and_its_activity_ends_for_inacti
 
 def test_every_answer_to_a_signed_in_session_is_marked_no_store(agent, admin):
     browser = browser_for(agent)
-    for address in ("/", reverse("desk:request-list"), reverse("account-session")):
+    for address in ("/", reverse("clients:client-list"), reverse("account-session")):
         response = browser.get(address)
         assert "no-store" in response["Cache-Control"], address
         assert "private" in response["Cache-Control"], address

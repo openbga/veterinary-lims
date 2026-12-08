@@ -3,58 +3,55 @@
   "routes": [
     "admin:core_lab_changelist"
   ],
-  "title": "Laboratory setup record",
-  "purpose": "Open the deployment’s laboratory retention statement.",
-  "summary": "Open the laboratory's setup record to maintain its record-retention statement.",
+  "title": "Labs",
+  "purpose": "Open the deployment's laboratory record to maintain its record-retention statement.",
+  "summary": "Open the laboratory record to change its record-retention statement. Requires Staff and Superuser status and the Administrator role.",
   "tasks": [
     {
       "title": "Change the retention statement",
       "steps": [
-        "Select the laboratory's name to open its retention form."
+        "Select the laboratory's name to open its form."
       ]
     },
     {
       "title": "Change the address, contacts, logo or certificates",
       "steps": [
-        "Use Setup → Laboratory profile in the application. They are not edited here."
+        "Use Laboratory profile under Setup in the application. They are not edited here."
       ]
     }
   ],
   "good_to_know": [
-    "Only a superuser who also has the laboratory admin role can open this.",
-    "There is one setup record, and it cannot be added or deleted here.",
+    "Only an account with Staff and Superuser status and the Administrator role can open this.",
+    "There is one laboratory record. It cannot be added or deleted here.",
     "The retention revision goes up with every saved change."
   ],
   "sections": [
     {
       "title": "Access and columns",
       "paragraphs": [
-        "Requires an active staff superuser who also holds the laboratory admin role. This deployment has at most one laboratory setup record. These are Django administration tables, not operational grids. The server uses 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector or Columns dialog. Linked sortable headings change order; repeated heading clicks change direction or remove that ordering. The sidebar navigation filter only filters module links, not table records."
+        "Requires an active account with Staff and Superuser status that also holds the Administrator role. This deployment has one laboratory record. This is a Django administration list, not an application grid. It shows 100 records per page, with numbered page links and a total count. Show all appears when the filtered result count is at most 200 and exceeds one page. There is no Rows per page selector, Columns dialog, row checkbox or bulk action. A sortable heading changes the order; selecting it again reverses it, and the small cross beside it removes that ordering."
       ],
       "items": [
         {
           "label": "Name",
-          "description": "Configured organization name; opens the retention maintenance form and supports sorting."
+          "description": "The laboratory's name, and the link to the form. Sortable."
         },
         {
           "label": "Record retention revision",
-          "description": "Incrementing stored statement revision; supports sorting."
+          "description": "The number of the statement's current version; it goes up by one with each saved change. Sortable."
         }
       ]
     },
     {
       "title": "Available controls",
       "paragraphs": [
-        "The list has no record search, sidebar filters, row checkboxes, bulk actions, creation or deletion controls. A missing record must be created by the supported laboratory setup command. Breadcrumbs and the navigation sidebar move between permitted maintenance modules."
+        "The list has no search, sidebar filters, row checkboxes, bulk actions or Add button. If the record is missing, it is created by the setup command, not here."
       ]
     }
   ],
   "sources": [
-    "accounts/admin.py",
-    "accounts/models.py",
-    "accounts/roles.py",
     "core/admin.py",
-    "config/settings.py",
-    "uv.lock"
+    "core/models.py",
+    "templates/admin/base_site.html"
   ]
 }

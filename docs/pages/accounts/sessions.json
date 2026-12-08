@@ -1,6 +1,8 @@
 {
   "id": "accounts-sessions",
-  "routes": ["account-sessions"],
+  "routes": [
+    "account-sessions"
+  ],
   "title": "Where you are signed in",
   "purpose": "See the browsers where your account is signed in now and sign out the ones you do not recognize or no longer use.",
   "summary": "The browsers where your account is signed in now, with when each signed in and was last active. Sign out any you do not recognize or no longer use.",
@@ -44,26 +46,50 @@
     {
       "title": "Columns",
       "items": [
-        {"label": "Browser", "description": "The browser and system, such as Firefox on Windows, worked out from how the browser described itself when the session signed in. Unknown browser when it gave nothing recognizable. This browser marks the session you are using now; it is always listed first."},
-        {"label": "Address at sign-in", "description": "The network address the session signed in from, as the deployment reports it. Behind a proxy the deployment must be told which proxy to trust, or every session shows the proxy's address (see Security settings). Not recorded for a session that signed in before this was recorded, or when no address was available."},
-        {"label": "Signed in", "description": "When the session signed in, in the laboratory's time zone."},
-        {"label": "Last activity", "description": "When the session last opened a page, saved, searched or chose Stay signed in. Reading or typing does not count, and neither do the page's own checks of how long remains."},
-        {"label": "Open sessions", "description": "The number in the panel header counts the rows shown."},
-        {"label": "Sign-in history", "description": "A link under the list to Sign-in history, which lists your sign-ins of the last 90 days, the sessions that ended and why, and the attempts to sign in to your account that failed or were refused."}
+        {
+          "label": "Browser",
+          "description": "The browser and system, such as Firefox on Windows, worked out from how the browser described itself when the session signed in. Unknown browser when it gave nothing recognizable. This browser marks the session you are using now; it is always listed first."
+        },
+        {
+          "label": "Address at sign-in",
+          "description": "The network address the session signed in from, as the deployment reports it. Behind a proxy the deployment must be told which proxy to trust, or every session shows the proxy's address (see Security settings). Not recorded for a session that signed in before this was recorded, or when no address was available."
+        },
+        {
+          "label": "Signed in",
+          "description": "When the session signed in, in the laboratory's time zone."
+        },
+        {
+          "label": "Last activity",
+          "description": "When the session last opened a page, saved, searched or chose Stay signed in. Reading or typing does not count, and neither do the page's own checks of how long remains."
+        },
+        {
+          "label": "Open sessions",
+          "description": "The number in the panel header counts the rows shown."
+        },
+        {
+          "label": "Sign-in history",
+          "description": "A link under the list to Sign-in history, which lists your sign-ins of the last 90 days, the sessions that ended and why, and the attempts to sign in to your account that failed or were refused."
+        }
       ]
     },
     {
       "title": "Actions",
       "items": [
-        {"label": "Sign out", "description": "On each other session's row. Asks for confirmation, then ends that session; its browser goes to the sign-in page at its next request, with a notice that it was signed out from another session of your account. If the session had already ended (signed out there, past a session limit) it is not signed out and the message says so; one past a limit is closed as ended by that limit. The session you are using has no button: use Sign out in the account menu."},
-        {"label": "Sign out of all other sessions", "description": "In the page header when another session is listed. Asks for confirmation, then ends every other session of your account open at that moment, including any that signed in after you opened the page; the message says how many, and how many of those signed in later. This browser stays signed in."}
+        {
+          "label": "Sign out",
+          "description": "On each other session's row. Asks for confirmation, then ends that session; its browser goes to the sign-in page at its next request, with a notice that it was signed out from another session of your account. If the session had already ended (signed out there, past a session limit) it is not signed out and the message says so; one past a limit is closed as ended by that limit. The session you are using has no button: use Sign out in the account menu."
+        },
+        {
+          "label": "Sign out of all other sessions",
+          "description": "In the page header when another session is listed. Asks for confirmation, then ends every other session of your account open at that moment, including any that signed in after you opened the page; the message says how many, and how many of those signed in later. This browser stays signed in."
+        }
       ]
     },
     {
       "title": "Rules and records",
       "paragraphs": [
         "A session is listed while it is open and inside both session limits, measured by the server's clock. A browser that was closed without signing out stays listed until it passes a limit. A session that has ended is no longer listed here; its sign-in and its sign-out, with why it ended, stay in Sign-in history.",
-        "Each sign-out from this page is recorded in the audit history with the sessions ended, without their browsers or addresses, in the sign-in log, and in your Sign-in history as Signed out from another session. A change being saved from the session you sign out at that moment finishes first; one it starts afterwards is refused and that browser is signed out.",
+        "Each sign-out from this page is recorded as an audit event with the sessions ended, without their browsers or addresses, in the sign-in log, and in your Sign-in history as Signed out from another session. A change being saved from the session you sign out at that moment finishes first; one it starts afterwards is refused and that browser is signed out.",
         "If your own session ended while this page was open (it was signed out from another browser, or passed a limit), a sign-out sent from it is refused and you go to the sign-in page.",
         "A session that passes a session limit while it is being signed out is recorded as ended by that limit.",
         "Signing out ends sessions only. It does not change your password, your second factor or your access."

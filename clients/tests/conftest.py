@@ -5,9 +5,9 @@ from accounts.models import User
 from clients.models import Client, ClientContact
 
 PASSWORD = "test-password-729!"
-READERS = ("admin", "supervisor", "client_services", "account_manager", "technical")
-MANAGERS = ("admin", "account_manager", "client_services")
-READ_ONLY = ("supervisor", "technical")
+READERS = ("admin", "supervisor", "client_services", "technologist", "pathologist", "billing")
+MANAGERS = ("admin", "supervisor", "client_services")
+READ_ONLY = ("technologist", "pathologist", "billing")
 
 
 @pytest.fixture(autouse=True)
@@ -44,10 +44,10 @@ def clinic(db):
 
 
 @pytest.fixture
-def water(db):
+def dairy(db):
     """A second organization, whose data must never reach the clinic's portal account."""
     return Client.objects.create(
-        name="Example Water Authority", account_number="EXWATER", city="Sampletown", state="PA"
+        name="Example Dairy Cooperative", account_number="EXCOOP", city="Sampletown", state="PA"
     )
 
 

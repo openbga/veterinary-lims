@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 def test_keyboard_cancels_and_returns_to_each_opener(
     page, browser, browser_context_args, demo, view
 ):
-    username = "demo_technical"
+    username = "demo_technologist"
     with browser.new_context(**browser_context_args) as other:
         sign_in(other.new_page(), username, demo.password)
         sign_in(page, username, demo.password)

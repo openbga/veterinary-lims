@@ -4,8 +4,10 @@ Start with [Contributing](CONTRIBUTING.md), the [product scope](docs/product.md)
 the [architecture](docs/architecture.md) and the source and tests for the change.
 One deployment serves one laboratory and its client organizations.
 
-1. Document the behaviour a laboratory can rely on. Use synthetic examples. The deploying
-   laboratory sets its own policies. Retain the project name, licence and notices.
+1. Document the behaviour a laboratory can rely on. Use synthetic examples: invented laboratories,
+   clients, people, animals and results. The deploying laboratory sets its own policies; never say
+   or imply that the software makes a laboratory accredited, compliant or validated. Retain the
+   project name, licence and notices.
 2. Use the existing Django and PostgreSQL conventions. Keep policy in the domain code and
    interface behaviour in views, forms and templates.
 3. Keep history attributable and append-only. Corrections record a reason. Use Decimal and

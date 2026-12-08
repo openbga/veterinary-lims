@@ -119,7 +119,7 @@
 
     // Send what is typed in forms that keep it, once; resolves when answered or given up. The
     // session has ended by now, so the request needs none: each form's token names it. Kept, the
-    // page may go without asking about its unsent text (static/js/ticket-draft.js).
+    // page may go without asking about its unsent text.
     function keep() {
       if (keeping) {
         return keeping;

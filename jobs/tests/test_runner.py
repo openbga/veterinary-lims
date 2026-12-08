@@ -38,22 +38,13 @@ def calls(monkeypatch):
 
         return function
 
-    monkeypatch.setattr("desk.jobs.close_resolved_tickets", fake("close_resolved_tickets"))
-    monkeypatch.setattr("service_levels.jobs.notice_breaches", fake("service_target_breaches"))
-    monkeypatch.setattr("nonconformance.trends.count_trends", fake("count_trends"))
     monkeypatch.setattr("jobs.outbox.deliver_due", fake("send_notices"))
     monkeypatch.setattr("accounts.kept.remove_expired", fake("remove_kept_typing"))
     return seen
 
 
 def test_jobs_are_registered_in_run_order():
-    assert NAMES == [
-        "close_resolved_tickets",
-        "service_target_breaches",
-        "count_trends",
-        "send_notices",
-        "remove_kept_typing",
-    ]
+    assert NAMES == ["send_notices", "remove_kept_typing"]
 
 
 def test_run_runs_every_job_in_order_and_records_its_state(calls):
@@ -82,19 +73,20 @@ def test_a_fixed_time_is_what_each_job_sees(calls):
 
 def test_the_real_jobs_run_and_reset_the_failure_count():
     JobState.objects.create(
-        name="send_notices",
+        name="remove_kept_typing",
         last_outcome=JobOutcome.FAILED,
         last_error="OperationalError",
         consecutive_failures=3,
     )
     results = runner.run()
     assert [r.outcome for r in results] == [JobOutcome.SUCCEEDED] * len(NAMES)
-    state = JobState.objects.get(name="send_notices")
+    state = JobState.objects.get(name="remove_kept_typing")
     assert state.consecutive_failures == 0
     assert state.last_error == ""
     assert state.last_outcome == JobOutcome.SUCCEEDED
     assert state.last_succeeded_at is not None
-    assert set(state.last_counts) == {"sent", "retrying", "failed", "not_sent"}
+    sent = JobState.objects.get(name="send_notices")
+    assert set(sent.last_counts) == {"sent", "retrying", "failed", "not_sent"}
 
 
 @pytest.fixture
@@ -102,19 +94,19 @@ def broken(monkeypatch):
     def fail(now=None):
         raise ValueError(MESSAGE)
 
-    monkeypatch.setattr("desk.jobs.close_resolved_tickets", fail)
+    monkeypatch.setattr("jobs.outbox.deliver_due", fail)
 
 
 def test_a_failing_job_is_recorded_and_the_others_still_run(calls, broken):
     first, *others = runner.run()
     assert (first.name, first.outcome, first.error) == (
-        "close_resolved_tickets",
+        "send_notices",
         JobOutcome.FAILED,
         "ValueError",
     )
     assert [r.outcome for r in others] == [JobOutcome.SUCCEEDED] * (len(NAMES) - 1)
     assert [name for name, _ in calls] == NAMES[1:]
-    state = JobState.objects.get(name="close_resolved_tickets")
+    state = JobState.objects.get(name="send_notices")
     assert state.last_outcome == JobOutcome.FAILED
     assert state.last_error == "ValueError"
     assert state.last_succeeded_at is None
@@ -122,15 +114,15 @@ def test_a_failing_job_is_recorded_and_the_others_still_run(calls, broken):
     runner.run()
     state.refresh_from_db()
     assert state.consecutive_failures == 2
-    assert JobState.objects.get(name="send_notices").consecutive_failures == 0
+    assert JobState.objects.get(name="remove_kept_typing").consecutive_failures == 0
 
 
 def test_a_success_after_failures_resets_the_count(calls, broken, monkeypatch):
     runner.run()
     runner.run()
-    monkeypatch.setattr("desk.jobs.close_resolved_tickets", lambda now=None: {"closed": 0})
+    monkeypatch.setattr("jobs.outbox.deliver_due", lambda now=None: {"sent": 0})
     runner.run()
-    state = JobState.objects.get(name="close_resolved_tickets")
+    state = JobState.objects.get(name="send_notices")
     assert state.consecutive_failures == 0
     assert state.last_outcome == JobOutcome.SUCCEEDED
     assert state.last_error == ""
@@ -139,7 +131,7 @@ def test_a_success_after_failures_resets_the_count(calls, broken, monkeypatch):
 def test_the_log_names_the_class_but_not_the_message(calls, broken, caplog):
     with caplog.at_level(logging.INFO, logger="veterinary_lims.jobs"):
         runner.run()
-    assert "job=close_resolved_tickets" in caplog.text and "ValueError" in caplog.text
+    assert "job=send_notices" in caplog.text and "ValueError" in caplog.text
     assert "secret value" not in caplog.text
     assert "example.invalid" not in caplog.text
 
@@ -149,10 +141,10 @@ def test_the_command_fails_naming_the_failed_job(calls, broken, caplog):
     with caplog.at_level(logging.INFO, logger="veterinary_lims.jobs"):
         with pytest.raises(CommandError) as error:
             call_command("run_scheduled_jobs", stdout=out)
-    assert "close_resolved_tickets" in str(error.value)
-    assert "service_target_breaches" not in str(error.value)
+    assert "send_notices" in str(error.value)
+    assert "remove_kept_typing" not in str(error.value)
     assert "secret value" not in str(error.value) + out.getvalue() + caplog.text
-    assert "close_resolved_tickets: failed (ValueError)" in out.getvalue()
+    assert "send_notices: failed (ValueError)" in out.getvalue()
     assert [name for name, _ in calls] == NAMES[1:]  # the rest still ran
 
 
@@ -175,10 +167,10 @@ def test_job_option_may_repeat_and_refuses_unknown_names(calls):
         "--job",
         "send_notices",
         "--job",
-        "close_resolved_tickets",
+        "remove_kept_typing",
         stdout=io.StringIO(),
     )
-    assert sorted(name for name, _ in calls) == ["close_resolved_tickets", "send_notices"]
+    assert sorted(name for name, _ in calls) == ["remove_kept_typing", "send_notices"]
     with pytest.raises(CommandError):
         call_command("run_scheduled_jobs", "--job", "nonsense", stdout=io.StringIO())
 

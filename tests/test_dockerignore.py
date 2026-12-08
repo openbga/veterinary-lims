@@ -1,6 +1,5 @@
 """The container image carries every application package: .dockerignore sends only listed files,
-so a new app missing from it builds an image that fails to migrate (seen when the nonconformance
-module was added)."""
+so a new app missing from it builds an image that fails to migrate."""
 
 from pathlib import Path
 

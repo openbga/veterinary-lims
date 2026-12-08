@@ -39,7 +39,7 @@ def test_panels_keep_their_inset_and_stack(page: Page, demo, width):
     assert not problems, "\n".join(problems)
 
 
-@pytest.mark.parametrize("account", ["demo_client", "demo_client_water"])
+@pytest.mark.parametrize("account", ["demo_client", "demo_client_farm"])
 def test_portal_panels_keep_their_inset_and_stack(page: Page, demo, account):
     page.set_viewport_size({"width": 1280, "height": 900})
     sign_in(page, account, demo.password)

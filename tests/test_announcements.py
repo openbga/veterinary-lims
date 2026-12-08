@@ -122,7 +122,7 @@ def test_each_audience_sees_only_its_own_current_announcements(client, staff, ad
         "Line one<br>&lt;script&gt;alert(1)&lt;/script&gt;" in text and "<script>alert" not in text
     )
 
-    staffer = staff("notice-staff", "technical")
+    staffer = staff("notice-staff", "technologist")
     client.force_login(staffer)
     assert shown(reverse("dashboard"))[1] == {"For staff", "Everywhere"}
     # other workspace pages carry no announcements
@@ -173,7 +173,7 @@ def test_only_the_admin_role_manages_announcements(client, staff, admin, portal_
     withdraw = reverse("announcement-withdraw", args=[existing.pk])
     for url in urls:
         assert client.get(url).status_code == 302  # sign-in first
-    superuser = staff("notice-super", "technical")
+    superuser = staff("notice-super", "technologist")
     superuser.is_superuser = superuser.is_staff = True
     superuser.save()
     for user in (superuser, portal_user):

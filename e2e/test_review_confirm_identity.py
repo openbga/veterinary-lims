@@ -26,7 +26,7 @@ def owner(page):
 
 @pytest.fixture
 def person():
-    return make_user("review_person", PASSWORD, "technical")
+    return make_user("review_person", PASSWORD, "technologist")
 
 
 def field_widths(control):

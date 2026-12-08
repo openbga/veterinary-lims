@@ -5,58 +5,59 @@
     "admin:accounts_user_change"
   ],
   "title": "User account",
-  "purpose": "Create or maintain a staff or client account while preserving attributed laboratory history.",
-  "summary": "Create or change one staff or client account: identity, client link, role groups, permissions and active state.",
+  "purpose": "Create or maintain a laboratory staff or client portal account while keeping the history attributed.",
+  "summary": "Create or change one staff or client portal account: name, email, client organization, roles, status and the admin console flags.",
   "tasks": [
     {
       "title": "Create an account",
       "steps": [
-        "Enter [[Username]] and [[Email address]], then set a password or turn off password-based authentication.",
-        "For a client portal user, choose the [[Client]] (opening Add portal account on a client organization's page chooses it for you). For staff, leave it blank and choose [[Groups]].",
-        "Select [[Save]]. The form reopens with the remaining options."
+        "Select [[Add user]] on the Users list, then enter [[Username]] and [[Email]].",
+        "Set a password, or choose Disabled under [[Password-based authentication]]. For a portal account choose the [[Client organization]]; for staff leave it blank and choose [[Groups]].",
+        "Select [[Save]] and confirm it is you if asked. The account page opens with the remaining options."
       ]
     },
     {
       "title": "Give or remove a role",
       "steps": [
-        "Move groups between Available groups and Chosen groups under [[Groups]], then select [[Save]]."
-      ]
-    },
-    {
-      "title": "Grant a capability",
-      "steps": [
-        "Under [[User permissions]], choose the accounts permission, such as Can view patient information or Can use emergency access, or add a group that grants it. Then save.",
-        "For access needed only for a while, give it under [[User permissions]] and set its last day under Capability end dates. After that day it gives nothing."
+        "Under [[Groups]], choose the role groups the person should hold and clear the ones they should not.",
+        "Select [[Save]] and confirm it is you if asked."
       ]
     },
     {
       "title": "Stop someone from signing in",
       "steps": [
         "Under Account status and technical access, select [[Deactivate]], check what the account holds, give a reason and confirm.",
-        "Clearing [[Active]] and saving also deactivates it; what it held is recorded, without a reason. Accounts are never deleted."
+        "Clearing [[Active]] and saving also deactivates it, recorded without a reason. Accounts are never deleted."
       ]
     },
     {
       "title": "Sign someone out everywhere",
       "steps": [
-        "Under Sessions, select [[End sessions]], give a reason and confirm. The person can sign in again unless you also deactivate the account."
+        "Under Sessions, select [[End sessions]], give a reason and select [[End sessions]] again.",
+        "The person can sign in again unless you also deactivate the account."
+      ]
+    },
+    {
+      "title": "Replace a password",
+      "steps": [
+        "Under Password, select [[Reset password]] and set the new one on the next page."
       ]
     }
   ],
   "good_to_know": [
-    "Staff status and Superuser status grant no laboratory role and no capability.",
-    "Clear the client link before giving an account staff flags, groups or permissions.",
-    "You cannot deactivate the last active staff superuser or remove their Staff or Superuser status. The Scheduled jobs account cannot be changed.",
+    "Staff status and Superuser status open this admin console only. They give no laboratory role and no capability.",
+    "A portal account (one with a client organization) cannot be staff or superuser or hold roles, and an account stays staff or portal for life.",
+    "The last active account with both Staff and Superuser status cannot be deactivated or lose either flag. The Scheduled jobs account cannot be changed at all.",
     "If someone else saved the account after you opened it, your save is refused and nothing changes. Open the account again and redo your change.",
-    "Saving asks you to confirm it is you (your password, a code, or both, as the page asks), unless you confirmed in this browser in the last 5 minutes. Changes are audited without passwords."
+    "Saving asks you to confirm it is you (your password, a code, or both) unless you did in this browser in the last 5 minutes. Changes are audited without passwords."
   ],
   "sections": [
     {
       "title": "Access and page variants",
       "paragraphs": [
-        "The administration site requires an active account with Staff status. User and group pages additionally require Superuser status; a laboratory admin role alone or individual model permissions do not open them. These technical flags do not themselves confer operational roles or capabilities.",
-        "Add user includes Username, Email address, Password-based authentication, Password, Password confirmation, Client, Groups, Staff status and Superuser status. New users default to Active even though Active is not on this add form. After creation the change form exposes the remaining account options. Change user groups fields into Personal info, Client access, Laboratory roles, Account status and technical access, Capability end dates, Important dates (read only) and Sessions (read only); Compromised password (read only) follows Password, and Deactivation (read only) opens Account status and technical access.",
-        "On both forms, while saving asks you to confirm it is you, a Confirm it is you section follows the fields, before the buttons (see Confirm it is you)."
+        "Requires an active account with Staff and Superuser status, the deployment owner's access. A laboratory role alone, or Django model permissions given to an account or group, do not open it. Staff and Superuser status open this console only: they give no laboratory role and no capability.",
+        "Add user shows Username, Email, Password-based authentication, Password and Password confirmation, then Client access (Client organization), Laboratory roles (Groups) and Technical access (Staff status, Superuser status). A new account is active; Active is not on the add form. After you save, the account's own page opens with the rest. The account page is grouped as Username, Password, Compromised password, Personal info, Client access, Laboratory roles, Account status and technical access, Important dates and Sessions.",
+        "While saving asks you to confirm it is you, a Confirm it is you section follows the fields, before the buttons (see Confirm it is you). The Scheduled jobs account opens read only."
       ]
     },
     {
@@ -64,109 +65,102 @@
       "items": [
         {
           "label": "Username",
-          "description": "Required unique identifier, at most 150 characters; Unicode letters and digits plus @/./+/-/_ are accepted. Saving creation rejects case-insensitive duplicates; ordinary edit uses the model’s exact username uniqueness constraint."
+          "description": "Required, unique, at most 150 characters; letters, digits and @ . + - _ only. Creating an account refuses a name that differs only in letter case from an existing one."
         },
         {
-          "label": "Email address",
-          "description": "Required syntactically valid unique account email in both add and change forms. This field is not an EmailAddress verification record or a client contact. Creation does not send an invitation or verification email."
+          "label": "Email",
+          "description": "Required, a valid address, unique among accounts. This is the account's sign-in and recovery address. It is not a client contact. Creating an account sends no invitation or verification email."
         },
         {
           "label": "Password-based authentication",
-          "description": "Creation only: Enabled by default or Disabled. Enabled requires both password fields; Disabled sets an unusable password and ignores them. No alternative login provider is configured by this choice."
+          "description": "Add user only. Enabled (the default) requires both password fields. Disabled leaves the account with no usable password; the person can still sign in with an emailed sign-in code where the laboratory sends email."
         },
         {
           "label": "Password / Password confirmation",
-          "description": "Creation: required matching password when Enabled. A new account's first password needs at least 15 characters whatever the second sign-in factor rule, and common and expected passwords and ones too similar to the username or email address are refused. No required kinds of character."
+          "description": "Add user only: required and matching when password sign-in is Enabled. A new account's first password needs at least 15 characters whatever the second sign-in factor rule. Common passwords, names of the laboratory, the application or the account with only digits, symbols, spaces or letter case changed, repeated characters, runs such as 123456789, and passwords too similar to the username, names or email are refused. No kinds of character are required. The help under the field states the rule."
         },
         {
           "label": "Password",
-          "description": "Change only: read-only password-hash status, never the original secret. Reset password or Set password opens the separate administrator password form; changing this display is not password entry. The Scheduled jobs account shows its status only: nobody signs in as it, and no password can be set."
+          "description": "Account page only; read only. The stored password's status, never the password itself. Reset password opens the separate password page. The Scheduled jobs account says nobody signs in as it and no password can be set."
         },
         {
           "label": "Compromised password",
-          "description": "Change only; read only. Whether the account's password is marked as compromised now: when and by whom, while the person must choose a new one, or Not marked with the Mark as compromised link, which opens a page to mark it with a reason. Shows why instead on your own account (change your own password instead), for a shared demonstration account or for an account without a password; the Scheduled jobs account shows a dash. Any new password lifts the mark."
+          "description": "Account page only; read only. Not marked, with a Mark as compromised link that opens the page to mark it. When marked: when and by whom, and that the person must choose a new password before anything else; any new password lifts the mark. On your own account it says to change your own password instead. A shared demonstration account and an account without a usable password show why they cannot be marked. The Scheduled jobs account shows a dash."
         },
         {
           "label": "First name / Last name",
-          "description": "Change only; optional, each at most 150 characters, used for operator display and searching."
+          "description": "Account page only; optional, each at most 150 characters. Shown in lists and used by search."
         }
       ]
     },
     {
-      "title": "Client, roles and technical access",
+      "title": "Client organization, roles and technical access",
       "items": [
         {
-          "label": "Client",
-          "description": "Optional client selection. Blank means internal laboratory account; a selected client limits portal records to that client. Clear the link before granting staff flags, groups or permissions. Related-object maintenance shortcuts appear only when their registered model and permission allow them. Changing the client of an account that has portal access resets that access, recorded in its history: no linked contact, no sites, not the whole organization. The account then sees only the tickets it raised until staff set its access again on the organization's page. An account stays a laboratory account or a client portal account for life: setting a client on a laboratory account, or clearing it on a portal account, is refused; create a new account instead."
+          "label": "Client organization",
+          "description": "Leave blank for laboratory staff. Choose an organization for a client portal account, which sees only that organization's workspace and cannot be staff or superuser or hold roles. Opening Add portal account on an organization's page chooses it for you. A portal account may move to another organization: its portal access is then reset (no linked contact, no sites, not the whole organization) and recorded, until staff set its access again on the organization's page with Set access. An account stays staff or portal for life: setting an organization on a staff account, or clearing it on a portal account, is refused."
         },
         {
           "label": "Groups",
-          "description": "Optional assigned groups in Available groups and Chosen groups, with filter boxes, choose/remove controls and Choose all/Remove all. Built-in group names determine roles. Custom groups can carry explicit permissions without becoming operational roles. Removing a role or a capability waits for a change the person is saving at that moment, which is kept; a change they start afterwards no longer has that role or capability. A role or a group's Can view patient information grant can bring the account under the laboratory's second sign-in factor rule (Security settings), from its next sign-in."
+          "description": "Choose the role groups the account holds: admin (Administrator), supervisor (Laboratory supervisor), technologist (Technologist), pathologist (Pathologist), client_services (Client services), billing (Billing). The admin role also does the work of every other role. A group that is not a role grants no role. Removing a role waits for a change the person is saving at that moment, which is kept; a change they start afterwards no longer has the role. A role can bring the account under the laboratory's second sign-in factor rule on Security settings from its next sign-in."
         },
         {
           "label": "Deactivation",
-          "description": "Change only; read only, first under Account status and technical access. The account's latest deactivation record: Deactivated on a date and time (in the display time zone) by the username of whoever saved it, as that account is named now, or by an account that was not recorded when the save named nobody, with how many open tickets were returned to their team queues when there were any; Reason: the reason given on Deactivate (on your own account's page, A reason was recorded. It is not shown on your own account's page.), or No reason was recorded when the account was deactivated by clearing Active or by another path; and What it held when it was deactivated: its kind and organization, then its portal access, or its admin console access, roles, capabilities with how each was held, and teams, as they stood then. An account made active again since shows the same record, starting Made active again since it was deactivated on. An inactive account with no record says What it held then was not recorded: it was deactivated before deactivations were recorded, or by a path that records none. An active account shows the Deactivate link, which opens a page to see what it holds and deactivate it with a reason; on your own account the line says This is your own account. Another superuser can deactivate it. instead. The Scheduled jobs account shows a dash. A record is never changed or deleted."
+          "description": "Account page only; read only. The latest deactivation record: Deactivated (or Made active again since it was deactivated) on a date and time, by the username of whoever saved it, or by an account that was not recorded. Reason: what was given on Deactivate, or No reason was recorded when Active was cleared or another path deactivated it; on your own account only A reason was recorded. It is not shown on your own account's page. What it held when it was deactivated: its kind and organization, then portal access, or admin console access, roles and capabilities, as they stood then. An inactive account with no record says so. An active account shows the Deactivate link, or This is your own account. Another superuser can deactivate it. The Scheduled jobs account shows a dash. A record is never changed or deleted."
         },
         {
           "label": "Active",
-          "description": "Change only; controls whether the account may authenticate and have operational access. Deactivate the account (the Deactivate link under Deactivation) or clear this instead of deleting a historical contributor. Clearing it records what the account held just before this save, including roles and capabilities removed in the same save, without a reason, shown under Deactivation. Clearing it also returns the person's tickets that are not closed to their teams' queues, unassigned, and the confirmation says how many; a ticket assigned to them while you save is either returned with the others or refused. A change the person is saving at that moment, such as a note, finishes first and your save waits for it; one they start after it is refused. A client's reply on one of their tickets that is being saved at that moment is kept, and the ticket is still returned to the queue. Ticking it again makes a deactivated account active with every role, capability, team membership and portal access it kept, which then give access again, apart from a capability or portal access whose last day has passed; its sessions stay ended."
+          "description": "Account page only. Whether the account may sign in. Deactivate, or clear this, instead of deleting an account. Clearing it records what the account held just before the save, including roles removed in the same save, without a reason, and ends every session of the account. Ticking it again makes the account active with the roles, capabilities and portal access it kept, apart from a grant whose last day has passed. Sessions that ended stay ended."
         },
         {
           "label": "Staff status",
-          "description": "Allows the maintenance-site entry check; does not grant laboratory roles, superuser status or model permissions. Where the laboratory's second sign-in factor rule covers accounts that can open the admin console, an account with Staff status must also set up an authenticator app at its next sign-in."
+          "description": "Lets the account open this admin console. It gives no laboratory role. Where the second sign-in factor rule covers accounts that can open the admin console, the account must set up an authenticator app at its next sign-in."
         },
         {
           "label": "Superuser status",
-          "description": "Enables Django permission bypass for administration; does not grant laboratory roles or any capability."
+          "description": "The deployment owner's access: the account may open the account, group, email address, authenticator and laboratory pages in this console. It gives no laboratory role and no capability."
         },
         {
           "label": "User permissions",
-          "description": "Change only. Available user permissions/Chosen user permissions assign explicit capabilities: the accounts permissions Can view patient information, Can review access and audit records, Can use emergency access, Can approve procedures, Can approve policies, Can approve forms and Can approve external documents. Can use emergency access lets a staff member with a laboratory role, for 60 minutes after giving a reason, open one restricted ticket they cannot otherwise open, to read it without changing it, or, when they cannot view patient information, reveal the patient information on one ticket they may open; nobody holds it until it is given. Can approve procedures and the three others like it let a staff member with a laboratory role approve, with their password, a version of a controlled document of that type, where the controlled documents module is on; nobody holds them until they are given. Groups can grant the same capabilities. Neither a role, the admin role nor Superuser status implies one, and model permissions do not replace laboratory role or ownership checks. Removing a capability waits for a change the person is saving at that moment. Removing a capability given directly also removes its last day, and a capability given anew starts with none."
-        },
-        {
-          "label": "Last day of “Can view patient information” / Last day of “Can review access and audit records” / Last day of “Can use emergency access” / Last day of “Can approve procedures” / Last day of “Can approve policies” / Last day of “Can approve forms” / Last day of “Can approve external documents”",
-          "description": "Change only, under Capability end dates; optional, one date for each capability. It applies only to the capability given to the account directly (ticked under User permissions); a capability given through a role or group has no end date. A day for a capability not given directly is refused: Give this capability to the account directly (under User permissions), or clear its last day. A newly chosen day must be today or later: Choose today or a later day. To end it now, remove it instead. It must also be within the next 100 years: Choose a day within the next 100 years, or leave it empty for no end. A day left as the page showed it, even one already past, is never refused and keeps the end as saved, even if the laboratory's time zone changed after the page opened. Leave empty for no end."
-        },
-        {
-          "label": "When a last day ends",
-          "description": "The grant gives nothing from the start of the next day in the laboratory's time zone (the deployment's time zone as set when the day is saved; the moment is stored, so a later time-zone change does not move it). Every check compares the end with the database's clock: the sidebar items, every page and action that needs the capability (patient information shown or revealed, emergency access, Audit review and Access review, approving a controlled document), the second sign-in factor rule for holders of Can view patient information, the holder counts on Security settings, the access report's capability filter and the access review. The ended grant stays on the account, giving nothing, until you remove it or set a later day, which gives it again. Its field's help then starts with Ended. The Capabilities column of the Users list leaves out an ended grant."
-        },
-        {
-          "label": "Setting or moving a last day",
-          "description": "Takes away access like a removal: a change the person is saving at that moment finishes first; one they start afterwards is checked against the new end. Nothing reminds anyone before an end, and nothing removes an ended grant automatically."
-        },
+          "description": "Account page only. Django model permissions, listed as Available and Chosen with a filter box. This release defines no capability, so a permission chosen here opens nothing in the application, and the Capability end dates section does not appear. A portal account cannot hold any."
+        }
+      ]
+    },
+    {
+      "title": "Dates and sessions",
+      "items": [
         {
           "label": "Last login",
-          "description": "Change only; read only. The date and time the person last finished signing in, recorded by the application. It is not a complete login history."
+          "description": "Account page only; read only. When the person last finished signing in. Not a full sign-in history."
         },
         {
           "label": "Date joined",
-          "description": "Change only; read only. The date and time the account was created."
+          "description": "Account page only; read only. When the account was created."
         },
         {
           "label": "Open sessions",
-          "description": "Change only; read only, under Sessions. How many sessions of the account are open and inside the session limits when the page opens, never their browsers or addresses, with the End sessions link, which opens a page to end them all with a reason. Ending sessions does not ask you to confirm it is you. The Scheduled jobs account shows the count without the link."
+          "description": "Account page only; read only. How many sessions of the account are open and inside the session limits when the page opens, never their browsers or addresses, with the End sessions link. On your own account the count includes the session you are using. Ending sessions does not ask you to confirm it is you. The Scheduled jobs account shows the count without the link."
         }
       ]
     },
     {
       "title": "Integrity and history",
       "paragraphs": [
-        "Client isolation, last-active-superuser preservation and immutable historical actors are checked by this administration implementation. Existing built-in groups cannot be renamed in group editing. Capabilities such as viewing patient information are held only through an explicit permission. Account/role changes are audited with before/after snapshots; secret values are omitted. The change form carries the account as it was drawn. Saving waits for another change of the account being saved at that moment, then compares: if anything the page shows has changed since it was drawn, the save is refused and nothing is recorded, so a page opened earlier cannot put back an older email, name, role or status. The comparison is with the values the page was drawn with; roles count by which ones the account holds, so renaming a role on the role group page changes no account and does not refuse it. Roles and permissions are saved as the difference between those values and your choices, so a role given by other means after the comparison is kept. The audit's before values are the account as read under that wait, and its after values are what this save made. When the account has or had a capability last day, the change event also records the ends before and after."
+        "The account's page carries the account as it was drawn. Saving waits for any other change to the account being saved at that moment, then compares: if anything the page shows has changed since it was opened (username, names, email, client organization, roles, permissions, Active, Staff status or Superuser status), the save is refused, nothing is recorded, and the page says someone else saved the account. Open it again to see the current values. A change of the password or the sign-in time meanwhile does not refuse the save and is kept: a save writes only the fields this page edits.",
+        "Roles are saved as the difference between what the page was opened with and your choices, so a role given by other means after the comparison is kept. Each save of an account, and each password change, is recorded as an audit event with the values before and after. Passwords are never recorded."
       ]
     },
     {
       "title": "Confirm it is you",
       "paragraphs": [
-        "Every save on Add user and Change user, whatever it changes (names, email address, client, groups, flags or permissions), asks you, the person signed in, to confirm it is you, unless you already confirmed in this browser in the last 5 minutes. The Confirm it is you section then appears before the buttons, and nothing is saved until what you type there is accepted. Signing in does not count: only confirming again does, and a new sign-in, even in the same browser, starts without one. Once you have confirmed, no page that asks (account administration, and the session limits and second sign-in factor rule on Security settings) asks again in this browser for 5 minutes. A page opened while you were confirmed and saved after the 5 minutes passed asks then.",
-        "Confirming on Confirm your password, or with a code before a change to your own two-factor settings, counts too, once every factor your account has was given there within the last 5 minutes: each counts for 5 minutes from when it was given, so the earlier one runs out first. A confirmation here counts for those pages as well. A new password, or a new or different authenticator app, on your account since you confirmed makes the next save ask again, for both. An account with neither a password nor an authenticator app cannot confirm, so it cannot save here until it sets a password.",
-        "When the confirmation is missing or not accepted, nothing is saved, and no audit event or administration history entry is written. What you typed in the other fields stays on the page, except the new account's passwords. A confirmation accepted while another field is refused is kept: the page shows that field's error without the section, and saving again within the 5 minutes does not ask.",
-        "A password or code not accepted is listed in your own Sign-in history as Re-authentication failed and counts toward the failed sign-in limit; an attempt that limit refuses is listed as Too many failed attempts. What you type in these fields is never stored, logged or put in an audit event, and the administration history does not list it among the changed fields."
+        "Every save on Add user and on an account's page, whatever it changes (names, email, organization, roles, flags or Active), asks you, the person signed in, to confirm it is you, unless you already did in this browser in the last 5 minutes. A Confirm it is you section then appears before the buttons, and nothing is saved until what you type there is accepted. Signing in does not count as confirming.",
+        "Once you confirm, no page that asks (these account and role pages, and the session limits and second sign-in factor rule on Security settings) asks again in this browser for 5 minutes. Confirming on the Confirm access page, or with a code before a change to your own two-factor settings, counts too once every factor your account has was given there within the 5 minutes. A new password, or a new or different authenticator app, on your account since you confirmed makes the next save ask again.",
+        "When the confirmation is missing or not accepted, nothing is saved and no audit event is recorded. What you typed in the other fields stays on the page. A password or code not accepted is listed in your own Sign-in history as Re-authentication failed and counts toward the failed sign-in limit. What you type there is never stored, logged or put in an audit event."
       ],
       "items": [
         {
           "label": "Your password",
-          "description": "Shown when your account has a password: your own current password, not the password of the account you are changing or creating. The help under it says what saving asks for and that you are not asked again in this browser for 5 minutes. Left empty: Enter your password to save this change. Not accepted: Incorrect password. Accepted, but the code is not: Enter your password again with the code (the page does not keep it)."
+          "description": "Shown when your account has a password: your own current password, not the password of the account you are changing. Left empty: Enter your password to save this change. Not accepted: Incorrect password. Accepted, but the code is not: Enter your password again with the code (the page does not keep it)."
         },
         {
           "label": "Authenticator or recovery code",
@@ -174,19 +168,19 @@
         },
         {
           "label": "Too many failed login attempts. Try again later.",
-          "description": "The failed sign-in limit refused your password or code before checking it, after too many that were not accepted. Wait a few minutes, then try again."
+          "description": "The failed sign-in limit refused your password or code before it was checked. Wait a few minutes, then try again."
         },
         {
           "label": "Too many attempts to confirm it is you. Wait a minute, then try again.",
-          "description": "Shown after 10 tries within a minute by your account (the Confirm your password pages count too). Nothing was checked, and the refusal is not listed in Sign-in history."
+          "description": "Shown after 10 tries within a minute by your account. Nothing was checked, and the refusal is not listed in Sign-in history."
         },
         {
           "label": "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first.",
-          "description": "Your account has neither a password nor an authenticator app, so it has nothing to confirm with. Set a password from Change password in the account menu, then save again."
+          "description": "Your account has neither a password nor an authenticator app, so it has nothing to confirm with. Set a password from Change password in the account menu, then try again."
         },
         {
           "label": "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again.",
-          "description": "An authenticator app was added to or removed from your account, or your confirmation ran out, while your save was being checked. Nothing is saved. The section now asks for what your account has: fill it in and save again."
+          "description": "An authenticator app was added to or removed from your account, or your confirmation ran out, while the save was being checked. Nothing is saved. The section now asks for what your account has: fill it in and try again."
         }
       ]
     },
@@ -195,60 +189,51 @@
       "items": [
         {
           "label": "Save",
-          "description": "Asks you to confirm it is you first, unless you did in this browser in the last 5 minutes (see Confirm it is you); so do Save and continue editing and Save and add another. On Add user, saves and normally opens the new change form so you can edit remaining options. On Change user, saves and returns to the user list. Popup creation returns the selection to its opener. On Change user, the save is refused with the message that someone else saved this account when any value the page shows (username, names, email, client, groups, permissions, a capability's last day, Active, Staff status or Superuser status) changed after you opened it, by another administrator, the person or the application; nothing is saved. Open the account again to see the current values. A change of the password or the sign-in time meanwhile does not refuse the save and is kept: a save writes only the fields this page edits."
+          "description": "Confirms it is you first when asked. On Add user it saves and opens the new account's page. On an account's page it saves and returns to the list. The save is refused with the message that someone else saved this account when the page is stale (see Integrity and history)."
         },
         {
           "label": "Save and continue editing",
-          "description": "Saves and opens the user change form."
+          "description": "Saves and reopens the account's page."
         },
         {
           "label": "Save and add another",
-          "description": "Saves and starts a new user add form."
+          "description": "Saves and opens a blank Add user form."
         },
         {
           "label": "History",
-          "description": "Change only: opens Django object administration history."
+          "description": "Account page only: the administration entries recorded for this account."
         },
         {
           "label": "Delete",
-          "description": "Never available for users; direct deletion is refused."
+          "description": "Never offered: accounts are deactivated, not deleted."
         },
         {
-          "label": "Home / app / Users / View site",
-          "description": "Breadcrumbs return through administration; View site returns to the operational application. Validation errors retain non-secret form input for correction."
+          "label": "Breadcrumbs",
+          "description": "The Home, section, list and record breadcrumbs lead back through the console. The View site link in the header opens the application. Log out signs out at once."
         }
       ]
     }
   ],
   "sources": [
-    "accounts/grant_ends.py",
-    "accounts/tests/test_grant_ends.py",
-    "accounts/acting.py",
     "accounts/admin.py",
     "accounts/models.py",
     "accounts/roles.py",
-    "desk/signals.py",
-    "desk/services.py",
-    "core/admin.py",
-    "config/settings.py",
-    "uv.lock",
-    "accounts/tests/test_admin.py",
-    "templates/admin/base_site.html",
-    "desk/tests/test_decisions_read_before_a_wait.py",
-    "accounts/session_list.py",
-    "core/second_factor.py",
+    "accounts/holdings.py",
+    "accounts/deactivation.py",
     "accounts/compromised.py",
+    "accounts/session_list.py",
+    "accounts/grant_ends.py",
     "accounts/confirmation.py",
-    "templates/admin/includes/confirm_identity.html",
+    "accounts/passwords.py",
+    "accounts/acting.py",
+    "clients/signals.py",
+    "clients/templates/clients/client_detail.html",
+    "core/second_factor.py",
+    "jobs/actor.py",
     "templates/admin/accounts/user/add_form.html",
     "templates/admin/accounts/user/change_form.html",
-    "accounts/tests/test_confirm_identity.py",
-    "e2e/test_confirm_identity.py",
-    "accounts/deactivation.py",
     "templates/admin/accounts/user/deactivation_field.html",
-    "templates/admin/accounts/user/includes/held.html",
-    "accounts/tests/test_deactivation.py",
-    "desk/emergency.py",
-    "documents/services.py"
+    "templates/admin/includes/confirm_identity.html",
+    "config/settings.py"
   ]
 }

@@ -101,8 +101,8 @@ Top to bottom, all through the blocks of `templates/base.html`:
 | Description | `page_intro` | At most one sentence, under the title. Explanatory text never floats between the header and the first panel |
 | Actions | `page_actions` | Right of the title on one row at every width from 992px. Order left to right: destructive (outline danger), secondary actions, primary last. At most one primary and three secondary; anything further goes in a `More` dropdown |
 
-- On a staff ticket, the number and subject have a full-width line above the key facts and
-  actions. Long subjects wrap. The primary action stays in the thumb bar on phones.
+- A record with a long title (a client organization's name) wraps it. The primary action stays
+  in the thumb bar on phones.
 - A button-only action (no input needed) that changes the record's state lives in the header.
   An action that needs input opens a form dialog with its own action row.
 - A header button carries an icon only when it creates something (`plus`) or downloads or prints
@@ -205,11 +205,6 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    full width, so wide tables keep their columns. Below 1200px the page stacks: first panel, side
    column, then the rest, which is also the reading and tab order. Its editing fields open in the
    shared form dialog. No panel inside a panel.
-
-   On a staff ticket, the left column holds the ticket details and the latest-first conversation
-   directly below them. The entry form occupies the right column. Both columns size their panels
-   independently. Below 1200px, the order is ticket details, conversation, entry form. Related
-   records follow at full width.
 6. `Edit` is a secondary header button for records that can be edited freely. A locked record
    is changed through `Correct <thing>`, which requires a reason and is recorded in history.
 
@@ -275,7 +270,7 @@ Read-only records, search, filter controls and sign-in use their own pages.
 | Row selection | `{% select_all %}` for the header, `{% row_select %}` for each row |
 | Facts | `dl.vr-facts` of `{% fact %}` rows (`includes/fact.html`; a blank value shows "—") |
 | History | `{% history_panel %}` (`includes/history_panel.html`) of `{% history_item %}` entries |
-| Record page layout | `{% record_layout %}` (`includes/record_layout.html`) places the side column beside the record's key facts or, for staff tickets, beside the facts and conversation. Related records follow at full width. |
+| Record page layout | `{% record_layout %}` (`includes/record_layout.html`) places the side column beside the record's key facts. Related records follow at full width. |
 | Form page | `{% form_page %}` (`includes/form_page.html`): errors, required note, sections, action row |
 | Form action row | `{% form_actions %}…{% endform_actions %}` (`includes/form_actions.html`); the body holds any further buttons |
 | Required-fields note | `{% required_note %}` (`includes/required_note.html`) |
@@ -333,14 +328,14 @@ respond with a change to their own surface or outline.
 
 | Element | At rest | On hover |
 | --- | --- | --- |
-| Text link: a link that is only text (the identifier in a table, a value in a fact, a breadcrumb, an "On this page" anchor, the footer) | Plum text, no underline | Underlined, in the deeper plum |
-| Text link inside running text (a paragraph, a notice, a field hint) | Plum and underlined, so colour is never the only cue | The deeper plum |
+| Text link: a link that is only text (the identifier in a table, a value in a fact, a breadcrumb, an "On this page" anchor, the footer) | Chestnut text, no underline | Underlined, in the deeper chestnut |
+| Text link inside running text (a paragraph, a notice, a field hint) | Chestnut and underlined, so colour is never the only cue | The deeper chestnut |
 | Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger |
-| Quiet button (`btn-link`) | Plum text, no fill | The secondary button's fill |
+| Quiet button (`btn-link`) | Chestnut text, no fill | The secondary button's fill |
 | Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item does not change |
-| Field, select, checkbox, radio | Its outline | The outline one step stronger; a checked box the deeper plum |
+| Field, select, checkbox, radio | Its outline | The outline one step stronger; a checked box the deeper chestnut |
 | Sort header | The label | The strong text colour and the sort arrow |
-| Disclosure (`<summary>`), a collapsible panel's header included | The label and its chevron | Both in plum |
+| Disclosure (`<summary>`), a collapsible panel's header included | The label and its chevron | Both in chestnut |
 | Table row | The zebra | The row fill: it helps the eye follow the row and does not mean the row opens (section 5, rule 3) |
 
 - A control never underlines. A link styled as a button (`<a class="btn …">`) behaves exactly like
@@ -352,7 +347,7 @@ respond with a change to their own surface or outline.
   `<a>` as a control (a filter chip's remove link, the help panel's jump pills) turns the
   underline off in its own rule.
 - Hover is a courtesy for a pointer. The resting state already shows that a thing can be used
-  (plum text, a fill, an outline, a chevron), because a touch screen has no hover (section 13).
+  (chestnut text, a fill, an outline, a chevron), because a touch screen has no hover (section 13).
 - Everything that can be clicked shows the pointer; a text field shows the text cursor. A checkbox
   or radio and its label are one target: both show the pointer and hovering either marks the box.
 - Focus and disabled states: section 12 (Rules) and section 10.
@@ -394,8 +389,12 @@ readability at desktop and phone widths. [Test commands](../CONTRIBUTING.md)
 
 ## 12. Visual language
 
-OpenBGA Veterinary LIMS uses a pale mauve shell and damson actions. The stylesheet defines the
-light, dark and print themes.
+The palette is Chestnut: a pale oat shell, a warm off-white ground and chestnut brown for action
+(the primary button, links, focus, the current navigation item), with a sand-gold accent: the
+sample drop in the mark and the line colour of the records area (`--vr-line-records`). The mark
+is a paw print whose main pad is a sample drop. The stylesheet defines the light, dark and print
+themes; the token names (`--vr-ink` for action, `--vr-pen` for links, `--vr-paper`, `--vr-surface`
+and the rest) are the same in all three, and `static/css/app.css` holds the values.
 
 **Separation by surface, never by lines.** The shell, the content ground, panels, raised layers
 and hover each have their own tint. Panels, table rows, the shell and dialogs have no outlines.
@@ -411,7 +410,7 @@ fields, panels, menus and dialogs.
 - Shell: the brand lock-up (the mark with "OpenBGA" over "Veterinary LIMS"), the laboratory name as a
   tonal pill, the client lookup as a field on the shell, quiet Help, Theme and Account buttons. The sidebar keeps a gutter so its scrollbar
   stays inside the shell. Group labels open with a short stub in the area's line colour; the
-  current item is the damson fill with bold text and `aria-current="page"`.
+  current item is the chestnut fill with bold text and `aria-current="page"`.
 - Page header: breadcrumbs on records only; the title; key facts as a row of muted text with the
   status pill first; actions right, aligned to the foot of the title block (secondary buttons,
   then the one primary). An overview's dateline sits under the title, never above it.
@@ -432,7 +431,7 @@ fields, panels, menus and dialogs.
   table column) use one shadow family (`--vr-shadow-scroll-*`).
 - Tables: no vertical or per-row rules; a rounded header row in `--vr-th-bg` with 12px bold
   uppercase labels; rows with rounded ends, a faint zebra and a hover fill. The sorted column's
-  label is in the strong text colour with its arrow. The identifier link is plum, bold, and
+  label is in the strong text colour with its arrow. The identifier link is chestnut, bold, and
   underlined only on hover.
 - Status: a tinted pill (tone fill, tone text, a Bootstrap Icons glyph, 12px bold), no edge;
   inside a table cell it may wrap with a 10px radius; inside a notice it drops its fill.
@@ -443,12 +442,12 @@ fields, panels, menus and dialogs.
   opaque fill and an edge shadow only while scrolled; full-width sub-rows (`td.vr-subrow` holding
   `.vr-subrow-content`) stay pinned to the visible width. A free-text row header (`th.vr-wrap`, a
   long text value) is not an identifier and is not frozen.
-- Buttons: primary is the damson fill; secondary (`btn-outline-secondary`, kept as the class
-  contract) a tonal fill with no outline; quiet (`btn-link`) plum text that takes the secondary
+- Buttons: primary is the chestnut fill; secondary (`btn-outline-secondary`, kept as the class
+  contract) a tonal fill with no outline; quiet (`btn-link`) chestnut text that takes the secondary
   fill on hover; destructive danger text that takes the danger tint on hover. 36px tall, 30px
   small. Hover follows section 8, Interaction states.
 - Fields follow section 7. Checkboxes and radios are
-  Bootstrap's own, with a 1.5px edge and damson when checked.
+  Bootstrap's own, with a 1.5px edge and chestnut when checked.
 - Dialogs: the raised surface, 18px radius, the dialog shadow and scrim, no rules; the header
   takes a soft shadow while the body is scrolled, and the sticky action row always carries one.
 - Scrollbars: thin, rounded and inset on a transparent track; stronger when the container is
@@ -456,14 +455,14 @@ fields, panels, menus and dialogs.
   quiet at rest and fades in on hover or focus (no fade under reduced motion). Tables and panels
   keep a visible scrollbar, so overflow is never silent.
 
-**Dashboard and area colours.** Dashboard queues are grouped by area in short, linked rows.
-Each row shows its own count and, for tickets, the age of the oldest item. Queue definitions
-give the role-specific descriptions. The recent organization list shares the row with the
-queue panel when the available content width permits. In a narrow panel each organization
-keeps its name, code, status and location together in a compact row.
-The dashboard's group stubs use the same area colours as the sidebar. A record that moves
-through stages can show a route with filled completed stops, a ringed current stop and muted
-pending stops. These stubs and stops are the diagram shapes permitted by section 1.
+**Dashboard and area colours.** Dashboard queues are grouped by area in short, linked rows. Each
+row shows its own count. Queue definitions give the role-specific descriptions. The recent
+organization list shares the row with the queue panel when the available content width permits.
+In a narrow panel each organization keeps its name, code, status and location together in a
+compact row. The dashboard's group stubs use the same area colours as the sidebar (the
+`--vr-line-<area>` tokens). A record that moves through stages can show a route with filled
+completed stops, a ringed current stop and muted pending stops. These stubs and stops are the
+diagram shapes permitted by section 1.
 
 **Footer and printed records.** A record footer gives its identifier, who produced the view
 and when. The application footer displays the product name, license and Source code link
@@ -473,8 +472,8 @@ Hide it in dialogs and print views. History displays both the previous and new v
 Dates and times are rendered by the server in the laboratory's time zone (`TIME_ZONE`), never the
 browser's.
 
-**Dark mode** is damson night, composed rather than inverted: a deep plum ground, the shell
-darker than the panels, pale orchid for action and the current item.
+**Dark mode** is the stable at night, composed rather than inverted: a deep umber ground, the
+shell darker than the panels, a light chestnut tan for action and the current item.
 
 **Print** always uses one light, high-contrast palette whatever the screen mode: white ground and
 panels, panels edged with a hairline instead of a shadow, pills printed as icon and text on white,
@@ -482,7 +481,7 @@ no navigation, toolbars or buttons.
 
 **Rules.** Text and its background meet WCAG 2.2 AA (4.5:1, labels and pills included) and field
 outlines, checkbox edges, focus rings, the current nav fill and the line colours 3:1 against every
-surface they sit on, in both modes and in print. Focus is always visible: the plum ring and halo
+surface they sit on, in both modes and in print. Focus is always visible: the chestnut ring and halo
 on fields, a 2px outline elsewhere. Status never relies on colour alone. Motion is limited to
 short colour transitions, and stops under `prefers-reduced-motion`; the sign-in scene is still.
 Templates never carry colours: a new need is a token or a component rule in `app.css`.
@@ -507,7 +506,7 @@ components provide the following behaviors.
   behind one `Filter and sort` button that opens a bottom sheet, so the rows come first (on a
   360 px screen the first card starts in the first screen above the thumb bar). This is the one
   pattern for dense data on a phone.
-- Choices that need a few controls and an action (assign, change a status, filter) open in a
+- Choices that need a few controls and an action (filter, sort, change a setting) open in a
   bottom sheet, `{% sheet %}` (section 8): Bootstrap's offcanvas, the same component as the
   navigation drawer. The scrim and the focus trap keep the page behind it inert; Escape or Close
   dismisses it and returns focus to the button that opened it, whose `aria-expanded` follows the
@@ -515,7 +514,7 @@ components provide the following behaviors.
   its body, sits above the thumb bar and keeps its action row (`{% fill footer %}`) in view.
   Use the sheet for a phone choice, and the shared form dialog (section 7) for editing a record.
 - Navigation and the primary action are within thumb reach. Staff pages have a bottom thumb bar
-  with Menu (the navigation drawer) and Find (tickets and client organizations); the page's one `.btn-primary` in
+  with Menu (the navigation drawer) and Find (client organizations); the page's one `.btn-primary` in
   `page_actions` sits at its right end. Keep exactly one primary action per page. The client
   portal's navigation moves to the bottom edge. Form dialogs fill the screen with their action
   row fixed at the bottom.

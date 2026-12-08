@@ -46,7 +46,7 @@ def test_reset_returns_a_used_demo_to_the_seed_state(demo):
     assert seeded["contacts"] and seeded["audit"]  # history the row triggers protect
 
     # A day of visitors: a changed password, a stray account, announcements withdrawn and added.
-    technician = User.objects.get(username="demo_technical")
+    technician = User.objects.get(username="demo_technologist")
     technician.set_password("changed-by-a-visitor")
     technician.save()
     Client.objects.create(name="Example Visitor Clinic", account_number="VISIT")
@@ -59,7 +59,7 @@ def test_reset_returns_a_used_demo_to_the_seed_state(demo):
 
     reset()
     assert state() == seeded
-    assert User.objects.get(username="demo_technical").check_password(SHARED)
+    assert User.objects.get(username="demo_technologist").check_password(SHARED)
     assert User.objects.get(username="demo_admin").check_password(ADMIN_ONLY)
     assert [a.title for a in announcements_for(AnonymousUser())] == ["Demo accounts"]
     assert Client.objects.order_by("pk").first().pk == 1  # identity columns restart too
@@ -87,8 +87,8 @@ def test_reset_is_refused_outside_an_opted_in_demonstration(demo, monkeypatch):
         with pytest.raises(CommandError, match="migrations the database lacks"):
             reset()
 
-    Lab.objects.update(name="Riverbend Example Laboratory")
-    with pytest.raises(CommandError, match="Riverbend Example Laboratory"):
+    Lab.objects.update(name="Renamed Example Laboratory")
+    with pytest.raises(CommandError, match="Renamed Example Laboratory"):
         reset()
     Lab.objects.all().delete()
     with pytest.raises(CommandError, match="no demonstration laboratory"):

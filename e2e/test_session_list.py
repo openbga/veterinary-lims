@@ -12,7 +12,7 @@ from accounts.models import User
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-STAFF = "demo_account_manager"
+STAFF = "demo_client_services"
 PORTAL = "demo_client"
 ELSEWHERE = "You were signed out from another session of your account. Sign in again to continue."
 BY_ADMIN = "An administrator ended your session. Sign in again to continue."

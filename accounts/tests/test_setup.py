@@ -28,7 +28,7 @@ def first_run(**extra):
     return setup_lab(**{**args, **extra})
 
 
-def test_fresh_database_gets_lab_groups_and_an_admin_without_capabilities(settings):
+def test_fresh_database_gets_lab_groups_and_an_admin_without_capabilities(settings, capability):
     result = first_run()
     lab = Lab.objects.get()
     assert (lab.name, lab.timezone) == ("Example Reference Laboratory", settings.TIME_ZONE)
@@ -36,10 +36,10 @@ def test_fresh_database_gets_lab_groups_and_an_admin_without_capabilities(settin
     assert not Group.objects.filter(permissions__isnull=False).exists()  # no capability by default
     owner = User.objects.get(username="owner")
     assert owner.check_password(PASSWORD) and owner.is_staff and owner.is_superuser
-    assert has_role(owner, "admin") and has_role(owner, "account_manager")
+    assert has_role(owner, "admin") and has_role(owner, "client_services")
     assert list(owner.groups.values_list("name", flat=True)) == ["admin"]
     # a capability is never implied by admin or superuser
-    assert not has_capability(owner, "view_patient_information")
+    assert not has_capability(owner, "example_capability")
     assert not result.warnings
     events = AuditEvent.objects.order_by("occurred_at", "id")
     assert {e.actor for e in events} == {owner}
@@ -47,17 +47,17 @@ def test_fresh_database_gets_lab_groups_and_an_admin_without_capabilities(settin
     assert "password" not in str(events[0].after)
 
 
-def test_rerun_changes_nothing_and_never_resets_a_password():
+def test_rerun_changes_nothing_and_never_resets_a_password(capability):
     first_run()
     owner = User.objects.get(username="owner")
-    patient = Permission.objects.get(codename="view_patient_information")
-    Group.objects.get(name="supervisor").permissions.add(patient)  # a lab decision, kept
+    granted = capability
+    Group.objects.get(name="supervisor").permissions.add(granted)  # a lab decision, kept
     count = AuditEvent.objects.count()
     result = first_run(password="a-different-passphrase-55")
     assert not result.changed
     owner.refresh_from_db()
     assert owner.check_password(PASSWORD)
-    assert Group.objects.get(name="supervisor").permissions.filter(pk=patient.pk).exists()
+    assert Group.objects.get(name="supervisor").permissions.filter(pk=granted.pk).exists()
     assert AuditEvent.objects.count() == count
 
 
@@ -72,13 +72,13 @@ def test_existing_lab_is_not_renamed_without_the_explicit_flag():
 
 
 def test_existing_account_only_gains_explicitly_named_roles(make_user):
-    existing = make_user("operator", "technical", is_superuser=True, is_staff=True)
+    existing = make_user("operator", "technologist", is_superuser=True, is_staff=True)
     setup_lab(lab_name="Lab", username="operator", roles=["supervisor"])
     existing.refresh_from_db()
     assert existing.check_password("test-password-729!")
-    assert set(existing.groups.values_list("name", flat=True)) == {"technical", "supervisor"}
+    assert set(existing.groups.values_list("name", flat=True)) == {"technologist", "supervisor"}
     event = AuditEvent.objects.get(action="setup.account_roles_added")
-    assert event.before["groups"] == ["technical"] and event.actor == existing
+    assert event.before["groups"] == ["technologist"] and event.actor == existing
 
 
 def test_client_account_cannot_administer_and_nothing_is_written(make_user):

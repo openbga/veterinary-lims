@@ -206,7 +206,7 @@ def word(account, notice, events):
     subject = f"{laboratory}: {SUBJECTS[_subject_key(event, types)]}"
     footer = (
         f"{laboratory}\n{base_url()}\n\nThis notice is about how your account signs in, so it is "
-        "sent whatever you chose for your email notices."
+        "sent whatever you chose for other email notices."
     )
     return subject, "\n\n".join([*lines, footer]) + "\n"
 

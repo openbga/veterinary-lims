@@ -1,31 +1,36 @@
-# OpenBGA Veterinary LIMS: free, open-source client service desk for laboratories
+# OpenBGA Veterinary LIMS: free, open-source laboratory information management for veterinary diagnostic laboratories
 
 [![Checks](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml)
 
-OpenBGA Veterinary LIMS is a free, open-source client service desk for US laboratories. Staff track
-questions, complaints, pickups and supply orders from intake to resolution. Clients use a
-portal to open tickets, reply to their laboratory and follow work for their organization or
-sites. Each deployment serves one laboratory.
+OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for
+veterinary diagnostic laboratories in the United States. It is built to take a submission from a
+client for one animal, several animals or a group, through specimens, tests by laboratory section,
+results, independent review and a versioned report that the client reads in a portal, with species
+mattering at every step. Each deployment serves one laboratory.
 
-[Product website](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
+The project is at its first milestone: the frame that this work builds on. Accessioning,
+specimens, tests, results, review and reports are planned and not in the repository yet. See the
+[product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
-## What you can do
+[Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
+
+## What you can do today
 
 | Area | Features |
 | --- | --- |
-| Client records | Manage organizations, sites, contacts and portal access. Preview CSV imports and see each client's ticket history. |
-| Service desk | Route tickets to teams and staff. Record calls, send client-visible replies, attach files and keep internal notes. Filter work queues, save views and review complaints. |
-| Service requests | Offer pickup, supply order and other forms through the portal. Configure required fields and orderable items. |
-| Targets and references | Measure first response and resolution on the lab's business calendar, and tell the people responsible when a target passes. Link tickets to orders, samples and reports in existing systems. |
-| Quality records | Optionally record nonconformances with containment, impact on reported results, root cause, actions, files that show what happened, an effectiveness check and independent closing. Open one from a complaint, link the orders, samples and reports it concerns or that were reviewed, and link related or recurring nonconformances. Open a CAPA for one or more nonconformances, an audit finding, a trend or a problem that has not happened yet: record its extent, risk and root cause, plan its actions, have a supervisor approve and sign the plan before they start, keep files and linked records that show each action was done, have someone else verify each action once it is done, grant or refuse more time for an action, and check that they worked, from a day planned and approved with the plan, a check that finds them not effective sending the plan back for a new revision. Write trend rules that count nonconformances by area or source over a period, and have a supervisor decide whether each trend reached needs a CAPA. After a CAPA closes, watch for a new nonconformance in the same area and from the same source for a period the laboratory sets, and have the CAPA's owner or a supervisor record whether it is a recurrence. Optionally control procedures, policies, forms and external documents: upload each version as a file, have it approved and signed by the people you name for its type, set the day it takes effect, and let every staff member read the version in effect. Give a document a review period, have its approvers sign each review of the version in effect as no change needed or revision needed, and list the documents whose review is due. Export the master list as CSV, and record on each new version whether people need to read it. Optionally plan internal audits with their scope, criteria and a checklist, have each auditor state that they do not audit their own work, list the tickets, quality records, documents and records in other systems examined and keep files of them, record findings with a date for the response, have the lead auditor sign the report and the manager acknowledge it, follow a finding up with a nonconformance or CAPA, and close each finding with what was carried out and how it was checked. Write an audit programme of the areas and processes to audit in a period, how often and why, have a supervisor approve and sign each revision, plan audits from its items, and see which parts of the period are audited, overdue or due. Count audits against the programme, audits started and reports signed by month, findings by class and area, and responses past their date for a management review. |
-| Administration | Set up roles, account permissions, announcements and the lab's contact details. Review attributed changes in the audit history, and who opened each ticket, downloaded its files or was shown its patient-marked answers. Holders of an explicit review grant filter and export every change, access record and sign-in across the laboratory in Audit review, and count them by person over a period, including what happened outside business hours. List every account's roles and capabilities with who gave them, and the accounts with no sign-in for a period the laboratory sets, in Access review, and record a signed access review deciding whether each grant is kept or removed. Give a capability or a portal account's access a last day, after which it gives nothing. Deactivate an account with a reason, and its page keeps what it held then. Let staff you name, in an emergency and for 60 minutes after giving a reason, reveal the patient information on one ticket or read one restricted ticket outside their team, and review each use in Access review. Record each review of these records with its findings, signed with the reviewer's password, and see when the next one is due. Follow scheduled jobs and email notices that need attention, and close resolved tickets automatically after a set period. |
+| Client organizations | Keep the practices, producers, animal owners, agencies and other clients the laboratory serves, with parent organizations, sites, contacts and an account owner. Search and filter the list, and read a timeline of every change to an organization. |
+| Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
+| Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
+| Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |
+| Records and history | Attributed change history that the database refuses to alter, access records for sensitive reads, and files stored in the database with content inspection. |
+| Operation | Scheduled jobs and an email outbox with retries, per-page help in the application, What's new, phone layouts in light and dark themes, and a resettable public demonstration with synthetic data. |
 
 ## Hosted demo
 
 The public demo has example records for a reference laboratory. Its sign-in page lists shared
-accounts and a password. Choose `demo_client_services` to work the staff queue or `demo_client`
-to see the same desk from a clinic's portal. Use synthetic data only. The demo resets daily.
-[Open the demo](https://openbga-veterinary-lims.onrender.com/)
+accounts and a password. Choose `demo_client_services` to work with the client organizations or
+`demo_client` to see a companion-animal hospital's portal. Use synthetic data only. The demo
+resets daily. [Open the demo](https://openbga-veterinary-lims.onrender.com/)
 
 ## Try it with Docker
 
@@ -48,15 +53,18 @@ following accounts. Running it again preserves their passwords and records.
 
 | Account | Where to start |
 | --- | --- |
-| `demo_admin` | Laboratory profile, teams, categories and service targets |
-| `demo_supervisor` | Complaints awaiting review, restricted ticket details, Audit review, with an example signed review, Access review, with an example unused account and an example signed access review, Controlled documents, taking a version from upload to the day it takes effect, and CAPAs, one with a plan approved and signed, an action it verified and a request for more time waiting for its decision |
-| `demo_client_services` | Desk queues, calls, replies and assignments, and emergency access on a ticket whose patient information is hidden from it or on a restricted ticket it cannot open |
-| `demo_account_manager` | Client organizations, sites, contacts and portal access |
-| `demo_technical` | Technical questions assigned to the team, approving the controlled document waiting in review, reviewing the controlled form whose review is overdue, and the CAPA it owns, whose plan is not yet sent for approval |
-| `demo_client` | Portal for the whole example clinic |
-| `demo_client_water` | Portal for one site of the example water utility |
+| `demo_admin` | Laboratory profile, security settings, announcements, scheduled jobs and the admin console |
+| `demo_supervisor` | Client organizations, sites, contacts and portal access |
+| `demo_client_services` | Client organizations, sites, contacts and portal access |
+| `demo_technologist` | Reads client organizations and the laboratory profile |
+| `demo_pathologist` | Reads client organizations and the laboratory profile |
+| `demo_billing` | Reads client organizations and the laboratory profile |
+| `demo_client` | Portal of Example Companion Animal Hospital, whole organization |
+| `demo_client_farm` | Portal of Example Dairy Farm, one premises only, until a last day about three months ahead |
 
-Stop the trial with `docker compose --profile app down`. Its database stays in a named volume.
+The example client organizations also include a practice group with a member clinic, a state
+agency, an animal owner and an inactive former client. Stop the trial with
+`docker compose --profile app down`. Its database stays in a named volume.
 
 ## Local development
 
@@ -96,15 +104,13 @@ The command prompts privately for the first administrator's password, which need
 characters and must not be a common or predictable password. For unattended setup, supply
 `SETUP_ADMIN_PASSWORD` in the environment. Sign in at `/accounts/login/` and open
 **Accounts & roles** to create staff accounts. An administrator creates each account. Each account
-can enrol an authenticator app, and **Security settings** chooses which accounts must have one. Staff need an explicit **Can view patient information** grant
-to access person-level identifiers, including staff with the administrator role, and an explicit
-**Can review access and audit records** grant to open **Audit review** and **Access review**.
-With the controlled documents module on, **Can approve procedures**, **Can approve policies**,
-**Can approve forms** and **Can approve external documents** name who approves and reviews each type of document.
+can enrol an authenticator app, and **Security settings** chooses which accounts must have one.
+Roles are Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and
+Billing; **Workflows** lists what each does.
 
-Under **Setup**, enter your laboratory profile, configure teams and choose ticket categories.
-Add client organizations and contacts, then grant portal access to the appropriate organization
-or sites. The help icon on each page explains its fields and permissions.
+Under **Setup**, enter your laboratory profile and set the security settings. Add client
+organizations, sites and contacts, then grant portal access to the appropriate organization or
+sites. The help icon on each page explains its fields and permissions.
 
 ## Deploy to Render
 
@@ -118,21 +124,22 @@ above to create the first administrator.
 
 Render's assigned HTTPS hostname is configured automatically. For a custom domain, set
 `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. Configure SMTP to enable password-reset and sign-in
-email. To retry notices, send service target notices and close resolved tickets automatically,
-run `python manage.py run_scheduled_jobs` every few minutes, for example from a Render cron job
-([Scheduled jobs](docs/operations.md#scheduled-jobs)). The process and database health endpoints are `/health/` and `/ready/`. Back up PostgreSQL
-and test a restore before storing laboratory records. For the separate, destructive demo reset
+email. To retry notices and remove kept typing on time, run
+`python manage.py run_scheduled_jobs` every few minutes, for example from a Render cron job
+([Scheduled jobs](docs/operations.md#scheduled-jobs)). The process and database health endpoints
+are `/health/` and `/ready/`. Back up PostgreSQL and test a restore before storing laboratory
+records. For the separate, destructive demo reset
 job, see [Public demonstration](docs/operations.md#public-demonstration).
 
 ## Documentation
 
 | Guide | Contents |
 | --- | --- |
-| [Product scope](docs/product.md) | Laboratory workflows, roles and access rules |
-| [Workflows](docs/workflows.md) | Staff and client journeys |
-| [Roadmap](docs/roadmap.md) | Planned work |
+| [Product scope](docs/product.md) | Who the product is for and the record it is built around (the full scope is being written) |
+| [Workflows](docs/workflows.md) | Staff and client journeys the application supports today |
+| [Roadmap](docs/roadmap.md) | What the repository delivers now and planned work |
 | [Operations](docs/operations.md) | Hosting, backups, restore, mail and public demos |
-| [Safeguards reference](docs/safeguards.md) | What the application records or enforces for each cited safeguard, and what stays with the laboratory and its host |
+| [Safeguards reference](docs/safeguards.md) | What the application records or enforces for sign-in, sessions, access and history, and what stays with the laboratory and its host |
 | [Architecture](docs/architecture.md) | Application boundaries, storage and integrity |
 | [UI standards](docs/ui-standards.md) | Interface conventions and phone support |
 

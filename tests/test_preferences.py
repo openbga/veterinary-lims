@@ -31,7 +31,7 @@ def page_prefs(client, path):
 
 @pytest.mark.django_db
 def test_grid_layout_is_saved_per_user_and_isolated(client, staff):
-    first, second = staff("technical-a", "technical"), staff("technical-b", "technical")
+    first, second = staff("technical-a", "technologist"), staff("technical-b", "technologist")
     client.force_login(first)
     assert post(client, "grid:clients.clients:v1", LAYOUT).status_code == 204
     assert page_prefs(client, reverse("clients:client-list")) == {"grid:clients.clients:v1": LAYOUT}
@@ -45,7 +45,7 @@ def test_grid_layout_is_saved_per_user_and_isolated(client, staff):
 
 @pytest.mark.django_db
 def test_bad_values_are_refused_and_stored_junk_falls_back(client, staff):
-    user = staff("technical-a", "technical")
+    user = staff("technical-a", "technologist")
     client.force_login(user)
     assert post(client, "grid:clients.clients:v1", {"order": "account_number"}).status_code == 400
     assert post(client, "grid:x:v1", {"order": ["<b>"], "hidden": []}).status_code == 400
@@ -84,7 +84,7 @@ def test_clean_accepts_only_the_declared_shapes():
 
 @pytest.mark.django_db
 def test_page_size_and_sort_persist_per_user_and_page(client, staff):
-    user, other = staff("technical-b", "technical"), staff("technical-c", "technical")
+    user, other = staff("technical-b", "technologist"), staff("technical-c", "technologist")
     client.force_login(user)
     url = reverse("clients:client-list")
     assert client.get(url).context["page_obj"].paginator.per_page == 25  # default
@@ -116,7 +116,7 @@ def test_sidebar_state_and_anonymous_requests(client, staff):
 def test_settings_are_read_for_every_page_not_kept_in_the_session(client, staff):
     # Before: read once per sign-in and kept in the session, so another tab's or workstation's
     # change showed only from the next sign-in, and a tab's copy could put back an older value.
-    user = staff("technical-d", "technical")
+    user = staff("technical-d", "technologist")
     client.force_login(user)
     assert post(client, "nav.collapsed", True).status_code == 204
     assert page_prefs(client, reverse("dashboard")) == {"nav.collapsed": True}

@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 import pytest
 from django.conf import settings
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core import mail
 from django.core.cache import cache
@@ -123,17 +123,15 @@ def test_empty_optional_account_details_and_edge_spaces_round_trip(make_user, cl
     assert person.check_password(chosen) and not person.check_password(chosen.strip())
 
 
-def test_current_direct_grant_status_and_scheduled_identity(make_user):
-    person = make_user("direct-reader")
-    grant = Permission.objects.get(
-        content_type__app_label="accounts", codename="view_patient_information"
-    )
-    rule(patient_information=True)
-    person.user_permissions.add(grant)
+def test_current_role_status_and_scheduled_identity(make_user):
+    person = make_user("role-reader")
+    role = Group.objects.get_or_create(name="technologist")[0]
+    rule(roles=["technologist"])
+    person.groups.add(role)
     assert effective_minimum(person) == 8
-    person.user_permissions.remove(grant)
+    person.groups.remove(role)
     assert effective_minimum(person) == 15
-    rule(admin_console=True, patient_information=False)
+    rule(admin_console=True, roles=[])
     User.objects.filter(pk=person.pk).update(is_staff=True)
     assert effective_minimum(person) == 8
     User.objects.filter(pk=person.pk).update(is_active=False)
@@ -148,9 +146,7 @@ def test_current_direct_grant_status_and_scheduled_identity(make_user):
 def test_forms_read_changed_coverage_on_submission(make_user, client, mode):
     owner = make_user("console-owner", is_staff=True, is_superuser=True)
     person = owner if mode == "admin-own" else make_user("orchard-reader")
-    grant = Permission.objects.get(
-        content_type__app_label="accounts", codename="view_patient_information"
-    )
+    role = Group.objects.get_or_create(name="technologist")[0]
     if mode == "set":
         person.set_unusable_password()
         person.save(update_fields=["password"])
@@ -165,10 +161,10 @@ def test_forms_read_changed_coverage_on_submission(make_user, client, mode):
             if mode == "admin-own"
             else reverse("admin:auth_user_password_change", args=[person.pk])
         )
-    rule(patient_information=True)
-    person.user_permissions.add(grant)
+    rule(roles=["technologist"])
+    person.groups.add(role)
     assert b"at least 8 characters" in client.get(url).content
-    person.user_permissions.remove(grant)
+    person.groups.remove(role)
 
     def submit(value):
         if mode == "admin-own":
@@ -536,7 +532,7 @@ def test_upgrade_adopts_a_django_created_cache_table():
     from django.db.migrations.executor import MigrationExecutor
 
     db_cache_only()
-    before = [("core", "0006_second_factor_rule")]
+    before = [("core", "0001_initial")]
     graph = MigrationExecutor(connection)
     latest = graph.loader.graph.leaf_nodes()
     graph.migrate(before)
@@ -864,9 +860,9 @@ def test_factor_policy_at_form_validation_matches_the_password_write(make_user, 
 
 
 def test_password_chosen_while_covered_still_works_after_coverage_ends(make_user, client):
-    person = make_user("legacy-reader", "technical")
+    person = make_user("legacy-reader", "technologist")
     client.force_login(person)
-    rule(roles=["technical"])
+    rule(roles=["technologist"])
     chosen = EIGHT
     response = client.post(
         reverse("account_change_password"),
