@@ -585,3 +585,47 @@ def test_revisions_are_numbered_per_test_and_the_frozen_names_are_kept(
     # A revision keeps the symbol it read; the unit's own history records the correction.
     assert revision_components(fresh(frozen))[0].unit_symbol == "mmol/L"
     assert TestRevision.objects.filter(test=antibody_test).count() == 4
+
+
+def test_setup_lab_loads_no_tests_or_choice_lists():
+    from accounts.setup import setup_lab
+    from catalog.models import ChoiceList
+
+    setup_lab(
+        lab_name="Example Reference Laboratory",
+        username="owner",
+        email="owner@example.invalid",
+        password="a-long-unique-passphrase-93",
+    )
+    assert not Test.objects.exists() and not ChoiceList.objects.exists()
+
+
+def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
+    from django.core.management import call_command
+
+    from catalog.demo_catalog import CHANGES, DEMO_CHOICE_LISTS, DEMO_TESTS
+    from catalog.models import ChoiceList
+
+    monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-shared-fixture-4821")
+    monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
+    call_command("seed_demo", verbosity=0)
+    assert Test.objects.count() == len(DEMO_TESTS)
+    assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS)
+    assert set(Test.objects.filter(is_active=False).values_list("code", flat=True)) == {"FEC-SMEAR"}
+    kinds = set(Component.objects.values_list("kind", flat=True))
+    assert kinds == {ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT}
+    heartworm = Test.objects.get(code="HW-AG")
+    assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]
+    assert not Test.objects.get(code="UA").species.exists()  # every species
+    # CHEM was changed after it was added: its earlier revision is kept and differs.
+    chem = Test.objects.get(code="CHEM")
+    earlier = chem.revisions.get(number=chem.current_revision.number - 1)
+    assert earlier.content["test"]["turnaround"] == "1 business day"
+    assert chem.current_revision.content["test"]["turnaround"] == CHANGES[1][2]["turnaround"]
+    events = AuditEvent.objects.filter(
+        object_type__in=("catalog.test", "catalog.component", "catalog.choicelist")
+    )
+    assert {event.actor.username for event in events} == {"demo_supervisor"}
+    counts = (Test.objects.count(), TestRevision.objects.count(), Component.objects.count())
+    call_command("seed_demo", verbosity=0)  # a second run adds nothing
+    assert (Test.objects.count(), TestRevision.objects.count(), Component.objects.count()) == counts
