@@ -1,3 +1,4 @@
+import datetime
 from urllib.parse import urlencode
 
 from django import forms
@@ -96,10 +97,22 @@ def contact_choices(field, client, current=None):
     )
 
 
+def _instant(text):
+    """An aware instant written in ISO 8601, or None."""
+    try:
+        moment = datetime.datetime.fromisoformat(str(text or ""))
+    except ValueError:
+        return None
+    return moment if timezone.is_aware(moment) else None
+
+
 class ReceivedAtField(forms.DateTimeField):
     """The receipt time, typed to the minute in the laboratory's time zone. A time left as the
-    form drew it from the stored one (`stored`) gives back the stored instant: its seconds, and
-    which of two repeated clock hours it is when clocks turn back."""
+    form drew it (`stored`: the stored instant of a correction, or the default a new receipt
+    showed) gives back that instant: its seconds, and which of two repeated clock hours it is
+    when clocks turn back. A typed time that names a repeated hour takes the occurrence nearer to
+    now among those that have come; a time that does not exist (the hour skipped when clocks go
+    forward) is refused."""
 
     stored = None
 
@@ -108,7 +121,39 @@ class ReceivedAtField(forms.DateTimeField):
             shown = timezone.localtime(self.stored).strftime("%Y-%m-%dT%H:%M")
             if value.strip() in (shown, f"{shown}:{timezone.localtime(self.stored):%S}"):
                 return self.stored
-        return super().to_python(value)
+        try:
+            return super().to_python(value)
+        except forms.ValidationError:
+            moment = self._repeated(value)
+            if moment is None:
+                raise
+            return moment
+
+    def _repeated(self, value):
+        """The occurrence nearer to now of a typed time that names a repeated clock hour, or None
+        when it does not name one."""
+        naive = None
+        for format in self.input_formats:
+            try:
+                naive = datetime.datetime.strptime(str(value).strip(), format)
+                break
+            except ValueError, TypeError:
+                continue
+        if naive is None:
+            return None
+        zone = timezone.get_current_timezone()
+        occurrences = [naive.replace(tzinfo=zone, fold=fold) for fold in (0, 1)]
+        real = {
+            moment.astimezone(datetime.UTC)
+            for moment in occurrences
+            if moment.astimezone(datetime.UTC).astimezone(zone).replace(tzinfo=None) == naive
+        }
+        if len(real) != 2:
+            return None
+        now = timezone.now()
+        # A receipt time is not in the future: of the occurrences that have come, the nearer.
+        come = [moment for moment in real if moment <= now] or list(real)
+        return min(come, key=lambda moment: abs(moment - now))
 
 
 def receiver_choices(field, current=None):
@@ -244,6 +289,15 @@ class ReceiveForm(AccessionDetailsForm):
 
     def __init__(self, *args, duplicates=False, **kwargs):
         super().__init__(*args, **kwargs)
+        # The exact instant the page showed as the receipt time: a time posted as shown keeps it
+        # (ReceivedAtField), also when it is in an hour clocks repeat.
+        self.fields["received_default"] = forms.CharField(
+            widget=forms.HiddenInput, required=False, max_length=40
+        )
+        if self.is_bound:
+            shown = _instant(self.data.get("received_default"))
+            if shown is not None:
+                self.fields["received_at"].stored = shown
         # The organizations of the first step, as hidden facts of this one: taken from the
         # address, never from the post, and refused here when deactivated since (what was typed
         # is kept).
@@ -292,7 +346,13 @@ class ReceiveForm(AccessionDetailsForm):
 
     def details(self):
         data = dict(self.cleaned_data)
-        for name in ("animals", "confirm_duplicates", "confirm_duplicates_offered", "submitter"):
+        for name in (
+            "animals",
+            "confirm_duplicates",
+            "confirm_duplicates_offered",
+            "submitter",
+            "received_default",
+        ):
             data.pop(name, None)
         data["owner"] = self.owner
         return data

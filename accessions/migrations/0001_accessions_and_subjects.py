@@ -20,7 +20,9 @@ BEGIN
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'accessions.%')
     THEN
         RAISE EXCEPTION 'Accession records or their history exist: this migration is not '
-            'reversed while they are kept.' USING ERRCODE = 'check_violation';
+            'reversed while they are kept. Nothing of the accessions app was changed; a migration '
+            'of another app unapplied before this refusal is applied again by running '
+            '"manage.py migrate".' USING ERRCODE = 'check_violation';
     END IF;
 END;
 $$;

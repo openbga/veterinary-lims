@@ -1,4 +1,5 @@
 import datetime
+import os
 
 import pytest
 from django.contrib.auth.models import Group
@@ -12,6 +13,21 @@ PASSWORD = "test-password-729!"
 READERS = ("admin", "supervisor", "client_services", "technologist", "pathologist", "billing")
 RECEIVERS = ("admin", "supervisor", "client_services")
 NOT_RECEIVERS = ("technologist", "pathologist", "billing")
+
+
+@pytest.fixture(autouse=True)
+def test_clock(monkeypatch):
+    """ACCESSIONS_TEST_CLOCK=HH:MM runs these tests with the clock (django.utils.timezone.now) set
+    to that UTC time today and running on from there, to show that no test depends on the hour
+    it runs (review R2-09). A test that pins its own clock replaces this one."""
+    wanted = os.environ.get("ACCESSIONS_TEST_CLOCK")
+    if not wanted:
+        return
+    hour, minute = (int(part) for part in wanted.split(":"))
+    real = timezone.now
+    started = real()
+    base = started.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    monkeypatch.setattr(timezone, "now", lambda: base + (real() - started))
 
 
 @pytest.fixture(autouse=True)

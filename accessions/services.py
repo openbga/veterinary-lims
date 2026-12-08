@@ -32,12 +32,14 @@ import datetime
 import re
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 
 from accounts.acting import hold_actors, holding, scope
+from accounts.models import User
 from accounts.roles import effective_roles
 from animals.models import PRACTICE_TYPES, Animal
+from clients.models import Client
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
@@ -103,6 +105,10 @@ OWNER_KEEPS_ANIMALS = (
     "accession and receive it again."
 )
 PREFIX_FORMAT = "Use up to four capital letters A to Z."
+STRICTER_ISOLATION = (
+    "Accessions are changed only at READ COMMITTED isolation: what this change decides from is "
+    "read under lock, and a stricter isolation would read an older snapshot."
+)
 
 
 class NewAnimalError(ValidationError):
@@ -138,12 +144,55 @@ def _whole(value, name):
     return value
 
 
-def _key(value, name):
-    """The id of `value`, a record or its whole-number id."""
-    pk = getattr(value, "pk", value)
-    if type(pk) is not int:
+def _key(value, name, model):
+    """The id of `value`: a whole number, or a record of `model` (an instance of another kind,
+    even one whose id happens to match, is refused before anything is changed)."""
+    if isinstance(value, models.Model):
+        if not isinstance(value, model) or type(value.pk) is not int:
+            raise ValidationError({name: "Choose a record of the right kind from the list."})
+        return value.pk
+    if type(value) is not int:
         raise ValidationError({name: "Choose a record from the list."})
-    return pk
+    return value
+
+
+# The details that name a record, and the kind of record each names.
+RECORD_FIELDS = {
+    "submitter_site": ("clients", "ClientSite"),
+    "veterinarian": ("clients", "ClientContact"),
+    "owner": ("clients", "Client"),
+    "bill_to": ("clients", "Client"),
+}
+
+
+def _records(values):
+    """`values` with each detail that names a record given as `<name>_id`, checked by _key; a
+    blank stays blank."""
+    from django.apps import apps
+
+    named = {}
+    for name, value in values.items():
+        if name in RECORD_FIELDS:
+            model = apps.get_model(*RECORD_FIELDS[name])
+            named[f"{name}_id"] = None if value in (None, "") else _key(value, name, model)
+        else:
+            named[name] = value
+    return named
+
+
+def _read_committed():
+    """Refuse a change at an isolation stricter than READ COMMITTED: the decisions here are taken
+    from rows read under lock, which only READ COMMITTED reads as they stand once the lock is
+    held (the frame's rule, core.preferences.WRITABLE_ISOLATION). At REPEATABLE READ or
+    SERIALIZABLE the reading would come from the transaction's older snapshot."""
+    from django.db import connection
+
+    from core.preferences import WRITABLE_ISOLATION
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError(STRICTER_ISOLATION)
 
 
 def _check_role(current, require):
@@ -341,7 +390,7 @@ def _new_animal_rows(new_animals):
             raise NewAnimalError(index, ValidationError("Give each new animal as its details."))
         row = dict(row)
         try:
-            row["client_id"] = _key(row.get("client_id"), "client")
+            row["client_id"] = _key(row.get("client_id"), "client", Client)
             token = row.get("confirmation", "")
             if not isinstance(token, str):
                 raise ValidationError({"confirmation": "Give the confirmation as it was issued."})
@@ -403,12 +452,14 @@ def receive_accession(
     `confirm_duplicates` (a bool) and that row's `confirmation` token."""
     require_receiver(actor)  # who asks, before anything is locked
     confirm_duplicates = _flag(confirm_duplicates, "confirm_duplicates")
-    submitter_id = _key(submitter_id, "submitter")
-    chosen = list(dict.fromkeys(_key(animal, "animals") for animal in animals))
+    _read_committed()
+    submitter_id = _key(submitter_id, "submitter", Client)
+    chosen = list(dict.fromkeys(_key(animal, "animals", Animal) for animal in animals))
     rows = _new_animal_rows(new_animals)
     values = {name: details[name] for name in DETAIL_FIELDS if name in details}
     received_by = values.pop("received_by", None)
-    receiver_id = actor.pk if received_by is None else _key(received_by, "received_by")
+    values = _records(values)
+    receiver_id = actor.pk if received_by is None else _key(received_by, "received_by", User)
     with _holding_accounts(actor, receiver_id) as (current, receiver):
         current = _check_role(current, require_receiver)
         hold_animal_identifiers(row["client_id"] for row in rows if row.get("identifiers"))
@@ -479,10 +530,12 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
     expected_revision = _whole(expected_revision, "expected_revision")
-    accession_id = _key(accession_id, "accession")
+    _read_committed()
+    accession_id = _key(accession_id, "accession", Accession)
     receiver_id = None
     if changes.get("received_by") is not None:
-        receiver_id = _key(changes["received_by"], "received_by")
+        receiver_id = _key(changes["received_by"], "received_by", User)
+    changes = _records({name: value for name, value in changes.items() if name in DETAIL_FIELDS})
     with _holding_accounts(actor, receiver_id) as (current, receiver):
         current = _check_role(current, require_receiver)
         found = Accession.objects.filter(pk=accession_id).values("revision", "status").get()
@@ -493,12 +546,11 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
         accession = Accession.objects.get(pk=accession_id)
         stored = snapshot(accession)
         compared = _compared(accession)
-        for name in DETAIL_FIELDS:
-            if name in changes:
-                if name == "received_by":
-                    accession.received_by_id = receiver_id
-                else:
-                    setattr(accession, name, changes[name])
+        for name, value in changes.items():
+            if name == "received_by":
+                accession.received_by_id = receiver_id
+            else:
+                setattr(accession, name, value)
         _check_details(accession, stored=stored, receiver=receiver)
         locked = Accession.objects.select_for_update().get(pk=accession_id)
         if locked.revision != expected_revision:
@@ -555,7 +607,8 @@ def cancel_accession(*, actor, accession_id, expected_revision, reason):
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
     expected_revision = _whole(expected_revision, "expected_revision")
-    accession_id = _key(accession_id, "accession")
+    _read_committed()
+    accession_id = _key(accession_id, "accession", Accession)
     with holding(actor) as current:
         current = _check_role(current, require_receiver)
         accession = Accession.objects.select_for_update().get(pk=accession_id)
@@ -603,6 +656,7 @@ def update_numbering(*, actor, expected_revision, number_prefix, reason):
     expected_revision = _whole(expected_revision, "expected_revision")
     if number_prefix is not None and not isinstance(number_prefix, str):
         raise ValidationError({"number_prefix": PREFIX_FORMAT})
+    _read_committed()
     with holding(actor) as current:
         current = _check_role(current, require_numbering_admin)
         ensure_settings_row()

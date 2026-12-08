@@ -88,6 +88,14 @@ BEGIN
         RAISE EXCEPTION 'The submitting veterinarian is a contact of the submitting organization.'
             USING ERRCODE = 'check_violation';
     END IF;
+    -- The owner check below reads the accession's subjects as they stand: only READ COMMITTED
+    -- reads a subject committed after this transaction began.
+    IF TG_OP = 'UPDATE' AND NEW.owner_id IS DISTINCT FROM OLD.owner_id
+        AND current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted') THEN
+        RAISE EXCEPTION 'An accession''s owner is changed only at READ COMMITTED isolation: its '
+            'animals are checked as they stand, which a stricter isolation would read from an '
+            'older snapshot.' USING ERRCODE = 'check_violation';
+    END IF;
     IF TG_OP = 'UPDATE' AND NEW.owner_id IS DISTINCT FROM OLD.owner_id AND EXISTS (
         SELECT 1 FROM accessions_subject s
         JOIN animals_animal a ON a.id = s.animal_id
@@ -127,6 +135,11 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'A subject keeps its accession, animal and the copy taken at receipt.'
             USING ERRCODE = 'check_violation';
+    END IF;
+    IF TG_OP = 'INSERT' AND current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted') THEN
+        RAISE EXCEPTION 'A subject is added only at READ COMMITTED isolation: its accession''s '
+            'owner is read under lock as it stands, which a stricter isolation would read from an '
+            'older snapshot.' USING ERRCODE = 'check_violation';
     END IF;
     -- The accession as it stands, held until this transaction ends: a correction of its owner
     -- waits for this subject, and a subject added while a correction is under way waits for it
@@ -223,7 +236,9 @@ BEGIN
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'accessions.%')
     THEN
         RAISE EXCEPTION 'Accession records or their history exist: this migration is not '
-            'reversed while they are kept.' USING ERRCODE = 'check_violation';
+            'reversed while they are kept. Nothing of the accessions app was changed; a migration '
+            'of another app unapplied before this refusal is applied again by running '
+            '"manage.py migrate".' USING ERRCODE = 'check_violation';
     END IF;
 END;
 $$;

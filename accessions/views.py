@@ -4,6 +4,7 @@ details, cancelling it, and the number prefix. Every staff role reads; RECEIVE_R
 correct and cancel, and the admin role sets the prefix (accessions.services checks again, on the
 account as it holds it). A client portal account is refused every page here."""
 
+import datetime
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -167,11 +168,18 @@ def _shown(name, value, names, *, zone=False):
         moment = parse_datetime(value)
         if moment is None:
             return value
-        # With the zone's abbreviation when two different instants would read the same (the
-        # repeated hour when clocks turn back).
-        return moment.astimezone(laboratory_zone()).strftime(
-            "%Y-%m-%d %H:%M %Z" if zone else "%Y-%m-%d %H:%M"
-        )
+        local = moment.astimezone(laboratory_zone())
+        if not zone:
+            return local.strftime("%Y-%m-%d %H:%M")
+        # Two different instants that would read the same (the repeated hour when clocks turn
+        # back, or the same minute): the seconds and the numeric offset, which an abbreviation
+        # does not always tell apart; the microseconds too when only they differ.
+        offset = local.strftime("%z")
+        offset = f"{offset[:3]}:{offset[3:]}"
+        text = local.strftime("%Y-%m-%d %H:%M:%S")
+        if zone == "exact":
+            text = f"{text}.{local:%f}"
+        return f"{text} {offset}"
     if name == "collected_on":
         day = parse_date(value)
         return day.isoformat() if day else value
@@ -193,9 +201,11 @@ def _entry(event, names):
             if field not in after or before.get(field) == after.get(field):
                 continue
             pair = (_shown(field, before.get(field), names), _shown(field, after.get(field), names))
-            if pair[0] == pair[1]:
+            for zone in (True, "exact"):
+                if pair[0] != pair[1]:
+                    break
                 pair = tuple(
-                    _shown(field, state.get(field), names, zone=True) for state in (before, after)
+                    _shown(field, state.get(field), names, zone=zone) for state in (before, after)
                 )
             changes.append((label, *pair))
         for field, label in PERSONAL_LABELS.items():
@@ -229,10 +239,21 @@ def _history(accession):
 # --- Pages --------------------------------------------------------------------------------------
 
 
+def _laboratory_midnight(day):
+    """The instant the laboratory's day `day` begins (accessions.days)."""
+    return datetime.datetime.combine(day, datetime.time(), tzinfo=laboratory_zone())
+
+
 def _refine(queryset, cleaned):
     if cleaned.get("client"):
         client = cleaned["client"]
         queryset = queryset.filter(Q(submitter=client) | Q(owner=client))
+    # Received from and to are the laboratory's days, whatever zone the request has active.
+    if cleaned.get("received_from"):
+        queryset = queryset.filter(received_at__gte=_laboratory_midnight(cleaned["received_from"]))
+    if cleaned.get("received_to"):
+        next_day = cleaned["received_to"] + datetime.timedelta(days=1)
+        queryset = queryset.filter(received_at__lt=_laboratory_midnight(next_day))
     return search_accessions(queryset, cleaned.get("q"))
 
 
@@ -247,7 +268,7 @@ def accession_list(request):
         form_class=AccessionFilter,
         search_fields=(),  # search_accessions, in refine: numbers, references and animals
         filter_fields={"status": "status", "priority": "priority"},
-        date_fields=(("received", "received_at"),),
+        date_fields=(),  # the laboratory's days, in _refine
         template="accessions/accession_list.html",
         title="Accessions",
         placeholder="Number, client's reference or animal",
@@ -412,6 +433,7 @@ def accession_receive(request):
         form = ReceiveForm(
             initial={
                 "received_at": now,
+                "received_default": now.isoformat(),
                 "received_by": request.user.pk,
                 "bill_to": submitter.pk,
             },

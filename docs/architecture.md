@@ -599,7 +599,9 @@ identification that never changes or repeats, which is the part of ISO/IEC 17025
 
 Every date an accession decides by is the laboratory's (`accessions.days`, `settings.TIME_ZONE`
 named explicitly, whatever zone a thread has active): the numbering year, a collection not after
-the day of receipt, a day that has not come yet.
+the day of receipt, a day that has not come yet, and the list's received-from and received-to
+days. A receipt time typed in an hour clocks repeat takes the occurrence nearer to now among those
+that have come; the page's default keeps the exact instant it showed.
 
 Its animals are subjects (`Subject`, `kind` animal; groups come later): each points at the animal
 and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or
@@ -639,7 +641,17 @@ submitter's nor the owner's (read with the accession held FOR SHARE, so a subjec
 correction never both commit), changing the copy a subject took, a cancellation that changes
 anything but the cancellation fields, any change to a cancelled accession, and deleting accessions,
 subjects or the settings. Reversing either migration is refused, after it holds every table of the
-app, while any of their rows or any audit event of an accession object exists.
+app, while any of their rows or any audit event of an accession object exists. Each migration is
+its own transaction and a guard sees only its own app's records, so a refused unapply on a path
+down across two apps (through animals or clients) can already have unapplied a migration of the
+other app: nothing of this app is dropped, and the refusal tells the operator to run
+`manage.py migrate`, which applies the rest again.
+
+Every accession service that writes refuses to run at an isolation stricter than READ COMMITTED
+(the frame's rule, `core.preferences.WRITABLE_ISOLATION`): its decisions rest on rows read under
+lock, which only READ COMMITTED reads as they stand once the lock is held. The database's subject
+rule and owner-change rule refuse the same, so a subject and an owner correction cannot both
+commit from older snapshots.
 
 The veterinarian's licence number and the owner's name stay out of audit payloads: the history
 records that they were given or changed. The clinical history and the reasons are recorded as

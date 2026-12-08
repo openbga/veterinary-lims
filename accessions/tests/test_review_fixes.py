@@ -105,8 +105,10 @@ def test_collection_on_the_laboratory_day_of_receipt_is_accepted_in_a_utc_worker
 def test_a_collection_day_not_yet_come_in_the_laboratory_is_refused_in_a_far_ahead_worker(
     settings, receive, rex
 ):
+    from accessions.days import laboratory_today
+
     settings.TIME_ZONE = "America/Los_Angeles"
-    lab_today = timezone.now().astimezone(dt.timezone(dt.timedelta(hours=-8))).date()
+    lab_today = laboratory_today()
     with timezone.override("Pacific/Kiritimati"):  # UTC+14: already tomorrow there
         with pytest.raises(ValidationError) as refused_:
             receive(animals=[rex.pk], collected_on=lab_today + dt.timedelta(days=1))
