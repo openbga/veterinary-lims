@@ -105,7 +105,8 @@ python manage.py setup_lab --lab-name "Your Lab Name" \
 The command prompts privately for the first administrator's password, which needs at least 15
 characters and must not be a common or predictable password. For unattended setup, supply
 `SETUP_ADMIN_PASSWORD` in the environment. The command also loads a starter list of common species
-by name; running it again adds only what is missing. Sign in at `/accounts/login/` and open
+by name; running it again adds only starters missing by code and by name, so a species you retired
+or keep under your own code does not come back. Sign in at `/accounts/login/` and open
 **Accounts & roles** to create staff accounts. An administrator creates each account. Each account
 can enrol an authenticator app, and **Security settings** chooses which accounts must have one.
 Roles are Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and

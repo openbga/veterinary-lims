@@ -55,7 +55,9 @@ def _held_keeper(actor):
     return current
 
 
-def _new_species(*, code, common_name, scientific_name="", group, neutered_sex_values=True):
+def new_species(*, code, common_name, scientific_name="", group, neutered_sex_values=True):
+    """Save a new species from these values as typed (code in capitals, names stripped), after
+    the model's checks. No role check and no audit event: the caller does both."""
     species = Species(
         code=normalise_code(code),
         common_name=common_name,
@@ -74,7 +76,7 @@ def create_species(
     *, actor, code, common_name, scientific_name="", group, neutered_sex_values=True, reason=""
 ):
     actor = _held_keeper(actor)
-    species = _new_species(
+    species = new_species(
         code=code,
         common_name=common_name,
         scientific_name=scientific_name,
@@ -94,6 +96,7 @@ def create_species(
 @transaction.atomic
 def update_species(*, actor, species_id, expected_revision, reason, **data):
     """Change a species' names, group, sex values or status. Its code never changes."""
+    require_species_keeper(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
     actor = _held_keeper(actor)
     species = Species.objects.select_for_update().get(pk=species_id)
@@ -146,6 +149,7 @@ def add_breed(*, actor, species_id, name, code=""):
 def update_breed(*, actor, breed_id, expected_revision, reason, **data):
     """Change a breed's name or status, or give it a code when it has none. Its species never
     changes, and neither does a code once given."""
+    require_species_keeper(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
     actor = _held_keeper(actor)
     # The breed's species never changes (the database refuses it), so this reading names the
@@ -181,38 +185,3 @@ def update_breed(*, actor, breed_id, expected_revision, reason, **data):
         reason=reason,
     )
     return breed
-
-
-def load_starter_species(*, actor, reason, starters):
-    """Create each species in `starters` (animals.starter.STARTER_SPECIES rows) whose code no
-    species has yet, attributed to `actor` with `reason`, inside the caller's transaction. For
-    setup_lab, which the deployment's operator runs with shell access: no role is checked. A
-    starter whose common name an active species already has is skipped, and so is one another
-    change took meanwhile. Returns (created species, skipped (common name, why) pairs).
-
-    Never changes a species that exists: one the laboratory retired or renamed stays as it is."""
-    created, skipped = [], []
-    codes = set(Species.objects.values_list("code", flat=True))
-    names = {
-        name.lower()
-        for name in Species.objects.filter(is_active=True).values_list("common_name", flat=True)
-    }
-    for row in starters:
-        if row["code"] in codes:
-            continue
-        if row["common_name"].lower() in names:
-            continue  # the laboratory keeps this species under a code of its own
-        try:
-            species = _new_species(**row)
-        except ValidationError as exc:
-            skipped.append((row["common_name"], " ".join(exc.messages)))
-            continue
-        record_event(
-            actor=actor,
-            action="species.created",
-            obj=species,
-            after=snapshot(species),
-            reason=reason,
-        )
-        created.append(species)
-    return created, skipped

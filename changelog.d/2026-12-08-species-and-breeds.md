@@ -17,7 +17,8 @@ with its reason.
 
 Migrations `animals.0001_initial` and `animals.0002_database_rules` add the species and breed
 tables and database triggers that refuse a change to a species' code, a breed's species, or a
-breed's code once given. `setup_lab` now also loads seventeen starter species by name, attributed to
-the administrator it names, and needs `--admin-username` when any starter species is missing; it
-never changes a species that exists. The demonstration seed adds a few breeds per species; an
+breed's code once given, and refuse deleting a species or a breed. `setup_lab` now also loads
+seventeen starter species by name, attributed to the administrator it names, and needs
+`--admin-username` when any starter species is missing; it never changes a species that exists and
+never adds a starter whose common name the laboratory keeps, active or retired. The demonstration seed adds a few breeds per species; an
 existing demonstration shows them after its next reset.

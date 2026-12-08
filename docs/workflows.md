@@ -58,8 +58,8 @@ after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-li
 1. On a fresh database run `migrate`, `collectstatic` and `setup_lab` with the laboratory's name
    and the first administrator ([README](../README.md#set-up-your-laboratory)). The command
    creates the laboratory, the six role groups and the administrator, who also has Staff and
-   Superuser status, and loads seventeen starter species by name. Running it again adds only what
-   is missing and never changes a species that exists.
+   Superuser status, and loads seventeen starter species by name. Running it again adds only
+   starters missing by code and by name, and never changes a species that exists.
 2. Sign in as that administrator. In **Laboratory profile** enter the address, phone, email and
    website, upload a logo, record the certificates the laboratory holds and the laboratory
    director, and name the security and privacy contacts (also reachable from **Security

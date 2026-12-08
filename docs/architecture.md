@@ -420,7 +420,8 @@ national network's value set) at it without touching the list. External codes ar
 these rows. A species' code, and a breed's code once given, never change, and a breed never moves
 to another species: `animals.services` refuses it with a message and a database trigger refuses it
 on any path (`animals/migrations/0002_database_rules.py`). Codes are stored in capitals. A species
-or breed is retired instead of deleted; `animals.selectors` offers only active ones, plus the one a
+or breed is retired instead of deleted, and the database refuses a deletion, so an id and the
+history recorded under it keep naming one record; `animals.selectors` offers only active ones, plus the one a
 record already names. Common names are unique among active species and breed names within their
 species, both ignoring capitals, by database constraints whose messages the services return
 (`core.constraints.save_unique`).
@@ -428,8 +429,9 @@ species, both ignoring capitals, by database constraints whose messages the serv
 A breed's change holds its species `FOR SHARE` before the breed's own lock, so retiring a species
 waits for a breed being added or reactivated, and the breed change that follows reads it retired:
 a retired species takes no new breed and reactivates none. The product ships species names
-(`animals/starter.py`, loaded by `setup_lab`, which never changes a species that exists) and no
-breeds; the demonstration seed adds a few breeds.
+(`animals/starter.py`, loaded by `setup_lab`, which never changes a species that exists and never
+adds a starter whose common name the laboratory keeps, active or retired) and no breeds; the
+demonstration seed adds a few breeds.
 
 ## Stored records and files
 

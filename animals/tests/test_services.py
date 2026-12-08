@@ -253,3 +253,58 @@ def test_a_supervisor_role_given_through_the_admin_role_counts(make_user):
     other.groups.add(Group.objects.get_or_create(name="technologist")[0])
     with pytest.raises(PermissionDenied):
         new_species(other, code="YAK", common_name="Yak")
+
+
+def test_the_database_refuses_deleting_a_species_or_a_breed(dog, chicken, beagle):
+    """Retired, never deleted: an id and the history recorded under it keep naming one record."""
+    for delete in (
+        lambda: Breed.objects.filter(pk=beagle.pk).delete(),
+        lambda: Species.objects.filter(pk=chicken.pk).delete(),  # one with no breeds
+    ):
+        with pytest.raises(IntegrityError, match="retired, never deleted"), transaction.atomic():
+            delete()
+    with pytest.raises(IntegrityError, match="retired, never deleted"), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM animals_species WHERE id = %s", [chicken.pk])
+    assert Species.objects.count() == 2 and Breed.objects.count() == 1
+
+
+def test_a_refused_account_is_refused_before_its_reason_is_read(make_user, dog, beagle):
+    """The role comes first, as in clients.services: a blank reason from an account that may not
+    keep species is a refusal, not a request for a reason."""
+    reader = make_user("reader", "technologist")
+    for actor in (reader, AnonymousUser()):
+        with pytest.raises(PermissionDenied):
+            update_species(
+                actor=actor, species_id=dog.pk, expected_revision=1, reason="", group="other"
+            )
+        with pytest.raises(PermissionDenied):
+            update_breed(
+                actor=actor, breed_id=beagle.pk, expected_revision=1, reason="", name="Pug"
+            )
+
+
+def test_save_unique_names_only_the_field_whose_constraint_was_taken(dog):
+    """A field's own unique constraint, by its exact name; any other constraint is re-raised."""
+    from types import SimpleNamespace
+    from unittest import mock
+
+    def failing(name):
+        cause = Exception("taken")
+        cause.diag = SimpleNamespace(constraint_name=name)
+        error = IntegrityError("taken")
+        error.__cause__ = cause
+        return mock.patch.object(Species, "save", side_effect=error)
+
+    twin = Species(code="X", common_name="X", group="other")
+    for name in ("animals_species_code_key", "animals_species_code_1a2b3c4d_uniq"):
+        with failing(name), pytest.raises(ValidationError) as refused:
+            save_unique(twin)
+        assert refused.value.message_dict == {"code": ["Another species already uses this code."]}
+    for name in (
+        "animals_species_xcode_key",
+        "other_species_code_key",
+        "animals_species_code_uniq",
+    ):
+        with failing(name), pytest.raises(IntegrityError):
+            save_unique(twin)

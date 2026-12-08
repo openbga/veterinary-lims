@@ -56,20 +56,32 @@ def test_setup_again_changes_no_species_and_recreates_none_retired():
     assert not dog.is_active and Species.objects.filter(code="DOG").count() == 1
 
 
-def test_setup_adds_only_missing_starters_and_skips_a_name_kept_under_another_code():
-    first_run()
-    Species.objects.filter(code="FERRET").delete()  # an installation from before the starter list
-    Species.objects.filter(code="DUCK").delete()
+def test_setup_adds_only_missing_starters_and_never_one_whose_name_the_lab_keeps(monkeypatch):
+    """An installation set up by a release with fewer starters gets the new ones; a starter whose
+    common name the laboratory keeps under its own code, active or retired, is not added."""
+    import animals.setup
+
     Species.objects.create(code="DUCKLING", common_name="Duck", group="avian")
-    result = setup_lab(username="owner")
-    assert Species.objects.filter(code="FERRET").exists()
-    assert not Species.objects.filter(code="DUCK").exists()  # kept as DUCKLING
-    assert "Added 1 starter species: Ferret." in result.messages
-
-
-def test_setup_with_starters_missing_needs_an_administrator_to_attribute_them():
+    Species.objects.create(code="FRT", common_name="ferret", group="mustelid", is_active=False)
+    older = tuple(row for row in STARTER_SPECIES if row["code"] != "RABBIT")
+    monkeypatch.setattr(animals.setup, "STARTER_SPECIES", older)
     first_run()
-    Species.objects.filter(code="FERRET").delete()
+    assert not Species.objects.filter(code__in=["RABBIT", "DUCK", "FERRET"]).exists()
+    monkeypatch.setattr(animals.setup, "STARTER_SPECIES", STARTER_SPECIES)
+    result = setup_lab(username="owner")
+    assert "Added 1 starter species: Rabbit." in result.messages
+    assert not Species.objects.filter(code__in=["DUCK", "FERRET"]).exists()
+    assert not Species.objects.get(code="FRT").is_active  # setup changed nothing that exists
+    assert not setup_lab().changed  # nothing pending: no administrator needed
+
+
+def test_setup_with_starters_missing_needs_an_administrator_to_attribute_them(monkeypatch):
+    import animals.setup
+
+    older = tuple(row for row in STARTER_SPECIES if row["code"] != "FERRET")
+    monkeypatch.setattr(animals.setup, "STARTER_SPECIES", older)
+    first_run()
+    monkeypatch.setattr(animals.setup, "STARTER_SPECIES", STARTER_SPECIES)
     with pytest.raises(ValidationError, match="Name the administrator"):
         setup_lab()
     assert not Species.objects.filter(code="FERRET").exists()

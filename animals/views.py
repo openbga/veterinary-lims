@@ -280,7 +280,7 @@ def species_edit(request, pk):
 def breed_edit(request, pk, breed_pk=None):
     require_species_keeper(request.user)
     species = get_object_or_404(Species, pk=pk)
-    breed = get_object_or_404(Breed, pk=breed_pk, species=species) if breed_pk else None
+    breed = get_object_or_404(Breed, pk=breed_pk, species=species) if breed_pk is not None else None
     record_url = reverse("animals:species-detail", kwargs={"pk": species.pk})
     data = request.POST if request.method == "POST" else None
     if breed:

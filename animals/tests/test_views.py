@@ -328,3 +328,11 @@ def test_the_species_page_history_shows_its_breeds_changes_with_values(client, k
     client.post(reverse("animals:breed-create", args=[cat.pk]), {"name": "Siamese"})
     again = client.get(reverse("animals:species-detail", args=[dog.pk]))
     assert [entry["title"] for entry in again.context["history"]] == titles  # not another's
+
+
+def test_the_breed_address_with_id_zero_is_not_the_add_form(client, keeper, dog):
+    client.force_login(keeper)
+    url = reverse("animals:breed-edit", args=[dog.pk, 0])
+    assert client.get(url).status_code == 404
+    assert client.post(url, {"name": "Pug"}).status_code == 404
+    assert not Breed.objects.exists()

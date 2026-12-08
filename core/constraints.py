@@ -1,5 +1,7 @@
 """Saving a record whose unique values another change may take at the same moment."""
 
+import re
+
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
@@ -17,8 +19,13 @@ def save_unique(obj):
         for constraint in type(obj)._meta.constraints:
             if name is not None and constraint.name == name:
                 raise ValidationError(constraint.get_violation_error_message()) from error
+        table = type(obj)._meta.db_table
         for field in type(obj)._meta.fields:
-            if field.unique and name is not None and name.endswith(f"_{field.column}_key"):
+            # The constraint of a field declared unique, by its exact name: PostgreSQL's for one
+            # made with the table, or Django's for one added later. Any other name is re-raised.
+            made = f"{table}_{field.column}_key"
+            added = re.compile(rf"{re.escape(table)}_{re.escape(field.column)}_[0-9a-f]{{8}}_uniq")
+            if field.unique and name is not None and (name == made or added.fullmatch(name)):
                 raise ValidationError(
                     {
                         field.name: field.error_messages["unique"]
