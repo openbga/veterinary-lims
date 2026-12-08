@@ -286,8 +286,7 @@ def animal_create(request):
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
             form = AnimalForm(_offered(data), client=client, duplicates=True)
-            form.is_valid()
-            form.add_error(None, exc)
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
         else:
@@ -333,8 +332,7 @@ def animal_edit(request, pk):
             holders = _duplicates(exc)
             animal = get_object_or_404(Animal.objects.select_related("client"), pk=pk)
             form = AnimalEditForm(_offered(data), instance=animal, initial=initial, duplicates=True)
-            form.is_valid()
-            form.add_error(None, exc)
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
         else:
@@ -381,8 +379,7 @@ def identifier_add(request, pk):
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
             form = IdentifierForm(_offered(data), duplicates=True)
-            form.is_valid()
-            form.add_error(None, exc)
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
         else:
@@ -434,8 +431,7 @@ def identifier_edit(request, pk, identifier_pk):
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
             form = IdentifierStatusForm(_offered(data), initial=initial, duplicates=True)
-            form.is_valid()
-            form.add_error(None, exc)
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
         else:

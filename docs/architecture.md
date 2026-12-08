@@ -8,9 +8,9 @@ served locally. [Browser dependency versions and licenses](../static/vendor/READ
 
 This repository holds the frame, what every laboratory workflow needs before it has records of its
 own, and the first of the domain: the laboratory's species and breeds, sections, specimen types
-and units. The rest of the domain (animals, submissions, specimens, tests, results, review,
-reports) is planned work that registers its pieces with the frame ([roadmap](roadmap.md)); this
-page describes what exists.
+and units, and animals with their identifiers. The rest of the domain (submissions, specimens,
+tests, results, review, reports) is planned work that registers its pieces with the frame
+([roadmap](roadmap.md)); this page describes what exists.
 
 ## Application boundaries
 
@@ -20,7 +20,7 @@ page describes what exists.
 | `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, the account administration console and the initial setup command |
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
-| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, and what forms offer (`animals/selectors.py`). Animals arrive with their roadmap item |
+| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, and what forms offer (`catalog/selectors.py`). The test catalog and reference intervals arrive with their roadmap items |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -54,7 +54,8 @@ needs a named person rather than a role; no role implies one, and the frame defi
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
 by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
-(`catalog/permissions.py`); every staff role reads them all.
+(`catalog/permissions.py`); animals by the client services, technologist and supervisor roles
+(`animals/permissions.py`); every staff role reads them all.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -456,6 +457,39 @@ row (`clients.services.hold_owners`), so a deactivation or a role removal waits 
 who later loses the role stays until the section's lead is changed. `setup_lab` loads none of these:
 each laboratory's sections differ, and units without UCUM codes would be half a list ([open
 decision](roadmap.md#open-decisions) 8); the demonstration seed adds examples.
+
+## Animals and record numbers
+
+An animal (`animals.models.Animal`) belongs to one client organization for good and is numbered
+`AN-000123` when it is recorded. Numbers come from `core.numbering`: each app keeps a counter table
+(a `Counter` subclass, `AnimalNumberCounter` here), and `next_number` adds one to the series' row
+and returns it under the row's lock, in the transaction that saves the record. Concurrent creations
+queue on that row and each reads the last committed value, so a number is never given twice, and a
+save that rolls back returns its number, so failures leave no gap. A database trigger
+(`core.numbering.counter_rules_sql`) refuses lowering or deleting a counter. The accession number
+will use the same function with its own counter keyed by year.
+
+An identifier (`AnimalIdentifier`) is a scheme and a value stored exactly as written, with a
+generated `value_key` (its letters and digits in capitals) for search and duplicate checks. Check
+constraints hold an official animal identification number to 15 digits and a microchip number to 9
+to 15 digits, spaces between them allowed (APHIS Official Animal Identification Device Standards
+v3.1, Table 1; the NAHLN HL7 Implementation Guide v5.0, PID-3, allows any number of identifier
+systems for one animal). Before saving or reactivating an identifier, `animals.services` takes the
+organization's identifier lock (`hold_identifiers`, an advisory lock) and looks for another active
+animal of the organization holding it; the change is refused with `DuplicateIdentifier` unless the
+person confirms, and the confirmation is kept in the audit event. Triggers in
+`animals/migrations/0004_animal_database_rules.py` refuse changing an animal's number or
+organization, a breed of another species, changing an identifier's animal, scheme or value, and
+deleting either: they are deactivated. The owner's name is personal data and stays out of audit
+payloads; the history says only that it changed.
+
+`animals.selectors` gives other apps what they need without reaching into the models:
+`offered_animals` (an organization's active animals, plus those a record already names),
+`search_animals` (name, number or identifier), `identifier_holders` and `client_animals`.
+`animals.vocabulary.age_at` gives an animal's age on a day from its date of birth or from an
+estimated age and the day it was given; a record that copies the age at collection uses it.
+`create_animal` runs inside a caller's transaction, so a page that records animals with another
+record creates them in its own change.
 
 ## Stored records and files
 

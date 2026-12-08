@@ -35,7 +35,7 @@ can_keep_animals (animals.permissions).
           <td>{{ animal.breed_shown|default:"—" }}</td>
           <td>{{ animal.get_sex_display }}</td>
           <td>{{ animal.client.name }}</td>
-          <td>{% for identifier in animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.get_scheme_display }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+          <td>{% for identifier in animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
           <td>{% if animal.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
         </tr>
         {% endfor %}

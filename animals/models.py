@@ -402,6 +402,11 @@ class AnimalIdentifier(models.Model):
     def __str__(self):
         return f"{self.get_scheme_display()} {self.value}"
 
+    @property
+    def scheme_short(self):
+        """The scheme as compact tables name it: AIN for the official number, else its label."""
+        return "AIN" if self.scheme == IdentifierScheme.AIN else self.get_scheme_display()
+
     def clean(self):
         super().clean()
         pattern = {

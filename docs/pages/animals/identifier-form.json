@@ -1,0 +1,143 @@
+{
+  "id": "animals-identifier-form",
+  "routes": [
+    "animal:identifier-add",
+    "animal:identifier-edit"
+  ],
+  "title": "Identifier form",
+  "purpose": "Add an identifier to an animal, or deactivate or reactivate one with a reason.",
+  "summary": "Add a microchip, tag, tattoo or other identifier to an animal, or deactivate one written wrongly. An identifier's value never changes. Editing needs a reason.",
+  "tasks": [
+    {
+      "title": "Add an identifier",
+      "steps": [
+        "Choose the [[Identifier scheme]], such as Microchip or Ear tag.",
+        "Enter the [[Identifier]] exactly as written and select [[Add identifier]]."
+      ]
+    },
+    {
+      "title": "Fix an identifier written wrongly",
+      "steps": [
+        "Open the wrong identifier from the animal's page, clear [[Active]], write the [[Reason for change]] and select [[Save changes]].",
+        "Back on the animal's page, add the right identifier."
+      ]
+    },
+    {
+      "title": "Reactivate an identifier",
+      "steps": [
+        "Open the identifier from the animal's page, tick [[Active]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Save an identifier another animal holds",
+      "steps": [
+        "Read the [[Check identifier]] notice and open the animals it names if you need to.",
+        "If this is a different animal, tick [[This is a different animal: save anyway]] and save again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An identifier is stored exactly as written, and its value and scheme never change. To correct one, deactivate it with a reason and add the right one.",
+    "A deactivated identifier stays in the animal's history, and search still finds it.",
+    "An AIN is 15 digits and a microchip number is 9 to 15 digits. Spaces between digits are fine. Other schemes accept any value with a letter or a digit.",
+    "A matching identifier held by another active animal of the same organization asks for your confirmation. The same value on animals of different organizations does not.",
+    "A deactivated animal takes no new identifiers, and its identifiers cannot be reactivated until the animal is active again."
+  ],
+  "sections": [
+    {
+      "title": "Adding an identifier",
+      "paragraphs": [
+        "The form names the animal's number and name, with a link back to its page. Saving returns to the animal's page with the message Identifier added. The addition is audited with the person and time."
+      ],
+      "items": [
+        {
+          "label": "Identifier scheme",
+          "description": "Required. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is Choose a scheme."
+        },
+        {
+          "label": "Identifier",
+          "description": "Required, up to 60 characters, exactly as written on the tag, chip or form. Surrounding spaces are removed; the rest is kept as typed, and search finds it however it is spaced. An AIN must be 15 digits, for example 840 003 456 789 012, and a microchip number 9 to 15 digits; otherwise saving is refused with the rule. Any other scheme needs at least one letter or digit."
+        },
+        {
+          "label": "Add identifier",
+          "description": "Saves the identifier as active. The animal's page then lists it in the Identifiers panel."
+        },
+        {
+          "label": "Animal inactive",
+          "description": "For a deactivated animal the form shows this notice, and saving is refused with This animal is inactive. Reactivate it before adding or reactivating identifiers."
+        },
+        {
+          "label": "Already held by this animal",
+          "description": "Adding an identifier of the same scheme and the same letters and digits as one of this animal's active identifiers is refused with This animal already has this identifier. Capitals and spacing do not make it different."
+        }
+      ]
+    },
+    {
+      "title": "Deactivating or reactivating an identifier",
+      "paragraphs": [
+        "The form names the identifier's scheme and value, the animal, and the line An identifier's value never changes: deactivate one written wrongly and add the right one. The scheme and value are shown, not editable. Saving returns to the animal's page with the message Changes recorded with their reason."
+      ],
+      "items": [
+        {
+          "label": "Active",
+          "description": "Clear it to deactivate an identifier written wrongly or no longer carried; tick it to reactivate one. Submitting it unchanged is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required. Kept with the change in the history. Saving without it is refused with A reason is required."
+        },
+        {
+          "label": "Save changes",
+          "description": "Records the change with its reason. Reactivating is refused while the animal is inactive, and checks for duplicates like adding."
+        },
+        {
+          "label": "Inactive notice",
+          "description": "While the identifier is inactive the form shows a notice that it stays in the animal's history and is still found by search."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the identifier changed after you opened the form, saving is refused with This identifier changed. Reload and review the current record."
+        },
+        {
+          "label": "History",
+          "description": "A History panel under the form lists this identifier's recorded changes, oldest first, with the person, the time and the reason. The animal's page lists them with its own."
+        }
+      ]
+    },
+    {
+      "title": "Duplicate identifiers",
+      "items": [
+        {
+          "label": "Check identifier",
+          "description": "Shown above the form when another active animal of the same client organization holds an active identifier of the same scheme and the same letters and digits, however spaced or capitalised. It names the scheme and value and links to each animal holding it."
+        },
+        {
+          "label": "This is a different animal: save anyway",
+          "description": "Offered only after that notice. Tick it and save again to record the identifier anyway. Without it nothing is saved and what you typed is kept. The confirmation and the animals that held the identifier are kept in the history."
+        },
+        {
+          "label": "Scope",
+          "description": "Only the same organization's active animals are compared, and only identifiers of the same scheme. Deactivated animals and deactivated identifiers do not count."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save these forms. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save. An identifier that does not belong to the animal in the address is not found."
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/animal_views.py",
+    "animals/forms.py",
+    "animals/models.py",
+    "animals/services.py",
+    "animals/selectors.py",
+    "animals/permissions.py",
+    "animals/templates/animals/identifier_form.html",
+    "animals/templates/animals/_duplicate_notice.html",
+    "templates/core/record_form.html"
+  ]
+}

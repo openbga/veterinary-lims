@@ -74,3 +74,36 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   For a local trial, start the Docker Compose app profile and run seed_demo. For a laboratory installation, configure PostgreSQL, run the migrations and use setup_lab to create the laboratory and its first administrator.
 
   </details>
+
+- **Added:** Record animals and their identifiers (2026-12-08, Animals)
+
+  A new Animals page under Clients lists the animals the laboratory receives specimens from. Each
+  animal is kept under the client organization whose patient or stock it is and gets a number such
+  as AN-000123 when it is recorded, which never changes. It carries a name, species, breed (from the
+  species' list or as written), sex, a date of birth or an estimated age with the day it was given,
+  colour and markings, and, for a practice's patient, the owner's name. An animal can carry any
+  number of identifiers, each a scheme (microchip, official animal identification number, NUES ear
+  tag, ear tag, tattoo, brand, registration number, the client's own, other) and its value exactly as
+  written. An official animal identification number must be 15 digits and a microchip number 9 to 15
+  digits; spaces between the digits are kept. Saving an identifier another active animal of the same
+  organization holds asks the person to confirm it is a different animal.
+
+  Staff find an animal by name, number or identifier, however it is spaced, and the client
+  organization's page lists its animals with an Add animal action. Client services, technologists,
+  laboratory supervisors and administrators record and change animals; every staff role reads them.
+  Each change is recorded with its reason; the owner's name is not shown in the history. Animals and
+  identifiers are deactivated, never deleted: a wrong identifier is deactivated and the right one
+  added.
+
+  <details><summary>Technical notes</summary>
+
+  Migrations `animals.0003_animals_and_identifiers` and `animals.0004_animal_database_rules` add the
+  animal, identifier and animal number counter tables, and database triggers that refuse a change to
+  an animal's number or organization, a breed of another species, a change to an identifier's
+  scheme or value, deleting an animal or an identifier, and lowering or deleting the counter. The
+  migrations add tables only; nothing existing changes. `core.numbering` gives record numbers from a
+  counter row locked in the saving transaction, so numbers are never reused and a rolled-back save
+  leaves no gap. The demonstration seed adds animals to the example organizations; an existing
+  demonstration shows them after its next reset.
+
+  </details>

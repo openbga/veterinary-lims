@@ -55,10 +55,10 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types and units. Planned: keeps the test catalog and reference intervals; cancels orders; opens amendments; places holds |
-| Technologist | Planned: records specimen condition, orders tests, enters results from worklists |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types and units; records animals. Planned: keeps the test catalog and reference intervals; cancels orders; opens amendments; places holds |
+| Technologist | Records animals and their identifiers. Planned: records specimen condition, orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access. Planned: receives accessions, records animals and specimens, rejects specimens, orders tests |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers. Planned: receives accessions, records specimens, rejects specimens, orders tests |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
 
@@ -110,7 +110,8 @@ requests that client services receive into accessions
 
 ## Entities and relationships
 
-**Planned**, apart from the client records above and species and breeds.
+**Planned**, apart from the client records above, species and breeds, and animals with their
+identifiers.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -130,7 +131,7 @@ Accession --< Charge line --> Invoice
 | --- | --- | --- |
 | Species | Code, common name, scientific name, taxonomic group, whether neutered sex values apply | Built. A code never changes once saved; common names are unique among active species; retired, not deleted |
 | Breed | Species, name, optional code | Built. Kept by the laboratory; names unique within the species; a code, once given, never changes; retired, not deleted |
-| Animal | Number `AN-000123`, organization, name, species, breed, sex, date of birth or estimated age with the date given, colour and markings, owner's name as text, identifiers | Identifiers are (scheme, value) pairs stored exactly as written; deactivated, never deleted |
+| Animal | Number `AN-000123`, organization, name, species, breed, sex, date of birth or estimated age with the date given, colour and markings, owner's name as text, identifiers | Built. Number and organization never change; identifiers are (scheme, value) pairs stored exactly as written, an official animal identification number checked to be 15 digits and a microchip number 9 to 15 digits; a duplicate within the organization asks for confirmation; deactivated, never deleted |
 | Group | Organization, premises, kind, species, production class | One species per group |
 | Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, history, status | A number is never reused; cancelled with a reason, never deleted |
 | Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | A copy taken when the accession is opened, so later edits to the animal do not change what was reported |
@@ -152,7 +153,7 @@ and the items after it).
 | Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Given when the accession is opened; never reused, a cancelled accession keeps it |
 | Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Printed on labels as text, Code 128 and QR |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
-| Animal number | `AN-000123` | The laboratory's own; the animal's other identifiers sit beside it |
+| Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
 | Invoice number | `INV-000123` | Given at issue |
 
 The format is an [open decision](roadmap.md#open-decisions) with this default.
@@ -334,7 +335,7 @@ Each requirement below is built by exactly one roadmap item.
 | # | Requirement | Roadmap item |
 | --- | --- | --- |
 | 1 | Species with breeds, sex values and age units | Species, breeds and the animal's sex and age ([built](roadmap.md#built)) |
-| 2 | Animals under a client with identifiers as scheme and value | [Animals and their identifiers](roadmap.md#animals-and-their-identifiers) |
+| 2 | Animals under a client with identifiers as scheme and value | Animals and their identifiers ([built](roadmap.md#built)) |
 | 3 | Sections, specimen types and units with stable codes | Sections, specimen types and units ([built](roadmap.md#built)) |
 | 4 | A test catalog by species with result components | [Test catalog with result components](roadmap.md#test-catalog-with-result-components) |
 | 5 | Reference intervals by species, sex, age and breed | [Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age) |

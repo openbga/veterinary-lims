@@ -1,0 +1,154 @@
+{
+  "id": "animals-animal-list",
+  "routes": [
+    "animal:list"
+  ],
+  "title": "Animals",
+  "purpose": "Find the animals the laboratory receives specimens from by name, number or identifier, and open one to see its identifiers and history.",
+  "summary": "The animals the laboratory receives specimens from, each kept under the client organization whose patient or stock it is. Search by name, number or identifier, then open one.",
+  "tasks": [
+    {
+      "title": "Find an animal",
+      "steps": [
+        "Type a name, an animal number or any identifier, such as a microchip or ear tag number, in [[Search]] and select [[Apply]].",
+        "Select the animal's number to open its page."
+      ]
+    },
+    {
+      "title": "See one organization's animals",
+      "steps": [
+        "Select [[More filters]], choose the [[Client organization]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Narrow the list by species, sex or status",
+      "steps": [
+        "Choose a [[Species]] or [[Status]] next to the search. Open [[More filters]] for [[Sex]].",
+        "Select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Record a new animal",
+      "steps": [
+        "Select [[New animal]], fill in the form and select [[Record animal]].",
+        "The animal gets its number when it is recorded."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Client services staff, Technologists, Supervisors and Administrators see [[New animal]]. Portal accounts and accounts without a laboratory role are refused.",
+    "Search finds an identifier however it was spaced or hyphenated, and it also finds identifiers that have been deactivated.",
+    "A deactivated animal stays in the list and on the records that name it. It is not offered for new records.",
+    "The newest animal is listed first until you choose another sort."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the animal's name or number, ignoring capitals, or part of any of its identifiers, active or inactive. For identifiers only the letters and digits count, so 840003456789012 finds 840 003 456 789 012 and AB-123 finds ab 123. An animal with several matching identifiers is listed once."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and inactive animals; Active or Inactive keeps only animals with that setting."
+        },
+        {
+          "label": "Species",
+          "description": "Shown next to the search: Any species, or one species. Retired species are listed too, so animals of a retired species can still be found."
+        },
+        {
+          "label": "More filters",
+          "description": "Opens Client organization (Any organization, or one organization, active or not) and Sex (Any sex, Male, Female, Castrated male, Spayed female or Unknown)."
+        },
+        {
+          "label": "New animal",
+          "description": "Client services staff, Technologists, Laboratory supervisors and Administrators record an animal here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Number link",
+          "description": "The animal's number opens its page. The Animals link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Number",
+          "description": "The animal's number, AN- followed by digits, given when the animal was recorded. It never changes. Always shown, and the default sort is number, newest first."
+        },
+        {
+          "label": "Name",
+          "description": "The name the client uses, or a dash for an animal known by its identifiers. Sortable."
+        },
+        {
+          "label": "Species",
+          "description": "The animal's species. Sortable."
+        },
+        {
+          "label": "Breed",
+          "description": "The breed chosen from the species' list, or the breed as written, or a dash. Sortable. Hidden by default on narrow screens until you show it in Columns."
+        },
+        {
+          "label": "Sex",
+          "description": "Male, Female, Castrated male, Spayed female or Unknown. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Client organization",
+          "description": "The organization whose patient or stock the animal is. It never changes. Sortable."
+        },
+        {
+          "label": "Identifiers",
+          "description": "The animal's active identifiers, each with its scheme and its value exactly as written, one per line in the order they were added. A dash when it has none. Deactivated identifiers are not listed here. Not sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Inactive. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all animals and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching animals, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Number column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No animals are hidden by an invalid filter. When nothing matches, the list says No animals match these filters; when no animal has been recorded, it says No animals yet and offers New animal to those who may record one.",
+        "The organization on an animal and its number never change. Animals are deactivated, never deleted, so a record that names an animal keeps naming it."
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/animal_views.py",
+    "animals/forms.py",
+    "animals/selectors.py",
+    "animals/models.py",
+    "animals/permissions.py",
+    "animals/vocabulary.py",
+    "animals/templates/animals/animal_list.html"
+  ]
+}

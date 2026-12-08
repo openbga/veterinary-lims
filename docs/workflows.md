@@ -21,11 +21,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; reads species |
-| Technologist | `technologist` | Reads client organizations, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; reads species |
+| Technologist | `technologist` | Records animals; reads client organizations, species and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations, animals, species and the laboratory profile |
+| Billing | `billing` | Reads client organizations, animals, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -142,6 +142,35 @@ for new ones. The product ships none of these lists, and `setup_lab` loads none.
 4. Open a record and choose **Edit** to correct it or to retire it (clear **Active**). Every change
    needs a reason and is listed in the record's history with the values before and after.
 
+## Animals and their identifiers
+
+Client services, Technologists, Laboratory supervisors and Administrators record the animals the
+laboratory receives specimens from, under **Clients**, **Animals**; every staff role reads them.
+Each animal is kept under one client organization: the practice whose patient it is, or the
+producer or owner.
+
+1. Open **Animals** and search by name, number or identifier (spaces and hyphens in an identifier
+   do not matter), or filter by status, species, organization or sex. A client organization's page
+   lists its animals too.
+2. To record one, choose **New animal**, or **Add animal** on the organization's page. Give its
+   species, and its name, breed (from the species' list, or as written for a cross), sex, a date of
+   birth or an estimated age (today is the day it was given unless another is entered), colour and
+   markings and, for a practice's patient, the owner's name. Add a first identifier if it has one.
+   The animal is numbered at once, such as `AN-000123`; the number and the organization never
+   change.
+3. On the animal's page, **Add identifier** adds another: a microchip, official animal
+   identification number, NUES or other ear tag, tattoo, brand, registration number, the client's
+   own number or another, each exactly as written. An official animal identification number must be
+   15 digits and a microchip number 9 to 15 digits. When another active animal of the same
+   organization holds the identifier, the form lists it; tick **This is a different animal: save
+   anyway** to save.
+4. An identifier's value never changes: select a wrong one, clear **Active** with a reason, and add
+   the right one. **Edit animal** corrects the details or deactivates the animal, with a reason. A
+   deactivated animal stays on the records that name it and takes no new identifiers.
+
+Each change is recorded on the animal's page with the values before and after and the reason. The
+owner's name is not shown in the history.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -195,7 +224,9 @@ companion-animal hospital and sees its whole organization; `demo_client_farm` be
 farm and sees one premises until a last day about three months ahead. The starter species carry a
 few breeds each, with one dog breed retired as a duplicate. Seven sections, nine specimen types
 and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
-sign-in page lists the
+example organizations have a few animals each: a practice's patients with their owners' names, a
+dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
+calves sharing a farm tag and one animal deactivated. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
