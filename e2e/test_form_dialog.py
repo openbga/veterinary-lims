@@ -299,6 +299,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
+    from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
@@ -368,6 +369,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:numbering": reverse("accessions:numbering"),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
+        "catalog:interval-create": reverse("catalog:interval-create"),
+        "catalog:interval-edit": reverse(
+            "catalog:interval-edit", args=[ReferenceInterval.objects.first().pk]
+        ),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),
