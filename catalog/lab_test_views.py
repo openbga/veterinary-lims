@@ -267,6 +267,14 @@ def _record_history(model_label, pk):
     )
 
 
+def _render_kept(request, template, context):
+    """Render a form page that gives back recovered typing (accounts.kept, `keep`) in one
+    transaction with taking the copy: the take is a savepoint of it, so a page that fails to render
+    rolls the take back and the copy is given back on the next attempt."""
+    with transaction.atomic():
+        return render(request, template, context)
+
+
 # Tests
 
 
@@ -380,7 +388,7 @@ def test_create(request):
         else:
             messages.success(request, f"{test.name} added. Add the components it reports.")
             return redirect("catalog:test-detail", pk=test.pk)
-    return render(
+    return _render_kept(
         request,
         "catalog/record_form.html",
         {
@@ -459,21 +467,23 @@ def component_edit(request, pk, component_pk=None):
         )
     if request.method == "POST" and form.is_valid():
         cleaned = form.cleaned_data
-        in_force = Test.objects.filter(pk=test.pk).values_list("current_revision_id", flat=True)
-        before = in_force.get()
         try:
             if component:
-                lab_tests.update_component(actor=request.user, component_id=component.pk, **cleaned)
+                saved = lab_tests.update_component(
+                    actor=request.user, component_id=component.pk, **cleaned
+                )
             else:
-                lab_tests.add_component(actor=request.user, test_id=test.pk, **cleaned)
+                saved = lab_tests.add_component(actor=request.user, test_id=test.pk, **cleaned)
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            made = in_force.get() != before
+            # What this save did, as the service reports it: a revision another change made
+            # meanwhile is not this one's.
+            made = saved.revision_made
             messages.success(
                 request,
                 "Component saved. The test's next revision is in force."
-                if made
+                if made is not None
                 else "Component saved. No revision was made: what the test reports is unchanged.",
             )
             return redirect(record_url)
@@ -568,7 +578,7 @@ def choice_list_create(request):
         else:
             messages.success(request, f"{choice_list.name} added. Add its values.")
             return redirect("catalog:choice-list-detail", pk=choice_list.pk)
-    return render(
+    return _render_kept(
         request,
         "catalog/record_form.html",
         {

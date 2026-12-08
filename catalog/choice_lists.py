@@ -8,7 +8,9 @@ it and is not offered for new ones.
 A list's values are not part of a test's revision: a value added to a list is offered at once for
 every component that reads from it, and a result keeps the value it chose.
 
-Lock order: the acting account, then the list (FOR SHARE when a value changes), then the value.
+Lock order: the acting account, then the list (FOR UPDATE when a value is added, so that two
+additions take their default orders one after the other; FOR SHARE when a value changes), then the
+value.
 """
 
 from django.core.exceptions import ValidationError
@@ -20,6 +22,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .lab_tests import whole_number
 from .models import ChoiceList, ChoiceValue
 from .permissions import require_catalog_keeper
 from .services import CODE_FIXED, NO_CHANGE, _held_keeper, _reason
@@ -28,6 +31,7 @@ LIST_FIELDS = ("name", "is_active")
 VALUE_FIELDS = ("label", "order", "abnormal", "is_active")
 LIST_CHANGED = "This choice list changed. Reload and review the current record."
 VALUE_CHANGED = "This value changed. Reload and review the current record."
+WHOLE_ORDER = "Give the order as a whole number."
 LIST_RETIRED = (
     "This choice list is retired. Reactivate it before adding or reactivating its values."
 )
@@ -98,8 +102,12 @@ def next_value_order(choice_list):
 @transaction.atomic
 def add_choice_value(*, actor, choice_list_id, code, label, order=None, abnormal=False, reason=""):
     """Add a value to an active list, offered after its others unless `order` is given."""
+    numbers = {"order": order}
+    whole_number(numbers, "order", WHOLE_ORDER)
+    order = numbers["order"]
     actor = _held_keeper(actor)
-    choice_list = _held_list(choice_list_id)
+    # Held FOR UPDATE, not FOR SHARE: a second addition waits here and then reads this one's order.
+    choice_list = ChoiceList.objects.select_for_update().get(pk=choice_list_id)
     if not choice_list.is_active:
         raise ValidationError(LIST_RETIRED)
     value = ChoiceValue(
@@ -127,6 +135,8 @@ def update_choice_value(*, actor, choice_value_id, expected_revision, reason, **
     never change."""
     require_catalog_keeper(actor)
     reason = _reason(reason)
+    data = dict(data)
+    whole_number(data, "order", WHOLE_ORDER)
     actor = _held_keeper(actor)
     # A value's list never changes (the database refuses it), so this reading names the list to
     # hold before the value's own lock.

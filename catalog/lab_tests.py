@@ -17,6 +17,7 @@ time and each freezes the test as the change left it.
 """
 
 import json
+from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
@@ -95,11 +96,28 @@ def _held_active(model, ids, *, field, keep=()):
 
 
 def _held_test(test_id):
-    return (
-        Test.objects.select_for_update(of=("self",))
-        .select_related("current_revision")
-        .get(pk=test_id)
-    )
+    """The test locked FOR UPDATE and read under that lock: its current revision is read from this
+    reading (catalog.revisions.freeze), never from one made before the lock was held."""
+    return Test.objects.select_for_update().get(pk=test_id)
+
+
+def whole_number(data, name, message):
+    """`data[name]` as a whole number, refusing a fractional one rather than rounding it (an
+    IntegerField would truncate 1.5 to 1). None stays None."""
+    value = data.get(name)
+    if value is None or (isinstance(value, int) and not isinstance(value, bool)):
+        return
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation, ValueError:
+        raise ValidationError({name: message}) from None
+    if isinstance(value, bool) or not number.is_finite() or number != number.to_integral_value():
+        raise ValidationError({name: message})
+    data[name] = int(number)
+
+
+WHOLE_DECIMALS = "Give a whole number of decimal places."
+WHOLE_ORDER = "Give the print order as a whole number."
 
 
 def _strip_test(test):
@@ -129,6 +147,7 @@ def create_test(
 ):
     """Add a test, offered for `species` (none: every species), accepting `specimen_types` (at
     least one). It is saved with revision 1, which lists no components until some are added."""
+    species, specimen_types = list(species or ()), list(specimen_types or ())  # read once
     actor = _held_keeper(actor)
     if section is None:
         raise ValidationError({"section": NEEDS_SECTION})
@@ -151,6 +170,7 @@ def create_test(
     test.specimen_types.set(specimen_types)
     reason = (reason or "").strip()
     revision = freeze(test, actor=actor, reason=reason)
+    test.revision_made = revision
     record_event(
         actor=actor,
         action="test.created",
@@ -168,6 +188,10 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     reactivating it does not."""
     require_catalog_keeper(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
+    data = {
+        **data,
+        **{name: list(data[name] or ()) for name in ("species", "specimen_types") if name in data},
+    }  # a caller's iterable is read once
     actor = _held_keeper(actor)
     # What the test names now, read before the locks to know which choices are new; read again
     # under the test's lock below, which a change of them would have to wait for.
@@ -175,7 +199,8 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     if "section" in data:
         if data["section"] is None:
             raise ValidationError({"section": NEEDS_SECTION})
-        _held_active(Section, [data["section"]], field="section", keep=[named])
+        # The section as read under its lock, never the caller's object (whose name may be stale).
+        (data["section"],) = _held_active(Section, [data["section"]], field="section", keep=[named])
     if "specimen_types" in data and not _ids(data["specimen_types"]):
         raise ValidationError({"specimen_types": NEEDS_SPECIMEN_TYPE})
     test = _held_test(test_id)
@@ -196,13 +221,17 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     _strip_test(test)
     test.full_clean()
     after = {**_test_state(test), **{name: _ids(chosen) for name, chosen in lists.items()}}
-    if after == before:
+    changed = {name for name in after if after[name] != before.get(name)}
+    if not changed:
         raise ValidationError(NO_CHANGE)
     test.revision += 1
     save_unique(test)
     for name, chosen in lists.items():
         getattr(test, name).set(chosen)
-    revision = freeze(test, actor=actor, reason=reason)
+    # The status is not part of a revision: retiring or reactivating a test alone never writes
+    # one, even when a reference's label has changed since the last revision.
+    revision = None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason)
+    test.revision_made = revision
     record_event(
         actor=actor,
         action="test.updated",
@@ -259,7 +288,11 @@ def add_component(
     reason="",
 ):
     """Add a component to an active test, printed after its others unless `order` is given, and
-    freeze the test's next revision."""
+    freeze the test's next revision. The returned component's `revision_made` is that revision."""
+    numbers = {"decimals": decimals, "order": order}
+    whole_number(numbers, "decimals", WHOLE_DECIMALS)
+    whole_number(numbers, "order", WHOLE_ORDER)
+    decimals, order = numbers["decimals"], numbers["order"]
     actor = _held_keeper(actor)
     if unit is not None:
         (unit,) = _held_active(Unit, [unit], field="unit")
@@ -283,6 +316,7 @@ def add_component(
     save_unique(component)
     reason = (reason or "").strip()
     revision = freeze(test, actor=actor, reason=reason)
+    component.revision_made = revision
     record_event(
         actor=actor,
         action="component.created",
@@ -299,6 +333,9 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
     test's next revision. Its code, kind and choice list never change."""
     require_catalog_keeper(actor)
     reason = _reason(reason)
+    data = dict(data)
+    whole_number(data, "decimals", WHOLE_DECIMALS)
+    whole_number(data, "order", WHOLE_ORDER)
     actor = _held_keeper(actor)
     # A component's test, unit and list as they stand, to know which choice is new. Its test and
     # list never change (the database refuses it); its unit is read again under the lock below.
@@ -306,7 +343,8 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
         Component.objects.filter(pk=component_id).values_list("test_id", "unit_id").get()
     )
     if data.get("unit") is not None:
-        _held_active(Unit, [data["unit"]], field="unit", keep=[unit_id])
+        # The unit as read under its lock, never the caller's object.
+        (data["unit"],) = _held_active(Unit, [data["unit"]], field="unit", keep=[unit_id])
     test = _held_test(test_id)
     component = Component.objects.select_for_update().get(pk=component_id)
     if component.revision != expected_revision or component.unit_id != unit_id:
@@ -332,6 +370,7 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
     component.revision += 1
     save_unique(component)
     revision = freeze(test, actor=actor, reason=reason)
+    component.revision_made = revision
     record_event(
         actor=actor,
         action="component.updated",

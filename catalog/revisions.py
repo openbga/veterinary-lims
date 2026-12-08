@@ -16,9 +16,13 @@ which never change, with its name or symbol as it read when the revision was mad
 
 from dataclasses import dataclass
 
+from django.db import transaction
 from django.db.models import Max
 
-from .models import TestRevision
+from animals.models import Species
+from jobs.locks import share_lock
+
+from .models import ChoiceList, Section, SpecimenType, TestRevision, Unit
 
 SCHEMA = "vl.test-revision/1"
 
@@ -29,53 +33,90 @@ def _named(obj, *fields):
     return {"id": obj.pk, "code": obj.code, **{name: getattr(obj, name) for name in fields}}
 
 
+def _held(model, ids):
+    """The rows of `model` with these ids, held FOR SHARE until the transaction ends and read
+    under that lock, by id."""
+    ids = sorted({pk for pk in ids if pk is not None})
+    share_lock(model, ids)
+    return model.objects.in_bulk(ids)
+
+
 def content(test):
-    """The test and its active components as they stand, read from the database."""
-    components = (
+    """The test and its active components as they stand, read under the test's row lock, which
+    the caller holds (a change to the test's species, specimen types or components waits for it).
+
+    Every record whose name or symbol the content freezes is held FOR SHARE before it is read, in
+    this order: the section, the species, the specimen types, the units, the choice lists, each
+    kind by id. A correction of one of them (catalog.services, catalog.choice_lists,
+    animals.services) locks that one record FOR UPDATE and waits for nothing the freeze holds, so
+    the two cannot deadlock; a correction under way is waited for and read as committed, and one
+    that starts after waits for this transaction. The labels therefore come from one committed
+    state. A transaction that corrects several of these records at once should lock them in the
+    same order. Outside a transaction it opens one for the reading; inside one, the locks last as
+    long as it does."""
+    with transaction.atomic():
+        return _content(test)
+
+
+def _content(test):
+    species_ids = list(test.species.values_list("pk", flat=True))
+    type_ids = list(test.specimen_types.values_list("pk", flat=True))
+    lines = list(
         test.components.filter(is_active=True)
-        .select_related("unit", "choice_list")
         .order_by("order", "code", "pk")
+        .values("pk", "code", "name", "kind", "unit_id", "decimals", "choice_list_id", "order")
     )
+    section = _held(Section, [test.section_id])[test.section_id]
+    species = _held(Species, species_ids)
+    specimen_types = _held(SpecimenType, type_ids)
+    units = _held(Unit, [line["unit_id"] for line in lines])
+    choice_lists = _held(ChoiceList, [line["choice_list_id"] for line in lines])
     return {
         "schema": SCHEMA,
         "test": {
             "id": test.pk,
             "code": test.code,
             "name": test.name,
-            "section": _named(test.section, "name"),
+            "section": _named(section, "name"),
             "species": [
-                _named(species, "common_name") for species in test.species.order_by("code")
+                _named(record, "common_name")
+                for record in sorted(species.values(), key=lambda record: record.code)
             ],
             "specimen_types": [
-                _named(specimen_type, "name")
-                for specimen_type in test.specimen_types.order_by("code")
+                _named(record, "name")
+                for record in sorted(specimen_types.values(), key=lambda record: record.code)
             ],
             "turnaround": test.turnaround,
             "submitter_note": test.submitter_note,
         },
         "components": [
             {
-                "id": component.pk,
-                "code": component.code,
-                "name": component.name,
-                "kind": component.kind,
-                "unit": _named(component.unit, "symbol"),
-                "decimals": component.decimals,
-                "choice_list": _named(component.choice_list, "name"),
-                "order": component.order,
+                "id": line["pk"],
+                "code": line["code"],
+                "name": line["name"],
+                "kind": line["kind"],
+                "unit": _named(units.get(line["unit_id"]), "symbol"),
+                "decimals": line["decimals"],
+                "choice_list": _named(choice_lists.get(line["choice_list_id"]), "name"),
+                "order": line["order"],
             }
-            for component in components
+            for line in lines
         ],
     }
 
 
 def freeze(test, *, actor, reason=""):
     """Write a new revision of `test` when what it is differs from its current revision, and make
-    it current. Call it under the test's row lock (SELECT ... FOR UPDATE), after the change is
-    saved, in the change's transaction. Returns the new revision, or None when nothing a result
-    depends on changed."""
+    it current. Call it with `test` as read under its row lock (SELECT ... FOR UPDATE), after the
+    change is saved, in the change's transaction. The current revision compared with is read here,
+    after the lock, never from an earlier reading. Returns the new revision, or None when nothing a
+    result depends on changed."""
     now = content(test)
-    current = test.current_revision
+    current = (
+        TestRevision.objects.filter(pk=test.current_revision_id).first()
+        if test.current_revision_id is not None
+        else None
+    )
     if current is not None and current.content == now:
         return None
     last = test.revisions.aggregate(last=Max("number"))["last"] or 0

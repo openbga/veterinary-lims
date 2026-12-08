@@ -380,7 +380,8 @@ class Test(models.Model):
         "Note for submitters",
         max_length=1000,
         blank=True,
-        help_text="Optional. Collection or shipping instructions submitters read with the test.",
+        help_text="Optional. Collection or shipping instructions submitters read with the test. "
+        "Do not put a person's contact details here.",
     )
     is_active = models.BooleanField("Active", default=True)
     revision = models.PositiveIntegerField(default=1)

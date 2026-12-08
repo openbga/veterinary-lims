@@ -85,7 +85,12 @@ def for_species(queryset, species):
 def orderable_tests(*, species, specimen_type):
     """The active tests offered for `species` that accept `specimen_type` (each a record or its
     id) and report at least one active component, by name. An order is made against a test's
-    current revision (Test.current_revision)."""
+    current revision (Test.current_revision).
+
+    The species and the specimen type are matched as given, active or retired: a record that
+    already names a retired species or specimen type keeps it, and a test that applies to that
+    species and type still applies. Whether a new order may be placed for such a specimen is the
+    ordering item's rule, not this question's."""
     queryset = Test.objects.filter(
         Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True)),
         Exists(
@@ -102,7 +107,8 @@ def orderable_tests(*, species, specimen_type):
 
 def test_applies(test, *, species, specimen_type):
     """Whether `test` is one of orderable_tests(species=..., specimen_type=...): an order outside
-    them needs a reason (Order tests on specimens)."""
+    them needs a reason (Order tests on specimens). A retired species or specimen type is matched
+    as orderable_tests matches it: whether it may be ordered on is the ordering item's rule."""
     return (
         orderable_tests(species=species, specimen_type=specimen_type)
         .filter(pk=getattr(test, "pk", test))
@@ -115,5 +121,11 @@ test_applies.__test__ = False  # a catalog question, not a test case
 
 def revision_components(revision):
     """The components of `revision` (a TestRevision) in print order, as it froze them
-    (catalog.revisions.RevisionComponent): what a result line is entered against."""
+    (catalog.revisions.RevisionComponent): what a result line is entered against.
+
+    A revision freezes a unit's symbol and a list's name as they read when it was written; a
+    correction of the unit shows from the test's next revision. A result must therefore copy the
+    unit symbol it prints from the unit as read under lock when the value is saved, not from this
+    frozen label, so that a corrected unit applies to every result entered after the
+    correction."""
     return frozen_components(revision)
