@@ -1,0 +1,186 @@
+"""The database rules of reference intervals.
+
+catalog.intervals refuses each of these earlier, with a message; the database refuses them
+whatever path makes the change (a save, queryset.update, raw SQL), so a result that names an
+interval keeps naming what it was compared with:
+
+- An interval's id, what it applies to (component, species, sex, age range, breed), its limits
+  exactly as typed, its unit, its first day, whether it is a demonstration value, and who added it
+  when, never change. Its source text can be corrected. Its end, once given, is never removed. No
+  interval is ever deleted: ending is the only way one stops applying.
+- An interval is added only to a numeric component, in the component's unit, and a breed it names
+  is a breed of its species.
+- Two intervals of one component and species that would match the same subject on the same day
+  with the same specificity (the same sex value or none, the same breed or none, both with
+  overlapping age ranges or both with none) are refused when the second is added or its end moved.
+  The check holds the component's row (FOR NO KEY UPDATE) first, as catalog.intervals does, so two
+  such intervals saved at the same time are decided one after the other and the second is refused.
+- A component's unit does not change while one of its intervals has no end, so the limits and the
+  results entered against the component stay in one unit.
+- A limit has at most 6 decimal places and 12 digits before the point.
+
+Functions are this migration's own (named catalog_refinterval_*): nothing here depends on another
+migration's functions. reset_demo, and the test runner's flush, empty the table with TRUNCATE,
+which fires no trigger.
+"""
+
+from django.db import migrations
+
+FUNCTIONS = r"""
+CREATE FUNCTION catalog_refinterval_is_fixed() RETURNS trigger AS $$
+BEGIN
+    IF NEW.id IS DISTINCT FROM OLD.id THEN
+        RAISE EXCEPTION 'The id of a reference interval never changes.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Limits are compared as text so that a change of the decimal places typed (0.50 to 0.5)
+    -- counts as a change.
+    IF NEW.component_id IS DISTINCT FROM OLD.component_id
+        OR NEW.species_id IS DISTINCT FROM OLD.species_id
+        OR NEW.sex IS DISTINCT FROM OLD.sex
+        OR NEW.age_from_days IS DISTINCT FROM OLD.age_from_days
+        OR NEW.age_from_unit IS DISTINCT FROM OLD.age_from_unit
+        OR NEW.age_under_days IS DISTINCT FROM OLD.age_under_days
+        OR NEW.age_under_unit IS DISTINCT FROM OLD.age_under_unit
+        OR NEW.breed_id IS DISTINCT FROM OLD.breed_id
+        OR NEW.low::text IS DISTINCT FROM OLD.low::text
+        OR NEW.high::text IS DISTINCT FROM OLD.high::text
+        OR NEW.unit_id IS DISTINCT FROM OLD.unit_id
+        OR NEW.valid_from IS DISTINCT FROM OLD.valid_from
+        OR NEW.is_demo IS DISTINCT FROM OLD.is_demo
+        OR NEW.created_at IS DISTINCT FROM OLD.created_at
+        OR NEW.created_by_id IS DISTINCT FROM OLD.created_by_id
+    THEN
+        RAISE EXCEPTION 'A reference interval''s subject, limits, unit and first day never change '
+            'once saved. End it and add another.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF OLD.valid_to IS NOT NULL AND NEW.valid_to IS NULL THEN
+        RAISE EXCEPTION 'A reference interval''s end, once given, is never removed.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE FUNCTION catalog_refinterval_is_kept() RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'A reference interval is ended, never deleted.'
+        USING ERRCODE = 'check_violation';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE FUNCTION catalog_refinterval_check() RETURNS trigger AS $$
+DECLARE
+    component_kind text;
+    component_unit bigint;
+    breed_species bigint;
+    other bigint;
+BEGIN
+    -- Every save of an interval's matching or dates holds its component first, so that two
+    -- saves for one component are decided one after the other.
+    SELECT kind, unit_id INTO component_kind, component_unit
+        FROM catalog_component WHERE id = NEW.component_id FOR NO KEY UPDATE;
+    IF TG_OP = 'INSERT' THEN
+        IF component_kind IS DISTINCT FROM 'numeric' THEN
+            RAISE EXCEPTION 'Reference intervals are kept for numeric components only.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.unit_id IS DISTINCT FROM component_unit THEN
+            RAISE EXCEPTION 'A reference interval is in its component''s unit.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.breed_id IS NOT NULL THEN
+            SELECT species_id INTO breed_species FROM animals_breed WHERE id = NEW.breed_id;
+            IF breed_species IS DISTINCT FROM NEW.species_id THEN
+                RAISE EXCEPTION 'A reference interval''s breed is a breed of its species.'
+                    USING ERRCODE = 'check_violation';
+            END IF;
+        END IF;
+    END IF;
+    -- An interval ended on its first day applies on no day and matches nothing.
+    IF NEW.valid_to IS NOT NULL AND NEW.valid_to <= NEW.valid_from THEN
+        RETURN NEW;
+    END IF;
+    SELECT o.id INTO other
+        FROM catalog_referenceinterval o
+        WHERE o.component_id = NEW.component_id
+            AND o.species_id = NEW.species_id
+            AND o.id IS DISTINCT FROM NEW.id
+            AND o.sex = NEW.sex
+            AND o.breed_id IS NOT DISTINCT FROM NEW.breed_id
+            AND (o.age_from_days IS NULL AND o.age_under_days IS NULL)
+                = (NEW.age_from_days IS NULL AND NEW.age_under_days IS NULL)
+            AND (NEW.age_under_days IS NULL OR COALESCE(o.age_from_days, 0) < NEW.age_under_days)
+            AND (o.age_under_days IS NULL OR COALESCE(NEW.age_from_days, 0) < o.age_under_days)
+            AND (o.valid_to IS NULL OR o.valid_to > o.valid_from)
+            AND (NEW.valid_to IS NULL OR o.valid_from < NEW.valid_to)
+            AND (o.valid_to IS NULL OR NEW.valid_from < o.valid_to)
+        ORDER BY o.id
+        LIMIT 1;
+    IF other IS NOT NULL THEN
+        RAISE EXCEPTION 'Reference interval % would match the same subjects on the same days '
+            'with the same specificity.', other
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE FUNCTION catalog_refinterval_component_unit() RETURNS trigger AS $$
+BEGIN
+    IF NEW.unit_id IS DISTINCT FROM OLD.unit_id AND EXISTS (
+        SELECT 1 FROM catalog_referenceinterval
+        WHERE component_id = NEW.id AND valid_to IS NULL
+    ) THEN
+        RAISE EXCEPTION 'A component''s unit does not change while one of its reference '
+            'intervals has no end.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+"""
+
+TRIGGERS = """
+CREATE TRIGGER catalog_referenceinterval_is_fixed
+    BEFORE UPDATE ON catalog_referenceinterval
+    FOR EACH ROW EXECUTE FUNCTION catalog_refinterval_is_fixed();
+CREATE TRIGGER catalog_referenceinterval_is_kept
+    BEFORE DELETE ON catalog_referenceinterval
+    FOR EACH ROW EXECUTE FUNCTION catalog_refinterval_is_kept();
+CREATE TRIGGER catalog_referenceinterval_check
+    BEFORE INSERT OR UPDATE OF valid_to ON catalog_referenceinterval
+    FOR EACH ROW EXECUTE FUNCTION catalog_refinterval_check();
+CREATE TRIGGER catalog_component_interval_unit
+    BEFORE UPDATE OF unit_id ON catalog_component
+    FOR EACH ROW EXECUTE FUNCTION catalog_refinterval_component_unit();
+"""
+
+CHECKS = """
+ALTER TABLE catalog_referenceinterval
+    ADD CONSTRAINT refinterval_low_digits
+        CHECK (low IS NULL OR (scale(low) <= 6 AND abs(low) < 1000000000000)),
+    ADD CONSTRAINT refinterval_high_digits
+        CHECK (high IS NULL OR (scale(high) <= 6 AND abs(high) < 1000000000000));
+"""
+
+DROP = """
+ALTER TABLE catalog_referenceinterval
+    DROP CONSTRAINT IF EXISTS refinterval_high_digits,
+    DROP CONSTRAINT IF EXISTS refinterval_low_digits;
+DROP TRIGGER IF EXISTS catalog_component_interval_unit ON catalog_component;
+DROP TRIGGER IF EXISTS catalog_referenceinterval_check ON catalog_referenceinterval;
+DROP TRIGGER IF EXISTS catalog_referenceinterval_is_kept ON catalog_referenceinterval;
+DROP TRIGGER IF EXISTS catalog_referenceinterval_is_fixed ON catalog_referenceinterval;
+DROP FUNCTION IF EXISTS catalog_refinterval_component_unit();
+DROP FUNCTION IF EXISTS catalog_refinterval_check();
+DROP FUNCTION IF EXISTS catalog_refinterval_is_kept();
+DROP FUNCTION IF EXISTS catalog_refinterval_is_fixed();
+"""
+
+
+class Migration(migrations.Migration):
+    dependencies = [("catalog", "0005_reference_intervals")]
+
+    operations = [migrations.RunSQL(FUNCTIONS + TRIGGERS + CHECKS, DROP)]

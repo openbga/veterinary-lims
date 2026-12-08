@@ -178,3 +178,15 @@ def every_choice_value(*, include_retired=False):
     if not _flag(include_retired):
         queryset = queryset.filter(is_active=True, choice_list__is_active=True)
     return queryset.order_by("choice_list__code", "code", "pk")
+
+
+# Reference intervals. A result asks which interval applies to its component for the animal's
+# species, sex, age in days at collection and breed on the collection day; the rule, its order of
+# specificity and what applies when the sex, age or breed is unknown are in catalog.intervals.
+
+
+def interval_for(component, *, species, sex=None, age_days=None, breed=None, on):
+    """The single ReferenceInterval that applies, or None (catalog.intervals.interval_for)."""
+    from .intervals import interval_for as applying
+
+    return applying(component, species=species, sex=sex, age_days=age_days, breed=breed, on=on)

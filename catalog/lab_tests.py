@@ -46,6 +46,7 @@ from animals.services import normalise_code
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
 
+from .intervals import check_unit_change
 from .models import (
     DECIMALS_MAX,
     ChoiceList,
@@ -413,6 +414,8 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
             component, f"{name}_id" if name == "choice_list" else name
         ):
             raise ValidationError({name: message})
+    if "unit" in data:  # reference intervals are in the component's unit (catalog.intervals)
+        check_unit_change(component, getattr(data["unit"], "pk", data["unit"]))
     before = snapshot(component)
     for name in COMPONENT_FIELDS:
         if name in data:
