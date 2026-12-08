@@ -265,6 +265,11 @@ def specimen_detail(request, pk):
             "specimen": specimen,
             "accession": accession,
             "accession_url": _accession_url(accession),
+            "crumbs": [
+                ("Accessions", reverse("accessions:list")),
+                (accession.number, _accession_url(accession)),
+                (specimen.code, None),
+            ],
             "can_decide": open_ and specimen.is_pending and bool(held.intersection(RECORD_ROLES)),
             "can_correct": open_ and bool(held.intersection(CORRECT_ROLES)),
             "cancelled_notice": CANCELLED,

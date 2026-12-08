@@ -6,10 +6,10 @@ condition on arrival, the receipt decision (with the deviation, the consultation
 statement, or the rejection reason and note), and its change history. Context
 (accessions.specimen_views.specimen_detail, drawn from one reading): specimen (with its accession,
 animal, type, reason and accounts), accession, accession_url, can_decide, can_correct,
-cancelled_notice, history (entries oldest first: title, at, actor, reason, changes, detail).
+crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reason, changes, detail).
 {% endcomment %}
 {% block title %}{{ specimen.code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% breadcrumbs section="Accessions" section_url=accession_url current=specimen.code %}{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_decision.html" with plain=True %}</li>
   <li>{{ specimen.specimen_type.name }}</li>

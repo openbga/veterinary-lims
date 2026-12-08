@@ -116,7 +116,7 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
         label="Decision",
         choices=Decision.choices,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="A pending or rejected specimen takes no tests.",
+        help_text="A specimen not decided yet, or rejected, takes no tests.",
     )
     deviation = forms.CharField(
         label="Deviation",
@@ -167,7 +167,7 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             ),
         ),
         ("On arrival", (("coolant_state", "col-md-6"), ("container_problems", "col-md-6"))),
-        ("Decision", (("decision", "col-12"),)),
+        ("Receipt decision", (("decision", "col-12"),)),
         (
             "Accepted with a deviation",
             (
