@@ -1,0 +1,149 @@
+{
+  "id": "catalog-test-form",
+  "routes": [
+    "catalog:test-create",
+    "catalog:test-edit"
+  ],
+  "title": "Test form",
+  "purpose": "Add a test or change its name, section, species, specimen types, turnaround target, note and whether it is active.",
+  "summary": "Add a test or change one. Editing needs a reason, can retire the test, and freezes a new revision when the test's details change. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a test",
+      "steps": [
+        "Enter the [[Name]] and a [[Code]] such as CBC, choose the [[Section]] and tick every specimen type under [[Specimen types accepted]].",
+        "Tick the species under [[Offered for species]], or leave every box clear for every species. Select [[Create test]].",
+        "On the test's page, add its components."
+      ]
+    },
+    {
+      "title": "Change a test",
+      "steps": [
+        "Change the details and write the [[Reason for change]].",
+        "Select [[Save changes]]. A new revision is frozen and becomes the one in force."
+      ]
+    },
+    {
+      "title": "Retire a test",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The test stays on the records that use it."
+      ]
+    },
+    {
+      "title": "Offer a test for fewer species",
+      "steps": [
+        "Tick only the species it is offered for under [[Offered for species]], give a reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "Every saved change to the test's details freezes a new revision. Retiring or reactivating the test on its own makes none. Orders, once they exist, are made against the revision in force.",
+    "A test needs a section and at least one specimen type. Leaving every species clear offers it for every species.",
+    "A new choice must be active. A section, species or specimen type the test already names stays, retired or not, so other details can be saved.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the test after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Test, Specimen types accepted, Offered for species, For submitters and, when editing, Status and Change record. Surrounding spaces are removed from the name, turnaround target and note before saving. When editing, the page shows the code with the line A test's code never changes. Components are added from the test's page, not here."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 120 characters. The name submitters order by, for example Complete blood count. Another active test cannot have the same name, ignoring capitals: saving is refused with Another active test already has this name."
+        },
+        {
+          "label": "Code",
+          "description": "New test only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another test cannot use the same code: Another test already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "Section",
+          "description": "Required. The section that performs the test and whose worklist it appears on. The choices are active sections, plus the test's own section if it has since been retired. A new choice that is retired is refused with the section's name followed by is retired. Choose an active one."
+        },
+        {
+          "label": "Turnaround target",
+          "description": "Optional, up to 80 characters. Text as submitters read it, in business days, for example 1 to 2 business days. The application does not calculate or check it."
+        },
+        {
+          "label": "Specimen types accepted",
+          "description": "Required: tick at least one, or saving is refused with Choose at least one specimen type the test accepts. The choices are active specimen types, plus those the test already names. A newly ticked specimen type that is retired is refused."
+        },
+        {
+          "label": "Offered for species",
+          "description": "Optional. Tick the species the test is offered for; leave every box clear to offer it for every species. The choices are active species, plus those the test already names. A newly ticked species that is retired is refused."
+        },
+        {
+          "label": "Note for submitters",
+          "description": "Optional, up to 1000 characters. Collection or shipping instructions that submitters read with the test. Do not put a person's contact details here: the note is the laboratory's published text, and each version of it is kept in the test's history and revisions."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new test is active. Clear it to retire the test: it stays on the orders and results that use it and is no longer offered for new orders. Reactivating is refused if another active test now has the name. Retiring or reactivating alone freezes no revision."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the test's history, and with the revision the change freezes. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Revisions",
+      "paragraphs": [
+        "A new test is saved with revision 1, which lists no components until some are added. Each later change to the test's name, section, species, specimen types, turnaround target or note freezes the next revision: a numbered copy of the test and its active components that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test changes nothing a revision holds, so it makes none.",
+        "Orders are a later feature. They are made against the revision in force, and their results keep it, so a later change never alters what an earlier order was made against."
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create test",
+          "description": "On the new form. Saves, shows the message with the test's name followed by added. Add the components it reports., and opens the test's page. The creation is audited with the person and time. No reason is asked for a new test."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the test's page with the message Changes recorded with their reason. The change is audited with the values before and after, the reason and the revision it made. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Tests list when adding, or to the test's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the test changed after you opened the form, saving is refused with This test changed. Reload and review the current record. If a section, species, specimen type, unit or list it names was being changed at the same moment, saving is refused with Something this change names was changed at the same moment. Reload and save again. What you typed is kept."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored test is retired, the edit form shows a notice that it stays on the orders and results that use it and is not offered for new orders."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The new test form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. The edit form does not."
+        },
+        {
+          "label": "History",
+          "description": "The test's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_test_forms.py",
+    "catalog/lab_tests.py",
+    "catalog/revisions.py",
+    "catalog/selectors.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/record_form.html",
+    "templates/core/record_form.html"
+  ]
+}

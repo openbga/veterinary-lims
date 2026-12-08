@@ -1,0 +1,20 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Add a component to a test, or edit one: core/record_form.html plus the component's code and history
+when editing. Context: as core/record_form.html (form is catalog.lab_test_forms.ComponentForm or
+ComponentEditForm), test, test_retired (a retired test's components can be corrected but not added
+or reactivated), code (editing only), history (AuditEvent of the component, newest first; shown
+oldest first; empty when adding). A component has no page of its own: saving returns to the test's
+page, where the test's next revision is in force.
+{% endcomment %}
+{% block content %}
+{% if test_retired %}
+{% notice tone="neutral" label="Test retired" %}{{ test.name }} is retired. Its components can be corrected, but not added or reactivated until the test is active again.{% endnotice %}
+{% endif %}
+{% if object %}<p class="vr-muted">Code <span class="vr-id">{{ code }}</span>. A component's code, result kind and choice list never change.</p>{% else %}<p class="vr-muted">Fill in a unit and decimal places for a numeric result, or a choice list for a choice result. A text result needs neither.</p>{% endif %}
+{{ block.super }}
+{% if history %}
+{% history_panel events=history|dictsort:"occurred_at" heading_id="component-history-heading" class="mt-3" %}{% endhistory_panel %}
+{% endif %}
+{% endblock %}

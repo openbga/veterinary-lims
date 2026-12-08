@@ -21,7 +21,7 @@ tests, results, review, reports) is planned work that registers its pieces with 
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
-| `catalog` | The laboratory's sections, specimen types and units, and what forms offer (`catalog/selectors.py`). The test catalog and reference intervals arrive with their roadmap items |
+| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`). Reference intervals arrive with their roadmap item |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -54,8 +54,9 @@ needs a named person rather than a role; no role implies one, and the frame defi
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
 by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
-(`catalog/permissions.py`); animals by the client services, technologist and supervisor roles
-(`animals/permissions.py`); every staff role reads them all.
+(`catalog/permissions.py`), as are tests, components and choice lists; animals by the client
+services, technologist and supervisor roles (`animals/permissions.py`); every staff role reads them
+all.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -457,6 +458,59 @@ row (`clients.services.hold_owners`), so a deactivation or a role removal waits 
 who later loses the role stays until the section's lead is changed. `setup_lab` loads none of these:
 each laboratory's sections differ, and units without UCUM codes would be half a list ([open
 decision](roadmap.md#open-decisions) 8); the demonstration seed adds examples.
+
+The test catalog (`catalog.lab_tests`, `catalog.choice_lists`) keeps a `Test` and its `Component`s
+as the stable records: an interval, an order or a result points at them by id. Every saved change
+to a test or one of its components ends, under the test's row lock, with `catalog.revisions.freeze`:
+when what the test is (its code, name, section, species, specimen types, turnaround, note, and its
+active components in print order with their kind, unit, decimal places and choice list) differs
+from its current revision, read after that lock, a `TestRevision` with the next number is written
+as JSON (schema `vl.test-revision/1`) and becomes `Test.current_revision`. Retiring or reactivating
+a test alone never writes one: its status is not part of a revision. Keeping an earlier revision
+therefore never depends on asking whether the test is in use: a later app stores the revision
+current when it orders and reads a result's line from it (`catalog.selectors.revision_components`).
+
+Each record a revision names is given by id and code with its name or symbol as it read when the
+revision was written, read under a `FOR SHARE` lock, so the labels come from one committed state.
+A correction of a unit's symbol or a section's name elsewhere does not change a revision already
+written: it shows from the test's next revision. A result therefore copies the unit symbol it
+prints from the unit as read under lock when the value is saved, not from a revision's frozen
+label, so that a corrected unit applies to every result entered after the correction.
+
+Every service of the `catalog` app takes its row locks in one order and never goes back up it
+(`catalog/lab_tests.py`): (1) the acting account; (2) the test, `FOR UPDATE`, when the change
+belongs to a test; (3) that test's components, ascending id; (4) reference intervals, ascending id;
+(5) the reference records the change names or freezes, `FOR SHARE`, each taken once, by kind
+(section, species, breed, specimen type, unit, choice list, choice value) and ascending id within a
+kind (`catalog.revisions.References`). A newly chosen section, species, specimen type, unit or list
+is locked and checked at step 5, after the test and the component, in the same pass the freeze
+reads from; creating a test starts at step 5. A change that corrects one reference record, or adds
+a value to a list, takes only that record `FOR UPDATE`. A record found to be needed after the locks
+are held, out of order, is not locked: the change is refused with the stale-form message. A row
+lock compatible with its holder's still queues behind an earlier waiter, so this single order, not
+the lock modes, is what keeps ordinary changes from deadlocking; a deadlock or serialization
+failure PostgreSQL still raises (raw SQL, a migration) is answered on the page with the stale-form
+message, keeping what was typed, never as a server error.
+
+Ordering asks `catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered
+for the species, or for every species when they name none, that accept the specimen type and
+report an active component) and `test_applies` for one test. A species or specimen type is matched
+as given, active or retired: whether a new order may be placed on a retired one is the ordering
+item's rule. That a newly chosen section, species, specimen type, unit or list is active is a rule
+of the services, decided under a lock on that record, as for species and breeds; the database
+enforces identity and consistency, not that workflow state. The database
+(`catalog/migrations/0004_test_catalog_rules.py`) refuses a change of these records' ids and codes,
+of a component's test, kind or choice list and of a choice value's list, any deletion, any change
+to a revision, a current revision that is another test's, earlier, or none, and, at commit, a test
+that does not point at its newest revision. Unapplying 0004 or 0003 is refused while any of these
+tables holds a row or any audit event of a test, component, list or value exists; an empty
+database unapplies cleanly. Each guard first locks those tables `ACCESS EXCLUSIVE`, so a
+transaction still writing to them is waited for and what it commits is counted, and the lock lasts
+until the drop. A component's unit is one of the laboratory's units, never free text;
+a seed or an import names it by its exact symbol, refused when unknown or retired
+(`catalog.units.unit_for_symbol`). Decimal places and print orders are whole numbers: a fractional
+one is refused, never rounded. A choice list's values are not part of a revision: a value added is
+offered at once, and a result will keep the value it chose.
 
 ## Animals and record numbers
 

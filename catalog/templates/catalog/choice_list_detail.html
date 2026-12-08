@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One choice list: its values in the order they are offered, the components that read from it, and
+its history. Context (catalog.lab_test_views.choice_list_detail, drawn from one reading):
+choice_list, values (active first, then by order), active_values, components (Component, with its
+test), can_keep_catalog, retired_notice, history (entries of the list's and its values' changes,
+oldest first), list_url. A value has no page of its own: its label links to the edit form for those
+who may change it.
+{% endcomment %}
+{% block title %}{{ choice_list.name }} · Choice lists · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Choice lists" section_url=list_url current=choice_list.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if choice_list.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ choice_list.code }}</span></li>
+  <li>{{ active_values }} active value{{ active_values|pluralize }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:choice-list-edit' choice_list.pk %}">Edit choice list</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not choice_list.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Choice list" heading_id="choice-list-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=choice_list.name %}
+      {% fact label="Code" class="vr-id" value=choice_list.code %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Values" heading_id="values-heading" count=values|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_catalog and choice_list.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:choice-value-create' choice_list.pk %}">Add value</a>{% endif %}{% endfill %}
+  {% if can_keep_catalog and not choice_list.is_active %}<p class="vr-muted small">Reactivate the list to add values.</p>{% endif %}
+  {% list_results items=values empty_title="No values yet" empty_body="Add the answers a result can be, in the order they are offered, such as Negative then Positive." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Order</th><th scope="col">Label</th><th scope="col">Code</th><th scope="col">Abnormal finding</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for value in values %}
+        <tr>
+          <td>{{ value.order }}</td>
+          <th scope="row">{% if can_keep_catalog %}<a class="vr-row-link" href="{% url 'catalog:choice-value-edit' choice_list.pk value.pk %}">{{ value.label }}</a>{% else %}{{ value.label }}{% endif %}</th>
+          <td class="vr-id">{{ value.code }}</td>
+          <td>{{ value.abnormal|yesno:"Yes,No" }}</td>
+          <td>{% if value.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% panel title="Used by" heading_id="used-by-heading" count=components|length table=True class="mb-3" %}
+  {% list_results items=components empty_title="Not used yet" empty_body="Components that report a choice from this list are listed here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Test</th><th scope="col">Component</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for component in components %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' component.test.pk %}">{{ component.test.name }}</a></th>
+          <td>{{ component.name }}</td>
+          <td>{% if component.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}{% if not component.test.is_active %} <span class="vr-muted small">(test retired)</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this list and its values are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=choice_list.name %}{% endblock %}

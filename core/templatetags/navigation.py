@@ -119,6 +119,33 @@ STAFF_NAV = (
         "rulers",
         ("catalog:unit-create", "catalog:unit-detail", "catalog:unit-edit"),
     ),
+    NavItem(
+        "tests",
+        "Tests",
+        "catalog:test-list",
+        "clipboard2-pulse",
+        (
+            "catalog:test-create",
+            "catalog:test-detail",
+            "catalog:test-edit",
+            "catalog:test-revision",
+            "catalog:component-create",
+            "catalog:component-edit",
+        ),
+    ),
+    NavItem(
+        "choice-lists",
+        "Choice lists",
+        "catalog:choice-list-list",
+        "ui-radios",
+        (
+            "catalog:choice-list-create",
+            "catalog:choice-list-detail",
+            "catalog:choice-list-edit",
+            "catalog:choice-value-create",
+            "catalog:choice-value-edit",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -162,7 +189,11 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("reference", "Reference data", ("species", "sections", "specimen-types", "units")),
+    (
+        "reference",
+        "Reference data",
+        ("species", "sections", "specimen-types", "units", "tests", "choice-lists"),
+    ),
     (
         "setup",
         "Setup",
@@ -185,6 +216,8 @@ STAFF_MENU_ROLES = {
     "sections": ROLES,
     "specimen-types": ROLES,
     "units": ROLES,
+    "tests": ROLES,
+    "choice-lists": ROLES,
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),

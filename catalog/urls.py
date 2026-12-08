@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import lab_test_views, views
 
 app_name = "catalog"
 urlpatterns = [
@@ -16,4 +16,37 @@ urlpatterns = [
     path("units/new/", views.unit_create, name="unit-create"),
     path("units/<int:pk>/", views.unit_detail, name="unit-detail"),
     path("units/<int:pk>/edit/", views.unit_edit, name="unit-edit"),
+    path("tests/", lab_test_views.test_list, name="test-list"),
+    path("tests/new/", lab_test_views.test_create, name="test-create"),
+    path("tests/<int:pk>/", lab_test_views.test_detail, name="test-detail"),
+    path("tests/<int:pk>/edit/", lab_test_views.test_edit, name="test-edit"),
+    path(
+        "tests/<int:pk>/components/new/",
+        lab_test_views.component_edit,
+        name="component-create",
+    ),
+    path(
+        "tests/<int:pk>/components/<int:component_pk>/",
+        lab_test_views.component_edit,
+        name="component-edit",
+    ),
+    path(
+        "tests/<int:pk>/revisions/<int:number>/",
+        lab_test_views.test_revision,
+        name="test-revision",
+    ),
+    path("choice-lists/", lab_test_views.choice_list_list, name="choice-list-list"),
+    path("choice-lists/new/", lab_test_views.choice_list_create, name="choice-list-create"),
+    path("choice-lists/<int:pk>/", lab_test_views.choice_list_detail, name="choice-list-detail"),
+    path("choice-lists/<int:pk>/edit/", lab_test_views.choice_list_edit, name="choice-list-edit"),
+    path(
+        "choice-lists/<int:pk>/values/new/",
+        lab_test_views.choice_value_edit,
+        name="choice-value-create",
+    ),
+    path(
+        "choice-lists/<int:pk>/values/<int:value_pk>/",
+        lab_test_views.choice_value_edit,
+        name="choice-value-edit",
+    ),
 ]

@@ -45,7 +45,8 @@ def triggers():
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal "
-            "AND tgrelid::regclass::text LIKE 'catalog_%%' ORDER BY tgname"
+            "AND tgrelid::regclass::text = ANY(%s) ORDER BY tgname",
+            [sorted(CATALOG_TABLES)],  # this item's tables; the test catalog's have their own
         )
         return [row[0] for row in cursor.fetchall()]
 
@@ -62,7 +63,7 @@ def catalog_state():
         "events": sorted(
             (action, object_type, code_of(object_type, object_id), actor, reason)
             for action, object_type, object_id, actor, reason in AuditEvent.objects.filter(
-                object_type__startswith="catalog."
+                object_type__in=MODELS  # this item's records; the test catalog's are its own
             ).values_list("action", "object_type", "object_id", "actor__username", "reason")
         ),
     }
@@ -127,15 +128,21 @@ def test_a_sealed_demo_of_the_previous_release_migrates_seeds_and_resets(demo_en
         migrate()
 
 
-REFUSED = "catalog.0001_initial cannot be unapplied"
+# 0001's refusal, or, when the test catalog holds records, the refusal of its later migrations
+# (unapplied first), which guards the same way.
+REFUSED = r"catalog\.000[134]_\w+ cannot be unapplied"
 
 
 @pytest.mark.django_db(transaction=True)
-def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(demo_env):
+def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
+    demo_env, monkeypatch
+):
     """Ruled (review Q1): with no catalog record and no history of one, the two migrations
     unapply and apply again cleanly. On a seeded demonstration both refuse, with a message, before
     any trigger or table is removed, and keep every table, row and event; seed_demo and
-    reset_demo work afterwards."""
+    reset_demo work afterwards. The demonstration's test catalog is left out, so that 0004 and
+    0003 (which refuse the same way while it has records) unapply first."""
+    monkeypatch.setattr("catalog.seed.seed_records", lambda ctx: None)
     try:
         # Empty: a clean round trip.
         migrate([("catalog", "0001_initial")])
@@ -218,7 +225,8 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
 
         # The rows emptied, their history kept: still refused.
         with connection.cursor() as cursor:
-            cursor.execute("TRUNCATE catalog_section, catalog_specimentype, catalog_unit")
+            # CASCADE: the test catalog's tables point at these.
+            cursor.execute("TRUNCATE catalog_section, catalog_specimentype, catalog_unit CASCADE")
         assert AuditEvent.objects.filter(object_type__startswith="catalog.").count() == events
         with pytest.raises(DatabaseError, match=REFUSED):
             migrate([("catalog", None)])

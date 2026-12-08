@@ -46,6 +46,18 @@ STAFF = [
     "/units/{unit}/",
     "/units/new/",
     "/units/{unit}/edit/",
+    "/tests/",
+    "/tests/{test}/",
+    "/tests/new/",
+    "/tests/{test}/edit/",
+    "/tests/{test}/components/new/",
+    "/tests/{test}/components/{component}/",
+    "/tests/{test}/revisions/1/",
+    "/choice-lists/",
+    "/choice-lists/{choice_list}/",
+    "/choice-lists/new/",
+    "/choice-lists/{choice_list}/edit/",
+    "/choice-lists/{choice_list}/values/new/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -112,7 +124,7 @@ def check(page: Page, where: str, problems: list):
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from animals.models import Animal, Species
-    from catalog.models import Section, SpecimenType, Unit
+    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
     from clients.models import Client
 
     clinic = Client.objects.get(account_number="EXCAH").pk
@@ -122,6 +134,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     unit = Unit.objects.order_by("symbol").first().pk
     animal = Animal.objects.filter(identifiers__isnull=False).order_by("number").first()
     identifier = animal.identifiers.order_by("pk").first().pk
+    test = Test.objects.get(code="CBC")
+    component = test.components.order_by("order").first().pk
+    choice_list = ChoiceList.objects.order_by("name").first().pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -139,6 +154,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 unit=unit,
                 animal=animal.pk,
                 identifier=identifier,
+                test=test.pk,
+                component=component,
+                choice_list=choice_list,
             )
         )
         check(page, url, problems)
@@ -179,6 +197,8 @@ LISTS = [
     "/specimen-types/",
     "/units/",
     "/animals/",
+    "/tests/",
+    "/choice-lists/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

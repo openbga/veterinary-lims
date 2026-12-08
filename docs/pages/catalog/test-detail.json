@@ -1,0 +1,204 @@
+{
+  "id": "catalog-test-detail",
+  "routes": [
+    "catalog:test-detail"
+  ],
+  "title": "Test",
+  "purpose": "See one test: its details, the components its result reports, its revisions and its recorded changes.",
+  "summary": "One test: its section, species, specimen types, components and revisions, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See what a test reports",
+      "steps": [
+        "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list."
+      ]
+    },
+    {
+      "title": "Add a component",
+      "steps": [
+        "Select [[Add component]] in the [[Components]] panel.",
+        "Fill in the form and select [[Add component]]. The test's next revision is then in force."
+      ]
+    },
+    {
+      "title": "Change or retire a component",
+      "steps": [
+        "Select the component's name in the [[Components]] panel.",
+        "Change the details or clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Change a test or retire it",
+      "steps": [
+        "Select [[Edit test]], change the details and write the [[Reason for change]].",
+        "To retire the test, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See an earlier version of the test",
+      "steps": [
+        "In the [[Revisions]] panel, select the revision you want to read. The one marked In force is the newest."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit test]], [[Add component]] and the component links; the server refuses other roles.",
+    "Each saved change to the test or a component freezes a new numbered revision that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test makes none.",
+    "Orders, once they exist, are made against the revision in force, and their results keep that revision. Later changes never alter it.",
+    "A test's code never changes, and neither does a component's code, result kind or choice list. To change a kind, retire the component and add another.",
+    "A retired test keeps its components and history. You cannot add or reactivate its components until the test is active again."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the test is offered for new orders. A retired test also shows a notice that it stays on the orders and results that use it."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Section",
+          "description": "The section that performs the test, shown in the header."
+        },
+        {
+          "label": "Revision in force",
+          "description": "The number of the test's newest revision, the one new orders are made against. Shown once the test has a revision."
+        },
+        {
+          "label": "Edit test",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Test panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The name submitters order by."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "Section",
+          "description": "The section that performs the test and whose worklist it appears on."
+        },
+        {
+          "label": "Turnaround target",
+          "description": "Text typed by the laboratory, such as 1 to 2 business days, or Not recorded."
+        },
+        {
+          "label": "Offered for species",
+          "description": "The species the test is offered for, or Every species when none is named. A species that has since been retired is marked (retired)."
+        },
+        {
+          "label": "Specimen types accepted",
+          "description": "The specimen types the test can be run on. A retired one is marked (retired)."
+        },
+        {
+          "label": "Note for submitters",
+          "description": "Optional collection or shipping instructions that submitters read with the test, or None."
+        }
+      ]
+    },
+    {
+      "title": "Components panel",
+      "paragraphs": [
+        "Lists the test's components, active first, then by print order. The panel title shows how many there are, retired included. A component has no page of its own: its name opens its edit form for those who may change it, and its changes are in this page's history. Other staff see the name as plain text."
+      ],
+      "items": [
+        {
+          "label": "Add component",
+          "description": "Opens the form to add a component. Shown to Laboratory supervisors and Administrators while the test is active. For a retired test those roles see Reactivate the test to add components instead."
+        },
+        {
+          "label": "Order",
+          "description": "The print order of the line: lower numbers first."
+        },
+        {
+          "label": "Component",
+          "description": "The name printed on reports."
+        },
+        {
+          "label": "Code",
+          "description": "The component's short code, unique within the test. It never changes."
+        },
+        {
+          "label": "Result kind",
+          "description": "Numeric, Choice from a list or Text. It never changes once saved."
+        },
+        {
+          "label": "Unit or list",
+          "description": "The unit's symbol for a numeric result, or the choice list for a choice result (its name opens the list's page), or a dash."
+        },
+        {
+          "label": "Decimal places",
+          "description": "The decimal places a numeric result is reported with, or a dash for other kinds."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. A retired component stays in the table and on the results that used it."
+        }
+      ]
+    },
+    {
+      "title": "Revisions panel",
+      "paragraphs": [
+        "Each saved change to the test or its components is kept as a revision, numbered from 1, newest first. Orders are made against the revision in force and their results keep it. A revision is never changed or deleted, and the database refuses an attempt to do either. A revision keeps the section's name and each unit's symbol and list's name as they read when it was made: a later correction of a unit's symbol or a section's name shows from the test's next revision, not in earlier ones."
+      ],
+      "items": [
+        {
+          "label": "Revision",
+          "description": "The revision's number. It opens that revision as it was frozen. The newest carries In force."
+        },
+        {
+          "label": "Made",
+          "description": "When the revision was made, as year-month-day and time."
+        },
+        {
+          "label": "By",
+          "description": "The person whose change made it."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with the change, or a dash. Adding a test or a component asks for none, so those revisions may show a dash."
+        },
+        {
+          "label": "What makes a revision",
+          "description": "Revision 1 is made when the test is added, with no components. A revision holds the test's code, name, section, species, specimen types, turnaround target and note, and its active components. A saved change that alters any of that freezes the next revision, including retiring or reactivating a component. A change that alters none of it, such as retiring or reactivating the test alone, makes none."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to the test and to its components, oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Test added, Test changed, Component added or Component changed, followed by the revision the change made, when it made one. A record with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, components, revisions and history are read together, so they agree with each other. A test, a component or a revision cannot be deleted: records are retired, and the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_tests.py",
+    "catalog/revisions.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/test_detail.html"
+  ]
+}

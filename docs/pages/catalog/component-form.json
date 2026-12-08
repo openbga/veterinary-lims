@@ -1,0 +1,147 @@
+{
+  "id": "catalog-component-form",
+  "routes": [
+    "catalog:component-create",
+    "catalog:component-edit"
+  ],
+  "title": "Component form",
+  "purpose": "Add a component to a test, or change a component's name, unit, decimal places, print order and whether it is active.",
+  "summary": "Add a line a test's result reports, or change one. Each saved change freezes the test's next revision. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a numeric component",
+      "steps": [
+        "Enter the [[Name]] and a [[Code]] such as WBC, and set [[Result kind]] to Numeric.",
+        "Choose a [[Unit]] and enter the [[Decimal places]].",
+        "Select [[Add component]]. You return to the test's page."
+      ]
+    },
+    {
+      "title": "Add a choice component",
+      "steps": [
+        "Enter the [[Name]] and [[Code]], and set [[Result kind]] to Choice from a list.",
+        "Choose the [[Choice list]] and select [[Add component]]."
+      ]
+    },
+    {
+      "title": "Change a component",
+      "steps": [
+        "On the test's page, select the component's name.",
+        "Change the details, write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a component",
+      "steps": [
+        "Open the component, clear [[Active]], write the reason and select [[Save changes]]. Results entered against it keep it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A component's code, result kind and choice list never change once saved. To change a kind or list, retire the component and add another.",
+    "Every saved change freezes the test's next revision, which becomes the one in force. Revisions are never changed or deleted.",
+    "A numeric result needs decimal places and may have a unit. A choice result needs a choice list. A text result needs neither.",
+    "A retired test cannot get new components, and its components cannot be reactivated until the test is active again. They can still be corrected.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the component after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Component, Numeric results, Choice results and, when editing, Status and Change record. A component has no page of its own: saving returns to the test's page. A component's test never changes. When adding, the page says to fill in a unit and decimal places for a numeric result, or a choice list for a choice result, and that a text result needs neither. When editing, it shows the code with the line A component's code, result kind and choice list never change."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 80 characters. Printed on reports, for example White blood cells. Surrounding spaces are removed. Another active component of the same test cannot have the same name, ignoring capitals: saving is refused with Another active component of this test has this name."
+        },
+        {
+          "label": "Code",
+          "description": "New component only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another component of the same test cannot use the same code, retired ones included: Another component of this test already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "Result kind",
+          "description": "What the result is: Numeric, Choice from a list or Text. Chosen when adding. When editing it is shown and cannot be changed (A component's result kind never changes.), and the database refuses a change too. Retire the component and add another instead."
+        },
+        {
+          "label": "Print order",
+          "description": "Required, a whole number. Where the line is printed: lower numbers first. A new component starts with the number after the test's last component. Numbers need not be unique."
+        },
+        {
+          "label": "Unit",
+          "description": "Numeric results only; optional, for a value with no unit such as a ratio (No unit). The choices are active units, plus the component's own unit if it has since been retired. A new choice that is retired is refused. Any other kind refuses a unit with Only a numeric result has a unit."
+        },
+        {
+          "label": "Decimal places",
+          "description": "Numeric results only; required for them, from 0 to 6. A numeric result without it is refused with Give the decimal places a numeric result is reported with. Any other kind refuses it with Only a numeric result has decimal places."
+        },
+        {
+          "label": "Choice list",
+          "description": "Choice results only; required for them. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.). Any other kind refuses a list with Only a choice result has a choice list; a choice result without one is refused with Choose the list a choice result is chosen from."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new component is active. Clear it to retire the component: results entered against it keep it, and orders made from now on do not report it. Reactivating a component of a retired test is refused with This test is retired. Reactivate it before adding or reactivating its components. Another active component of the test with the same name also refuses a reactivation."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the test's history, and with the revision the change freezes. Saving without it is refused with A reason is required. Adding a component asks for none."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Add component",
+          "description": "On the new form. Saves and returns to the test's page with the message Component saved. The test's next revision is in force. If the test is retired, adding is refused with This test is retired. Reactivate it before adding or reactivating its components. The addition is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the test's page. The message says the test's next revision is in force, or, when the change alters nothing a revision holds, that no revision was made. The change is audited with the values before and after, the reason and the revision it made. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the test's page without saving."
+        },
+        {
+          "label": "Revision made",
+          "description": "The revision holds the test's active components, so adding, renaming, re-ordering, changing the unit or decimal places of, retiring or reactivating a component freezes the next revision. A change to a component that is retired and stays retired alters nothing a revision holds, so it makes none, and the message says so."
+        },
+        {
+          "label": "Test retired notice",
+          "description": "When the test is retired, the form shows a notice: its components can be corrected, but not added or reactivated until the test is active again."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored component is retired, the edit form shows a notice that results entered against it keep it, and orders made from now on do not report it."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the component changed after you opened the form, saving is refused with This component changed. Reload and review the current record. If a section, species, specimen type, unit or list it names was being changed at the same moment, saving is refused with Something this change names was changed at the same moment. Reload and save again. What you typed is kept."
+        },
+        {
+          "label": "History",
+          "description": "When editing, a History panel under the form lists the component's recorded changes with the reason, oldest first. The test's page lists them together with the test's own."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_test_forms.py",
+    "catalog/lab_tests.py",
+    "catalog/revisions.py",
+    "catalog/selectors.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/component_form.html",
+    "templates/core/record_form.html"
+  ]
+}

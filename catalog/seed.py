@@ -105,4 +105,7 @@ def seed_setup(ctx):
 
 
 def seed_records(ctx):
-    """Nothing: tests, specimens and results arrive with their own items."""
+    """The demonstration's test catalog (catalog.demo_catalog), once."""
+    from .demo_catalog import seed_test_catalog
+
+    seed_test_catalog(ctx)

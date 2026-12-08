@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One revision of a test, exactly as it was frozen: the test's details and its components in print
+order. Context (catalog.lab_test_views.test_revision, drawn from one reading): test, revision
+(TestRevision, with created_by), frozen (its content's "test": code, name, section, species,
+specimen_types, turnaround, submitter_note; each record by id, code and its name as it read then),
+lines (its components: code, name, kind, kind_label, unit, decimals, choice_list, order), in_force,
+test_url, revision_label. Nothing here reads the test as it is now, apart from its name in the breadcrumbs.
+{% endcomment %}
+{% block title %}Revision {{ revision.number }} · {{ test.name }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% url 'catalog:test-list' as tests_url %}{% breadcrumbs section="Tests" section_url=tests_url record=test.name record_url=test_url current=revision_label %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if in_force %}{% status label="In force" tone="success" plain=True %}{% else %}{% status label="Earlier revision" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Made {{ revision.created_at|date:"Y-m-d H:i" }} by {{ revision.created_by.get_full_name|default:revision.created_by.username }}</li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% if not in_force %}
+{% notice tone="neutral" label="Earlier revision" %}A later revision of this test is in force. Orders made while this one was in force, and their results, keep it.{% endnotice %}
+{% endif %}
+{% panel title="Test as it was" heading_id="revision-test-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Name" value=frozen.name %}
+    {% fact label="Code" class="vr-id" value=frozen.code %}
+    {% fact label="Section" value=frozen.section.name %}
+    {% fact label="Turnaround target" value=frozen.turnaround empty="Not recorded" %}
+    {% fact label="Offered for species" wide=True %}{% for item in frozen.species %}{{ item.common_name }}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
+    {% fact label="Specimen types accepted" wide=True %}{% for item in frozen.specimen_types %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endfact %}
+    {% fact label="Note for submitters" value=frozen.submitter_note empty="None" wide=True %}
+    {% fact label="Reason" value=revision.reason empty="None given" wide=True %}
+  </dl>
+{% endpanel %}
+{% panel title="Components as they were" heading_id="revision-components-heading" count=lines|length table=True class="mb-3" %}
+  {% list_results items=lines empty_title="No components" empty_body="This revision reports no components: it was made before any were added, or after every one was retired." %}
+    <div class="vr-table-wrap"><table class="table vr-table">
+      <thead><tr><th scope="col">Order</th><th scope="col">Component</th><th scope="col">Code</th><th scope="col">Result kind</th><th scope="col">Unit or list</th><th scope="col">Decimal places</th></tr></thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td>{{ line.order }}</td>
+          <th scope="row">{{ line.name }}</th>
+          <td class="vr-id">{{ line.code }}</td>
+          <td>{{ line.kind_label }}</td>
+          <td>{% if line.unit %}{{ line.unit.symbol }}{% elif line.choice_list %}{{ line.choice_list.name }}{% else %}—{% endif %}</td>
+          <td>{% if line.decimals is not None %}{{ line.decimals }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

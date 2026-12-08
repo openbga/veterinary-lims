@@ -211,6 +211,8 @@ COMMON_MENU = {
     "sections",
     "specimen-types",
     "units",
+    "tests",
+    "choice-lists",
     "lab-profile",
 }
 ROLE_MENUS = {

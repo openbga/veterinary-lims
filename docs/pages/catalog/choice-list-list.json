@@ -1,0 +1,122 @@
+{
+  "id": "catalog-choice-list-list",
+  "routes": [
+    "catalog:choice-list-list"
+  ],
+  "title": "Choice lists",
+  "purpose": "Find the lists of answers a choice result is chosen from, with their number of active values, and open one to see its values and history.",
+  "summary": "The lists of answers a choice result is chosen from, such as Negative or Positive. Open one to see its values, the components that use it and its history.",
+  "tasks": [
+    {
+      "title": "Find a choice list",
+      "steps": [
+        "Type a name, code or value label in [[Search]] and select [[Apply]].",
+        "Select the list's name to open its page."
+      ]
+    },
+    {
+      "title": "Show only retired lists",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a choice list",
+      "steps": [
+        "Select [[New choice list]], fill in the form and select [[Create choice list]].",
+        "On the list's page, add its values."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New choice list]]; client portal accounts and accounts without a laboratory role are refused.",
+    "Search also looks at the labels of a list's values, retired ones included, so a list is found by an answer it holds.",
+    "Active values counts only active values.",
+    "A retired list stays in the list and on the components that read from it. It is not offered for new components. A list is never deleted."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the list's name or code, or the label of any of its values (retired values included), ignoring case. A list that matches on several values is listed once."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired lists; Active or Retired keeps only lists with that setting."
+        },
+        {
+          "label": "New choice list",
+          "description": "Laboratory supervisors and Administrators create a choice list here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Choice list row link",
+          "description": "The list's name opens its page. The Choice lists link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Choice list",
+          "description": "The name staff see when they choose the list for a component. The default sort is name, ascending. This column is always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, for example POS-NEG. Sortable."
+        },
+        {
+          "label": "Active values",
+          "description": "How many of the list's values are active. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected status across all lists and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching lists, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Choice list column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No choice lists are hidden by an invalid filter. When nothing matches, the list says No choice lists match these filters; when the laboratory has none, it says No choice lists yet and offers New choice list to those who may add one.",
+        "A choice list's values are kept on the list, not in a test's revisions. Components choose a list when they are added."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/choice_lists.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/choice_list_list.html"
+  ]
+}

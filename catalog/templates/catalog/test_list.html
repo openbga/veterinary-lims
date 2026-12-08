@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's orderable tests. Context (core.lists.list_response): page_obj (Test, each with its
+section, species and specimen types, and active_components), filter_form (catalog.lab_test_forms.
+TestFilter: section, species, specimen type, status), q, sort, per_page, active_filters and the
+toolbar context (inline, more, more_open, active, placeholder); can_keep_catalog
+(catalog.permissions). A test that names no species is offered for every species, and the species
+filter lists it too.
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:test-create' %}">{% icon name="plus-lg" %}New test</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:test-create' as create_url %}{% endif %}
+{% panel title="Tests" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter tests" grid="catalog.tests" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="tests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No tests are hidden by an invalid filter." no_results_title="No tests match these filters" empty_title="No tests yet" empty_body="Add the tests your laboratory offers, each with its section, the specimen types it accepts and the components its result reports." action_url=create_url action_label="New test" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.tests" data-vr-grid-version="1" aria-labelledby="tests-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Test" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Section" asc="section" desc="-section" col="section" %}
+          <th scope="col" data-vr-col="species" data-vr-col-label="Species">Species</th>
+          <th scope="col" data-vr-col="specimen_types" data-vr-col-priority="low" data-vr-col-label="Specimen types">Specimen types</th>
+          {% sort_header label="Components" asc="components" desc="-components" col="components" priority="low" %}
+          {% sort_header label="Turnaround" asc="turnaround" desc="-turnaround" col="turnaround" priority="low" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for test in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' test.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ test.name }}</a></th>
+          <td class="vr-id">{{ test.code }}</td>
+          <td>{{ test.section.name }}</td>
+          <td>{% for species in test.species.all %}{{ species.common_name }}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}</td>
+          <td>{% for specimen_type in test.specimen_types.all %}{{ specimen_type.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td>{{ test.active_components }}</td>
+          <td>{{ test.turnaround|default:"—" }}</td>
+          <td>{% if test.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

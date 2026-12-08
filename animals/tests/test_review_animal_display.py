@@ -395,10 +395,10 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
         if line.startswith("**")
     )
     assert "demo_admin" not in published
-    # The wording as joined with the sections, specimen types and units item (rebase onto it).
+    # The wording as joined with the sections, specimen types and units item and the test catalog.
     assert published["demo_supervisor"] == (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types and units"
+        "species, breeds, sections, specimen types, units, tests and choice lists"
     )
     assert published["demo_client_services"] == (
         "client services: client organizations, sites, contacts, portal access, animals"

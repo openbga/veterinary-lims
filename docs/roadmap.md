@@ -61,6 +61,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Species and breeds | The laboratory's species, each with a code that never changes once saved, a common and an optional scientific name, a taxonomic group and whether it uses the neutered sex values; each species' breeds with an optional code; the sex values (male, female, castrated male, spayed female, unknown) and age units (days, weeks, months, years); a starter list of seventeen common species loaded by `setup_lab`; retired species and breeds kept on records and not offered for new ones |
 | Sections, specimen types and units | The laboratory's sections with an optional lead supervisor, specimen types with their container or tube, the coolant they travel on and whether they can be divided, and units with the symbol printed on reports exactly as written, an optional UCUM code the laboratory fills in and a description; each with a code that never changes once saved, retired instead of deleted and not offered for new records once retired |
 | Animals and their identifiers | Animals kept under a client organization, numbered `AN-000123` from a counter that never reuses a number, with a name, species, breed, sex, a date of birth or an estimated age with the day it was given, colour and markings and, for a practice's patient, the owner's name; any number of identifiers stored exactly as written (microchip, official animal identification number checked to be 15 digits, NUES and other ear tags, tattoo, brand, registration number, the client's own); search by name, number or identifier; the client's page lists its animals; a duplicate identifier within an organization asks for confirmation; deactivated, never deleted |
+| Test catalog | Orderable tests with a code that never changes, a name, a section, the species each is offered for (every species when none is chosen), the specimen types it accepts, a turnaround target as text and a note for submitters; each test's components, the lines a result reports, numeric with a unit and decimal places, a choice from a list the laboratory keeps, or text, in print order; every saved change kept as a numbered revision that never changes, so orders and results keep what they were made against; tests, components, choice lists and their values retired instead of deleted; read by every staff role and filtered by section, species and specimen type |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -86,24 +87,6 @@ export outbox), and the interfaces that wait for a partner.
 
 ## Next
 
-
-### Test catalog with result components
-
-- **Delivers:** a test catalog where a supervisor keeps orderable tests: code, name, section, the
-  species it is offered for (all when none is chosen), the specimen types it accepts, a turnaround
-  target in business days as text the laboratory writes, a note for submitters, and its components,
-  the lines a result reports (for example the analytes of a blood count). Each component has a name,
-  a result kind (numeric, choice from a list the laboratory keeps, or text), a unit and decimal
-  places for numeric results, and its print order. Tests and components are retired, never deleted;
-  a change to a test used on an order keeps its earlier revision, and results keep what they were
-  entered against. Every staff role reads the catalog, filtered by section and species, on a phone
-  as well as a desktop.
-- **Depends on:** Species, breeds and the animal's sex and age; Sections, specimen types and units.
-- **Port from:** OpenBGA QM LIMS `catalog/models.py` and `catalog/services.py` for the pattern of a
-  catalog entry with components and revisions; OpenBGA QM LIMS `catalog/units.py` for refusing
-  unknown unit symbols.
-- **Leaves out:** panels; prices; titres, calculated, organism and narrative result kinds, which come
-  with their own items; method approval status; referral flags.
 
 ### Reference intervals by species, sex and age
 

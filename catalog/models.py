@@ -16,8 +16,9 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
 
@@ -222,3 +223,322 @@ class Unit(models.Model):
 
     def __str__(self):
         return self.symbol
+
+
+# The test catalog: orderable tests, the components each reports, the choice lists a choice
+# component reads from, and the revisions that keep each test as it was. A test and its components
+# are the stable records: an interval or a result points at a component, and an order at a test and
+# the revision in force when it was ordered. Every saved change to what a test is (its own details
+# or its components) freezes a new TestRevision (catalog.revisions), so a revision never changes
+# after it is made and an order or a result reads what it was made against without asking whether
+# the test is in use. Changes go through catalog.lab_tests and catalog.choice_lists, which audit
+# them; the database refuses a change of a code, a component's test, kind or list, a choice value's
+# list, any deletion and any change to a revision (migration 0004).
+
+DECIMALS_MAX = 6
+
+
+class ResultKind(models.TextChoices):
+    """What a component's result is. Titres, calculated values, organisms and narrative reports
+    arrive with their own items."""
+
+    NUMERIC = "numeric", "Numeric"
+    CHOICE = "choice", "Choice from a list"
+    TEXT = "text", "Text"
+
+
+class ChoiceList(models.Model):
+    code = models.CharField(
+        max_length=CODE_MAX,
+        unique=True,
+        validators=[code_format],
+        help_text=f"{CODE_HELP} For example POS-NEG.",
+        error_messages={"unique": "Another choice list already uses this code."},
+    )
+    name = models.CharField(
+        max_length=80, help_text="The name staff see when they choose the list for a component."
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                condition=Q(is_active=True),
+                name="choicelist_active_name",
+                violation_error_message="Another active choice list already has this name.",
+            ),
+            models.CheckConstraint(
+                condition=Q(code__regex=CODE_PATTERN),
+                name="choicelist_code_format",
+                violation_error_message="Use capital letters, digits, hyphens and underscores in "
+                "the code.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class ChoiceValue(models.Model):
+    choice_list = models.ForeignKey(ChoiceList, on_delete=models.PROTECT, related_name="values")
+    code = models.CharField(
+        max_length=CODE_MAX,
+        validators=[code_format],
+        help_text="A short code, unique within the list. Letters are saved as capitals. It never "
+        "changes once saved.",
+    )
+    # Stored as typed, apart from spaces before and after: it is what a report prints.
+    label = models.CharField(
+        max_length=80, help_text="Printed on reports exactly as written, for example Positive."
+    )
+    order = models.PositiveSmallIntegerField(
+        "Order", help_text="Where the value is offered in the list: lower numbers first."
+    )
+    abnormal = models.BooleanField(
+        "Abnormal finding",
+        default=False,
+        help_text="This value reports an abnormal finding, such as Positive.",
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["choice_list", "order", "code", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["choice_list", "code"],
+                name="choicevalue_list_code",
+                violation_error_message="Another value of this list already uses this code.",
+            ),
+            models.UniqueConstraint(
+                F("choice_list"),
+                Lower("label"),
+                condition=Q(is_active=True),
+                name="choicevalue_active_label",
+                violation_error_message="Another active value of this list has this label.",
+            ),
+            models.CheckConstraint(
+                condition=Q(code__regex=CODE_PATTERN),
+                name="choicevalue_code_format",
+                violation_error_message="Use capital letters, digits, hyphens and underscores in "
+                "the code.",
+            ),
+            models.CheckConstraint(
+                condition=~Q(label=""),
+                name="choicevalue_label_given",
+                violation_error_message="Give the label printed on reports.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class Test(models.Model):
+    __test__ = False  # a laboratory test, not a test case: pytest does not collect it
+
+    code = models.CharField(
+        max_length=CODE_MAX,
+        unique=True,
+        validators=[code_format],
+        help_text=f"{CODE_HELP} For example CBC or T4.",
+        error_messages={"unique": "Another test already uses this code."},
+    )
+    name = models.CharField(
+        max_length=120, help_text="The name submitters order by, for example Complete blood count."
+    )
+    section = models.ForeignKey(
+        Section,
+        on_delete=models.PROTECT,
+        related_name="tests",
+        help_text="The section that performs the test and whose worklist it appears on.",
+    )
+    species = models.ManyToManyField(
+        "animals.Species",
+        blank=True,
+        related_name="catalog_tests",
+        verbose_name="Offered for species",
+        help_text="Leave empty to offer the test for every species.",
+    )
+    specimen_types = models.ManyToManyField(
+        SpecimenType,
+        related_name="tests",
+        verbose_name="Specimen types accepted",
+        help_text="The specimen types the test can be run on.",
+    )
+    turnaround = models.CharField(
+        "Turnaround target",
+        max_length=80,
+        blank=True,
+        help_text="Optional. In business days, as submitters read it, for example 1 to 2 "
+        "business days.",
+    )
+    submitter_note = models.TextField(
+        "Note for submitters",
+        max_length=1000,
+        blank=True,
+        help_text="Optional. Collection or shipping instructions submitters read with the test. "
+        "Do not put a person's contact details here.",
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+    # The revision new orders are made against: the newest. Set in the transaction that freezes
+    # it (catalog.revisions.freeze); the database keeps it a revision of this test that never
+    # goes back to an earlier one.
+    current_revision = models.ForeignKey(
+        "TestRevision",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+    )
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                condition=Q(is_active=True),
+                name="test_active_name",
+                violation_error_message="Another active test already has this name.",
+            ),
+            models.CheckConstraint(
+                condition=Q(code__regex=CODE_PATTERN),
+                name="test_code_format",
+                violation_error_message="Use capital letters, digits, hyphens and underscores in "
+                "the code.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TestRevision(models.Model):
+    """A test and its active components as they were after one saved change, frozen as JSON
+    (catalog.revisions.content: schema `vl.test-revision/1`). Append-only: the database refuses
+    any change or deletion."""
+
+    __test__ = False
+
+    test = models.ForeignKey(Test, on_delete=models.PROTECT, related_name="revisions")
+    number = models.PositiveIntegerField()
+    content = models.JSONField()
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["test", "-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["test", "number"], name="testrevision_test_number"),
+            models.CheckConstraint(condition=Q(number__gte=1), name="testrevision_number"),
+        ]
+
+    def __str__(self):
+        return f"{self.content.get('test', {}).get('code', '')} revision {self.number}"
+
+
+class Component(models.Model):
+    """One line a test's result reports. Its test, code, kind and choice list never change once
+    saved, so it is the same component in every revision of its test."""
+
+    test = models.ForeignKey(Test, on_delete=models.PROTECT, related_name="components")
+    code = models.CharField(
+        max_length=CODE_MAX,
+        validators=[code_format],
+        help_text="A short code, unique within the test, for example WBC. Letters are saved as "
+        "capitals. It never changes once saved.",
+    )
+    name = models.CharField(
+        max_length=80, help_text="Printed on reports, for example White blood cells."
+    )
+    kind = models.CharField(
+        "Result kind",
+        max_length=20,
+        choices=ResultKind.choices,
+        help_text="What the result is. It never changes once saved.",
+    )
+    unit = models.ForeignKey(
+        Unit,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="components",
+        help_text="Numeric results only. Optional, for a value with no unit such as a ratio.",
+    )
+    decimals = models.PositiveSmallIntegerField(
+        "Decimal places",
+        null=True,
+        blank=True,
+        help_text=f"Numeric results only: the decimal places reported, 0 to {DECIMALS_MAX}.",
+    )
+    choice_list = models.ForeignKey(
+        ChoiceList,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="components",
+        help_text="Choice results only: the list the result is chosen from. It never changes "
+        "once saved.",
+    )
+    order = models.PositiveSmallIntegerField(
+        "Print order", help_text="Where the line is printed: lower numbers first."
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["test", "order", "code", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["test", "code"],
+                name="component_test_code",
+                violation_error_message="Another component of this test already uses this code.",
+            ),
+            models.UniqueConstraint(
+                F("test"),
+                Lower("name"),
+                condition=Q(is_active=True),
+                name="component_active_name",
+                violation_error_message="Another active component of this test has this name.",
+            ),
+            models.CheckConstraint(
+                condition=Q(code__regex=CODE_PATTERN),
+                name="component_code_format",
+                violation_error_message="Use capital letters, digits, hyphens and underscores in "
+                "the code.",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    kind=ResultKind.NUMERIC,
+                    choice_list__isnull=True,
+                    decimals__isnull=False,
+                    decimals__lte=DECIMALS_MAX,
+                )
+                | Q(
+                    kind=ResultKind.CHOICE,
+                    choice_list__isnull=False,
+                    unit__isnull=True,
+                    decimals__isnull=True,
+                )
+                | Q(
+                    kind=ResultKind.TEXT,
+                    choice_list__isnull=True,
+                    unit__isnull=True,
+                    decimals__isnull=True,
+                ),
+                name="component_kind_details",
+                violation_error_message="A numeric result has decimal places and may have a "
+                "unit; a choice result has a list; a text result has neither.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

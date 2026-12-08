@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's choice lists. Context (core.lists.list_response): page_obj (ChoiceList, each with
+active_values), filter_form (catalog.forms.StatusFilter), q, sort, per_page, active_filters and the
+toolbar context (inline, more, more_open, active, placeholder); can_keep_catalog
+(catalog.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:choice-list-create' %}">{% icon name="plus-lg" %}New choice list</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:choice-list-create' as create_url %}{% endif %}
+{% panel title="Choice lists" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter choice lists" grid="catalog.choice_lists" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="choice lists" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No choice lists are hidden by an invalid filter." no_results_title="No choice lists match these filters" empty_title="No choice lists yet" empty_body="Add the lists a choice result is chosen from, such as Negative or Positive, then their values." action_url=create_url action_label="New choice list" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.choice_lists" data-vr-grid-version="1" aria-labelledby="choice-lists-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Choice list" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Active values" asc="values" desc="-values" col="values" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for choice_list in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:choice-list-detail' choice_list.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ choice_list.name }}</a></th>
+          <td class="vr-id">{{ choice_list.code }}</td>
+          <td>{{ choice_list.active_values }}</td>
+          <td>{% if choice_list.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
