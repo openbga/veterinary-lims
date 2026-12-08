@@ -1,0 +1,100 @@
+{
+  "id": "catalog-section-detail",
+  "routes": [
+    "catalog:section-detail"
+  ],
+  "title": "Section",
+  "purpose": "See one section: its code, name, lead supervisor, status and recorded changes.",
+  "summary": "One section: its code, name and lead supervisor, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See who leads a section",
+      "steps": [
+        "Read [[Lead supervisor]] in the [[Section]] panel."
+      ]
+    },
+    {
+      "title": "Change a section or retire it",
+      "steps": [
+        "Select [[Edit section]], change the details and write the [[Reason for change]].",
+        "To retire it, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history under the [[Section]] panel: each entry shows who changed what, when, and the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit section]]; the server refuses other roles.",
+    "A retired section stays on the records that use it and is not offered for new ones.",
+    "A section's code never changes once saved.",
+    "If the lead's account has been deactivated, the page still names the lead and adds (account inactive).",
+    "The history lists each change with its reason and the values before and after."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the section is offered for new records. A retired section also shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Edit section",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Section panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The name staff and submitters use."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "Lead supervisor",
+          "description": "The account that leads the section, or No lead. An inactive lead account is shown with (account inactive)."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to this record, oldest first, with the person, the time, the reason and each changed field's value before and after. The first entry is titled with the record kind followed by added, later ones followed by changed. A record with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A section cannot be deleted, only retired: the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "catalog/templates/catalog/section_detail.html"
+  ]
+}

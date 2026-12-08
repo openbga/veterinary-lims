@@ -1,0 +1,112 @@
+{
+  "id": "catalog-specimen-type-detail",
+  "routes": [
+    "catalog:specimen-type-detail"
+  ],
+  "title": "Specimen type",
+  "purpose": "See one specimen type: its code, name, container, coolant, whether it can be divided, status and recorded changes.",
+  "summary": "One specimen type: its code, name, container, coolant and whether it can be divided, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See how a specimen type is handled",
+      "steps": [
+        "Read [[Container or tube]], [[Coolant]] and [[Can be divided]] in the [[Specimen type]] panel."
+      ]
+    },
+    {
+      "title": "Change a specimen type or retire it",
+      "steps": [
+        "Select [[Edit specimen type]], change the details and write the [[Reason for change]].",
+        "To retire it, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history under the [[Specimen type]] panel: each entry shows who changed what, when, and the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit specimen type]]; the server refuses other roles.",
+    "A retired specimen type stays on the records that use it and is not offered for new ones.",
+    "A specimen type's code never changes once saved, so records that name it keep meaning the same thing.",
+    "[[Can be divided]] means a specimen of this type can be divided into parts for several tests.",
+    "The history lists each change with its reason and the values before and after."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the specimen type is offered for new records. A retired specimen type also shows a notice that it stays on the records that use it and is not offered for new ones."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Coolant",
+          "description": "The coolant, repeated from the panel: None (ambient temperature), Cold packs or Dry ice."
+        },
+        {
+          "label": "Edit specimen type",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Specimen type panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The name submitters and staff use."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved. A specimen type's code can serve as the laboratory's local code for the specimen type in NAHLN HL7 messages (SPM-4, alternate identifier). That is why the code never changes. This is the basis only; it is not a claim of conformance."
+        },
+        {
+          "label": "Container or tube",
+          "description": "What the specimen arrives in, or Not recorded."
+        },
+        {
+          "label": "Coolant",
+          "description": "What the specimen travels on to the laboratory."
+        },
+        {
+          "label": "Can be divided",
+          "description": "Yes or No: whether a specimen of this type can be divided into parts for several tests."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to this record, oldest first, with the person, the time, the reason and each changed field's value before and after. The first entry is titled with the record kind followed by added, later ones followed by changed. A record with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A specimen type cannot be deleted, only retired: the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/views.py",
+    "catalog/forms.py",
+    "catalog/models.py",
+    "catalog/services.py",
+    "catalog/selectors.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0002_database_rules.py",
+    "catalog/seed.py",
+    "catalog/templates/catalog/specimen_type_detail.html"
+  ]
+}
