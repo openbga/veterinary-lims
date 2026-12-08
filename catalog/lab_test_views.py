@@ -459,6 +459,8 @@ def component_edit(request, pk, component_pk=None):
         )
     if request.method == "POST" and form.is_valid():
         cleaned = form.cleaned_data
+        in_force = Test.objects.filter(pk=test.pk).values_list("current_revision_id", flat=True)
+        before = in_force.get()
         try:
             if component:
                 lab_tests.update_component(actor=request.user, component_id=component.pk, **cleaned)
@@ -467,7 +469,13 @@ def component_edit(request, pk, component_pk=None):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Component saved. The test's next revision is in force.")
+            made = in_force.get() != before
+            messages.success(
+                request,
+                "Component saved. The test's next revision is in force."
+                if made
+                else "Component saved. No revision was made: what the test reports is unchanged.",
+            )
             return redirect(record_url)
     elif component and form.is_bound:
         _stale(form, Component, component.pk, lab_tests.COMPONENT_CHANGED)

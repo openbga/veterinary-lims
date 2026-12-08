@@ -1,0 +1,134 @@
+{
+  "id": "catalog-test-revision",
+  "routes": [
+    "catalog:test-revision"
+  ],
+  "title": "Test revision",
+  "purpose": "Read one revision of a test exactly as it was frozen: the test's details and its components in print order.",
+  "summary": "One revision of a test exactly as it was frozen: its details and the components it reported. A revision is never changed afterward.",
+  "tasks": [
+    {
+      "title": "See what a test reported at one point",
+      "steps": [
+        "Read [[Test as it was]] for the section, species, specimen types and note.",
+        "Read [[Components as they were]] for the lines it reported, in print order."
+      ]
+    },
+    {
+      "title": "Find out whether this is the revision in force",
+      "steps": [
+        "Look under the title: In force means this is the newest, and Earlier revision means a later one is in force."
+      ]
+    },
+    {
+      "title": "Go back to the test",
+      "steps": [
+        "Select the test's name in the breadcrumb to open its page and its other revisions."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Nothing on it can be edited. To change the test, edit it on its own page, which freezes a new revision.",
+    "The page shows the test as it was, not as it is now. Names are those at the time, even if the section, species, specimen type, unit or choice list has been renamed since.",
+    "A revision lists only the components that were active when it was made, so a retired component is missing from revisions made after it was retired.",
+    "Orders, once they exist, are made against the revision in force, and their results keep it. A later revision never changes an earlier one."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "In force / Earlier revision",
+          "description": "In force marks the test's newest revision, the one new orders are made against. Earlier revision marks one that a later revision has replaced; the page then shows a notice that orders made while this one was in force, and their results, keep it."
+        },
+        {
+          "label": "Made",
+          "description": "When the revision was made, as year-month-day and time, and the person whose change made it."
+        }
+      ]
+    },
+    {
+      "title": "Test as it was",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The test's name when the revision was made."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code. It never changes."
+        },
+        {
+          "label": "Section",
+          "description": "The name of the section that performed the test, as it read then."
+        },
+        {
+          "label": "Turnaround target",
+          "description": "The turnaround target then, or Not recorded."
+        },
+        {
+          "label": "Offered for species",
+          "description": "The species the test was offered for, or Every species when none was named."
+        },
+        {
+          "label": "Specimen types accepted",
+          "description": "The specimen types the test accepted then."
+        },
+        {
+          "label": "Note for submitters",
+          "description": "The note then, or None."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with the change that made this revision, or None given. Adding a test or a component asks for no reason."
+        }
+      ]
+    },
+    {
+      "title": "Components as they were",
+      "paragraphs": [
+        "Lists the test's active components as they were, in print order. A revision made before any component was added, or after every one was retired, says No components. Unlike the test's own page, nothing here links onward: a choice list is shown by the name it had then."
+      ],
+      "items": [
+        {
+          "label": "Order",
+          "description": "The print order the line had."
+        },
+        {
+          "label": "Component",
+          "description": "The name printed on reports then."
+        },
+        {
+          "label": "Code",
+          "description": "The component's code, unique within the test. It never changes."
+        },
+        {
+          "label": "Result kind",
+          "description": "Numeric, Choice from a list or Text."
+        },
+        {
+          "label": "Unit or list",
+          "description": "The unit's symbol for a numeric result, or the choice list's name for a choice result, as they read then, or a dash."
+        },
+        {
+          "label": "Decimal places",
+          "description": "The decimal places a numeric result was reported with, or a dash."
+        }
+      ]
+    },
+    {
+      "title": "Rules and consistency",
+      "paragraphs": [
+        "A revision is numbered from 1 for each test, and never changed or deleted: the database refuses an attempt to do either. A choice list's values are not part of a revision; they are kept on the list's own page. A number the test has no revision for answers as not found. Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The revision and the test's details are read together."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/revisions.py",
+    "catalog/models.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/test_revision.html"
+  ]
+}

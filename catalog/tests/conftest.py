@@ -126,8 +126,6 @@ def antibody_test(keeper, serology, serum, dog, mmol, pos_neg):
         kind=ResultKind.CHOICE,
         choice_list=pos_neg,
     )
-    add_component(
-        actor=keeper, test_id=test.pk, code="NOTE", name="Comment", kind=ResultKind.TEXT
-    )
+    add_component(actor=keeper, test_id=test.pk, code="NOTE", name="Comment", kind=ResultKind.TEXT)
     test.refresh_from_db()
     return test

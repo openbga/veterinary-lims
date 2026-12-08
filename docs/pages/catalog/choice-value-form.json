@@ -1,0 +1,127 @@
+{
+  "id": "catalog-choice-value-form",
+  "routes": [
+    "catalog:choice-value-create",
+    "catalog:choice-value-edit"
+  ],
+  "title": "Choice value form",
+  "purpose": "Add a value to a choice list, or change a value's label, order, abnormal flag and whether it is active.",
+  "summary": "Add an answer to a choice list or change one. Editing needs a reason and can retire the value. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a value",
+      "steps": [
+        "Enter the [[Label]] exactly as reports should print it, and a [[Code]] such as POS.",
+        "Tick [[Abnormal finding]] if the answer reports an abnormal finding, then select [[Add value]]. You return to the list's page."
+      ]
+    },
+    {
+      "title": "Correct a value's label",
+      "steps": [
+        "On the list's page, select the value's label.",
+        "Change the [[Label]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Change the order values are offered in",
+      "steps": [
+        "Open the value, change [[Order]] (lower numbers first), write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a value",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. Results that chose it keep it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The label is printed on reports exactly as written, so check its capitals. It must be unique among the list's active values, ignoring capitals.",
+    "A value's code is unique within its list and never changes once saved. A value stays in the list it was added to.",
+    "A retired list cannot get new values, and its values cannot be reactivated until the list is active again. They can still be corrected.",
+    "A list's values are not part of a test's revision, so adding or changing one freezes no revision.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the value after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Value, Finding and, when editing, Status and Change record. A value has no page of its own: saving returns to the list's page. Surrounding spaces are removed from the label before saving. A value's list never changes."
+      ],
+      "items": [
+        {
+          "label": "Label",
+          "description": "Required, up to 80 characters. Printed on reports exactly as written, for example Positive. Another active value of the same list cannot have the same label, ignoring capitals: saving is refused with Another active value of this list has this label."
+        },
+        {
+          "label": "Code",
+          "description": "Required when adding, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another value of the same list cannot use the same code, retired ones included: Another value of this list already uses this code. When editing, the code is shown and cannot be changed (A value's code never changes.), and the database refuses a change too."
+        },
+        {
+          "label": "Order",
+          "description": "Required, a whole number. Where the value is offered in the list: lower numbers first. A new value starts with the number after the list's last value. Numbers need not be unique."
+        },
+        {
+          "label": "Abnormal finding",
+          "description": "Tick when this value reports an abnormal finding, such as Positive. Unticked by default."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new value is active. Clear it to retire the value: results that chose it keep it, and it is no longer offered for new results. Reactivating a value of a retired list is refused with This choice list is retired. Reactivate it before adding or reactivating its values. Another active value with the same label also refuses a reactivation."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the value's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Add value",
+          "description": "On the new form. Saves and returns to the list's page with the message Value saved. If the list is retired, adding is refused with This choice list is retired. Reactivate it before adding or reactivating its values. The addition is audited with the person and time. No reason is asked for a new value."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the list's page with the message Value saved. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the list's page without saving."
+        },
+        {
+          "label": "List retired notice",
+          "description": "When the list is retired, the form shows a notice: its values can be corrected, but not added or reactivated until the list is active again."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored value is retired, the edit form shows a notice that results that chose it keep it and that it is not offered for new results."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the value changed after you opened the form, saving is refused with This value changed. Reload and review the current record."
+        },
+        {
+          "label": "History",
+          "description": "When editing, a History panel under the form lists the value's recorded changes with the reason, oldest first. The list's page lists them together with the list's own."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_test_forms.py",
+    "catalog/choice_lists.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/choice_value_form.html",
+    "templates/core/record_form.html"
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "catalog-test-list",
+  "routes": [
+    "catalog:test-list"
+  ],
+  "title": "Tests",
+  "purpose": "Find the tests the laboratory offers, with their section, species, specimen types and components, and open one to see its revisions and history.",
+  "summary": "The tests the laboratory offers, each with its section, the species it is offered for, the specimen types it accepts and how many components it reports. Open one to see its revisions.",
+  "tasks": [
+    {
+      "title": "Find a test",
+      "steps": [
+        "Type a name, code or component name in [[Search]] and select [[Apply]].",
+        "Select the test's name to open its page."
+      ]
+    },
+    {
+      "title": "Find the tests for one species",
+      "steps": [
+        "Set [[Species]] to the species and select [[Apply]]. Tests that name no species are offered for every species, so they are listed too."
+      ]
+    },
+    {
+      "title": "Find the tests a section performs or a specimen type accepts",
+      "steps": [
+        "Set [[Section]] and select [[Apply]].",
+        "To narrow by specimen type, select [[More filters]], set [[Specimen type]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Show only retired tests",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a test",
+      "steps": [
+        "Select [[New test]], fill in the form and select [[Create test]].",
+        "On the test's page, add the components its result reports."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New test]]; client portal accounts and accounts without a laboratory role are refused.",
+    "A test that names no species shows Every species, and a species filter keeps it, because it is offered for every species.",
+    "Search also looks at the names and codes of a test's components, so a test is found by a line it reports. A test that matches on several components is listed once.",
+    "Components counts only active components. A retired test stays in the list and on the records that use it, and is not offered for new orders.",
+    "A test is never deleted. Retire it from its edit form instead."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the test's name or code, or the name or code of any of its components (retired components included), ignoring case."
+        },
+        {
+          "label": "Section",
+          "description": "Shown next to the search: Any section, or one section. Keeps the tests that section performs. Retired sections are in the choices, so their tests can still be found."
+        },
+        {
+          "label": "Species",
+          "description": "Shown next to the search: Any species, or one species. Keeps the tests that name that species and the tests that name none, which are offered for every species."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired tests; Active or Retired keeps only tests with that setting."
+        },
+        {
+          "label": "More filters / Specimen type",
+          "description": "Opens the filter that is not shown next to the search: Any specimen type, or one specimen type. Keeps the tests that accept it. The panel opens by itself when a filter value is invalid."
+        },
+        {
+          "label": "New test",
+          "description": "Laboratory supervisors and Administrators create a test here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Test row link",
+          "description": "The test's name opens its page. The Tests link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Test",
+          "description": "The name submitters order by. The default sort is name, ascending. This column is always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code. Sortable."
+        },
+        {
+          "label": "Section",
+          "description": "The section that performs the test. Sortable by section name."
+        },
+        {
+          "label": "Species",
+          "description": "The species the test is offered for, or Every species when it names none. Not sortable."
+        },
+        {
+          "label": "Specimen types",
+          "description": "The specimen types the test accepts. Not sortable. Hidden by default on narrow screens until you show it in Columns."
+        },
+        {
+          "label": "Components",
+          "description": "The number of active components the test reports. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Turnaround",
+          "description": "The turnaround target as typed, or a dash when none is recorded. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all tests and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching tests, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Test column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No tests are hidden by an invalid filter. When nothing matches, the list says No tests match these filters; when the laboratory has none, it says No tests yet and offers New test to those who may add one.",
+        "A test names the species it is offered for, or none, which means every species. The Species filter treats a test that names none as offered for every species, so it appears for any species you choose."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_test_forms.py",
+    "catalog/selectors.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/test_list.html"
+  ]
+}

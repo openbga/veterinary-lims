@@ -1,0 +1,162 @@
+{
+  "id": "catalog-choice-list-detail",
+  "routes": [
+    "catalog:choice-list-detail"
+  ],
+  "title": "Choice list",
+  "purpose": "See one choice list: its values in the order they are offered, the components that use it and its recorded changes.",
+  "summary": "One choice list: its values in the order they are offered, the components that read from it, and its recorded changes. Supervisors and Administrators change it from here.",
+  "tasks": [
+    {
+      "title": "See the answers a list offers",
+      "steps": [
+        "Read the [[Values]] panel: each row shows its order, label and whether it is an abnormal finding."
+      ]
+    },
+    {
+      "title": "Add a value",
+      "steps": [
+        "Select [[Add value]] in the [[Values]] panel.",
+        "Fill in the form and select [[Add value]]."
+      ]
+    },
+    {
+      "title": "Change or retire a value",
+      "steps": [
+        "Select the value's label in the [[Values]] panel.",
+        "Change the details or clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Find out which tests use a list",
+      "steps": [
+        "Read the [[Used by]] panel and select a test's name to open it."
+      ]
+    },
+    {
+      "title": "Rename or retire a list",
+      "steps": [
+        "Select [[Edit choice list]], change the [[Name]] or clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit choice list]], [[Add value]] and the value links; the server refuses other roles.",
+    "A list's values are not part of a test's revision. A value you add or change does not freeze a new revision of the tests that use the list.",
+    "A list's code never changes, and neither does a value's code. A value stays in the list it was added to.",
+    "A retired value stays on the results that chose it and is not offered for new ones. A retired list cannot get new values until it is active again.",
+    "Nothing is deleted. Retire a list or a value instead."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the list is offered for new components. A retired list also shows a notice that it stays on the components that read from it and is not offered for new ones."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Active values",
+          "description": "How many of the list's values are active, in the header."
+        },
+        {
+          "label": "Edit choice list",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Choice list panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The name staff see when they choose the list for a component."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        }
+      ]
+    },
+    {
+      "title": "Values panel",
+      "paragraphs": [
+        "Lists the list's values, active first, then by order. The panel title shows how many there are, retired included. A value has no page of its own: its label opens its edit form for those who may change it. Other staff see the label as plain text."
+      ],
+      "items": [
+        {
+          "label": "Add value",
+          "description": "Opens the form to add a value. Shown to Laboratory supervisors and Administrators while the list is active. For a retired list those roles see Reactivate the list to add values instead."
+        },
+        {
+          "label": "Order",
+          "description": "Where the value is offered in the list: lower numbers first."
+        },
+        {
+          "label": "Label",
+          "description": "The answer as it is printed on reports."
+        },
+        {
+          "label": "Code",
+          "description": "The value's short code, unique within the list. It never changes."
+        },
+        {
+          "label": "Abnormal finding",
+          "description": "Yes when the value reports an abnormal finding, such as Positive; otherwise No."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. A retired value stays in the table and on the results that chose it."
+        }
+      ]
+    },
+    {
+      "title": "Used by panel",
+      "paragraphs": [
+        "Lists every component, retired ones included, that reads its values from this list, with its test. The test's name opens the test's page. A component is shown as Active only while both it and its test are active; otherwise Retired. When no component uses the list, the panel says Not used yet."
+      ],
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test the component belongs to."
+        },
+        {
+          "label": "Component",
+          "description": "The component's name."
+        },
+        {
+          "label": "Status",
+          "description": "Whether the component is active or retired. When its test is retired, (test retired) follows."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to the list and to its values, oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Choice list added, Choice list changed, Value added or Value changed, the last two followed by the value's label. A record with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, values, components and history are read together, so they agree with each other. A choice list or value cannot be deleted, only retired: the database refuses a deletion."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/choice_lists.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/choice_list_detail.html"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "catalog-choice-list-form",
+  "routes": [
+    "catalog:choice-list-create",
+    "catalog:choice-list-edit"
+  ],
+  "title": "Choice list form",
+  "purpose": "Add a choice list or change its name and whether it is active.",
+  "summary": "Add a choice list or change one. Editing needs a reason and can retire the list. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a choice list",
+      "steps": [
+        "Enter the [[Name]] and a [[Code]] such as POS-NEG, then select [[Create choice list]].",
+        "On the list's page, add its values."
+      ]
+    },
+    {
+      "title": "Rename a choice list",
+      "steps": [
+        "Change the [[Name]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a choice list",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. The list stays on the components that read from it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "The name must be unique among active lists, ignoring capitals. A retired list may share a name.",
+    "A list's values are changed from the list's page, not here. Retiring the list does not retire its values.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the list after you opened the form, saving is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Choice list and, when editing, Status and Change record. Surrounding spaces are removed from the name before saving. When editing, the page shows the code with the line A choice list's code never changes."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 80 characters. The name staff see when they choose the list for a component. Another active list cannot have the same name, ignoring capitals: saving is refused with Another active choice list already has this name."
+        },
+        {
+          "label": "Code",
+          "description": "New list only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit, for example POS-NEG. Letters typed in lower case are saved as capitals. Another list cannot use the same code: Another choice list already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new list is active. Clear it to retire the list: it stays on the components that read from it and is no longer offered for new ones. Reactivating is refused if another active list now has the name. Its values keep their own status."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the list's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create choice list",
+          "description": "On the new form. Saves, shows the message with the list's name followed by added. Add its values., and opens the list's page. The creation is audited with the person and time. No reason is asked for a new list."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the list's page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving. A list's values are not part of a test's revision, so no revision is frozen."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Choice lists list when adding, or to the list's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the list changed after you opened the form, saving is refused with This choice list changed. Reload and review the current record."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored list is retired, the edit form shows a notice that it stays on the components that read from it and is not offered for new ones."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The new choice list form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. The edit form does not."
+        },
+        {
+          "label": "History",
+          "description": "The list's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/lab_test_views.py",
+    "catalog/lab_test_forms.py",
+    "catalog/choice_lists.py",
+    "catalog/models.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0004_test_catalog_rules.py",
+    "catalog/templates/catalog/record_form.html",
+    "templates/core/record_form.html"
+  ]
+}

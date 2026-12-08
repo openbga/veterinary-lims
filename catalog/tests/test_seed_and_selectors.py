@@ -77,7 +77,8 @@ def test_the_demonstration_seed_shows_each_kind_with_one_retired(monkeypatch):
     assert not Unit.objects.exclude(ucum_code="").exists()  # the laboratory fills UCUM codes
     events = AuditEvent.objects.filter(object_type__startswith="catalog.")
     assert {event.actor.username for event in events} == {"demo_supervisor"}
-    assert events.filter(action__endswith=".updated").count() == len(RETIRED)
+    kinds = ("catalog.section", "catalog.specimentype", "catalog.unit")
+    assert events.filter(object_type__in=kinds, action__endswith=".updated").count() == len(RETIRED)
     counts = (Section.objects.count(), SpecimenType.objects.count(), Unit.objects.count())
     call_command("seed_demo", verbosity=0)  # a second run adds nothing
     assert (Section.objects.count(), SpecimenType.objects.count(), Unit.objects.count()) == counts
