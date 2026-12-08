@@ -3,9 +3,15 @@ audited services as the demonstration's laboratory supervisor. The product ships
 lists: they are the laboratory's own, and these show what a small catalog looks like. A few tests
 across sections, with numeric, choice and text components, some offered for every species and some
 for named ones; one test, one component and one choice value retired; one test changed after it
-was added, so that its earlier revision is kept. Components name their units by the symbol a report
-prints (catalog.units.unit_for_symbol refuses one the laboratory has not added).
+was added, so that its earlier revision is kept. Each test is added in its own savepoint, as the
+animals seed adds its examples: one the laboratory's own lists refuse (a starter species, section,
+specimen type or unit it names retired, renamed or missing) is skipped and leaves nothing behind.
+Components name their units by the symbol a report prints (catalog.units.unit_for_symbol refuses
+one the laboratory has not added).
 """
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from accounts.models import User
 from animals.models import Species
@@ -244,50 +250,78 @@ def seed_test_catalog(ctx):
     species = {animal.code: animal for animal in Species.objects.all()}
     tests = {}
     for spec in DEMO_TESTS:
-        test = create_test(
-            actor=actor,
-            code=spec["code"],
-            name=spec["name"],
-            section=sections[spec["section"]],
-            species=[species[code] for code in spec["species"]],
-            specimen_types=[specimen_types[code] for code in spec["specimen_types"]],
-            turnaround=spec["turnaround"],
-            submitter_note=spec["submitter_note"],
-            reason=REASON,
+        test = _example(
+            lambda spec=spec: _add_test(actor, spec, lists, sections, specimen_types, species)
         )
-        for code, name, kind, detail, decimals in spec["components"]:
-            add_component(
-                actor=actor,
-                test_id=test.pk,
-                code=code,
-                name=name,
-                kind=kind,
-                unit=unit_for_symbol(detail) if kind == N and detail else None,
-                decimals=decimals,
-                choice_list=lists[detail] if kind == C else None,
-                reason=REASON,
-            )
-        tests[test.code] = test
-
+        if test is not None:
+            tests[test.code] = test
     for test_code, component_code, changes, reason in CHANGES:
-        test = Test.objects.get(pk=tests[test_code].pk)
-        if component_code is None:
-            tests[test_code] = update_test(
-                actor=actor,
-                test_id=test.pk,
-                expected_revision=test.revision,
-                reason=reason,
-                **changes,
-            )
-        else:
-            component = test.components.get(code=component_code)
-            update_component(
-                actor=actor,
-                component_id=component.pk,
-                expected_revision=component.revision,
-                reason=reason,
-                **changes,
-            )
+        if test_code in tests:
+            _example(
+                lambda test_code=test_code, component_code=component_code, changes=changes,
+                reason=reason: _change(actor, tests, test_code, component_code, changes, reason)
+            )  # fmt: skip
     ctx.created["catalog_tests"] = {
         code: Test.objects.get(pk=test.pk) for code, test in tests.items()
     }
+
+
+def _example(step):
+    """Run one example in its own savepoint, as the animals seed does: its result, or None when
+    the laboratory's own lists refuse it (a starter species, section, specimen type or unit it
+    names retired, renamed or missing), which leaves nothing of it behind."""
+    try:
+        with transaction.atomic():
+            return step()
+    except ValidationError, KeyError:
+        return None
+
+
+def _add_test(actor, spec, lists, sections, specimen_types, species):
+    """One demonstration test with its components."""
+    test = create_test(
+        actor=actor,
+        code=spec["code"],
+        name=spec["name"],
+        section=sections[spec["section"]],
+        species=[species[code] for code in spec["species"]],
+        specimen_types=[specimen_types[code] for code in spec["specimen_types"]],
+        turnaround=spec["turnaround"],
+        submitter_note=spec["submitter_note"],
+        reason=REASON,
+    )
+    for code, name, kind, detail, decimals in spec["components"]:
+        add_component(
+            actor=actor,
+            test_id=test.pk,
+            code=code,
+            name=name,
+            kind=kind,
+            unit=unit_for_symbol(detail) if kind == N and detail else None,
+            decimals=decimals,
+            choice_list=lists[detail] if kind == C else None,
+            reason=REASON,
+        )
+    return test
+
+
+def _change(actor, tests, test_code, component_code, changes, reason):
+    """One change made after the tests are added, keeping the earlier revision."""
+    test = Test.objects.get(pk=tests[test_code].pk)
+    if component_code is None:
+        tests[test_code] = update_test(
+            actor=actor,
+            test_id=test.pk,
+            expected_revision=test.revision,
+            reason=reason,
+            **changes,
+        )
+    else:
+        component = test.components.get(code=component_code)
+        update_component(
+            actor=actor,
+            component_id=component.pk,
+            expected_revision=component.revision,
+            reason=reason,
+            **changes,
+        )

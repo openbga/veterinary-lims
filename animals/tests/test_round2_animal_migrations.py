@@ -24,7 +24,13 @@ LATEST = "0005_species_and_breed_keep_their_ids"
 
 
 def migrate(target):
-    MigrationExecutor(connection).migrate([("animals", target)])
+    executor = MigrationExecutor(connection)
+    if target == LATEST:
+        # Every app forward again: unapplying animals also unapplies the test catalog's
+        # migrations that depend on it (empty, they unapply), and those must come back too.
+        executor.migrate(executor.loader.graph.leaf_nodes())
+    else:
+        executor.migrate([("animals", target)])
 
 
 def applied_animal_migrations():
@@ -274,8 +280,12 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env):
     assert old_event is not None
     try:
         # Round two, ruling 3: the refusal stops at 0005, so nothing was unapplied and the reset
-        # needs no recovery first.
-        with pytest.raises(DatabaseError, match="Refusing to unapply animals.0005"):
+        # needs no recovery first. With the test catalog (whose tables name species) seeded, its
+        # own guard on 0004 refuses first, the same way, before anything is unapplied.
+        with pytest.raises(
+            DatabaseError,
+            match=r"Refusing to unapply animals\.0005|catalog\.0004_test_catalog_rules cannot be",
+        ):
             migrate(None)
         assert {TABLES, RULES, LATEST} <= applied_animal_migrations()
         assert seed_state() == baseline
