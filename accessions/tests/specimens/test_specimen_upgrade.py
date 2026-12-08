@@ -1,7 +1,8 @@
 """Migrations 0003 and 0004 on the way up and down: an accession database from before them
-upgrades and takes specimens; reversing either is refused while a specimen, a rejection reason or
-an audit event of one exists, including one being written while the reverse starts; an empty
-database reverses cleanly."""
+upgrades and takes specimens; reversing either is refused while any record of the accessions app
+(an accession, a specimen, a rejection reason) or an audit event of one exists, including one being
+written while the reverse starts, and the refusal leaves every migration of the app applied; an
+empty database reverses cleanly."""
 
 import threading
 import time
@@ -13,7 +14,7 @@ from django.db.migrations.executor import MigrationExecutor
 
 from accessions.models import Accession
 from accessions.specimen_models import RejectionReason, Specimen
-from accessions.specimens import add_specimen
+from accessions.specimens import add_specimen, create_rejection_reason
 from core.audit import record_event
 
 WAIT = 15
@@ -74,9 +75,11 @@ def test_accessions_from_before_upgrade_and_take_specimens(restore, receive, rex
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("kept", ["specimen", "reason", "event"])
-def test_reversing_is_refused_while_anything_is_kept(restore, add, sup, kept):
-    if kept == "specimen":
+@pytest.mark.parametrize("kept", ["accession", "specimen", "reason", "event"])
+def test_reversing_is_refused_while_anything_is_kept(restore, receive, rex, add, sup, kept):
+    if kept == "accession":
+        receive(animals=[rex])
+    elif kept == "specimen":
         add()
     elif kept == "reason":
         RejectionReason.objects.create(code="LEAKED", label="Leaked")
@@ -88,9 +91,13 @@ def test_reversing_is_refused_while_anything_is_kept(restore, add, sup, kept):
             cursor.execute("ALTER TABLE accessions_rejectionreason DISABLE TRIGGER USER")
             cursor.execute("DELETE FROM accessions_rejectionreason")
             cursor.execute("ALTER TABLE accessions_rejectionreason ENABLE TRIGGER USER")
-    with pytest.raises(DatabaseError, match="manage.py migrate"):
+    before = applied()
+    with pytest.raises(DatabaseError, match="Accession records or their history exist"):
         migrate([("accessions", "0003_specimens_and_rejection_reasons")])
-    assert applied()[-1] == "0004_specimen_database_rules"
+    assert applied() == before
+    with pytest.raises(DatabaseError, match="manage.py migrate"):
+        migrate([BEFORE])
+    assert applied() == before
 
 
 @pytest.mark.django_db(transaction=True)
@@ -129,8 +136,10 @@ def _waiting(pid):
 
 
 def race(add, *, commit):
-    """A specimen saved in a transaction kept open; the reverse of 0004 started meanwhile and seen
-    waiting; then the writer commits or rolls back. Returns the reverse's error, or None."""
+    """A record written in a transaction kept open (`add`: a rejection reason, which needs no
+    accession, so a rolled-back one leaves the database empty); the reverse of 0004 started
+    meanwhile and seen waiting; then the writer commits or rolls back. Returns the reverse's error,
+    or None."""
     added, release = threading.Event(), threading.Event()
     pids = {}
 
@@ -171,6 +180,11 @@ def race(add, *, commit):
         return reverse.result(WAIT)
 
 
+@pytest.fixture
+def add_reason(sup):
+    return lambda: create_rejection_reason(actor=sup, code="HAEMOLYSED", label="Haemolysed")
+
+
 @pytest.mark.django_db(transaction=True)
 def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore, add):
     outcome = race(add, commit=True)
@@ -180,6 +194,14 @@ def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore,
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_specimen_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(restore, add):
-    assert race(add, commit=False) is None
+def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, add_reason):
+    outcome = race(add_reason, commit=True)
+    assert outcome is not None and "manage.py migrate" in str(outcome)
+    assert RejectionReason.objects.count() == 1
+    assert applied()[-1] == "0004_specimen_database_rules"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_reason_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(restore, add_reason):
+    assert race(add_reason, commit=False) is None
     assert applied()[-1] == "0003_specimens_and_rejection_reasons"

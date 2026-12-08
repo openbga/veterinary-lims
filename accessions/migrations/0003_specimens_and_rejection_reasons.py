@@ -8,23 +8,30 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
-# Refuse dropping the tables while anything of them is kept: first hold both tables (a writer under
-# way finishes first, and none starts), then look. Plain SQL, self-contained; the last operation,
-# so the first run on the way down.
+# Refuse the reverse while any record of the accessions app is kept, not only this migration's own:
+# the app is never left part-way down (0002's guard refuses the same, later). First hold every
+# table of the app, in the order its writers take them (a writer under way finishes first, and
+# none starts), then look. Plain SQL, self-contained; the last operation, so the first run on the
+# way down.
 GUARD = """
 DO $$
 BEGIN
-    LOCK TABLE accessions_specimen, accessions_rejectionreason IN ACCESS EXCLUSIVE MODE;
-    IF EXISTS (SELECT 1 FROM accessions_specimen)
+    LOCK TABLE accessions_accession, accessions_subject, accessions_accessionsettings,
+        accessions_accessioncounter, accessions_rejectionreason, accessions_specimen
+        IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM accessions_accession)
+        OR EXISTS (SELECT 1 FROM accessions_subject)
+        OR EXISTS (SELECT 1 FROM accessions_accessionsettings)
+        OR EXISTS (SELECT 1 FROM accessions_accessioncounter)
         OR EXISTS (SELECT 1 FROM accessions_rejectionreason)
-        OR EXISTS (
-            SELECT 1 FROM core_auditevent
-            WHERE object_type IN ('accessions.specimen', 'accessions.rejectionreason')
-        )
+        OR EXISTS (SELECT 1 FROM accessions_specimen)
+        OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'accessions.%')
     THEN
-        RAISE EXCEPTION 'Specimens, rejection reasons or their history exist: this migration is '
-            'not reversed while they are kept. Run manage.py migrate to keep them.'
-            USING ERRCODE = 'check_violation';
+        RAISE EXCEPTION 'Accession records or their history exist (accessions, their animals, '
+            'specimens, rejection reasons, the numbering settings or counter): this migration is '
+            'not reversed while they are kept. Nothing of the accessions app was changed; a '
+            'migration of another app unapplied before this refusal is applied again by running '
+            '"manage.py migrate".' USING ERRCODE = 'check_violation';
     END IF;
 END;
 $$;
