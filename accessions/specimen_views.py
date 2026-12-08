@@ -227,7 +227,9 @@ def specimen_add(request, pk):
             messages.success(
                 request, f"Specimen {specimen.code} recorded: {specimen.get_decision_display()}."
             )
-            return redirect(record_url)
+            # The accession's page itself, not its panel's fragment: the dialog opened from that
+            # page reloads it only for another address.
+            return redirect("accessions:detail", pk=accession.pk)
     return _render_kept(
         request,
         "accessions/specimen_form.html",
