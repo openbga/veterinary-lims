@@ -7,6 +7,39 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
+# Unapplying this migration drops the test catalog's tables, but their audit events stay (they are
+# append-only), and tables made again number their rows from 1: the history of a dropped test would
+# show on a new one with the same id. So the reverse is refused while any row of these tables, or
+# any audit event of a test, component, choice list or value, exists; an empty database reverses
+# cleanly. The last operation, so on the reverse it runs first, before any table is dropped. Plain
+# SQL on purpose, as in 0001: nothing here depends on application code that may change later.
+REFUSE_WHILE_KEPT = """
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM catalog_test)
+        OR EXISTS (SELECT 1 FROM catalog_test_species)
+        OR EXISTS (SELECT 1 FROM catalog_test_specimen_types)
+        OR EXISTS (SELECT 1 FROM catalog_testrevision)
+        OR EXISTS (SELECT 1 FROM catalog_component)
+        OR EXISTS (SELECT 1 FROM catalog_choicelist)
+        OR EXISTS (SELECT 1 FROM catalog_choicevalue)
+        OR EXISTS (
+            SELECT 1 FROM core_auditevent
+            WHERE object_type IN (
+                'catalog.test', 'catalog.component', 'catalog.choicelist', 'catalog.choicevalue'
+            )
+        )
+    THEN
+        RAISE EXCEPTION 'catalog.0003_test_catalog cannot be unapplied: the database holds tests, '
+            'components, choice lists or values, or the recorded history of one. Dropping the '
+            'tables would keep that history and attach it to new records with the same ids. Run '
+            '"manage.py migrate catalog" to apply the catalog migrations again.'
+            USING ERRCODE = 'object_in_use';
+    END IF;
+END
+$$;
+"""
+
 
 class Migration(migrations.Migration):
     dependencies = [
@@ -111,7 +144,7 @@ class Migration(migrations.Migration):
                     "submitter_note",
                     models.TextField(
                         blank=True,
-                        help_text="Optional. Collection or shipping instructions submitters read with the test.",
+                        help_text="Optional. Collection or shipping instructions submitters read with the test. Do not put a person's contact details here.",
                         max_length=1000,
                         verbose_name="Note for submitters",
                     ),
@@ -448,4 +481,5 @@ class Migration(migrations.Migration):
                 violation_error_message="Use capital letters, digits, hyphens and underscores in the code.",
             ),
         ),
+        migrations.RunSQL(migrations.RunSQL.noop, REFUSE_WHILE_KEPT),
     ]
