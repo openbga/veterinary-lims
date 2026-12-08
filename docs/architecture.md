@@ -492,7 +492,9 @@ of a component's test, kind or choice list and of a choice value's list, any del
 to a revision, a current revision that is another test's, earlier, or none, and, at commit, a test
 that does not point at its newest revision. Unapplying 0004 or 0003 is refused while any of these
 tables holds a row or any audit event of a test, component, list or value exists; an empty
-database unapplies cleanly. A component's unit is one of the laboratory's units, never free text;
+database unapplies cleanly. Each guard first locks those tables `ACCESS EXCLUSIVE`, so a
+transaction still writing to them is waited for and what it commits is counted, and the lock lasts
+until the drop. A component's unit is one of the laboratory's units, never free text;
 a seed or an import names it by its exact symbol, refused when unknown or retired
 (`catalog.units.unit_for_symbol`). Decimal places and print orders are whole numbers: a fractional
 one is refused, never rounded. A choice list's values are not part of a revision: a value added is

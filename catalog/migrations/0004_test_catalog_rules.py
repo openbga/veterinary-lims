@@ -44,9 +44,17 @@ def refuse_while_kept(migration):
     reads application code."""
     rows = "\n        OR ".join(f"EXISTS (SELECT 1 FROM {table})" for table in TABLES)
     kinds = ", ".join(f"'{kind}'" for kind in OBJECT_TYPES)
+    tables = ", ".join(TABLES)
     return f"""
 DO $$
 BEGIN
+    -- Wait for any transaction writing to these tables, then count what it committed: without
+    -- the lock, a test or list added in a transaction still open would not be seen here, the
+    -- triggers would be dropped once it ends, and its committed record would be left without its
+    -- rules. (Its audit event is written in the same transaction as its row, so holding these
+    -- tables holds it too.) The migration's transaction keeps the lock until it ends, so nothing
+    -- is written between this check and the drop.
+    LOCK TABLE {tables} IN ACCESS EXCLUSIVE MODE;
     IF {rows}
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type IN ({kinds}))
     THEN

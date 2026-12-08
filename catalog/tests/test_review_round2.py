@@ -32,7 +32,8 @@ def triggers():
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal "
-            "AND tgrelid::regclass::text LIKE 'catalog_%%' ORDER BY tgname"
+            "AND tgrelid::regclass::text = ANY(%s) ORDER BY tgname",
+            [sorted(CATALOG_TABLES)],  # this item's tables; the test catalog's have their own
         )
         return [row[0] for row in cursor.fetchall()]
 
@@ -40,7 +41,8 @@ def triggers():
 def applied():
     return sorted(
         MigrationRecorder(connection)
-        .migration_qs.filter(app="catalog")
+        # This item's migrations; the test catalog's (0003, 0004) follow on a later branch.
+        .migration_qs.filter(app="catalog", name__in=("0001_initial", "0002_database_rules"))
         .values_list("name", flat=True)
     )
 
@@ -119,7 +121,7 @@ def test_history_of_only_one_kind_with_every_row_truncated_refuses_the_reverse(o
     ROWS["unit"]()
     history_event(object_type)
     with connection.cursor() as cursor:
-        cursor.execute("TRUNCATE catalog_section, catalog_specimentype, catalog_unit")
+        cursor.execute("TRUNCATE catalog_section, catalog_specimentype, catalog_unit CASCADE")
     try:
         with pytest.raises(DatabaseError, match=REFUSED):
             migrate([("catalog", None)])
@@ -182,7 +184,9 @@ def test_question_the_window_after_a_refused_unapply_and_migrate_restoring_it(
         with pytest.raises(IntegrityError), transaction.atomic():
             Section.objects.filter(pk=section.pk).update(code="AGAIN")
         with pytest.raises(IntegrityError), transaction.atomic():
-            Section.objects.filter(pk=section.pk).delete()
+            # A DELETE straight to the table: the ORM's collector would first look for tests that
+            # point at the section, in a table the refused migrate has already unapplied.
+            Section.objects.filter(pk=section.pk)._raw_delete(connection.alias)
     finally:
         migrate()
 

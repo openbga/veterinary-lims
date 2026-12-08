@@ -139,4 +139,5 @@ def test_a_section_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(m
         assert not AuditEvent.objects.filter(object_type__startswith="catalog.").exists()
     finally:
         migrate()
-    assert applied() == ["0001_initial", "0002_database_rules"] and len(triggers()) == 6
+    # This item's two migrations (the test catalog's follow them on a later branch).
+    assert applied()[:2] == ["0001_initial", "0002_database_rules"] and len(triggers()) >= 6

@@ -16,6 +16,15 @@ from django.db import migrations, models
 REFUSE_WHILE_KEPT = """
 DO $$
 BEGIN
+    -- Wait for any transaction writing to these tables, then count what it committed: without
+    -- the lock, a test or list added in a transaction still open would not be seen here, the drop
+    -- would wait for that transaction, and the tables would go with a committed record whose audit
+    -- event stays. (Its audit event is written in the same transaction as its row, so holding these
+    -- tables holds it too.) The migration's transaction keeps the lock until it ends, so nothing
+    -- is written between this check and the drop.
+    LOCK TABLE catalog_test, catalog_test_species, catalog_test_specimen_types,
+        catalog_testrevision, catalog_component, catalog_choicelist, catalog_choicevalue
+        IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM catalog_test)
         OR EXISTS (SELECT 1 FROM catalog_test_species)
         OR EXISTS (SELECT 1 FROM catalog_test_specimen_types)
