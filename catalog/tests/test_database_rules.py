@@ -46,7 +46,8 @@ def test_the_orm_paths_are_refused_too(serology, serum, mmol):
 
 def test_the_constraints_refuse_malformed_values(serology, serum, mmol):
     refused(
-        "INSERT INTO catalog_section (code, name, is_active, revision) VALUES ('bad code', 'X', true, 1)"
+        "INSERT INTO catalog_section (code, name, is_active, revision)"
+        " VALUES ('bad code', 'X', true, 1)"
     )
     refused(
         "INSERT INTO catalog_specimentype (code, name, container, coolant, divisible, is_active,"
