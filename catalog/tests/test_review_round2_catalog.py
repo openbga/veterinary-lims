@@ -858,7 +858,10 @@ def test_every_way_down_with_one_list_reaches_0004s_guard_first_and_changes_noth
         # reference intervals' 0006 and 0005 (empty here, so they unapply, and their trigger on
         # catalog_component goes); take them down first so the plan and the state compared are
         # this item's. migrate() below applies them again.
-        migrate([("catalog", "0004_test_catalog_rules")])
+        # Orders also depend on catalog 0004. Remove their migrations before reading the plan.
+        migrate(
+            [("accessions", "0004_specimen_database_rules"), ("catalog", "0004_test_catalog_rules")]
+        )
         executor = MigrationExecutor(connection)
         plan = [(m.app_label, m.name) for m, _ in executor.migration_plan([target])]
         assert plan[0] == ("catalog", "0004_test_catalog_rules"), plan
