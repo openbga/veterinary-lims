@@ -19,7 +19,8 @@
       "title": "Add a specimen",
       "steps": [
         "In the [[Specimens]] panel select [[Add specimen]].",
-        "Fill in the specimen, how it arrived and the decision, then select [[Record specimen]]. It appears in the panel with its identifier."
+        "Fill in the specimen, how it arrived and the decision, then select [[Record specimen]]. It appears in the panel with its identifier.",
+        "For material made in the laboratory, open the parent in [[Specimens]] and select [[Add derived specimen]]."
       ]
     },
     {
@@ -46,7 +47,7 @@
   ],
   "good_to_know": [
     "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
-    "Client services staff, Technologists, Supervisors and Administrators see [[Add specimen]] and the order buttons in [[Orders]], and not once cancelled. Only an accepted specimen takes tests.",
+    "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
@@ -172,7 +173,7 @@
       "items": [
         {
           "label": "Specimens",
-          "description": "The specimens recorded on the accession, in their order on it, with a count. The note above the table says a rejected or undecided specimen takes no tests and that a collection date is shown where it differs from the accession's. A specimen is never removed from the accession."
+          "description": "All received and derived specimens on this accession, with a count. Each received specimen and its entire branch appear together. Siblings are listed in the order their identifiers were issued."
         },
         {
           "label": "Add specimen",
@@ -184,7 +185,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The specimen's identifier, linked to its page: the accession number, a hyphen and its place on the accession, for example 26-000123-1. It is never changed or given again."
+          "description": "The identifier opens the specimen. Received specimens are numbered within the accession. A derived identifier adds a dot and a number to its parent’s identifier. Its row shows its kind and its parent. Demonstration specimens are labelled."
         },
         {
           "label": "Animal (specimens)",
@@ -199,16 +200,16 @@
           "description": "How many tubes, cups, jars or bags it came in."
         },
         {
-          "label": "Collected",
-          "description": "The specimen's own collection date when it differs from the accession's; otherwise As the accession."
+          "label": "Collected or made",
+          "description": "For a received specimen, its own collection date when different from the accession’s, otherwise As the accession. For a derived specimen, Made followed by the date the laboratory made it."
         },
         {
           "label": "On arrival",
-          "description": "The coolant as it was found on arrival, with each container problem (Broken, Leaked, Unlabelled, Wrong tube) as a warning mark below it."
+          "description": "The coolant as it was found on arrival, with each container problem (Broken, Leaked, Unlabelled, Wrong tube) as a warning mark below it. Containers and On arrival show a dash for derived specimens."
         },
         {
-          "label": "Decision",
-          "description": "Not decided yet, Accepted, Accepted with a deviation or Rejected, as a mark, with the rejection reason below it for a rejected specimen. Accepted, with or without a deviation, can take tests; a rejected or undecided specimen cannot."
+          "label": "Receipt decision",
+          "description": "The receipt decision with the rejection reason when rejected. A derived row shows Source specimen and the decision on the received specimen. Only an accepted source, including one with a deviation, can provide material for testing."
         }
       ]
     },
@@ -217,11 +218,11 @@
       "items": [
         {
           "label": "Orders",
-          "description": "Every test ordered on the accession's specimens, cancelled ones too, by specimen and then in the order they were placed, with a count. A note says tests are ordered on an accepted specimen and an order is cancelled with a reason before its results are entered. An order is never removed."
+          "description": "Every test ordered on this accession’s received and derived specimens, including cancelled orders. Each order names the specimen on which it was placed."
         },
         {
           "label": "Order tests on",
-          "description": "One button for each specimen that may take tests, followed by its identifier. Opens the form to order tests on it. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled, for accepted specimens and those accepted with a deviation only. Not shown to other roles; the server refuses their requests too."
+          "description": "A button for each specimen eligible for testing. Client services staff, Technologists, Laboratory supervisors and Administrators can order on a specimen that was accepted, including with a deviation, or on material made from it, while the accession is open."
         },
         {
           "label": "Test (orders)",

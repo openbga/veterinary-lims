@@ -71,7 +71,7 @@ def accession_orders(accession):
     """Every order of `accession` (an Accession or its id), cancelled ones too, by specimen and
     then in the order they were placed."""
     return with_order_details(OrderedTest.objects.filter(accession_id=_id(accession))).order_by(
-        "specimen__sequence", "pk"
+        "specimen__sequence", "specimen_id", "pk"
     )
 
 

@@ -7,6 +7,9 @@ role. The caller has checked the reader (accounts.roles.require_staff on staff p
 page reads specimens in this item.
 """
 
+from collections import defaultdict
+from typing import NamedTuple
+
 from django.db.models import Q
 
 from .models import Status
@@ -32,20 +35,59 @@ def with_details(queryset):
 
 
 def accession_specimens(accession):
-    """The specimens of `accession` (an Accession or its id), in their order on it."""
-    return with_details(Specimen.objects.filter(accession_id=_id(accession))).order_by("sequence")
+    """All specimens of this accession, in sibling sequence within each parent."""
+    return with_details(Specimen.objects.filter(accession_id=_id(accession))).order_by(
+        "parent_id", "sequence"
+    )
+
+
+class SpecimenLineage(NamedTuple):
+    specimen: Specimen
+    ancestors: tuple[Specimen, ...]
+    children: tuple[Specimen, ...]
+
+    @property
+    def received(self):
+        """The received specimen carrying the receipt decision for this branch."""
+        return self.ancestors[0] if self.ancestors else self.specimen
+
+    @property
+    def parent(self):
+        return self.ancestors[-1] if self.ancestors else None
+
+
+def specimens_with_lineage(accession):
+    """One accession (instance or id) in report print order, read in one query.
+
+    Each SpecimenLineage contains the specimen with its details, all ancestors from received
+    specimen to immediate parent, and its direct children. Print each received specimen followed
+    by its complete branch, in numeric sibling order. The caller authorizes access to the record.
+    """
+    children = defaultdict(list)
+    for specimen in accession_specimens(accession):
+        children[specimen.parent_id].append(specimen)
+    rows = []
+    stack = [(specimen, ()) for specimen in reversed(children[None])]
+    while stack:
+        specimen, ancestors = stack.pop()
+        branch = tuple(children[specimen.pk])
+        rows.append(SpecimenLineage(specimen, ancestors, branch))
+        path = (*ancestors, specimen)
+        stack.extend((child, path) for child in reversed(branch))
+    return rows
 
 
 def orderable_specimens(accession=None):
     """The specimens that may take tests: accepted, or accepted with a deviation, on an accession
     that is not cancelled; of `accession` (an Accession or its id) when given. A pending or
-    rejected specimen takes none."""
-    queryset = Specimen.objects.filter(decision__in=TESTABLE).exclude(
+    rejected specimen takes none. A derived specimen follows its source: a parent with children
+    stays testable, as enforced by the database."""
+    queryset = Specimen.objects.filter(Q(decision__in=TESTABLE) | Q(parent__isnull=False)).exclude(
         accession__status=Status.CANCELLED
     )
     if accession is not None:
         queryset = queryset.filter(accession_id=_id(accession))
-    return with_details(queryset).order_by("accession_id", "sequence")
+    return with_details(queryset).order_by("accession_id", "parent_id", "sequence")
 
 
 def rejected_specimens(accession):

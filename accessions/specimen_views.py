@@ -35,7 +35,14 @@ from .specimen_forms import (
     RejectionReasonForm,
     SpecimenForm,
 )
-from .specimen_models import ContainerProblem, CoolantState, Decision, RejectionReason, Specimen
+from .specimen_models import (
+    ContainerProblem,
+    CoolantState,
+    Decision,
+    DerivedKind,
+    RejectionReason,
+    Specimen,
+)
 from .specimen_permissions import (
     CORRECT_ROLES,
     REASON_ROLES,
@@ -45,7 +52,7 @@ from .specimen_permissions import (
     require_specimen_corrector,
     require_specimen_recorder,
 )
-from .specimen_selectors import accession_specimens, with_details
+from .specimen_selectors import specimens_with_lineage
 from .specimens import (
     CANCELLED,
     CONFLICT,
@@ -120,7 +127,7 @@ def specimen_panel(accession, roles):
     this inside its one_reading): the specimens in their order, and whether the reader may
     record one."""
     held = roles["user_roles"]
-    specimens = list(accession_specimens(accession))
+    specimens = specimens_with_lineage(accession)
     return {
         "specimens": specimens,
         "can_record_specimens": bool(held.intersection(RECORD_ROLES))
@@ -135,6 +142,8 @@ def specimen_panel(accession, roles):
 # --- History ------------------------------------------------------------------------------------
 
 LABELS = {
+    "kind": "Kind",
+    "made_on": "Date made",
     "animal": "Animal",
     "specimen_type_code": "Specimen type",
     "containers": "Containers",
@@ -150,6 +159,8 @@ LABELS = {
     "rejection_note": "Note on the rejection",
 }
 TITLES = {
+    "specimen.derived": "Derived specimen recorded",
+    "specimen.derived_corrected": "Derived specimen corrected",
     "specimen.added": "Specimen recorded",
     "specimen.decided": "Decision recorded",
     "specimen.corrected": "Specimen corrected",
@@ -161,6 +172,8 @@ def _value(name, value):
         return "—"
     if isinstance(value, bool):
         return "Yes" if value else "No"
+    if name == "kind":
+        return dict(DerivedKind.choices).get(value, value)
     if name == "coolant_state":
         return CoolantState(value).label if value in CoolantState.values else value
     if name == "decision":
@@ -183,7 +196,7 @@ def _type_name(state, names):
     return state.get("specimen_type_name") or names.get(code, code)
 
 
-def _specimen_history(specimen):
+def _specimen_history(specimen, parent):
     events = list(
         AuditEvent.objects.filter(object_type="accessions.specimen", object_id=str(specimen.pk))
         .select_related("actor")
@@ -194,7 +207,7 @@ def _specimen_history(specimen):
     for event in events:
         before, after = event.before or {}, event.after or {}
         changes = []
-        if event.action in ("specimen.corrected", "specimen.decided"):
+        if event.action in ("specimen.corrected", "specimen.decided", "specimen.derived_corrected"):
             for name, label in LABELS.items():
                 if name not in after or before.get(name) == after.get(name):
                     continue
@@ -206,6 +219,11 @@ def _specimen_history(specimen):
         if event.action == "specimen.added":
             decision = _value("decision", after.get("decision"))
             detail = f"{after.get('code')}: {decision}."
+        elif event.action == "specimen.derived":
+            detail = (
+                f"{_value('kind', after.get('kind'))} of {parent.display_code}, made "
+                f"{after.get('made_on')}. Specimen type: {_type_name(after, names)}."
+            )
         entries.append(
             {
                 "title": TITLES.get(event.action, event.action),
@@ -278,28 +296,34 @@ def specimen_detail(request, pk):
         reader = reading_account(request)
         require_staff(reader)
         roles = menu_reading(request, reader)
-        specimen = get_object_or_404(with_details(Specimen.objects.all()), pk=pk)
+        accession_id = get_object_or_404(Specimen.objects.only("accession_id"), pk=pk).accession_id
+        lineage = next(
+            entry for entry in specimens_with_lineage(accession_id) if entry.specimen.pk == pk
+        )
+        specimen = lineage.specimen
         accession = specimen.accession
         held = roles["user_roles"]
         open_ = not accession.is_cancelled
         context = {
-            "page_title": specimen.code,
+            "page_title": specimen.display_code,
             "specimen": specimen,
             "accession": accession,
             "accession_url": _accession_url(accession),
             "crumbs": [
                 ("Accessions", reverse("accessions:list")),
                 (accession.number, _accession_url(accession)),
-                (specimen.code, None),
+                (specimen.display_code, None),
             ],
             "can_decide": open_ and specimen.is_pending and bool(held.intersection(RECORD_ROLES)),
+            "can_derive": open_ and specimen.is_testable and bool(held.intersection(RECORD_ROLES)),
             "can_correct": open_ and bool(held.intersection(CORRECT_ROLES)),
             # The labels item: a rejected specimen takes no label (labels.services).
             "can_print_labels": open_
             and specimen.decision != Decision.REJECTED
             and bool(held.intersection(RECORD_ROLES)),
+            "lineage": lineage,
             "cancelled_notice": CANCELLED,
-            "history": _specimen_history(specimen),
+            "history": _specimen_history(specimen, lineage.parent),
             **specimen_order_panel(specimen, roles),  # the order tests item's panel
             **identifier_panel(specimen, roles),  # external_ids: identifiers of other systems
             **roles,
@@ -313,6 +337,7 @@ def _specimen_for_change(pk):
             "accession", "subject__animal", "specimen_type", "rejection_reason"
         ),
         pk=pk,
+        parent__isnull=True,
     )
     return specimen, specimen.accession
 

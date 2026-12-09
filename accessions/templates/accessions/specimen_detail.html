@@ -8,14 +8,18 @@ statement, or the rejection reason and note), and its change history. Context
 animal, type, reason and accounts), accession, accession_url, can_decide, can_correct, can_print_labels (the labels item),
 crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reason, changes, detail).
 {% endcomment %}
-{% block title %}{{ specimen.code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
+{% block title %}{{ specimen.display_code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% include "accessions/_decision.html" with plain=True %}</li>
+  {% if specimen.parent_id %}<li>{{ specimen.get_kind_display }}</li>{% else %}<li>{% include "accessions/_decision.html" with plain=True %}</li>{% endif %}
   <li>{{ specimen.specimen_type.name }}</li>
   <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_print_labels %}<a class="btn btn-outline-secondary" href="{% url 'labels:accession' accession.pk %}?specimen={{ specimen.pk }}">{% icon name="printer" %}Print labels</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct specimen</a>{% endif %}{% if can_decide %}<a class="btn btn-primary" href="{% url 'accessions:specimen-decide' specimen.pk %}">Record decision</a>{% endif %}{% endblock %}
+{% block page_actions %}
+  {% if can_print_labels %}<a class="btn btn-outline-secondary" href="{% url 'labels:accession' accession.pk %}?specimen={{ specimen.pk }}">{% icon name="printer" %}Print labels</a>{% endif %}
+  {% if can_correct %}{% if specimen.parent_id %}<a class="btn btn-outline-secondary" href="{% url 'accessions:derived-correct' specimen.pk %}">Correct derived specimen</a>{% else %}<a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct specimen</a>{% endif %}{% endif %}
+  {% if can_decide %}<a class="btn btn-primary" href="{% url 'accessions:specimen-decide' specimen.pk %}">Record decision</a>{% elif can_derive %}<a class="btn btn-primary" href="{% url 'accessions:derived-add' specimen.pk %}">{% icon name="plus-lg" %}Add derived specimen</a>{% endif %}
+{% endblock %}
 {% block content %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Cancelled" %}{{ cancelled_notice }}{% endnotice %}
@@ -29,18 +33,25 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
   {% fill lead %}
   {% panel title="Specimen" heading_id="specimen-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Specimen identifier" class="vr-id" value=specimen.code %}
+      {% fact label="Specimen identifier" class="vr-id vr-id-wrap" value=specimen.display_code %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.animal.label }}</a> <span class="vr-muted">{{ specimen.subject.species.common_name }}</span>{% endfact %}
       {% fact label="Specimen type" %}<a href="{% url 'catalog:specimen-type-detail' specimen.specimen_type.pk %}">{{ specimen.specimen_type.name }}</a>{% if not specimen.specimen_type.is_active %} <span class="vr-muted">(retired)</span>{% endif %}{% endfact %}
+      {% if specimen.parent_id %}
+      {% fact label="Kind" value=specimen.get_kind_display %}
+      {% fact label="Date made" %}<time datetime="{{ specimen.made_on|date:'Y-m-d' }}">{{ specimen.made_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Receipt decision of source" %}{% include "accessions/_decision.html" with specimen=lineage.received plain=True only %} on <a class="vr-id" href="{% url 'accessions:specimen-detail' lineage.received.pk %}">{{ lineage.received.code }}</a>{% endfact %}
+      {% else %}
       {% fact label="Containers" value=specimen.containers %}
       {% fact label="Collection date" %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">(the accession's)</span>{% endif %}{% endfact %}
       {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
+      {% endif %}
       {% fact label="Recorded by" value=specimen.created_by.get_full_name|default:specimen.created_by.username %}
     </dl>
   {% endpanel %}
   {% endfill %}
 
+{% if not specimen.parent_id %}
 {% panel title="On arrival" heading_id="arrival-heading" class="mb-3" %}
   <dl class="vr-facts">
     {% fact label="Coolant on arrival" value=specimen.get_coolant_state_display %}
@@ -66,6 +77,8 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
   </dl>
 {% endpanel %}
 
+{% endif %}
+{% include "accessions/_lineage_panel.html" with lineage=lineage only %}
 {% include "accessions/_orders_panel.html" with on_specimen=True %}
 
 {% include "external_ids/_identifiers_panel.html" %}
@@ -75,4 +88,4 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
-{% block record_foot %}{% record_foot identifier=specimen.code %}{% endblock %}
+{% block record_foot %}{% record_foot identifier=specimen.display_code %}{% endblock %}

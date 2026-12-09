@@ -4,8 +4,8 @@
     "accessions:specimen-detail"
   ],
   "title": "Specimen",
-  "purpose": "See one specimen: its identifier, animal, type, condition on arrival, receipt decision and every decision and correction with its reason.",
-  "summary": "One specimen with its identifier, how it arrived, the receipt decision and the history of every decision and correction with its reason.",
+  "purpose": "See a specimen, its source and the material made from it, its orders and its change history.",
+  "summary": "Trace a specimen from receipt through the material made from it. Check the receipt decision on a received specimen or the kind and date made on a derived specimen.",
   "tasks": [
     {
       "title": "Check how a specimen arrived and what was decided",
@@ -24,7 +24,7 @@
     {
       "title": "Correct a specimen",
       "steps": [
-        "Select [[Correct specimen]], change what was recorded wrongly and write the [[Reason for correction]].",
+        "Choose [[Correct specimen]] or [[Correct derived specimen]], change the detail and write the [[Reason for correction]].",
         "Select [[Save corrections]]. The change and your reason appear in the history."
       ]
     },
@@ -36,17 +36,18 @@
       ]
     },
     {
-      "title": "See what changed and why",
+      "title": "Trace or record a derived specimen",
       "steps": [
-        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
+        "Follow a specimen identifier in [[Lineage]] to its record. The sources start with the received specimen and end with the immediate parent.",
+        "On the parent, select [[Add derived specimen]]. Choose the kind and specimen type, enter the date made and save."
       ]
     }
   ],
   "good_to_know": [
     "Every staff role can read this page. Only Client services staff, Technologists, Supervisors and Administrators see [[Record decision]], and only while the specimen is not decided yet.",
     "Only Client services staff, Supervisors and Administrators see [[Correct specimen]]. A cancelled accession's specimens cannot be decided or corrected.",
-    "The identifier never changes and is not given to another specimen, even when the specimen is rejected.",
-    "A rejected specimen and one not decided yet take no tests. A specimen with a test ordered and not cancelled cannot be rejected until the order is cancelled.",
+    "A derived specimen keeps its own type, identifier and orders. Its animal and eligibility for testing come from the specimen received.",
+    "A rejected or undecided specimen takes no tests. Once a specimen has derived material, staff cannot reject it or change its animal.",
     "A correction keeps the earlier values and your reason in the history. A decided specimen is not put back to not decided."
   ],
   "sections": [
@@ -55,7 +56,7 @@
       "items": [
         {
           "label": "Page header",
-          "description": "Shows the specimen identifier, its decision as a pill (Not decided yet, Accepted, Accepted with a deviation or Rejected), the specimen type and the accession number. The breadcrumb runs Accessions, the accession number, then the specimen identifier; the accession number links back to the accession's Specimens panel."
+          "description": "Shows the identifier, specimen type and accession. Received specimens show the receipt decision. Derived specimens show the kind. Demonstration specimens are labelled beside their identifiers."
         },
         {
           "label": "Print labels",
@@ -76,6 +77,14 @@
         {
           "label": "Rejected and Not decided yet notices",
           "description": "A rejected specimen shows a notice that it takes no tests and that the report lists it with the reason. A specimen not decided yet shows a notice that it takes no tests until it is accepted."
+        },
+        {
+          "label": "Add derived specimen",
+          "description": "Client services staff, Technologists, Laboratory supervisors and Administrators can record material made from this specimen when its received source was accepted, including with a deviation, and the accession is open."
+        },
+        {
+          "label": "Correct derived specimen",
+          "description": "Client services staff, Laboratory supervisors and Administrators can correct the kind, specimen type or date made on an open accession. A correction needs a reason."
         }
       ]
     },
@@ -87,7 +96,7 @@
       "items": [
         {
           "label": "Specimen identifier",
-          "description": "The accession number, a hyphen and the specimen's place on the accession, for example 26-000123-1. It is never changed or given again."
+          "description": "A received specimen has the accession number followed by its place on the accession. A derived specimen has its parent’s identifier followed by a dot and its place among that parent’s children. Each identifier stays with the specimen."
         },
         {
           "label": "Accession",
@@ -116,6 +125,14 @@
         {
           "label": "Recorded by",
           "description": "The account that recorded the specimen."
+        },
+        {
+          "label": "Kind and Date made",
+          "description": "For material made by the laboratory, the kind of preparation and the laboratory date when it was made."
+        },
+        {
+          "label": "Receipt decision of source",
+          "description": "The decision on the received specimen, linked by its identifier. Open it for the condition on arrival, any deviation and its report statement."
         }
       ]
     },
@@ -158,6 +175,22 @@
           "label": "Note on the rejection",
           "description": "Shown for Rejected: what was found and what the client was told."
         }
+      ],
+      "paragraphs": [
+        "These panels appear on the received specimen. Derived specimens have no independent receipt decision."
+      ]
+    },
+    {
+      "title": "Lineage",
+      "items": [
+        {
+          "label": "Source specimens",
+          "description": "The received specimen first, then each preparation leading to the immediate parent. Each identifier links to its record with its type and, for a preparation, its kind. A received specimen shows Received with the accession."
+        },
+        {
+          "label": "Derived specimens",
+          "description": "The immediate children of this specimen in the order their identifiers were issued. Follow a child to see what was made from it. An empty list reads None recorded."
+        }
       ]
     },
     {
@@ -165,11 +198,11 @@
       "items": [
         {
           "label": "Orders",
-          "description": "Every test ordered on this specimen, cancelled ones too, as placed, with a count. A note says tests are ordered on an accepted specimen and an order is cancelled with a reason before its results are entered. An order is never removed. An empty panel says No tests ordered yet."
+          "description": "Every test ordered directly on this specimen, including cancelled orders, in the order they were placed. To see tests on a source or child, open its record from Lineage. An empty panel says No tests ordered yet."
         },
         {
           "label": "Order tests",
-          "description": "Opens the form to order tests on this specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators only when the specimen is accepted or accepted with a deviation and the accession is not cancelled. Not shown to other roles; the server refuses their requests too. The empty state offers the same action to those who may use it."
+          "description": "Opens the order form for this specimen. Client services staff, Technologists, Laboratory supervisors and Administrators can order on an open accession if the received specimen was accepted, including with a deviation. A derived specimen has its own orders, using its own specimen type and its animal’s species."
         },
         {
           "label": "Test, Priority, Asked for by, Ordered, Status",
@@ -190,7 +223,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Specimen recorded with the identifier and the decision at that time. Later entries are Decision recorded or Specimen corrected and list each changed detail from its earlier value to its new one. A dash means nothing was recorded. A specimen type is shown by its name, a collection date as a day. With nothing recorded it says No recorded changes. A specimen type is named as it was called at the time of the change. A correction of the accession's collection date onto the specimen's own date appears as Specimen corrected, with the accession's reason."
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Specimen recorded with the identifier and the decision at that time. Later entries are Decision recorded or Specimen corrected and list each changed detail from its earlier value to its new one. A dash means nothing was recorded. A specimen type is shown by its name, a collection date as a day. With nothing recorded it says No recorded changes. A specimen type is named as it was called at the time of the change. A correction of the accession's collection date onto the specimen's own date appears as Specimen corrected, with the accession's reason. A derived specimen starts with Derived specimen recorded and shows each correction under Derived specimen corrected with its reason and changed values."
         },
         {
           "label": "Deviation, statement and note in the history",
@@ -224,6 +257,9 @@
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
     "external_ids/templates/external_ids/_identifiers_panel.html",
-    "labels/views.py"
+    "labels/views.py",
+    "accessions/derived.py",
+    "accessions/specimen_selectors.py",
+    "accessions/templates/accessions/_lineage_panel.html"
   ]
 }

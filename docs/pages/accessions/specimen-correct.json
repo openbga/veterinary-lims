@@ -24,7 +24,8 @@
     {
       "title": "Move a specimen to another animal",
       "steps": [
-        "Choose another [[Animal]] of the accession, write the reason and select [[Save corrections]]."
+        "Choose another [[Animal]] of the accession, write the reason and select [[Save corrections]].",
+        "A specimen with derived material keeps its animal. To review the relationship, open Lineage on the specimen’s page."
       ]
     }
   ],
@@ -45,7 +46,7 @@
       "items": [
         {
           "label": "Animal",
-          "description": "Required. One of the accession's animals. Choosing another moves the specimen to that animal. The collection date is then checked against that animal's date of birth as copied on receipt."
+          "description": "Required. One of the accession's animals. Choosing another moves the specimen to that animal. The collection date is then checked against that animal's date of birth as copied on receipt. Once the specimen has derived material, changing the animal is refused."
         },
         {
           "label": "Specimen type",
@@ -69,7 +70,7 @@
         },
         {
           "label": "Decision",
-          "description": "Required. Accepted, Accepted with a deviation or Rejected. Not decided yet is offered only while the specimen is not decided yet; choosing it for a decided specimen is refused with A decided specimen is not put back to undecided."
+          "description": "Required. Accepted, Accepted with a deviation or Rejected. Not decided yet is offered only while the specimen is not decided yet; choosing it for a decided specimen is refused with A decided specimen is not put back to undecided. Rejection is refused if the specimen has derived material."
         },
         {
           "label": "Deviation",
