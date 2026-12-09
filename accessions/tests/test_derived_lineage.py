@@ -65,6 +65,7 @@ def test_report_lineage_reads_one_accession_in_numeric_tree_order(
         assert rows[3].parent == grandchild and rows[3].received == first
         assert rows[3].children == ()
         for row in rows:
+            assert row.specimen.parent is row.parent
             for one in (row.specimen, *row.ancestors, *row.children):
                 assert one.specimen_type.name and one.subject.animal.number
                 assert one.subject.species.common_name and one.accession.number

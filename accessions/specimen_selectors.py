@@ -73,7 +73,9 @@ def specimens_with_lineage(accession):
         branch = tuple(children[specimen.pk])
         rows.append(SpecimenLineage(specimen, ancestors, branch))
         path = (*ancestors, specimen)
-        stack.extend((child, path) for child in reversed(branch))
+        for child in reversed(branch):
+            child.parent = specimen  # The FK can use the parent already in this reading.
+            stack.append((child, path))
     return rows
 
 
