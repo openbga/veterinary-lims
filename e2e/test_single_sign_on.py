@@ -26,12 +26,23 @@ ACCOUNT_BUTTON = re.compile(r"^(Demo |E2E |Account)")
 PAGE_URL = re.compile(r"/account/single-sign-on/$")
 
 
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args):
+    """The provider double serves https with a certificate authority of its own, which the browser
+    is not told about: its certificate errors are ignored (the application itself checks it)."""
+    return {**browser_context_args, "ignore_https_errors": True}
+
+
 @pytest.fixture
-def provider(settings):
+def provider(settings, monkeypatch, live_server):
     """A running provider whose page shows a Continue link (a person's step there), configured as
-    the application's single sign-on provider; stopped and forgotten after the test."""
+    the application's single sign-on provider; stopped and forgotten after the test. The
+    application trusts the provider's own certificate authority, and its public address (from which
+    the redirect address is built) is the test server's."""
     sso.reset()
     with Provider() as running:
+        monkeypatch.setenv("REQUESTS_CA_BUNDLE", running.ca_file)
+        settings.PUBLIC_URL = live_server.url
         settings.SINGLE_SIGN_ON = True
         settings.OIDC_ISSUER = running.issuer
         settings.OIDC_CLIENT_ID = CLIENT_ID

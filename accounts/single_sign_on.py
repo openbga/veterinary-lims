@@ -78,7 +78,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.debug import sensitive_variables
 
 from .models import AccountSession, SignInEvent, SignInFactor, SingleSignOnLink
-from .single_sign_on_settings import secure_url
+from .single_sign_on_settings import loopback_http, secure_url
 
 logger = logging.getLogger("veterinary_lims.signin")
 
@@ -88,9 +88,13 @@ PENDING_SECONDS = 600
 LEEWAY_SECONDS = 60
 # The checked discovery document is used this long, then read again.
 DISCOVERY_SECONDS = 24 * 60 * 60
-# After a failed discovery, requests wait this long before the provider is asked again, so an
-# unreachable provider does not hold a server process for the whole timeout on every request.
+# After the provider could not be used (discovery, the keys or the token: no answer in time, no
+# connection, a redirect, a server error or an answer too large), sign-ins and links wait this long
+# before it is asked again, so an unreachable provider does not hold a server process for the
+# whole time budget on every request.
 RETRY_SECONDS = 30
+# The largest answer read from the provider; a larger one counts as the provider being unavailable.
+RESPONSE_BYTES = 1024 * 1024
 # Asymmetric signature algorithms only: a symmetric one would make the client secret a signing key
 # (anyone holding it could make a token). RS256 is the one every provider supports (OpenID Connect
 # Core 1.0 section 15.1).
@@ -155,11 +159,17 @@ NOT_YOURS = "Linking was started in another session or for another account. Star
 STAFF_ONLY = "Single sign-on is for laboratory staff accounts."
 SHARED = "This is a shared demonstration account. It cannot be linked to single sign-on."
 CHANGED_MEANWHILE = "The link changed while this page was open. Look at it again and start again."
+UNLINK_ENDED = "The link shown was already ended, so nothing was unlinked. " + NOT_LINKED
 ISOLATION = "Single sign-on can be changed only at READ COMMITTED."
 
 
 class ProviderUnavailable(Exception):  # noqa: N818 - named for what happened
-    """The provider's discovery, keys or token endpoint could not be used."""
+    """The provider's discovery, keys or token endpoint could not be used. `step` is a fixed word
+    for the sign-in log: discovery, keys, token, request or waiting (a back-off under way)."""
+
+    def __init__(self, message="", step="provider"):
+        super().__init__(message)
+        self.step = step
 
 
 class Refused(Exception):  # noqa: N818
@@ -206,31 +216,143 @@ def allowed_hosts():
     return {host for host in (issuer, *settings.OIDC_ENDPOINT_HOSTS) if host}
 
 
+def _loopback_allowed():
+    """Plain http on this machine's loopback address: only with DEBUG on, and only for a provider
+    whose issuer is itself such an address (accounts.single_sign_on_settings)."""
+    return bool(settings.DEBUG) and loopback_http(settings.OIDC_ISSUER)
+
+
 def endpoint_allowed(url):
     """Whether this application may send a request, or a browser, to `url` for the provider."""
-    return secure_url(url) and urlsplit(url).hostname in allowed_hosts()
+    return (
+        secure_url(url, loopback=_loopback_allowed()) and urlsplit(url).hostname in allowed_hosts()
+    )
+
+
+def _outage(step):
+    """The provider could not be used: it is not asked again for RETRY_SECONDS."""
+    _unavailable_until[_key()] = time.monotonic() + RETRY_SECONDS
+    return ProviderUnavailable("The provider could not be used.", step=step)
+
+
+def _read_body(response, deadline):
+    """The answer's body, read before `deadline` (time.monotonic()) and at most RESPONSE_BYTES;
+    raises requests.Timeout or requests.ConnectionError otherwise. Each read waits at most the time
+    left (the socket's timeout is set before it), so connecting, waiting for the answer and
+    reading it take OIDC_TIMEOUT_SECONDS in all."""
+    import requests
+    from urllib3.exceptions import HTTPError, ReadTimeoutError
+
+    encoding = response.headers.get("Content-Encoding", "").strip().lower()
+    if encoding not in ("", "identity"):
+        raise requests.ConnectionError("The provider sent a compressed answer.")
+    declared = response.headers.get("Content-Length", "")
+    if declared.isascii() and declared.isdigit() and int(declared) > RESPONSE_BYTES:
+        raise requests.ConnectionError("The provider's answer is too large.")
+    raw = response.raw
+    chunks, size = [], 0
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise requests.Timeout("The provider's answer took too long.")
+        connection_ = getattr(raw, "connection", None) or getattr(raw, "_connection", None)
+        sock = getattr(connection_, "sock", None)
+        if sock is not None:
+            sock.settimeout(max(remaining, 0.01))
+        try:
+            reader = getattr(raw, "read1", None) or raw.read
+            chunk = reader(64 * 1024, decode_content=False)
+        except (ReadTimeoutError, TimeoutError) as exc:
+            raise requests.Timeout("The provider's answer took too long.") from exc
+        except (HTTPError, OSError) as exc:
+            raise requests.ConnectionError("The provider's answer was cut off.") from exc
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > RESPONSE_BYTES:
+            raise requests.ConnectionError("The provider's answer is too large.")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _bounded(session):
+    """`session` with every request to the provider bounded: OIDC_TIMEOUT_SECONDS in all (connect,
+    the answer's headers and its body together) and at most RESPONSE_BYTES of an uncompressed
+    body. Returns the session."""
+    from requests.adapters import HTTPAdapter
+    from urllib3.util import Timeout
+
+    class BoundedAdapter(HTTPAdapter):
+        def send(self, request, stream=False, timeout=None, verify=True, cert=None, proxies=None):
+            budget = settings.OIDC_TIMEOUT_SECONDS
+            deadline = time.monotonic() + budget
+            response = super().send(
+                request,
+                stream=True,
+                timeout=Timeout(connect=budget, read=budget, total=budget),
+                verify=verify,
+                cert=cert,
+                proxies=proxies,
+            )
+            try:
+                response._content = _read_body(response, deadline)
+            finally:
+                response.close()
+            return response
+
+    adapter = BoundedAdapter()
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers["Accept-Encoding"] = "identity"
+    return session
 
 
 def _session_class():
+    import requests
     from authlib.integrations.requests_client import OAuth2Session
 
     class ProviderSession(OAuth2Session):
-        """Every request to the provider (discovery, keys, the token): only to an allowed host,
-        with the timeout, and never following a redirect (a redirect answer is refused)."""
+        """Every request to the provider's keys and token endpoint: only to an allowed host, never
+        following a redirect, bounded in time and size (_bounded). No answer in time, no
+        connection, a redirect, a server error or an answer too large is an outage (_outage)."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            _bounded(self)
 
         def request(self, method, url, withhold_token=False, auth=None, **kwargs):
+            step = "token" if method.upper() == "POST" else "keys"
             if not endpoint_allowed(url):
-                raise ProviderUnavailable("The address is not one of the provider's hosts.")
+                raise ProviderUnavailable("Not one of the provider's addresses.", step=step)
             kwargs["allow_redirects"] = False
             kwargs["timeout"] = settings.OIDC_TIMEOUT_SECONDS
-            response = super().request(
-                method, url, withhold_token=withhold_token, auth=auth, **kwargs
-            )
-            if 300 <= response.status_code < 400:
-                raise ProviderUnavailable("The provider answered with a redirect.")
+            try:
+                response = super().request(
+                    method, url, withhold_token=withhold_token, auth=auth, **kwargs
+                )
+            except (requests.Timeout, requests.ConnectionError) as exc:
+                raise _outage(step) from exc
+            if 300 <= response.status_code < 400 or response.status_code >= 500:
+                raise _outage(step)
             return response
 
     return ProviderSession
+
+
+def _without_exchange_details(record):
+    return record.levelno > logging.DEBUG
+
+
+def quiet_library_logging():
+    """Authlib writes the PKCE verifier to its log at DEBUG level when it makes a request: its
+    exchange logging is switched off, whatever level the deployment's logging asks for (called
+    from accounts.apps). The filter sits on the logger that writes it, so a level set later on
+    another logger cannot let the line through."""
+    for name in ("authlib.integrations.base_client.sync_app", "authlib"):
+        library = logging.getLogger(name)
+        if _without_exchange_details not in library.filters:
+            library.addFilter(_without_exchange_details)
+    logging.getLogger("authlib").setLevel(logging.INFO)
 
 
 # The discovery keys the client uses. Everything else in the document is dropped, so that a key
@@ -285,44 +407,43 @@ def _key():
 
 @sensitive_variables()
 def client():
-    """The provider's client with its checked discovery document; raises ProviderUnavailable."""
+    """The provider's client with its checked discovery document; raises ProviderUnavailable,
+    also for RETRY_SECONDS after the provider could not be used (_outage)."""
     import requests
     from authlib.integrations.django_client import DjangoIntegration, DjangoOAuth2App
 
     if not configured():
-        raise ProviderUnavailable("Single sign-on is not configured.")
+        raise ProviderUnavailable("Single sign-on is not configured.", step="configuration")
     key = _key()
+    if _unavailable_until.get(key, 0) > time.monotonic():
+        raise ProviderUnavailable("The provider was unavailable a moment ago.", step="waiting")
     found = _clients.get(key)
     if found is not None and time.monotonic() - found.checked_at < DISCOVERY_SECONDS:
         return found
     with _lock:
+        if _unavailable_until.get(key, 0) > time.monotonic():
+            raise ProviderUnavailable("The provider was unavailable a moment ago.", step="waiting")
         found = _clients.get(key)
         if found is not None and time.monotonic() - found.checked_at < DISCOVERY_SECONDS:
             return found
-        if _unavailable_until.get(key, 0) > time.monotonic():
-            raise ProviderUnavailable("The provider was unavailable a moment ago.")
         url = settings.OIDC_ISSUER.rstrip("/") + "/.well-known/openid-configuration"
         try:
             if not endpoint_allowed(url):
                 raise ProviderUnavailable("The issuer is not an address this application uses.")
-            response = requests.get(
-                url,
-                headers={"Accept": "application/json"},
-                timeout=settings.OIDC_TIMEOUT_SECONDS,
-                allow_redirects=False,
-            )
-            response.raise_for_status()
+            with _bounded(requests.Session()) as session:
+                response = session.get(
+                    url,
+                    headers={"Accept": "application/json"},
+                    timeout=settings.OIDC_TIMEOUT_SECONDS,
+                    allow_redirects=False,
+                )
             if response.status_code != 200:
                 raise ProviderUnavailable("The discovery document was not returned.")
             kept = checked_metadata(response.json())
+            if kept is None:
+                raise ProviderUnavailable("The discovery document does not describe OIDC_ISSUER.")
         except Exception as exc:
-            _unavailable_until[key] = time.monotonic() + RETRY_SECONDS
-            logger.warning("signin.sso_unavailable step=discovery error=%s", type(exc).__name__)
-            raise ProviderUnavailable("Discovery failed.") from exc
-        if kept is None:
-            _unavailable_until[key] = time.monotonic() + RETRY_SECONDS
-            logger.warning("signin.sso_unavailable step=discovery error=document")
-            raise ProviderUnavailable("The discovery document does not describe OIDC_ISSUER.")
+            raise _outage("discovery") from exc
 
         class App(DjangoOAuth2App):
             client_cls = _session_class()
@@ -379,8 +500,9 @@ def begin(purpose, redirect_uri, **context):
         or "response_type=code" not in url
         or not created.get("code_verifier")
     ):
-        logger.warning("signin.sso_unavailable step=request")
-        raise ProviderUnavailable("The request would not use the code flow with PKCE.")
+        raise ProviderUnavailable(
+            "The request would not use the code flow with PKCE.", step="request"
+        )
     pending = {
         "purpose": purpose,
         "state": created["state"],
@@ -413,6 +535,32 @@ def answered(pending, params):
         and pending.get("purpose") in (SIGN_IN, LINK)
         and 0 <= timezone.now().timestamp() - started <= PENDING_SECONDS
     )
+
+
+def claim(pending):
+    """Claim the answer to `pending` (answered()) once, across every request and server process:
+    True for the first request that claims it, False for any other, even one that read the same
+    browser session before the first wrote it. Kept in the shared cache (a row with a unique key, a
+    keyed digest of the state) for as long as the request could still be answered."""
+    from django.core.cache import cache
+
+    return cache.add(
+        f"single_sign_on:answered:{pending['state']}",
+        True,
+        timeout=PENDING_SECONDS + LEEWAY_SECONDS,
+    )
+
+
+def discard_sign_in(request):
+    """Forget every sign-in under way in this browser (for a browser not signed in): the request at
+    the provider, allauth's sign-in waiting at a later step (the authenticator, say) and the steps
+    it recorded, so that a refused answer leaves nothing to resume."""
+    from allauth.account.internal.flows.login import clear_authentication_records
+    from allauth.account.internal.stagekit import clear_login
+
+    request.session.pop(PENDING_KEY, None)
+    clear_login(request)
+    clear_authentication_records(request)
 
 
 def _only_this_client(claims, value):
@@ -488,9 +636,20 @@ def identity(pending, params):
     ):
         raise Refused(_text(REFUSED), "auth_time")
     subject = claims.get("sub")
-    if not isinstance(subject, str) or not subject.strip() or len(subject) > SUBJECT_LIMIT:
+    if not valid_subject(subject):
         raise Refused(_text(REFUSED), "subject")
     return Identity(settings.OIDC_ISSUER, subject, _label(claims, subject))
+
+
+def valid_subject(subject):
+    """A subject as OpenID Connect Core 1.0 section 2 defines it: 1 to 255 ASCII characters (the
+    database holds the same limit, migration 0004), and not blank."""
+    return (
+        isinstance(subject, str)
+        and 1 <= len(subject) <= SUBJECT_LIMIT
+        and subject.isascii()
+        and bool(subject.strip())
+    )
 
 
 def _label(claims, subject):
@@ -526,25 +685,23 @@ def signs_in(link):
     return link is not None and link.unlinked_at is None and link.issuer == settings.OIDC_ISSUER
 
 
-def is_staff_account(user):
-    """A staff account that single sign-on serves: active, not a client portal account, not the
-    scheduled jobs' account."""
-    from jobs.actor import is_system_account
-
-    return bool(user.is_active and user.client_id is None and not is_system_account(user))
-
-
 def link_refusal(user):
-    """Why `user` (as read now) cannot link or keep linking, as a message, or None."""
-    if not user.is_active or user.client_id is not None:
-        return STAFF_ONLY
+    """Why `user`, as read now, may not use single sign-on, as a message, or None. The one rule for
+    making a link (start_link, link), for the account the provider's answer names (account_for) and
+    for the session that answer starts (signing_in): an active staff account (not a client portal
+    account), not the scheduled jobs' account, not a shared demonstration account."""
     from jobs.actor import is_system_account
 
-    if is_system_account(user):
+    if not user.is_active or user.client_id is not None or is_system_account(user):
         return STAFF_ONLY
     if user.credentials_locked:
         return SHARED
     return None
+
+
+def is_staff_account(user):
+    """Whether `user`, as read now, may use single sign-on (link_refusal finds nothing)."""
+    return link_refusal(user) is None
 
 
 def _writable():

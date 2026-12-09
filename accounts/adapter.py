@@ -110,6 +110,26 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
             request.__dict__.pop("vr_sign_in_factor", None)
             request.__dict__.pop("vr_sign_in_link", None)
 
+    def post_login(self, request, user, **kwargs):
+        # A sign-in through single sign-on whose session started ended (accounts.sessions.
+        # start_session: the link ended, or the account was deactivated or is no longer one single
+        # sign-on serves, while the authenticator was asked for): this answer itself returns to
+        # sign-in with the one refusal message, and the browser keeps no signed-in session.
+        if getattr(request, "vr_single_sign_on_refused", False):
+            from django.conf import settings
+            from django.contrib import messages
+            from django.contrib.auth.models import AnonymousUser
+            from django.http import HttpResponseRedirect
+            from django.shortcuts import resolve_url
+
+            from .single_sign_on import NOT_SIGNED_IN
+
+            request.session.flush()
+            request.user = AnonymousUser()
+            messages.error(request, NOT_SIGNED_IN)
+            return HttpResponseRedirect(resolve_url(settings.LOGIN_URL))
+        return super().post_login(request, user, **kwargs)
+
     def pre_login(self, request, user, **kwargs):
         # The scheduled jobs' account (jobs.actor) never signs in, even if someone activates it
         # and gives it a password in the admin console: a person's actions would otherwise be

@@ -233,7 +233,8 @@ OIDC_ENDPOINT_HOSTS = [host for host in OIDC_ENDPOINT_HOSTS if host]
 OIDC_SECOND_FACTOR_AT_PROVIDER = (
     os.environ.get("OIDC_SECOND_FACTOR_AT_PROVIDER", "false").strip().lower() == "true"
 )
-# Seconds to wait for each request to the provider (discovery, keys, the token).
+# Seconds each request to the provider (discovery, keys, the token) may take in all: connecting,
+# waiting for the answer and reading it.
 OIDC_TIMEOUT_SECONDS = 10
 SINGLE_SIGN_ON = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET)
 if SINGLE_SIGN_ON:
@@ -245,6 +246,7 @@ if SINGLE_SIGN_ON:
         auth_method=OIDC_TOKEN_AUTH_METHOD,
         prompt=OIDC_PROMPT,
         hosts=OIDC_ENDPOINT_HOSTS,
+        debug=DEBUG,
     )
 elif OIDC_ISSUER or OIDC_CLIENT_ID or OIDC_CLIENT_SECRET:
     raise RuntimeError("Single sign-on needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET.")

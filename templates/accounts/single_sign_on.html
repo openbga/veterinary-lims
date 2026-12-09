@@ -9,11 +9,15 @@ name), link (the open SingleSignOnLink or None), link_signs_in (it was made with
 configured now), second_factor_at_provider (OIDC_SECOND_FACTOR_AT_PROVIDER), pending_minutes (how
 long a link request lasts), shared (a shared demonstration account: shown, never changed),
 continue_url (after Link your account: the provider's address, an ordinary link because the
-site's form-action policy keeps form submissions on this site), form (LinkForm or UnlinkForm:
+site's form-action policy keeps form submissions on this site), stale (why a form sent from a page
+drawn before the link changed did nothing), form (LinkForm or UnlinkForm:
 Confirm it is you, and for Unlink the link the page showed).
 {% endcomment %}
 {% block page_intro %}<p class="vr-page-intro">Sign in through {{ provider }} instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them.</p>{% endblock %}
 {% block content %}
+{% if stale %}
+{% notice tone="warning" label="Nothing was changed" %}{{ stale }}{% endnotice %}
+{% endif %}
 {% if shared %}
 {% notice tone="info" label="Shared demonstration account" %}This is a shared demonstration account. It cannot be linked to single sign-on.{% endnotice %}
 {% endif %}

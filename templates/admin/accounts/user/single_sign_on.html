@@ -4,7 +4,8 @@
 Unlink single sign-on (accounts.admin.AccountAdmin.unlink_single_sign_on_view), superusers only, while
 the deployment configures single sign-on: ends the account's link to its identity at the
 laboratory's provider, with a reason, recorded in the audit history. Context: original (the
-account), link (its open SingleSignOnLink, or None), refused (why nothing can be unlinked), form
+account), link (its open SingleSignOnLink, or None), refused (why nothing can be unlinked), kept
+(a form sent when no link was left: its reason is drawn again, without a button), form
 (UnlinkSingleSignOnForm: reason, the link the page showed, Confirm it is you), provider (its name).
 {% endcomment %}
 {% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}{{ block.super }}{% endblock %}
@@ -22,6 +23,12 @@ account), link (its open SingleSignOnLink, or None), refused (why nothing can be
 {% block content %}<div id="content-main">
 {% if refused %}
 <p class="errornote">{{ refused }}</p>
+{% if kept %}<p>Nothing was unlinked. The reason you typed is kept below, so that you can copy it.</p>
+<fieldset class="module aligned">
+<div class="form-row field-reason">
+  <div class="flex-container">{{ form.reason.label_tag }} {{ form.reason }}</div>
+</div>
+</fieldset>{% endif %}
 <p><a href="{% url opts|admin_urlname:'change' original.pk|admin_urlquote %}">Back to the account</a></p>
 {% else %}
 <form method="post" id="{{ opts.model_name }}_form">{% csrf_token %}

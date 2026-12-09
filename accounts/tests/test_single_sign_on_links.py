@@ -7,6 +7,7 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import pytest
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
@@ -534,8 +535,23 @@ def test_the_database_refuses_to_delete_or_rewrite_a_link(provider, staff, make_
             [value, link.pk],
             "cannot change",
         )
-    SingleSignOnLink.objects.filter(pk=link.pk).update(last_used_at="2026-12-01T00:00:00Z")
-    SingleSignOnLink.objects.filter(pk=link.pk).update(unlinked_at="2026-12-02T00:00:00Z")
+    link.refresh_from_db()
+    SingleSignOnLink.objects.filter(pk=link.pk).update(
+        last_used_at=link.linked_at + timedelta(minutes=1)
+    )
+    SingleSignOnLink.objects.filter(pk=link.pk).update(
+        unlinked_at=link.linked_at + timedelta(minutes=2)
+    )
+    # The database keeps the dates in order: no end and no last use before the start.
+    other = SingleSignOnLink.objects.create(
+        user=make_user("dates-owner"), issuer="https://x.example", subject="dates"
+    )
+    other.refresh_from_db()
+    for column in ("unlinked_at", "last_used_at"):
+        with pytest.raises(IntegrityError), transaction.atomic():
+            SingleSignOnLink.objects.filter(pk=other.pk).update(
+                **{column: other.linked_at - timedelta(minutes=1)}
+            )
     refused_sql(
         "UPDATE accounts_singlesignonlink SET unlinked_at = NULL WHERE id = %s",
         [link.pk],

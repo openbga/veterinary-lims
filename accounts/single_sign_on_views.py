@@ -7,6 +7,16 @@ redirects that follow a form's submission, so a form never sends the browser to 
 the same reason linking is two steps: the owner confirms it is them on the page (a form), and the
 page then offers an ordinary link to the provider, which works once, in this browser, for
 PENDING_SECONDS.
+
+Until the deployment configures single sign-on, the owner's page, the start and the provider's
+answer are routes the resolver does not match (configured_path), so their addresses answer as not
+found for every audience and method, before any other rule (signing in, the CSRF check, a shared
+account's or a held session's own pages); the admin console's page answers as not found before the
+admin console's own sign-in and CSRF check (admin_configured_only).
+
+The redirect address registered at the provider is fixed: the deployment's public address
+(jobs.outbox.base_url: PUBLIC_URL, as for links in emailed notices), whichever of the
+deployment's host names the browser used.
 """
 
 import functools
@@ -21,7 +31,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.urls import path, reverse
+from django.urls.resolvers import URLPattern
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -40,8 +51,8 @@ def _configured():
 
 
 def configured_only(view):
-    """Answer as not found, before anything else (signing in included), until the deployment
-    configures single sign-on."""
+    """Answer as not found until the deployment configures single sign-on (inside the route
+    configured_path gives, as a second check)."""
 
     @functools.wraps(view)
     def wrapped(request, *args, **kwargs):
@@ -51,8 +62,37 @@ def configured_only(view):
     return wrapped
 
 
-def _callback_uri(request):
-    return request.build_absolute_uri(reverse("account-sso-callback"))
+def admin_configured_only(view):
+    """For the admin console's page (accounts.admin): not found until the deployment configures
+    single sign-on, before the admin console's own sign-in and CSRF check. The view inside checks
+    CSRF itself (AdminSite.admin_view), so the middleware's check, which would answer first, is left
+    to it."""
+    wrapped = configured_only(view)
+    wrapped.csrf_exempt = True
+    return wrapped
+
+
+class ConfiguredPattern(URLPattern):
+    """A route that the resolver matches only while the deployment configures single sign-on;
+    reversing it works either way."""
+
+    def resolve(self, path):
+        if not sso.configured():
+            return None
+        return super().resolve(path)
+
+
+def configured_path(route, view, name):
+    pattern = path(route, view, name=name)
+    pattern.__class__ = ConfiguredPattern
+    return pattern
+
+
+def _callback_uri():
+    """The fixed redirect address: the deployment's public address and the callback's path."""
+    from jobs.outbox import base_url
+
+    return base_url() + reverse("account-sso-callback")
 
 
 def _safe_next(request, value):
@@ -80,17 +120,19 @@ def sign_in_start(request):
     """Leave for the provider to sign in (the sign-in page's button). Opening it only starts a
     request: the answer must come back to this browser's session with the state it was given,
     within PENDING_SECONDS, and is used once."""
-    _configured()
     next_url = _safe_next(request, request.GET.get("next"))
     if request.user.is_authenticated:
         return redirect(next_url or settings.LOGIN_REDIRECT_URL)
+    # A new sign-in abandons any other under way in this browser.
+    sso.discard_sign_in(request)
     # The request limit of the sign-in form, by address: each start asks the provider.
     if not ratelimit.consume(request, action="login"):
         messages.error(request, "Too many sign-in attempts. Wait a minute, then try again.")
         return redirect(settings.LOGIN_URL)
     try:
-        url, pending = sso.begin(sso.SIGN_IN, _callback_uri(request), next=next_url)
-    except sso.ProviderUnavailable:
+        url, pending = sso.begin(sso.SIGN_IN, _callback_uri(), next=next_url)
+    except sso.ProviderUnavailable as unavailable:
+        sso.log_unavailable(request, unavailable.step)
         messages.error(request, sso.UNAVAILABLE)
         return redirect(settings.LOGIN_URL)
     request.session[sso.PENDING_KEY] = pending
@@ -102,29 +144,42 @@ def sign_in_start(request):
 @require_GET
 @sensitive_variables()
 def callback(request):
-    """Where the provider sends the browser back, for a sign-in or a link."""
-    _configured()
+    """Where the provider sends the browser back, for a sign-in or a link. The answer is claimed
+    once (single_sign_on.claim), so two requests carrying it at the same moment, even from one
+    browser session, go on once; the other is refused as already used."""
     pending = request.session.pop(sso.PENDING_KEY, None)  # each request is answered once
     purpose = pending.get("purpose") if isinstance(pending, dict) else None
     linking = purpose == sso.LINK
     back = PAGE if linking and request.user.is_authenticated else settings.LOGIN_URL
     if not sso.answered(pending, request.GET):
         sso.log_refusal(None, request, "state")
+        return _refuse(request, sso.EXPIRED, back)
+    if not sso.claim(pending):
+        # Another request carrying this answer took it: that request decides for the browser,
+        # whose session this one leaves as it is.
+        sso.log_refusal(None, request, "used")
+        request.session.modified = False
         messages.error(request, sso.EXPIRED)
         return redirect(back)
     try:
         found = sso.identity(pending, request.GET)
-    except sso.ProviderUnavailable:
-        sso.log_unavailable(request, "answer")
-        messages.error(request, sso.UNAVAILABLE)
-        return redirect(back)
+    except sso.ProviderUnavailable as unavailable:
+        sso.log_unavailable(request, unavailable.step)
+        return _refuse(request, sso.UNAVAILABLE, back)
     except sso.Refused as refused:
         sso.log_refusal(None, request, refused.reason)
-        messages.error(request, refused.message)
-        return redirect(back)
+        return _refuse(request, refused.message, back)
     if linking:
         return _linked(request, pending, found)
     return _sign_in(request, pending, found)
+
+
+def _refuse(request, message, back):
+    """A refused answer: in a browser not signed in, every sign-in under way there is discarded."""
+    if not request.user.is_authenticated:
+        sso.discard_sign_in(request)
+    messages.error(request, message)
+    return redirect(back)
 
 
 def _linked(request, pending, found):
@@ -155,8 +210,7 @@ def _sign_in(request, pending, found):
         return redirect(next_url or settings.LOGIN_REDIRECT_URL)
     user, link_id = sso.account_for(found, request)
     if user is None:
-        messages.error(request, sso.NOT_SIGNED_IN)
-        return redirect(settings.LOGIN_URL)
+        return _refuse(request, sso.NOT_SIGNED_IN, settings.LOGIN_URL)
     # The provider's sign-in as the first step of allauth's own sign-in, as a password is: the
     # account's second factor, the deactivation and system account checks (accounts.adapter), the
     # session and its rules (accounts.sessions) follow from there. The record holds the link's id
@@ -169,6 +223,18 @@ def _sign_in(request, pending, found):
         provider_second_factor=True if settings.OIDC_SECOND_FACTOR_AT_PROVIDER else None,
     )
     return perform_login(request, Login(user=user, redirect_url=next_url))
+
+
+LINK = "link"
+UNLINK = "unlink"
+
+
+def redraw_for(form, link):
+    """A refused unlink form, drawn again to end `link` (the link the page now shows), keeping
+    everything else that was typed."""
+    data = form.data.copy()
+    data["drawn"] = str(link.pk)
+    form.data = data
 
 
 class LinkForm(ConfirmIdentity, forms.Form):
@@ -205,8 +271,9 @@ def _pending_link(request, user):
 @require_http_methods(["GET", "POST"])
 @sensitive_post_parameters()
 def single_sign_on_page(request):
-    """The owner's Single sign-on page: the account's link, and linking or unlinking it."""
-    _configured()
+    """The owner's Single sign-on page: the account's link, and linking or unlinking it. A POST
+    that carries the link it showed (`drawn`) is an unlink, any other a link: a page drawn before
+    the link changed never turns one into the other."""
     user = request.user
     refused = sso.link_refusal(user)
     if refused == sso.STAFF_ONLY:
@@ -230,14 +297,26 @@ def single_sign_on_page(request):
     if request.method == "GET" and continue_url and "continue" in request.GET:
         context["continue_url"] = continue_url
         return render(request, "accounts/single_sign_on.html", context)
-    data = request.POST if request.method == "POST" else None
+    intent = None
+    if request.method == "POST":
+        intent = UNLINK if "drawn" in request.POST else LINK
+    if link is None and intent == UNLINK:
+        # The link the page showed was ended meanwhile: nothing is unlinked, and nothing started.
+        context["stale"] = sso.UNLINK_ENDED
+        context["form"] = LinkForm()
+        return render(request, "accounts/single_sign_on.html", context)
+    if link is not None and intent == LINK:
+        context["stale"] = sso.ALREADY_LINKED
+        context["form"] = UnlinkForm(initial={"drawn": link.pk})
+        return render(request, "accounts/single_sign_on.html", context)
     if link is None:
-        form = LinkForm(data)
-        if request.method == "POST" and form.is_valid():
+        form = LinkForm(request.POST if intent == LINK else None)
+        if intent == LINK and form.is_valid():
             try:
                 kept = sso.start_link(actor=user, session_id=_session_id(request))
-                url, pending = sso.begin(sso.LINK, _callback_uri(request), **kept)
-            except sso.ProviderUnavailable:
+                url, pending = sso.begin(sso.LINK, _callback_uri(), **kept)
+            except sso.ProviderUnavailable as unavailable:
+                sso.log_unavailable(request, unavailable.step)
                 form.add_error(None, sso.UNAVAILABLE)
             except PermissionDenied as error:
                 form.add_error(None, str(error))
@@ -247,14 +326,22 @@ def single_sign_on_page(request):
                 request.session[sso.PENDING_KEY] = {**pending, "url": url}
                 return redirect(reverse(PAGE) + "?continue")
     else:
-        form = UnlinkForm(data, initial={"drawn": link.pk})
-        if request.method == "POST" and form.is_valid():
+        form = UnlinkForm(request.POST if intent == UNLINK else None, initial={"drawn": link.pk})
+        if intent == UNLINK and form.is_valid():
             try:
                 sso.unlink_own(actor=user, drawn=form.cleaned_data["drawn"])
             except PermissionDenied as error:
                 form.add_error(None, str(error))
             except ValidationError as error:
                 form.add_error(None, error)
+                # Drawn again for the link as it is now, so that the form unlinks the link shown.
+                link = sso.current_link(user)
+                context.update(link=link, link_signs_in=sso.signs_in(link))
+                if link is None:
+                    context["form"] = LinkForm()
+                    context["stale"] = sso.UNLINK_ENDED
+                    return render(request, "accounts/single_sign_on.html", context)
+                redraw_for(form, link)
             else:
                 messages.success(
                     request,

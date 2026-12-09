@@ -418,7 +418,7 @@ def test_a_link_answer_in_another_browser_links_nothing(client, provider, staff,
     password_sign_in(client, staff)
     response = client.post(reverse(LINK_PAGE))
     page = client.get(response["Location"]).content.decode()
-    url = re.search(r'href="(http://127\.0\.0\.1:\d+/realm/authorize\?[^"]+)"', page)
+    url = re.search(r'href="(https://127\.0\.0\.1:\d+/realm/authorize\?[^"]+)"', page)
     back = local(at_provider(url.group(1).replace("&amp;", "&")))
     other = Client()
     answer = other.get(back)
@@ -475,7 +475,7 @@ def test_a_failed_discovery_is_not_asked_again_at_once(client, provider, linked)
 
 @pytest.mark.parametrize("endpoint", ["authorization_endpoint", "token_endpoint", "jwks_uri"])
 def test_an_endpoint_on_another_host_is_not_used(client, provider, linked, endpoint):
-    other = f"http://localhost:{port_of(provider)}/realm/elsewhere"
+    other = f"https://localhost:{port_of(provider)}/realm/elsewhere"
     provider.metadata_override = {endpoint: other}
     sso.reset()
     assert_unavailable(client, provider)
@@ -500,20 +500,21 @@ def test_a_discovery_document_that_is_not_a_document_is_not_used(provider):
 
 def test_an_endpoint_host_the_deployment_allows_is_used(client, provider, linked, settings):
     host = f"localhost:{port_of(provider)}"
-    provider.metadata_override = {"token_endpoint": f"http://{host}/realm/token"}
+    provider.metadata_override = {"token_endpoint": f"https://{host}/realm/token"}
     sso.reset()
     assert sso.checked_metadata(provider.metadata()) is None
-    assert not sso.endpoint_allowed(f"http://{host}/realm/token")
+    assert not sso.endpoint_allowed(f"https://{host}/realm/token")
     settings.OIDC_ENDPOINT_HOSTS = ["localhost"]
     sso.reset()
-    assert sso.endpoint_allowed(f"http://{host}/realm/token")
+    assert sso.endpoint_allowed(f"https://{host}/realm/token")
     assert sso.checked_metadata(provider.metadata()) is not None
-    # And nothing else on that host is let through: not plain http beyond loopback, not other hosts.
+    # Never plain http, also on an allowed host and also on loopback; never another host.
+    assert not sso.endpoint_allowed(f"http://{host}/realm/token")
     assert not sso.endpoint_allowed("http://other.example/token")
     assert not sso.endpoint_allowed("https://evil.example/token")
     settings.OIDC_ENDPOINT_HOSTS = ["other.example"]
     sso.reset()
-    assert not sso.endpoint_allowed(f"http://{host}/realm/token")
+    assert not sso.endpoint_allowed(f"https://{host}/realm/token")
     assert not sso.endpoint_allowed("http://other.example/token")
     assert sso.endpoint_allowed("https://other.example/token")
 
@@ -600,8 +601,12 @@ def test_good_settings_pass():
     check_settings(**GOOD)
     check_settings(**{**GOOD, "prompt": "", "hosts": [], "auth_method": "client_secret_post"})
     check_settings(**{**GOOD, "prompt": "login consent select_account"})
-    check_settings(**{**GOOD, "issuer": "http://localhost:8080/realm"})
-    check_settings(**{**GOOD, "issuer": "http://127.0.0.1:8080/realm"})
+    # Plain http only for a provider on this machine, and only with DEBUG on.
+    check_settings(**{**GOOD, "issuer": "http://localhost:8080/realm", "debug": True})
+    check_settings(**{**GOOD, "issuer": "http://127.0.0.1:8080/realm", "debug": True})
+    for issuer in ("http://localhost:8080/realm", "http://127.0.0.1:8080/realm"):
+        with pytest.raises(RuntimeError, match="OIDC_ISSUER"):
+            check_settings(**{**GOOD, "issuer": issuer})
 
 
 @pytest.mark.parametrize(
@@ -691,16 +696,33 @@ def test_an_empty_fragment_or_query_is_still_a_fragment_or_query(accepted):
 
 @pytest.mark.parametrize(
     "url",
-    [
-        "https://login.example.org/",
-        "https://login.example.org:8443/realm/token?x=1",
-        "http://localhost/",
-        "http://localhost:8080/realm",
-        "http://127.0.0.1:8080/realm",
-    ],
+    ["https://login.example.org/", "https://login.example.org:8443/realm/token?x=1"],
 )
 def test_secure_url_accepts(url):
     assert secure_url(url)
+
+
+@pytest.mark.parametrize(
+    "url", ["http://localhost/", "http://localhost:8080/realm", "http://127.0.0.1:8080/realm"]
+)
+def test_plain_http_on_loopback_only_where_allowed(url):
+    assert not secure_url(url)
+    assert secure_url(url, loopback=True)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://login example.org/realm",
+        "https://login.example.org/realm name",
+        "https://login.example.org/réalm",
+        "https://login.example.org/realm%zz",
+        "https://login.example.org/\tab",
+    ],
+)
+def test_an_address_with_characters_a_url_cannot_hold_is_refused(url):
+    assert not secure_url(url)
+    assert not issuer_passes(url)
 
 
 # --- What never leaves the application ----------------------------------------------------------

@@ -1,24 +1,37 @@
 """A local OpenID Connect provider for tests: discovery, authorization, token and key set.
 
-It runs an HTTP server on 127.0.0.1 in a thread of the test process, with its own signing key made
-when it starts, so no test reaches the network. The authorization endpoint answers at once for the
-subject the test chose (next_subject), or with the error it chose; with `interactive` it first
-shows a page with a Continue button (the browser journeys). So a test drives the whole code flow
-with PKCE: the application fetches discovery, exchanges the code at the token endpoint and checks
-the ID token against the key set, all over HTTP. Attributes let a test make the provider misbehave
-(claims, the signing key, a missing ID token, redirects, another issuer). Synthetic only.
+It runs an HTTPS server on 127.0.0.1 in a thread of the test process, with its own signing key and
+its own certificate authority and server certificate made when it starts (`ca_file`, which the
+tests' fixture gives Requests as REQUESTS_CA_BUNDLE), so no test reaches the network and the
+application checks the provider exactly as in a deployment: https only. The authorization
+endpoint answers at once for the subject the test chose (next_subject), or with the error it
+chose; with `interactive` it first shows a page with a Continue button (the browser journeys). So a
+test drives the whole code flow with PKCE: the application fetches discovery, exchanges the code at
+the token endpoint and checks the ID token against the key set. Attributes let a test make the
+provider misbehave (claims, the signing key, a missing ID token, redirects, another issuer).
+Synthetic only.
 """
 
 import base64
+import datetime
 import hashlib
 import html
+import ipaddress
 import json
 import secrets
+import shutil
+import ssl
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 from joserfc import jwt
 from joserfc.jwk import KeySet, OctKey, RSAKey
 
@@ -29,6 +42,75 @@ CLIENT_SECRET = "synthetic-client-secret-for-tests"
 
 def _b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def _pem(key):
+    return key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+
+
+def _certificates(directory):
+    """A certificate authority made for this provider alone and a server certificate it signed
+    for 127.0.0.1 and localhost, valid for a day: (CA file, server certificate file, key file)."""
+    now = datetime.datetime.now(datetime.UTC)
+    ca_key = ec.generate_private_key(ec.SECP256R1())
+    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Synthetic test provider CA")])
+    ca = (
+        x509.CertificateBuilder()
+        .subject_name(ca_name)
+        .issuer_name(ca_name)
+        .public_key(ca_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=False,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=True,
+                crl_sign=True,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), False)
+        .sign(ca_key, hashes.SHA256())
+    )
+    key = ec.generate_private_key(ec.SECP256R1())
+    server = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")]))
+        .issuer_name(ca_name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.IPAddress(ipaddress.ip_address("127.0.0.1")), x509.DNSName("localhost")]
+            ),
+            critical=False,
+        )
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), False
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    files = (directory / "ca.pem", directory / "server.pem", directory / "server.key")
+    files[0].write_bytes(ca.public_bytes(serialization.Encoding.PEM))
+    files[1].write_bytes(server.public_bytes(serialization.Encoding.PEM))
+    files[2].write_bytes(_pem(key))
+    return files
 
 
 class Provider:
@@ -50,13 +132,20 @@ class Provider:
         self.redirect_discovery = None  # Answer discovery with a redirect to this address.
         self.redirect_keys = None  # Answer the key set with a redirect to this address.
         self.interactive = False
+        self.reuse_codes = False  # Accept a code again (tests that must not rest on its refusal).
         self.authorize_requests = []
         self.discovery_requests = 0
         self.key_requests = 0
         self.token_requests = []
         self.codes = {}
+        self.directory = Path(tempfile.mkdtemp(prefix="oidc-provider-"))
+        ca_file, certificate, key = _certificates(self.directory)
+        self.ca_file = str(ca_file)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(certificate, key)
         self.server = ThreadingHTTPServer((host, 0), self._handler())
-        self.issuer = f"http://127.0.0.1:{self.server.server_address[1]}/realm"
+        self.server.socket = context.wrap_socket(self.server.socket, server_side=True)
+        self.issuer = f"https://127.0.0.1:{self.server.server_address[1]}/realm"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
     def __enter__(self):
@@ -66,6 +155,7 @@ class Provider:
     def __exit__(self, *exc):
         self.server.shutdown()
         self.server.server_close()
+        shutil.rmtree(self.directory, ignore_errors=True)
 
     def rotate(self):
         """Publish only a new key and sign with it from now on."""
@@ -197,7 +287,10 @@ class Provider:
                     return self._json(401, {"error": "invalid_client"})
                 if provider.token_error:
                     return self._json(400, {"error": provider.token_error})
-                grant = provider.codes.pop(form.get("code"), None)
+                if provider.reuse_codes:
+                    grant = provider.codes.get(form.get("code"))
+                else:
+                    grant = provider.codes.pop(form.get("code"), None)
                 verifier = form.get("code_verifier", "")
                 if (
                     grant is None

@@ -7,7 +7,16 @@ from django.db import migrations, models
 
 # Single sign-on links are kept once made (accounts.single_sign_on): the database refuses to delete
 # one, to change its account, identity, label or time of linking, and to change one that has ended.
+# A subject is 1 to 255 ASCII characters (OpenID Connect Core 1.0 section 2), checked by counting
+# characters and bytes, which needs no classification of text and reads the same in every locale.
+# A link's end and its last use are not before its start; five seconds are allowed for a writer
+# whose clock differs from the database's (the application writes both with the database's own).
 LINK_RULES = """
+ALTER TABLE accounts_singlesignonlink ADD CONSTRAINT single_sign_on_subject_ascii
+  CHECK (char_length(subject) BETWEEN 1 AND 255 AND octet_length(subject) = char_length(subject));
+ALTER TABLE accounts_singlesignonlink ADD CONSTRAINT single_sign_on_dates_in_order
+  CHECK ((unlinked_at IS NULL OR unlinked_at >= linked_at - interval '5 seconds')
+         AND (last_used_at IS NULL OR last_used_at >= linked_at - interval '5 seconds'));
 CREATE FUNCTION accounts_single_sign_on_link_guard() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -33,6 +42,8 @@ ON accounts_singlesignonlink FOR EACH ROW EXECUTE FUNCTION accounts_single_sign_
 LINK_RULES_REVERSE = """
 DROP TRIGGER accounts_single_sign_on_link_kept ON accounts_singlesignonlink;
 DROP FUNCTION accounts_single_sign_on_link_guard();
+ALTER TABLE accounts_singlesignonlink DROP CONSTRAINT single_sign_on_dates_in_order;
+ALTER TABLE accounts_singlesignonlink DROP CONSTRAINT single_sign_on_subject_ascii;
 """
 
 # Unapplying this migration drops the links, but the audit events of linking, unlinking and

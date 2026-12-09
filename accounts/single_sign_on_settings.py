@@ -2,6 +2,10 @@
 load, and the address rules the provider's endpoints must keep (accounts.single_sign_on).
 
 Standard library only: config/settings.py calls check_settings while Django is still loading.
+
+Every address of the provider is https. Plain http is accepted only for a provider on this machine's
+loopback address while DEBUG is on (a developer's own provider beside the application), and then
+only when the issuer itself is such an address: an https issuer never has an http endpoint.
 """
 
 import re
@@ -12,35 +16,58 @@ AUTH_METHODS = frozenset({"client_secret_basic", "client_secret_post"})
 # never show the provider's sign-in, so it is not one of them.
 PROMPTS = frozenset({"login", "consent", "select_account"})
 ISSUER_LENGTH = 255
+URL_LENGTH = 2048
 # A host name as DNS writes it: labels of letters, digits and hyphens.
 HOST = re.compile(
     r"(?=.{1,253}\Z)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*"
 )
+# The characters a URL may hold as written (RFC 3986 sections 2.2 and 2.3, with "%" for a
+# percent-encoded one): no space, no control character, nothing outside ASCII.
+URL_CHARACTERS = re.compile(r"[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
+PERCENT = re.compile(r"%(?![0-9A-Fa-f]{2})")
 LOOPBACK = frozenset({"localhost", "127.0.0.1"})
 
 
-def secure_url(value):
-    """Whether `value` is an absolute https URL with a host, no user information and no fragment
-    (plain http only on this machine's loopback address, for a provider beside the application)."""
-    if not isinstance(value, str) or not value or len(value) > 2048:
-        return False
+def _parts(value):
+    """The URL's parts when `value` is a well-formed absolute URL with a host, no user information
+    and no fragment, written only in URL characters; else None."""
+    if not isinstance(value, str) or not value or len(value) > URL_LENGTH:
+        return None
+    if not URL_CHARACTERS.fullmatch(value) or PERCENT.search(value):
+        return None
     try:
         url = urlsplit(value)
         url.port  # noqa: B018 - raises ValueError for a port that is not a number
     except ValueError:
-        return False
+        return None
     # "#" itself, even with nothing after it, is a fragment.
     if not url.hostname or url.username is not None or url.password is not None or "#" in value:
+        return None
+    return url
+
+
+def loopback_http(value):
+    """Whether `value` is a well-formed plain http address on this machine's loopback address."""
+    url = _parts(value)
+    return url is not None and url.scheme == "http" and url.hostname in LOOPBACK
+
+
+def secure_url(value, *, loopback=False):
+    """Whether `value` is a well-formed https address; with `loopback`, also a plain http one on
+    this machine's loopback address."""
+    url = _parts(value)
+    if url is None:
         return False
-    return url.scheme == "https" or (url.scheme == "http" and url.hostname in LOOPBACK)
+    return url.scheme == "https" or (loopback and loopback_http(value))
 
 
-def check_settings(*, issuer, scopes, auth_method, prompt, hosts):
+def check_settings(*, issuer, scopes, auth_method, prompt, hosts, debug=False):
     """Raise RuntimeError, naming the setting, for a configuration single sign-on cannot use."""
-    if len(issuer) > ISSUER_LENGTH or not secure_url(issuer) or "?" in issuer:
+    if len(issuer) > ISSUER_LENGTH or not secure_url(issuer, loopback=debug) or "?" in issuer:
         raise RuntimeError(
-            "OIDC_ISSUER must be an https address without a query or fragment, at most "
-            f"{ISSUER_LENGTH} characters (http only on localhost)."
+            "OIDC_ISSUER must be an https address written in URL characters, without a query or "
+            f"fragment, at most {ISSUER_LENGTH} characters (plain http only on localhost with "
+            "DEBUG on)."
         )
     if "openid" not in scopes:
         raise RuntimeError("OIDC_SCOPES must include openid.")

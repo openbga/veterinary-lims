@@ -74,7 +74,7 @@ def link_account(http, user, provider, subject=SUBJECT):
     assert response.status_code == 302, response.content
     page = http.get(response["Location"])
     match = re.search(
-        r'href="(http://127\.0\.0\.1:\d+/realm/authorize\?[^"]+)"', page.content.decode()
+        r'href="(https://127\.0\.0\.1:\d+/realm/authorize\?[^"]+)"', page.content.decode()
     )
     assert match, page.content.decode()
     url = match.group(1).replace("&amp;", "&")
@@ -130,7 +130,8 @@ def test_a_sign_in_uses_the_code_flow_with_pkce_state_nonce_and_prompt(client, p
     assert len(params["code_challenge"]) >= 43
     assert params["state"] and params["nonce"] and params["state"] != params["nonce"]
     assert params["prompt"] == "login"
-    assert params["redirect_uri"] == "http://testserver" + reverse("account-sso-callback")
+    # The deployment's public address (PUBLIC_URL), whichever host the browser used.
+    assert params["redirect_uri"] == "https://testserver" + reverse("account-sso-callback")
     assert "openid" in params["scope"].split()
     # Nothing secret leaves for the browser: not the verifier, not the client secret.
     pending = client.session[sso.PENDING_KEY]

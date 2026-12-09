@@ -749,6 +749,10 @@ def start_session(sender, request, user, **kwargs):
         if record is not None:
             _log_after_commit(refused, user, 1)
         request.vr_sign_in_refused = True  # accounts.adapter: not announced as signed in
+        if factor in SINGLE_SIGN_ON_FACTORS:
+            # accounts.adapter.ClosedSignupAdapter.post_login: this same answer returns to
+            # sign-in with single sign-on's refusal and leaves the browser signed out.
+            request.vr_single_sign_on_refused = True
     else:
         _log_sign_in(request, user)
     if session is None:

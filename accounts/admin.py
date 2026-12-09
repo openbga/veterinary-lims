@@ -1072,6 +1072,8 @@ class AccountAdmin(SuperuserOnly, UserAdmin):
         return user
 
     def get_urls(self):
+        from .single_sign_on_views import admin_configured_only
+
         return [
             path(
                 "<id>/sessions/",
@@ -1090,7 +1092,8 @@ class AccountAdmin(SuperuserOnly, UserAdmin):
             ),
             path(
                 "<id>/single-sign-on/",
-                self.admin_site.admin_view(self.unlink_single_sign_on_view),
+                # Not found until single sign-on is configured, before the admin's own sign-in.
+                admin_configured_only(self.admin_site.admin_view(self.unlink_single_sign_on_view)),
                 name="accounts_user_single_sign_on",
             ),
             *super().get_urls(),
@@ -1382,6 +1385,7 @@ class AccountAdmin(SuperuserOnly, UserAdmin):
             provider_name,
             unlink_by_administrator,
         )
+        from .single_sign_on_views import redraw_for
 
         if not configured():
             raise Http404("Single sign-on is not configured.")
@@ -1407,7 +1411,11 @@ class AccountAdmin(SuperuserOnly, UserAdmin):
                     self.log_change(request, user, "Unlinked the account from single sign-on.")
             except ValidationError as error:
                 form.add_error(None, error)
+                # Drawn again for the link as it is now, keeping the reason typed: the form then
+                # ends the link it shows, or there is none left to end.
                 link = current_link(user)
+                if link is not None:
+                    redraw_for(form, link)
             except User.DoesNotExist:
                 raise Http404("No such account.") from None
             else:
@@ -1426,6 +1434,8 @@ class AccountAdmin(SuperuserOnly, UserAdmin):
             "form": form,
             "link": link,
             "refused": None if link is not None else NOT_LINKED,
+            # A form sent when there is no link left to end: what was typed is shown again.
+            "kept": request.method == "POST" and link is None,
             "provider": provider_name(),
         }
         request.current_app = self.admin_site.name

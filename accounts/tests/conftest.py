@@ -71,13 +71,15 @@ SSO_SUBJECT = "248289761001"
 
 
 @pytest.fixture
-def provider(settings):
-    """A running local provider, and the deployment settings that configure it."""
+def provider(settings, monkeypatch):
+    """A running local provider (https, with its own certificate authority, which Requests is
+    told to trust), and the deployment settings that configure it."""
     from accounts import single_sign_on
 
     from .oidc_provider import CLIENT_ID, CLIENT_SECRET, Provider
 
     with Provider() as running:
+        monkeypatch.setenv("REQUESTS_CA_BUNDLE", running.ca_file)
         settings.SINGLE_SIGN_ON = True
         settings.OIDC_ISSUER = running.issuer
         settings.OIDC_CLIENT_ID = CLIENT_ID
@@ -88,6 +90,9 @@ def provider(settings):
         settings.OIDC_PROMPT = "login"
         settings.OIDC_ENDPOINT_HOSTS = []
         settings.OIDC_SECOND_FACTOR_AT_PROVIDER = False
+        # The deployment's public address, from which the redirect address is built: the test
+        # client's own host.
+        settings.PUBLIC_URL = "https://testserver"
         running.next_subject = SSO_SUBJECT
         running.claims[SSO_SUBJECT] = {"preferred_username": "pat.example"}
         single_sign_on.reset()
