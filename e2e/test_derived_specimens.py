@@ -106,3 +106,43 @@ def test_follow_the_aliquot_from_its_received_specimen_to_its_order(
     expect(row).to_contain_text("Aliquot")
     assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
     assert page.console_errors == []
+
+
+def test_long_lineage_stays_readable_on_a_narrow_phone(page: Page, sign_in_as):
+    from accessions.derived import add_derived_specimen
+    from accounts.models import User
+
+    root = Specimen.objects.get(
+        accession__client_reference="CAH-8821", parent__isnull=True, specimen_type__code="SERUM"
+    )
+    actor = User.objects.get(username="demo_client_services")
+    parent = root
+    length_limit = Specimen._meta.get_field("code").max_length
+    while len(parent.code) + len(".1") <= length_limit:
+        parent = add_derived_specimen(
+            actor=actor,
+            parent_id=parent.pk,
+            expected_revision=parent.revision,
+            specimen_type=root.specimen_type_id,
+            type_shown=root.specimen_type.name,
+            kind="aliquot",
+            made_on=laboratory_today(),
+        )
+
+    page.set_viewport_size({"width": 360, "height": 780})
+    sign_in_as("client_services")
+    page.goto(f"/accessions/specimens/{parent.pk}/")
+    expect(page.get_by_role("heading", name=parent.code, exact=True)).to_be_visible()
+    lineage = page.get_by_role("region", name="Lineage", exact=True)
+    expect(lineage.get_by_role("link", name=root.code, exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 360, page.url
+
+    for action in ("correct-derived", "orders/new"):
+        page.goto(f"/accessions/specimens/{parent.pk}/{action}/")
+        dialog = page.locator("#vr-form-dialog")
+        expect(dialog.get_by_role("button", name="Close form")).to_be_enabled()
+        assert page.evaluate("document.documentElement.scrollWidth") <= 360, page.url
+    page.goto(f"/accessions/{root.accession_id}/")
+    expect(page.get_by_role("region", name=re.compile("^Specimens"))).to_contain_text(parent.code)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 360, page.url
+    assert page.console_errors == []
