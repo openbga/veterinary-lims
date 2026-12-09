@@ -82,7 +82,7 @@ def identifier_carriers(system, value, *, kind=None):
     if not key:
         return ExternalIdentifier.objects.none()
     queryset = ExternalIdentifier.objects.filter(
-        system_id=_id(system), key=key, ended_at__isnull=True
+        system_id=_id(system), ended_at__isnull=True, key=key
     )
     if kind is not None:
         queryset = queryset.filter(kind=RecordKind(kind))

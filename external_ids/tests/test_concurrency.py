@@ -89,7 +89,7 @@ def outcome(work):
 
 def current(system, key):
     return list(
-        ExternalIdentifier.objects.filter(system=system, key=key, ended_at__isnull=True).order_by(
+        ExternalIdentifier.objects.filter(system=system, ended_at__isnull=True, key=key).order_by(
             "kind", "pk"
         )
     )
