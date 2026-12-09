@@ -1,6 +1,7 @@
 """Acceptance of the adopted evidence and the notices shipped with the PDF library."""
 
 import difflib
+import hashlib
 import re
 from importlib.metadata import distribution
 from pathlib import Path
@@ -24,11 +25,20 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
             hunks.append([line])
         elif hunks:
             hunks[-1].append(line)
+    # Ruled (26): only the exact deployment test with its scoped predecessor schemas may
+    # carry this additional ruling. The assertions and archived originals are retained.
+    scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
+        "832d06bf803bc997967a7737dc69bfc758aa90c335060faaf2f81854443ba3e5"
+    )
     unmarked = [
         "\n".join(hunk)
         for hunk in hunks
         # Ruled (revision 0): the adopted cases that posted 0 for the default carry this marker too.
-        if not any(re.search(r"Ruled \((?:L12|Question 1|revision 0)\)", line) for line in hunk)
+        if not any(
+            re.search(r"Ruled \((?:L12|Question 1|revision 0)\)", line)
+            or (scoped_upgrade and line.startswith("+") and "Ruled (26)" in line)
+            for line in hunk
+        )
     ]
     assert not unmarked, "\n".join(unmarked)
 

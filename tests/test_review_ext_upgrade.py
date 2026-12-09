@@ -198,6 +198,9 @@ def test_unapply_preserves_guard_order(
     message,
     external_removed,
 ):
+    # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("labels", "zero")
+    monkeypatch.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "labels"))
     if external_kept:
         command("seed_demo")
     else:
@@ -217,7 +220,7 @@ def test_unapply_preserves_guard_order(
         assert schema() == (before_applied, before_tables)
         assert stored_rows(*EXTERNAL_MODELS) == before_external
     assert stored_rows(*EARLIER_MODELS) == before_rows
-    migrate()
+    migrate(APP)
     assert schema() == (before_applied, before_tables)
     assert stored_rows(*EARLIER_MODELS) == before_rows
 
@@ -275,9 +278,16 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Ruled (6acc60d): removing labels restores the exact premises-lane settings.
+    labels = b'    "labels",\n'
+    assert contents.count(labels) == 1
+    before_labels = contents.replace(labels, b"")
+    assert sha256(before_labels).hexdigest() == (
+        "921270e925ef2ddac3a0fc3905dab99e09b0910298c594faf589fabc41c5839b"
+    )
     registration = b'    "external_ids",\n'
     assert contents.count(registration) == 1
-    earlier_release = contents.replace(registration, b"")
+    earlier_release = before_labels.replace(registration, b"")
     assert sha256(earlier_release).hexdigest() == (
         "38f9e305d66b897c5749677870721469a01ef31d1606b453c503bd3b27ab5273"
     )  # Ruled (46f4550): config/settings.py on main before adding external_ids.

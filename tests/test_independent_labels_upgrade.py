@@ -160,7 +160,12 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
 
 @pytest.mark.django_db(transaction=True)
 def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, monkeypatch):
+    # Ruled (26): isolate the labels and accessions guards from the external identifiers guard.
+    migrate("external_ids", "zero")
     with monkeypatch.context() as old_seed:
+        old_seed.setattr(
+            seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "external_ids")
+        )
         old_seed.setattr("labels.seed.seed_records", lambda ctx: None)
         seed_demo()
     populated = (Accession, Specimen, AuditEvent)
@@ -173,7 +178,7 @@ def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, 
     assert current_migrations - migrations() == {("labels", FIRST), ("labels", SECOND)}
     assert LABEL_TABLES.isdisjoint(tables())
     assert snapshots(*populated) == old_rows
-    migrate()
+    migrate("labels", SECOND)  # Ruled (26): restore the schema captured before the rollback.
     assert label_triggers() == LABEL_TRIGGER_NAMES
 
     print_for_existing_specimen()
@@ -224,6 +229,9 @@ def test_reverse_guard_keeps_migration_when_only_label_audit_history_exists(stop
 
 @pytest.mark.django_db(transaction=True)
 def test_empty_labels_schema_can_reverse_and_reapply_with_accessions():
+    # Ruled (26): start with the two labels migrations on their original accessions parent.
+    migrate("external_ids", "zero")
+    migrate("accessions", "0004")
     full = migrations()
     migrate("accessions", "0003")
     assert full - migrations() == {
@@ -232,7 +240,7 @@ def test_empty_labels_schema_can_reverse_and_reapply_with_accessions():
         ("accessions", "0004_specimen_database_rules"),
     }
     assert LABEL_TABLES.isdisjoint(tables())
-    migrate()
+    migrate("labels", SECOND)  # Ruled (26): restore this exact starting schema.
     assert migrations() == full
     assert LABEL_TABLES <= tables()
     assert label_triggers() == LABEL_TRIGGER_NAMES
