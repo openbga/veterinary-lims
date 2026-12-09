@@ -247,7 +247,8 @@ def test_a_saved_value_is_changed_only_with_a_reason_and_the_history_keeps_the_e
     expect(result_row(page, "Specific gravity")).to_contain_text("1.030")
     expect(result_row(page, "Specific gravity")).to_contain_text("changed")
     history = page.get_by_role("region", name="History", exact=True)
-    expect(history.locator("del.vr-prior")).to_have_text("1.025")
+    # The earlier value is the seed's, an invented one, so it carries its mark.
+    expect(history.locator("del.vr-prior")).to_have_text("1.025 (demonstration value)")
     expect(history).to_contain_text("1.030")
     expect(history).to_contain_text(CHANGE_WHY)
     fits(page, view)
