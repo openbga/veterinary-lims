@@ -7,6 +7,7 @@ empty database reverses cleanly."""
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
@@ -214,6 +215,23 @@ def race(add, *, commit):
         return reverse.result(WAIT)
 
 
+@contextmanager
+def later_migrations_off_the_ledger():
+    """Rule 26 (premises lane, accessions 0020 and 0021): the migrations after 0004 refuse their
+    own reverse while any record of the app exists, as every reverse of the app does, so a reverse
+    from the tip would stop at them before 0004's guard. Inside the test they are taken off the
+    ledger only (fake: the column and the rule they add stay, which 0004's guard does not read),
+    so the reverse below starts at 0004 as it did when the test was written; afterwards they go
+    back on the ledger the same way, before the fixture migrates to the tip."""
+    executor = MigrationExecutor(connection)
+    executor.migrate([("accessions", "0004_specimen_database_rules")], fake=True)
+    try:
+        yield
+    finally:
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes(), fake=True)
+
+
 @pytest.fixture
 def add_reason(sup):
     return lambda: create_rejection_reason(actor=sup, code="HAEMOLYSED", label="Haemolysed")
@@ -221,18 +239,20 @@ def add_reason(sup):
 
 @pytest.mark.django_db(transaction=True)
 def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore, add):
-    outcome = race(add, commit=True)
-    assert outcome is not None and "manage.py migrate" in str(outcome)
-    assert Specimen.objects.count() == 1
-    assert applied()[-1] == "0021_collection_premises_rules"
+    with later_migrations_off_the_ledger():
+        outcome = race(add, commit=True)
+        assert outcome is not None and "manage.py migrate" in str(outcome)
+        assert Specimen.objects.count() == 1
+        assert applied()[-1] == "0004_specimen_database_rules"
 
 
 @pytest.mark.django_db(transaction=True)
 def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, add_reason):
-    outcome = race(add_reason, commit=True)
-    assert outcome is not None and "manage.py migrate" in str(outcome)
-    assert RejectionReason.objects.count() == 1
-    assert applied()[-1] == "0021_collection_premises_rules"
+    with later_migrations_off_the_ledger():
+        outcome = race(add_reason, commit=True)
+        assert outcome is not None and "manage.py migrate" in str(outcome)
+        assert RejectionReason.objects.count() == 1
+        assert applied()[-1] == "0004_specimen_database_rules"
 
 
 @pytest.mark.django_db(transaction=True)
