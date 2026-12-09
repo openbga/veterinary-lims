@@ -1,4 +1,4 @@
-"""Identifiers from other systems: a supervisor adds a system, client services adds an identifier
+"""External identifiers: a supervisor adds a system, client services adds an identifier
 to an accession from its page, corrects it with a reason, ends it and gives the number to another
 accession, a duplicate is refused with its holder named and the typing kept, a technologist adds
 one to an animal, and staff find a record by another system's number (Find by identifier, the
@@ -14,7 +14,6 @@ from test_phone_layout import open_filter_sheet
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-PANEL = re.compile("^Identifiers from other systems")
 CORRECTION = "Two digits were swapped on the requisition."
 ENDING = "Written on the wrong accession."
 
@@ -41,7 +40,7 @@ def open_record(page: Page, accession) -> None:
 
 
 def panel(page: Page):
-    return page.get_by_role("region", name=PANEL)
+    return page.get_by_role("region", name="External identifiers", exact=True)
 
 
 def open_form(page: Page, link, title: str):
@@ -61,20 +60,22 @@ def discard(page: Page, dialog) -> None:
     expect(dialog).to_be_hidden()
 
 
-def row_action(page: Page, row, action: str, title: str):
-    """Choose Correct or End from a panel row's Actions menu: the form opens in the dialog."""
-    row.get_by_role("button", name="Actions").click()
-    link = page.locator(".dropdown-menu.show").get_by_role("link", name=re.compile(rf"^{action}\b"))
+def row_action(page: Page, row, title: str, value: str):
+    """Open the named action for the external identifier in this row."""
+    row.get_by_role("button", name="External identifier actions", exact=True).click()
+    link = page.locator(".dropdown-menu.show").get_by_role(
+        "link", name=f"{title} {value}", exact=True
+    )
     return open_form(page, link, title)
 
 
 def add_identifier(page: Page, accession, system: str, value: str):
-    """Open Add identifier on the accession's panel and fill it; returns the dialog unsaved."""
+    """Fill the accession's Add external identifier dialog and leave it open."""
     open_record(page, accession)
     dialog = open_form(
         page,
-        panel(page).get_by_role("link", name="Add identifier", exact=True).first,
-        f"Add identifier to Accession {accession.number}",
+        page.get_by_role("link", name="Add external identifier", exact=True),
+        f"Add external identifier to Accession {accession.number}",
     )
     pick(field(dialog, "System"), label=system)
     field(dialog, "Identifier").fill(value)
@@ -130,7 +131,7 @@ def test_a_supervisor_adds_a_system_and_client_services_uses_it(page: Page, demo
     label = "Example Valley Large Animal Clinic · Requisition number"
     dialog = add_identifier(page, accession, label, "REQ-7731")
     fits(page, view)
-    dialog.get_by_role("button", name="Add identifier", exact=True).click()
+    dialog.get_by_role("button", name="Add external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(page).to_have_url(re.compile(rf"/accessions/{accession.pk}/$"))
     expect(
@@ -161,36 +162,36 @@ def test_client_services_corrects_ends_and_moves_a_number_and_a_duplicate_is_ref
 
     # Add: surrounding spaces go, the rest is kept as written.
     dialog = add_identifier(page, first, label, "  W-5501 ")
-    dialog.get_by_role("button", name="Add identifier", exact=True).click()
+    dialog.get_by_role("button", name="Add external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     row = panel(page).locator("tbody tr")
     expect(row).to_have_count(1)
-    expect(row.get_by_role("link", name="W-5501", exact=True)).to_be_visible()
+    expect(row.get_by_role("link", name="W-5501 (external identifier)", exact=True)).to_be_visible()
     stored = ExternalIdentifier.objects.get(accession=first)
     assert stored.value == "W-5501"
 
     # Correct it with a reason: the panel shows the new value, the history keeps the earlier one.
-    dialog = row_action(page, row, "Correct", "Correct identifier")
+    dialog = row_action(page, row, "Correct external identifier", "W-5501")
     expect(field(dialog, "Identifier")).to_have_value("W-5501")
     field(dialog, "Reason for correction").fill(CORRECTION)
-    dialog.get_by_role("button", name="Correct identifier", exact=True).click()
+    dialog.get_by_role("button", name="Correct external identifier", exact=True).click()
     expect(dialog.get_by_text("Change at least one detail before saving.").first).to_be_visible()
     field(dialog, "Identifier").fill("W-5510")
     field(dialog, "Reason for correction").fill("")
-    dialog.get_by_role("button", name="Correct identifier", exact=True).click()
+    dialog.get_by_role("button", name="Correct external identifier", exact=True).click()
     expect(field(dialog, "Reason for correction")).to_have_attribute("aria-invalid", "true")
     expect(field(dialog, "Identifier")).to_have_value("W-5510")
     assert ExternalIdentifier.objects.get(pk=stored.pk).value == "W-5501"
     field(dialog, "Reason for correction").fill(CORRECTION)
     fits(page, view)
-    dialog.get_by_role("button", name="Correct identifier", exact=True).click()
+    dialog.get_by_role("button", name="Correct external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(
         page.get_by_text("Identifier corrected; the history keeps the earlier one.")
     ).to_be_visible()
     row = panel(page).locator("tbody tr")
-    expect(row.get_by_role("link", name="W-5510", exact=True)).to_be_visible()
-    row.get_by_role("link", name="W-5510", exact=True).click()
+    expect(row.get_by_role("link", name="W-5510 (external identifier)", exact=True)).to_be_visible()
+    row.get_by_role("link", name="W-5510 (external identifier)", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/external-identifiers/{stored.pk}/$"))
     history = page.get_by_role("region", name="History", exact=True)
     expect(history.get_by_text("Identifier corrected")).to_have_count(1)
@@ -202,7 +203,7 @@ def test_client_services_corrects_ends_and_moves_a_number_and_a_duplicate_is_ref
     # The same number, typed another way, is refused on another accession: the holder is named
     # and what was typed is kept.
     dialog = add_identifier(page, second, label, "w - 5510")
-    dialog.get_by_role("button", name="Add identifier", exact=True).click()
+    dialog.get_by_role("button", name="Add external identifier", exact=True).click()
     value = field(dialog, "Identifier")
     expect(value).to_have_attribute("aria-invalid", "true")
     refusal = described_text(page, "id_value")
@@ -210,7 +211,7 @@ def test_client_services_corrects_ends_and_moves_a_number_and_a_duplicate_is_ref
     assert label in refusal
     expect(dialog).to_be_visible()
     expect(dialog.locator("#vr-form-title")).to_have_text(
-        f"Add identifier to Accession {second.number}"
+        f"Add external identifier to Accession {second.number}"
     )
     expect(value).to_have_value("w - 5510")
     expect(field(dialog, "System")).to_be_visible()
@@ -221,23 +222,27 @@ def test_client_services_corrects_ends_and_moves_a_number_and_a_duplicate_is_ref
     # End it on the first accession, with a reason; it stays listed as ended.
     open_record(page, first)
     row = panel(page).locator("tbody tr")
-    dialog = row_action(page, row, "End", "End identifier")
-    dialog.get_by_role("button", name="End identifier", exact=True).click()
+    dialog = row_action(page, row, "End external identifier", "W-5510")
+    dialog.get_by_role("button", name="End external identifier", exact=True).click()
     expect(field(dialog, "Reason for ending")).to_have_attribute("aria-invalid", "true")
     field(dialog, "Reason for ending").fill(ENDING)
-    dialog.get_by_role("button", name="End identifier", exact=True).click()
+    dialog.get_by_role("button", name="End external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(page.get_by_text("Identifier ended; it stays on the record as ended.")).to_be_visible()
     row = panel(page).locator("tbody tr")
     expect(row).to_have_count(1)
     expect(row).to_contain_text("W-5510")
     expect(row).to_contain_text("Ended")
-    expect(row.get_by_role("button", name="Actions")).to_have_count(0)
+    expect(row.get_by_role("button", name="External identifier actions", exact=True)).to_have_count(
+        0
+    )
     fits(page, view)
-    row.get_by_role("link", name="W-5510", exact=True).click()
+    row.get_by_role("link", name="W-5510 (external identifier)", exact=True).click()
     expect(page.get_by_text("This identifier has ended.")).to_be_visible()
-    expect(page.get_by_role("link", name="Correct identifier", exact=True)).to_have_count(0)
-    expect(page.get_by_role("link", name="End identifier", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="Correct external identifier", exact=True)).to_have_count(
+        0
+    )
+    expect(page.get_by_role("link", name="End external identifier", exact=True)).to_have_count(0)
     facts = page.get_by_role("region", name="Identifier", exact=True)
     expect(facts).to_contain_text(ENDING)
     expect(page.get_by_role("region", name="History", exact=True)).to_contain_text(ENDING)
@@ -245,7 +250,7 @@ def test_client_services_corrects_ends_and_moves_a_number_and_a_duplicate_is_ref
 
     # Ended, the number is free: the same typing now saves on the other accession.
     dialog = add_identifier(page, second, label, "w - 5510")
-    dialog.get_by_role("button", name="Add identifier", exact=True).click()
+    dialog.get_by_role("button", name="Add external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     row = panel(page).locator("tbody tr")
     expect(row).to_have_count(1)
@@ -273,13 +278,13 @@ def test_a_technologist_adds_an_identifier_to_an_animal(page: Page, demo, view: 
     expect(panel(page)).to_contain_text("The animal's own ear tags, microchips and tattoos")
     dialog = open_form(
         page,
-        panel(page).get_by_role("link", name="Add identifier", exact=True).first,
-        f"Add identifier to Animal {animal.number}",
+        page.get_by_role("link", name="Add external identifier", exact=True),
+        f"Add external identifier to Animal {animal.number}",
     )
     pick(field(dialog, "System"), label=label)
     field(dialog, "Identifier").fill("P-9001")
     fits(page, view)
-    dialog.get_by_role("button", name="Add identifier", exact=True).click()
+    dialog.get_by_role("button", name="Add external identifier", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(page).to_have_url(re.compile(rf"/animals/{animal.pk}/$"))
     expect(
@@ -296,7 +301,7 @@ def test_a_technologist_adds_an_identifier_to_an_animal(page: Page, demo, view: 
     accession = accession_named("AMB-2207")
     open_record(page, accession)
     expect(panel(page)).to_be_visible()
-    expect(panel(page).get_by_role("link", name="Add identifier")).to_have_count(0)
+    expect(panel(page).get_by_role("link", name="Add external identifier")).to_have_count(0)
     assert page.console_errors == []
     # The 403 of the address itself logs a failed load: nothing is asserted on the log after it.
     assert page.goto(f"/external-identifiers/add/accession/{accession.pk}/").status == 403
@@ -332,7 +337,7 @@ def test_staff_find_a_record_by_another_systems_number(page: Page, demo, view: V
     current.get_by_role("link", name=specimen.code, exact=True).click()
     expect(page.get_by_role("heading", level=1, name=specimen.code)).to_be_visible()
     expect(panel(page)).to_contain_text("RL-778120")
-    expect(panel(page).get_by_role("link", name="Add identifier")).to_have_count(0)
+    expect(panel(page).get_by_role("link", name="Add external identifier")).to_have_count(0)
     fits(page, view)
 
     # Punctuation counts: the number without its hyphen is not found.

@@ -3,23 +3,23 @@
   "routes": [
     "external_ids:add"
   ],
-  "title": "Add identifier",
+  "title": "Add external identifier",
   "purpose": "Record a number another system gives an accession, an animal or a specimen.",
   "summary": "Record a number another system gave this accession, animal or specimen, such as a practice's visit number or a referral laboratory's accession number. You type it in; nothing is fetched.",
   "tasks": [
     {
       "title": "Add another system's number to a record",
       "steps": [
-        "On the accession's, animal's or specimen's page, in [[Identifiers from other systems]], select [[Add identifier]].",
+        "On the accession's, animal's or specimen's page, in [[External identifiers]], select [[Add external identifier]].",
         "Choose the [[System]] and type the [[Identifier]] exactly as that system writes it.",
-        "Select [[Add identifier]]. The number appears in the panel as Current."
+        "Select [[Add external identifier]]. The number appears in the panel as Current."
       ]
     },
     {
       "title": "Fix a save the form refused",
       "steps": [
         "Read the message beside the field. If another record already carries the number, it names that record: open it and end the number there, or check what you typed.",
-        "Change what is wrong and select [[Add identifier]] again. What you typed is kept."
+        "Change what is wrong and select [[Add external identifier]] again. What you typed is kept."
       ]
     }
   ],
@@ -42,7 +42,7 @@
     {
       "title": "Page and who can use it",
       "paragraphs": [
-        "The page opens from Add identifier in the Identifiers from other systems panel of an accession's, animal's or specimen's page, in a dialog, and names the record the number goes on. Cancel returns to that record.",
+        "The page opens from Add external identifier in the External identifiers panel of an accession's, animal's or specimen's page, in a dialog, and names the record the number goes on. Cancel returns to that record.",
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here.",
         "A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal takes none until it is reactivated. An identifier on any of them can still be ended. Opening this page for a closed record returns to the record with a message saying why.",
         "No fetching or checking against the other system takes place, and the software does not decide whether a number is valid for that system."
@@ -65,7 +65,7 @@
       "title": "Saving and states",
       "items": [
         {
-          "label": "Add identifier",
+          "label": "Add external identifier",
           "description": "Saves the number as Current on the record and returns to the record's page with the message Identifier of the system added to the record. Who added it and when are kept in the identifier's history."
         },
         {

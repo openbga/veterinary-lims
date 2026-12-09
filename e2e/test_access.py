@@ -551,14 +551,20 @@ def test_a_cancelled_accession_takes_no_new_or_corrected_identifier_but_one_can_
         page.goto(add)
         expect(page).to_have_url(re.compile(rf"{re.escape(record)}$"))
         expect(page.get_by_role("alert").get_by_text(refusal)).to_be_visible()
-        panel = page.get_by_role("region", name=re.compile("^Identifiers from other systems"))
-        expect(panel.get_by_role("link", name="Add identifier")).to_have_count(0)
+        panel = page.get_by_role("region", name="External identifiers", exact=True)
+        expect(panel.get_by_role("link", name="Add external identifier", exact=True)).to_have_count(
+            0
+        )
         expect(panel).to_contain_text("identifiers of other systems can be ended")
     # Correcting goes back to the identifier; its page offers End and no Correct.
     for identifier in (held, on_specimen):
         page.goto(f"/external-identifiers/{identifier.pk}/correct/")
         expect(page).to_have_url(re.compile(rf"/external-identifiers/{identifier.pk}/$"))
         expect(page.get_by_role("alert").get_by_text(refusal)).to_be_visible()
-        expect(page.get_by_role("link", name="Correct identifier", exact=True)).to_have_count(0)
-        expect(page.get_by_role("link", name="End identifier", exact=True)).to_have_count(1)
+        expect(
+            page.get_by_role("link", name="Correct external identifier", exact=True)
+        ).to_have_count(0)
+        expect(page.get_by_role("link", name="End external identifier", exact=True)).to_have_count(
+            1
+        )
         assert page.goto(f"/external-identifiers/{identifier.pk}/end/").status == 200

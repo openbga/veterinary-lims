@@ -17,15 +17,15 @@
     {
       "title": "Correct how a number is written",
       "steps": [
-        "Select [[Correct identifier]], change the [[Identifier]] and write the [[Reason for correction]].",
-        "Select [[Correct identifier]] again. The history keeps the earlier value."
+        "Select [[Correct external identifier]], change the [[Identifier]] and write the [[Reason for correction]].",
+        "Select [[Correct external identifier]] again. The history keeps the earlier value."
       ]
     },
     {
       "title": "End a number on the wrong record",
       "steps": [
-        "Select [[End identifier]] and write the [[Reason for ending]].",
-        "Select [[End identifier]] again. Then add the number to the right record from its page."
+        "Select [[End external identifier]] and write the [[Reason for ending]].",
+        "Select [[End external identifier]] again. Then add the number to the right record from its page."
       ]
     }
   ],
@@ -53,11 +53,11 @@
           "description": "Shows the scheme and the record in the title, the status as a pill (Current or Ended), the system and the record. The breadcrumb runs from the record's list through the record to this identifier. The value is kept out of the page title and browser tab."
         },
         {
-          "label": "End identifier",
+          "label": "End external identifier",
           "description": "Opens the form to end the number. Shown to the roles that may change identifiers on this kind of record, while the number is current, including on a cancelled accession or inactive animal. Not shown to other roles; the server refuses their requests too."
         },
         {
-          "label": "Correct identifier",
+          "label": "Correct external identifier",
           "description": "Opens the form to correct the number. Shown to the same roles while the number is current and the record is open (an accession that is not cancelled, a specimen of one, an animal that is active). Not shown to other roles; the server refuses their requests too."
         },
         {

@@ -198,7 +198,7 @@ def _record_crumbs(kind, record):
 
 
 def identifier_panel(record, roles):
-    """The "Identifiers from other systems" panel of an accession's, animal's or specimen's page,
+    """The "External identifiers" panel of an accession's, animal's or specimen's page,
     read in the page's reading (its view calls this inside its one_reading): the identifiers the
     record carries, current ones first, and whether the reader may add or change them."""
     kind = kind_of(record)
@@ -353,13 +353,13 @@ def identifier_add(request, kind, pk):
         request,
         "external_ids/identifier_form.html",
         {
-            "page_title": f"Add identifier to {label}",
-            "submit_label": "Add identifier",
+            "page_title": f"Add external identifier to {label}",
+            "submit_label": "Add external identifier",
             "form": form,
             "record_label": label,
             "keep": f"external-identifier-add-{kind.value}",
             "keep_id": record.pk,
-            "crumbs": [*_record_crumbs(kind, record), ("Add identifier", None)],
+            "crumbs": [*_record_crumbs(kind, record), ("Add external identifier", None)],
             "cancel_url": back,
         },
     )
@@ -467,8 +467,8 @@ def identifier_correct(request, pk):
         kind,
         record,
         form,
-        title="Correct identifier",
-        submit="Correct identifier",
+        title="Correct external identifier",
+        submit="Correct external identifier",
         keep="external-identifier-correct",
     )
 
@@ -502,8 +502,8 @@ def identifier_end(request, pk):
         kind,
         record,
         form,
-        title="End identifier",
-        submit="End identifier",
+        title="End external identifier",
+        submit="End external identifier",
         keep="external-identifier-end",
     )
 

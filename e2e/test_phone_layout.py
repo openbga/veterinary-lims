@@ -269,12 +269,14 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     check(page, "form dialog", problems)
     # The identifiers panel's row menu, and its forms as dialogs.
     page.goto(f"/accessions/{ext_accession}/")
-    panel = page.get_by_role("region", name=re.compile("^Identifiers from other systems"))
-    panel.get_by_role("button", name="Actions").first.click()
+    panel = page.get_by_role("region", name="External identifiers", exact=True)
+    panel.get_by_role("button", name="External identifier actions", exact=True).first.click()
     page.locator(".dropdown-menu.show").wait_for()
     check(page, "identifier row actions", problems)
-    page.locator(".dropdown-menu.show").get_by_role("link", name=re.compile("^Correct")).click()
-    page.get_by_role("dialog").get_by_role("button", name="Correct identifier").wait_for()
+    page.locator(".dropdown-menu.show").get_by_role(
+        "link", name=re.compile("^Correct external identifier ")
+    ).click()
+    page.get_by_role("dialog").get_by_role("button", name="Correct external identifier").wait_for()
     check(page, "correct identifier dialog", problems)
 
     for username, urls in PORTAL.items():

@@ -195,11 +195,11 @@
       ]
     },
     {
-      "title": "Identifiers from other systems",
+      "title": "External identifiers",
       "items": [
         {
-          "label": "Identifiers from other systems",
-          "description": "Numbers other systems give this specimen, such as a practice's visit number or a referral laboratory's accession number, kept as written for the laboratory's records. They are not the specimen's own identifier. Client services staff, Laboratory supervisors and Administrators see Add identifier, Correct and End; every staff role reads the panel. A specimen of a cancelled accession takes no new or corrected number but can end one. Select a number to see its page and history; Correct and End are in each row's Actions menu. Nothing is fetched from the other system."
+          "label": "External identifiers",
+          "description": "Every staff role can read the numbers that other systems give this specimen, such as a practice's visit number. The laboratory's specimen identifier appears in the Specimen panel. Select a number to see its system and history. Client services staff, Laboratory supervisors and Administrators can choose Add external identifier to enter a number as written. Nothing is fetched from the other system. For a current number, the External identifier actions menu offers Correct external identifier and End external identifier. After the accession is cancelled, only End external identifier is available."
         }
       ]
     },

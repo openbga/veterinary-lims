@@ -213,7 +213,7 @@ def test_adding_through_the_page_returns_to_the_record(
     event = AuditEvent.objects.get(action="external_identifier.added", object_id=str(added.pk))
     assert event.actor == cs
     page = page_of(client.get(back))
-    assert "Identifiers from other systems" in page and "REF-9" in page
+    assert 'id="external-identifiers-heading">External identifiers<' in page and "REF-9" in page
     assert reverse("external_ids:detail", args=[added.pk]) in page
 
 
@@ -335,7 +335,7 @@ def test_a_cancelled_accession_and_its_specimens_are_refused(
     page = page_of(response)
     assert "is cancelled" in page and 'value="V-late"' in page
     assert not ExternalIdentifier.objects.exists()
-    # The panel offers no Add identifier.
+    # The panel offers no Add external identifier.
     page = page_of(client.get(reverse("accessions:detail", args=[accession.pk])))
     assert url not in page
 
@@ -482,10 +482,13 @@ def test_the_panel_offers_changes_only_to_those_who_may(
         client.force_login(make_user(f"panel-{role}", role))
         for kind, (url, identifier) in pages.items():
             page = page_of(client.get(url))
-            assert "Identifiers from other systems" in page and identifier.value in page
+            assert (
+                'id="external-identifiers-heading">External identifiers<' in page
+                and identifier.value in page
+            )
             add_url = reverse("external_ids:add", args=[kind, identifier.record_id])
             correct_url = reverse("external_ids:correct", args=[identifier.pk])
-            assert (add_url in page) == (kind in may), (role, kind)
+            assert page.count(f'href="{add_url}"') == (1 if kind in may else 0), (role, kind)
             assert (correct_url in page) == (kind in may), (role, kind)
     animal_page = page_of(client.get(pages["animal"][0]))
     assert "own ear tags, microchips and tattoos" in animal_page

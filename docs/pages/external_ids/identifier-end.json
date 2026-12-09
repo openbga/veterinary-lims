@@ -3,22 +3,22 @@
   "routes": [
     "external_ids:end"
   ],
-  "title": "End identifier",
+  "title": "End external identifier",
   "purpose": "Take a number from another system off a record, with a reason, so that its number can be given to the right record.",
   "summary": "Take a number off a record because it was written on the wrong one or the other system no longer uses it. It stays listed as ended with your reason, and the number is free again.",
   "tasks": [
     {
       "title": "End a number written on the wrong record",
       "steps": [
-        "On the identifier's page select [[End identifier]], or choose End in the record's [[Identifiers from other systems]] panel.",
-        "Write the [[Reason for ending]] and select [[End identifier]].",
-        "Open the right record and select [[Add identifier]] to give it the number."
+        "On the identifier's page select [[End external identifier]], or use the record's [[External identifier actions]] menu.",
+        "Write the [[Reason for ending]] and select [[End external identifier]].",
+        "Open the right record and select [[Add external identifier]] to give it the number."
       ]
     },
     {
       "title": "End a number the other system no longer uses",
       "steps": [
-        "Select [[End identifier]], write that the other system stopped using it, and select [[End identifier]] again."
+        "Select [[End external identifier]], write that the other system stopped using it, and select [[End external identifier]] again."
       ]
     }
   ],
@@ -41,7 +41,7 @@
     {
       "title": "Page and who can use it",
       "paragraphs": [
-        "The page opens from End on the identifier's page or in the record's panel, in a dialog, and names the number, its system and the record. Cancel returns to the identifier's page.",
+        "The page opens from End external identifier on the identifier's page or in the record's panel, in a dialog, and names the number, its system and the record. Cancel returns to the identifier's page.",
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here.",
         "An ended number opened here returns to its page with the message that it has ended and is not changed again."
       ]
@@ -59,7 +59,7 @@
       "title": "Saving and states",
       "items": [
         {
-          "label": "End identifier",
+          "label": "End external identifier",
           "description": "Ends the number and returns to the record's page with the message Identifier ended; it stays on the record as ended."
         },
         {

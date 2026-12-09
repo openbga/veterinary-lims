@@ -363,16 +363,17 @@ animal's **Identifiers**. Nothing is fetched from the other system.
    that never changes, the system's name and the scheme (which of its numbers, for example
    **Visit number**). A system with two kinds of number is two entries. A system is retired rather
    than deleted; a retired one takes no new identifiers and keeps those it gave.
-2. On the accession's, animal's or specimen's page, under **Identifiers from other systems**,
-   choose **Add identifier**, choose the system and type the number exactly as the other system
-   writes it. It is kept as written; capitals and spaces are ignored when numbers are compared, and
+2. On the accession's, animal's or specimen's page, under **External identifiers**,
+   choose **Add external identifier**. Choose the system and type the number exactly as it
+   appears there. It is kept as written; capitals and spaces are ignored when numbers are compared, and
    punctuation is not. Among identifiers that have not ended, one system gives a number to one
    accession, one animal and one specimen at a time: a number another record of that kind already
    carries is refused, naming that record.
-3. **Correct** changes how a number is written, with a reason; the history keeps the earlier
-   value. **End** takes a number off the record with a reason (written on the wrong record, or no
-   longer used): it stays listed as ended and is never changed again, and its number can then be
-   given to the right record.
+3. Open **External identifier actions** beside the number. Choose **Correct external identifier**
+   to fix how it was written and give a reason. The history keeps the earlier value. Choose
+   **End external identifier** when the number was recorded on the wrong record or is no longer
+   used. Give the reason for ending it. The ended number stays in the list and can be given to
+   the right record.
 4. Find a record by another system's number from the **Accessions** or **Animals** list search,
    or under **External identifiers**, which also finds specimens and lists numbers that have
    ended.

@@ -3,23 +3,23 @@
   "routes": [
     "external_ids:correct"
   ],
-  "title": "Correct identifier",
+  "title": "Correct external identifier",
   "purpose": "Change how another system's number is written on a record, with a reason; the history keeps the earlier value.",
   "summary": "Fix how a number from another system was typed, for example two digits swapped. You write the reason, and the history keeps the earlier value beside the new one.",
   "tasks": [
     {
       "title": "Correct a mistyped number",
       "steps": [
-        "On the identifier's page select [[Correct identifier]], or choose Correct in the record's [[Identifiers from other systems]] panel.",
+        "On the identifier's page select [[Correct external identifier]], or use the record's [[External identifier actions]] menu.",
         "Change the [[Identifier]] and write the [[Reason for correction]].",
-        "Select [[Correct identifier]]. The history shows the earlier value and your reason."
+        "Select [[Correct external identifier]]. The history shows the earlier value and your reason."
       ]
     },
     {
       "title": "Move a number to another record",
       "steps": [
-        "Do not correct it: select [[End identifier]] on its page and write why.",
-        "Then open the right record and add the number there with [[Add identifier]]."
+        "Do not correct it: select [[End external identifier]] on its page and write why.",
+        "Then open the right record and add the number there with [[Add external identifier]]."
       ]
     }
   ],
@@ -43,7 +43,7 @@
     {
       "title": "Page and who can use it",
       "paragraphs": [
-        "The page opens from Correct on the identifier's page or in the record's panel, in a dialog, and names the number, its system and the record. Cancel returns to the identifier's page.",
+        "The page opens from Correct external identifier on the identifier's page or in the record's panel, in a dialog, and names the number, its system and the record. Cancel returns to the identifier's page.",
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here.",
         "A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal takes none until it is reactivated. An identifier on any of them can still be ended. Opening this page for an ended number, or on a closed record, returns to the identifier with a message saying why."
       ]
@@ -65,7 +65,7 @@
       "title": "Saving and states",
       "items": [
         {
-          "label": "Correct identifier",
+          "label": "Correct external identifier",
           "description": "Saves the new value and returns to the record's page with the message Identifier corrected; the history keeps the earlier one."
         },
         {

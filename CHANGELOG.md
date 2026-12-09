@@ -380,9 +380,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
-- **Added:** Identifiers from other systems on accessions, animals and specimens (2026-12-09, Accessions)
+- **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 
-  Accessions, animals and specimens have a panel for the numbers other systems give them: a practice's
+  The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's
   visit or requisition number, a referral laboratory's accession number, a state record number. Each
   is recorded with its system and scheme from the laboratory's list, as written, without surrounding
   spaces. Capitals and spaces are ignored when numbers are compared, and among numbers that have not

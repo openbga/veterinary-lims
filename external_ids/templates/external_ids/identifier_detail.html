@@ -15,7 +15,7 @@ first: title, at, actor, reason, changes, detail).
   <li>{{ system }}</li>
   <li>{{ record_label }}</li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_end %}<a class="btn btn-outline-danger" href="{% url 'external_ids:end' identifier.pk %}">End identifier</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:correct' identifier.pk %}">Correct identifier</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_end %}<a class="btn btn-outline-danger" href="{% url 'external_ids:end' identifier.pk %}">End external identifier</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:correct' identifier.pk %}">Correct external identifier</a>{% endif %}{% endblock %}
 {% block content %}
 {% if identifier.ended_at %}
 {% notice tone="neutral" label="Ended" %}{{ ended_notice }}{% endnotice %}
