@@ -16,7 +16,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   carries the specimen identifier as text, as a Code 128 barcode and as a QR code, with the animal's
   name and number and the specimen type; the codes hold the identifier only. Every print and reprint
   is recorded with who, when, the specimens and the copies, and the page shows how many times each
-  specimen's labels were printed. This count also appears on the specimen and in the accession's Specimens panel. A rejected specimen, and the specimens of a cancelled accession,
+  specimen's labels were printed. A rejected specimen, and the specimens of a cancelled accession,
   take no label. A name the label font cannot draw as written prints the animal's number or the
   type's code instead, and the page says so first.
 

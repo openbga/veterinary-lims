@@ -25,8 +25,7 @@
       "title": "Correct a specimen",
       "steps": [
         "Select [[Correct specimen]], change what was recorded wrongly and write the [[Reason for correction]].",
-        "Select [[Save corrections]]. The change and your reason appear in the history.",
-        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
+        "Select [[Save corrections]]. The change and your reason appear in the history."
       ]
     },
     {
@@ -37,10 +36,9 @@
       ]
     },
     {
-      "title": "Print the specimen's label",
+      "title": "See what changed and why",
       "steps": [
-        "Select [[Print labels]], tick the marked specimen, set the copies and select [[Print labels]] again.",
-        "Print the PDF at actual size on the label printer."
+        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
       ]
     }
   ],
@@ -118,10 +116,6 @@
         {
           "label": "Recorded by",
           "description": "The account that recorded the specimen."
-        },
-        {
-          "label": "Label prints",
-          "description": "How many times labels have been printed for the specimen. A print of several copies counts once."
         }
       ]
     },

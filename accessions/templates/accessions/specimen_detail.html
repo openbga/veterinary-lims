@@ -33,7 +33,6 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.animal.label }}</a> <span class="vr-muted">{{ specimen.subject.species.common_name }}</span>{% endfact %}
       {% fact label="Specimen type" %}<a href="{% url 'catalog:specimen-type-detail' specimen.specimen_type.pk %}">{{ specimen.specimen_type.name }}</a>{% if not specimen.specimen_type.is_active %} <span class="vr-muted">(retired)</span>{% endif %}{% endfact %}
-      {% fact label="Label prints" value=label_prints %}
       {% fact label="Containers" value=specimen.containers %}
       {% fact label="Collection date" %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">(the accession's)</span>{% endif %}{% endfact %}
       {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
