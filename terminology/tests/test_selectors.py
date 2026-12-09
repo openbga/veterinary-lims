@@ -315,8 +315,8 @@ def test_a_withdrawn_map_does_not_make_a_record_mapped(add_map, keeper, dog, day
     services.update_map(
         actor=keeper, map_id=withdrawn.pk, expected_revision=1, reason="r", valid_to=start
     )
-    # It was never in use, but the record had a map once: "ended", not "never".
-    assert shape(selectors.unmapped("species", system=SYSTEM)) == [("DOG", "ended")]
+    # Ruled (Q4): it was never in use, so the record has never been mapped, as the help defines.
+    assert shape(selectors.unmapped("species", system=SYSTEM)) == [("DOG", "never")]
 
 
 def test_the_system_is_compared_without_capitals(add_map, dog):
