@@ -57,6 +57,7 @@ FORM_SURFACES = {
     "external_ids:end": "lg",
     "external_ids:system-create": "lg",
     "external_ids:system-edit": "lg",
+    "labels:size": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

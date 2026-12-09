@@ -99,6 +99,7 @@ STAFF_NAV = (
             "accessions:order-add",
             "accessions:order-detail",
             "accessions:order-cancel",
+            "labels:accession",
         ),
     ),
     NavItem(
@@ -116,6 +117,7 @@ STAFF_NAV = (
             "external_ids:end",
         ),
     ),
+    NavItem("scan", "Scan a specimen", "labels:scan", "upc-scan"),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -251,6 +253,7 @@ STAFF_NAV = (
         ("session-limits-edit", "second-factor-edit"),
     ),
     NavItem("record-retention", "Record retention", "record-retention", "archive"),
+    NavItem("label-size", "Label size", "labels:size", "printer"),
     NavItem("scheduled-jobs", "Scheduled jobs", "jobs:overview", "arrow-counterclockwise"),
     NavItem(
         "announcements",
@@ -272,7 +275,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers")),
+    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers", "scan")),
     (
         "reference",
         "Reference data",
@@ -296,6 +299,7 @@ STAFF_SECTIONS = (
             "lab-profile",
             "security-settings",
             "record-retention",
+            "label-size",
             "scheduled-jobs",
             "announcements",
             "accounts-roles",
@@ -323,6 +327,8 @@ STAFF_MENU_ROLES = {
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
+    "scan": ROLES,  # every staff role scans a label and opens the specimen
+    "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles

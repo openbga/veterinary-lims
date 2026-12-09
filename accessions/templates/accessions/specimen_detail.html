@@ -5,7 +5,7 @@ One specimen: its identifier, accession, animal, type, containers and collection
 condition on arrival, the receipt decision (with the deviation, the consultation and the report's
 statement, or the rejection reason and note), and its change history. Context
 (accessions.specimen_views.specimen_detail, drawn from one reading): specimen (with its accession,
-animal, type, reason and accounts), accession, accession_url, can_decide, can_correct,
+animal, type, reason and accounts), accession, accession_url, can_decide, can_correct, can_print_labels (the labels item),
 crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reason, changes, detail).
 {% endcomment %}
 {% block title %}{{ specimen.code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
@@ -15,7 +15,7 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
   <li>{{ specimen.specimen_type.name }}</li>
   <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct specimen</a>{% endif %}{% if can_decide %}<a class="btn btn-primary" href="{% url 'accessions:specimen-decide' specimen.pk %}">Record decision</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_print_labels %}<a class="btn btn-outline-secondary" href="{% url 'labels:accession' accession.pk %}?specimen={{ specimen.pk }}">{% icon name="printer" %}Print labels</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct specimen</a>{% endif %}{% if can_decide %}<a class="btn btn-primary" href="{% url 'accessions:specimen-decide' specimen.pk %}">Record decision</a>{% endif %}{% endblock %}
 {% block content %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Cancelled" %}{{ cancelled_notice }}{% endnotice %}

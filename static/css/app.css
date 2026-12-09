@@ -6315,3 +6315,14 @@ p.vr-entry-contact {
     width: 100%;
   }
 }
+
+/* Specimen labels: the Scan page's camera view (labels/templates/labels/scan.html). */
+.vr-scan-video {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-secondary-bg);
+}

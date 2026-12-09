@@ -1,0 +1,96 @@
+"""Forms of the label pages: printing an accession's labels, setting the label size, and the scan
+box. The services check everything again (labels.services); these turn typed text into values."""
+
+from django import forms
+
+from core.forms import REASON_HELP, GroupedForm, StyledForm
+
+from .models import MAX_COPIES, LabelSettings
+
+SIZE_REASON = (
+    f"{REASON_HELP} Do not repeat a person's name or contact details here; it is kept in the "
+    "record's history."
+)
+
+
+class PrintForm(StyledForm, forms.Form):
+    """Which of the accession's specimens to print, and how many copies of each label."""
+
+    specimens = forms.TypedMultipleChoiceField(
+        label="Specimens",
+        coerce=int,
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={
+            "required": "Choose at least one specimen.",
+            "invalid_choice": "Choose specimens of this accession that take a label.",
+        },
+    )
+    copies = forms.IntegerField(
+        label="Copies of each label",
+        min_value=1,
+        max_value=MAX_COPIES,
+        initial=1,
+        help_text=f"From 1 to {MAX_COPIES}: one label for each container, or spares.",
+        error_messages={
+            "required": f"Give a number of copies from 1 to {MAX_COPIES}.",
+            "invalid": f"Give a number of copies from 1 to {MAX_COPIES}.",
+            "min_value": f"Give a number of copies from 1 to {MAX_COPIES}.",
+            "max_value": f"Give a number of copies from 1 to {MAX_COPIES}.",
+        },
+    )
+    shown = forms.CharField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args, printable=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["specimens"].choices = [(specimen.pk, specimen.code) for specimen in printable]
+        self.fields["copies"].widget.attrs.update(inputmode="numeric", min=1, max=MAX_COPIES)
+
+    def chosen(self):
+        """The ids ticked in what was sent, whether or not the form is valid: a refused print
+        keeps the ticks."""
+        if not self.is_bound:
+            return None
+        return {str(value) for value in self.data.getlist(self.add_prefix("specimens"))}
+
+
+class LabelSizeForm(GroupedForm, StyledForm, forms.ModelForm):
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    reason = forms.CharField(
+        label="Reason for change", help_text=SIZE_REASON, widget=forms.Textarea(attrs={"rows": 2})
+    )
+
+    groups = (
+        ("Label size", (("width_mm", "col-md-6"), ("height_mm", "col-md-6"))),
+        ("Change record", (("reason", "col-12"),)),
+    )
+
+    class Meta:
+        model = LabelSettings
+        fields = ["width_mm", "height_mm"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("width_mm", "height_mm"):
+            self.fields[name].widget.attrs.update(inputmode="decimal", step="0.1")
+
+    def _post_clean(self):
+        pass  # labels.services.update_label_size checks the size under its lock
+
+
+class ScanForm(StyledForm, forms.Form):
+    code = forms.CharField(
+        label="Specimen identifier",
+        required=False,
+        strip=True,
+        help_text="Scan the label's barcode or QR code, or type the identifier, then press Enter.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["code"].widget.attrs.update(
+            autocomplete="off",
+            autocapitalize="characters",
+            spellcheck="false",
+            autofocus=True,
+            enterkeyhint="go",
+        )

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui static %}
+{% comment %}
+The Scan page: a scanner that types like a keyboard, the phone's camera where the browser can read
+codes, or typing opens a specimen by its identifier. Context (labels.views.scan): form
+(labels.forms.ScanForm), not_found (the one sentence for anything that is not an identifier, or
+None), crumbs. The camera control is drawn hidden and static/js/scan.js shows it only where the
+browser has its own barcode detection; otherwise it says so.
+{% endcomment %}
+{% block title %}Scan a specimen · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<div class="vr-narrow">
+{% if not_found %}
+{% notice tone="danger" label="Not found" focus=True id="scan-not-found" %}{{ not_found }}{% endnotice %}
+{% endif %}
+{% panel title="Scan or type" heading_id="scan-heading" class="mb-3" %}
+  <form class="vr-form" method="get" novalidate id="scan-form" role="search" aria-labelledby="scan-heading">
+    <div class="vr-field">
+      <label class="form-label" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+      <div class="input-group">
+        {{ form.code }}
+        <button class="btn btn-primary" type="submit">{% icon name="search" %}Open</button>
+      </div>
+      <div class="form-text" id="{{ form.code.auto_id }}_helptext">{{ form.code.help_text }}</div>
+    </div>
+  </form>
+{% endpanel %}
+{% panel title="Camera" heading_id="camera-heading" class="mb-3" id="scan-camera" %}
+  <div data-scan-camera data-formats="code_128,qr_code">
+    <p class="mb-2" data-scan-status role="status" aria-live="polite">Reading codes with the camera needs this browser's own barcode detection. Checking whether it has it…</p>
+    <p class="vr-muted small" data-scan-unsupported hidden>This browser cannot read codes with the camera. Use a scanner, or type the identifier above. Chrome on Android and Chrome or Edge on a computer with a camera can read them.</p>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <button class="btn btn-outline-secondary" type="button" data-scan-start hidden>{% icon name="upc-scan" %}Use the camera</button>
+      <button class="btn btn-outline-secondary" type="button" data-scan-stop hidden>Stop the camera</button>
+    </div>
+    <video class="vr-scan-video" data-scan-video playsinline muted hidden aria-label="Camera view"></video>
+  </div>
+{% endpanel %}
+<p class="vr-muted small">A label's codes hold the specimen identifier only. The identifier is looked up exactly; nothing in a code is followed as an address.</p>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/scan.js' %}" defer></script>{% endblock %}
