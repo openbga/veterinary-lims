@@ -342,19 +342,21 @@ def test_a_portal_account_is_refused_the_label_pages(page: Page, sign_in_as):
 def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change(
     page: Page, sign_in_as
 ):
-    from accessions.models import Accession
     from accessions.services import cancel_accession
     from accessions.specimen_models import Specimen
     from accounts.models import User
 
-    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    derived = (
+        Specimen.objects.select_related("accession", "parent").filter(parent__isnull=False).first()
+    )
+    accession = derived.accession
     cancel_accession(
         actor=User.objects.get(username="demo_admin"),
         accession_id=accession.pk,
         expected_revision=accession.revision,
         reason="Synthetic cancellation for the specimen sweep",
     )
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = derived.parent
     sign_in_as("supervisor")
     record = re.compile(rf"/accessions/{accession.pk}/#specimens-heading$")
     page.goto(f"/accessions/{accession.pk}/specimens/new/")
@@ -366,9 +368,9 @@ def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change
     ).to_be_visible()
     expect(page.get_by_role("link", name="Add specimen")).to_have_count(0)
     page.goto(f"/accessions/specimens/{specimen.pk}/")
-    for action in ("Correct specimen", "Record decision"):
+    for action in ("Correct specimen", "Record decision", "Add derived specimen"):
         expect(page.get_by_role("link", name=action, exact=True)).to_have_count(0)
-    for path in ("correct", "decide"):
+    for path in ("correct", "decide", "derive"):
         page.goto(f"/accessions/specimens/{specimen.pk}/{path}/")
         expect(page).to_have_url(re.compile(rf"/accessions/specimens/{specimen.pk}/$"))
         expect(
@@ -376,6 +378,11 @@ def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change
                 "This accession is cancelled. It takes no new specimen"
             )
         ).to_be_visible()
+
+    page.goto(f"/accessions/specimens/{derived.pk}/correct-derived/")
+    expect(page).to_have_url(re.compile(rf"/accessions/specimens/{derived.pk}/$"))
+    for action in ("Correct derived specimen", "Add derived specimen", "Order tests"):
+        expect(page.get_by_role("link", name=action, exact=True)).to_have_count(0)
 
 
 def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
