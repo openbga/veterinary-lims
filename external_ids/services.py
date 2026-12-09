@@ -33,9 +33,14 @@ A cancelled accession and its specimens take no new identifier and no correction
 animal takes none until it is reactivated; an identifier on any of them may still be ended, so
 that its value can be given to the right record. An ended identifier is never changed again.
 
-A form carries a claim of what it showed whose meaning the save depends on: the name and scheme of
-the system chosen (`system_shown`). The claim is required whenever a system is chosen, and the
-change compares it under the system's lock and saves nothing if it differs.
+A form carries a claim of what it showed whose meaning the save depends on. Adding: the name and
+scheme of the system chosen (`system_shown`), required whenever a system is chosen. Correcting and
+ending: the identifier's shown revision (`expected_revision`, ExternalIdentifier.shown_revision),
+which covers the identifier and its system, since the system's name and scheme say which number is
+being corrected: a system renamed or reworded since the page was drawn refuses the change as
+changed. Each is compared under the system's lock (and the identifier's) and nothing is saved if
+it differs. A form given back after a session limit posts the shown revision it was typed against
+(accounts.kept, `kept_revision`), so such a save is checked against what the person saw.
 
 What the history keeps: the identifier's value as written, its system by id and code, the kind of
 record and the record's number. An identifier of another system may name a person's visit; it is
@@ -54,7 +59,6 @@ from django.utils import timezone
 from accessions.models import Accession, Status
 from accessions.specimen_models import Specimen
 from accounts.acting import holding
-from accounts.roles import require_role
 from animals.models import Animal
 from animals.services import normalise_code
 from core.audit import record_event
@@ -64,7 +68,11 @@ from jobs.locks import share_lock
 
 from .identifiers import clean_value
 from .models import RECORD_FIELDS, ExternalIdentifier, ExternalSystem, RecordKind
-from .permissions import CHANGE_ROLES, require_identifier_changer, require_system_keeper
+from .permissions import (
+    require_any_identifier_changer,
+    require_identifier_changer,
+    require_system_keeper,
+)
 from .selectors import identifier_carriers
 
 ISOLATION = (
@@ -280,7 +288,8 @@ def _instant(moment):
 
 def audited(identifier, record=None):
     """What the history keeps of an identifier: its system by id and code, the kind and number of
-    its record, its value as written, and when it ended (to the microsecond) and by whom."""
+    its record, its value as written, when it ended (to the microsecond) and by whom, and whether
+    it is a demonstration value."""
     kind = RecordKind(identifier.kind)
     record = record if record is not None else identifier.record
     return {
@@ -292,6 +301,7 @@ def audited(identifier, record=None):
         "value": identifier.value,
         "ended_at": _instant(identifier.ended_at),
         "ended_by": identifier.ended_by_id,
+        "demonstration": identifier.demonstration,
     }
 
 
@@ -299,17 +309,21 @@ def audited(identifier, record=None):
 
 
 @transaction.atomic
-def add_identifier(*, actor, kind, record_id, system, value, system_shown=None):
+def add_identifier(
+    *, actor, kind, record_id, system, value, system_shown=None, demonstration=False
+):
     """Record an identifier another system (`system`, an ExternalSystem or its id, active) gives
     a record: an accession, animal or specimen (`kind`, and `record_id`, the record or its id), its
     value exactly as written apart from surrounding spaces. `system_shown` is the system's name and
-    scheme as the form showed them (str(system)). Returns the identifier."""
+    scheme as the form showed them (str(system)). `demonstration` (a bool) marks an invented value
+    the demonstration seed adds; no page sets it. Returns the identifier."""
     kind = _kind(kind)
     require_identifier_changer(actor, kind)  # who asks, before anything is locked
     record_id = _key(record_id, "record", _model(kind))
     system_id = _key(system, "system", ExternalSystem)
     value, key = _value(value)
     system_shown = _shown(system_shown)
+    demonstration = _flag(demonstration, "demonstration")
     with holding(actor) as current:
         current = _held(current, lambda user: require_identifier_changer(user, kind))
         _require_read_committed()
@@ -327,6 +341,7 @@ def add_identifier(*, actor, kind, record_id, system, value, system_shown=None):
             value=value,
             key=key,
             created_by=current,
+            demonstration=demonstration,
             **{RECORD_FIELDS[kind]: record},
         )
         save_unique(identifier)
@@ -347,12 +362,6 @@ def _model(kind):
     }[kind]
 
 
-def _require_any_changer(actor):
-    """Who asks, before an identifier is read: a role that changes identifiers on some kind of
-    record, so that no one else learns whether an identifier exists."""
-    require_role(actor, *sorted({role for roles in CHANGE_ROLES.values() for role in roles}))
-
-
 def _for_change(identifier_id):
     """(kind, record id, system id) of an identifier, read without a lock: none of them ever
     changes (migration 0001), so this reading names what to lock and in which order."""
@@ -367,9 +376,12 @@ def _for_change(identifier_id):
     return kind, found[f"{RECORD_FIELDS[kind]}_id"], found["system_id"]
 
 
-def _locked_identifier(identifier_id, expected_revision):
+def _locked_identifier(identifier_id, expected_revision, system):
+    """The identifier FOR UPDATE (step 4), read under that lock with `system` (held FOR UPDATE at
+    step 3), its shown revision compared with the one the page was drawn with."""
     identifier = ExternalIdentifier.objects.select_for_update().get(pk=identifier_id)
-    if identifier.revision != expected_revision:
+    identifier.system = system
+    if identifier.shown_revision != expected_revision:
         raise ValidationError(IDENTIFIER_CHANGED)
     if identifier.is_ended:
         raise ValidationError(ENDED)
@@ -378,10 +390,11 @@ def _locked_identifier(identifier_id, expected_revision):
 
 @transaction.atomic
 def correct_identifier(*, actor, identifier_id, expected_revision, value, reason):
-    """Correct how an identifier is written, with a reason: its new value as the other system
-    writes it. Its system and record never change (end it and add the right one instead). The
-    history keeps the earlier value with the reason."""
-    _require_any_changer(actor)
+    """Correct how an identifier is written, with a reason: its new value as the other system writes
+    it. `expected_revision` is the identifier's shown revision as the page drew it. Its system
+    and record never change (end it and add the right one instead). The history keeps the
+    earlier value with the reason."""
+    require_any_identifier_changer(actor)
     identifier_id = _key(identifier_id, "identifier", ExternalIdentifier)
     kind, record_id, system_id = _for_change(identifier_id)
     require_identifier_changer(actor, kind)  # who asks, before the reason and the locks
@@ -393,10 +406,9 @@ def correct_identifier(*, actor, identifier_id, expected_revision, value, reason
         _require_read_committed()
         record, open_ = _locked_record(kind, record_id)
         system = _locked_system(system_id)
-        identifier = _locked_identifier(identifier_id, expected_revision)
+        identifier = _locked_identifier(identifier_id, expected_revision, system)
         if not open_:
             raise ValidationError(_closed_message(kind))
-        identifier.system = system
         if value == identifier.value:
             raise ValidationError(NO_CHANGE)
         if key != identifier.key:
@@ -418,10 +430,11 @@ def correct_identifier(*, actor, identifier_id, expected_revision, value, reason
 
 @transaction.atomic
 def end_identifier(*, actor, identifier_id, expected_revision, reason):
-    """End an identifier, with a reason (written on the wrong record, or no longer used by the
-    other system). It stays on the record, shown as ended, and is never changed again; its value
-    may then be given to another record."""
-    _require_any_changer(actor)
+    """End an identifier, with a reason (written on the wrong record, or no longer used by the other
+    system). `expected_revision` is the identifier's shown revision as the page drew it. It
+    stays on the record, shown as ended, and is never changed again; its value may then be given
+    to another record."""
+    require_any_identifier_changer(actor)
     identifier_id = _key(identifier_id, "identifier", ExternalIdentifier)
     kind, record_id, system_id = _for_change(identifier_id)
     require_identifier_changer(actor, kind)  # who asks, before the reason and the locks
@@ -432,8 +445,7 @@ def end_identifier(*, actor, identifier_id, expected_revision, reason):
         _require_read_committed()
         record, _open = _locked_record(kind, record_id)
         system = _locked_system(system_id)
-        identifier = _locked_identifier(identifier_id, expected_revision)
-        identifier.system = system
+        identifier = _locked_identifier(identifier_id, expected_revision, system)
         before = audited(identifier, record)
         identifier.ended_at = timezone.now()
         identifier.ended_by = current

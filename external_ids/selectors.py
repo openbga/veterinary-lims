@@ -109,19 +109,21 @@ def matching(text, kind):
 
 def search_identifiers(text, *, system=None, kind=None):
     """Identifiers, ended or not, whose key contains the key of `text`, with their records read
-    along: what the Find by identifier page lists. Of `system` and `kind` when given. Current
-    ones first, then by system and value."""
+    along: what the Find by identifier page lists. Of `system` and `kind` when given; with no text
+    to compare, every identifier of `system` when one is given (the list a system's page opens),
+    else none. Current ones always first, then ended ones, each part by system and value or by
+    whatever order a list asks for (ExternalIdentifier.current_first)."""
     key = search_key(text)
-    if not key:
-        return ExternalIdentifier.objects.none()
-    queryset = ExternalIdentifier.objects.filter(key__contains=key)
+    if not key and system is None:
+        return ExternalIdentifier.current_first.none()
+    queryset = ExternalIdentifier.current_first.all()
+    if key:
+        queryset = queryset.filter(key__contains=key)
     if system is not None:
         queryset = queryset.filter(system_id=_id(system))
     if kind is not None:
         queryset = queryset.filter(kind=RecordKind(kind))
-    return with_records(queryset).order_by(
-        F("ended_at").desc(nulls_first=True), "system__name", "system__scheme", "value", "pk"
-    )
+    return with_records(queryset).order_by("system__name", "system__scheme", "value", "pk")
 
 
 def search_specimens(queryset, text):

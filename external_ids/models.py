@@ -25,13 +25,13 @@ migration 0001.
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
 
-from .identifiers import VALUE_MAX
+from .identifiers import KEY_MAX, VALUE_MAX
 
 NAME_MAX = 120
 SCHEME_MAX = 80
@@ -122,9 +122,25 @@ def _only(kind):
     return condition
 
 
+# Ended identifiers after current ones: False (not ended) sorts first.
+ENDED_LAST = ExpressionWrapper(Q(ended_at__isnull=False), output_field=BooleanField()).asc()
+
+
+class CurrentFirstQuerySet(models.QuerySet):
+    """Identifiers listed current first, then ended, each part in whatever order is asked: a
+    list's sort (core.grids orders by its column) never puts an ended holder of a number before
+    the current one."""
+
+    def order_by(self, *fields):
+        return super().order_by(ENDED_LAST, *fields)
+
+
 class ExternalIdentifier(models.Model):
     """An identifier another system gives one of the laboratory's records, as that system writes
     it. Corrected or ended with a reason; never deleted."""
+
+    objects = models.Manager()
+    current_first = CurrentFirstQuerySet.as_manager()
 
     system = models.ForeignKey(ExternalSystem, on_delete=models.PROTECT, related_name="identifiers")
     kind = models.CharField(max_length=10, choices=RecordKind.choices)
@@ -154,7 +170,7 @@ class ExternalIdentifier(models.Model):
         max_length=VALUE_MAX,
         help_text="Exactly as the other system writes it.",
     )
-    key = models.CharField(max_length=VALUE_MAX, editable=False)
+    key = models.CharField(max_length=KEY_MAX, editable=False)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
     )
@@ -169,6 +185,13 @@ class ExternalIdentifier(models.Model):
     )
     end_reason = models.TextField(blank=True)
     revision = models.PositiveIntegerField(default=1)
+    demonstration = models.BooleanField(
+        default=False,
+        db_default=False,
+        editable=False,
+        help_text="An invented value the demonstration seed added: marked as one wherever it is "
+        "shown. Set when the identifier is added and never changed.",
+    )
 
     class Meta:
         ordering = ["system__name", "system__scheme", "created_at", "pk"]
@@ -218,3 +241,12 @@ class ExternalIdentifier(models.Model):
     @property
     def is_ended(self):
         return self.ended_at is not None
+
+    @property
+    def shown_revision(self):
+        """The revision of what a page shows of this identifier: its own and its system's (the
+        system's name and scheme say which number it is). Both only ever increase, so this
+        advances whenever either changes, and equals the identifier's own revision while its
+        system has never changed. A correction or an ending posts it, and the service compares it
+        under the system's and the identifier's locks."""
+        return self.revision + self.system.revision - 1

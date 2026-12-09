@@ -33,6 +33,13 @@ def require_system_keeper(user):
     require_role(user, *SYSTEM_ROLES)
 
 
+def require_any_identifier_changer(user):
+    """Who asks, before an identifier is read: a role that changes identifiers on some kind of
+    record, so that no one else learns whether an identifier exists or what it holds. The role
+    for the identifier's own kind is checked once it is read."""
+    require_role(user, *sorted({role for roles in CHANGE_ROLES.values() for role in roles}))
+
+
 def can_change_identifiers(user, kind):
     return has_role(user, *CHANGE_ROLES[RecordKind(kind)])
 

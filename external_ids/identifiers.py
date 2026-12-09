@@ -1,9 +1,15 @@
 """The one rule for an identifier of another system as typed and as compared, used by every path
 (the services, the forms, search and the selectors).
 
-An identifier is opaque: kept exactly as the other system writes it, apart from surrounding
-spaces, and never parsed or compared as a number. Text with control, formatting (zero-width) or
-line-separator characters is refused, since what is shown would not be what is stored.
+An identifier is opaque: kept as the other system writes it, without surrounding spaces, and never
+parsed or compared as a number. Text with a control, formatting (zero-width) or line or paragraph
+separator character anywhere, at its edges too, is refused before anything is trimmed, since what
+is shown would not be what is stored; ordinary spaces around it are then trimmed.
+
+Two limits: the identifier as written holds at most VALUE_MAX characters, and its matching key at
+most KEY_MAX. Case folding and NFKC can spell a character out as several ("ß" is "ss", a ligature
+its letters), so a key may be longer than its value; KEY_MAX leaves room for that, and a value
+whose key would still be longer is refused with a message that says so.
 
 Its matching key (`identifier_key`, stored as ExternalIdentifier.key) is what uniqueness and
 search compare: Unicode NFKC normalization, case folding (normalized again), and every space
@@ -17,9 +23,15 @@ import unicodedata
 from django.core.exceptions import ValidationError
 
 VALUE_MAX = 200
+KEY_MAX = 600
 
 REQUIRED = "Type the identifier as the other system writes it."
-TOO_LONG = f"Keep the identifier to {VALUE_MAX} characters."
+TOO_LONG = f"Keep the identifier to {VALUE_MAX} characters as written."
+KEY_TOO_LONG = (
+    f"When compared, this identifier spells out to more than {KEY_MAX} characters (capitals "
+    "folded, ligatures and other compatibility characters written out). Keep it to "
+    f"{VALUE_MAX} characters as written and fewer such characters."
+)
 INVISIBLE = "The identifier contains control or invisible characters. Type it again."
 NO_KEY = "Type the identifier with at least one letter, digit or symbol."
 
@@ -37,23 +49,25 @@ def identifier_key(value):
 
 
 def clean_value(value):
-    """(value as stored, matching key) for `value` as typed, or ValidationError: surrounding spaces
-    removed, nothing invisible, at most VALUE_MAX characters, and a key that is not empty."""
+    """(value as stored, matching key) for `value` as typed, or ValidationError: nothing invisible
+    anywhere (checked before trimming, so an edge character is refused, not trimmed away), then
+    ordinary surrounding spaces removed, at most VALUE_MAX characters as written, and a key that is
+    not empty and at most KEY_MAX characters."""
     if value is not None and not isinstance(value, str):
         raise ValidationError(REQUIRED, code="required")
-    value = (value or "").strip()
+    value = value or ""
+    if any(_invisible(character) for character in value):
+        raise ValidationError(INVISIBLE, code="invisible")
+    value = value.strip()
     if not value:
         raise ValidationError(REQUIRED, code="required")
     if len(value) > VALUE_MAX:
         raise ValidationError(TOO_LONG, code="max_length")
-    if any(_invisible(character) for character in value):
-        raise ValidationError(INVISIBLE, code="invisible")
     key = identifier_key(value)
     if not key:
         raise ValidationError(NO_KEY, code="no_key")
-    if len(key) > VALUE_MAX:
-        # NFKC can lengthen text (a ligature becomes two letters): the key has the value's limit.
-        raise ValidationError(TOO_LONG, code="max_length")
+    if len(key) > KEY_MAX:
+        raise ValidationError(KEY_TOO_LONG, code="key_length")
     return value, key
 
 

@@ -7,13 +7,14 @@ reach one. Among identifiers that have not ended, a system gives a matching key 
 record of each kind (a partial unique index); the key is computed by the application
 (external_ids.identifiers.identifier_key) and the database checks only that it is given.
 
-The triggers keep an identifier's id, system, kind, record and who added it and when, for good;
-an ended identifier is not changed again; a cancelled accession and its specimens take no new or
-corrected identifier (the check reads the accession under a row lock, so a cancellation and such a
-write cannot both commit unseen by the other) and refuse at an isolation stricter than READ
-COMMITTED, as external_ids.services does. A system keeps its id and code. Neither table is ever
-deleted from. Whether a chosen system is active, and an animal's status, are the services' rules.
-reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which fires no trigger.
+The triggers keep an identifier's id, system, kind, record, who added it and when, and whether it
+is a demonstration value, for good; an ended identifier is not changed again; a cancelled accession
+and its specimens take no new or corrected identifier (the check reads the accession under a row
+lock, so a cancellation and such a write cannot both commit unseen by the other) and refuse at an
+isolation stricter than READ COMMITTED, as external_ids.services does. A system keeps its id and
+code. Neither table is ever deleted from. Whether a chosen system is active, and an animal's
+status, are the services' rules. reset_demo, and the test runner's flush, empty the tables with
+TRUNCATE, which fires no trigger.
 
 Reversing this migration is refused while any system or identifier, or any audit event of one,
 exists (GUARD, the last operation, so the first run on the way down).
@@ -44,8 +45,10 @@ BEGIN
             OR NEW.specimen_id IS DISTINCT FROM OLD.specimen_id
             OR NEW.created_at IS DISTINCT FROM OLD.created_at
             OR NEW.created_by_id IS DISTINCT FROM OLD.created_by_id
+            OR NEW.demonstration IS DISTINCT FROM OLD.demonstration
         THEN
-            RAISE EXCEPTION 'An identifier keeps its system, record and who added it.'
+            RAISE EXCEPTION 'An identifier keeps its system, record and who added it, and whether '
+                'it is a demonstration value.'
                 USING ERRCODE = 'check_violation';
         END IF;
         IF OLD.ended_at IS NOT NULL AND NEW IS DISTINCT FROM OLD THEN
@@ -253,7 +256,7 @@ class Migration(migrations.Migration):
                         verbose_name="identifier",
                     ),
                 ),
-                ("key", models.CharField(editable=False, max_length=200)),
+                ("key", models.CharField(editable=False, max_length=600)),
                 (
                     "created_at",
                     models.DateTimeField(default=django.utils.timezone.now, editable=False),
@@ -261,6 +264,16 @@ class Migration(migrations.Migration):
                 ("ended_at", models.DateTimeField(blank=True, null=True)),
                 ("end_reason", models.TextField(blank=True)),
                 ("revision", models.PositiveIntegerField(default=1)),
+                (
+                    "demonstration",
+                    models.BooleanField(
+                        db_default=False,
+                        default=False,
+                        editable=False,
+                        help_text="An invented value the demonstration seed added: marked as one "
+                        "wherever it is shown. Set when the identifier is added and never changed.",
+                    ),
+                ),
                 (
                     "accession",
                     models.ForeignKey(

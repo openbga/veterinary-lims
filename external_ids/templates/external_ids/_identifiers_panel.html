@@ -1,4 +1,4 @@
-{% load ui %}{% comment %}
+{% load ui external_identifiers %}{% comment %}
 The "Identifiers from other systems" panel of an accession's, animal's or specimen's page: each
 identifier another system gives the record (its system and scheme, its value as written, when it
 was added), current ones first and ended ones after them, muted; Correct and End for those who may
@@ -17,9 +17,9 @@ can_change_identifiers, add_identifier_url, not_animal_own.
       <tbody>
         {% for identifier in external_identifiers %}
         <tr{% if identifier.ended_at %} class="vr-muted"{% endif %}>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a>{% if identifier.demonstration %} {% status label="Demonstration value" tone="neutral" plain=True %}{% endif %}</th>
           <td><span>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></span></td>
-          <td class="vr-nowrap"><time datetime="{{ identifier.created_at|date:'c' }}">{{ identifier.created_at|date:"Y-m-d" }}</time></td>
+          <td class="vr-nowrap"><time datetime="{{ identifier.created_at|lab_zone|date:'c' }}">{{ identifier.created_at|lab_zone|date:"Y-m-d" }}</time></td>
           <td>{% include "external_ids/_identifier_status.html" %}</td>
           {% if can_change_identifiers %}<td class="text-end vr-nowrap">{% if not identifier.ended_at %}{% more_actions label="Actions" small=True %}{% if external_identifiers_open %}<li><a class="dropdown-item" href="{% url 'external_ids:correct' identifier.pk %}">Correct<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endif %}<li><a class="dropdown-item" href="{% url 'external_ids:end' identifier.pk %}">End<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endmore_actions %}{% endif %}</td>{% endif %}
         </tr>

@@ -66,7 +66,11 @@ def _textarea(rows=2):
 
 
 def _value_field(**extra):
-    return forms.CharField(label="Identifier", max_length=VALUE_MAX, help_text=VALUE_HELP, **extra)
+    # strip=False: external_ids.identifiers refuses a control or line separator character at an
+    # edge before it trims ordinary spaces; the field's own stripping would hide it.
+    return forms.CharField(
+        label="Identifier", max_length=VALUE_MAX, help_text=VALUE_HELP, strip=False, **extra
+    )
 
 
 def _checked_value(value):
@@ -95,11 +99,20 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
     def __init__(self, *args, kind, record, **kwargs):
         super().__init__(*args, **kwargs)
         self.kind, self.record = RecordKind(kind), record
-        self.fields["system"].queryset = (
+        field = self.fields["system"]
+        field.queryset = (
             ExternalSystem.objects.order_by("name", "scheme", "pk")
             if self.is_bound
             else offered_systems()
         )
+        # One reading of the systems for what the list shows and what the claim vouches for
+        # (rules-from-reviews 30): a system renamed while the page is drawn cannot pair an old
+        # label in the list with its new one in the claim.
+        self.offered_rows = list(offered_systems())
+        shown_rows = list(field.queryset) if self.is_bound else self.offered_rows
+        field.choices = [("", field.empty_label)] + [
+            (row.pk, field.label_from_instance(row)) for row in shown_rows
+        ]
         self.fields["shown"].widget = ShownInput(self.shown_token)
         self.system_shown = None
 
@@ -107,7 +120,7 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
         return {
             "k": self.kind.value,
             "r": self.record.pk,
-            "s": {str(row.pk): str(row) for row in offered_systems()},
+            "s": {str(row.pk): str(row) for row in self.offered_rows},
         }
 
     def shown_token(self):
@@ -144,6 +157,11 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
 
 
 class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
+    """Correct an identifier. Its revision is the identifier's shown revision (its own and its
+    system's), so a system renamed or reworded since the page was drawn refuses the save, and a
+    copy given back after a session limit posts the one it was typed against (`kept_revision`)."""
+
+    kept_revision = "expected_revision"
     value = _value_field()
     reason = forms.CharField(
         label="Reason for correction", help_text=REASON_KEPT, widget=_textarea()
@@ -158,13 +176,16 @@ class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
     def __init__(self, *args, identifier, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial.setdefault("value", identifier.value)
-        self.initial.setdefault("expected_revision", identifier.revision)
+        self.initial.setdefault("expected_revision", identifier.shown_revision)
 
     def clean_value(self):
         return _checked_value(self.cleaned_data["value"])
 
 
 class EndIdentifierForm(GroupedForm, StyledForm, forms.Form):
+    """End an identifier; its revision as CorrectIdentifierForm's."""
+
+    kept_revision = "expected_revision"
     reason = forms.CharField(
         label="Reason for ending",
         help_text="For example, written on the wrong record, or no longer used by the other "
@@ -177,7 +198,7 @@ class EndIdentifierForm(GroupedForm, StyledForm, forms.Form):
 
     def __init__(self, *args, identifier, **kwargs):
         super().__init__(*args, **kwargs)
-        self.initial.setdefault("expected_revision", identifier.revision)
+        self.initial.setdefault("expected_revision", identifier.shown_revision)
 
 
 class IdentifierFilter(SearchFilter):
@@ -218,6 +239,7 @@ class SystemForm(GroupedForm, StyledForm, forms.ModelForm):
 
 
 class SystemEditForm(SystemForm):
+    kept_revision = "expected_revision"  # a copy given back posts the revision typed against
     expected_revision = RevisionField()
     reason = forms.CharField(label="Reason for change", help_text=REASON_HELP, widget=_textarea())
 

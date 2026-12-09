@@ -63,11 +63,18 @@ def text_of(exc):
     return json.dumps(messages(exc))
 
 
+def shown(identifier):
+    """The shown revision a page drawn now would post for `identifier` as the caller holds it:
+    its revision, with its system's as it stands (ExternalIdentifier.shown_revision)."""
+    system = ExternalSystem.objects.get(pk=identifier.system_id)
+    return identifier.revision + system.revision - 1
+
+
 def correct(actor, identifier, value, reason="Typo", revision=None):
     return correct_identifier(
         actor=actor,
         identifier_id=identifier.pk,
-        expected_revision=identifier.revision if revision is None else revision,
+        expected_revision=shown(identifier) if revision is None else revision,
         value=value,
         reason=reason,
     )
@@ -77,7 +84,7 @@ def end(actor, identifier, reason="Wrong record", revision=None):
     return end_identifier(
         actor=actor,
         identifier_id=identifier.pk,
-        expected_revision=identifier.revision if revision is None else revision,
+        expected_revision=shown(identifier) if revision is None else revision,
         reason=reason,
     )
 
@@ -262,7 +269,7 @@ def test_a_value_of_the_longest_length_is_kept(add, accession, visits):
         None,
         "A" * (VALUE_MAX + 1),
         " " + "A" * (VALUE_MAX + 1) + " ",
-        "ﬃ" * 100,  # 100 characters, a key of 300
+        "\ufdfa" * 41,  # 41 characters, a key of 615 (over KEY_MAX)
         "V​1",  # zero width space
         "V‍1",
         "﻿V1",
@@ -1116,6 +1123,7 @@ def test_each_change_writes_exactly_one_event_with_before_after_and_reason(
         "value": "V-1023",
         "ended_at": None,
         "ended_by": None,
+        "demonstration": False,
     }
     fixed = correct(cs, added, "v-1023A", reason="Typed wrong")
     second = events(added)[1:]

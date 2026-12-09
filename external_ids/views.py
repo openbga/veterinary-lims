@@ -39,6 +39,7 @@ from .permissions import (
     CHANGE_ROLES,
     SYSTEM_ROLES,
     can_keep_systems,
+    require_any_identifier_changer,
     require_identifier_changer,
     require_system_keeper,
 )
@@ -113,6 +114,14 @@ def _stale(form, model, pk, message):
     posted = whole_number(form.data.get("expected_revision"))
     if posted is not None and posted != current:
         form.add_error(None, message)
+
+
+def _stale_identifier(form, pk):
+    """As _stale, for an identifier: its shown revision (its own and its system's) read now."""
+    current = ExternalIdentifier.objects.select_related("system").filter(pk=pk).first()
+    posted = whole_number(form.data.get("expected_revision"))
+    if current is not None and posted is not None and posted != current.shown_revision:
+        form.add_error(None, IDENTIFIER_CHANGED)
 
 
 def _id(pk):
@@ -388,8 +397,10 @@ def identifier_detail(request, pk):
 
 
 def _for_change(request, pk):
-    """The identifier and its record for a correct or end page, after the reader's role for
-    that kind of record."""
+    """The identifier and its record for a correct or end page: a role that changes identifiers
+    on some kind of record is checked before the identifier is read, then the role for its own
+    kind."""
+    require_any_identifier_changer(request.user)
     identifier = get_object_or_404(with_records(ExternalIdentifier.objects), pk=_id(pk))
     kind = RecordKind(identifier.kind)
     require_identifier_changer(request.user, kind)
@@ -447,7 +458,7 @@ def identifier_correct(request, pk):
             messages.success(request, "Identifier corrected; the history keeps the earlier one.")
             return redirect(record_url(kind, record.pk))
     elif form.is_bound:
-        _stale(form, ExternalIdentifier, identifier.pk, IDENTIFIER_CHANGED)
+        _stale_identifier(form, identifier.pk)
     return _change_page(
         request,
         identifier,
@@ -482,7 +493,7 @@ def identifier_end(request, pk):
             messages.success(request, "Identifier ended; it stays on the record as ended.")
             return redirect(record_url(kind, record.pk))
     elif form.is_bound:
-        _stale(form, ExternalIdentifier, identifier.pk, IDENTIFIER_CHANGED)
+        _stale_identifier(form, identifier.pk)
     return _change_page(
         request,
         identifier,

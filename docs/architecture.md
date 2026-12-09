@@ -840,10 +840,11 @@ migration 0005 or 0006 is refused while any record of the accessions app or its 
 records, with its `ExternalSystem` (the laboratory's list: a code that never changes, a name, the
 scheme, active). It points at its record through one of three foreign keys (`accession`, `animal`,
 `specimen`), the one its `kind` names; a check holds that exactly that one is set, and the records
-are never deleted, so no cascade reaches an identifier. The value is kept as written (surrounding
-spaces removed; control, formatting and line-separator characters refused) beside a key computed
-in Python (`external_ids.identifiers.identifier_key`: NFKC, case folding, spaces removed,
-punctuation kept). Among identifiers that have not ended, a partial unique index on (system, kind,
+are never deleted, so no cascade reaches an identifier. The value is kept as written without
+surrounding spaces (a control, formatting, line or paragraph separator character anywhere, at an
+edge too, is refused before anything is trimmed), at most 200 characters, beside a key computed in
+Python (`external_ids.identifiers.identifier_key`: NFKC, case folding, spaces removed, punctuation
+kept) of at most 600, since folding and NFKC can spell one character out as several. Among identifiers that have not ended, a partial unique index on (system, kind,
 key) holds that one system gives a key to one record of each kind. These are separate from the
 animal's own identifiers (`animals.AnimalIdentifier`), which have their own matching rules.
 
@@ -856,14 +857,22 @@ system. The roles that change the record change its identifiers: the receipt rol
 and specimens, the animal keepers for animals. A cancelled accession and its specimens, and an
 inactive animal, take no new or corrected identifier; one may still be ended, which frees its
 value for the right record. The add form carries a signed claim of the system's name and scheme it
-showed, compared under the system's lock. The history keeps the value as written, as it keeps an
+showed, worked out from the same reading as the list it draws, compared under the system's lock.
+Correcting and ending post the identifier's shown revision (`ExternalIdentifier.shown_revision`:
+its own revision plus its system's, less one), so a system renamed or reworded since the page was
+drawn refuses the change as changed; the forms name it in `kept_revision`, so typing given back
+after a session limit is checked against what the person saw, as the system's edit form is.
+Seeded values carry a fixed `demonstration` flag and are marked as such wherever they are shown. The history keeps the value as written, as it keeps an
 accession's client reference; the value is never written to a log or a title.
 
 The accession and animal lists find a record by such a value through search hooks this app
 registers (`accessions.selectors.ACCESSION_SEARCHES`, `animals.selectors.ANIMAL_SEARCHES`): each
 adds one `IN (subquery)` to the list's query. `external_ids.selectors.identifier_carriers` answers
 which record carries a value of a system, `record_identifiers` which identifiers a record carries,
-and `search_specimens` finds specimens. Triggers in
+and `search_specimens` finds specimens. Find lists current identifiers before ended ones under
+any column sort (`ExternalIdentifier.current_first`), and with a system chosen and nothing typed
+lists every identifier of that system. Their times are shown in the laboratory's zone whatever
+zone is active on the thread (the `lab_zone` filter). Triggers in
 `external_ids/migrations/0001_external_identifiers.py` keep an identifier's system, kind, record and
 creator, freeze an ended identifier, refuse a new or corrected identifier on a cancelled accession
 or its specimens (read under the accession's row lock), keep a system's code, refuse deleting

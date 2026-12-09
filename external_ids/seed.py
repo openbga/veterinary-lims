@@ -14,7 +14,9 @@ accessions (one typed with two digits swapped and corrected, so the history keep
 and the reason), its patient numbers on its two animals, the agency's record number on its
 survey, and the referral laboratory's number on the survey's specimen, after it was first put on
 the accession and ended there. Each identifier stands or falls alone in its own savepoint. Every
-organization, system and number is invented; each system's name says Example.
+organization, system and number is invented: each system's name says Example, and each
+identifier is added as a demonstration value, marked as one wherever it is shown, whatever its
+system is later renamed to.
 """
 
 from django.core.exceptions import ValidationError
@@ -120,6 +122,7 @@ def _add(actor, systems, record, kind, code, value):
                 system=system.pk,
                 value=value,
                 system_shown=str(system),
+                demonstration=True,
             )
     except ValidationError:
         return None
@@ -156,7 +159,7 @@ def seed_records(ctx):
                 correct_identifier,
                 actor=actor,
                 identifier_id=visit.pk,
-                expected_revision=visit.revision,
+                expected_revision=visit.shown_revision,
                 value="V-20931",
                 reason="Demonstration seed: two digits were swapped; the form reads V-20931",
             )
@@ -176,7 +179,7 @@ def seed_records(ctx):
                 end_identifier,
                 actor=actor,
                 identifier_id=misplaced.pk,
-                expected_revision=misplaced.revision,
+                expected_revision=misplaced.shown_revision,
                 reason="Demonstration seed: the referral laboratory's number is the specimen's, "
                 "not the accession's",
             )

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui external_identifiers %}
 {% comment %}
 Find by identifier: the accessions, animals and specimens that carry, or carried, an identifier
 another system gives them, found by its text (capitals, spaces and full-width characters aside),
@@ -26,7 +26,7 @@ per_page, active_filters and the toolbar context.
       <tbody>
         {% for identifier in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a>{% if identifier.demonstration %} {% status label="Demonstration value" tone="neutral" plain=True %}{% endif %}</th>
           <td><span>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></span></td>
           <td>{{ identifier.get_kind_display }}</td>
           <td>{% include "external_ids/_record_link.html" %}</td>
