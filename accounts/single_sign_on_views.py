@@ -145,8 +145,8 @@ def sign_in_start(request):
 @sensitive_variables()
 def callback(request):
     """Where the provider sends the browser back, for a sign-in or a link. The answer is claimed
-    once (single_sign_on.claim_outcome), so two requests carrying it at the same moment, even from one
-    browser session, go on once; the other is refused as already used."""
+    once (single_sign_on.claim_outcome), so two requests carrying it at the same moment, even from
+    one browser session, go on once; the other is refused as already used."""
     pending = request.session.pop(sso.PENDING_KEY, None)  # each request is answered once
     purpose = pending.get("purpose") if isinstance(pending, dict) else None
     linking = purpose == sso.LINK
