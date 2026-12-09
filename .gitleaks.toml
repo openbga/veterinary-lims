@@ -31,4 +31,10 @@ regexes = [
   # The client secret of the local OpenID Connect provider the single sign-on tests run
   # (accounts/tests/oidc_provider.py).
   '''^synthetic-client-secret-for-tests$''',
+  # The staff accounts' password in the test fixtures (external_ids/tests/conftest.py,
+  # tests/conftest.py and the frame's tests that sign in with it).
+  '''^test-password-729!$''',
+  # The demonstration's shared password in the seed tests (external_ids/tests/test_seed.py,
+  # tests/test_demo_seed.py, tests/test_demo_reset.py, tests/test_demo_reset_eligibility.py).
+  '''^synthetic-test-password-only$''',
 ]
