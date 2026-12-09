@@ -162,6 +162,7 @@ def test_printing_every_specimen_gives_a_page_for_each_label(page: Page, demo):
     sign_in(page, "demo_technologist", demo.password)
     open_labels(page, accession)
     field(page, "Copies of each label").fill("3")
+    page.get_by_label("Select all specimens that take a label", exact=True).check()
     data, headers = print_and_capture(page)
     assert headers["content-type"].startswith("application/pdf")
     assert pdf_pages(data) == 6  # two specimens, three copies each
@@ -449,6 +450,7 @@ def test_a_new_print_uses_the_label_size_in_force(page: Page, demo):
     accession = accession_named("CAH-8821")
     sign_in(page, "demo_client_services", demo.password)
     open_labels(page, accession)
+    page.get_by_label("Select all specimens that take a label", exact=True).check()
     data, _headers = print_and_capture(page)
     document = pypdfium2.PdfDocument(data)
     try:

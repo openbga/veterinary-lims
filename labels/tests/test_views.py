@@ -247,9 +247,7 @@ def test_an_accession_that_does_not_exist_is_not_found(client, staff, add):
 # --- What the page shows ------------------------------------------------------------------------
 
 
-def test_no_specimen_is_ticked_when_the_page_opens_and_the_heading_box_selects_all(
-    client, staff, three
-):
+def test_no_specimen_is_ticked_when_the_page_opens_and_select_all_is_offered(client, staff, three):
     staff("technologist")
     page = client.get(labels_url(three[0].accession)).content.decode()
     assert ticks(page) == {three[0].pk: False, three[1].pk: False}

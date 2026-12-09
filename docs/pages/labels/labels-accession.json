@@ -69,7 +69,7 @@
       "items": [
         {
           "label": "Print (checkbox)",
-          "description": "Tick a specimen to print its label. Nothing is ticked when the page opens, from the accession or from a specimen (its row is marked); the box in the heading ticks every specimen that takes a label. After a refused print your ticks are kept; after a session limit they are not."
+          "description": "Tick a specimen to print its label. Nothing is ticked when the page opens, from the accession or from a specimen (its row is marked); Select all ticks every specimen that takes a label. After a refused print your ticks are kept; after a session limit they are not."
         },
         {
           "label": "Specimen",
