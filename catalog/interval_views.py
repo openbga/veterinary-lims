@@ -26,7 +26,6 @@ from .interval_forms import (
     IntervalPreviewForm,
     component_label,
     component_value,
-    current_units_shown,
     numeric_components,
     whole_number,
 )
@@ -211,11 +210,13 @@ def interval_create(request):
         form.claim_outdated or form.has_error("component", code=intervals.UNIT_CHANGED_CODE)
     ):
         # The person has now been told what the unit is (the form's check, or the service's
-        # under its lock): the page draws the current claim, so the next save of the same
-        # numbers is a claim of what they were shown. Drawn again for any other error, the page
-        # keeps the posted claim: a redraw never replaces a claim silently.
+        # under its lock): the page draws the options and the claim again from one reading made
+        # now (a unit may have changed during the save), so each label shows the wording its
+        # claim names and the next save of the same numbers claims what was shown. Drawn again
+        # for any other error, the page keeps the posted claim: a redraw never replaces a claim
+        # silently.
         form.data = form.data.copy()
-        form.data["units_shown"] = current_units_shown()  # read now: it may have changed in save
+        form.data["units_shown"] = form.draw_offer()
     return render(
         request,
         "catalog/interval_form.html",

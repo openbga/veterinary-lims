@@ -51,16 +51,6 @@ def units_shown_value(units):
     return " ".join(f"{unit.pk}:{unit.revision}" for unit in units)
 
 
-def current_units_shown():
-    """units_shown for the units of the components the add form offers, as they stand now."""
-    return units_shown_value(
-        sorted(
-            {component.unit for component in numeric_components() if component.unit_id},
-            key=lambda unit: unit.pk,
-        )
-    )
-
-
 def parse_units_shown(value):
     """{unit id: revision} from units_shown_value's text; parts it cannot read are left out. A
     unit given two different revisions is no claim of either: it is left out too."""
@@ -251,6 +241,15 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.draw_offer()
+        self.fields["species"].queryset = offered_species()
+        self.fields["breed"].choices = _breed_choices(EVERY_BREED)
+        self.fields["valid_from"].initial = today()
+
+    def draw_offer(self):
+        """Draw the component options and the claim of their units' wording from one reading of
+        the components, so each label shows the very wording the claim names (a change committed
+        between two readings would pair an old label with a new claim). Returns the claim."""
         components = list(numeric_components())
         self.fields["component"].choices = _component_choices(components)
         self.offered_units = sorted(
@@ -258,9 +257,7 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
             key=lambda unit: unit.pk,
         )
         self.fields["units_shown"].initial = units_shown_value(self.offered_units)
-        self.fields["species"].queryset = offered_species()
-        self.fields["breed"].choices = _breed_choices(EVERY_BREED)
-        self.fields["valid_from"].initial = today()
+        return self.fields["units_shown"].initial
 
     def clean_component(self):
         """The component, and the claim of the unit wording its option showed: the unit from the
