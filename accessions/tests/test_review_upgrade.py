@@ -80,8 +80,13 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
 
         with monkeypatch.context() as previous_release:
             # The release before accessions (catalog reached main first).
+            # The external identifiers item came later still.
             previous_release.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+                seeding,
+                "SEED_APPS",
+                tuple(
+                    app for app in seeding.SEED_APPS if app not in ("accessions", "external_ids")
+                ),
             )
             call_command("seed_demo", verbosity=0)
         before = stored_rows(*original_models)
@@ -95,8 +100,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
         specimen_tables.add("accessions_orderedtest")  # the order tests item
+        external_tables = {  # external identifiers item
+            "external_ids_externalsystem",
+            "external_ids_externalidentifier",
+        }
         added = set(connection.introspection.table_names()) - tables_before
-        assert added == accession_tables | specimen_tables
+        assert added == accession_tables | specimen_tables | external_tables
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 

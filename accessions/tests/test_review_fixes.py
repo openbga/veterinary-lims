@@ -762,6 +762,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     ]
     assert plan == [
         ("animals", "0005_species_and_breed_keep_their_ids"),
+        ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("accessions", "0006_ordered_test_database_rules"),
         ("accessions", "0005_ordered_tests"),
         ("accessions", "0004_specimen_database_rules"),
