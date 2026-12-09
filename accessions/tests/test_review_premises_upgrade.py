@@ -1,0 +1,430 @@
+"""Independent review of premises upgrades, reverse guards and demo commands."""
+
+from io import StringIO
+
+import pytest
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.db import DatabaseError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
+from django.db.migrations.recorder import MigrationRecorder
+from django.utils import timezone
+
+from accessions.models import Accession, AccessionCounter
+from accessions.selectors import collection_premises
+from accessions.specimen_models import RejectionReason, Specimen
+from accessions.specimens import add_specimen, create_rejection_reason
+from accounts.models import User
+from catalog.models import SpecimenType
+from clients.models import Client, ClientSite
+from clients.services import create_site, update_site
+from core import demo
+from core.audit import record_event
+from core.management.commands.seed_demo import DEMO_LAB_NAME
+from core.models import AuditEvent, Lab
+
+from .specimens import test_specimen_upgrade
+
+CLIENTS_BEFORE = ("clients", "0002_database_rules")
+CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
+ACCESSIONS_BEFORE = ("accessions", "0004_specimen_database_rules")
+ACCESSIONS_FIELD = ("accessions", "0020_accession_collection_premises")
+ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
+TEST_PASSWORD = "a-long-unique-passphrase-93"
+
+
+def migrate(*targets):
+    executor = MigrationExecutor(connection)
+    return executor.migrate(targets or executor.loader.graph.leaf_nodes())
+
+
+@pytest.fixture
+def restore_schema():
+    yield
+    migrate()
+
+
+@pytest.fixture
+def demo_environment(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", TEST_PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
+
+
+def run_command(command, **kwargs):
+    return call_command(command, stdout=StringIO(), stderr=StringIO(), verbosity=0, **kwargs)
+
+
+def rows(*models):
+    return {model._meta.label: list(model.objects.order_by("pk").values()) for model in models}
+
+
+def applied_migrations():
+    return set(MigrationRecorder(connection).applied_migrations())
+
+
+def accession_schema():
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_accession")
+        cursor.execute(
+            "SELECT 1 FROM pg_trigger WHERE tgrelid = 'accessions_accession'::regclass "
+            "AND tgname = 'accessions_collection_premises_rules' AND tgenabled = 'O'"
+        )
+        return any(column.name == "collection_premises_id" for column in columns), bool(
+            cursor.fetchone()
+        )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_populated_upgrade_keeps_previous_site_receipt_specimen_and_audit_rows(
+    restore_schema, demo_environment, cs, clinic, rex
+):
+    old = migrate(CLIENTS_BEFORE, ACCESSIONS_BEFORE).apps
+    old_site = old.get_model("clients", "ClientSite")
+    old_accession = old.get_model("accessions", "Accession")
+    old_subject = old.get_model("accessions", "Subject")
+    old_specimen = old.get_model("accessions", "Specimen")
+    old_counter = old.get_model("accessions", "AccessionCounter")
+    old_settings = old.get_model("accessions", "AccessionSettings")
+    models = (Client, old_site, old_accession, old_subject, old_specimen, old_counter, old_settings)
+    specimen_type = SpecimenType.objects.create(code="SERUM", name="Serum", coolant="cold_packs")
+    now = timezone.now()
+    day = timezone.localdate(now)
+    number = f"QA{day.year % 100:02d}-000001"
+    with transaction.atomic():
+        site = old_site.objects.create(client_id=clinic.pk, name="Former barn", kind="premises")
+        old_counter.objects.create(key=str(day.year), last=1)
+        old_settings.objects.create(pk=1, number_prefix="QA")
+        receipt = old_accession.objects.create(
+            number=number,
+            year=day.year,
+            sequence=1,
+            submitter_id=clinic.pk,
+            submitter_site_id=site.pk,
+            bill_to_id=clinic.pk,
+            collected_on=day,
+            received_at=now,
+            received_by_id=cs.pk,
+            created_by_id=cs.pk,
+            route="courier",
+            client_reference="OLD-CASE",
+        )
+        subject = old_subject.objects.create(
+            accession=receipt,
+            sequence=1,
+            animal_id=rex.pk,
+            species_id=rex.species_id,
+            breed_id=rex.breed_id,
+            sex=rex.sex,
+            birth_date=rex.birth_date,
+        )
+        specimen = old_specimen.objects.create(
+            accession=receipt,
+            subject=subject,
+            code=f"{number}-1",
+            sequence=1,
+            specimen_type_id=specimen_type.pk,
+            containers=2,
+            coolant_state="cold",
+            created_by_id=cs.pk,
+        )
+        record_event(actor=cs, action="site.created", obj=site, after={"name": site.name})
+        record_event(actor=cs, action="accession.received", obj=receipt, after={"number": number})
+        record_event(actor=cs, action="specimen.added", obj=specimen, after={"code": specimen.code})
+    before = rows(*models, AuditEvent)
+    with pytest.raises(CommandError, match="migrations the database lacks"):
+        run_command("reset_demo", interactive=False)
+    assert rows(*models, AuditEvent) == before
+
+    migrate()
+    assert {CLIENTS_PREMISES, ACCESSIONS_FIELD, ACCESSIONS_RULE} <= applied_migrations()
+    assert accession_schema() == (True, True)
+    assert rows(*models, AuditEvent) == before
+    assert ClientSite.objects.values_list(
+        "premises_number", "location_identifier", "premises_demo"
+    ).get(pk=site.pk) == ("", "", False)
+    current = Accession.objects.get(pk=receipt.pk)
+    assert current.submitter_site_id == site.pk
+    assert current.collection_premises_id is None
+    assert collection_premises(current) is None
+    assert Specimen.objects.get(pk=specimen.pk).subject_id == subject.pk
+
+
+@pytest.mark.django_db(transaction=True)
+def test_previous_release_can_still_create_a_site_during_overlapping_deploy(restore_schema, clinic):
+    old = migrate(CLIENTS_BEFORE, ACCESSIONS_BEFORE).apps
+    old_site = old.get_model("clients", "ClientSite")
+    migrate()
+
+    site = old_site.objects.create(client_id=clinic.pk, name="New office", kind="office")
+
+    current = ClientSite.objects.get(pk=site.pk)
+    assert current.name == "New office"
+    assert (current.premises_number, current.location_identifier, current.premises_demo) == (
+        "",
+        "",
+        False,
+    )
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    ("phase", "target", "kept"),
+    [
+        (ACCESSIONS_FIELD, ACCESSIONS_BEFORE, "catalog row"),
+        (ACCESSIONS_FIELD, ACCESSIONS_BEFORE, "event only"),
+        (ACCESSIONS_RULE, ACCESSIONS_FIELD, "catalog row"),
+        (ACCESSIONS_RULE, ACCESSIONS_FIELD, "event only"),
+    ],
+)
+def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
+    restore_schema, cs, phase, target, kept
+):
+    migrate(phase)
+    if kept == "catalog row":
+        RejectionReason.objects.create(code="SYNTH", label="Synthetic rejection reason")
+    else:
+        with transaction.atomic():
+            record_event(
+                actor=cs,
+                action="specimen.added",
+                obj=Specimen(pk=101),
+                after={"code": "QA26-000001-1"},
+            )
+    assert not Accession.objects.exists() and not AccessionCounter.objects.exists()
+    before = applied_migrations(), rows(RejectionReason, AuditEvent), accession_schema()
+    with pytest.raises(
+        DatabaseError, match=r"Accession records or their history.*manage\.py migrate"
+    ):
+        migrate(target)
+    assert (applied_migrations(), rows(RejectionReason, AuditEvent), accession_schema()) == before
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("kept_in", ["site", "history"])
+def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
+    restore_schema, cs, clinic, kept_in
+):
+    migrate(ACCESSIONS_BEFORE)
+    if kept_in == "site":
+        ClientSite.objects.create(
+            client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
+        )
+        assert not AuditEvent.objects.exists()
+    else:
+        site = create_site(
+            actor=cs,
+            client_id=clinic.pk,
+            name="Synthetic barn",
+            kind="premises",
+            location_identifier="ZZ1001",
+        )
+        update_site(
+            actor=cs,
+            site_id=site.pk,
+            expected_revision=site.revision,
+            location_identifier="",
+            reason="Identifier retired",
+        )
+        assert ClientSite.objects.get(pk=site.pk).location_identifier == ""
+    before = applied_migrations(), rows(ClientSite, AuditEvent)
+    with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
+        migrate(CLIENTS_BEFORE)
+    assert (applied_migrations(), rows(ClientSite, AuditEvent)) == before
+
+
+@pytest.mark.django_db(transaction=True)
+def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accession_migrations(
+    restore_schema, cs, clinic
+):
+    create_site(
+        actor=cs,
+        client_id=clinic.pk,
+        name="Synthetic barn",
+        kind="premises",
+        location_identifier="ZZ1001",
+    )
+    before = applied_migrations()
+    stored_sites = rows(ClientSite, AuditEvent)
+    with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
+        migrate(CLIENTS_BEFORE)
+    assert applied_migrations() == before - {ACCESSIONS_RULE, ACCESSIONS_FIELD}
+    assert CLIENTS_PREMISES in applied_migrations()
+    assert accession_schema() == (False, False)
+    assert rows(ClientSite, AuditEvent) == stored_sites
+
+    migrate()
+    assert applied_migrations() == before
+    assert accession_schema() == (True, True)
+    assert rows(ClientSite, AuditEvent) == stored_sites
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("committed", ["specimen", "rejection reason"])
+def test_predecessor_threaded_refusal_still_reaches_the_specimen_guard(
+    restore_schema, monkeypatch, cs, receive, rex, make_user, committed
+):
+    """Run the changed predecessor test and identify the migration that actually refuses."""
+    refusals = []
+    unapply = MigrationExecutor.unapply_migration
+
+    def trace_refusal(executor, state, migration, *args, **kwargs):
+        try:
+            return unapply(executor, state, migration, *args, **kwargs)
+        except DatabaseError:
+            refusals.append((migration.app_label, migration.name))
+            raise
+
+    monkeypatch.setattr(MigrationExecutor, "unapply_migration", trace_refusal)
+    if committed == "specimen":
+        accession = receive(animals=[rex])
+        subject = accession.subjects.get()
+        serum = SpecimenType.objects.create(code="SERUM", name="Serum", coolant="cold_packs")
+
+        def writer():
+            return add_specimen(
+                actor=cs,
+                accession_id=accession.pk,
+                subject=subject.pk,
+                specimen_type=serum.pk,
+                type_shown=serum.name,
+                coolant_state="cold",
+            )
+
+        test_specimen_upgrade.test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(
+            restore_schema, writer
+        )
+    else:
+        supervisor = make_user("review_supervisor", "supervisor")
+
+        def writer():
+            return create_rejection_reason(
+                actor=supervisor, code="SYNTH", label="Synthetic rejection reason"
+            )
+
+        test_specimen_upgrade.test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(
+            restore_schema, writer
+        )
+
+    assert refusals == [ACCESSIONS_BEFORE]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_schema):
+    start = applied_migrations()
+    migrate(ACCESSIONS_FIELD)
+    assert accession_schema() == (True, False)
+    assert start - applied_migrations() == {ACCESSIONS_RULE}
+    migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
+    assert accession_schema() == (False, False)
+    assert start - applied_migrations() == {ACCESSIONS_RULE, ACCESSIONS_FIELD, CLIENTS_PREMISES}
+    migrate()
+    assert accession_schema() == (True, True)
+    assert applied_migrations() == start
+
+
+def seeded_premises():
+    return list(
+        Accession.objects.filter(collection_premises__isnull=False)
+        .order_by("client_reference")
+        .values_list(
+            "client_reference",
+            "owner__account_number",
+            "collection_premises__client__account_number",
+            "collection_premises__code",
+            "collection_premises__premises_number",
+            "collection_premises__location_identifier",
+            "collection_premises__premises_demo",
+        )
+    )
+
+
+@pytest.mark.django_db
+def test_seed_is_idempotent_and_reset_restores_the_demonstration_premises(demo_environment):
+    run_command("seed_demo")
+    assert demo.is_sealed(Lab.objects.get())
+    expected = [
+        ("AMB-2207", "EXDAIRY", "EXDAIRY", "NORTH", "ZZ0001A", "ZZ1001", True),
+        ("SURV-26-031", "EXDAIRY", "EXDAIRY", "SOUTH", "ZZ00028", "", True),
+    ]
+    assert seeded_premises() == expected
+    admin = User.objects.get(username="demo_admin")
+    north = ClientSite.objects.get(client__account_number="EXDAIRY", code="NORTH")
+    update_site(
+        actor=admin,
+        site_id=north.pk,
+        expected_revision=north.revision,
+        location_identifier="ZZ123456",
+        reason="Visitor updated the demonstration site",
+    )
+    assert not ClientSite.objects.get(pk=north.pk).premises_demo
+    before = rows(ClientSite, Accession, AuditEvent)
+
+    run_command("seed_demo")
+    assert rows(ClientSite, Accession, AuditEvent) == before
+    run_command("reset_demo", interactive=False)
+    assert demo.is_sealed(Lab.objects.get())
+    assert seeded_premises() == expected
+    assert not AuditEvent.objects.filter(reason="Visitor updated the demonstration site").exists()
+
+
+@pytest.mark.django_db
+def test_setup_lab_creates_no_demonstration_data_and_cannot_be_reset(demo_environment, monkeypatch):
+    monkeypatch.setenv("SETUP_ADMIN_PASSWORD", TEST_PASSWORD)
+    run_command(
+        "setup_lab",
+        lab_name=DEMO_LAB_NAME,
+        admin_username="review_keeper",
+        admin_email="keeper@example.invalid",
+    )
+    assert not demo.is_sealed(Lab.objects.get())
+    assert not ClientSite.objects.exists() and not Accession.objects.exists()
+    assert not Specimen.objects.exists()
+    before = rows(Lab, User, Client, ClientSite, Accession, AuditEvent)
+
+    run_command("setup_lab")
+    with pytest.raises(CommandError, match="no valid demonstration seal"):
+        run_command("reset_demo", interactive=False)
+    assert rows(Lab, User, Client, ClientSite, Accession, AuditEvent) == before
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("key", ["location_identifier", "premises_demo"])
+def test_site_guard_accounts_for_each_new_history_key(restore_schema, cs, clinic, key):
+    migrate(ACCESSIONS_BEFORE)
+    site = ClientSite.objects.create(client=clinic, kind="premises", name="Synthetic old barn")
+    old_value = "ZZ9876" if key == "location_identifier" else True
+    with transaction.atomic():
+        record_event(
+            actor=cs,
+            action="site.updated",
+            obj=site,
+            before={key: old_value},
+            after={key: "" if key == "location_identifier" else False},
+            reason="Retired identifier",
+        )
+    with pytest.raises(DatabaseError, match="manage.py migrate"):
+        migrate(CLIENTS_BEFORE)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_rule_installation_accounts_for_rows_committed_after_0020(
+    restore_schema, receive, rex, other
+):
+    migrate(ACCESSIONS_FIELD)
+    record = receive(animals=[rex])
+    elsewhere = ClientSite.objects.create(
+        client=other, name="Synthetic other yard", kind="premises"
+    )
+    # 0020 exposes a real FK. A writer at this schema can link an existing but unrelated site.
+    Accession.objects.filter(pk=record.pk).update(collection_premises=elsewhere)
+    try:
+        migrate(ACCESSIONS_RULE)
+    except DatabaseError:
+        assert ACCESSIONS_RULE not in applied_migrations()
+        return
+    record.refresh_from_db()
+    assert record.collection_premises_id is None or record.collection_premises.client_id in {
+        record.submitter_id,
+        record.owner_id,
+    }, "0021 reported success with an existing cross-organization premises link"
