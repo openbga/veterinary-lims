@@ -273,7 +273,13 @@ def test_service_history_blocks_rollback_after_truncating_animal_and_identifier_
 
 
 @pytest.mark.django_db(transaction=True)
-def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env):
+def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, monkeypatch):
+    # The demonstration without its reference intervals, here and in the reset below: seeded,
+    # their own guard on catalog.0006 would refuse first. Without them 0006 and 0005 unapply
+    # (empty) and one of the guards named below refuses; migrate(LATEST) applies them again.
+    from catalog import demo_intervals
+
+    monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
     call_command("seed_demo", verbosity=0)
     baseline = seed_state()
     history = rows(AuditEvent)

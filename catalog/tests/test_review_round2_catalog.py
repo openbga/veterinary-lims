@@ -853,12 +853,17 @@ DOWN = [
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("target", DOWN, ids=lambda t: f"{t[0]}-{t[1]}")
 def test_every_way_down_with_one_list_reaches_0004s_guard_first_and_changes_nothing(keeper, target):
-    executor = MigrationExecutor(connection)
-    plan = [(m.app_label, m.name) for m, _ in executor.migration_plan([target])]
-    assert plan[0] == ("catalog", "0004_test_catalog_rules"), plan
-    choice_lists.create_choice_list(actor=keeper, code="ONLY", name="Only list")
-    before = (applied(), triggers(), tables())
     try:
+        # The test catalog's own migrations: every one of these ways down first unapplies the
+        # reference intervals' 0006 and 0005 (empty here, so they unapply, and their trigger on
+        # catalog_component goes); take them down first so the plan and the state compared are
+        # this item's. migrate() below applies them again.
+        migrate([("catalog", "0004_test_catalog_rules")])
+        executor = MigrationExecutor(connection)
+        plan = [(m.app_label, m.name) for m, _ in executor.migration_plan([target])]
+        assert plan[0] == ("catalog", "0004_test_catalog_rules"), plan
+        choice_lists.create_choice_list(actor=keeper, code="ONLY", name="Only list")
+        before = (applied(), triggers(), tables())
         with pytest.raises(DatabaseError, match=REFUSED_0004):
             migrate([target])
         assert (applied(), triggers(), tables()) == before
