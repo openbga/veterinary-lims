@@ -53,7 +53,7 @@
       "items": [
         {
           "label": "System",
-          "description": "Required. The laboratory's active external systems, each shown as its name and scheme, for example Example Referral Laboratory · Accession number. A system retired or renamed since the page was drawn is refused and nothing is saved; for a rename the message says what the system now reads. A system with two kinds of number is two entries; choose the one for this number."
+          "description": "Required. The laboratory's active external systems, each shown as its name, a dot and its scheme, for example a clinic's name · Visit number. A system retired or renamed since the page was drawn is refused and nothing is saved; for a rename the message says what the system now reads. A system with two kinds of number is two entries; choose the one for this number."
         },
         {
           "label": "Identifier",
