@@ -24,6 +24,7 @@ from catalog.models import Component, TestRevision
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
+from results import seed as results_seed
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -39,6 +40,10 @@ RULES = {
 
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
+    if number == "0006":
+        # Rule 26: below 0006 the results app's 0003 (which names an interval) is unapplied with
+        # it; back at the latest catalog, results is brought to its latest too.
+        call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def seed():
@@ -135,6 +140,7 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
         with monkeypatch.context() as previous:
             # Prior seed_demo uses this same phase with only the test catalog.
             previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+            previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
             seed()
         before_catalog, before_audit = catalog_state(), audit_state()
         assert all(before_catalog)
@@ -196,6 +202,7 @@ def test_setup_lab_ships_no_intervals_and_cannot_be_reset(demo_env):
 def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_env, monkeypatch):
     with monkeypatch.context() as previous:
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
     component = Component.objects.get(test__code="CBC", code="WBC")
     update_component(
@@ -235,6 +242,7 @@ def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
 ):
     with monkeypatch.context() as previous:
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
     migrate(guarded_number)
     actor = User.objects.get(username="demo_supervisor")

@@ -396,19 +396,19 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
     )
     assert "demo_admin" not in published
     # The wording as joined with the sections, specimen types and units item, the test catalog,
-    # the accessions, specimens and code maps items.
+    # the accessions, specimens, code maps and results items.
     assert published["demo_supervisor"] == (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
-        "units, tests, choice lists, accessions and code maps"
+        "units, tests, choice lists, accessions, code maps and results"
     )
     assert published["demo_client_services"] == (
         "client services: client organizations, sites, contacts, portal access, animals, "
         "accessions, specimens"
     )
     assert published["demo_technologist"] == (
-        "technologist: animals; specimens and their receipt decision; reads client "
+        "technologist: animals; specimens and their receipt decision; results; reads client "
         "organizations, reference data and accessions"
     )
-    assert published["demo_pathologist"].startswith("pathologist: reads ")
+    assert published["demo_pathologist"].startswith("pathologist: results; reads ")
     assert published["demo_billing"].startswith("billing: reads ")

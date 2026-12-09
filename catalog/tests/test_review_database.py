@@ -24,6 +24,7 @@ from catalog.models import (
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
+from results import seed as results_seed
 from terminology import seed as terminology_seed
 
 pytestmark = pytest.mark.django_db
@@ -237,6 +238,8 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             previous_release.setattr(seed, "seed_records", lambda context: None)
             # Rule 26: that release had no code maps either; their seed reads the test catalog.
             previous_release.setattr(terminology_seed, "seed_records", lambda context: None)
+            # Rule 26: nor results, whose seed enters values on the orders.
+            previous_release.setattr(results_seed, "seed_records", lambda context: None)
             call_command("seed_demo", verbosity=0)
         references = stored_rows(REFERENCE_MODELS)
         audit = stored_rows((AuditEvent,))
@@ -274,12 +277,13 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
 def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_works(
     demo_env, monkeypatch
 ):
-    # Seeded without the demonstration's reference intervals, whose own guard (0006) would
-    # otherwise refuse first: this test is about 0004's guard.
+    # Seeded without the demonstration's reference intervals and results, whose own guards
+    # (catalog 0006, results 0003) would otherwise refuse first: this test is about 0004's guard.
     import catalog.demo_intervals
 
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
+        patch.setattr(results_seed, "seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     seeded = stored_rows(TEST_CATALOG_MODELS)
     assert all(seeded.values())
@@ -374,11 +378,15 @@ def test_setup_creates_no_catalog_and_a_matching_demo_name_does_not_allow_reset(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env):
+def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypatch):
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    call_command("seed_demo", verbosity=0)
+    # Rule 26: seeded without results, whose own guard (results 0003, a later item) would refuse
+    # first with its own wording; this rehearsal is about the catalog's.
+    with monkeypatch.context() as patch:
+        patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:

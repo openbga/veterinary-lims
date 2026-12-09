@@ -19,6 +19,7 @@ from catalog.models import Component, TestRevision, Unit
 from catalog.models import Test as LabTest
 from catalog.services import create_unit, update_unit
 from core.models import AuditEvent
+from results import seed as results_seed
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -28,6 +29,10 @@ REASON = "Synthetic laboratory unit correction before adding demonstration inter
 
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
+    if number == "0006":
+        # Rule 26: below 0006 the results app's 0003 (which names an interval) is unapplied with
+        # it; back at the latest catalog, results is brought to its latest too.
+        call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def run_demo():
@@ -47,6 +52,7 @@ def upgraded_demo(monkeypatch):
         assert ReferenceInterval._meta.db_table not in connection.introspection.table_names()
         with monkeypatch.context() as legacy:
             legacy.setattr(catalog_seed, "seed_records", seed_test_catalog)
+            legacy.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
             run_demo()
     finally:
         migrate("0006")
