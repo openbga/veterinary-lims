@@ -9,7 +9,7 @@ from accessions.derived import add_derived_specimen, correct_derived_specimen
 from accessions.derived_forms import SHOWN_SALT
 from accessions.specimen_forms import SHOWN_STALE
 from accessions.specimen_models import DerivedKind, Specimen
-from accessions.specimens import correct_specimen
+from accessions.specimens import SPECIMEN_CHANGED, correct_specimen
 from accessions.tests.conftest import READERS
 from catalog.models import SpecimenType
 from catalog.services import update_specimen_type
@@ -100,6 +100,39 @@ def test_record_correct_and_repeat_with_a_reason(client, cs, parent, edta):
     assert child.kind == "slide" and child.revision == 2
     unchanged = client.post(url, form_values(client, url) | {"reason": "Checked again."})
     assert unchanged.context["form"].non_field_errors()
+
+
+@pytest.mark.parametrize("headers", [{}, DIALOG])
+def test_stale_correction_shows_current_values_beside_the_kept_form(
+    client, cs, child, edta, serum, headers
+):
+    client.force_login(cs)
+    url = reverse("accessions:derived-correct", args=[child.pk])
+    draft = form_values(client, url) | values(edta) | {"reason": "Checked the preparation."}
+    current = correct_derived_specimen(
+        actor=cs,
+        specimen_id=child.pk,
+        parent_revision=child.parent.revision,
+        expected_revision=child.revision,
+        specimen_type=serum.pk,
+        type_shown=serum.name,
+        kind=DerivedKind.SLIDE,
+        made_on=child.made_on,
+        reason="Verified the slide.",
+    )
+    refused = client.post(url, draft, **headers)
+    page = refused.content.decode()
+    assert SPECIMEN_CHANGED in page
+    summary = page.split("Current specimen details", 1)[1].split("</dl>", 1)[0]
+    for value in (current.display_code, serum.name, "Slide", current.made_on.isoformat()):
+        assert value in summary
+    again = RecordForm(page).values
+    assert again["expected_revision"] == str(current.revision)
+    for key in ("kind", "specimen_type", "made_on", "reason"):
+        assert again[key] == draft[key]
+    assert client.post(url, again).status_code == 302
+    child.refresh_from_db()
+    assert child.kind == "block" and child.specimen_type_id == edta.pk
 
 
 def test_wrong_record_tampered_claim_and_malformed_post_keep_input(client, cs, parent, add, edta):

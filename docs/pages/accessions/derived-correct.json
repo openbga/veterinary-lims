@@ -67,7 +67,7 @@
         },
         {
           "label": "Refused save",
-          "description": "If another person changed the specimen or parent, check their changes before saving again. A cancelled accession keeps the preparation as recorded."
+          "description": "If the specimen or parent changed, compare its current details above the form with the entries you kept. Select its identifier to open the full record before saving again. A cancelled accession keeps the preparation as recorded."
         },
         {
           "label": "Typing after sign-in",

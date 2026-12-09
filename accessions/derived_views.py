@@ -8,13 +8,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from core.concurrency import one_reading, reading_account
+from core.ids import whole_number
 
 from .derived import add_derived_specimen, correct_derived_specimen
 from .derived_forms import DerivedSpecimenForm
 from .specimen_models import Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 from .specimen_views import _accession_url, _call
-from .specimens import CANCELLED
+from .specimens import CANCELLED, SPECIMEN_CHANGED
 
 
 @transaction.non_atomic_requests
@@ -34,7 +35,9 @@ def derived_form(request, pk, correcting=False):
             return redirect("accessions:specimen-detail", pk=saved.pk)
     with one_reading():
         authorize(reading_account(request))
-        records = Specimen.objects.select_related("accession", "subject__animal", "parent")
+        records = Specimen.objects.select_related(
+            "accession", "subject__animal", "specimen_type", "parent__specimen_type"
+        )
         if correcting:
             records = records.filter(parent__isnull=False)
         record = get_object_or_404(records, pk=pk)
@@ -47,8 +50,19 @@ def derived_form(request, pk, correcting=False):
             if not correcting and not record.is_testable:
                 messages.error(request, "Select a parent accepted for testing.")
                 return redirect(record_url)
-        form.draw_offer(record)
         parent = record.parent if correcting else record
+        changed = []
+        if form.is_bound:
+            posted = whole_number(form.data.get("expected_revision"))
+            if posted is not None and posted != record.revision:
+                changed.append(record)
+            if correcting:
+                claim = form.read_claim(form.data.get("shown"))
+                if claim and claim["parent_revision"] != parent.revision:
+                    changed.append(parent)
+            if changed and SPECIMEN_CHANGED not in form.non_field_errors():
+                form.add_error(None, SPECIMEN_CHANGED)
+        form.draw_offer(record)
         title = "Correct derived specimen" if correcting else "Add derived specimen"
         return render(
             request,
@@ -59,6 +73,7 @@ def derived_form(request, pk, correcting=False):
                 "form": form,
                 "parent": parent,
                 "record": record,
+                "changed_specimens": changed,
                 "correcting": correcting,
                 "keep": "derived-correct" if correcting else "derived-add",
                 "keep_id": record.pk,

@@ -51,7 +51,7 @@
       "items": [
         {
           "label": "Parent specimen",
-          "description": "The identifier and animal above the form identify the immediate parent. The parent, animal and accession carry into the new specimen. Open another parent's page to change where the preparation belongs."
+          "description": "The identifier and animal above the form identify the immediate parent. The parent, animal and accession carry into the new specimen. A preparation from a demonstration specimen carries the same demonstration label. Open another parent's page to change where the preparation belongs."
         },
         {
           "label": "Record derived specimen",
@@ -63,7 +63,7 @@
         },
         {
           "label": "Refused save",
-          "description": "A field error or message above the form explains what needs attention. A change to the parent or its eligibility can prevent the save. Check the current record before submitting again."
+          "description": "A field error or message above the form explains what needs attention. A change to the parent or its eligibility can prevent the save. If the parent changed, compare the current details shown above the form before submitting again."
         },
         {
           "label": "Typing after sign-in",
