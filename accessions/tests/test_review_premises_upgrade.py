@@ -262,7 +262,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("committed", ["specimen", "rejection reason"])
 def test_predecessor_threaded_refusal_still_reaches_the_specimen_guard(
-    restore_schema, monkeypatch, cs, receive, rex, make_user, committed
+    restore_schema, monkeypatch, cs, rex, make_user, committed
 ):
     """Run the changed predecessor test and identify the migration that actually refuses."""
     refusals = []
@@ -277,22 +277,25 @@ def test_predecessor_threaded_refusal_still_reaches_the_specimen_guard(
 
     monkeypatch.setattr(MigrationExecutor, "unapply_migration", trace_refusal)
     if committed == "specimen":
-        accession = receive(animals=[rex])
-        subject = accession.subjects.get()
-        serum = SpecimenType.objects.create(code="SERUM", name="Serum", coolant="cold_packs")
+        # Ruled (V07): create the accession after unapplying 0021 and 0020.
+        def prepare_writer():
+            subject = test_specimen_upgrade.subject_at_specimen_schema(cs, rex)
+            serum = SpecimenType.objects.create(code="SERUM", name="Serum", coolant="cold_packs")
 
-        def writer():
-            return add_specimen(
-                actor=cs,
-                accession_id=accession.pk,
-                subject=subject.pk,
-                specimen_type=serum.pk,
-                type_shown=serum.name,
-                coolant_state="cold",
-            )
+            def writer():
+                return add_specimen(
+                    actor=cs,
+                    accession_id=subject.accession_id,
+                    subject=subject.pk,
+                    specimen_type=serum.pk,
+                    type_shown=serum.name,
+                    coolant_state="cold",
+                )
+
+            return writer
 
         test_specimen_upgrade.test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(
-            restore_schema, writer
+            restore_schema, prepare_writer
         )
     else:
         supervisor = make_user("review_supervisor", "supervisor")

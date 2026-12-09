@@ -12,9 +12,10 @@ A site an accession names, as its submitting site or its collection premises, is
 another organization (accessions_named_site_stays, on the sites table): the rule that it belongs
 to the accession's organizations holds when the site is written later too. The accession's rule
 reads the site FOR SHARE (the submitting site as well as the collection premises), so a move of
-the site waits for an accession being written, and then sees it; an accession written while a
-move is under way waits for the move and decides from the site as it left it. Both refuse at an
-isolation stricter than READ COMMITTED.
+the site waits for an accession being written. A collection-premises writer waits for a concurrent
+move and checks the committed site. For a submitting site moving into scope, the earlier 0002
+rule sees the prior organization and refuses immediately (23514). The writer can retry after the
+move commits. The 0021 rules refuse at an isolation stricter than READ COMMITTED.
 
 Installing the rule first holds both tables against writers and checks the accessions already
 stored (written at migration 0020, before the rule existed): when one names a site outside its

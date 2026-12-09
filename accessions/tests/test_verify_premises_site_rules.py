@@ -189,7 +189,15 @@ def test_accession_write_checks_the_organization_after_a_move_into_scope(
     )
     north.refresh_from_db()
     assert north.client_id == stored.submitter_id
-    assert (waiting, outcome) == (True, None)
+    if field == "submitter_site":
+        # Ruled (V08): 0002 refuses the old organization immediately. Retry after commit.
+        assert not waiting and isinstance(outcome, IntegrityError)
+        assert outcome.__cause__.sqlstate == "23514"
+        stored.refresh_from_db()
+        assert stored.submitter_site_id is None
+        name_site(stored, field, north)
+    else:
+        assert (waiting, outcome) == (True, None)
     stored.refresh_from_db()
     assert getattr(stored, f"{field}_id") == north.pk
 

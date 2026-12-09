@@ -8,12 +8,15 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from unittest.mock import patch
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.loader import MigrationLoader
+from django.utils import timezone
 
+from accessions.days import laboratory_date
 from accessions.models import Accession
 from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import add_specimen, create_rejection_reason
@@ -21,6 +24,7 @@ from core.audit import record_event
 
 WAIT = 15
 BEFORE = ("accessions", "0002_accession_database_rules")
+SPECIMEN_RULE = ("accessions", "0004_specimen_database_rules")
 
 
 class RolledBack(Exception):
@@ -62,6 +66,7 @@ def test_an_empty_database_reverses_cleanly_and_upgrades_again(restore):
     assert "accessions_specimen" not in tables()
     assert applied()[-1] == BEFORE[1]
     migrate()
+    assert applied()[-1] == leaf()
     assert {"accessions_specimen", "accessions_rejectionreason"} <= tables()
 
 
@@ -216,20 +221,57 @@ def race(add, *, commit):
 
 
 @contextmanager
-def later_migrations_off_the_ledger():
-    """Rule 26 (premises lane, accessions 0020 and 0021): the migrations after 0004 refuse their
-    own reverse while any record of the app exists, as every reverse of the app does, so a reverse
-    from the tip would stop at them before 0004's guard. Inside the test they are taken off the
-    ledger only (fake: the column and the rule they add stay, which 0004's guard does not read),
-    so the reverse below starts at 0004 as it did when the test was written; afterwards they go
-    back on the ledger the same way, before the fixture migrates to the tip."""
-    executor = MigrationExecutor(connection)
-    executor.migrate([("accessions", "0004_specimen_database_rules")], fake=True)
+def specimen_schema():
+    """Run the predecessor's race with its physical schema, restoring the tip even on failure."""
+    migrate([SPECIMEN_RULE])
     try:
         yield
     finally:
-        executor = MigrationExecutor(connection)
-        executor.migrate(executor.loader.graph.leaf_nodes(), fake=True)
+        migrate()
+
+
+def subject_at_specimen_schema(actor, animal):
+    """Set up the writer's accession and subject using only the predecessor's columns."""
+    apps = MigrationExecutor(connection).loader.project_state([SPECIMEN_RULE]).apps
+    now = timezone.now()
+    day = laboratory_date(now)
+    accession = apps.get_model("accessions", "Accession").objects.create(
+        number=f"{day:%y}-000001",
+        year=day.year,
+        sequence=1,
+        submitter_id=animal.client_id,
+        bill_to_id=animal.client_id,
+        collected_on=day,
+        received_at=now,
+        received_by_id=actor.pk,
+        created_by_id=actor.pk,
+        route="courier",
+    )
+    return apps.get_model("accessions", "Subject").objects.create(
+        accession=accession,
+        sequence=1,
+        animal_id=animal.pk,
+        species_id=animal.species_id,
+        breed_id=animal.breed_id,
+        sex=animal.sex,
+        birth_date=animal.birth_date,
+    )
+
+
+@pytest.fixture
+def prepare_specimen_writer(rex, cs, serum):
+    def prepare():
+        subject = subject_at_specimen_schema(cs, rex)
+        return lambda: add_specimen(
+            actor=cs,
+            accession_id=subject.accession_id,
+            subject=subject.pk,
+            specimen_type=serum.pk,
+            type_shown=serum.name,
+            coolant_state="cold",
+        )
+
+    return prepare
 
 
 @pytest.fixture
@@ -238,9 +280,15 @@ def add_reason(sup):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore, add):
-    with later_migrations_off_the_ledger():
-        outcome = race(add, commit=True)
+def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(
+    restore, prepare_specimen_writer
+):
+    # Ruled (V07): prepare the receipt only after the real reverse. The specimen writer
+    # locks and reads the accession using only fields that existed in its release.
+    with specimen_schema():
+        writer = prepare_specimen_writer()
+        with patch.object(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS)):
+            outcome = race(writer, commit=True)
         assert outcome is not None and "manage.py migrate" in str(outcome)
         assert Specimen.objects.count() == 1
         assert applied()[-1] == "0004_specimen_database_rules"
@@ -248,7 +296,7 @@ def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore,
 
 @pytest.mark.django_db(transaction=True)
 def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, add_reason):
-    with later_migrations_off_the_ledger():
+    with specimen_schema():
         outcome = race(add_reason, commit=True)
         assert outcome is not None and "manage.py migrate" in str(outcome)
         assert RejectionReason.objects.count() == 1
