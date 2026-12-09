@@ -1,9 +1,10 @@
 """The demonstration seed's results (results.seed), entered through results.services as the
 demonstration's staff: a complete chemistry profile with a value changed with a reason, a line not
 done and a comment, a complete heartworm antigen, a STAT blood count in progress, a urinalysis left
-to start; every value marked as a demonstration value; nothing added again by a second run; a line
-whose unit reads otherwise left out and counted; and the run works at any hour (the accessions'
-ACCESSIONS_TEST_CLOCK applies)."""
+to start; every value marked as a demonstration value; nothing added again by a second run; an
+example with a line whose unit reads otherwise left out whole and counted; and the run works at
+any hour (the accessions' ACCESSIONS_TEST_CLOCK applies). Only the seed's own orders are entered
+(test_review_integrity), in the unit checked (test_review_values)."""
 
 import io
 
@@ -77,17 +78,20 @@ def test_a_second_run_adds_nothing(seeded, monkeypatch):
     assert list(Result.objects.order_by("pk").values_list("pk", "revision")) == before
 
 
-def test_a_line_whose_unit_reads_otherwise_is_left_out_and_counted(db, monkeypatch):
+def test_an_example_with_a_line_whose_unit_reads_otherwise_is_left_out_whole(db, monkeypatch):
     real = results_seed.EXAMPLES
     changed = tuple(
-        (test, kind, {**values, "BUN": ("18", "mmol/L")} if test == "CHEM" else values, done)
-        for test, kind, values, done in real
+        (test, kind, {**values, "BUN": ("18", "mmol/L")} if test == "CHEM" else values, *rest)
+        for test, kind, values, *rest in real
     )
     monkeypatch.setattr(results_seed, "EXAMPLES", changed)
     out = run_seed(monkeypatch)
-    assert "Left out 1 example result" in out
-    assert not Result.objects.filter(order__test__code="CHEM", component__code="BUN").exists()
-    # The chemistry profile is not marked complete with a line left out; the rest stands.
-    assert OrderedTest.objects.get(test__code="CHEM").status == OrderStatus.IN_PROGRESS
+    assert "Left out 1 example result" in out and "left out whole" in out
+    # The chemistry profile stands or falls whole: no line, comment, change or completion of it.
+    chem = OrderedTest.objects.get(test__code="CHEM")
+    assert chem.status == OrderStatus.ORDERED and not chem.results.exists()
+    assert not OrderComment.objects.filter(order=chem).exists()
+    # The other examples stand.
     assert OrderedTest.objects.get(test__code="HW-AG").status == OrderStatus.COMPLETE
+    assert OrderedTest.objects.get(test__code="CBC").status == OrderStatus.IN_PROGRESS
     assert Unit.objects.filter(symbol="mg/dL").exists()

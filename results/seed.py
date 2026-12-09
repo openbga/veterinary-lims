@@ -1,7 +1,11 @@
 """Demonstration seed for results (core.seeding runs it after the accessions seed), written through
 results.services as the demonstration's technologist, with a change by its supervisor.
 
-Records, once, when the orders seed placed its example orders in this run and no result exists:
+Records, once, on the seed's own example orders only: those on the accessions of organizations
+the clients seed created in this run (ctx.created), which only the accessions and orders seeds of
+this run can have placed. An order someone else placed is never entered, whatever its codes.
+Nothing is added when no result exists yet but this run created no organizations (an upgraded
+demonstration keeps its orders as they are).
 
 - the practice's dog's chemistry profile, complete: glucose with no reference interval for dogs,
   urea nitrogen within its interval, creatinine high, total protein low, alanine aminotransferase
@@ -14,11 +18,13 @@ Records, once, when the orders seed placed its example orders in this run and no
 - its urinalysis is left ordered, so the worklist has an order still to start.
 
 Every value is invented and saved as a demonstration value (`is_demo`): each page that shows one
-says so. Each number states the unit it is written in; a line whose unit in the laboratory's
-catalog reads otherwise is left out rather than saved in the wrong unit. Each order's results are
-saved in their own savepoint and stand or fall alone; what the laboratory's configuration refuses
-is left out and counted. Flags come from the reference intervals the catalog's seed kept, so they
-show once those exist.
+says so. Each number states the unit it is written in, and is saved in that unit or not at all:
+the claim the save is checked against is taken from the very unit rows the symbol was checked on
+(and the choice values from the rows read), so a unit corrected meanwhile refuses the save. Each
+example (its values, comment, change and completion) is saved in its own savepoint and stands or
+falls whole; one with a line missing, a unit that reads otherwise or anything the laboratory's
+configuration refuses is left out and counted. Flags come from the reference intervals the
+catalog's seed kept, so they show once those exist.
 """
 
 from django.core.exceptions import ValidationError
@@ -29,7 +35,7 @@ from accounts.models import User
 from catalog.models import ChoiceValue, Unit
 from catalog.revisions import revision_components
 
-from .models import Result
+from .models import OrderComment, Result
 from .services import Line, ShownClaim, complete_order, save_results
 
 ENTRANT = "demo_technologist"
@@ -41,9 +47,10 @@ CHANGED = (
     "analyser's printout."
 )
 
-# (test code, specimen type code, values by component code, complete); a value is
+# (test code, specimen type code, values by component code, complete, change); a value is
 # (text as typed, unit symbol it is written in or None), ("choice", value code) or
-# ("not done", reason).
+# ("not done", reason); a change is (component code, (new text, unit symbol)), made after the
+# entry by the supervisor with CHANGED as its reason.
 EXAMPLES = (
     (
         "CHEM",
@@ -59,116 +66,112 @@ EXAMPLES = (
             "K": ("not done", NOT_DONE),
         },
         True,
+        ("ALB", ("3.1", "g/dL")),
     ),
-    ("HW-AG", "SERUM", {"HW-AG": ("choice", "NEG")}, True),
-    ("CBC", "WB-EDTA", {"WBC": ("21.40", "×10³/µL"), "HCT": ("24.0", "%")}, False),
+    ("HW-AG", "SERUM", {"HW-AG": ("choice", "NEG")}, True, None),
+    ("CBC", "WB-EDTA", {"WBC": ("21.40", "×10³/µL"), "HCT": ("24.0", "%")}, False, None),
 )
-# The change made after the first entry: (test code, component code, new text).
-CHANGE = ("CHEM", "ALB", "3.1")
 
 
-def _claim(order):
-    lines = revision_components(order.test_revision)
-    unit_ids = [line.unit_id for line in lines if line.unit_id]
-    list_ids = [line.choice_list_id for line in lines if line.choice_list_id]
-    return ShownClaim(
-        units=dict(Unit.objects.filter(pk__in=unit_ids).values_list("pk", "revision")),
-        values=dict(
-            ChoiceValue.objects.filter(choice_list_id__in=list_ids).values_list("pk", "revision")
-        ),
-    )
+class _LeftOut(Exception):
+    """An example's line is missing or reads otherwise: the example is left out whole."""
 
 
 def _lines(order, values):
-    """The service's lines for `values`, and how many were left out (a line the revision does not
-    list, a unit that reads otherwise, a choice value the list does not have)."""
+    """The service's lines for `values` and the claim they are saved with, read together: each
+    number's unit row is read once, its symbol checked against the example's and its revision
+    claimed from that same row; each chosen value likewise. _LeftOut when a line is not on the
+    order's revision, its unit reads otherwise, or the list has no such active value."""
     by_code = {line.code: line for line in revision_components(order.test_revision)}
-    symbols = dict(Unit.objects.values_list("pk", "symbol"))
-    lines, left_out = {}, 0
+    unit_ids = {line.unit_id for line in by_code.values() if line.unit_id}
+    units = {unit.pk: unit for unit in Unit.objects.filter(pk__in=unit_ids)}
+    lines, claim_units, claim_values = {}, {}, {}
     for code, (first, second) in values.items():
         line = by_code.get(code)
         if line is None:
-            left_out += 1
-        elif first == "not done":
+            raise _LeftOut
+        if first == "not done":
             lines[line.component_id] = Line(not_done=second)
         elif first == "choice":
             value = ChoiceValue.objects.filter(
                 choice_list_id=line.choice_list_id, code=second, is_active=True
             ).first()
             if value is None:
-                left_out += 1
-            else:
-                lines[line.component_id] = Line(value=value.pk)
-        elif symbols.get(line.unit_id) != second:
-            left_out += 1  # the number is written in another unit than the line now reads
+                raise _LeftOut
+            lines[line.component_id] = Line(value=value.pk)
+            claim_values[value.pk] = value.revision
         else:
+            unit = units.get(line.unit_id)
+            if (unit.symbol if unit else None) != second:
+                raise _LeftOut  # the number is written in another unit than the line reads
             lines[line.component_id] = Line(value=first)
-    return lines, left_out
+            if unit is not None:
+                claim_units[unit.pk] = unit.revision
+    return lines, ShownClaim(units=claim_units, values=claim_values, comment=0)
 
 
-def _example_order(test_code, type_code):
-    return (
+def _orders(ctx):
+    """The example orders this run's seeds placed, still ordered: those on accessions of the
+    organizations created in this run, by pk."""
+    clients = (ctx.created.get("clients") or {}).values()
+    return list(
         OrderedTest.objects.filter(
-            test__code=test_code,
-            specimen__specimen_type__code=type_code,
+            accession__submitter_id__in=[client.pk for client in clients],
             status=OrderStatus.ORDERED,
         )
-        .select_related("test_revision")
+        .select_related("test_revision", "specimen__specimen_type")
         .order_by("pk")
-        .first()
     )
 
 
-def _enter(actor, order, values, complete):
-    lines, left_out = _lines(order, values)
-    if not lines:
-        return left_out + 1
+def _example_order(orders, test_code, type_code):
+    return next(
+        (
+            order
+            for order in orders
+            if order.test_code == test_code and order.specimen.specimen_type.code == type_code
+        ),
+        None,
+    )
+
+
+def _enter(entrant, supervisor, order, values, complete, change):
+    """Enter one example whole in its own savepoint: its values (and the comment on the chemistry
+    profile), then its change, then its completion. False when any of it is left out."""
     try:
         with transaction.atomic():
+            lines, shown = _lines(order, values)
             save_results(
-                actor=actor,
+                actor=entrant,
                 order_id=order.pk,
                 expected_revision=order.revision,
                 lines=lines,
-                shown=_claim(order),
+                shown=shown,
                 comment=COMMENT if order.test_code == "CHEM" else None,
                 demo=True,
             )
-            if complete and not left_out:
+            if change is not None:
+                code, value = change
+                lines, shown = _lines(order, {code: value})
+                comment = OrderComment.objects.filter(order=order).first()
+                save_results(
+                    actor=supervisor,
+                    order_id=order.pk,
+                    expected_revision=OrderedTest.objects.get(pk=order.pk).revision,
+                    lines=lines,
+                    shown=shown._replace(comment=comment.revision if comment else 0),
+                    reason=CHANGED,
+                    demo=True,
+                )
+            if complete:
                 complete_order(
-                    actor=actor,
+                    actor=entrant,
                     order_id=order.pk,
                     expected_revision=OrderedTest.objects.get(pk=order.pk).revision,
                 )
-    except ValidationError:
-        return left_out + 1
-    return left_out
-
-
-def _change(actor):
-    test_code, component_code, text = CHANGE
-    result = (
-        Result.objects.filter(order__test__code=test_code, component__code=component_code)
-        .select_related("order__test_revision")
-        .first()
-    )
-    if result is None:
-        return 1
-    order = result.order
-    try:
-        with transaction.atomic():
-            save_results(
-                actor=actor,
-                order_id=order.pk,
-                expected_revision=order.revision,
-                lines={result.component_id: Line(value=text)},
-                shown=_claim(order),
-                reason=CHANGED,
-                demo=True,
-            )
-    except ValidationError:
-        return 1
-    return 0
+    except _LeftOut, ValidationError:
+        return False
+    return True
 
 
 def seed_setup(ctx):
@@ -180,18 +183,17 @@ def seed_records(ctx):
         return
     entrant = User.objects.filter(username=ENTRANT).first()
     supervisor = User.objects.filter(username=REVIEWER_OF_TYPING).first()
-    found = [(_example_order(test, kind), values, done) for test, kind, values, done in EXAMPLES]
-    if entrant is None or supervisor is None or all(order is None for order, *_ in found):
+    orders = _orders(ctx)
+    if entrant is None or supervisor is None or not orders:
         return
     left_out = 0
-    for order, values, done in found:
-        if order is None:
+    for test, kind, values, complete, change in EXAMPLES:
+        order = _example_order(orders, test, kind)
+        if order is None or not _enter(entrant, supervisor, order, values, complete, change):
             left_out += 1
-            continue
-        left_out += _enter(entrant, order, values, done)
-    left_out += _change(supervisor)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(
             f"Left out {left_out} example result{'s' if left_out != 1 else ''} whose order, line "
-            "or unit is missing or differs, or which the laboratory's configuration refuses."
+            "or unit is missing or differs, or which the laboratory's configuration refuses; "
+            "each is left out whole."
         )
