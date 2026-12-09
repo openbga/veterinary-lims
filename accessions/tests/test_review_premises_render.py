@@ -1,5 +1,6 @@
 """Check the agreement between the visible option, issued claim and accepted write."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -121,7 +122,15 @@ def test_correct_details_help_on_a_kept_premises_whose_name_changed(
         ),
     )
     record.refresh_from_db()
-    assert record.revision == 1 and response.status_code == 200
+    # Ruled (P10): the claim check applies to a newly chosen site, as built; a premises the
+    # accession already names is kept whatever changed on the site, and the help says so.
+    assert record.revision == 2 and response.status_code == 302
+    assert record.collection_premises_id == site.pk
+    help_html = re.search(
+        r"<template data-vr-documentation-source>(.*?)</template>", page.content.decode(), re.S
+    )[1]
+    assert "If you choose another premises and its name, PIN or LID changed" in help_html
+    assert "already names is not checked against the page" in help_html
 
 
 @pytest.mark.django_db

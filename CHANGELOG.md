@@ -427,10 +427,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   When receiving an accession, or correcting its details with a reason, staff can choose the
   collection premises: a premises site of the submitting or the owner organization. The accession's
-  page shows it with both numbers, and the change history keeps every earlier choice. A cancelled
-  accession keeps its premises. The report, a later item, prints the premises and its numbers. The
-  demonstration's example dairy farm has invented numbers, marked as demonstration values wherever
-  they are shown.
+  page shows it with both numbers, and the change history keeps every earlier choice under the names
+  it had then. A site an accession names stays with its organization, and a site's history shows its
+  earlier and new numbers. A cancelled accession keeps its premises. The report, a later item, prints
+  the premises and its numbers. The demonstration's example dairy farm has invented numbers, marked as
+  demonstration values wherever they are shown for as long as one of them is stored.
 
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 

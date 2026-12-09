@@ -755,8 +755,13 @@ signed claim of the name and numbers each premises option showed, and the servic
 chosen one under its lock (as specimens do for a type's name), since the report prints them.
 `accessions.selectors.collection_premises`
 is what a report prints: the site's name and its numbers as the site holds them, and whether they
-are the demonstration's invented ones (`ClientSite.premises_demo`, set only by the seed and cleared
-when a person changes either number).
+are the demonstration's invented ones (`ClientSite.premises_demo`, set only by the seed; a number a
+person changes is marked as replaced, and the site's mark goes once no number the seed wrote is
+stored). The options and their claim come from one reading of the sites (`accessions.forms.DrawnOnce`).
+A correction's history keeps the premises' name and organization as they read then. A site an
+accession names, as its submitting site or collection premises, is never moved to another
+organization (trigger `accessions_named_site_stays`, migration 0021, which also refuses to install
+over stored accessions that break the rule).
 
 Every accession service that writes refuses to run at an isolation stricter than READ COMMITTED
 (the frame's rule, `core.preferences.WRITABLE_ISOLATION`): its decisions rest on rows read under

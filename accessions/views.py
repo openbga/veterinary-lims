@@ -197,6 +197,15 @@ def _shown(name, value, names, *, zone=False):
     return value
 
 
+def _premises(state, names):
+    """A collection premises in the history: the site's and its organization's names as the event
+    recorded them, else (an event written without them) the site's name now."""
+    named = state.get("collection_premises_named")
+    if named:
+        return " — ".join(named)
+    return _shown("collection_premises", state.get("collection_premises"), names)
+
+
 def _entry(event, names):
     before, after = event.before or {}, event.after or {}
     title = {
@@ -211,6 +220,9 @@ def _entry(event, names):
         changes = []
         for field, label in FIELD_LABELS.items():
             if field not in after or before.get(field) == after.get(field):
+                continue
+            if field == "collection_premises":
+                changes.append((label, _premises(before, names), _premises(after, names)))
                 continue
             pair = (_shown(field, before.get(field), names), _shown(field, after.get(field), names))
             for zone in (True, "exact"):
@@ -518,23 +530,29 @@ def accession_correct(request, pk):
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, accession.pk)
-    return render(
-        request,
-        "accessions/correct_form.html",
-        {
-            "page_title": f"Correct {number}",
-            "submit_label": "Save corrections",
-            "form": form,
-            "number": number,
-            "submitter": submitter,
-            "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (number, record_url),
-                ("Correct details", None),
-            ],
-            "cancel_url": record_url,
-        },
-    )
+    # What was typed is kept when a session limit signs the person out (accounts.kept), with the
+    # revision it was typed against (CorrectForm.kept_revision); a copy given back is taken and
+    # the page drawn in one transaction.
+    with transaction.atomic():
+        return render(
+            request,
+            "accessions/correct_form.html",
+            {
+                "page_title": f"Correct {number}",
+                "submit_label": "Save corrections",
+                "form": form,
+                "number": number,
+                "submitter": submitter,
+                "keep": "accession-correct",
+                "keep_id": accession.pk,
+                "crumbs": [
+                    ("Accessions", reverse("accessions:list")),
+                    (number, record_url),
+                    ("Correct details", None),
+                ],
+                "cancel_url": record_url,
+            },
+        )
 
 
 @login_required

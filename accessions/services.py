@@ -267,9 +267,23 @@ def _audited(accession, *, subjects=None):
     state["received_at"] = _instant(accession.received_at)
     state["number"] = accession.number
     state["status"] = accession.status
+    state["collection_premises_named"] = _premises_named(accession)
     if subjects is not None:
         state["animals"] = [subject.animal.number for subject in subjects]
     return state
+
+
+def _premises_named(accession):
+    """The collection premises as it is named when the event is written: the site's name and its
+    organization's name (None without one), so that the history reads as it was after a rename,
+    and tells two same-named sites of different organizations apart. The caller holds the site
+    FOR SHARE (_check_details)."""
+    from clients.models import ClientSite
+
+    if accession.collection_premises_id is None:
+        return None
+    site = ClientSite.objects.select_related("client").get(pk=accession.collection_premises_id)
+    return [site.name, site.client.name]
 
 
 def _compared(accession):
@@ -323,7 +337,15 @@ def _check_details(accession, *, stored=None, receiver=None, premises_shown=None
     if accession.owner_id == accession.submitter_id:
         accession.owner = None  # the submitter owns its animals: no owner organization to name
     errors = _held_clients(accession, stored=stored)
-    share_lock(ClientSite, [accession.submitter_site_id, accession.collection_premises_id])
+    # The stored collection premises as well: the history names it as it reads under this lock.
+    share_lock(
+        ClientSite,
+        [
+            accession.submitter_site_id,
+            accession.collection_premises_id,
+            (stored or {}).get("collection_premises"),
+        ],
+    )
     share_lock(ClientContact, [accession.veterinarian_id])
     if accession.submitter_site_id is not None:
         site = ClientSite.objects.filter(pk=accession.submitter_site_id).first()
