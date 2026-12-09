@@ -14,6 +14,7 @@
 !animals/**/*.py
 !catalog/**/*.py
 !terminology/**/*.py
+!turnaround/**/*.py
 !attachments/**/*.py
 !clients/**/*.py
 !config/**/*.py

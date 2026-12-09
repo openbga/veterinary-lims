@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "accessions",
     "terminology",
     "external_ids",
+    "turnaround",
     "attachments",
     "jobs",
     "labels",
