@@ -23,7 +23,8 @@
     {
       "title": "See every number a system gives",
       "steps": [
-        "Open External systems, open the system and select [[Find by identifier]] to search only its numbers."
+        "Open External systems, open the system and select [[Find by identifier]]: with nothing typed it lists every number the system gives, current ones first.",
+        "Type part of a number in [[Search]] to narrow the list."
       ]
     }
   ],
@@ -40,7 +41,7 @@
       "paragraphs": [
         "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
         "A value is kept as written, apart from surrounding spaces, and is never read as a number. When values are compared, for the one-holder rule and in search, capitals and spaces are ignored and punctuation counts: V-1023, v-1023 and V - 1023 are one identifier, while 12-3 and 1-23 are not.",
-        "Search looks at every identifier, current or ended, whose value contains what you typed once capitals and spaces are set aside, then lists current ones first, then by system and value. Text with control or invisible characters finds nothing."
+        "Search looks at every identifier, current or ended, whose value contains what you typed once capitals and spaces are set aside, then lists current ones first and ended ones after, whichever column the list is sorted by. With nothing typed and a system chosen in [[System]], it lists every number of that system. Text with control or invisible characters finds nothing."
       ]
     },
     {

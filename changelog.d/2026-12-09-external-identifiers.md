@@ -6,17 +6,17 @@ title: Identifiers from other systems on accessions, animals and specimens
 area: Accessions
 link: external_ids:find
 ---
-Accessions, animals and specimens have a panel for the numbers other systems give them: a
-practice's visit or requisition number, a referral laboratory's accession number, a state record
-number. Each is recorded with its system and scheme from the laboratory's list, exactly as written.
-Capitals and spaces are ignored when numbers are compared, and among numbers that have not ended
-one system gives a number to one accession, one animal and one specimen at a time. Client services,
-laboratory supervisors and administrators add, correct and end them on accessions and specimens;
-on animals, so do technologists. A correction needs a reason and the history keeps the earlier
-value; an ended number stays listed and can then be given to the right record. A cancelled
+Accessions, animals and specimens have a panel for the numbers other systems give them: a practice's
+visit or requisition number, a referral laboratory's accession number, a state record number. Each
+is recorded with its system and scheme from the laboratory's list, as written, without surrounding
+spaces. Capitals and spaces are ignored when numbers are compared, and among numbers that have not
+ended one system gives a number to one accession, one animal and one specimen at a time. Client
+services, laboratory supervisors and administrators add, correct and end them on accessions and
+specimens; on animals, so do technologists. A correction needs a reason and the history keeps the
+earlier value; an ended number stays listed and can then be given to the right record. A cancelled
 accession and its specimens take no new number. Laboratory supervisors keep the systems under
-Reference data, External systems, retired rather than deleted. The Accessions and Animals lists
-find a record by such a number, and the External identifiers page finds accessions, animals and
+Reference data, External systems, retired rather than deleted. The Accessions and Animals lists find
+a record by such a number, and the External identifiers page finds accessions, animals and
 specimens. These are separate from an animal's own identifiers such as microchips and ear tags.
 Nothing is fetched from the other systems. Every staff role reads them; portal accounts see none.
 

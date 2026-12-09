@@ -10,7 +10,8 @@
     {
       "title": "See which numbers a system gives",
       "steps": [
-        "Read [[Current identifiers it gives]] for how many records carry its numbers now.",
+        "Read [[Current identifiers it gives]] for how many of its identifiers have not ended, across accessions, animals and specimens.",
+        "One record can carry two of its numbers, so the count is of identifiers, not records.",
         "Select [[Find by identifier]] to search its numbers, or choose it in [[System]] there."
       ]
     },

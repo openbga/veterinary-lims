@@ -53,7 +53,7 @@
       "items": [
         {
           "label": "Identifier",
-          "description": "Required. It shows the current value; change it to how the other system writes it. Up to 200 characters. Surrounding spaces are removed. Writing the same number with other capitals or spaces is a change too, and the history keeps how it was written before."
+          "description": "Required. It shows the current value; change it to how the other system writes it. Up to 200 characters as written (600 once compared); ordinary spaces around it are removed, and a control, invisible or line-separator character anywhere is refused. Writing the same number with other capitals or spaces is a change too, and the history keeps how it was written before."
         },
         {
           "label": "Reason for correction",

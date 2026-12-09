@@ -47,7 +47,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the animal's name or number, ignoring capitals, or part of any of its identifiers, active or inactive. Identifiers are compared by their letters and digits only, of any script and ignoring capitals, spaces and punctuation, so 840003456789012 finds 840 003 456 789 012 and AB-123 finds ab 123. A search of punctuation alone finds no identifier. An animal with several matching identifiers is listed once."
+          "description": "Matches part of the animal's name or number, ignoring capitals, or part of any of its identifiers, active or inactive. Identifiers are compared by their letters and digits only, of any script and ignoring capitals, spaces and punctuation, so 840003456789012 finds 840 003 456 789 012 and AB-123 finds ab 123. A search of punctuation alone finds no identifier. Search also finds an animal by a number from another system (such as a practice's patient number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex 922 but not EX922. An animal with several matching identifiers is listed once."
         },
         {
           "label": "Status",

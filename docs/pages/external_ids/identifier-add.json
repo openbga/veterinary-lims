@@ -57,7 +57,7 @@
         },
         {
           "label": "Identifier",
-          "description": "Required. Exactly as the other system writes it, with its letters, digits and punctuation. Up to 200 characters. Surrounding spaces are removed. Text with control or invisible characters, or with nothing but spaces, is refused."
+          "description": "Required. Exactly as the other system writes it, with its letters, digits and punctuation. Up to 200 characters as written; ordinary spaces around it are removed. A control, invisible or line-separator character anywhere, at either end too, is refused, as is text with nothing but spaces. When compared, capitals are folded and ligatures and similar characters are written out, so a number can compare longer than it is written: up to 600 characters is accepted, and a longer one is refused with a message that says so."
         }
       ]
     },
