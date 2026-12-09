@@ -54,7 +54,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | --- | --- |
 | Application shell | Sidebar navigation, a dashboard frame, lists with filters, saved layouts and page sizes, dialogs and forms that work on a phone with a thumb bar and 44 px targets, and light and dark themes |
 | Laboratory profile | The laboratory's name, address, contacts, logo, certificates and a retention statement, kept by an administrator |
-| Accounts and sign-in | Staff and client portal accounts, closed sign-up, authenticator sign-in with recovery codes and a rule that can require it, password rules, limits on failed sign-ins, session limits with a warning, a list of each person's sessions, sign-in history, compromised-password marking, deactivation with a record of what the account held |
+| Accounts and sign-in | Staff and client portal accounts, closed sign-up, authenticator sign-in with recovery codes and a rule that can require it, password rules, limits on failed sign-ins, session limits with a warning, a list of each person's sessions, sign-in history, compromised-password marking, deactivation with a record of what the account held; optional single sign-on through the laboratory's OpenID Connect provider for staff accounts their owner linked, with no account created or given roles by the provider |
 | Roles and capabilities | Staff roles Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and Billing, checked on the server; capabilities as explicit grants to a person or a group, with an optional last day |
 | Client organizations | Organizations of a veterinary laboratory's kinds (practices, producers, animal owners, agencies, shelters, zoos, research institutions, referring laboratories), with account numbers, sites (clinics, premises, offices, collection sites), contacts with responsibilities, and a timeline |
 | Client portal | Portal accounts that belong to one organization, with access to the whole organization or to listed sites and an optional last day |
@@ -652,14 +652,6 @@ export outbox), and the interfaces that wait for a partner.
   results as a delimited file that the result file import reads with a saved mapping.
 - **Depends on:** Result file import with saved mappings.
 - **Leaves out:** a listener for instrument protocols inside the LIMS.
-
-### Single sign-on for staff
-
-- **Delivers:** optional sign-in through the laboratory's OpenID Connect provider for staff accounts
-  their owner has linked; no account is created or given roles by the provider.
-- **Depends on:** nothing unbuilt.
-- **Port from:** OpenBGA QM LIMS `accounts/single_sign_on.py`.
-- **Leaves out:** portal accounts; SAML.
 
 ### Accessibility conformance review
 

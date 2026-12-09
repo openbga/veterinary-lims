@@ -379,6 +379,7 @@ Each requirement below is built by exactly one roadmap item.
 | 42 | Catalog and reference data import and export | [Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv) |
 | 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |
 
-Already in place for the first version: accounts with roles, capabilities and second factors, client
+Already in place for the first version: accounts with roles, capabilities and second factors,
+optional single sign-on for staff through the laboratory's OpenID Connect provider, client
 organizations, sites, contacts and portal access, audit and access records, page help, release notes
 in What's new and the changelog, scheduled jobs, attachments and the demonstration.

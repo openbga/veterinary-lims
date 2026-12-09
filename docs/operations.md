@@ -178,6 +178,51 @@ configuration changed. The same setting chooses the address recorded for each se
 and shown on Where you are signed in, and for each entry of the sign-in history; without it, every
 session shows the proxy's address.
 
+## Single sign-on
+
+Staff can sign in through the laboratory's own OpenID Connect provider instead of typing their
+password. It is off until `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` are all set;
+setting only some of them stops the application at start-up. Until then nothing offers it and its
+addresses answer as not found. The public demonstration has no provider.
+
+To turn it on, register the application at the provider as a confidential client that uses the
+authorization code flow with PKCE (S256), with the redirect address
+`https://<your host>/accounts/single-sign-on/callback/`, and set:
+
+| Setting | Meaning |
+| --- | --- |
+| `OIDC_ISSUER` | The provider's issuer address, exactly as its discovery document states it: https, no query or fragment (plain http only on localhost) |
+| `OIDC_CLIENT_ID` | The client identifier the provider issued |
+| `OIDC_CLIENT_SECRET` | The client secret. Keep it in the host's secret settings, never in a file in Git. The application never shows, logs or records it in the audit history |
+| `OIDC_PROVIDER_NAME` | The name on the button, "Sign in with <name>" (default "single sign-on") |
+| `OIDC_SCOPES` | Space-separated scopes; must include `openid` (default `openid profile email`, used only for a label the person and administrators recognize the link by) |
+| `OIDC_TOKEN_AUTH_METHOD` | `client_secret_basic` (default) or `client_secret_post` |
+| `OIDC_PROMPT` | Sent at each sign-in: `login` (default) asks the provider to authenticate the person every time, so a session someone left open at the provider is not used; empty leaves it to the provider. Linking always sends `login` |
+| `OIDC_ENDPOINT_HOSTS` | Comma-separated host names the provider's endpoints may use besides the issuer's own host, where its discovery document names another host for the token endpoint or the keys |
+| `OIDC_SECOND_FACTOR_AT_PROVIDER` | `false` (default): the account's authenticator app is still asked for after the provider, and the laboratory's second-factor rule applies. `true`: the laboratory states that its provider asks every linked person for a second factor itself, so the application does not ask again and the rule does not hold such a session. Set it only if the provider enforces that |
+
+The application reads the provider's discovery document from
+`<issuer>/.well-known/openid-configuration` once a process and again after a day, and its keys when
+a token names a key it has not seen. The document must name `OIDC_ISSUER` as its issuer, and every
+endpoint must be https on the issuer's host or on a host listed in `OIDC_ENDPOINT_HOSTS`. Each
+request waits at most 10 seconds and never follows a redirect; after a failure the provider is not
+asked again for 30 seconds. Restart the application after changing any of these settings. ID tokens
+must be signed with an asymmetric algorithm (RS256 and the like); HS256 and unsigned tokens are
+refused. Behind a reverse proxy, the redirect address is built from the request's host and scheme,
+so `ALLOWED_HOSTS` and `SECURE_PROXY_SSL_HEADER` must be right for it to match the one registered.
+
+Each staff member links their own account on Single sign-on in the account menu, after confirming
+it is them; nobody can link another person's account, and no account is created, changed or given
+a role by the provider. The link is the provider's issuer and subject, never an email address.
+Links are kept in `accounts_singlesignonlink`; the database refuses to delete one or change what it
+links, and an ended link stays with when it ended. A link made with another issuer signs nothing
+in: after moving to another provider, people unlink and link again. A superuser ends a person's
+link on the account's page in the admin console. Unlinking does not end sessions already open: use
+End sessions there for that.
+
+To turn single sign-on off, remove the three settings and restart. The links stay, and sign in
+again only if the same issuer is configured again.
+
 ## Browser security headers
 
 The default Content Security Policy restricts resources to the application's origin.
@@ -251,7 +296,10 @@ ID, so a log line can be matched with what that request changed or read.
 session limits (`signout.inactivity`, `signout.maximum`), a deactivation (`signout.deactivated`),
 a new password (`signout.new_password`), the person from another of their sessions
 (`signout.signed_out_elsewhere`), a superuser (`signout.administrator`) and a password marked as
-compromised (`signout.password_compromised`). Treat usernames as personal data. Set access and
+compromised (`signout.password_compromised`). For single sign-on it records an answer from the
+provider that was not accepted or an identity that signs nothing in (`signin.sso_refused`, with a
+fixed word for why) and a provider that could not be used (`signin.sso_unavailable`), never a token,
+a code or anything the provider says about the person. Treat usernames as personal data. Set access and
 retention limits for platform and proxy logs too. Keep credentials, bodies, URLs carrying tokens
 and personal data out of operational logs.
 
