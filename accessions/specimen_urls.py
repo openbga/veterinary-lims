@@ -4,12 +4,20 @@ them)."""
 from django.urls import path
 
 from . import specimen_views as views
+from .derived_views import derived_form
 
 urlpatterns = [
     path("<int:pk>/specimens/new/", views.specimen_add, name="specimen-add"),
     path("specimens/<int:pk>/", views.specimen_detail, name="specimen-detail"),
     path("specimens/<int:pk>/decide/", views.specimen_decide, name="specimen-decide"),
     path("specimens/<int:pk>/correct/", views.specimen_correct, name="specimen-correct"),
+    path("specimens/<int:pk>/derive/", derived_form, name="derived-add"),
+    path(
+        "specimens/<int:pk>/correct-derived/",
+        derived_form,
+        {"correcting": True},
+        name="derived-correct",
+    ),
     path("rejection-reasons/", views.reason_list, name="rejection-reason-list"),
     path("rejection-reasons/new/", views.reason_create, name="rejection-reason-create"),
     path("rejection-reasons/<int:pk>/", views.reason_detail, name="rejection-reason-detail"),

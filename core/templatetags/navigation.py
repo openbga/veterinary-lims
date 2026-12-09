@@ -96,6 +96,8 @@ STAFF_NAV = (
             "accessions:specimen-detail",
             "accessions:specimen-decide",
             "accessions:specimen-correct",
+            "accessions:derived-add",
+            "accessions:derived-correct",
             "accessions:order-add",
             "accessions:order-detail",
             "accessions:order-cancel",
