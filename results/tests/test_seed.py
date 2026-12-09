@@ -17,7 +17,7 @@ from accessions.tests.conftest import PASSWORD
 from catalog.models import Unit
 from core.models import AuditEvent
 from results import seed as results_seed
-from results.models import Judgement, OrderComment, Result, ResultRevision
+from results.models import Flag, Judgement, OrderComment, Result, ResultRevision
 
 pytestmark = pytest.mark.django_db
 
@@ -48,7 +48,27 @@ def test_the_seed_enters_the_example_results(seeded):
     assert OrderedTest.objects.get(test__code="UA").status == OrderStatus.ORDERED
     assert line("CHEM", "K").not_done_reason == results_seed.NOT_DONE
     assert line("CHEM", "ALT").qualifier == "<"
-    assert line("CHEM", "GLU").judgement == Judgement.NO_INTERVAL  # no dog glucose interval
+    # Judged against the catalog seed's demonstration intervals (catalog.demo_intervals).
+    flags = {
+        (test, code): (line(test, code).judgement, line(test, code).flag)
+        for test, code in (
+            ("CHEM", "GLU"),
+            ("CHEM", "CREA"),
+            ("CHEM", "TP"),
+            ("CHEM", "ALT"),
+            ("CBC", "WBC"),
+            ("CBC", "HCT"),
+        )
+    }
+    assert flags == {
+        ("CHEM", "GLU"): (Judgement.JUDGED, Flag.NONE),
+        ("CHEM", "CREA"): (Judgement.JUDGED, Flag.HIGH),
+        ("CHEM", "TP"): (Judgement.JUDGED, Flag.LOW),
+        ("CHEM", "ALT"): (Judgement.JUDGED, Flag.NONE),  # <10 against "up to 110": not flagged
+        ("CBC", "WBC"): (Judgement.JUDGED, Flag.HIGH),
+        ("CBC", "HCT"): (Judgement.JUDGED, Flag.LOW),
+    }
+    assert all(r.interval_is_demo for r in Result.objects.exclude(interval=None))
     assert line("HW-AG", "HW-AG").value_text == "Negative"
     assert OrderComment.objects.get(order=chem).text == results_seed.COMMENT
     assert Accession.objects.filter(status="in_progress").count() == 2

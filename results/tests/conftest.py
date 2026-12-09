@@ -17,6 +17,38 @@ from catalog.models import ChoiceValue, ResultKind, Test, Unit
 from catalog.services import create_unit
 from results.services import Line, ShownClaim, complete_order, save_results
 
+
+@pytest.fixture
+def add(cs, accession, subject, serum):  # noqa: F811  order_fixtures.add, with collected_shown
+    """order_fixtures.add as a page drawn now would post it: a collection date given carries the
+    accession's collection date the form showed (`collected_shown`, accessions.specimens)."""
+    from accessions.models import Accession
+    from accessions.specimen_models import RejectionReason
+    from accessions.specimens import add_specimen
+    from catalog.models import SpecimenType
+
+    def run(actor=None, **values):
+        values.setdefault("accession_id", accession.pk)
+        values.setdefault("subject", subject.pk)
+        values.setdefault("specimen_type", serum.pk)
+        values.setdefault("coolant_state", "cold")
+        if "type_shown" not in values:
+            chosen = values["specimen_type"]
+            values["type_shown"] = SpecimenType.objects.get(pk=getattr(chosen, "pk", chosen)).name
+        reason = values.get("rejection_reason")
+        if reason is not None and "reason_shown" not in values:
+            values["reason_shown"] = RejectionReason.objects.get(
+                pk=getattr(reason, "pk", reason)
+            ).label
+        if values.get("collected_on") is not None and "collected_shown" not in values:
+            values["collected_shown"] = Accession.objects.get(
+                pk=values["accession_id"]
+            ).collected_on
+        return add_specimen(actor=actor or cs, **values)
+
+    return run
+
+
 ENTRANTS = ("admin", "supervisor", "technologist", "pathologist")
 NOT_ENTRANTS = ("client_services", "billing")
 

@@ -4,10 +4,12 @@ A Result is the line as it stands: the value as typed (`value_text`), with, for 
 qualifier (`<` or `>`) and the number read from it exactly (`value_decimal`, a Decimal, never a
 float); for a choice line the value chosen (`choice`) with its label as it read when chosen; for a
 text line the text. A line not done keeps the reason instead of a value. A numeric value keeps the
-reference interval it was judged against when it was saved (which one and its revision, a copy of
-its limits, unit and whether its limits are demonstration values), how it was judged
-(`judgement`) and the flag (low, high or none), and the collection day and age in days the interval
-was chosen for. The unit printed beside the value is a copy of the unit's symbol when it was saved.
+reference interval it was judged against when it was saved (`interval`, the catalog's
+ReferenceInterval, and a copy of its revision, limits, unit and whether its limits are
+demonstration values, which agrees with the interval when written: migration 0003), how it was
+judged (`judgement`) and the flag (low, high or none), and the collection day and age in days the
+interval was chosen for. The unit printed beside the value is a copy of the unit's symbol when it
+was saved.
 
 Every save of a line, the first included, writes a ResultRevision with the next number holding
 every value field as it then was, who saved it and when, and from the second on the reason for the
@@ -27,6 +29,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from catalog.models import DECIMALS_MAX, ResultKind
+from core.blank_text import NOT_BLANK_PATTERN
 
 # What a number may hold: as many digits before the point as a reference interval's limits, and
 # at most a component's largest number of decimal places.
@@ -38,15 +41,10 @@ NUMBER_TEXT_MAX = 40
 # A text result, a reason for not doing a line or for a change, and the order's comment.
 TEXT_MAX = 2000
 
-# PostgreSQL pattern for text holding something that is not whitespace, the same on every server
-# whatever its locale (rule: never \s or \S in a database rule). It is the value of
-# core.blank_text.NOT_BLANK_PATTERN: every code point for which Python's str.isspace() is true,
-# each written as a \u escape. A migration keeps the literal it was made with.
-NOT_BLANK = (
-    "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0"
-    "\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a"
-    "\\u2028\\u2029\\u202f\\u205f\\u3000]"
-)
+# Text holding something that is not whitespace, the same on every server whatever its locale
+# (core.blank_text; rule 28: never \s or \S in a database rule). makemigrations writes its value
+# into a migration, which keeps it as written.
+NOT_BLANK = NOT_BLANK_PATTERN
 
 PERSON_NOTE = (
     "Do not repeat a person's name or contact details here; it is kept in the order's history."
@@ -158,6 +156,15 @@ class ValueFields(models.Model):
         default=Judgement.NOT_JUDGED,
         editable=False,
     )
+    interval = models.ForeignKey(
+        "catalog.ReferenceInterval",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+        help_text="The reference interval the number was judged against (its copy follows).",
+    )
     interval_revision = models.PositiveIntegerField(null=True, blank=True, editable=False)
     interval_low = _number("Low limit")
     interval_high = _number("High limit")
@@ -264,6 +271,13 @@ def value_rules(prefix):
             condition=Q(kind__in=ResultKind.values),
             name=f"{prefix}_kind_value",
             violation_error_message="A line is numeric, a choice or text.",
+        ),
+        models.CheckConstraint(
+            condition=Q(interval__isnull=True, interval_revision__isnull=True)
+            | Q(interval__isnull=False, interval_revision__isnull=False),
+            name=f"{prefix}_interval_with_its_copy",
+            violation_error_message="The interval a number was judged against is kept with its "
+            "copy, and a copy only with its interval.",
         ),
     ]
 

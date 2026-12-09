@@ -539,6 +539,7 @@ def _values(w, judged, units, choices):
         "collected_on": None,
         "age_days": None,
         "judgement": Judgement.NOT_JUDGED,
+        "interval_id": None,
         "interval_revision": None,
         "interval_low": None,
         "interval_high": None,
@@ -564,6 +565,7 @@ def _values(w, judged, units, choices):
         if interval is not None:
             interval_unit = units.get(interval.unit_id) if interval.unit_id else None
             values.update(
+                interval_id=interval.pk,
                 interval_revision=interval.revision,
                 interval_low=interval.low,
                 interval_high=interval.high,

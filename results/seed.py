@@ -7,11 +7,10 @@ this run can have placed. An order someone else placed is never entered, whateve
 Nothing is added when no result exists yet but this run created no organizations (an upgraded
 demonstration keeps its orders as they are).
 
-- the practice's dog's chemistry profile, complete: glucose with no reference interval for dogs,
-  urea nitrogen within its interval, creatinine high, total protein low, alanine aminotransferase
-  `<10` (below what is measured and not flagged: it may lie within the interval), alkaline
-  phosphatase within, albumin typed 31 and changed to 3.1 with a reason, potassium not done with a
-  reason, and a comment;
+- the practice's dog's chemistry profile, complete: glucose and urea nitrogen within their
+  intervals, creatinine high, total protein low, alanine aminotransferase `<10` (below what is
+  measured and not flagged: it may lie within the interval), alkaline phosphatase within, albumin
+  typed 31 and changed to 3.1 with a reason, potassium not done with a reason, and a comment;
 - its heartworm antigen, negative, complete;
 - the STAT cat's complete blood count, in progress: white cells high and hematocrit low, the rest
   still to enter;
@@ -24,7 +23,9 @@ the claim the save is checked against is taken from the very unit rows the symbo
 example (its values, comment, change and completion) is saved in its own savepoint and stands or
 falls whole; one with a line missing, a unit that reads otherwise or anything the laboratory's
 configuration refuses is left out and counted. Flags come from the reference intervals the
-catalog's seed kept, so they show once those exist.
+catalog's seed keeps (catalog.demo_intervals): it keeps one for every numeric line of these
+orders, so no seeded number reads "no matching interval"; the urinalysis, whose lines have none,
+stays unstarted for a person to enter.
 """
 
 from django.core.exceptions import ValidationError

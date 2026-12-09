@@ -9,26 +9,13 @@ from decimal import Decimal
 
 import pytest
 
-try:
-    # Not on this branch's base until the rebase, so the import sorter takes it for a third party.
-    from catalog.intervals import UnitShown, create_interval, update_interval  # noqa: I001
-    from catalog.selectors import interval_for  # noqa: I001  the contract tested here
-except ImportError:
-    interval_for = None
-
 from accessions.order_models import OrderedTest
+from catalog.intervals import UnitShown, create_interval, update_interval
 from catalog.models import Component, Unit
 from results.models import Flag, Judgement, Result
 from results.tests.conftest import enter
 
-pytestmark = [
-    pytest.mark.django_db,
-    pytest.mark.skipif(
-        interval_for is None,
-        reason="catalog.selectors.interval_for is not on this branch's base yet: reference "
-        "intervals arrive with the coordinator's rebase, and these tests run from then on",
-    ),
-]
+pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
@@ -123,15 +110,33 @@ def test_the_specimen_collection_day_decides(tech, order, interval, specimen):
 
 
 def test_an_interval_in_another_unit_is_not_compared(tech, order, interval, sup, mmol):
-    found = interval("ALB", low="25.0", high="40.0")
-    # The order's revision says g/L; an interval kept in another unit is found but not compared.
-    from catalog.interval_models import ReferenceInterval
+    """The order froze albumin in g/L; the catalog then reports it in mmol/L and adds an interval
+    in that unit. The old order's number is found that interval but not compared with it, in its
+    current and in its superseded history."""
+    from catalog.lab_tests import update_component
 
-    ReferenceInterval.objects.filter(pk=found.pk).update(unit=mmol)
+    albumin = Component.objects.get(code="ALB", test__code="BIOPANEL")
+    update_component(
+        actor=sup,
+        component_id=albumin.pk,
+        expected_revision=albumin.revision,
+        reason="Report albumin in mmol/L on new orders.",
+        unit=mmol,
+    )
+    found = interval("ALB", low="0.3", high="0.6")
+    assert (
+        found.unit_id
+        == mmol.pk
+        != OrderedTest.objects.get(pk=order.pk).test_revision.content["components"][0]["unit"]["id"]
+    )
     enter(tech, order, {"ALB": "10.0"})
+    enter(tech, order, {"ALB": "11.0"}, reason="Rechecked.")
     result = judged(order, "ALB")
-    assert result.judgement == Judgement.OTHER_UNIT and result.flag == ""
-    assert result.interval_unit_symbol == "mmol/L"
+    for row in (result, *result.revisions.all()):
+        assert row.judgement == Judgement.OTHER_UNIT and row.flag == ""
+        assert (row.interval_id, row.interval_unit_symbol) == (found.pk, "mmol/L")
+        assert (row.interval_low, row.interval_high) == (Decimal("0.3"), Decimal("0.6"))
+        assert row.unit_symbol == "g/L"
 
 
 def test_a_demonstration_interval_is_marked_with_the_value(tech, order, interval):
@@ -150,3 +155,112 @@ def test_the_order_revision_kept_the_unit_after_the_component_changed(tech, orde
     result = judged(order, "RATIO")
     assert result.flag == Flag.HIGH and result.unit_id is None
     assert OrderedTest.objects.get(pk=order.pk).test_revision_id == order.test_revision_id
+
+
+def test_the_result_names_its_interval_and_keeps_it_after_the_interval_ends(
+    tech, sup, order, interval
+):
+    """The foreign key and the copy stay with the value when the catalog ends the interval and
+    adds its successor; the catalog cannot delete an interval a result names."""
+    from django.db import IntegrityError, transaction
+    from django.db.models import ProtectedError
+
+    found = interval("ALB", low="25.0", high="40.0")
+    enter(tech, order, {"ALB": "41.0"})
+    update_interval(
+        actor=sup,
+        interval_id=found.pk,
+        expected_revision=found.revision,
+        reason="Replaced by a new study.",
+        valid_to=datetime.date.today() + datetime.timedelta(days=1),
+    )
+    found.refresh_from_db()
+    result = judged(order, "ALB")
+    assert (result.interval_id, result.interval_revision) == (found.pk, found.revision - 1)
+    assert result.revisions.get().interval_id == found.pk and result.flag == Flag.HIGH
+    with pytest.raises((ProtectedError, IntegrityError)), transaction.atomic():
+        found.delete()
+
+
+@pytest.mark.parametrize(
+    ("assignment", "match"),
+    [
+        ("interval_low = 24.0", "as the interval is when written"),
+        ("interval_low = 25.00", "as the interval is when written"),  # the limit as written
+        ("interval_revision = interval_revision + 1", "as the interval is when written"),
+        ("interval_is_demo = true", "as the interval is when written"),
+        ("interval_unit_symbol = 'mg/dL'", "unit symbol"),
+        ("judgement = 'other_unit', flag = ''", "only with an interval in its own unit"),
+        ("interval_id = NULL", "interval_with_its_copy"),
+    ],
+)
+def test_the_database_keeps_the_interval_copy_true_when_written(
+    tech, order, interval, assignment, match
+):
+    from django.db import DatabaseError, connection, transaction
+
+    interval("ALB", low="25.0", high="40.0")
+    enter(tech, order, {"ALB": "30.0"})
+    result = judged(order, "ALB")
+    with pytest.raises(DatabaseError, match=match), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f"UPDATE results_result SET {assignment}, revision = revision + 1 WHERE id = %s",
+                [result.pk],
+            )
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+
+def test_a_number_names_an_interval_of_its_own_component(tech, order, interval):
+    from django.db import DatabaseError, connection, transaction
+
+    glucose = interval("GLU", high="6.00")
+    interval("ALB", low="25.0", high="40.0")
+    enter(tech, order, {"ALB": "30.0"})
+    result = judged(order, "ALB")
+    with pytest.raises(DatabaseError, match="of its own component"), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE results_result SET interval_id = %s, revision = revision + 1 WHERE id = %s",
+                [glucose.pk, result.pk],
+            )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_interval_added_while_an_entry_holds_its_component_waits_for_it(tech, order, interval):
+    """The entry holds the component FOR SHARE (catalog step 3) until it commits: an interval
+    added meanwhile waits and does not judge this value; the next change finds it."""
+    from accessions.tests.test_order_concurrency import race
+    from results.tests.test_concurrency import entering
+
+    first, added = race(
+        entering(tech, order, {"ALB": "41.0"}),
+        lambda: interval("ALB", low="25.0", high="40.0"),
+    )
+    assert not isinstance(first, Exception) and not isinstance(added, Exception), (first, added)
+    assert judged(order, "ALB").judgement == Judgement.NO_INTERVAL
+    enter(tech, order, {"ALB": "42.0"}, reason="Read again.")
+    result = judged(order, "ALB")
+    assert (result.judgement, result.interval_id, result.flag) == (
+        Judgement.JUDGED,
+        added.pk,
+        Flag.HIGH,
+    )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_entry_waits_for_an_interval_being_added_and_is_judged_against_it(tech, order, interval):
+    from accessions.tests.test_order_concurrency import race
+    from results.tests.test_concurrency import entering
+
+    added, entered = race(
+        lambda: interval("ALB", low="25.0", high="40.0"),
+        entering(tech, order, {"ALB": "41.0"}),
+    )
+    assert not isinstance(entered, Exception), entered
+    result = judged(order, "ALB")
+    assert (result.judgement, result.interval_id, result.flag) == (
+        Judgement.JUDGED,
+        added.pk,
+        Flag.HIGH,
+    )

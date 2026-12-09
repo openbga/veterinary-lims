@@ -47,7 +47,6 @@ from .selectors import (
     order_history,
     order_results,
     result_counts,
-    with_frozen_test,
 )
 from .services import (
     CHOICE_CHANGED,
@@ -504,7 +503,9 @@ def worklist(request, pk):
 def _worklist_page(request, section):
     return list_response(
         request,
-        queryset=result_counts(with_frozen_test(section_worklist(section))),
+        # section_worklist carries the frozen name and code (accessions.order_selectors.
+        # with_frozen_test) that the Test column, its sort and the search use.
+        queryset=result_counts(section_worklist(section)),
         columns=WORKLIST_COLUMNS,
         default_sort="queue",
         form_class=EntryWorklistFilter,

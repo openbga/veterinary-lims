@@ -22,6 +22,7 @@ and subject never change once saved.
 from typing import NamedTuple
 
 from animals.vocabulary import age_at
+from catalog.selectors import interval_for
 
 from .models import Flag, Judgement
 from .values import flag as flag_of
@@ -58,10 +59,6 @@ def age_days_on(subject, day):
 def interval_for_line(component_id, *, subject, on, age_days):
     """The reference interval the catalog applies to a result of `component_id` for `subject` on
     day `on` at `age_days`, or None when none matches (catalog.selectors.interval_for)."""
-    try:
-        from catalog.selectors import interval_for
-    except ImportError:  # reference intervals are not on this branch's base yet (removed then)
-        return None
     return interval_for(
         component_id,
         species=subject.species_id,
