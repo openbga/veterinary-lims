@@ -267,7 +267,9 @@ def label_size(request):
 def _scanned(raw):
     """The specimen whose identifier is exactly `raw` (spaces around it trimmed), or None."""
     code = (raw or "").strip()
-    if not code or len(code) > CODE_MAX:
+    # An identifier is printable ASCII (labels.layout.check_identifier); anything else, a NUL
+    # that PostgreSQL would refuse included, is no identifier.
+    if not code or len(code) > CODE_MAX or not all(32 <= ord(c) <= 126 for c in code):
         return None
     return Specimen.objects.filter(code=code).only("pk").first()
 
