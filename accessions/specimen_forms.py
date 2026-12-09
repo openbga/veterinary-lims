@@ -2,13 +2,16 @@
 laboratory's rejection reasons.
 
 A specimen form carries a signed claim of what it showed (`shown`): the name of each specimen type
-and the wording of each rejection reason it offered. On a post it gives the service the name and
-wording of the ones chosen (`type_shown`, `reason_shown`), which accessions.specimens compares
+and the wording of each rejection reason it offered, and the accession's collection date shown
+beside the specimen's. On a post it gives the service the name and wording of the ones chosen and
+that date (`type_shown`, `reason_shown`, `collected_shown`), which accessions.specimens compares
 under lock; drawn again, it carries what it shows then. On a post the type and reason fields
 accept any record, retired or not, so that a choice retired since the page was drawn is refused
 by the service with what was typed kept; a page drawn afresh offers only active ones and the
 specimen's own.
 """
+
+import datetime
 
 from django import forms
 from django.core import signing
@@ -221,6 +224,11 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
         stored_reason = self.specimen.rejection_reason_id if self.specimen else None
         return {
             "a": self.accession.pk,
+            # The accession's collection date beside the date field: a date equal to it means
+            # "as the accession", so the service compares it under the accession's lock.
+            "c": (
+                self.accession.collected_on.isoformat() if "collected_on" in self.fields else None
+            ),
             "t": (
                 {str(row.pk): row.name for row in offered_specimen_types(stored_type)}
                 if types is not None
@@ -261,7 +269,13 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
         chosen_reason = data.get("rejection_reason")
         if (chosen_type is not None or chosen_reason is not None) and claim is None:
             raise forms.ValidationError(SHOWN_STALE)
-        self.type_shown = self.reason_shown = None
+        self.type_shown = self.reason_shown = self.collected_shown = None
+        if data.get("collected_on") is not None:
+            shown = claim.get("c") if claim is not None else None
+            try:
+                self.collected_shown = datetime.date.fromisoformat(shown)
+            except TypeError, ValueError:
+                raise forms.ValidationError(SHOWN_STALE) from None
         if chosen_type is not None:
             self.type_shown = claim["t"].get(str(chosen_type.pk))
             if self.type_shown is None:
@@ -290,6 +304,8 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             out["type_shown"] = self.type_shown
         if out.get("rejection_reason") is not None:
             out["reason_shown"] = self.reason_shown
+        if out.get("collected_on") is not None:
+            out["collected_shown"] = self.collected_shown
         return out
 
 

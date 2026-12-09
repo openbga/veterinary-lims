@@ -57,7 +57,7 @@
         },
         {
           "label": "Collection date",
-          "description": "Required. Shows the specimen's own date, or the accession's when it has none. Saved as the specimen's own only when it differs from the accession's. Refused when it has not come yet, follows the day received, or is before the animal's date of birth as copied on receipt."
+          "description": "Required. Shows the specimen's own date, or the accession's when it has none. Saved as the specimen's own only when it differs from the accession's. Refused when it has not come yet, follows the day received, or is before the animal's date of birth as copied on receipt. If the accession's collection date is corrected while this form is open, saving is refused with what you typed kept (The accession's collection date is now …); check the date and save again."
         },
         {
           "label": "Coolant on arrival",

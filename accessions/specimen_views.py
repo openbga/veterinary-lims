@@ -163,6 +163,15 @@ def _value(name, value):
     return value
 
 
+def _type_name(state, names):
+    """A specimen type as an event names it: by the name it had then, which the event keeps; an
+    event written before names were kept shows the type's current name (`names`, by code)."""
+    code = state.get("specimen_type_code")
+    if code is None:
+        return "—"
+    return state.get("specimen_type_name") or names.get(code, code)
+
+
 def _specimen_history(specimen):
     events = list(
         AuditEvent.objects.filter(object_type="accessions.specimen", object_id=str(specimen.pk))
@@ -180,7 +189,7 @@ def _specimen_history(specimen):
                     continue
                 pair = [_value(name, before.get(name)), _value(name, after.get(name))]
                 if name == "specimen_type_code":
-                    pair = [names.get(code, code) if code != "—" else code for code in pair]
+                    pair = [_type_name(state, names) for state in (before, after)]
                 changes.append((label, *pair))
         detail = None
         if event.action == "specimen.added":

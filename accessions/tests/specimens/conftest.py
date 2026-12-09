@@ -75,6 +75,13 @@ def add(cs, accession, subject, serum):
 
             chosen = values["specimen_type"]
             values["type_shown"] = SpecimenType.objects.get(pk=getattr(chosen, "pk", chosen)).name
+        if values.get("collected_on") is not None and "collected_shown" not in values:
+            from accessions.models import Accession
+
+            held = values["accession_id"]
+            values["collected_shown"] = Accession.objects.get(
+                pk=getattr(held, "pk", held)
+            ).collected_on
         reason = values.get("rejection_reason")
         if reason is not None and "reason_shown" not in values:
             values["reason_shown"] = RejectionReason.objects.get(

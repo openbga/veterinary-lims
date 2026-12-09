@@ -154,7 +154,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Specimen recorded with the identifier and the decision at that time. Later entries are Decision recorded or Specimen corrected and list each changed detail from its earlier value to its new one. A dash means nothing was recorded. A specimen type is shown by its name, a collection date as a day. With nothing recorded it says No recorded changes."
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Specimen recorded with the identifier and the decision at that time. Later entries are Decision recorded or Specimen corrected and list each changed detail from its earlier value to its new one. A dash means nothing was recorded. A specimen type is shown by its name, a collection date as a day. With nothing recorded it says No recorded changes. A specimen type is named as it was called at the time of the change. A correction of the accession's collection date onto the specimen's own date appears as Specimen corrected, with the accession's reason."
         },
         {
           "label": "Deviation, statement and note in the history",

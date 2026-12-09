@@ -71,7 +71,7 @@
         },
         {
           "label": "Collection date",
-          "description": "Required. It shows the accession's collection date; change it only when this specimen was collected on another day. The date is kept as the specimen's own only when it differs from the accession's, and the specimen's page shows (the accession's) otherwise. Refused when it is a day that has not come (This day has not come yet.), follows the day the accession was received (The collection date cannot follow the day the accession was received.) or is before the animal's date of birth as copied on receipt (the message names the animal and its birth date)."
+          "description": "Required. It shows the accession's collection date; change it only when this specimen was collected on another day. The date is kept as the specimen's own only when it differs from the accession's, and the specimen's page shows (the accession's) otherwise. Refused when it is a day that has not come (This day has not come yet.), follows the day the accession was received (The collection date cannot follow the day the accession was received.) or is before the animal's date of birth as copied on receipt (the message names the animal and its birth date). If the accession's collection date is corrected while this form is open, saving is refused with what you typed kept (The accession's collection date is now …); check the date and save again."
         }
       ]
     },

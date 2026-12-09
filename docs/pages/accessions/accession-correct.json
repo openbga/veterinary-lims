@@ -72,11 +72,11 @@
         },
         {
           "label": "Collection date",
-          "description": "Required. Cannot be a day that has not come, follow the day received, or be before an animal's date of birth as copied on receipt; a refused date names the animal. A change works each animal's age at collection again from what was copied on receipt (date of birth, or the estimate and its day), whatever the animal's record says now."
+          "description": "Required. Cannot be a day that has not come, follow the day received, or be before an animal's date of birth as copied on receipt; a refused date names the animal. A change works each animal's age at collection again from what was copied on receipt (date of birth, or the estimate and its day), whatever the animal's record says now. A specimen whose own collection date is the corrected date follows the accession from then on; its history records the change with this reason."
         },
         {
           "label": "Received",
-          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number."
+          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number. Refused when its day is before a specimen's own collection date; the message names the specimen, to be corrected first."
         },
         {
           "label": "Received by",

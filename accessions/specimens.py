@@ -19,14 +19,21 @@ The accession's animals (its subjects) are read under the accession's lock: they
 receipt and changed only under that lock. A change to one rejection reason takes only that reason
 FOR UPDATE, and adding one takes nothing but the acting account.
 
+A correction of the accession (accessions.services.correct_accession) calls
+follow_accession_correction under the accession's lock it already holds: it refuses a day of
+receipt earlier than a specimen's own collection date, and clears an own date the corrected
+collection date now equals, taking those specimens FOR UPDATE after the accession, by id.
+
 A specimen's place on its accession is the next after the highest given, read under the
 accession's lock in the saving transaction: a place is issued when that transaction commits, and,
 since a specimen is never deleted and keeps its place, never given again.
 
 A form carries a claim of what it showed whose meaning the save depends on: the name of the
-specimen type and the wording of the rejection reason chosen (`type_shown`, `reason_shown`). The
-claim is required whenever a type or a reason is chosen, and the change compares it under the
-record's lock and saves nothing if it differs.
+specimen type and the wording of the rejection reason chosen (`type_shown`, `reason_shown`), and
+the accession's collection date beside a collection date given (`collected_shown`), since a date
+equal to the accession's means "as the accession". The claim is required whenever a type, a reason
+or a date is given, and the change compares it under the record's lock and saves nothing if it
+differs.
 
 Arguments are typed at this boundary: a flag is a bool, a number a whole number, a record its
 whole-number id or the record, a date a date, text a string, and an iterable is read once. The
@@ -92,6 +99,18 @@ REASON_REWORDED = (
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
 COLLECTED_IN_FUTURE = "This day has not come yet."
 COLLECTED_AFTER_RECEIPT = "The collection date cannot follow the day the accession was received."
+ACCESSION_DATE_CHANGED = (
+    "The accession's collection date is now {day:%Y-%m-%d}. Check this specimen's collection date "
+    "and save again; nothing was saved."
+)
+RECEIPT_BEFORE_SPECIMEN = (
+    "Specimen {code} was collected on {day:%Y-%m-%d}, after this day of receipt. Correct the "
+    "specimen's collection date first; nothing was saved."
+)
+FOLLOWS_ACCESSION = (
+    "The accession's collection date was corrected to this specimen's own date, so the specimen "
+    "now follows the accession. The accession's reason: {reason}"
+)
 BORN_AFTER = "{animal} was born on {born:%Y-%m-%d}, after this collection date."
 CONTAINERS_RANGE = f"Give between 1 and {MAX_CONTAINERS} containers."
 ONLY_DEVIATION = "Only for a specimen accepted with a deviation."
@@ -413,6 +432,20 @@ def field_attname(name):
     return "rejection_reason_id" if name == "rejection_reason" else name
 
 
+def _check_collection_shown(accession, given, shown):
+    """A collection date given is read against the accession's collection date the form showed
+    (`shown`), compared with the accession read under its lock: a date equal to the accession's
+    means "as the accession", so a form drawn before the accession's date changed saves nothing."""
+    if given is None:
+        return
+    if shown is None:
+        raise ValidationError({"collected_on": SHOWN_MISSING})
+    if shown != accession.collected_on:
+        raise ValidationError(
+            {"collected_on": ACCESSION_DATE_CHANGED.format(day=accession.collected_on)}
+        )
+
+
 def _check_collection(specimen, accession, subject):
     """A specimen's own collection date, kept only when it differs from the accession's: not
     after the laboratory's day of receipt, not in the future, not before the animal's birth as
@@ -461,6 +494,7 @@ def audited(specimen):
         "animal": specimen.subject.animal.number,
         "specimen_type": specimen.specimen_type_id,
         "specimen_type_code": specimen.specimen_type.code,
+        "specimen_type_name": specimen.specimen_type.name,
         "containers": specimen.containers,
         "collected_on": specimen.collected_on.isoformat() if specimen.collected_on else None,
         "coolant_state": specimen.coolant_state,
@@ -481,7 +515,7 @@ def audited(specimen):
 
 def _compared(specimen):
     state = audited(specimen)
-    for name in ("decided_at", "decided_by", "animal", "specimen_type_code"):
+    for name in ("decided_at", "decided_by", "animal", "specimen_type_code", "specimen_type_name"):
         state.pop(name)
     state.pop("rejection_reason_code")
     state.pop("rejection_reason_label")
@@ -506,6 +540,7 @@ def add_specimen(
     coolant_state,
     type_shown=None,
     reason_shown=None,
+    collected_shown=None,
     containers=1,
     collected_on=None,
     container_problems=(),
@@ -515,8 +550,9 @@ def add_specimen(
     or its id) on an open accession, and its condition on arrival; decide it now (`decision`
     and its fields, DECISION_FIELDS) or leave it pending. `collected_on` is kept only when it
     differs from the accession's collection date. `type_shown` is the name of the specimen type
-    the form showed, and `reason_shown` the wording of the rejection reason (both required when
-    the type or the reason is chosen). The identifier is the accession number, a hyphen and the
+    the form showed, `reason_shown` the wording of the rejection reason and `collected_shown` the
+    accession's collection date (each required when the type, the reason or a date is given).
+    The identifier is the accession number, a hyphen and the
     next place on the accession. Returns the specimen."""
     require_specimen_recorder(actor)  # who asks, before anything is locked
     unknown = set(decision) - set(DECISION_FIELDS)
@@ -536,10 +572,12 @@ def add_specimen(
     given = _clean_decision(decision)
     type_shown = _shown(type_shown, "specimen_type")
     reason_shown = _shown(reason_shown, "rejection_reason")
+    collected_shown = _date(collected_shown, "collected_on")
     with holding(actor) as current:
         current = _held(current, require_specimen_recorder)
         _require_read_committed()
         accession = _locked_accession(accession_id)
+        _check_collection_shown(accession, details["collected_on"], collected_shown)
         subject = _subject_of(accession, details["subject"])
         specimen = Specimen(
             accession=accession,
@@ -615,11 +653,13 @@ def correct_specimen(
     reason,
     type_shown=None,
     reason_shown=None,
+    collected_shown=None,
     **changes,
 ):
     """Correct a specimen after it was recorded, with a reason: its animal, type, containers,
     collection date, condition on arrival or decision (CORRECTABLE). A decided specimen is not
-    put back to pending. The history keeps every earlier value with the reason."""
+    put back to pending. A collection date given needs `collected_shown`, the accession's
+    collection date the form showed. The history keeps every earlier value with the reason."""
     require_specimen_corrector(actor)  # who asks, before the reason and before anything is locked
     unknown = set(changes) - set(CORRECTABLE)
     if unknown:
@@ -631,10 +671,13 @@ def correct_specimen(
     given = _clean_decision({name: changes[name] for name in DECISION_FIELDS if name in changes})
     type_shown = _shown(type_shown, "specimen_type")
     reason_shown = _shown(reason_shown, "rejection_reason")
+    collected_shown = _date(collected_shown, "collected_on")
     with holding(actor) as current:
         current = _held(current, require_specimen_corrector)
         _require_read_committed()
         accession, specimen = _locked_specimen(specimen_id, expected_revision)
+        if "collected_on" in details:
+            _check_collection_shown(accession, details["collected_on"], collected_shown)
         before = audited(specimen)
         compared = _compared(specimen)
         stored_decision = specimen.decision
@@ -678,6 +721,47 @@ def correct_specimen(
             reason=reason,
         )
         return specimen
+
+
+def follow_accession_correction(*, actor, accession, before, reason):
+    """The accession's specimens after a correction of `accession` (saved, its lock held by
+    accessions.services.correct_accession; `before` its row as read under that lock, `actor` the
+    held account). A day of receipt earlier than a specimen's own collection date is refused,
+    naming the specimen. A specimen's own date that the corrected collection date now equals is
+    cleared, so the specimen follows the accession again, each such specimen taken FOR UPDATE by
+    id after the accession and its change recorded on it with the accession's reason."""
+    received = laboratory_date(accession.received_at)
+    late = (
+        Specimen.objects.filter(accession_id=accession.pk, collected_on__gt=received)
+        .order_by("sequence")
+        .values_list("code", "collected_on")
+        .first()
+    )
+    if late is not None:
+        code, day = late
+        raise ValidationError({"received_at": RECEIPT_BEFORE_SPECIMEN.format(code=code, day=day)})
+    if accession.collected_on == before.collected_on:
+        return
+    equal = list(
+        Specimen.objects.select_for_update(of=("self",))
+        .select_related("rejection_reason", "specimen_type", "subject__animal")
+        .filter(accession_id=accession.pk, collected_on=accession.collected_on)
+        .order_by("pk")
+    )
+    for specimen in equal:
+        specimen.accession = accession
+        stored = audited(specimen)
+        specimen.collected_on = None
+        specimen.revision += 1
+        save_unique(specimen)
+        record_event(
+            actor=actor,
+            action="specimen.corrected",
+            obj=specimen,
+            before=stored,
+            after=audited(specimen),
+            reason=FOLLOWS_ACCESSION.format(reason=reason),
+        )
 
 
 # --- Rejection reasons --------------------------------------------------------------------------

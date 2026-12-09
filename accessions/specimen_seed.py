@@ -157,6 +157,7 @@ def seed_specimens(ctx, accessions):
                 "collected_on": (survey.collected_on - datetime.timedelta(days=1))
                 if survey is not None
                 else None,
+                "collected_shown": survey.collected_on if survey is not None else None,
             },
         ),
         (recorder, kept, {"type_code": "SERUM", "coolant_state": "none", "decision": "accepted"}),

@@ -764,8 +764,12 @@ is read under that lock), the specimen FOR UPDATE, then the specimen type (the c
 step) and the rejection reason FOR SHARE, so retiring or rewording either waits for the change. A
 place is the next after the highest given, issued when the transaction commits; with no deletion
 it is never given again. A form carries a signed claim of the type's name and the reason's
-wording it showed, which the service compares under those locks; a difference saves nothing and
-the page keeps what was typed. A deadlock or serialization failure is answered as a stale form.
+wording it showed, and of the accession's collection date beside a date given, which the service
+compares under those locks; a difference saves nothing and the page keeps what was typed. A
+correction of the accession calls `accessions.specimens.follow_accession_correction` under the
+accession's lock: it refuses a day of receipt before a specimen's own collection date, and clears
+an own date the corrected collection date now equals, taking those specimens FOR UPDATE after the
+accession. A deadlock or serialization failure is answered as a stale form.
 Corrections need a reason and the specimen's revision; the history keeps every earlier value, and
 the deviation, statement and notes as written. `accessions.specimen_selectors` gives the next items
 an accession's specimens, those that may take tests (`orderable_specimens`), and what a report
