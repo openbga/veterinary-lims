@@ -482,7 +482,13 @@ def test_ordinary_operations_at_once_never_deadlock(
         return kind, model.objects.order_by("?").first()
 
     def a_current(rng):
-        return ExternalIdentifier.objects.filter(ended_at__isnull=True).order_by("?").first()
+        # Read with its system, as a page draws it: correcting and ending post the shown revision.
+        return (
+            ExternalIdentifier.objects.select_related("system")
+            .filter(ended_at__isnull=True)
+            .order_by("?")
+            .first()
+        )
 
     def one(operation, rng):
         actor = rng.choice(clerks)
@@ -503,7 +509,7 @@ def test_ordinary_operations_at_once_never_deadlock(
                 correct_identifier(
                     actor=actor,
                     identifier_id=found.pk,
-                    expected_revision=found.revision,
+                    expected_revision=found.shown_revision,
                     value=value(rng),
                     reason="Typo",
                 )
@@ -513,7 +519,7 @@ def test_ordinary_operations_at_once_never_deadlock(
                 end_identifier(
                     actor=actor,
                     identifier_id=found.pk,
-                    expected_revision=found.revision,
+                    expected_revision=found.shown_revision,
                     reason="Moved",
                 )
         elif operation == "system":
