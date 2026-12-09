@@ -12,16 +12,16 @@ import pypdfium2 as pdfium
 import pytest
 from django.urls import reverse
 from test_independent_labels_pdf import PDF_SCRIPT
-from test_verify_labels_round import ROOT, original_folder
 
 from labels.tests.conftest import *  # noqa: F403
+from labels.tests.review_evidence import ROOT, verified_original
 
 
 @pytest.mark.parametrize("part", ["camera", "forms", "history", "pdf", "round"])
 def test_round_one_verification_files_adopted_with_only_ruled_changes(part):
     name = f"test_verify_labels_{part}.py"
-    original = (original_folder() / name).read_bytes()
-    assert subprocess.check_output(["git", "show", f"5e03294:tests/{name}"], cwd=ROOT) == original
+    # Ruled (CI review evidence): the portable archive pins the first adoption.
+    original = verified_original("5e03294", name)
     current = (ROOT / "tests" / name).read_bytes()
     if part not in ("forms", "history", "round"):  # Ruled (revision 0): round's marker set too
         assert current == original
@@ -35,6 +35,11 @@ def test_round_one_verification_files_adopted_with_only_ruled_changes(part):
             hunks[-1].append(line)
     # Ruled (revision 0): the third round adapts the cases that posted 0 for the default
     # ("Ruled (revision 0)") and the print page's default ticks ("Ruled (recovered print)").
+    if part == "round":
+        # Only the first hunk moves the archive lookup into the portable evidence helper.
+        assert any(
+            line.startswith("+") and "Ruled (CI review evidence)" in line for line in hunks.pop(0)
+        )
     markers, count = {
         "forms": (("Ruled (revision 0)", "Ruled (recovered print)"), 11),
         "history": (("Ruled (L07)", "Ruled (revision 0)"), 2),

@@ -1,33 +1,22 @@
 """Acceptance of the adopted evidence and the notices shipped with the PDF library."""
 
 import difflib
-import os
 import re
-import subprocess
 from importlib.metadata import distribution
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+from labels.tests.review_evidence import ROOT, verified_original
+
+# Ruled (CI review evidence): verify the adoption bytes in shallow and squashed checkouts.
 FILES = ("access", "camera", "history", "packaging", "pdf", "upgrade")
-
-
-def original_folder():
-    if folder := os.environ.get("LABEL_REVIEW_ORIGINALS"):
-        return Path(folder)
-    common = subprocess.check_output(
-        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True
-    )
-    return Path(common.strip()).parent / ".local/review-history/2026-12-08-labels"
 
 
 @pytest.mark.parametrize("part", FILES)
 def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
     filename = f"test_independent_labels_{part}.py"
-    original = (original_folder() / filename).read_bytes()
-    first_commit = subprocess.check_output(["git", "show", f"122df77:tests/{filename}"], cwd=ROOT)
-    assert first_commit == original, filename
+    original = verified_original("122df77", filename)
     new = (ROOT / "tests" / filename).read_bytes()
     hunks = []
     for line in difflib.unified_diff(original.decode().splitlines(), new.decode().splitlines()):

@@ -11,14 +11,15 @@ import sys
 import pypdfium2 as pdfium
 import pytest
 from test_independent_labels_pdf import PDF_SCRIPT
-from test_verify_labels_round import ROOT, original_folder
+
+from labels.tests.review_evidence import ROOT, verified_original
 
 
 @pytest.mark.parametrize("part", ["artifacts", "claims", "recovery", "revision"])
 def test_round_two_archive_and_scope_of_adaptations(part):
     name = f"test_verify2_labels_{part}.py"
-    source = (original_folder() / name).read_bytes()
-    assert subprocess.check_output(["git", "show", f"b7c2661:tests/{name}"], cwd=ROOT) == source
+    # Ruled (CI review evidence): the portable archive pins the first adoption.
+    source = verified_original("b7c2661", name)
     current = (ROOT / "tests" / name).read_bytes()
 
     def test_bodies(data):
