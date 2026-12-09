@@ -19,6 +19,7 @@
 !config/**/*.py
 !core/**/*.py
 !core/demo_assets/*.png
+!external_ids/**/*.py
 !jobs/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json

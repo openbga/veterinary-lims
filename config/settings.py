@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "catalog",
     "accessions",
     "terminology",
+    "external_ids",
     "attachments",
     "jobs",
 ]

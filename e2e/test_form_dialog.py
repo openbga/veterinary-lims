@@ -331,6 +331,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.order_models import OrderedTest
 
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    from external_ids.models import ExternalIdentifier, ExternalSystem
+
+    ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    ext_system = ExternalSystem.objects.first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -390,6 +394,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
         ),
+        "external_ids:add": reverse("external_ids:add", args=["accession", accession.pk]),
+        "external_ids:correct": reverse("external_ids:correct", args=[ext_identifier.pk]),
+        "external_ids:end": reverse("external_ids:end", args=[ext_identifier.pk]),
+        "external_ids:system-create": reverse("external_ids:system-create"),
+        "external_ids:system-edit": reverse("external_ids:system-edit", args=[ext_system.pk]),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

@@ -58,10 +58,17 @@ def offered_animals(client, current=()):
     )
 
 
+# Further ways the Animals list finds an animal, registered by apps below this one (an identifier
+# of another system: external_ids.selectors.register_searches). Each takes the typed text and
+# returns a subquery of animal ids, or None when it has nothing to compare.
+ANIMAL_SEARCHES = []
+
+
 def search_animals(queryset, text):
     """Animals of `queryset` whose name or number contains `text`, ignoring capitals, or that hold
-    an identifier (active or not) whose matching key (identifier_key) contains the text's key.
-    A text without a letter or digit matches no identifier. Each animal once."""
+    an identifier (active or not) whose matching key (identifier_key) contains the text's key, or
+    that a registered search (ANIMAL_SEARCHES) finds. A text without a letter or digit matches no
+    identifier. Each animal once."""
     text = (text or "").strip()
     if not text:
         return queryset
@@ -69,6 +76,10 @@ def search_animals(queryset, text):
     key = identifier_key(text)
     if key:
         condition |= Q(identifiers__value_key__contains=key)
+    for search in ANIMAL_SEARCHES:
+        found = search(text)
+        if found is not None:
+            condition |= Q(pk__in=found)
     return queryset.filter(condition).distinct()
 
 

@@ -350,6 +350,37 @@ received, with the accession, animal, specimen, test, priority and the days sinc
 received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
 phone.
 
+## Identifiers from other systems
+
+Client services, Laboratory supervisors and Administrators record on an accession or a specimen
+the numbers other systems give it; on an animal, so do Technologists (the roles that keep
+animals). Every staff role sees them. These are other systems' numbers for the laboratory's records
+(a practice's visit or requisition number, a referral laboratory's accession number, a state record
+number), not the animal's own identifiers such as a microchip or an ear tag, which stay under the
+animal's **Identifiers**. Nothing is fetched from the other system.
+
+1. A Laboratory supervisor keeps the list under **Reference data**, **External systems**: a code
+   that never changes, the system's name and the scheme (which of its numbers, for example
+   **Visit number**). A system with two kinds of number is two entries. A system is retired rather
+   than deleted; a retired one takes no new identifiers and keeps those it gave.
+2. On the accession's, animal's or specimen's page, under **External identifiers**,
+   choose **Add external identifier**. Choose the system and type the number exactly as it
+   appears there. It is kept as written; capitals and spaces are ignored when numbers are compared, and
+   punctuation is not. Among identifiers that have not ended, one system gives a number to one
+   accession, one animal and one specimen at a time: a number another record of that kind already
+   carries is refused, naming that record.
+3. Open **External identifier actions** beside the number. Choose **Correct external identifier**
+   to fix how it was written and give a reason. The history keeps the earlier value. Choose
+   **End external identifier** when the number was recorded on the wrong record or is no longer
+   used. Give the reason for ending it. The ended number stays in the list and can be given to
+   the right record.
+4. Find a record by another system's number from the **Accessions** or **Animals** list search,
+   or under **External identifiers**, which also finds specimens and lists numbers that have
+   ended.
+
+A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal
+takes none until it is reactivated; an identifier on them can still be ended.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -420,7 +451,10 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. The sign-in page lists the
+submission, and a citrate plasma not decided yet. Identifiers from other systems show the
+hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
+its animals, the agency's record number on its survey, and a referral laboratory's number ended on
+the accession and added to its specimen, with one system retired. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.

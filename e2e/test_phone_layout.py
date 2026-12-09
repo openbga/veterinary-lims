@@ -49,6 +49,26 @@ STAFF = [
     "/accessions/orders/{order}/cancel/",
     "/accessions/worklists/",
     "/accessions/worklists/{worklist_section}/",
+    "/accessions/{ext_accession}/",
+    "/accessions/specimens/{ext_specimen}/",
+    "/animals/{ext_animal}/",
+    "/external-identifiers/",
+    "/external-identifiers/?q=rl-778120",
+    "/external-identifiers/?q=v-",
+    "/external-identifiers/?q=nothing-carries-this",
+    "/external-identifiers/{ext_identifier}/",
+    "/external-identifiers/{ext_ended}/",
+    "/external-identifiers/{ext_identifier}/correct/",
+    "/external-identifiers/{ext_identifier}/end/",
+    "/external-identifiers/add/accession/{accession}/",
+    "/external-identifiers/add/animal/{animal}/",
+    "/external-identifiers/add/specimen/{specimen}/",
+    "/external-identifiers/systems/",
+    "/external-identifiers/systems/?active=no",
+    "/external-identifiers/systems/new/",
+    "/external-identifiers/systems/{ext_system}/",
+    "/external-identifiers/systems/{ext_retired}/",
+    "/external-identifiers/systems/{ext_system}/edit/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -183,6 +203,15 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     code_map = CodeMap.objects.order_by("pk").first().pk
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from external_ids.models import ExternalIdentifier, ExternalSystem
+
+    ext_identifier = ExternalIdentifier.objects.get(value="V-20944")
+    ext_accession = ext_identifier.accession_id
+    ext_ended = ExternalIdentifier.objects.exclude(ended_at=None).get().pk
+    ext_specimen = ExternalIdentifier.objects.get(value="RL-778120", ended_at=None).specimen_id
+    ext_animal = ExternalIdentifier.objects.get(value="P-4471").animal_id
+    ext_system = ExternalSystem.objects.get(code="CAH-VISIT").pk
+    ext_retired = ExternalSystem.objects.get(is_active=False).pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -212,6 +241,13 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 order=order.pk,
                 orderable=orderable,
                 worklist_section=worklist_section,
+                ext_identifier=ext_identifier.pk,
+                ext_accession=ext_accession,
+                ext_ended=ext_ended,
+                ext_specimen=ext_specimen,
+                ext_animal=ext_animal,
+                ext_system=ext_system,
+                ext_retired=ext_retired,
             )
         )
         check(page, url, problems)
@@ -231,6 +267,17 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     page.get_by_role("link", name="Edit organization").click()
     page.get_by_role("dialog").get_by_role("button", name="Save changes").wait_for()
     check(page, "form dialog", problems)
+    # The identifiers panel's row menu, and its forms as dialogs.
+    page.goto(f"/accessions/{ext_accession}/")
+    panel = page.get_by_role("region", name="External identifiers", exact=True)
+    panel.get_by_role("button", name="External identifier actions", exact=True).first.click()
+    page.locator(".dropdown-menu.show").wait_for()
+    check(page, "identifier row actions", problems)
+    page.locator(".dropdown-menu.show").get_by_role(
+        "link", name=re.compile("^Correct external identifier ")
+    ).click()
+    page.get_by_role("dialog").get_by_role("button", name="Correct external identifier").wait_for()
+    check(page, "correct identifier dialog", problems)
 
     for username, urls in PORTAL.items():
         page.context.clear_cookies()
@@ -259,6 +306,7 @@ LISTS = [
     "/intervals/",
     "/accessions/rejection-reasons/",
     "/accessions/worklists/{worklist_section}/",
+    "/external-identifiers/systems/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

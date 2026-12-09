@@ -259,6 +259,15 @@
       ]
     },
     {
+      "title": "External identifiers",
+      "items": [
+        {
+          "label": "External identifiers",
+          "description": "Every staff role can read the numbers that other systems give this accession, such as a practice's visit number. The accession number and client reference appear in the Accession panel. Select a number to see its system and history. Client services staff, Laboratory supervisors and Administrators can choose Add external identifier to enter a number as written. Nothing is fetched from the other system. For a current number, the External identifier actions menu offers Correct external identifier and End external identifier. After the accession is cancelled, only End external identifier is available."
+        }
+      ]
+    },
+    {
       "title": "Access",
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, animals and change history are read together so they agree with each other. The page footer gives the accession number, when the page was produced and who viewed it."
@@ -279,6 +288,7 @@
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_specimens_panel.html",
     "accessions/templates/accessions/_decision.html",
-    "accessions/templates/accessions/_orders_panel.html"
+    "accessions/templates/accessions/_orders_panel.html",
+    "external_ids/templates/external_ids/_identifiers_panel.html"
   ]
 }

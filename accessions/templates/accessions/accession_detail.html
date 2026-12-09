@@ -69,6 +69,8 @@ their order, each with its animal and copied details), can_receive, cancelled_no
 
 {% include "accessions/_orders_panel.html" %}
 
+{% include "external_ids/_identifiers_panel.html" %}
+
 {% panel title="Clinical history" heading_id="clinical-history-heading" class="mb-3" %}
   {% if accession.history %}<p class="mb-0">{{ accession.history|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">The submitter gave no clinical history.</p>{% endif %}
 {% endpanel %}

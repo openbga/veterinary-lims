@@ -104,6 +104,18 @@ STAFF_NAV = (
     NavItem(
         "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
     ),
+    NavItem(
+        "external-identifiers",
+        "Find by identifier",
+        "external_ids:find",
+        "search",
+        (
+            "external_ids:add",
+            "external_ids:detail",
+            "external_ids:correct",
+            "external_ids:end",
+        ),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -206,6 +218,17 @@ STAFF_NAV = (
             "accessions:rejection-reason-edit",
         ),
     ),
+    NavItem(
+        "external-systems",
+        "External systems",
+        "external_ids:system-list",
+        "list-check",
+        (
+            "external_ids:system-create",
+            "external_ids:system-detail",
+            "external_ids:system-edit",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -249,7 +272,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists")),
+    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers")),
     (
         "reference",
         "Reference data",
@@ -263,6 +286,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "rejection-reasons",
+            "external-systems",
         ),
     ),
     (
@@ -294,6 +318,8 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
+    "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),

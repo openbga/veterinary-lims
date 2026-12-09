@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from conftest import DESKTOP, NARROW, Lab, View
-from helpers import sign_in, sign_out
+from helpers import make_user, sign_in, sign_out
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -427,3 +427,144 @@ def test_a_portal_account_is_refused_the_order_pages(page: Page, sign_in_as):
         f"/accessions/worklists/{section.pk}/",
     ):
         assert page.goto(path).status == 403, path
+
+
+def external_pages():
+    """The pages of identifiers of other systems, by what each needs: (path, who changes it) with
+    who one of "accession", "animal" or "systems", or None for a page every staff role reads."""
+    from accessions.models import Accession
+    from accessions.specimen_models import Specimen
+    from animals.models import Animal
+    from external_ids.models import ExternalIdentifier, ExternalSystem
+
+    accession = Accession.objects.get(client_reference="CAH-8830")
+    animal = Animal.objects.get(client__account_number="EXCAH", name="Biscuit")
+    specimen = Specimen.objects.get(external_identifiers__value="RL-778120")
+    on_accession = ExternalIdentifier.objects.get(value="V-20944")
+    on_animal = ExternalIdentifier.objects.get(value="P-4471")
+    on_specimen = ExternalIdentifier.objects.get(value="RL-778120", ended_at__isnull=True)
+    system = ExternalSystem.objects.get(code="CAH-VISIT")
+    reads = [
+        "/external-identifiers/",
+        "/external-identifiers/?q=v-20944",
+        "/external-identifiers/systems/",
+        f"/external-identifiers/systems/{system.pk}/",
+        *(f"/external-identifiers/{row.pk}/" for row in (on_accession, on_animal, on_specimen)),
+    ]
+    changes = [
+        (f"/external-identifiers/add/accession/{accession.pk}/", "accession"),
+        (f"/external-identifiers/add/specimen/{specimen.pk}/", "accession"),
+        (f"/external-identifiers/add/animal/{animal.pk}/", "animal"),
+        (f"/external-identifiers/{on_accession.pk}/correct/", "accession"),
+        (f"/external-identifiers/{on_accession.pk}/end/", "accession"),
+        (f"/external-identifiers/{on_specimen.pk}/correct/", "accession"),
+        (f"/external-identifiers/{on_specimen.pk}/end/", "accession"),
+        (f"/external-identifiers/{on_animal.pk}/correct/", "animal"),
+        (f"/external-identifiers/{on_animal.pk}/end/", "animal"),
+        ("/external-identifiers/systems/new/", "systems"),
+        (f"/external-identifiers/systems/{system.pk}/edit/", "systems"),
+    ]
+    return reads, changes
+
+
+@pytest.mark.parametrize(
+    ("role", "keeps"),
+    [
+        ("admin", {"accession", "animal", "systems"}),
+        ("supervisor", {"accession", "animal", "systems"}),
+        ("client_services", {"accession", "animal"}),
+        ("technologist", {"animal"}),
+        ("pathologist", set()),
+        ("billing", set()),
+    ],
+)
+def test_external_identifier_pages_are_read_by_every_staff_role_and_changed_by_the_keepers(
+    page: Page, sign_in_as, role, keeps
+):
+    reads, changes = external_pages()
+    sign_in_as(role)
+    for path in reads:
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path, who in changes:
+        status = page.goto(path).status
+        assert status == (200 if who in keeps else 403), f"{role} {path}"
+
+
+def test_staff_with_no_role_and_a_portal_account_are_refused_every_external_identifier_page(
+    page: Page, sign_in_as, demo: Lab
+):
+    reads, changes = external_pages()
+    paths = [*reads, *(path for path, _who in changes)]
+    make_user("e2e_no_role", demo.password)  # signs in, holds no laboratory role
+    sign_in(page, "e2e_no_role", demo.password)
+    for path in paths:
+        assert page.goto(path).status == 403, f"no role {path}"
+    page.context.clear_cookies()
+    sign_in_as("client")
+    for path in paths:
+        assert page.goto(path).status == 403, f"portal {path}"
+    page.context.clear_cookies()
+    sign_in_as("client_farm")
+    for path in paths[:3]:
+        assert page.goto(path).status == 403, f"portal farm {path}"
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_every_external_identifier_page(
+    page: Page, demo
+):
+    reads, changes = external_pages()
+    for path in [*reads, *(path for path, _who in changes)]:
+        page.goto(path)
+        expect(page).to_have_url(re.compile(r"/accounts/login/\?next=/external-identifiers/"))
+        expect(page.get_by_role("heading", level=1, name="Sign in")).to_be_visible()
+
+
+def test_a_cancelled_accession_takes_no_new_or_corrected_identifier_but_one_can_end(
+    page: Page, sign_in_as
+):
+    from accessions.models import Accession
+    from accessions.services import cancel_accession
+    from accessions.specimen_models import Specimen
+    from accounts.models import User
+    from external_ids.models import ExternalIdentifier
+
+    accession = Accession.objects.get(client_reference="SURV-26-031")
+    specimen = Specimen.objects.get(accession=accession, external_identifiers__isnull=False)
+    held = ExternalIdentifier.objects.get(accession=accession, value="AH-26-0317")
+    on_specimen = ExternalIdentifier.objects.get(specimen=specimen, ended_at__isnull=True)
+    cancel_accession(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Synthetic cancellation for the identifier sweep",
+    )
+    refusal = "This accession is cancelled. It and its specimens take no new or corrected"
+    sign_in_as("client_services")
+    # Adding, on the accession or one of its specimens, goes back to the record with the reason.
+    for add, record in (
+        (f"/external-identifiers/add/accession/{accession.pk}/", f"/accessions/{accession.pk}/"),
+        (
+            f"/external-identifiers/add/specimen/{specimen.pk}/",
+            f"/accessions/specimens/{specimen.pk}/",
+        ),
+    ):
+        page.goto(add)
+        expect(page).to_have_url(re.compile(rf"{re.escape(record)}$"))
+        expect(page.get_by_role("alert").get_by_text(refusal)).to_be_visible()
+        panel = page.get_by_role("region", name="External identifiers", exact=True)
+        expect(panel.get_by_role("link", name="Add external identifier", exact=True)).to_have_count(
+            0
+        )
+        expect(panel).to_contain_text("identifiers of other systems can be ended")
+    # Correcting goes back to the identifier; its page offers End and no Correct.
+    for identifier in (held, on_specimen):
+        page.goto(f"/external-identifiers/{identifier.pk}/correct/")
+        expect(page).to_have_url(re.compile(rf"/external-identifiers/{identifier.pk}/$"))
+        expect(page.get_by_role("alert").get_by_text(refusal)).to_be_visible()
+        expect(
+            page.get_by_role("link", name="Correct external identifier", exact=True)
+        ).to_have_count(0)
+        expect(page.get_by_role("link", name="End external identifier", exact=True)).to_have_count(
+            1
+        )
+        assert page.goto(f"/external-identifiers/{identifier.pk}/end/").status == 200

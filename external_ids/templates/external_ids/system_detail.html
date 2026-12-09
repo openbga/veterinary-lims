@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One other system: its name, scheme, code, status, how many current identifiers it gives, and its
+history. Context (external_ids.views.system_detail, drawn from one reading): object
+(ExternalSystem), current, find_url, can_keep_systems, retired_notice, history (entries oldest
+first: title, at, actor, reason, changes), list_url.
+{% endcomment %}
+{% block title %}{{ object }} · External systems · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="External systems" section_url=list_url current=object %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if object.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ object.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_systems %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:system-edit' object.pk %}">Edit system</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not object.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="System" heading_id="system-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=object.name %}
+      {% fact label="Scheme" value=object.scheme %}
+      {% fact label="Code" class="vr-id" value=object.code %}
+      {% fact label="Current identifiers it gives" %}{{ current }}{% endfact %}
+    </dl>
+    <p class="vr-muted small mb-0">Find a record by one of its identifiers on <a href="{{ find_url }}">Find by identifier</a>.</p>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this system are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=object.code %}{% endblock %}

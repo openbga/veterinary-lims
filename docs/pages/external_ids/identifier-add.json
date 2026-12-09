@@ -1,0 +1,104 @@
+{
+  "id": "external-ids-identifier-add",
+  "routes": [
+    "external_ids:add"
+  ],
+  "title": "Add external identifier",
+  "purpose": "Record a number another system gives an accession, an animal or a specimen.",
+  "summary": "Record a number another system gave this accession, animal or specimen, such as a practice's visit number or a referral laboratory's accession number. You type it in; nothing is fetched.",
+  "tasks": [
+    {
+      "title": "Add another system's number to a record",
+      "steps": [
+        "On the accession's, animal's or specimen's page, in [[External identifiers]], select [[Add external identifier]].",
+        "Choose the [[System]] and type the [[Identifier]] exactly as that system writes it.",
+        "Select [[Add external identifier]]. The number appears in the panel as Current."
+      ]
+    },
+    {
+      "title": "Fix a save the form refused",
+      "steps": [
+        "Read the message beside the field. If another record already carries the number, it names that record: open it and end the number there, or check what you typed.",
+        "Change what is wrong and select [[Add external identifier]] again. What you typed is kept."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records. The animal's own microchips and ear tags go under the animal's Identifiers, not here.",
+    "The number is kept as you write it. Capitals and spaces are ignored when numbers are compared, and punctuation counts.",
+    "One record of each kind carries a given number of a system at a time. A number another record carries is refused, naming that record, until it is ended there.",
+    "A cancelled accession, its specimens and an inactive animal take no new identifier. Only active systems are offered; a retired one is refused.",
+    "Client services staff, Supervisors and Administrators add to accessions and specimens; Technologists also add to animals. Other staff roles can read but not add."
+  ],
+  "sections": [
+    {
+      "title": "What you are adding",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
+        "A value is kept as written, apart from surrounding spaces, and is never read as a number. When values are compared, for the one-holder rule and in search, capitals and spaces are ignored and punctuation counts: V-1023, v-1023 and V - 1023 are one identifier, while 12-3 and 1-23 are not.",
+        "Among identifiers that have not ended, a system gives one value to at most one record of each kind at a time: one accession, one animal and one specimen. A save naming a value another record of that kind carries is refused, and the message names that record. The same number can sit on an accession and on a specimen at once."
+      ]
+    },
+    {
+      "title": "Page and who can use it",
+      "paragraphs": [
+        "The page opens from Add external identifier in the External identifiers panel of an accession's, animal's or specimen's page, in a dialog, and names the record the number goes on. Cancel returns to that record.",
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here.",
+        "A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal takes none until it is reactivated. An identifier on any of them can still be ended. Opening this page for a closed record returns to the record with a message saying why.",
+        "No fetching or checking against the other system takes place, and the software does not decide whether a number is valid for that system."
+      ]
+    },
+    {
+      "title": "Identifier of another system",
+      "items": [
+        {
+          "label": "System",
+          "description": "Required. The laboratory's active external systems, each shown as its name, a dot and its scheme, for example a clinic's name · Visit number. A system retired or renamed since the page was drawn is refused and nothing is saved; for a rename the message says what the system now reads. A system with two kinds of number is two entries; choose the one for this number."
+        },
+        {
+          "label": "Identifier",
+          "description": "Required. Exactly as the other system writes it, with its letters, digits and punctuation. Up to 200 characters as written; ordinary spaces around it are removed. A control, invisible or line-separator character anywhere, at either end too, is refused, as is text with nothing but spaces. When compared, capitals are folded and ligatures and similar characters are written out, so a number can compare longer than it is written: up to 600 characters is accepted, and a longer one is refused with a message that says so."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Add external identifier",
+          "description": "Saves the number as Current on the record and returns to the record's page with the message Identifier of the system added to the record. Who added it and when are kept in the identifier's history."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the record's page without saving."
+        },
+        {
+          "label": "Refused save",
+          "description": "A refusal appears beside the field it concerns, or above the form, and the form keeps what you typed. Nothing is saved. A number another record of that kind carries is refused with that record named; the same record carrying it already is refused too. If another change was being saved at the same moment, nothing is saved and you are asked to save again. A form that is out of date is refused with This page is out of date. Reload it, check your choice and save again."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here. A role taken away while you save refuses the save."
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/templates/external_ids/identifier_form.html",
+    "external_ids/selectors.py",
+    "external_ids/templates/external_ids/_identifiers_panel.html",
+    "templates/core/record_form.html"
+  ]
+}

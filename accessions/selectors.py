@@ -52,10 +52,17 @@ def with_subjects(queryset):
     )
 
 
+# Further ways the Accessions list finds an accession, registered by apps below this one (an
+# identifier of another system: external_ids.selectors.register_searches). Each takes the typed
+# text and returns a subquery of accession ids, or None when it has nothing to compare.
+ACCESSION_SEARCHES = []
+
+
 def search_accessions(queryset, text):
     """Accessions of `queryset` whose number or client's reference contains `text`, ignoring
     capitals, or with an animal whose name or number contains it or that holds an identifier
-    containing it, however its spaces and hyphens are written. Each accession once."""
+    containing it, however its spaces and hyphens are written, or that a registered search
+    (ACCESSION_SEARCHES) finds. Each accession once."""
     text = (text or "").strip()
     if not text:
         return queryset
@@ -64,6 +71,10 @@ def search_accessions(queryset, text):
     animals = search_animals(Animal.objects.all(), text).values("pk")
     condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
     condition |= Q(subjects__animal__in=animals)
+    for search in ACCESSION_SEARCHES:
+        found = search(text)
+        if found is not None:
+            condition |= Q(pk__in=found)
     return queryset.filter(condition).distinct()
 
 
