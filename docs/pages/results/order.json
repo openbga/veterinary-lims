@@ -43,7 +43,7 @@
         },
         {
           "label": "Age at collection",
-          "description": "Worked from the copied date of birth or estimate on the specimen's collection day. Not known when neither was given."
+          "description": "Worked from the copied date of birth or estimate on the specimen's collection day (about when estimated): the age each number is judged at, not the age on the day of receipt. Not known when neither was given."
         },
         {
           "label": "Collected",

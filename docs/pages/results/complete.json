@@ -24,7 +24,8 @@
   "good_to_know": [
     "The order is refused while a line has neither a value nor a reason it was not done.",
     "If someone saves a value while this page is open, the completion is refused: open it again.",
-    "A complete order leaves the section's result entry list."
+    "A complete order leaves the section's result entry list.",
+    "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
     {

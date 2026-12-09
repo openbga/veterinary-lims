@@ -39,7 +39,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals."
+          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals."
         },
         {
           "label": "Priority",
@@ -68,7 +68,7 @@
         },
         {
           "label": "Test",
-          "description": "The test's name and code as the revision ordered froze them."
+          "description": "The test's name and code as the revision ordered froze them. Sorting by Test sorts by that name, then code, even after the catalog renames the test."
         },
         {
           "label": "Priority",

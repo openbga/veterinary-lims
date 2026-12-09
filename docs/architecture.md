@@ -857,8 +857,12 @@ order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the 
 and comment, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
 or ended for one waits), reference intervals read without locks, then units and choice values FOR
 SHARE (step 5). Every save, comment change and completion takes a new order revision, which the
-form carries; the form also claims the revision of each unit and choice value it showed, compared
-under those locks. The first save moves the order to in progress and calls
+form carries; the form also claims the revision of each unit and choice value it showed and of the
+comment, compared under those locks for every line given (changed or not) and for a changed
+comment, with every refusal reported together. The entry page's role check, data and claim come
+from one reading; its form may post as many fields as the order's lines need
+(`core.request_limits.FIELD_LIMITS`, read before CSRF parses the body). The first save moves the
+order to in progress and calls
 `accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
 result. A reviewed order is refused (the review item sets it).
 
@@ -866,9 +870,13 @@ result. A reviewed order is refused (the review item sets it).
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
 who entered or changed any value (`value_authors`). Triggers in
 `results/migrations/0002_result_database_rules.py` keep a result's order, component, kind and first
-entry, refuse deletion, keep revisions append-only and numbered without a gap, check at commit
-(deferred) that a result's values are those of its latest revision, check that a line belongs to
-the order's test revision with its kind, unit and list, and refuse a stricter isolation. Reversing
+entry, refuse deletion, keep revisions append-only and numbered without a gap, require each
+revision to record its result as it is when written (so the first revision is the first entry's
+even when later changes commit with it) and a result to change again only once that revision is
+kept, check at commit (deferred) that a result's latest revision is kept, check that a number
+equals the number its text writes and that a copied unit symbol or choice label is the record's
+when written (read FOR SHARE), check that a line belongs to the order's test revision with its
+kind, unit and list, and refuse a stricter isolation. Reversing
 migration 0001 or 0002 is refused while any record of the results app or its history exists.
 
 ## Stored records and files

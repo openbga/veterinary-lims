@@ -28,22 +28,28 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   The entrant marks the order complete once every line has a value or the reason it was not done.
   Changing a saved value, before or after completion, needs a reason; the earlier value is kept and
   the order's results page shows the history of every value with who changed it, when and why. A
-  page left open while someone else saves the order, or while a unit or a list value is corrected in
-  the catalog, saves nothing and keeps what was typed. The order moves to in progress with its first
-  result, and the accession with it. Every staff role reads results; portal accounts see none.
+  page left open while someone else saves the order or changes its comment, or while a unit or a
+  list value is corrected in the catalog, saves nothing, keeps what was typed and shows what changed,
+  the comment as saved now included. The order moves to in progress with its first result, and the
+  accession with it. Every staff role reads results; portal accounts see none. What is typed on the
+  entry and completion pages is not kept when the session ends; enter it again after signing in.
 
   <details><summary>Technical notes</summary>
 
   A new app, `results`, with migrations `results.0001_results` and
   `results.0002_result_database_rules`: result lines, their revisions and the comment on an order.
   Database triggers keep a result's order, component and first entry, refuse any deletion, keep
-  revisions append-only and numbered without a gap, check at commit that a result's values are those
-  of its latest revision, check that a line belongs to the order's test revision with its kind, unit
-  and list, and refuse saving at an isolation stricter than READ COMMITTED. Reversing either migration
+  revisions append-only and numbered without a gap, require each revision to record its result as
+  written (the first entry's included, however many commit together), check that a number equals the
+  number its text writes and that a copied unit symbol or choice label is the record's when written,
+  check that a line belongs to the order's test revision with its kind, unit and list, and refuse
+  saving at an isolation stricter than READ COMMITTED. The entry page's form may post as many fields
+  as its order's lines need (`core.request_limits.FIELD_LIMITS`); every other form keeps
+  `DATA_UPLOAD_MAX_NUMBER_FIELDS`. Reversing either migration
   is refused while any result, revision, comment or their history exists. The app is added to
   `INSTALLED_APPS`, so the release settings digest changes. The demonstration seed enters invented
-  values, marked as demonstration values, on its example orders; an existing demonstration shows them
-  after its next reset.
+  values, marked as demonstration values, only on the example orders it placed in the same run, each
+  example whole or not at all; an existing demonstration shows them after its next reset.
 
   </details>
 
