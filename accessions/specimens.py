@@ -759,7 +759,7 @@ def follow_accession_correction(*, actor, accession, before, reason):
     late = (
         Specimen.objects.filter(accession_id=accession.pk, collected_on__gt=received)
         .order_by("sequence")
-        .only("code", "collected_on", "is_demonstration")
+        .only("code", "collected_on")
         .first()
     )
     if late is not None:
