@@ -2,6 +2,7 @@
 
 import datetime
 import re
+import uuid
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -55,7 +56,9 @@ def test_accession_orders_follow_print_order_across_families(cs, add, serum, che
 
 
 @pytest.mark.django_db
-def test_worklist_sorted_by_specimen_puts_sibling_10_after_sibling_9(client, cs, specimen, serum, chem, clinpath):
+def test_worklist_sorted_by_specimen_puts_sibling_10_after_sibling_9(
+    client, cs, specimen, serum, chem, clinpath
+):
     children = [derive(cs, specimen, serum) for _ in range(10)]
     ninth, tenth = children[8], children[9]
     assert (ninth.code.endswith(".9"), tenth.code.endswith(".10")) == (True, True)
@@ -236,7 +239,9 @@ def test_depth_limit_is_an_ordinary_refusal_on_the_form(client, cs, specimen, se
 
 
 @pytest.mark.django_db
-def test_correcting_a_child_date_before_its_parent_was_made_is_refused(cs, specimen, serum, receive, rex, add):
+def test_correcting_a_child_date_before_its_parent_was_made_is_refused(
+    cs, specimen, serum, receive, rex, add
+):
     received = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=4)
     from accessions.days import laboratory_date
 
@@ -326,13 +331,15 @@ def test_malformed_posts_are_ordinary_refusals(client, cs, specimen, serum, chan
 
 
 @pytest.mark.django_db
-def test_audit_events_sorted_by_pk_come_back_in_creation_order(cs):
-    """accessions/tests/test_derived_seed.py:50 sorts AuditEvent by pk to get creation order;
-    AuditEvent.id is uuid4 (core/models.py:237), so that order is random."""
+def test_audit_events_sorted_by_time_come_back_in_creation_order(cs, monkeypatch):
+    # Ruled (D-01): event time determines creation order even when UUID order is reversed.
     from core.audit import record_event
     from core.models import AuditEvent
 
+    ids = iter(uuid.UUID(int=n) for n in range(12, 0, -1))
+    monkeypatch.setattr(AuditEvent._meta.pk, "get_default", lambda: next(ids))
     for number in range(12):
         record_event(actor=cs, action="review.probe", obj=cs, after={"n": number})
-    by_pk = [e.after["n"] for e in AuditEvent.objects.filter(action="review.probe").order_by("pk")]
-    assert by_pk == list(range(12))
+    events = AuditEvent.objects.filter(action="review.probe")
+    assert [e.after["n"] for e in events.order_by("pk")] == list(reversed(range(12)))
+    assert [e.after["n"] for e in events.order_by("occurred_at", "pk")] == list(range(12))

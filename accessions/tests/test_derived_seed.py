@@ -5,6 +5,8 @@ import io
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.db.models import BigIntegerField
+from django.db.models.functions import Cast
 from django.urls import reverse
 
 from accessions import derived_seed
@@ -47,7 +49,10 @@ def test_seed_records_siblings_and_nested_specimen_once_and_marks_them_where_sho
         assert row.made_on == laboratory_date(row.accession.received_at) <= laboratory_today()
         assert row.subject_id == root.subject_id and row.specimen_type_id == root.specimen_type_id
         assert row.decision is None and row.decided_by_id is None
-    events = AuditEvent.objects.filter(action="specimen.derived").order_by("pk")
+    # Ruled (D-01): a creation event's specimen ID breaks ties if two times are identical.
+    events = AuditEvent.objects.filter(action="specimen.derived").order_by(
+        "occurred_at", Cast("object_id", BigIntegerField())
+    )
     assert [event.after["parent"] for event in events] == [root.code, root.code, first.code]
     assert all(event.after["is_demonstration"] for event in events)
     (order,) = OrderedTest.objects.filter(specimen__in=derived).select_related("test")
