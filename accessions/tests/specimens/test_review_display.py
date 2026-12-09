@@ -2,6 +2,8 @@
 payloads hold, the selectors the next item reads, and query counts that do not grow with rows.
 Synthetic data only."""
 
+# ruff: noqa: B018 (the bare expressions read related rows; lint only, added by the author)
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext

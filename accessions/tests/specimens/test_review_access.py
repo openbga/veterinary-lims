@@ -2,6 +2,8 @@
 for every audience, through the page and through the dialog surface, and the services on their
 own. Synthetic data only."""
 
+# ruff: noqa: B023 (each call runs within its iteration; lint only, added by the author)
+
 import pytest
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse

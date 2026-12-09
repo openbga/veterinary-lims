@@ -3,7 +3,8 @@ whether that can disagree with the database. The services (`_text`, `_reason`) a
 (`CharField(strip=True)`) strip with Python's str.strip(); the database's check constraints use
 `\\S`, whose class follows the server's locale (known, being replaced in core). A disagreement in
 which the services accept text the database calls blank would be a finding; the reverse is the
-known issue. Run on any server: the first test reads that server's own `\\s`. Synthetic data only."""
+known issue. Run on any server: the first test reads that server's own `\\s`.
+Synthetic data only."""
 
 import pytest
 from django.core.exceptions import ValidationError
