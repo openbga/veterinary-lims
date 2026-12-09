@@ -57,9 +57,10 @@ IDENTIFIER_EXTRA = 2.0  # points larger than the other lines, at most IDENTIFIER
 IDENTIFIER_MAX = 11.0
 LEADING = 1.18
 LARGER = "Choose a larger label size."
-# The longest identifier of the laboratory's numbering that a label size must hold to be saved: its
-# prefix (none, or up to four capital letters), the year, a six-digit sequence and a two-digit
-# place (accessions.numbering). SAMPLE_IDENTIFIER is the longest of all, with a four-letter prefix.
+# The identifier a label size must hold to be saved, of the usual shape (accessions.numbering): the
+# laboratory's prefix (none, or up to four capital letters), the year, a six-digit sequence and a
+# specimen place up to 99. SAMPLE_IDENTIFIER has a four-letter prefix. A longer identifier (a place
+# of 100 or more, a longer sequence) is refused when printed if its codes do not fit (fit).
 SAMPLE_REST = "26-000123-99"
 SAMPLE_IDENTIFIER = f"WXYZ{SAMPLE_REST}"
 
@@ -254,12 +255,12 @@ def fit(label_plan, identifier, details):
 
 
 def sample_identifier(prefix=""):
-    """The longest identifier the numbering gives with `prefix` (see SAMPLE_REST)."""
+    """The identifier of the usual shape with `prefix` that a label size must hold (SAMPLE_REST)."""
     return f"{prefix}{SAMPLE_REST}"
 
 
 def check_stock(stock, prefix=""):
-    """Refuse a label size on which the labels of the longest identifier the laboratory's
-    numbering gives with `prefix` would not fit (the codes, and the identifier's own line)."""
+    """Refuse a label size on which the label of an identifier of the usual shape with `prefix`
+    (sample_identifier) would not fit (the codes, and the identifier's own line)."""
     sample = sample_identifier(prefix)
     fit(plan(stock, sample), sample, ())

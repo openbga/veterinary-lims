@@ -255,8 +255,8 @@ def _size_state(row):
 @transaction.atomic
 def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
     """Set the laboratory's label size (millimetres, landscape, large enough for both codes and the
-    identifier's line of the longest identifier the laboratory's numbering gives with its prefix
-    now: labels.layout.check_stock). `expected_revision` is the revision the form showed
+    identifier's line of an identifier of the usual shape with the laboratory's prefix now:
+    labels.layout.check_stock). `expected_revision` is the revision the form showed
     (0 for the default never saved). A reason is required; a change that changes nothing is
     refused. Labels already printed keep the size they were printed at."""
     require_label_size_keeper(actor)  # who asks, before anything else
@@ -287,8 +287,8 @@ def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
         if height > width:
             raise ValidationError({"height_mm": LANDSCAPE})
         try:
-            # The longest identifier of the laboratory's numbering as it stands, its prefix held
-            # FOR SHARE (accessions.numbering.held_prefix) after the size row.
+            # An identifier of the usual shape with the laboratory's prefix as it stands (read
+            # FOR SHARE after the size row: accessions.numbering.held_prefix).
             check_stock(Stock(width, height), held_prefix())
         except LabelTooSmall as exc:
             raise ValidationError(str(exc)) from None

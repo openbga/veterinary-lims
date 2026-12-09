@@ -943,10 +943,13 @@ migration is refused while any label record or audit event of one exists.
 
 Both codes are drawn in whole dots of a 203 dpi printer on its dot grid (`labels.layout.DOT`): a
 barcode module of two or three dots, a QR code module of two or more. A size is saved only when the
-codes and identifier line of the longest identifier the laboratory's numbering gives with its
-current prefix fit; the tests read both codes back at 203 dpi at the smallest such size. The PDF's
-bytes depend on nothing of the host (ReportLab's invariant date is set whatever
-`SOURCE_DATE_EPOCH` says), and the text is clipped to its box beside the QR code's quiet zone.
+codes and identifier line of an identifier of the usual shape fit (`labels.layout.SAMPLE_REST`: the
+current prefix, the year, a six-digit sequence and a place up to 99); a longer identifier whose
+codes do not fit is refused when printed. The tests read both codes back at 203 dpi at the smallest
+such size. The PDF's bytes depend on nothing of the host: ReportLab's invariant date is set
+whatever `SOURCE_DATE_EPOCH` says, and every ReportLab setting that changes the bytes is pinned for
+each drawing (`labels.render.PINNED`). The text is clipped to its box beside the QR code's quiet
+zone.
 
 The Scan page (`labels.views.scan`) treats scanned text as untrusted: it trims the spaces around it,
 looks the identifier up exactly, opens the specimen's page by its id, and gives one answer for

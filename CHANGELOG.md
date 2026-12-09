@@ -24,9 +24,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   types like a keyboard, type the identifier and press Enter, or, where the browser can read codes,
   use the phone's camera. Every staff role may scan. A laboratory supervisor sets the label size under
   Setup; until then labels are 2 × 1 inches (50.8 × 25.4 mm). Both codes are drawn in whole dots of a
-  203 dpi printer, so a size is accepted only when the codes of the laboratory's longest identifier
-  fit at that resolution (47.1 × 16.3 mm at least with no prefix, wider with a prefix); print and scan
-  test labels on the laboratory's own printer and scanners before using a size.
+  203 dpi printer, so a size is accepted only when, at that resolution, the codes fit an identifier of
+  the usual shape: the laboratory's prefix, the year, a six-digit sequence and a specimen place up to
+  99 (47.1 × 16.3 mm at least with no prefix, wider with a prefix). A longer identifier whose codes do
+  not fit is refused when printed, with "Choose a larger label size". Print and scan test labels on
+  the laboratory's own printer and scanners before using a size.
 
   <details><summary>Technical notes</summary>
 

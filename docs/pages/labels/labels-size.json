@@ -30,9 +30,9 @@
     }
   ],
   "good_to_know": [
-    "Until a size is saved, labels are 2 × 1 inches (50.8 × 25.4 mm). The page says (the default) until then.",
-    "Labels are landscape: the height is never more than the width. Width runs from 30 to 150 mm and height from 15 to 100 mm.",
-    "A size is refused when the codes of the laboratory's longest identifier would not fit at 203 dpi: 47.1 × 16.3 mm at least with no prefix, 58.1 mm wide with a four-letter prefix.",
+    "Until a size is saved, labels are 2 × 1 inches (50.8 × 25.4 mm). Labels are landscape: width 30 to 150 mm, height 15 to 100 mm and never more than the width.",
+    "A size is checked against an identifier like 26-000123-99: your prefix, the year, a six-digit sequence, a place up to 99. No prefix: 47.1 × 16.3 mm at least; a four-letter prefix: 58.1 mm wide.",
+    "A longer identifier (place 100 or more) may not fit: its print is refused with The barcode (or QR code) of it would print too small to read on a label of this size. Choose a larger label size.",
     "Prints already made keep the size they were printed at. Print pages drawn before the change are refused: review and print again.",
     "Before using a size, print labels at it on your own printer and check that your scanners read them. This page checks the codes' size and layout, not your printer or scanner."
   ],
@@ -71,7 +71,7 @@
         },
         {
           "label": "A size that is too small",
-          "description": "A size is refused when the barcode (Code 128) or the QR code of the longest identifier the laboratory's numbering gives now would print too small, or when its text would not fit even in the smallest letters. Both codes are drawn in whole dots of a 203 dpi printer, two or three to a barcode module and two or more to a QR code module, so a longer prefix needs a wider label. The message names the identifier and says Choose a larger label size. A prefix set later can make labels that no longer fit: their print is refused with the same message."
+          "description": "A size is refused when the barcode (Code 128) or the QR code of an identifier of the usual shape (the laboratory's prefix as it is now, the year, a six-digit sequence and a specimen place up to 99) would print too small, or when its text would not fit even in the smallest letters. Both codes are drawn in whole dots of a 203 dpi printer, two or three to a barcode module and two or more to a QR code module, so a longer prefix needs a wider label. The message names the identifier and says Choose a larger label size. A prefix set later, or a longer identifier (a place of 100 or more, a longer sequence), can make labels that do not fit: their print is refused with the same message."
         },
         {
           "label": "No change",
