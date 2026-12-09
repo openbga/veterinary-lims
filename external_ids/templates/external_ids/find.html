@@ -27,7 +27,7 @@ per_page, active_filters and the toolbar context.
         {% for identifier in page_obj %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a></th>
-          <td>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></td>
+          <td><span>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></span></td>
           <td>{{ identifier.get_kind_display }}</td>
           <td>{% include "external_ids/_record_link.html" %}</td>
           <td>{% include "external_ids/_identifier_status.html" %}</td>
