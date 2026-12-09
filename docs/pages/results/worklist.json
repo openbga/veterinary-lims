@@ -1,0 +1,101 @@
+{
+  "id": "results-worklist",
+  "routes": [
+    "results:worklist"
+  ],
+  "title": "Section result entry",
+  "purpose": "See one section's orders whose results are still to enter or complete, STAT first, and open one.",
+  "summary": "The orders one section still has to enter or complete, STAT first and then the oldest received, with the animal, specimen, test and how many lines have a result. Open an order to enter its results.",
+  "tasks": [
+    {
+      "title": "Work the list",
+      "steps": [
+        "Read from the top: STAT orders come first, then the oldest received.",
+        "Select an accession number to open the order's results, then [[Enter results]]."
+      ]
+    },
+    {
+      "title": "Find an order",
+      "steps": [
+        "Type an accession number, specimen identifier, animal number or name, or a test's code or name in [[Search]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Show only STAT orders",
+      "steps": [
+        "Choose STAT under [[Priority]] and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An order leaves this list when it is marked complete or cancelled.",
+    "Lines entered counts lines with a value or a reason they were not done, out of the lines of the test revision ordered.",
+    "The days in brackets count from the laboratory's day of receipt, in the laboratory's time zone.",
+    "Sorting by a column replaces the STAT-first, oldest-first order."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals."
+        },
+        {
+          "label": "Priority",
+          "description": "Any priority, STAT or Routine."
+        },
+        {
+          "label": "Apply",
+          "description": "Combines the search and the filter across the section's open orders and returns to page 1."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The accession number; it opens the order's results."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal and its species as the accession copied them."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen identifier and its type."
+        },
+        {
+          "label": "Test",
+          "description": "The test's name and code as the revision ordered froze them."
+        },
+        {
+          "label": "Priority",
+          "description": "STAT or Routine."
+        },
+        {
+          "label": "Received",
+          "description": "When the accession was received, and the whole days since in the laboratory's day."
+        },
+        {
+          "label": "Lines entered",
+          "description": "How many of the order's lines have a value or the reason they were not done."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Every staff role reads this list. Technologists, pathologists and supervisors enter results from the order's page. Portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/templates/results/worklist.html",
+    "results/forms.py",
+    "results/selectors.py",
+    "accessions/order_selectors.py"
+  ]
+}

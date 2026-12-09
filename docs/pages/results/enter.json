@@ -1,0 +1,125 @@
+{
+  "id": "results-enter",
+  "routes": [
+    "results:enter"
+  ],
+  "title": "Enter results",
+  "purpose": "Enter or change an order's results, say a line was not done, and write the order's comment.",
+  "summary": "One section per line of the test ordered: type a number, choose a value or write text, or say why the line was not done. Add a comment, give a reason for any change to a saved value, then save.",
+  "tasks": [
+    {
+      "title": "Enter a number",
+      "steps": [
+        "Type the number in the line's field, in the unit shown beside it.",
+        "For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
+        "Select [[Save results]]."
+      ]
+    },
+    {
+      "title": "Say a line was not done",
+      "steps": [
+        "Leave the value empty and write why in [[Not done because]]."
+      ]
+    },
+    {
+      "title": "Change a saved value",
+      "steps": [
+        "Type the new value over the saved one.",
+        "Write why in [[Reason for changing saved values]] and select [[Save results]]."
+      ]
+    },
+    {
+      "title": "Write a comment",
+      "steps": [
+        "Type it in [[Comment on the order]]. Changing a saved comment needs a reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Numbers are kept exactly as typed: use digits 0 to 9 and a point, no comma, plus sign or exponent, and no more decimal places than the line reports.",
+    "Write a zero before the point: 0.5, not .5. A minus sign on zero is kept as typed and read as 0.",
+    "Lines left empty stay as they are; a saved line cannot be emptied.",
+    "If someone else saves this order, or a unit or list value is corrected, while you type, nothing is saved and your typing is kept."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Qualifier",
+          "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed."
+        },
+        {
+          "label": "Value of a numeric line",
+          "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused."
+        },
+        {
+          "label": "Value of a choice line",
+          "description": "A value of the line's list: the active values, and the value the line holds if it was retired since."
+        },
+        {
+          "label": "Value of a text line",
+          "description": "Kept as written, up to 2000 characters."
+        },
+        {
+          "label": "Not done because",
+          "description": "Fill in instead of a value when the line was not done. Do not repeat a person's details."
+        },
+        {
+          "label": "Saved",
+          "description": "Under a line already saved: its value as saved, with its flag and interval."
+        },
+        {
+          "label": "Comment on the order",
+          "description": "Printed with the order's results, up to 2000 characters. The first comment needs no reason; a change does."
+        },
+        {
+          "label": "Reason for changing saved values",
+          "description": "Required when a saved value or the comment changes, and refused when nothing saved changes. Kept with each change in the history."
+        }
+      ]
+    },
+    {
+      "title": "When the save is refused",
+      "items": [
+        {
+          "label": "Changed since the page was shown",
+          "description": "Someone saved this order meanwhile. Check the saved values shown under each line and save again; what you typed is kept."
+        },
+        {
+          "label": "Unit or value corrected",
+          "description": "A unit beside a number, or a value of a list, was corrected in the catalog while the page was open. The line says what it reads now; save again."
+        },
+        {
+          "label": "Nothing changed",
+          "description": "No value or comment differs from what is saved: 2.0 and 2.00 are the same number."
+        },
+        {
+          "label": "Cancelled, reviewed or rejected",
+          "description": "A cancelled order or accession, a reviewed order, and a specimen that may not take tests take no results."
+        }
+      ]
+    },
+    {
+      "title": "Judging numbers",
+      "paragraphs": [
+        "When a number is saved it is compared with the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them. The interval, its limits and unit are kept with the value and do not change if the interval is ended later. A value below the low limit is low, above the high limit high; a value equal to a limit lies within. A value after < is low only when the number is at or below the low limit, and a value after > high only when the number is at or above the high limit. An interval in another unit is not compared.",
+        "The first save starts the order (in progress) and the accession follows. Each save of a line keeps a numbered revision of it."
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Technologists, pathologists and supervisors (and administrators). Other staff roles are refused this page."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/forms.py",
+    "results/services.py",
+    "results/values.py",
+    "results/intervals.py",
+    "results/templates/results/entry_form.html"
+  ]
+}

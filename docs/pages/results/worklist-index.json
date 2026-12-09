@@ -1,0 +1,58 @@
+{
+  "id": "results-worklist-index",
+  "routes": [
+    "results:worklists"
+  ],
+  "title": "Result entry",
+  "purpose": "Choose a section to see the orders whose results are still to enter or complete.",
+  "summary": "Each section with how many orders it still has to enter or complete, and how many are STAT. Open a section to see its orders.",
+  "tasks": [
+    {
+      "title": "Open a section's list",
+      "steps": [
+        "Select the section's name."
+      ]
+    },
+    {
+      "title": "See where STAT work waits",
+      "steps": [
+        "Read the STAT column: it counts the open STAT orders of each section."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page; technologists, pathologists and supervisors enter results.",
+    "A section counts open orders (ordered or in progress) on accessions that are not cancelled.",
+    "A retired section is listed while it still has open orders."
+  ],
+  "sections": [
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Section",
+          "description": "The section's name; it opens the section's list. A retired section is marked retired."
+        },
+        {
+          "label": "Open orders",
+          "description": "Orders of the section's tests that are ordered or in progress, on accessions that are not cancelled. The section is the one the test belongs to now."
+        },
+        {
+          "label": "STAT",
+          "description": "How many of those orders are STAT."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Every staff role reads this page. Portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/templates/results/worklist_index.html",
+    "accessions/order_selectors.py"
+  ]
+}
