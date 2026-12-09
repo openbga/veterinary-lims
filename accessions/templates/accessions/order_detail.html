@@ -6,7 +6,7 @@ revision lists in print order, the specimen and animal it is on, priority, who a
 for ordering outside the catalog's rule, its status and cancellation, and its history. Context
 (accessions.order_views.order_detail, drawn from one reading): order (with its accession,
 specimen, test, revision and accounts), components (catalog.revisions.RevisionComponent),
-accession, accession_url, days_waiting, crumbs, can_cancel, cancelled_notice, history.
+accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_notice, history.
 {% endcomment %}
 {% block title %}{{ order.test_code }} on {{ order.specimen.code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -31,6 +31,17 @@ accession, accession_url, days_waiting, crumbs, can_cancel, cancelled_notice, hi
   {% panel title="Order" heading_id="order-heading" class="h-100" %}
     <dl class="vr-facts">
       {% fact label="Test" %}<a href="{% url 'catalog:test-detail' order.test_id %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% endfact %}
+      {% if deadline %}
+      {% fact label="Due date" %}
+        {% if deadline.due_day %}
+          <time datetime="{{ deadline.due_day|date:'Y-m-d' }}">{{ deadline.due_day|date:"Y-m-d" }}</time>
+          ({{ deadline.target_days }} business day{{ deadline.target_days|pluralize }})
+          {% if deadline.is_demo_target %}<span class="vr-muted">Demonstration target</span>{% endif %}
+          {% if deadline.uses_demo_calendar %}<span class="vr-muted">Calendar includes demonstration holidays.</span>{% endif %}
+          <span class="vr-muted">Calculated using current turnaround settings.</span>
+        {% else %}No target{% endif %}
+      {% endfact %}
+      {% endif %}
       {% fact label="Test revision ordered" %}<a href="{% url 'catalog:test-revision' order.test_id order.test_revision.number %}">Revision {{ order.test_revision.number }}</a>{% endfact %}
       {% fact label="Section" value=order.test.section.name %}
       {% fact label="Status" %}{% include "accessions/_order_status.html" with plain=True %}{% endfact %}
