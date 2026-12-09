@@ -434,6 +434,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and its numbers. The demonstration's example dairy farm has invented numbers, marked as
   demonstration values. After a session limit, Correct details restores the available owner,
   billing and receiver choices and asks staff to choose the collection premises again.
+  After a session limit, the New client organization form and the site edit form also restore the
+  telephone number you typed.
 
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 
