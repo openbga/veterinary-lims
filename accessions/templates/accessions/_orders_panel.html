@@ -22,7 +22,7 @@ page specimen. on_specimen is truthy on a specimen's page.
       <tbody>
         {% for order in orders %}
         <tr>
-          <th scope="row"><div><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</div></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</th>
           {% if not on_specimen %}<td><span class="vr-id">{{ order.specimen.code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
           <td>{% if order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>

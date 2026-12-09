@@ -328,6 +328,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     specimen = Specimen.objects.exclude(decision="pending").first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -381,6 +384,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:specimen-add": reverse("accessions:specimen-add", args=[accession.pk]),
         "accessions:specimen-decide": reverse("accessions:specimen-decide", args=[pending.pk]),
         "accessions:specimen-correct": reverse("accessions:specimen-correct", args=[specimen.pk]),
+        "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
+        "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]

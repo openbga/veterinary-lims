@@ -24,6 +24,7 @@ from core.ids import whole_number
 from .models import PERSON_NOTE, Priority
 from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
 from .order_selectors import active_test_ids, offered_tests
+from .specimen_models import Specimen
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = "This page is out of date. Reload it, check your choices and save again."
@@ -43,6 +44,18 @@ class ShownInput(forms.HiddenInput):
 
     def format_value(self, value):
         return self.token()
+
+
+class CurrentRevisionInput(forms.HiddenInput):
+    """The specimen's revision as it stands when the form is drawn, whatever was posted: a page
+    drawn again after a refusal carries what it shows then, as its `shown` claim does."""
+
+    def __init__(self, revision, attrs=None):
+        super().__init__(attrs)
+        self.revision = revision
+
+    def format_value(self, value):
+        return self.revision()
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -104,6 +117,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         self.specimen = specimen
         self.initial.setdefault("priority", specimen.accession.priority)
         self.initial.setdefault("expected_revision", specimen.revision)
+        self.fields["expected_revision"].widget = CurrentRevisionInput(self.current_revision)
         self.fields["shown"] = forms.CharField(required=False, widget=ShownInput(self.shown_token))
         inside, outside = self._offered()
         if not inside.exists():
@@ -125,6 +139,11 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
                 field.widget.choices = TestChoices(queryset=drawn).choices
             else:
                 field.queryset = drawn
+
+    def current_revision(self):
+        return (
+            Specimen.objects.filter(pk=self.specimen.pk).values_list("revision", flat=True).first()
+        )
 
     def ordered_codes(self):
         """Codes of the tests ordered on the specimen and not cancelled, which are not offered
