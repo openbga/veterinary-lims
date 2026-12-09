@@ -278,6 +278,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Ruled (b2fe7c9): removing turnaround restores the exact labels-lane settings.
+    turnaround = b'    "turnaround",\n'
+    assert contents.count(turnaround) == 1
+    contents = contents.replace(turnaround, b"")
+    assert sha256(contents).hexdigest() == (
+        "186fa20a65a82f73ce118b672ac8f17c131e62d252639f4c4bbaba03b6f64cbd"
+    )
     # Ruled (6acc60d): removing labels restores the exact premises-lane settings.
     labels = b'    "labels",\n'
     assert contents.count(labels) == 1

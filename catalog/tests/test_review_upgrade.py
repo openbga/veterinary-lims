@@ -150,7 +150,11 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(app for app in seeding.SEED_APPS if app not in ("accessions", "external_ids", "turnaround")),
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("accessions", "external_ids", "turnaround")
+        ),
     )
     try:
         # Empty: a clean round trip.

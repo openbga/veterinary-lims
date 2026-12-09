@@ -289,7 +289,11 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers", "scan", "turnaround")),
+    (
+        "desk",
+        "Accessioning",
+        ("accessions", "worklists", "external-identifiers", "scan", "turnaround"),
+    ),
     (
         "reference",
         "Reference data",
