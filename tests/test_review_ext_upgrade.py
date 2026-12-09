@@ -199,8 +199,13 @@ def test_unapply_preserves_guard_order(
     external_removed,
 ):
     # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("turnaround", "zero")
     migrate("labels", "zero")
-    monkeypatch.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "labels"))
+    monkeypatch.setattr(
+        seeding,
+        "SEED_APPS",
+        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround")),
+    )
     if external_kept:
         command("seed_demo")
     else:

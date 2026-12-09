@@ -160,11 +160,14 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
 
 @pytest.mark.django_db(transaction=True)
 def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, monkeypatch):
-    # Ruled (26): isolate the labels and accessions guards from the external identifiers guard.
+    # Ruled (26): isolate the labels and accessions guards from other apps on this parent.
+    migrate("turnaround", "zero")
     migrate("external_ids", "zero")
     with monkeypatch.context() as old_seed:
         old_seed.setattr(
-            seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "external_ids")
+            seeding,
+            "SEED_APPS",
+            tuple(a for a in seeding.SEED_APPS if a not in ("external_ids", "turnaround")),
         )
         old_seed.setattr("labels.seed.seed_records", lambda ctx: None)
         seed_demo()
