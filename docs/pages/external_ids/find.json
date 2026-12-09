@@ -32,7 +32,7 @@
     "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. Search those on the Animals list.",
     "Capitals and spaces are ignored and part of a number is enough, but punctuation counts: 12-3 does not find 1-23.",
     "Numbers that have ended are listed too, after the current ones, so you can see where a number used to be. Check [[Status]] before you trust a row.",
-    "Nothing is shown until you type something. The Accessions and Animals lists also find a record by these numbers, and this page also finds specimens.",
+    "Nothing is shown until you type something or choose a system, which with nothing typed lists all its numbers. The Accessions and Animals lists also find these numbers; this page also finds specimens.",
     "Every staff role can read this page. Client portal accounts and accounts without a laboratory role are refused."
   ],
   "sections": [
@@ -41,7 +41,7 @@
       "paragraphs": [
         "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
         "A value is kept as written, apart from surrounding spaces, and is never read as a number. When values are compared, for the one-holder rule and in search, capitals and spaces are ignored and punctuation counts: V-1023, v-1023 and V - 1023 are one identifier, while 12-3 and 1-23 are not.",
-        "Search looks at every identifier, current or ended, whose value contains what you typed once capitals and spaces are set aside, then lists current ones first and ended ones after, whichever column the list is sorted by. With nothing typed and a system chosen in [[System]], it lists every number of that system. Text with control or invisible characters finds nothing."
+        "Search looks at every identifier, current or ended, whose value contains what you typed once capitals and spaces are set aside, then lists current ones first and ended ones after, whichever column the list is sorted by. With nothing typed and a system chosen in [[System]], it lists every number of that system. Text with control or invisible characters finds nothing, also with a system chosen."
       ]
     },
     {
@@ -116,7 +116,7 @@
       "items": [
         {
           "label": "Type an identifier to search",
-          "description": "Shown before any search. The page lists nothing until the Search box has text with something to compare."
+          "description": "Shown before any search. The page lists nothing until the Search box has text with something to compare, or a system is chosen with nothing typed, which lists all of that system's numbers."
         },
         {
           "label": "No identifiers match",
