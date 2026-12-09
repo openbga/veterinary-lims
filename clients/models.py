@@ -206,6 +206,8 @@ class ClientSite(models.Model):
         "Premises identification number (PIN)",
         max_length=7,
         blank=True,
+        default="",
+        db_default="",  # a process of the previous release inserts a site without it
         help_text="Seven letters and digits, the last a check character, as a State, Tribal or "
         "Federal animal health authority assigned it. Unique among this organization's active "
         "sites.",
@@ -214,14 +216,29 @@ class ClientSite(models.Model):
         "Location identifier (LID)",
         max_length=8,
         blank=True,
+        default="",
+        db_default="",
         help_text="Six or eight letters and digits starting with the State or Tribal code, where "
         "the State issues its own location numbers. Unique among this organization's active "
         "sites.",
     )
     # The premises numbers are the demonstration's invented ones: only the demonstration seed sets
-    # it, and a change to either number clears it (clients.services.update_site).
+    # it. A number a person writes since is marked as replaced (clients.services.update_site): the
+    # mark stays while any number the seed wrote is still stored, and every page shows it.
     premises_demo = models.BooleanField(
-        "Demonstration premises numbers", default=False, editable=False
+        "Demonstration premises numbers", default=False, db_default=False, editable=False
+    )
+    premises_number_replaced = models.BooleanField(
+        "Premises identification number replaced since the demonstration",
+        default=False,
+        db_default=False,
+        editable=False,
+    )
+    location_identifier_replaced = models.BooleanField(
+        "Location identifier replaced since the demonstration",
+        default=False,
+        db_default=False,
+        editable=False,
     )
     is_active = models.BooleanField(default=True)
     revision = models.PositiveIntegerField(default=1)
@@ -265,6 +282,27 @@ class ClientSite(models.Model):
                 name="client_site_demo_marks_numbers",
                 violation_error_message="Only premises numbers are marked as demonstration values.",
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(premises_number_replaced=False)
+                    | (models.Q(premises_demo=True) & ~models.Q(premises_number=""))
+                )
+                & (
+                    models.Q(location_identifier_replaced=False)
+                    | (models.Q(premises_demo=True) & ~models.Q(location_identifier=""))
+                )
+                & (
+                    models.Q(premises_demo=False)
+                    | (~models.Q(premises_number="") & models.Q(premises_number_replaced=False))
+                    | (
+                        ~models.Q(location_identifier="")
+                        & models.Q(location_identifier_replaced=False)
+                    )
+                ),
+                name="client_site_demo_values",
+                violation_error_message="A site is marked as holding demonstration values only "
+                "while one of the numbers the demonstration wrote is still stored.",
+            ),
             models.UniqueConstraint(
                 fields=["client", "premises_number"],
                 condition=~models.Q(premises_number="") & models.Q(is_active=True),
@@ -300,6 +338,32 @@ class ClientSite(models.Model):
         if self.premises_demo:
             label = f"{label} (demonstration values)"
         return label if self.is_active else f"{label}, inactive"
+
+    @property
+    def premises_number_demo(self):
+        """Whether the premises identification number is the demonstration's invented one."""
+        return bool(
+            self.premises_demo and self.premises_number and not self.premises_number_replaced
+        )
+
+    @property
+    def location_identifier_demo(self):
+        """Whether the location identifier is the demonstration's invented one."""
+        return bool(
+            self.premises_demo
+            and self.location_identifier
+            and not self.location_identifier_replaced
+        )
+
+    @property
+    def demo_numbers(self):
+        """Which of the site's numbers are the demonstration's invented ones, in words ("" when
+        none is)."""
+        names = [
+            "premises identification number" if self.premises_number_demo else "",
+            "location identifier" if self.location_identifier_demo else "",
+        ]
+        return " and ".join(name for name in names if name)
 
 
 class PortalAccess(models.Model):

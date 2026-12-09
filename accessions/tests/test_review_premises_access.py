@@ -220,7 +220,10 @@ def test_changed_pages_keep_their_read_and_write_permissions(
         north.refresh_from_db()
         assert record.collection_premises_id == south.pk
         assert north.location_identifier == EDITED_LID
-        assert not north.premises_demo
+        # Ruled (P06): the PIN the demonstration wrote is still stored, so the site keeps its
+        # mark; the LID the manager wrote is no longer the demonstration's.
+        assert north.premises_demo and north.premises_number_demo
+        assert not north.location_identifier_demo
         assert ClientSite.objects.get(premises_number=CREATED_PIN).client_id == clinic.pk
         assert set(AuditEvent.objects.filter(actor=actor).values_list("action", flat=True)) >= set(
             ACTIONS

@@ -8,7 +8,7 @@ rule, applied by every application path (clients.services); a raw SQL write of a
 number is not checked further (by design).
 
 Reversing this migration drops the numbers. It is refused while any site has a premises number, a
-location identifier or the demonstration mark, or any site's history was written with them
+location identifier or a demonstration mark, or any site's history names one of these fields
 (GUARD, the last operation, so the first run on the way down). A site of another kind, and its
 history before this migration, is not something the reversal loses.
 """
@@ -19,6 +19,11 @@ from django.db import migrations, models
 
 # Refuse reversing while a number or a history that names one is kept: first hold the sites table
 # (a writer under way finishes first, and none starts), then look. Plain SQL, self-contained.
+# The fields this migration adds: history naming any one of them was written with them.
+FIELDS = (
+    "ARRAY['premises_number', 'location_identifier', 'premises_demo', "
+    "'premises_number_replaced', 'location_identifier_replaced']"
+)
 GUARD = """
 DO $$
 BEGIN
@@ -26,10 +31,11 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM clients_clientsite
         WHERE premises_number <> '' OR location_identifier <> '' OR premises_demo
+            OR premises_number_replaced OR location_identifier_replaced
     ) OR EXISTS (
         SELECT 1 FROM core_auditevent
         WHERE object_type = 'clients.clientsite'
-          AND (before ? 'premises_number' OR after ? 'premises_number')
+          AND (before ?| FIELDS OR after ?| FIELDS)
     ) THEN
         RAISE EXCEPTION 'Premises numbers of client sites or their history exist: this migration '
             'is not reversed while they are kept. Nothing of the clients app was changed; a '
@@ -38,7 +44,7 @@ BEGIN
     END IF;
 END;
 $$;
-"""
+""".replace("FIELDS", FIELDS)
 
 
 class Migration(migrations.Migration):
@@ -53,6 +59,8 @@ class Migration(migrations.Migration):
             name="location_identifier",
             field=models.CharField(
                 blank=True,
+                db_default="",
+                default="",
                 help_text="Six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers. Unique among this organization's active sites.",
                 max_length=8,
                 verbose_name="Location identifier (LID)",
@@ -62,7 +70,30 @@ class Migration(migrations.Migration):
             model_name="clientsite",
             name="premises_demo",
             field=models.BooleanField(
-                default=False, editable=False, verbose_name="Demonstration premises numbers"
+                db_default=False,
+                default=False,
+                editable=False,
+                verbose_name="Demonstration premises numbers",
+            ),
+        ),
+        migrations.AddField(
+            model_name="clientsite",
+            name="premises_number_replaced",
+            field=models.BooleanField(
+                db_default=False,
+                default=False,
+                editable=False,
+                verbose_name="Premises identification number replaced since the demonstration",
+            ),
+        ),
+        migrations.AddField(
+            model_name="clientsite",
+            name="location_identifier_replaced",
+            field=models.BooleanField(
+                db_default=False,
+                default=False,
+                editable=False,
+                verbose_name="Location identifier replaced since the demonstration",
             ),
         ),
         migrations.AddField(
@@ -70,6 +101,8 @@ class Migration(migrations.Migration):
             name="premises_number",
             field=models.CharField(
                 blank=True,
+                db_default="",
+                default="",
                 help_text="Seven letters and digits, the last a check character, as a State, Tribal or Federal animal health authority assigned it. Unique among this organization's active sites.",
                 max_length=7,
                 verbose_name="Premises identification number (PIN)",
@@ -122,6 +155,43 @@ class Migration(migrations.Migration):
                 ),
                 name="client_site_demo_marks_numbers",
                 violation_error_message="Only premises numbers are marked as demonstration values.",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="clientsite",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(
+                        ("premises_number_replaced", False),
+                        models.Q(
+                            ("premises_demo", True),
+                            models.Q(("premises_number", ""), _negated=True),
+                        ),
+                        _connector="OR",
+                    ),
+                    models.Q(
+                        ("location_identifier_replaced", False),
+                        models.Q(
+                            ("premises_demo", True),
+                            models.Q(("location_identifier", ""), _negated=True),
+                        ),
+                        _connector="OR",
+                    ),
+                    models.Q(
+                        ("premises_demo", False),
+                        models.Q(
+                            models.Q(("premises_number", ""), _negated=True),
+                            ("premises_number_replaced", False),
+                        ),
+                        models.Q(
+                            models.Q(("location_identifier", ""), _negated=True),
+                            ("location_identifier_replaced", False),
+                        ),
+                        _connector="OR",
+                    ),
+                ),
+                name="client_site_demo_values",
+                violation_error_message="A site is marked as holding demonstration values only while one of the numbers the demonstration wrote is still stored.",
             ),
         ),
         migrations.AddConstraint(

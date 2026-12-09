@@ -455,13 +455,11 @@ def test_a_demonstration_mark_that_is_not_a_boolean_is_refused(manager, clinic, 
 @pytest.mark.parametrize(
     "values",
     [
-        {"premises_number": PIN_2},
-        {"location_identifier": LID_2},
         {"premises_number": PIN_2, "location_identifier": LID_2},
         {"premises_number": "", "location_identifier": ""},
     ],
 )
-def test_the_mark_is_cleared_when_either_number_changes(manager, make_site, values):
+def test_the_mark_is_cleared_when_both_numbers_change(manager, make_site, values):
     site = make_site(premises_number=PIN, location_identifier=LID, premises_demo=True)
     updated = change(manager, site, **values)
     assert updated.premises_demo is False
@@ -469,6 +467,31 @@ def test_the_mark_is_cleared_when_either_number_changes(manager, make_site, valu
     assert site.premises_demo is False
     event = AuditEvent.objects.get(action="site.updated")
     assert (event.before["premises_demo"], event.after["premises_demo"]) == (True, False)
+
+
+# Ruled (P06): a number left as the seed wrote it stays marked while it is stored; the number a
+# person changed loses its own mark, and a later change of the other clears the site's.
+@pytest.mark.parametrize(
+    ("changed", "value", "kept"),
+    [
+        ("premises_number", PIN_2, "location_identifier"),
+        ("location_identifier", LID_2, "premises_number"),
+    ],
+)
+def test_each_number_keeps_its_own_mark(manager, make_site, changed, value, kept):
+    site = make_site(premises_number=PIN, location_identifier=LID, premises_demo=True)
+    first = change(manager, site, **{changed: value})
+    assert first.premises_demo is True
+    assert getattr(first, f"{changed}_demo") is False and getattr(first, f"{kept}_demo") is True
+    event = AuditEvent.objects.get(action="site.updated")
+    assert (event.before[f"{changed}_replaced"], event.after[f"{changed}_replaced"]) == (
+        False,
+        True,
+    )
+    other = PIN_2 if kept == "premises_number" else LID_2
+    second = change(manager, first, **{kept: other})
+    assert (second.premises_demo, second.premises_number_demo) == (False, False)
+    assert second.location_identifier_demo is False
 
 
 def test_the_mark_stays_when_the_numbers_do_not_change(manager, make_site):
@@ -631,6 +654,18 @@ def test_the_database_refuses_the_demonstration_mark_without_numbers(premises):
     )
     accepted(SET_LID, [LID, premises.pk])
     accepted("UPDATE clients_clientsite SET premises_demo = true WHERE id = %s", [premises.pk])
+    # Ruled (P06): a number marked as replaced is one of a marked site's stored numbers, and the
+    # site stays marked only while one number is the demonstration's.
+    refused_by(
+        "client_site_demo_values",
+        "UPDATE clients_clientsite SET premises_number_replaced = true WHERE id = %s",
+        [premises.pk],
+    )
+    refused_by(
+        "client_site_demo_values",
+        "UPDATE clients_clientsite SET location_identifier_replaced = true WHERE id = %s",
+        [premises.pk],
+    )
     refused_by(
         "client_site_demo_marks_numbers",
         "UPDATE clients_clientsite SET location_identifier = '' WHERE id = %s",

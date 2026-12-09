@@ -49,6 +49,15 @@ SITE_FIELDS = (
     "location_identifier",
     "is_active",
 )
+STRICTER_ISOLATION = (
+    "Sites are changed only at READ COMMITTED isolation: what a change decides from is read "
+    "under lock, and a stricter isolation would read an older snapshot."
+)
+# Each premises number and the mark that a person replaced the demonstration's invented one.
+REPLACED_MARKS = (
+    ("premises_number", "premises_number_replaced"),
+    ("location_identifier", "location_identifier_replaced"),
+)
 NUMBERS_NEED_PREMISES = (
     "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that "
     "kind."
@@ -399,9 +408,45 @@ def update_contact(*, actor, contact_id, expected_revision, reason, sites=None, 
 
 
 def _site_state(site):
-    """What the history keeps of a site: its details and whether its premises numbers are the
+    """What the history keeps of a site: its details and which of its premises numbers are the
     demonstration's. A premises number is a place's, not a person's: it is kept as written."""
-    return {**snapshot(site), "premises_demo": site.premises_demo}
+    return {
+        **snapshot(site),
+        "premises_demo": site.premises_demo,
+        **{mark: getattr(site, mark) for _name, mark in REPLACED_MARKS},
+    }
+
+
+def _read_committed():
+    """Refuse a site's change at an isolation stricter than READ COMMITTED (the frame's rule,
+    core.preferences.WRITABLE_ISOLATION): the site and its organization are decided from rows
+    read under lock, which only READ COMMITTED reads as they stand once the lock is held."""
+    from core.preferences import WRITABLE_ISOLATION
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError(STRICTER_ISOLATION)
+
+
+def _mark_demo(site, before=None):
+    """Keep the site's demonstration mark while a number the demonstration wrote is still stored
+    (`before`: the site's audited state before a change; None on creation, where the mark is as
+    given): a number a person writes or changes is marked as replaced, and the site's mark goes
+    once every stored number is a person's."""
+    for name, replaced in REPLACED_MARKS:
+        number = getattr(site, name)
+        if not number:
+            setattr(site, replaced, False)
+        elif before is not None and number != before[name]:
+            setattr(site, replaced, True)  # a number a person wrote is not the demonstration's
+    if not any(
+        getattr(site, name) and not getattr(site, replaced) for name, replaced in REPLACED_MARKS
+    ):
+        site.premises_demo = False
+    if not site.premises_demo:
+        for _name, replaced in REPLACED_MARKS:
+            setattr(site, replaced, False)
 
 
 def _check_premises(site):
@@ -422,8 +467,6 @@ def _check_premises(site):
                 errors[name] = NUMBERS_NEED_PREMISES
     if errors:
         raise ValidationError(errors)
-    if not (site.premises_number or site.location_identifier):
-        site.premises_demo = False
 
 
 @transaction.atomic
@@ -432,16 +475,18 @@ def create_site(*, actor, client_id, premises_demo=False, **data):
     whatever its case (database constraint client_site_code); a premises number or location
     identifier, given only on a site of kind premises, is unique among the organization's active
     sites (client_site_pin, client_site_lid). `premises_demo` (a bool; only the demonstration
-    seed sets it) marks its premises numbers as invented."""
+    seed sets it) marks the premises numbers it is given as invented."""
     require_client_manager(actor)  # who asks, before anything is locked
     if type(premises_demo) is not bool:
         raise ValidationError({"premises_demo": "Give yes or no."})
+    _read_committed()
     actor = _held_manager(actor)
     client = Client.objects.select_for_update().get(pk=client_id)
     site = ClientSite(client=client, **{k: v for k, v in data.items() if k in SITE_FIELDS})
     _strip(site, ("code", "name", "phone", "city", "postal_code"))
-    site.premises_demo = premises_demo
     _check_premises(site)
+    site.premises_demo = premises_demo
+    _mark_demo(site)
     site.full_clean()
     _save_unique(site)
     record_event(actor=actor, action="site.created", obj=site, after=_site_state(site))
@@ -466,9 +511,11 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
 
     Takes the site FOR UPDATE: a receipt or correction naming it as collection premises holds it
     FOR SHARE (accessions.services), so either waits for the other and decides from what it
-    left."""
+    left. A premises number a person changes is no longer the demonstration's; the site keeps its
+    demonstration mark while one the seed wrote is still stored."""
     require_client_manager(actor)  # who asks, before anything is locked
     reason = _reason(reason)
+    _read_committed()
     actor = _held_manager(actor)
     # A new site code takes the directory lock first (an import finds sites by code); decided
     # from a reading before the locks, as in update_client.
@@ -487,10 +534,7 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
             setattr(site, name, data[name])
     _strip(site, ("code", "name", "phone", "city", "postal_code"))
     _check_premises(site)
-    if any(
-        getattr(site, name) != before[name] for name in ("premises_number", "location_identifier")
-    ):
-        site.premises_demo = False  # a number a person wrote is not the demonstration's
+    _mark_demo(site, before)
     site.full_clean()
     if _site_state(site) == before:
         raise ValidationError("Change at least one detail before saving.")
