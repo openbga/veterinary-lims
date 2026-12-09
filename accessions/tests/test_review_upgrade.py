@@ -28,7 +28,20 @@ ACCESSION_MODELS = (Accession, Subject, AccessionCounter, AccessionSettings)
 
 
 def stored_rows(*models):
-    return {model._meta.label: list(model.objects.order_by("pk").values()) for model in models}
+    """Each model's rows, read through the columns its table has at the schema the test stands
+    at: a column a later migration adds (accessions 0020's collection premises) is not there on
+    the way down, and is not this test's."""
+
+    def present(model):
+        with connection.cursor() as cursor:
+            columns = connection.introspection.get_table_description(cursor, model._meta.db_table)
+        names = {column.name for column in columns}
+        return [field.attname for field in model._meta.concrete_fields if field.column in names]
+
+    return {
+        model._meta.label: list(model.objects.order_by("pk").values(*present(model)))
+        for model in models
+    }
 
 
 @pytest.fixture

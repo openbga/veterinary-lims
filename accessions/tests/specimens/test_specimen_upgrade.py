@@ -64,13 +64,39 @@ def test_an_empty_database_reverses_cleanly_and_upgrades_again(restore):
     assert {"accessions_specimen", "accessions_rejectionreason"} <= tables()
 
 
+# Columns of accessions_accession that migrations after BEFORE (and after this item) add: today's
+# Accession model writes them, so a receipt through today's services at BEFORE has them added,
+# empty, for the receipt only, and dropped before the upgrade (premises lane, accessions 0020).
+LATER_COLUMNS = ("collection_premises_id",)
+
+
+def received_at_before(receive, **details):
+    with connection.cursor() as cursor:
+        for column in LATER_COLUMNS:
+            cursor.execute(f"ALTER TABLE accessions_accession ADD COLUMN {column} bigint NULL")
+    accession = receive(**details)
+    with connection.cursor() as cursor:
+        for column in LATER_COLUMNS:
+            cursor.execute(f"ALTER TABLE accessions_accession DROP COLUMN {column}")
+    return accession
+
+
+def accession_rows():
+    return list(Accession.objects.values(*BEFORE_FIELDS))
+
+
+BEFORE_FIELDS = [
+    field.attname for field in Accession._meta.concrete_fields if field.column not in LATER_COLUMNS
+]
+
+
 @pytest.mark.django_db(transaction=True)
 def test_accessions_from_before_upgrade_and_take_specimens(restore, receive, rex, cs, serum):
     migrate([BEFORE])
-    accession = receive(animals=[rex])
-    before = list(Accession.objects.values())
+    accession = received_at_before(receive, animals=[rex])
+    before = accession_rows()
     migrate()
-    assert list(Accession.objects.values()) == before
+    assert accession_rows() == before
     specimen = add_specimen(
         actor=cs,
         accession_id=accession.pk,
