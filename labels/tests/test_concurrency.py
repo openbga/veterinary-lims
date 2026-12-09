@@ -541,7 +541,8 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
                 accession_id=accession.pk,
                 subject=subject.pk,
                 specimen_type=types[number % 2].pk,
-                type_shown=types[number % 2].name,
+                # The type's name as it stands: the run renames the types (as a form shows it).
+                type_shown=SpecimenType.objects.get(pk=types[number % 2].pk).name,
                 coolant_state="cold",
                 **({"decision": "accepted"} if number == 1 else {}),
             )
