@@ -78,7 +78,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The specimen's identifier with its type. Sortable."
+          "description": "The identifier and type of the specimen ordered, including material made from a received specimen. The dotted identifier traces its parentage. Seeded derived specimens carry a demonstration label. Sortable."
         },
         {
           "label": "Test",
