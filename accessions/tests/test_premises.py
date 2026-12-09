@@ -1246,7 +1246,7 @@ def test_the_site_change_that_waited_was_decided_after_the_receipt_committed(
 
 # --- The reverse of migrations 0020 and 0021 -----------------------------------------------------
 
-BEFORE = ("accessions", "0004_specimen_database_rules")
+BEFORE = ("accessions", "0006_ordered_test_database_rules")
 AT_0020 = ("accessions", "0020_accession_collection_premises")
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
 KEPT = "Accession records or their history exist"
@@ -1295,7 +1295,7 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0020_accession_collection_premises"
     assert not has_trigger() and has_column()
     migrate([BEFORE])
-    assert applied()[-1] == "0004_specimen_database_rules"
+    assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
     assert applied()[-1] == "0021_collection_premises_rules"

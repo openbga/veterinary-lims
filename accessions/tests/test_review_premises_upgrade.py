@@ -27,7 +27,7 @@ from .specimens import test_specimen_upgrade
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
 CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
-ACCESSIONS_BEFORE = ("accessions", "0004_specimen_database_rules")
+ACCESSIONS_BEFORE = ("accessions", "0006_ordered_test_database_rules")
 ACCESSIONS_FIELD = ("accessions", "0020_accession_collection_premises")
 ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
@@ -309,7 +309,7 @@ def test_predecessor_threaded_refusal_still_reaches_the_specimen_guard(
             restore_schema, writer
         )
 
-    assert refusals == [ACCESSIONS_BEFORE]
+    assert refusals == [test_specimen_upgrade.SPECIMEN_RULE]
 
 
 @pytest.mark.django_db(transaction=True)

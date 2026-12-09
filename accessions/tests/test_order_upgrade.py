@@ -122,12 +122,12 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0006_ordered_test_database_rules"
+    assert applied()[-1] == leaf() == "0021_collection_premises_rules"
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
 
-    migrate([WITHOUT_RULES])  # 0006 only: the table stays, its rules go
+    migrate([WITHOUT_RULES])  # through 0006: the order table stays, its rules go
     assert applied()[-1] == WITHOUT_RULES[1]
     assert "accessions_orderedtest" in tables()
     assert not ({*RULES, SPECIMEN_RULE} & triggers())

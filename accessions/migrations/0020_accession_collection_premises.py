@@ -17,7 +17,8 @@ GUARD = """
 DO $$
 BEGIN
     LOCK TABLE accessions_accession, accessions_subject, accessions_accessionsettings,
-        accessions_accessioncounter, accessions_rejectionreason, accessions_specimen
+        accessions_accessioncounter, accessions_rejectionreason, accessions_specimen,
+        accessions_orderedtest
         IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM accessions_accession)
         OR EXISTS (SELECT 1 FROM accessions_subject)
@@ -25,13 +26,14 @@ BEGIN
         OR EXISTS (SELECT 1 FROM accessions_accessioncounter)
         OR EXISTS (SELECT 1 FROM accessions_rejectionreason)
         OR EXISTS (SELECT 1 FROM accessions_specimen)
+        OR EXISTS (SELECT 1 FROM accessions_orderedtest)
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'accessions.%')
     THEN
         RAISE EXCEPTION 'Accession records or their history exist (accessions, their animals, '
-            'specimens, rejection reasons, the numbering settings or counter): this migration is '
-            'not reversed while they are kept. Nothing of the accessions app was changed; a '
-            'migration of another app unapplied before this refusal is applied again by running '
-            '"manage.py migrate".' USING ERRCODE = 'check_violation';
+            'specimens, ordered tests, rejection reasons, the numbering settings or counter): '
+            'this migration is not reversed while they are kept. Nothing of the accessions app '
+            'was changed; a migration of another app unapplied before this refusal is applied '
+            'again by running "manage.py migrate".' USING ERRCODE = 'check_violation';
     END IF;
 END;
 $$;
@@ -40,7 +42,7 @@ $$;
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("accessions", "0004_specimen_database_rules"),
+        ("accessions", "0006_ordered_test_database_rules"),
         ("clients", "0003_site_premises_numbers"),
         ("core", "0001_initial"),
     ]
