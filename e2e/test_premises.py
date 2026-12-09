@@ -129,7 +129,7 @@ def test_client_services_adds_a_premises_site_and_numbers_are_checked(page: Page
     assert page.console_errors == []
 
 
-def test_the_edit_form_of_a_demonstration_site_says_so_and_changing_a_number_clears_it(
+def test_the_edit_form_of_a_demonstration_site_says_so_and_changing_its_numbers_clears_it(
     page: Page, demo, view: View
 ):
     from clients.models import ClientSite
@@ -145,8 +145,26 @@ def test_the_edit_form_of_a_demonstration_site_says_so_and_changing_a_number_cle
     field(page, "Reason for change").fill("The barn was given a new location number")
     page.get_by_role("button", name="Save changes").click()
     expect(page.get_by_text("Site saved.")).to_be_visible()
+    # Ruled (P06): the PIN the demonstration wrote is still stored, so the site stays marked.
     row = site_row(page, "North barn")
     expect(row).to_contain_text("LID ZZ1009")
+    expect(row).to_contain_text("Demonstration values")
+    assert ClientSite.objects.get(pk=north.pk).premises_demo
+
+    page.goto(f"/clients/{dairy().pk}/sites/{north.pk}/")
+    expect(
+        page.get_by_text("The premises identification number of this site is invented")
+    ).to_be_visible()
+    # The history shows the previous and the new number (P08).
+    history = page.locator('section[aria-labelledby="site-history-heading"]')
+    expect(history).to_contain_text("ZZ1001")
+    expect(history).to_contain_text("ZZ1009")
+    field(page, "Premises identification number (PIN)").fill(pin("ZZ0009").lower())
+    field(page, "Reason for change").fill("The barn was registered again")
+    page.get_by_role("button", name="Save changes").click()
+    expect(page.get_by_text("Site saved.")).to_be_visible()
+    row = site_row(page, "North barn")
+    expect(row).to_contain_text(f"PIN {pin('ZZ0009')}")
     expect(row).not_to_contain_text("Demonstration values")
     assert not ClientSite.objects.get(pk=north.pk).premises_demo
     assert page.console_errors == []
