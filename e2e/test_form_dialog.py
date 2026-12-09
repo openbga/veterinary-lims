@@ -399,6 +399,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "external_ids:end": reverse("external_ids:end", args=[ext_identifier.pk]),
         "external_ids:system-create": reverse("external_ids:system-create"),
         "external_ids:system-edit": reverse("external_ids:system-edit", args=[ext_system.pk]),
+        "labels:size": reverse("labels:size"),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

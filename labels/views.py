@@ -244,7 +244,8 @@ def label_size(request):
         else:
             saved = label_settings()
             messages.success(request, f"Label size saved: {stock_of(saved).text}.")
-            return redirect("labels:size")
+            # Away from the form, as the other settings forms do: the dialog closes.
+            return redirect("dashboard")
     return render(
         request,
         "labels/size_form.html",
@@ -256,7 +257,7 @@ def label_size(request):
             "size_saved": bool(row.revision),
             "roles": SIZE_ROLES,
             "crumbs": [("Label size", None)],
-            "cancel_url": reverse("labels:scan"),
+            "cancel_url": reverse("dashboard"),
         },
     )
 

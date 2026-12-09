@@ -957,10 +957,11 @@ def test_an_inactive_supervisor_is_sent_to_sign_in_from_the_label_size(client, m
 def test_saving_a_size_redirects_with_a_success_message_and_the_page_shows_it(client, staff):
     staff("supervisor")
     response = client.post(SIZE, size_data())
-    assert response.status_code == 302 and response["Location"] == SIZE
+    # Away from the form, as the other settings forms do, so the form dialog closes.
+    assert response.status_code == 302 and response["Location"] == reverse("dashboard")
+    assert "Label size saved: 57 × 32 mm." in text(client.get(reverse("dashboard")))
     page = text(client.get(SIZE))
-    assert "Label size saved: 57 × 32 mm." in page
-    assert "the default" not in page
+    assert "57 × 32 mm" in page and "the default" not in page
     row = LabelSettings.objects.get()
     assert (row.width_mm, row.height_mm, row.revision) == (Decimal("57.0"), Decimal("32.0"), 1)
     event = AuditEvent.objects.get(action="labels.size_set")

@@ -53,11 +53,11 @@
         },
         {
           "label": "Save label size",
-          "description": "Saves the size, records an audit event with the earlier size, the new size and the reason, and returns to this page with the message Label size saved: followed by the size, for example 57.2 × 31.8 mm. Labels printed after the change use it."
+          "description": "Saves the size, records an audit event with the earlier size, the new size and the reason, and returns to the dashboard with the message Label size saved: followed by the size, for example 57.2 × 31.8 mm. Labels printed after the change use it."
         },
         {
           "label": "Cancel",
-          "description": "Leaves the page without saving and opens Scan a specimen."
+          "description": "Leaves the page without saving and returns to the dashboard."
         }
       ]
     },
