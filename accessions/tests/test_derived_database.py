@@ -44,6 +44,7 @@ def test_children_and_grandchildren_number_independently_and_take_their_own_orde
         2,
     ]
     assert slide.code == f"{specimen.code}.1.1"
+    assert slide.collection_date is None and slide.is_testable
     for target in (specimen, slide):
         insert_order(target, chem, cs)
     assert set(OrderedTest.objects.values_list("specimen_id", flat=True)) == {specimen.pk, slide.pk}

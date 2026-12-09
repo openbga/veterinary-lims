@@ -295,8 +295,8 @@ class Specimen(models.Model):
                     & _no_rejection()
                 ),
                 name="specimen_received_or_derived",
-                violation_error_message="Give receipt details for a received specimen or a kind and "
-                "date made for a derived specimen.",
+                violation_error_message="Give receipt details for a received specimen or a kind "
+                "and date made for a derived specimen.",
             ),
             models.CheckConstraint(condition=Q(sequence__gte=1), name="specimen_sequence_positive"),
             models.CheckConstraint(
@@ -364,11 +364,18 @@ class Specimen(models.Model):
 
     @property
     def collection_date(self):
-        """The day it was collected: its own date, or the accession's."""
+        """For a received specimen, its own collection date or the accession's date."""
+        if self.parent_id is not None:
+            return None
         return self.collected_on or self.accession.collected_on
 
     @property
     def is_testable(self):
+        """The receipt decision permits testing, directly or through a fixed parent chain.
+
+        The database admits a child only below an eligible parent and preserves eligibility as
+        long as it has children. Accession cancellation is checked separately by the selector.
+        """
         return self.parent_id is not None or self.decision in TESTABLE
 
     @property
