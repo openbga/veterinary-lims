@@ -155,4 +155,5 @@ urlpatterns = [
     path("external-identifiers/", include("external_ids.urls")),
     path("portal/", include("clients.portal_urls")),
     path("attachments/", include("attachments.urls")),
+    path("labels/", include("labels.urls")),
 ]

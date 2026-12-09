@@ -15,6 +15,9 @@ dependencies = [
   "dj-database-url>=3,<4",
   "authlib>=1.9.11,<2",
   "requests>=2.34.2,<3",
+  "reportlab>=5.1,<6",
+  "segno>=1.6.6,<2",
+  "python-barcode>=0.16.1,<0.17",
 ]
 
 [project.urls]
@@ -28,6 +31,8 @@ dev = [
     "pytest-django>=4.14,<5",
     "pyyaml>=6.0.3,<7",
     "ruff>=0.17.4,<0.18",
+    "zxing-cpp>=3.2.1,<4",
+    "pypdfium2>=5.15,<6",
 ]
 e2e = [
     "pytest-playwright>=0.10,<0.11",
@@ -47,6 +52,7 @@ testpaths = [
     "external_ids/tests",
     "attachments/tests",
     "jobs/tests",
+    "labels/tests",
 ]
 markers = [
     "confirmation: runs Confirm it is you (accounts.confirmation) for real instead of as confirmed",

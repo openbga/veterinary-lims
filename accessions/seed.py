@@ -222,6 +222,8 @@ def seed_records(ctx):
     named = {"first": first, "stat": stat, "herd": herd, "survey": survey, "kept": kept}
     seed_specimens(ctx, named)  # the specimens item
     seed_orders(ctx, named)  # the order tests item
+    # What later seeds (labels) use by identity, not by looking it up again.
+    ctx.created["accessions"] = {"first": first, "stat": stat, "herd": herd, "kept": kept}
     left_out = [first, stat, herd, survey, kept, twice].count(None)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(

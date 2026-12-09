@@ -4,7 +4,7 @@ Two states qualify, and nothing else:
 
 - **empty**: no business record at all. Every application table is empty except the schema's own
   descriptions (content types, permissions) and the rows this release's migrations create
-  (migration_starters; none in this release), each exactly as the migration created it: a starter
+  (migration_starters: the label size row), each exactly as the migration created it: a starter
   row that was renamed, re-addressed or otherwise edited is the laboratory's own configuration;
 - **sealed**: the laboratory was created by `seed_demo` starting from an empty database, and the
   seed recorded a `demo.seeded` audit event carrying a seal: an HMAC of the laboratory's id and
@@ -30,7 +30,10 @@ def migration_starters():
     field not named takes its model default, as it did when the migration ran. A migration that
     adds a starter row (a default list, a starter setting) names it here, so that reset_demo still
     treats a fresh database as empty."""
-    return ()
+    from labels.models import DEFAULT_HEIGHT, DEFAULT_WIDTH, LabelSettings
+
+    # labels.0001: the label size, the default at revision 1.
+    return (LabelSettings(pk=1, width_mm=DEFAULT_WIDTH, height_mm=DEFAULT_HEIGHT, revision=1),)
 
 
 def _content(instance):

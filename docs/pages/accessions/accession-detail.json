@@ -179,6 +179,10 @@
           "description": "Opens the form to record a specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too. The empty state, No specimens yet, offers the same action to those who may use it."
         },
         {
+          "label": "Print labels",
+          "description": "Opens the accession's labels page, where you choose specimens and copies and print their labels as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and has at least one specimen. Not shown to other roles; the server refuses their requests too."
+        },
+        {
           "label": "Specimen",
           "description": "The specimen's identifier, linked to its page: the accession number, a hyphen and its place on the accession, for example 26-000123-1. It is never changed or given again."
         },
@@ -293,6 +297,7 @@
     "accessions/templates/accessions/_specimens_panel.html",
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
-    "external_ids/templates/external_ids/_identifiers_panel.html"
+    "external_ids/templates/external_ids/_identifiers_panel.html",
+    "labels/views.py"
   ]
 }

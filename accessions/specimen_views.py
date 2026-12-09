@@ -120,10 +120,15 @@ def specimen_panel(accession, roles):
     this inside its one_reading): the specimens in their order, and whether the reader may
     record one."""
     held = roles["user_roles"]
+    specimens = list(accession_specimens(accession))
     return {
-        "specimens": list(accession_specimens(accession)),
+        "specimens": specimens,
         "can_record_specimens": bool(held.intersection(RECORD_ROLES))
         and not accession.is_cancelled,
+        # The labels item (labels.permissions.PRINT_ROLES is RECORD_ROLES).
+        "can_print_labels": bool(held.intersection(RECORD_ROLES))
+        and not accession.is_cancelled
+        and bool(specimens),
     }
 
 
@@ -289,6 +294,10 @@ def specimen_detail(request, pk):
             ],
             "can_decide": open_ and specimen.is_pending and bool(held.intersection(RECORD_ROLES)),
             "can_correct": open_ and bool(held.intersection(CORRECT_ROLES)),
+            # The labels item: a rejected specimen takes no label (labels.services).
+            "can_print_labels": open_
+            and specimen.decision != Decision.REJECTED
+            and bool(held.intersection(RECORD_ROLES)),
             "cancelled_notice": CANCELLED,
             "history": _specimen_history(specimen),
             **specimen_order_panel(specimen, roles),  # the order tests item's panel

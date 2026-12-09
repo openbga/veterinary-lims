@@ -292,6 +292,47 @@ def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_th
         assert status == (200 if allowed else 403), f"{role} {path}"
 
 
+@pytest.mark.parametrize(
+    ("role", "prints", "sets_size"),
+    [
+        ("admin", True, True),
+        ("supervisor", True, True),
+        ("client_services", True, False),
+        ("technologist", True, False),
+        ("pathologist", False, False),
+        ("billing", False, False),
+    ],
+)
+def test_label_pages_are_reached_by_the_roles_that_may_print_scan_and_set_the_size(
+    page: Page, sign_in_as, role, prints, sets_size
+):
+    from accessions.models import Accession
+
+    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    sign_in_as(role)
+    for path, allowed in (
+        (f"/labels/accessions/{accession.pk}/", prints),
+        ("/labels/scan/", True),  # every staff role scans
+        ("/labels/size/", sets_size),
+    ):
+        status = page.goto(path).status
+        assert status == (200 if allowed else 403), f"{role} {path}"
+
+
+def test_a_portal_account_is_refused_the_label_pages(page: Page, sign_in_as):
+    from accessions.models import Accession
+
+    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    sign_in_as("client")
+    for path in (
+        f"/labels/accessions/{accession.pk}/",
+        "/labels/scan/",
+        "/labels/scan/?code=anything",
+        "/labels/size/",
+    ):
+        assert page.goto(path).status == 403, path
+
+
 def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change(
     page: Page, sign_in_as
 ):

@@ -58,6 +58,10 @@
           "description": "Shows the specimen identifier, its decision as a pill (Not decided yet, Accepted, Accepted with a deviation or Rejected), the specimen type and the accession number. The breadcrumb runs Accessions, the accession number, then the specimen identifier; the accession number links back to the accession's Specimens panel."
         },
         {
+          "label": "Print labels",
+          "description": "Opens the accession's labels page with this specimen marked and no boxes ticked, to print its label as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and the specimen is not rejected, because a rejected specimen takes no label. Not shown to other roles; the server refuses their requests too."
+        },
+        {
           "label": "Correct specimen",
           "description": "Opens the correction form. Shown to Client services staff, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other roles; the server refuses their requests too."
         },
@@ -219,6 +223,7 @@
     "accessions/templates/accessions/specimen_detail.html",
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
-    "external_ids/templates/external_ids/_identifiers_panel.html"
+    "external_ids/templates/external_ids/_identifiers_panel.html",
+    "labels/views.py"
   ]
 }

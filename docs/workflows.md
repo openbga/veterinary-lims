@@ -387,6 +387,32 @@ animal's **Identifiers**. Nothing is fetched from the other system.
 A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal
 takes none until it is reactivated; an identifier on them can still be ended.
 
+## Specimen labels and scanning
+
+Client services, Technologists, Laboratory supervisors and Administrators print labels; every staff
+role scans.
+
+1. On the accession's page, under **Specimens**, choose **Print labels** (or **Print labels** on a
+   specimen's page for that one). Each specimen is listed with what its label says: the identifier,
+   the animal's name and number, and the specimen type. Tick the specimens to print, give the copies
+   of each (one for each container, or spares) and choose **Print labels**.
+2. The labels open as a PDF, one label to a page at the laboratory's label size. Print it at actual
+   size on the label printer. Each label carries the identifier as text, as a Code 128 barcode and
+   as a QR code; the codes hold the identifier only.
+3. Printing again is a reprint and is recorded the same way: the page shows how many times each
+   specimen's labels were printed and lists every print with who, when, the specimens and the
+   copies.
+4. To open a specimen from its label, choose **Scan a specimen** and scan the barcode or QR code with
+   a scanner that types like a keyboard, type the identifier and press Enter, or, where the browser
+   can read codes (Chrome on Android, for example), choose **Use the camera**. The identifier is
+   looked up exactly and the specimen's page opens.
+
+A rejected specimen, and every specimen of a cancelled accession, takes no label; the scan page still
+opens them. A name the label font cannot draw as written (a right-to-left script, a script it lacks,
+or an invisible character) prints the animal's number or the type's code instead, and the page says
+so before printing. A Laboratory supervisor sets the label size under **Setup**, **Label size**; until
+then labels are 2 × 1 inches.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -536,7 +562,6 @@ Built: see [Order tests on specimens](#order-tests-on-specimens).
 
 | Journey | Roadmap item |
 | --- | --- |
-| Print specimen labels and open a specimen by scanning | [Specimen labels and scanning](roadmap.md#specimen-labels-and-scanning) |
 | Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
