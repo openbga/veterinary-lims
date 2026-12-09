@@ -1,0 +1,15 @@
+---
+date: 2026-12-09
+type: added
+impact: high
+title: Find overdue orders by section
+area: Turnaround
+link: turnaround:worklist
+---
+Follow dashboard counts to orders due today or overdue. Compare completions by test and month
+of receipt using the laboratory's working week, holidays and business-day targets.
+
+## Technical notes
+
+Run migrations to install the turnaround calendar, test targets and first-completion records.
+Existing finished orders without a recorded completion time appear as unknown in monthly counts.

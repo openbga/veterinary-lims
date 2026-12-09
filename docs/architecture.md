@@ -24,6 +24,7 @@ what exists.
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
@@ -960,6 +961,21 @@ looks the identifier up exactly, opens the specimen's page by its id, and gives 
 anything else. It sends `Permissions-Policy: camera=(self)` (every other page keeps the camera off)
 and loads only `static/js/scan.js`, which uses the browser's own `BarcodeDetector` and says so where
 the browser has none; the content security policy is unchanged.
+
+## Turnaround
+
+Each order uses the code in its frozen test revision to find the laboratory's numeric target.
+The catalog's free-text target remains the wording for submitters. A missing numeric target
+leaves the order unscheduled. The initial working week is Monday through Friday, with no
+holidays. The receipt day and month boundaries use the configured laboratory time zone.
+Targets count working days after receipt. Zero means the first working day on or after receipt.
+
+Open queues and monthly counts both calculate the deadline using the rules in effect when
+read. This lets a supervisor correct a holiday and see its effect immediately, including on
+earlier months. The month is the accession's receipt month. A completion on or before the due
+day counts as on time. The first transition into Complete or Reviewed records the instant in
+the order's transaction. Orders already finished at installation have an unknown completion
+time. A review after completion preserves the original instant.
 
 ## Stored records and files
 

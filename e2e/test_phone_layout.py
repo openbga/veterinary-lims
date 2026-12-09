@@ -72,6 +72,15 @@ STAFF = [
     "/labels/accessions/{accession}/",
     "/labels/scan/",
     "/labels/size/",
+    "/turnaround/",
+    "/turnaround/?section={worklist_section}&deadline=overdue",
+    "/turnaround/?section={worklist_section}&deadline=today",
+    "/turnaround/monthly/",
+    "/turnaround/settings/",
+    "/turnaround/settings/weekdays/",
+    "/turnaround/settings/holidays/new/",
+    "/turnaround/settings/holidays/{holiday}/",
+    "/turnaround/settings/targets/{test}/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -186,6 +195,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
     from clients.models import Client
     from terminology.models import CodeMap
+    from turnaround.models import Holiday
 
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
@@ -205,6 +215,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     choice_list = ChoiceList.objects.order_by("name").first().pk
     code_map = CodeMap.objects.order_by("pk").first().pk
     interval = ReferenceInterval.objects.order_by("pk").first().pk
+    holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
@@ -238,6 +249,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 accession=accession,
                 code_map=code_map,
                 interval=interval,
+                holiday=holiday,
                 species_dog=species_dog,
                 specimen=specimen,
                 rejection_reason=rejection_reason,
@@ -310,6 +322,7 @@ LISTS = [
     "/accessions/rejection-reasons/",
     "/accessions/worklists/{worklist_section}/",
     "/external-identifiers/systems/",
+    "/turnaround/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
