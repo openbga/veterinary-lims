@@ -399,7 +399,8 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
     # the code maps.
     assert published["demo_supervisor"] == (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests, choice lists, accessions and code maps"
+        "species, breeds, sections, specimen types, units, tests, choice lists, accessions and "
+        "code maps"
     )
     assert published["demo_client_services"] == (
         "client services: client organizations, sites, contacts, portal access, animals, accessions"

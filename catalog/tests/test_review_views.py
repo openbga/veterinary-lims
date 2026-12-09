@@ -578,7 +578,9 @@ def test_demo_sign_in_announcement_names_the_catalog_maintenance_role(client, mo
         line.split("**: ", 1) for line in notice.body.splitlines() if line.startswith("**")
     )
     # Joined with the accessions and code maps items: the catalog's maintenance role is still named.
-    assert lines["**demo_supervisor"].endswith("units, tests, choice lists, accessions and code maps")
+    assert lines["**demo_supervisor"].endswith(
+        "units, tests, choice lists, accessions and code maps"
+    )
     for account in ("demo_technologist", "demo_pathologist", "demo_billing"):
         assert lines[f"**{account}"].endswith(
             "reads client organizations, reference data and accessions"
