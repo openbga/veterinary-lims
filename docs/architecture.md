@@ -25,6 +25,7 @@ what exists.
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
+| `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -832,6 +833,42 @@ specimen, accession, reason and creator, keep a cancelled order as cancelled, re
 cancelled accession or on a specimen that is not accepted (reading each under a row lock), refuse
 rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
 migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
+
+### Identifiers from other systems
+
+`external_ids.ExternalIdentifier` holds a number another system gives one of the laboratory's
+records, with its `ExternalSystem` (the laboratory's list: a code that never changes, a name, the
+scheme, active). It points at its record through one of three foreign keys (`accession`, `animal`,
+`specimen`), the one its `kind` names; a check holds that exactly that one is set, and the records
+are never deleted, so no cascade reaches an identifier. The value is kept as written (surrounding
+spaces removed; control, formatting and line-separator characters refused) beside a key computed
+in Python (`external_ids.identifiers.identifier_key`: NFKC, case folding, spaces removed,
+punctuation kept). Among identifiers that have not ended, a partial unique index on (system, kind,
+key) holds that one system gives a key to one record of each kind. These are separate from the
+animal's own identifiers (`animals.AnimalIdentifier`), which have their own matching rules.
+
+`external_ids.services` holds the acting account, refuses an isolation stricter than READ
+COMMITTED, then locks the record in its own app's order (an accession FOR UPDATE; a specimen's
+accession FOR UPDATE, then the specimen FOR SHARE; an animal FOR SHARE), then the system FOR
+UPDATE, under which every change that can alter who holds a value of that system (add, correct,
+end) reads the holders, then the identifier FOR UPDATE. A change to a system takes only that
+system. The roles that change the record change its identifiers: the receipt roles for accessions
+and specimens, the animal keepers for animals. A cancelled accession and its specimens, and an
+inactive animal, take no new or corrected identifier; one may still be ended, which frees its
+value for the right record. The add form carries a signed claim of the system's name and scheme it
+showed, compared under the system's lock. The history keeps the value as written, as it keeps an
+accession's client reference; the value is never written to a log or a title.
+
+The accession and animal lists find a record by such a value through search hooks this app
+registers (`accessions.selectors.ACCESSION_SEARCHES`, `animals.selectors.ANIMAL_SEARCHES`): each
+adds one `IN (subquery)` to the list's query. `external_ids.selectors.identifier_carriers` answers
+which record carries a value of a system, `record_identifiers` which identifiers a record carries,
+and `search_specimens` finds specimens. Triggers in
+`external_ids/migrations/0001_external_identifiers.py` keep an identifier's system, kind, record and
+creator, freeze an ended identifier, refuse a new or corrected identifier on a cancelled accession
+or its specimens (read under the accession's row lock), keep a system's code, refuse deleting
+either and refuse at a stricter isolation. Reversing the migration is refused, after it holds both
+tables, while any system, identifier or audit event of one exists.
 
 ## Stored records and files
 

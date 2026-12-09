@@ -110,7 +110,8 @@ requests that client services receive into accessions
 ## Entities and relationships
 
 **Planned**, apart from the client records above, species and breeds, animals with their
-identifiers, the test catalog, and accessions with their animals, specimens and ordered tests.
+identifiers, the test catalog, accessions with their animals, specimens and ordered tests, and
+identifiers from other systems on accessions, animals and specimens.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -124,6 +125,7 @@ Ordered test --< Result (one per component) --< Result revision
 Component --< Reference interval (species, sex, age range, breed)
 Accession --< Report --< Report version (preliminary, final, amended)
 Accession --< Charge line --> Invoice
+Accession, Animal or Specimen --< External identifier (system and scheme, value) >-- External system
 ```
 
 | Entity | Fields that matter | Rules |
@@ -142,6 +144,7 @@ Accession --< Charge line --> Invoice
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built, apart from the entrant and reviewer. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered and cancelling sets cancelled, before any result. One order of a test per specimen that is not cancelled; never deleted |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits, flag | Every change keeps the earlier value with who, when and why |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Never changed once released |
+| External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value exactly as written, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
 
@@ -153,6 +156,7 @@ Accession, animal and specimen numbers are built; the others are **Planned** wit
 | Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation. Planned: derived specimens, and printing on labels as text, Code 128 and QR |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
+| Identifier from another system | As the other system writes it, with that system and scheme | Built. Never parsed or reformatted; one record of each kind per system and value at a time; the laboratory's own numbers stay the records' identifiers |
 | Invoice number | `INV-000123` | Given at issue |
 
 The format is an [open decision](roadmap.md#open-decisions) with this default.
