@@ -19,7 +19,7 @@
       "title": "Sign in through the provider",
       "steps": [
         "On the sign-in page select the button that starts Sign in with and the provider's name, and sign in at the provider.",
-        "If your account has an authenticator app you are then asked for its code, as after a password."
+        "Unless the laboratory has set its provider to ask for a second factor itself, an authenticator app on your account is then asked for its code, as after a password."
       ]
     },
     {
@@ -44,7 +44,7 @@
         "Single sign-on is off until the laboratory's deployment sets OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET on the host. Until then there is no Sign in with button, no Single sign-on item in the account menu, and this page and the addresses behind the button answer as not found. The hosted demonstration has no provider, so Security settings shows single sign-on there as Not configured.",
         "When it is on, a signed-in staff account opens this page from Single sign-on in the account menu. The menu item is not shown to a client portal account, to a session that must first set up a second sign-in factor or choose a new password, or on a shared demonstration account. A client portal account that opens the address is refused. The scheduled jobs' account does not sign in at all.",
         "A shared demonstration account sees the page with a notice that it cannot be linked, and no buttons.",
-        "Turning single sign-on on is the deployment's work, not a setting in the application: the laboratory's administrator sets OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET on the host, registers the redirect address https://<host>/accounts/single-sign-on/callback/ at the provider, and restarts the application. Optional settings: OIDC_PROVIDER_NAME, OIDC_SCOPES, OIDC_PROMPT, OIDC_TOKEN_AUTH_METHOD, OIDC_ENDPOINT_HOSTS and OIDC_SECOND_FACTOR_AT_PROVIDER. The operations guide's Single sign-on section lists each."
+        "Turning single sign-on on is the deployment's work, not a setting in the application: the laboratory's administrator sets OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET on the host, registers the redirect address <public address>/accounts/single-sign-on/callback/ at the provider (the deployment's public address, PUBLIC_URL, which emailed links use too), and restarts the application. Optional settings: OIDC_PROVIDER_NAME, OIDC_SCOPES, OIDC_PROMPT, OIDC_TOKEN_AUTH_METHOD, OIDC_ENDPOINT_HOSTS and OIDC_SECOND_FACTOR_AT_PROVIDER. The operations guide's Single sign-on section lists each."
       ]
     },
     {
@@ -109,7 +109,7 @@
       "items": [
         {
           "label": "Unlink",
-          "description": "Shown while linked. Confirm it is you, then select Unlink. The provider no longer signs you in; sign in with your password. Sessions already open stay open until they end. The link is kept, marked ended, and you can link again later. If the link changed while the page was open (someone ended it, or it was replaced), the unlink is refused with The link changed while this page was open. Look at it again and start again."
+          "description": "Shown while linked. Confirm it is you, then select Unlink. The provider no longer signs you in; sign in with your password. Sessions already open stay open until they end. The link is kept, marked ended, and you can link again later. If the link was ended while the page was open, nothing is unlinked and nothing else starts: the page says The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on. and offers Link your account. If it was replaced by a new link, the unlink is refused with The link changed while this page was open. Look at it again and start again., and the page is drawn again for the new link."
         },
         {
           "label": "Unlinked by an administrator",
@@ -141,13 +141,15 @@
         "The account's authenticator app is asked for after it, as after a password, unless the deployment set OIDC_SECOND_FACTOR_AT_PROVIDER to true. In that case you are not asked here, and the laboratory's second-factor rule does not hold such a session. Otherwise the rule applies as after a password: an account it covers with no app is sent to Set up a second sign-in factor.",
         "The session follows the session limits, and appears on Where you are signed in and in Sign-in history. Sign-in history names how you signed in: Single sign-on, Single sign-on and authenticator app, Single sign-on and recovery code, or Single sign-on with the provider's second factor.",
         "If the account's password was marked as compromised, a sign-in through the provider reaches only Choose a new password. Pages that ask you to confirm it is you still ask for your password.",
-        "An identity that is not linked to an active staff account, a deactivated account and an account that is no longer staff all get the same message, which names no account: Single sign-on did not sign you in. Sign in with your password, and link your account under Single sign-on in the account menu, or ask your laboratory's administrator. For a linked account that was deactivated or is no longer staff, the refusal is kept in its Sign-in history as Sign-in refused (Account deactivated, or Single sign-on not accepted for the account) and in its audit history."
+        "An identity that is not linked to an active staff account, a deactivated account and an account that is no longer staff all get the same message, which names no account: Single sign-on did not sign you in. Sign in with your password, and link your account under Single sign-on in the account menu, or ask your laboratory's administrator. For a linked account that was deactivated or is no longer staff, the refusal is kept in its Sign-in history as Sign-in refused (Account deactivated, or Single sign-on not accepted for the account) and in its audit history.",
+        "From a session that signed in through the provider, setting a password, adding or removing an authenticator app and seeing or renewing recovery codes first ask for your password or a code from your authenticator app again (unless you gave one in this browser in the last 5 minutes). Changing your password asks for the current one, as always. An account with neither a password nor an authenticator app cannot change them from such a session: you are told to ask your laboratory's administrator to reset your password.",
+        "A staff account with no laboratory role can link and sign in this way too, as it can with a password; signing in through the provider gives it nothing a password sign-in would not."
       ]
     },
     {
       "title": "Rules and records",
       "paragraphs": [
-        "Linking, unlinking, each sign-in through the provider and each refused one are audit events on the account, with the link and the provider's issuer. They never hold your details at the provider, a token or the code. An unlinked link is kept with when it ended: the database refuses to delete a link or change who it links.",
+        "Linking, unlinking, each sign-in through the provider and each refused sign-in of a linked account are audit events on the account, with the link and the provider's issuer. An identity at the provider that is linked to no account names no account: its refusal is written only to the sign-in log. They never hold your details at the provider, a token or the code. An unlinked link is kept with when it ended: the database refuses to delete a link or change who it links.",
         "A sign-in through the provider does not count toward the failed sign-in limit, because nothing is typed there that could be guessed. Starting one is limited like the sign-in form's request limit (Too many sign-in attempts. Wait a minute, then try again.), and the authenticator code asked for afterwards counts as at a password sign-in.",
         "Linking and unlinking are refused when the database is not in the isolation the application requires (Single sign-on can be changed only at READ COMMITTED.), which is a deployment fault to report to your administrator."
       ]

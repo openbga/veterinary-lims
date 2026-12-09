@@ -77,7 +77,7 @@
       "items": [
         {
           "label": "Unlink",
-          "description": "After you confirm it is you, ends the account's link, records an audit event on the account with your reason, adds an entry to the account's History, and returns to the account's page with a message that the provider no longer signs the account in and that open sessions stay open. It is refused when the link shown is not the open one any more (The link changed while this page was open. Look at it again and start again.) or when the account is no longer linked (The account is not linked to single sign-on.); the page then shows the link as it is now. A request from an account that is not an active superuser with staff status is refused."
+          "description": "After you confirm it is you, ends the account's link, records an audit event on the account with your reason, adds an entry to the account's History, and returns to the account's page with a message that the provider no longer signs the account in and that open sessions stay open. It is refused when the link shown is not the open one any more (The link changed while this page was open. Look at it again and start again.); the page is then drawn again for the account's link as it is now, with the reason you typed kept, so selecting Unlink again ends the link shown. When no link is left, the page says The account is not linked to single sign-on. and shows the reason you typed, with nothing to send. A request from an account that is not an active superuser with staff status is refused."
         },
         {
           "label": "Back to the account",
@@ -90,7 +90,7 @@
       "paragraphs": [
         "Single sign-on field on the account page: shown for a staff account (not a client portal account and not the Scheduled jobs account, which shows a dash) while the deployment has set up single sign-on. It says Not linked, or Linked to the identity at the provider on the date it was made, with the date of the last sign-in with it or not yet, and the Unlink link. A link made with a provider the laboratory no longer uses says that it was made with another provider and signs nothing in.",
         "Only the person links their own account, after confirming it is them. No administrator can link someone else's account, and the provider never links an account by matching an email address: the link is the provider's issuer and subject. One identity links to one account and one account to one identity.",
-        "Linking, unlinking, each sign-in through single sign-on and each refused one are audit events on the account, with the link and the provider's issuer and never the person's details at the provider. An ended link is kept, and the database refuses to delete a link or change who it links."
+        "Linking, unlinking, each sign-in through single sign-on and each refused sign-in of a linked account are audit events on the account, with the link and the provider's issuer and never the person's details at the provider. An identity at the provider linked to no account names no account: its refusal is written only to the sign-in log. An ended link is kept, and the database refuses to delete a link or change who it links."
       ]
     }
   ],

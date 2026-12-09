@@ -77,7 +77,7 @@
         },
         {
           "label": "Sign in with <provider>",
-          "description": "Shown under or, as the first button, only while the deployment has set up single sign-on (OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET); the name is the laboratory's provider name, single sign-on when none was set. Without that setup there is no button and its address answers as not found. It leaves for the provider, which always asks you to sign in there; you come back signed in when your identity is linked to an active staff account, and go to the page you were opening or the dashboard."
+          "description": "Shown under or, as the first button, only while the deployment has set up single sign-on (OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET); the name is the laboratory's provider name, single sign-on when none was set. Without that setup there is no button and its address answers as not found. It leaves for the provider, which asks you to sign in there again unless the laboratory has set it to let a sign-in you already have there count (OIDC_PROMPT); you come back signed in when your identity is linked to an active staff account, and go to the page you were opening or the dashboard."
         }
       ]
     },

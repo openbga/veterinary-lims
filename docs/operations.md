@@ -187,11 +187,16 @@ addresses answer as not found. The public demonstration has no provider.
 
 To turn it on, register the application at the provider as a confidential client that uses the
 authorization code flow with PKCE (S256), with the redirect address
-`https://<your host>/accounts/single-sign-on/callback/`, and set:
+`<public address>/accounts/single-sign-on/callback/`, and set the settings below. The public
+address is the one emailed links use: `PUBLIC_URL`, else Render's `RENDER_EXTERNAL_URL`, else the
+first host in `ALLOWED_HOSTS` that is not a local one, over https. The redirect address is the same
+whichever of the deployment's host names a browser used, so set `PUBLIC_URL` to the address people
+use: a sign-in or a link started on another host name returns to the public address, where that
+browser's session is not, and is refused as expired.
 
 | Setting | Meaning |
 | --- | --- |
-| `OIDC_ISSUER` | The provider's issuer address, exactly as its discovery document states it: https, no query or fragment (plain http only on localhost) |
+| `OIDC_ISSUER` | The provider's issuer address, exactly as its discovery document states it: https, written in URL characters, no query or fragment. Plain http is accepted only on this machine's loopback address (`localhost`, `127.0.0.1`) and only with `DEBUG` on, for a developer's own provider; with `DEBUG` off it stops start-up |
 | `OIDC_CLIENT_ID` | The client identifier the provider issued |
 | `OIDC_CLIENT_SECRET` | The client secret. Keep it in the host's secret settings, never in a file in Git. The application never shows, logs or records it in the audit history |
 | `OIDC_PROVIDER_NAME` | The name on the button, "Sign in with <name>" (default "single sign-on") |
@@ -204,12 +209,17 @@ authorization code flow with PKCE (S256), with the redirect address
 The application reads the provider's discovery document from
 `<issuer>/.well-known/openid-configuration` once a process and again after a day, and its keys when
 a token names a key it has not seen. The document must name `OIDC_ISSUER` as its issuer, and every
-endpoint must be https on the issuer's host or on a host listed in `OIDC_ENDPOINT_HOSTS`. Each
-request waits at most 10 seconds and never follows a redirect; after a failure the provider is not
-asked again for 30 seconds. Restart the application after changing any of these settings. ID tokens
-must be signed with an asymmetric algorithm (RS256 and the like); HS256 and unsigned tokens are
-refused. Behind a reverse proxy, the redirect address is built from the request's host and scheme,
-so `ALLOWED_HOSTS` and `SECURE_PROXY_SSL_HEADER` must be right for it to match the one registered.
+endpoint (authorization, token, keys) must be https, also on loopback and on a host listed in
+`OIDC_ENDPOINT_HOSTS`, on the issuer's host or such a host; only a plain http loopback issuer with
+`DEBUG` on may have plain http loopback endpoints. Each request to the provider (discovery, keys,
+the token) takes at most 10 seconds in all, connecting, waiting for the answer and reading it, reads
+an uncompressed answer of at most 1 MiB and never follows a redirect. No answer in time, no
+connection, a redirect, a server error (5xx) or a larger answer means the provider is unavailable:
+the person is told single sign-on is not available right now, the sign-in log records
+`signin.sso_unavailable`, and the provider is not asked again for 30 seconds. Restart the
+application after changing any of these settings. ID tokens must be signed with an asymmetric
+algorithm (RS256 and the like); HS256 and unsigned tokens are refused, as is a subject that is not 1
+to 255 ASCII characters.
 
 Each staff member links their own account on Single sign-on in the account menu, after confirming
 it is them; nobody can link another person's account, and no account is created, changed or given
@@ -298,8 +308,13 @@ a new password (`signout.new_password`), the person from another of their sessio
 (`signout.signed_out_elsewhere`), a superuser (`signout.administrator`) and a password marked as
 compromised (`signout.password_compromised`). For single sign-on it records an answer from the
 provider that was not accepted or an identity that signs nothing in (`signin.sso_refused`, with a
-fixed word for why) and a provider that could not be used (`signin.sso_unavailable`), never a token,
-a code or anything the provider says about the person. Treat usernames as personal data. Set access and
+fixed word for why) and a provider that could not be used (`signin.sso_unavailable`, with the
+step). Under the product's logging configuration (`config/logging.py`) no log line holds a token, a
+code, the PKCE verifier or anything the provider says about the person: Authlib's exchange logging
+is switched off whatever level is set, and Django's `django` loggers stay at INFO, so the SQL Django
+logs only at DEBUG with `DEBUG` on, which a release refuses (`check --deploy`), is not written. A
+deployment that raises those loggers to DEBUG writes what the database is sent, the identity at the
+provider among it. Treat usernames as personal data. Set access and
 retention limits for platform and proxy logs too. Keep credentials, bodies, URLs carrying tokens
 and personal data out of operational logs.
 
