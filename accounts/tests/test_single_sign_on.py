@@ -16,7 +16,7 @@ from accounts.models import AccountSession, SignInEvent, SignInFactor, SingleSig
 from core.models import AuditEvent
 
 from .conftest import PASSWORD
-from .oidc_provider import CLIENT_ID, CLIENT_SECRET, Provider
+from .oidc_provider import CLIENT_ID, CLIENT_SECRET
 from .test_confirm_identity import code_for
 
 pytestmark = pytest.mark.django_db
@@ -35,31 +35,6 @@ def fresh_limits(settings):
     cache.clear()
     yield
     cache.clear()
-
-
-@pytest.fixture
-def provider(settings):
-    with Provider() as running:
-        settings.SINGLE_SIGN_ON = True
-        settings.OIDC_ISSUER = running.issuer
-        settings.OIDC_CLIENT_ID = CLIENT_ID
-        settings.OIDC_CLIENT_SECRET = CLIENT_SECRET
-        settings.OIDC_PROVIDER_NAME = "Example Identity"
-        settings.OIDC_SCOPES = ["openid", "profile", "email"]
-        settings.OIDC_TOKEN_AUTH_METHOD = "client_secret_basic"
-        settings.OIDC_PROMPT = "login"
-        settings.OIDC_ENDPOINT_HOSTS = []
-        settings.OIDC_SECOND_FACTOR_AT_PROVIDER = False
-        running.next_subject = SUBJECT
-        running.claims[SUBJECT] = {"preferred_username": "pat.example"}
-        sso.reset()
-        yield running
-        sso.reset()
-
-
-@pytest.fixture
-def staff(make_user):
-    return make_user("quillon-owner", "technologist")
 
 
 def at_provider(url):

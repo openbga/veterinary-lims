@@ -149,7 +149,7 @@ NOT_SIGNED_IN = (
     "Single sign-on in the account menu, or ask your laboratory's administrator."
 )
 ALREADY_LINKED = "Your account is already linked. Unlink it first."
-NOT_LINKED = "Your account is not linked."
+NOT_LINKED = "The account is not linked to single sign-on."
 LINKED_ELSEWHERE = "That identity at {provider} is already linked to another account here."
 NOT_YOURS = "Linking was started in another session or for another account. Start again."
 STAFF_ONLY = "Single sign-on is for laboratory staff accounts."
