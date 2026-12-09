@@ -186,7 +186,10 @@ def correct_derived_specimen(
             )
             if earlier is not None:
                 raise ValidationError(
-                    {"made_on": f"{earlier.code} was made from this specimen on {earlier.made_on}."}
+                    {
+                        "made_on": f"{earlier.display_code} was made from this specimen "
+                        f"on {earlier.made_on}."
+                    }
                 )
         refuse_change_with_orders(
             specimen, stored_subject=before["subject"], stored_type=before["specimen_type"]

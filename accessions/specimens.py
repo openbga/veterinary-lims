@@ -767,7 +767,7 @@ def follow_accession_correction(*, actor, accession, before, reason):
         if earlier is not None:
             raise ValidationError(
                 {
-                    "received_at": f"Specimen {earlier.code} was made on {earlier.made_on}, "
+                    "received_at": f"{earlier.display_code} was made on {earlier.made_on}, "
                     "before this day of receipt. Correct the date first."
                 }
             )
