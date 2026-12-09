@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'turnaround:monthly' %}">Monthly turnaround</a>
+{% if can_manage %}<a class="btn btn-outline-secondary" href="{% url 'turnaround:settings' %}">Turnaround settings</a>{% endif %}
+{% endblock %}
+{% block content %}
+<p class="vr-muted">Due dates use the current working days, holidays and target for the test ordered. Today is {{ today|date:"Y-m-d" }} in the laboratory.{% if page_obj.0.uses_demo_calendar %} The calendar includes demonstration holidays.{% endif %}</p>
+{% panel title="Open orders" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter open orders" grid="turnaround.worklist" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No open orders match these filters" empty_title="No open orders" empty_body="Orders appear after a test has been ordered on a specimen." %}
+  <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="turnaround.worklist" data-vr-grid-version="1" aria-label="Open orders">
+    <thead><tr>
+      {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+      {% sort_header label="Due date" asc="due" desc="-due" col="due" %}
+      {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+      {% sort_header label="Section" asc="section" desc="-section" col="section" %}
+      {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
+      {% sort_header label="Priority" asc="queue" desc="-queue" col="queue" %}
+      <th scope="col" data-vr-col="target" data-vr-col-label="Target" data-vr-col-priority="low">Target</th>
+    </tr></thead>
+    <tbody>{% for order in page_obj %}<tr>
+      <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:order-detail' order.pk %}">{{ order.accession.number }}</a></th>
+      <td><div>{% if order.due_day %}{{ order.due_day|date:"Y-m-d" }} {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}No due date{% endif %}</div></td>
+      <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+      <td>{{ order.test.section.name }}</td>
+      <td class="vr-id">{{ order.specimen.code }}</td>
+      <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+      <td>{% if order.target_days is not None %}{{ order.target_days }} business day{{ order.target_days|pluralize }}{% else %}No target{% endif %}{% if order.is_demo_target %} · Demonstration value{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

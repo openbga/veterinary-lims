@@ -1,0 +1,67 @@
+{
+  "id": "turnaround-settings",
+  "routes": [
+    "turnaround:settings"
+  ],
+  "title": "Turnaround settings",
+  "purpose": "Supervisors and administrators keep the laboratory's working week, holidays and numeric test targets here. Review previous settings and reasons under History.",
+  "summary": "Supervisors and administrators keep the laboratory's working week, holidays and numeric test targets here. Review previous settings and reasons under History.",
+  "tasks": [
+    {
+      "title": "Change the calendar",
+      "steps": [
+        "Choose [[Edit working days]] to set the weekly schedule.",
+        "Choose [[Add holiday]] for a closed date, or select an existing holiday to correct it."
+      ]
+    },
+    {
+      "title": "Set a test's target",
+      "steps": [
+        "Under [[Test targets]], select the test's name.",
+        "Enter its target in business days and save."
+      ]
+    },
+    {
+      "title": "Review changes",
+      "steps": [
+        "In [[History]], read the previous and new values, the person who saved them and the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The initial week is Monday to Friday. A new laboratory starts without holidays or numeric targets.",
+    "Calendar and target changes apply immediately to open orders and earlier months' counts.",
+    "Each test's code keeps its target when the catalog gives the test a new revision."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Working days and Edit working days",
+          "description": "Shows the weekdays counted before holiday exclusions. Open Edit working days to change them."
+        },
+        {
+          "label": "Holidays and Add holiday",
+          "description": "Each row shows the name, date and Active or Retired status. Select the name to edit the date, wording or status. Only active holidays are excluded. Demonstration values are labelled."
+        },
+        {
+          "label": "Test targets",
+          "description": "Select a test's name to change its target. Each row shows its immutable catalog code and either the numeric business-day target or No target. Retired tests retain their targets."
+        },
+        {
+          "label": "History",
+          "description": "Lists changes in time order, including the old and new values, who made the change, when it was saved and the reason when one was given."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/settings.html"
+  ]
+}

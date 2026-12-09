@@ -1,0 +1,70 @@
+{
+  "id": "turnaround-holiday-form",
+  "routes": [
+    "turnaround:holiday-create",
+    "turnaround:holiday-edit"
+  ],
+  "title": "Add or edit a holiday",
+  "purpose": "Add a day the laboratory will be closed. Correct the date or name of an existing holiday, or retire it when it should count as a normal working day again.",
+  "summary": "Add a day the laboratory will be closed. Correct the date or name of an existing holiday, or retire it when it should count as a normal working day again.",
+  "tasks": [
+    {
+      "title": "Add a closure",
+      "steps": [
+        "Enter the [[Date]] and [[Holiday name]].",
+        "Select [[Add holiday]]."
+      ]
+    },
+    {
+      "title": "Correct or retire a holiday",
+      "steps": [
+        "Change its [[Date]] or [[Holiday name]], or clear [[Active holiday]] to retire it.",
+        "Enter a [[Reason for change]], then select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can save these settings.",
+    "The change and its reason are recorded together in History.",
+    "If someone saves a change first, review their change before trying again. Typing restored after a session limit is still checked against the version you opened."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Date",
+          "description": "The laboratory's local calendar day. A date may have only one active holiday."
+        },
+        {
+          "label": "Holiday name",
+          "description": "Up to 120 characters. A new holiday starts active. A demonstration holiday is marked on its edit page and in settings."
+        },
+        {
+          "label": "Active holiday",
+          "description": "On an existing holiday, clear to retire it or select to restore it. A retired holiday stays in the list and its history is kept."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Explain the correction without personal or contact details. The explanation stays in History with your account and the time."
+        },
+        {
+          "label": "Add holiday",
+          "description": "Creates an active holiday with its name and date and returns to settings. An existing active holiday on that date prevents the save."
+        },
+        {
+          "label": "Save changes and Cancel",
+          "description": "Save changes records the update and returns to Turnaround settings. Cancel returns without saving. If validation fails, correct the highlighted fields. An unchanged or stale submission leaves the setting as it was."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/form.html"
+  ]
+}

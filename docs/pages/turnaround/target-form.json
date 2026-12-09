@@ -1,0 +1,61 @@
+{
+  "id": "turnaround-target-form",
+  "routes": [
+    "turnaround:target-edit"
+  ],
+  "title": "Edit target",
+  "purpose": "Set the whole number of working days allowed for the test code shown above the form. Leave the target empty when its orders should have no due date.",
+  "summary": "Set the whole number of working days allowed for the test code shown above the form. Leave the target empty when its orders should have no due date.",
+  "tasks": [
+    {
+      "title": "Set a numeric target",
+      "steps": [
+        "Check the test code and enter a whole number in [[Business days]].",
+        "To correct a saved target, enter a [[Reason for change]]. Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Remove a target",
+      "steps": [
+        "Clear [[Business days]].",
+        "Enter a [[Reason for change]], then select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can save these settings.",
+    "The change and its reason are recorded together in History.",
+    "If someone saves a change first, review their change before trying again. Typing restored after a session limit is still checked against the version you opened."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Business days",
+          "description": "An integer from 0 to 32767. For a positive target the first day counted is the first working day after receipt. Zero means the first working day on or after receipt. An empty box removes a saved target."
+        },
+        {
+          "label": "Test code",
+          "description": "The target applies to the test code on an order's frozen revision. Catalog wording for submitters is kept separately. A test can have one numeric target. A demonstration target is labelled."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Optional for the first target, required to change or clear a saved target. Keep personal and contact details out of the reason."
+        },
+        {
+          "label": "Save changes and Cancel",
+          "description": "Save changes records the update and returns to Turnaround settings. Cancel returns without saving. If validation fails, correct the highlighted fields. An unchanged or stale submission leaves the setting as it was."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/form.html"
+  ]
+}
