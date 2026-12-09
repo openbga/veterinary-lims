@@ -50,6 +50,8 @@ FORM_SURFACES = {
     "accessions:specimen-correct": "lg",
     "accessions:rejection-reason-create": "lg",
     "accessions:rejection-reason-edit": "lg",
+    "accessions:order-add": "lg",
+    "accessions:order-cancel": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

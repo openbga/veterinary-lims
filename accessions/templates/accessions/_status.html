@@ -1,4 +1,4 @@
 {% load ui %}{% comment %}
-An accession's status as a pill (docs/ui-standards.md section 8): Received is info, Cancelled is
-neutral. Parameters: accession; plain (truthy in a table cell or the page's key facts).
-{% endcomment %}{% if accession.status == "cancelled" %}{% status label=accession.get_status_display tone="neutral" plain=plain %}{% else %}{% status label=accession.get_status_display tone="info" plain=plain %}{% endif %}
+An accession's status as a pill (docs/ui-standards.md section 8): Received is info, In progress
+is progress, Cancelled is neutral. Parameters: accession; plain (truthy in a table cell or the page's key facts).
+{% endcomment %}{% if accession.status == "cancelled" %}{% status label=accession.get_status_display tone="neutral" plain=plain %}{% elif accession.status == "in_progress" %}{% status label=accession.get_status_display tone="progress" plain=plain %}{% else %}{% status label=accession.get_status_display tone="info" plain=plain %}{% endif %}

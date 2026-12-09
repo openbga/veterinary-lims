@@ -1,0 +1,36 @@
+{% load ui %}{% comment %}
+The Orders panel of an accession's page or a specimen's page: each order with its specimen (on the
+accession's page), test, priority, who asked, whether it was ordered outside the catalog's rule,
+and its status. Context (accessions.order_views.order_panel or specimen_order_panel, in the page's
+reading): orders, can_order, can_cancel_orders; on the accession's page accession and
+orderable_specimens (each specimen that may take tests gets an Order tests link); on a specimen's
+page specimen. on_specimen is truthy on a specimen's page.
+{% endcomment %}
+{% if can_order and on_specimen %}{% url 'accessions:order-add' specimen.pk as add_url %}{% endif %}
+{% panel title="Orders" heading_id="orders-heading" count=orders|length table=True class="mb-3" %}
+  {% fill actions %}{% if add_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Order tests</a>{% endif %}{% endfill %}
+  {% if not on_specimen and can_order and orderable_specimens %}
+  <div class="d-flex flex-wrap gap-2" role="group" aria-label="Order tests on a specimen">
+    {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id">{{ candidate.code }}</span></a>{% endfor %}
+  </div>
+  {% endif %}
+  <p class="vr-muted small">Tests are ordered on an accepted specimen. An order is cancelled with a reason before its results are entered.</p>
+  {% if on_specimen %}{% firstof "Order the tests the submitter asked for, or the laboratory needs, on this specimen." as empty_body %}{% else %}{% firstof "Order tests on each accepted specimen: the submitter's request, or what the laboratory needs." as empty_body %}{% endif %}
+  {% list_results items=orders empty_title="No tests ordered yet" empty_body=empty_body action_url=add_url action_label="Order tests" %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="orders-heading">
+      <thead><tr><th scope="col">Test</th>{% if not on_specimen %}<th scope="col">Specimen</th>{% endif %}<th scope="col">Priority</th><th scope="col">Asked for by</th><th scope="col">Ordered</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <th scope="row"><div><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</div></th>
+          {% if not on_specimen %}<td><span class="vr-id">{{ order.specimen.code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
+          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td>{% if order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>
+          <td class="vr-nowrap"><time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{% include "accessions/_order_status.html" with plain=True %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}

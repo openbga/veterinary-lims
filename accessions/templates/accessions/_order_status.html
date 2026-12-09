@@ -1,0 +1,5 @@
+{% load ui %}{% comment %}
+An order's status as a pill (docs/ui-standards.md section 8): Ordered is info, In progress is
+progress, Complete is hold (waiting for review), Reviewed is success, Cancelled is neutral.
+Parameters: order; plain (truthy in a table cell or the page's key facts).
+{% endcomment %}{% if order.status == "cancelled" %}{% status label=order.get_status_display tone="neutral" plain=plain %}{% elif order.status == "in_progress" %}{% status label=order.get_status_display tone="progress" plain=plain %}{% elif order.status == "complete" %}{% status label=order.get_status_display tone="hold" plain=plain %}{% elif order.status == "reviewed" %}{% status label=order.get_status_display tone="success" plain=plain %}{% else %}{% status label=order.get_status_display tone="info" plain=plain %}{% endif %}

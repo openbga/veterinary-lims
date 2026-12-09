@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Cancel an order with a reason, before its results are entered. It keeps what was ordered and is
+not changed after; the test may be ordered again on the specimen. Context: form
+(accessions.order_forms.CancelOrderForm), order (with its accession, specimen and frozen
+revision), submit_label, crumbs, cancel_url, keep, keep_id.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=True keep=keep keep_id=keep_id %}
+  <fieldset class="vr-form-section">
+    <legend>Cancel order</legend>
+    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span> keeps what was ordered and is not changed after. The test can be ordered on the specimen again.</p>
+    {{ form.reason.as_field_group }}
+  </fieldset>
+  {{ form.expected_revision }}
+{% endform_page %}
+{% endblock %}
