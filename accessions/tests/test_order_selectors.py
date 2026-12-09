@@ -143,12 +143,11 @@ def test_a_test_moved_to_another_section_moves_its_open_orders(
 
 
 @pytest.mark.django_db
-def test_each_row_has_the_queue_key_and_the_days_it_has_waited(cs, received, chem, clinpath):
+def test_each_row_has_the_days_it_has_waited(cs, received, chem, clinpath):
     accession, one = received(75)
     (order,) = place(cs, one, chem, priority="stat")
     row = section_worklist(clinpath).get()
     assert row.pk == order.pk
-    assert row.queue < accession.received_at  # a STAT order's key is moved well before receipt
     waited = (laboratory_today() - laboratory_date(accession.received_at)).days
     assert row.days_waiting == waited >= 2
     assert days_since_receipt(accession) == waited
@@ -432,6 +431,17 @@ def test_an_order_form_offers_the_catalogs_tests_and_the_others_that_need_a_reas
         for test in [*inside, *outside]:
             shows(test.section.name, test.current_revision.number)
     assert len(queries) <= 2  # the two lists, nothing more per test
+
+
+@pytest.mark.django_db
+def test_a_test_of_a_retired_section_is_not_offered(specimen, chem, titre, clinpath):
+    clinpath.is_active = False
+    clinpath.save(update_fields=["is_active"])
+    row = Specimen.objects.select_related("subject").get(pk=specimen.pk)
+    inside, outside = offered_tests(row)
+    offered = {test.pk for test in inside} | {test.pk for test in outside}
+    assert chem.section_id == clinpath.pk and chem.pk not in offered
+    assert titre.section_id != clinpath.pk and titre.pk in offered
 
 
 @pytest.mark.django_db

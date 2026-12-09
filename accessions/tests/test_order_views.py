@@ -25,6 +25,7 @@ from accessions.order_forms import (
     SHOWN_STALE,
     OrderTestsForm,
     WorklistFilter,
+    claim_digest,
 )
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_permissions import CANCEL_ROLES, ORDER_ROLES
@@ -345,11 +346,16 @@ def test_the_form_offers_inside_tests_as_boxes_and_the_others_in_the_other_list(
     assert offered_boxes(page) == {lab.chem.pk, lab.hw.pk}
     assert other_options(page) == {lab.bvdv.pk, lab.cbc.pk}
     assert 'name="outside_reason"' in page and 'name="priority"' in page
-    assert hidden(page, "expected_revision") == str(specimen.revision)
     claim = signing.loads(hidden(page, "shown"), salt=SHOWN_SALT)
     assert claim == {
-        str(test.pk): test.current_revision.number for test in (lab.chem, lab.hw, lab.bvdv, lab.cbc)
+        "s": specimen.revision,
+        "t": {
+            str(test.pk): test.current_revision.number
+            for test in (lab.chem, lab.hw, lab.bvdv, lab.cbc)
+        },
     }
+    # The revision posted is the digest of that claim: what a kept copy keeps (accounts.kept).
+    assert hidden(page, "expected_revision") == str(claim_digest(claim))
     # Nothing is ordered yet, so the intro names no test already ordered.
     assert "so not offered again: <span" not in page
 
@@ -586,10 +592,18 @@ def test_a_missing_or_forged_claim_saves_nothing(client, cs, specimen, lab, toke
     assert OrderedTest.objects.count() == 0
 
 
+def signed_claim(specimen, tests):
+    """A claim signed as the form signs it, with the digest the form posts beside it."""
+    claim = {"s": specimen.revision, "t": {str(pk): number for pk, number in tests.items()}}
+    return {
+        "shown": signing.dumps(claim, salt=SHOWN_SALT),
+        "expected_revision": str(claim_digest(claim)),
+    }
+
+
 def test_a_claim_with_no_entry_for_the_chosen_test_saves_nothing(client, cs, specimen, lab):
     client.force_login(cs)
-    token = signing.dumps({str(lab.chem.pk): lab.chem.current_revision.number}, salt=SHOWN_SALT)
-    claim = {**drawn(client, specimen), "shown": token}
+    claim = signed_claim(specimen, {lab.chem.pk: lab.chem.current_revision.number})
     response = client.post(order_url(specimen), order_data(claim, tests=[lab.hw]))
     page = response.content.decode()
     assert response.status_code == 200
@@ -609,8 +623,7 @@ def test_a_claim_signed_for_something_else_saves_nothing(client, cs, specimen, l
 def test_a_claim_of_a_revision_other_than_the_current_one_is_refused(client, cs, specimen, lab):
     client.force_login(cs)
     old = lab.hw.current_revision.number - 1
-    token = signing.dumps({str(lab.hw.pk): old}, salt=SHOWN_SALT)
-    claim = {**drawn(client, specimen), "shown": token}
+    claim = signed_claim(specimen, {lab.hw.pk: old})
     response = client.post(order_url(specimen), order_data(claim, tests=[lab.hw]))
     assert TEST_CHANGED.format(name="Heartworm antigen") in response.content.decode()
     assert OrderedTest.objects.count() == 0
@@ -1229,9 +1242,11 @@ def test_the_order_form_offers_the_specimens_tests_and_keeps_the_chosen_one_afte
     keeper, specimen, lab
 ):
     form = OrderTestsForm(specimen=specimen)
+    form.offer(specimen)
     assert set(form.fields["tests"].queryset) == {lab.chem, lab.hw}
     assert set(form.fields["other_tests"].queryset) == {lab.bvdv, lab.cbc}
-    assert form.initial["expected_revision"] == specimen.revision
+    claim = signing.loads(form.claim_token, salt=SHOWN_SALT)
+    assert form.initial["expected_revision"] == claim_digest(claim)
     update_test(
         actor=keeper,
         test_id=lab.cbc.pk,
@@ -1242,12 +1257,15 @@ def test_the_order_form_offers_the_specimens_tests_and_keeps_the_chosen_one_afte
     posted = QueryDict(mutable=True)
     posted.setlist("other_tests", [str(lab.cbc.pk)])
     bound = OrderTestsForm(posted, specimen=specimen)
+    bound.offer(specimen)
     assert lab.cbc.pk in {pk for pk, _label in bound.fields["other_tests"].widget.choices if pk}
 
 
 def test_the_order_form_lists_codes_already_ordered(cs, specimen, lab):
     place(cs, specimen, lab.hw, lab.chem)
-    assert OrderTestsForm(specimen=specimen).ordered_codes() == ["CHEM", "HW-AG"]
+    form = OrderTestsForm(specimen=specimen)
+    form.offer(specimen)
+    assert form.ordered_codes() == ["CHEM", "HW-AG"]
 
 
 def test_the_worklist_filter_accepts_known_choices_only():
