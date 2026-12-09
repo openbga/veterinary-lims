@@ -33,6 +33,10 @@ def _in_thread(pool, work):
     return pool.submit(run)
 
 
+def _shown(site):
+    return [site.name, site.premises_number, site.location_identifier]
+
+
 def _is_deadlock(error):
     return getattr(error.__cause__, "sqlstate", None) == "40P01"
 
@@ -56,6 +60,7 @@ def test_premises_operations_at_once_never_deadlock(make_user, clinic, farm, rex
         submitter_id=clinic.pk,
         owner=farm.pk,
         collection_premises=sites[0].pk,
+        premises_shown=_shown(sites[0]),
         animals=[rex.pk],
         collected_on=today,
         route="courier",
@@ -72,6 +77,7 @@ def test_premises_operations_at_once_never_deadlock(make_user, clinic, farm, rex
                 submitter_id=clinic.pk,
                 owner=farm.pk,
                 collection_premises=site.pk,
+                premises_shown=_shown(site),
                 animals=[rex.pk],
                 collected_on=today,
                 route="courier",
@@ -83,7 +89,12 @@ def test_premises_operations_at_once_never_deadlock(make_user, clinic, farm, rex
                 accession_id=accession.pk,
                 expected_revision=accession.revision,
                 reason="Premises as written on the form",
-                collection_premises=rng.choice([site.pk, None]),
+                **rng.choice(
+                    [
+                        {"collection_premises": site.pk, "premises_shown": _shown(site)},
+                        {"collection_premises": None},
+                    ]
+                ),
             )
         elif kind == "owner":
             accession = Accession.objects.order_by("?").first() or first

@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.db.models import Q
 from django.forms.utils import ErrorDict, ErrorList
 from django.utils import timezone
@@ -14,7 +15,8 @@ from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .selectors import animal_option, offered_animals
-from .services import PREMISES_NOT_OFFERED
+from .services import PREMISES_NOT_OFFERED, PREMISES_SHOWN_MISSING
+from .specimen_forms import ShownInput
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 DATETIME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
@@ -182,8 +184,19 @@ def receiver_choices(field, current=None):
     )
 
 
+PREMISES_SALT = "accessions.details-form.premises"
+
+
 class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
-    """The accession's details, for a submitter (and owner organization) already chosen."""
+    """The accession's details, for a submitter (and owner organization) already chosen.
+
+    The form carries a signed claim of the collection premises it offered (`premises_claim`): each
+    site's name, premises identification number and location identifier as drawn, worked out when
+    the page is drawn whatever was posted. On a post it gives the service those of the premises
+    chosen (`premises_shown`), which accessions.services compares under lock, since the report
+    prints them."""
+
+    premises_claim = forms.CharField(required=False, widget=forms.HiddenInput)
 
     received_by = StaffChoiceField(
         empty_label="Choose who received it",
@@ -299,9 +312,64 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         receiver_choices(self.fields["received_by"], stored and stored.received_by_id)
         if stored is not None:
             self.fields["received_at"].stored = stored.received_at
+        self.fields["premises_claim"].widget = ShownInput(self.premises_token)
+        self.premises_shown = None
         if owner is not None:
             self.fields.pop("owner_name")  # the owner organization is named instead
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
+
+    # --- The claim of the premises the form shows ---
+
+    def _claim_key(self):
+        """What the claim belongs to: this accession, or a receipt of these organizations."""
+        if self.instance.pk:
+            return ["c", self.instance.pk]
+        return ["r", self.submitter.pk, self.owner.pk if self.owner is not None else None]
+
+    def premises_token(self):
+        offered = self.fields["collection_premises"].queryset
+        return signing.dumps(
+            {
+                "k": self._claim_key(),
+                "p": {
+                    str(site.pk): [site.name, site.premises_number, site.location_identifier]
+                    for site in offered
+                },
+            },
+            salt=PREMISES_SALT,
+            compress=True,
+        )
+
+    def _posted_premises(self):
+        try:
+            claim = signing.loads(self.data.get("premises_claim") or "", salt=PREMISES_SALT)
+        except signing.BadSignature:
+            return None
+        if not isinstance(claim, dict) or claim.get("k") != self._claim_key():
+            return None
+        offered = claim.get("p")
+        return offered if isinstance(offered, dict) else None
+
+    def clean(self):
+        data = super().clean()
+        data.pop("premises_claim", None)
+        chosen = data.get("collection_premises")
+        stored = self.instance.collection_premises_id if self.instance.pk else None
+        if chosen is not None and chosen.pk != stored:
+            offered = self._posted_premises()
+            if offered is None:
+                self.add_error("collection_premises", PREMISES_SHOWN_MISSING)
+            elif str(chosen.pk) not in offered:
+                self.add_error("collection_premises", PREMISES_NOT_OFFERED)
+            else:
+                self.premises_shown = offered[str(chosen.pk)]
+        return data
+
+    def _with_claim(self, data):
+        data.pop("premises_claim", None)
+        if self.premises_shown is not None:
+            data["premises_shown"] = self.premises_shown
+        return data
 
 
 class ReceiveForm(AccessionDetailsForm):
@@ -390,7 +458,7 @@ class ReceiveForm(AccessionDetailsForm):
         ):
             data.pop(name, None)
         data["owner"] = self.owner
-        return data
+        return self._with_claim(data)
 
 
 class CorrectForm(AccessionDetailsForm):
@@ -424,7 +492,7 @@ class CorrectForm(AccessionDetailsForm):
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
 
     def clean(self):
-        data = super().clean()
+        data = super().clean()  # the premises claim (AccessionDetailsForm.clean)
         if data.get("owner") and data.get("owner_name"):
             self.add_error(
                 "owner_name", "Choose an owner organization or write the owner's name, not both."
@@ -435,7 +503,7 @@ class CorrectForm(AccessionDetailsForm):
         data = dict(self.cleaned_data)
         for name in ("expected_revision", "reason"):
             data.pop(name, None)
-        return data
+        return self._with_claim(data)
 
 
 class CancelForm(GroupedForm, StyledForm, forms.Form):
