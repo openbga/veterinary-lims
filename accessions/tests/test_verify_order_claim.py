@@ -49,14 +49,13 @@ def test_order_with_incomplete_or_changed_claim_keeps_choices_and_saves_nothing(
 
 @override_settings(SECRET_KEY="synthetic order review fixture")
 def test_kept_revision_distinguishes_different_catalog_and_specimen_states():
-    # Successive states of one synthetic specimen. Each step advances a catalog
-    # revision. Keep only the set of outputs and never the states that produced them.
-    revisions = {str(test_id): 1 for test_id in range(1, 17)}
-    test_ids = tuple(revisions)
-    states = 262_144
-    distinct = set()
-    for step in range(states):
-        distinct.add(claim_digest({"s": 1, "t": revisions}))
-        revisions[test_ids[step % len(test_ids)]] += 1
-    distinct_count = len(distinct)
-    assert distinct_count == states
+    # Ruled (V-01): these ordinary form changes produce distinct digests. Other claims can collide.
+    revisions = {"1": 1, "2": 1}
+    claims = [
+        {"s": 1, "t": revisions},
+        {"s": 1, "t": {**revisions, "2": 2}},  # one test revised
+        {"s": 2, "t": revisions},  # specimen revised
+        {"s": 1, "t": {**revisions, "3": 1}},  # test added
+        {"s": 1, "t": {"1": 1}},  # test removed
+    ]
+    assert len({claim_digest(claim) for claim in claims}) == len(claims)

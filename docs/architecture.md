@@ -810,14 +810,16 @@ order FOR UPDATE when cancelling, then the tests FOR SHARE in ascending id (the 
 then their sections FOR SHARE (step 5; a test of a retired section takes no new order). The order
 form is drawn in one reading (`core.concurrency.one_reading`): the specimen, the tests offered and
 a signed claim of the specimen's revision and each offered test's revision number, worked out from
-the tests drawn, compared under those locks. The form posts a digest of the claim as its
-`kept_revision`, so typing given back after a session limit is saved only if nothing it was typed
-against changed. The accession's
-status follows its orders from one function, `follow_orders`, called in every order change's
-transaction under the accession's lock: received while no order has results, in progress once one
-has; a change takes a new accession revision and its own audit event. A specimen correction that
-would reject the specimen or change its type or animal is refused while it has an order that is
-not cancelled (`refuse_change_with_orders`).
+the tests drawn. The kept-typing store holds one revision number, so the copy keeps a 31-bit
+digest of the claim as its `kept_revision`. A different digest on recovery flags a stale copy.
+Two different claims can share a digest, in which case recovery misses the change. The service
+still checks the specimen and selected test revisions from the submitted signed claim under lock.
+
+The accession's status follows its orders from one function, `follow_orders`, called in every
+order change's transaction under the accession's lock: received while no order has results, in
+progress once one has; a change takes a new accession revision and its own audit event. A specimen
+correction that would reject the specimen or change its type or animal is refused while it has an
+order that is not cancelled (`refuse_change_with_orders`).
 
 `accessions.order_selectors` gives the next items a section's worklist (`section_worklist`, open
 orders on accessions that are not cancelled, STAT first and then the oldest received, sorted by

@@ -12,9 +12,9 @@ and the claim is worked out from the very tests drawn. The claim (`shown`, signe
 specimen's revision and the revision number of every test offered. `expected_revision` carries a
 digest of that claim (claim_digest), which is what the form names as its `kept_revision`
 (accounts.kept): typing given back after a session limit keeps the digest of the claim it was
-typed against, while the page drawn again signs the claim of the records as they stand, so a save
-of a copy typed against records that changed since is refused as out of date, with the typing kept
-(rule 29). On a post the form gives the service the specimen's revision and the test revisions
+typed against, while the page drawn again signs the claim of the records as they stand. If the
+digests differ, the save is refused as out of date and the typing is kept (rule 29).
+On a post the form gives the service the specimen's revision and the test revisions
 from the claim, which accessions.orders compares under lock. On a post the test fields accept any
 test, so that a test retired or changed since the page was drawn is refused by the service with
 what was typed kept; drawn again, the page carries the claim of what it shows then.
@@ -51,6 +51,8 @@ def claim_digest(claim):
     page), carried as the form's revision so that a kept copy keeps it."""
     text = json.dumps(claim, sort_keys=True, separators=(",", ":"))
     digest = salted_hmac(SHOWN_SALT, text).digest()
+    # The kept-typing store holds one revision number. Different claims can share this 31-bit
+    # digest. The service still checks the revisions from the submitted signed claim under lock.
     return int.from_bytes(digest[:4], "big") % DIGEST_MAX + 1
 
 
