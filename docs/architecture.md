@@ -854,18 +854,23 @@ text before and after.
 `results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
 then locks after `accessions.orders` and into the catalog's order, never going back up either: the
 order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results
-and comment, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
+FOR UPDATE, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
 or ended for one waits), reference intervals read without locks, then units and choice values FOR
-SHARE (step 5). Every save, comment change and completion takes a new order revision, which the
-form carries; the form also claims the revision of each unit and choice value it showed and of the
-comment, compared under those locks for every line given (changed or not) and for a changed
-comment, first and whatever else is wrong (a form the page itself refuses is compared by
-`compare_claims` under the same locks), with every refusal reported together. After a colleague
-changed the comment, the page drawn again holds the comment as it is now in its box and the
-person's own text beside it. The entry page's role check, data and claim come
-from one reading; its form may post as many fields as the order's lines need
+SHARE (step 5). Every save of results and the completion take a new order revision, which the
+entry form carries; the form also claims the revision of each unit and choice value it showed,
+compared under those locks for every line given (changed or not), first and whatever else is
+wrong (the order closed, a line of another test, a form the page itself refuses, compared by
+`compare_claims` under the same locks), with every refusal reported together. A page drawn again
+after a refusal says what changed (the order closed or saved, a unit or value corrected or
+retired, the comment changed) from its own final reading only (`services.from_reading`). The
+comment has its own page and service (`save_comment`): it carries the comment's own revision,
+locks the order as above and then the comment, stores the text with LF line endings and compares
+after the same normalization; it changes neither the order's revision nor its status, and results
+entry never writes it. The entry page's role check, data and claim
+come from one reading; its form may post as many fields as the order's lines need
 (`core.request_limits.FIELD_LIMITS`, read in process_view after authentication and before CSRF
-parses the body, only for an entrant and up to a fixed cap). The first save moves the
+parses the body, only for an entrant on an order that takes results, and up to a fixed cap). The
+first save of results moves the
 order to in progress and calls
 `accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
 result. A reviewed order is refused (the review item sets it).

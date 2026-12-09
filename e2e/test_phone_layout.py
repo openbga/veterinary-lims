@@ -53,6 +53,7 @@ STAFF = [
     "/results/worklists/{worklist_section}/",
     "/results/orders/{order}/",
     "/results/orders/{order}/enter/",
+    "/results/orders/{order}/comment/",
     "/results/orders/{order}/complete/",
     "/species/",
     "/species/{species}/",

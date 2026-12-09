@@ -456,12 +456,19 @@ def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_tha
         f"/results/orders/{order.pk}/",
     ):
         assert page.goto(path).status == 200, f"{role} {path}"
-    for path in (f"/results/orders/{order.pk}/enter/", f"/results/orders/{order.pk}/complete/"):
+    for path in (
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
+        f"/results/orders/{order.pk}/complete/",
+    ):
         status = page.goto(path).status
         assert status == (200 if enters else 403), f"{role} {path}"
     page.goto(f"/results/orders/{order.pk}/")
     button = page.get_by_role("link", name="Enter results", exact=True)
     expect(button).to_have_count(1 if enters else 0)
+    # The comment's own page: one link, named as nothing else on the order's page.
+    comment = page.get_by_role("link", name=re.compile(r"^(Write a comment|Change the comment)$"))
+    expect(comment).to_have_count(1 if enters else 0)
 
 
 def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page, demo: Lab):
@@ -477,6 +484,7 @@ def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page,
         f"/results/worklists/{section.pk}/",
         f"/results/orders/{order.pk}/",
         f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
     ):
         assert page.goto(path).status in (403, 404), path
@@ -494,6 +502,7 @@ def test_a_portal_account_is_refused_the_results_pages(page: Page, sign_in_as):
         f"/results/worklists/{section.pk}/",
         f"/results/orders/{order.pk}/",
         f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
     ):
         assert page.goto(path).status == 403, path
@@ -510,6 +519,7 @@ def test_anonymous_visitors_are_sent_to_sign_in_from_the_results_pages(page: Pag
         f"/results/worklists/{section.pk}/",
         f"/results/orders/{order.pk}/",
         f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
     ):
         page.goto(path)

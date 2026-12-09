@@ -11,7 +11,9 @@ test, from Result entry (each section's list of open orders, STAT first and then
 received) or from the Results panel on the accession's page. There is one line for each component
 of the test as it was ordered: a number kept exactly as typed, with `<` or `>` before it when the
 value lies below or above what the method measures; a value chosen from the component's list; or
-text. A line not done keeps the reason instead of a value, and the order takes a comment.
+text. A line not done keeps the reason instead of a value. The order's comment is written on its
+own page, linked from the order's results and the entry page; a change needs a reason and keeps
+the earlier text, and it never changes the results or their order.
 
 A number is compared, when it is saved, with the reference interval for the animal's species, sex,
 breed and age on the collection day, as the accession copied them. The result keeps which interval
@@ -23,12 +25,14 @@ exponent, a plus sign and other scripts' digits, and says what to change.
 
 The entrant marks the order complete once every line has a value or the reason it was not done.
 Changing a saved value, before or after completion, needs a reason; the earlier value is kept and
-the order's results page shows the history of every value with who changed it, when and why. A
-page left open while someone else saves the order or changes its comment, or while a unit or a
-list value is corrected in the catalog, saves nothing, keeps what was typed and shows what changed,
-the comment as saved now included. The order moves to in progress with its first result, and the
-accession with it. Every staff role reads results; portal accounts see none. What is typed on the
-entry and completion pages is not kept when the session ends; enter it again after signing in.
+the order's results page shows the history of every value with who changed it, when and why. An
+entry page left open while someone else saves the order's results, or while a unit or a list value
+is corrected in the catalog, saves nothing, keeps what was typed and shows what changed; a comment
+page left open while someone else changes the comment does the same, with their text shown above
+yours. The order moves to in progress with its first result, and the accession with it. The
+completion page shows the age each number was judged at. Every staff role reads results; portal
+accounts see none. What is typed on the entry and completion pages is not kept when the session
+ends; enter it again after signing in. What is typed on the comment page is offered back.
 
 ## Technical notes
 
@@ -42,8 +46,9 @@ included, however many commit together), check that a number equals the number i
 that a copied unit symbol or choice label is the record's when written, and that the copy of the
 reference interval (its revision, limits, unit and demonstration mark) is the interval's when
 written, check that a line belongs to the order's test revision with its kind, unit and list, and
-refuse saving at an isolation stricter than READ COMMITTED. For a person who may enter results,
-the entry page's form may post as many fields as its order's lines need, up to a fixed cap
+refuse saving at an isolation stricter than READ COMMITTED. For a person who may enter results on
+an order that takes them, the entry page's form may post as many fields as its order's lines need,
+up to a fixed cap
 (`core.request_limits.FIELD_LIMITS`); every other form and caller keeps
 `DATA_UPLOAD_MAX_NUMBER_FIELDS`. Reversing either migration is refused while any result,
 revision, comment or their history exists. The app is added to `INSTALLED_APPS`, so the release

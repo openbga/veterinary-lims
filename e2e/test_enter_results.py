@@ -1,8 +1,9 @@
 """Enter results on an ordered test: a technologist opens Result entry, picks a section, opens the
 urinalysis order, enters a value on each line and marks it complete; a refused value keeps what was
 typed; a saved value is changed only with a reason and the history shows the earlier one struck
-through; the qualifier shows before the number; a line is left as not done with a reason; entry
-opens from the accession's page; a pathologist enters and client services only reads. The
+through; the comment is written and changed with a reason on its own page; the qualifier shows
+before the number; a line is left as not done with a reason; entry opens from the accession's
+page; a pathologist enters and client services only reads. The
 demonstration laboratory supplies the accessions and the urinalysis, its specific gravity (1.025,
 for which no reference interval matches) entered and the rest still to enter. The journeys
 that follow one person's work run at a desktop and a phone width in both themes (the `view`
@@ -19,6 +20,9 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 NOT_DONE_WHY = "Synthetic reason: too little urine was left for a sediment."
 CHANGE_WHY = "Synthetic reason: the refractometer was read again against the printout."
+COMMENT_FIRST = "Synthetic comment: the urine was slightly turbid on receipt."
+COMMENT_NEXT = "Synthetic comment: turbid on receipt; the sediment was spun twice."
+COMMENT_WHY = "Synthetic reason: the second spin was left out of the first comment."
 
 
 # The urinalysis line the demonstration seed entered (no reference interval matches it).
@@ -235,7 +239,7 @@ def test_a_saved_value_is_changed_only_with_a_reason_and_the_history_keeps_the_e
     save(dialog)
     reason = field(dialog, "Reason for changing saved values")
     expect(reason).to_have_attribute("aria-invalid", "true")
-    expect(dialog).to_contain_text("Say why the saved values or the comment are changed.")
+    expect(dialog).to_contain_text("Say why the saved values are changed.")
     expect(usg).to_have_value("1.030")
     fits(page, view)
     assert results_of(order)["USG"] == ("1.025", "")
@@ -253,6 +257,54 @@ def test_a_saved_value_is_changed_only_with_a_reason_and_the_history_keeps_the_e
     expect(history).to_contain_text(CHANGE_WHY)
     fits(page, view)
     assert results_of(order)["USG"] == ("1.030", "")
+    assert page.console_errors == []
+
+
+def test_the_comment_is_written_and_changed_with_a_reason_on_its_own_page(
+    page: Page, demo, view: View
+):
+    from results.models import OrderComment
+
+    order = urinalysis()
+    sign_in(page, "demo_technologist", demo.password)
+    open_results_page(page, order)
+    comment = page.get_by_role("region", name="Comment", exact=True)
+    expect(comment).to_contain_text("No comment on this order.")
+    comment.get_by_role("link", name="Write a comment", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("#vr-form-title")).to_have_text(
+        f"Write a comment: Urinalysis on {order.specimen.code}"
+    )
+    expect(dialog.get_by_label("Reason for change", exact=True)).to_have_count(0)
+    field(dialog, "Comment").fill(COMMENT_FIRST)
+    dialog.get_by_role("button", name="Save comment", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(page.get_by_text("Comment saved for UA.")).to_be_visible()
+    expect(comment).to_contain_text(COMMENT_FIRST)
+
+    # A change needs a reason; refused without one, what was typed is kept.
+    comment.get_by_role("link", name="Change the comment", exact=True).click()
+    expect(dialog).to_be_visible()
+    text = field(dialog, "Comment")
+    expect(text).to_have_value(COMMENT_FIRST)
+    text.fill(COMMENT_NEXT)
+    dialog.get_by_role("button", name="Save comment", exact=True).click()
+    reason = field(dialog, "Reason for change")
+    expect(reason).to_have_attribute("aria-invalid", "true")
+    expect(dialog).to_contain_text("Say why the comment is changed.")
+    expect(text).to_have_value(COMMENT_NEXT)
+    fits(page, view)
+    reason.fill(COMMENT_WHY)
+    dialog.get_by_role("button", name="Save comment", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(comment).to_contain_text(COMMENT_NEXT)
+    history = page.get_by_role("region", name="History", exact=True)
+    expect(history).to_contain_text(COMMENT_WHY)
+    fits(page, view)
+    saved = OrderComment.objects.get(order=order)
+    assert (saved.text, saved.revision) == (COMMENT_NEXT, 2)
+    assert urinalysis().status == "in_progress"  # the seed's entry started it; the comment did not
     assert page.console_errors == []
 
 

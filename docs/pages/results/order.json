@@ -21,6 +21,12 @@
       ]
     },
     {
+      "title": "Write or change the comment",
+      "steps": [
+        "In the Comment panel, select [[Write a comment]] or [[Change the comment]]: the comment is saved on its own page, apart from the results."
+      ]
+    },
+    {
       "title": "See what a value was before",
       "steps": [
         "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why."
@@ -104,6 +110,10 @@
         {
           "label": "Enter results",
           "description": "Opens the entry form. Shown to technologists, pathologists and supervisors while the order, its accession and its specimen take results."
+        },
+        {
+          "label": "Write a comment, Change the comment",
+          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason."
         },
         {
           "label": "Mark complete",
