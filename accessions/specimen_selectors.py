@@ -61,7 +61,8 @@ def specimens_with_lineage(accession):
 
     Each SpecimenLineage contains the specimen with its details, all ancestors from received
     specimen to immediate parent, and its direct children. Print each received specimen followed
-    by its complete branch, in numeric sibling order. The caller authorizes access to the record.
+    by its complete branch, in numeric sibling order. Results on a derived specimen take the
+    deviation statement of its received ancestor (row.received). The caller authorizes access.
     """
     children = defaultdict(list)
     for specimen in accession_specimens(accession):
@@ -100,7 +101,8 @@ def rejected_specimens(accession):
 
 def deviation_statements(accession):
     """(specimen identifier, statement for the report) of each specimen of `accession` accepted
-    with a deviation, in their order: what a report prints about the results they may affect."""
+    with a deviation, in their order. Results on a derived specimen take the deviation statement
+    of its received ancestor, identified by specimens_with_lineage(accession)."""
     return list(
         accession_specimens(accession)
         .filter(decision=Decision.DEVIATION)

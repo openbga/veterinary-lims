@@ -358,7 +358,7 @@ WORKLIST_COLUMNS = {
     "queue": "queue",
     "accession": "accession__number",
     "received": "accession__received_at",
-    "specimen": "specimen__code",
+    "specimen": "specimen_order",
     "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }

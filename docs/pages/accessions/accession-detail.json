@@ -218,7 +218,7 @@
       "items": [
         {
           "label": "Orders",
-          "description": "Every test ordered on this accession’s received and derived specimens, including cancelled orders. Each order names the specimen on which it was placed."
+          "description": "Every test ordered on this accession’s received and derived specimens, including cancelled orders. The panel lists each parent's orders before its children's orders, with siblings in numeric identifier order."
         },
         {
           "label": "Order tests on",

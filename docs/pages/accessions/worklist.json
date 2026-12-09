@@ -78,7 +78,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The identifier and type of the specimen ordered, including material made from a received specimen. The dotted identifier traces its parentage. Seeded derived specimens carry a demonstration label. Sortable."
+          "description": "The identifier and type of the specimen ordered, including material made from a received specimen. The dotted identifier traces its parentage. Demonstration specimens carry a label. Sort by Specimen to group each family in numeric order. In ascending order, a parent comes before its children and .9 comes before .10."
         },
         {
           "label": "Test",

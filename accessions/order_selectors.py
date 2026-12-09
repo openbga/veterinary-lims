@@ -13,6 +13,7 @@ on staff pages). No portal page reads orders in this item.
 
 from typing import NamedTuple
 
+from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     Case,
     Count,
@@ -28,7 +29,7 @@ from django.db.models import (
     When,
 )
 from django.db.models.fields.json import KeyTextTransform, KeyTransform
-from django.db.models.functions import TruncDate
+from django.db.models.functions import Cast, TruncDate
 
 from catalog.models import Component, Section, Test
 from catalog.revisions import revision_components
@@ -67,11 +68,20 @@ def with_order_details(queryset):
     )
 
 
+def specimen_print_order():
+    """Sort orders by printed prefix and year, accession sequence, then numeric lineage path."""
+    code = F("specimen__code")
+    series = Func(code, Value("-"), Value(1), function="split_part")
+    lineage = Func(code, Value("-"), Value(3), function="split_part")
+    places = Func(lineage, Value("."), function="string_to_array")
+    return Row(series, F("accession__sequence"), Cast(places, ArrayField(IntegerField())))
+
+
 def accession_orders(accession):
     """Every order of `accession` (an Accession or its id), cancelled ones too, by specimen and
     then in the order they were placed."""
     return with_order_details(OrderedTest.objects.filter(accession_id=_id(accession))).order_by(
-        "specimen__sequence", "specimen_id", "pk"
+        specimen_print_order(), "pk"
     )
 
 
@@ -114,6 +124,7 @@ def open_orders(today=None):
     return (
         with_frozen_test(queryset)
         .alias(
+            specimen_order=specimen_print_order(),
             urgency=Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1)),
         )
         .alias(queue=Row(F("urgency"), F("accession__received_at")))
