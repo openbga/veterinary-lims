@@ -24,7 +24,8 @@ marked as demonstration values wherever they are shown.
 
 ## Technical notes
 
-Migration `catalog.0005_reference_intervals` adds the table. Unapplying it, or
+Migration `catalog.0005_reference_intervals` adds the table and requires a source containing at least one
+non-whitespace character on every database write. Unapplying it, or
 `catalog.0006_reference_interval_rules`, is refused while any interval, or any audit event of one,
 exists; each reverse first locks the tables it checks, so it waits for a transaction still writing
 an interval and then sees it, and a refused unapply leaves the table and its rules in place.

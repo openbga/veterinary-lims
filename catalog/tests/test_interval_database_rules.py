@@ -4,21 +4,26 @@ reverse of the migration that creates the table. Synthetic data only."""
 
 import datetime
 import importlib
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.db.migrations.loader import MigrationLoader
+from django.db.models import Q
 
 from animals.models import Breed, Species, TaxonomicGroup
 from catalog.interval_models import ReferenceInterval
-from catalog.intervals import UNCLAIMED, create_interval
+from catalog.intervals import UNCLAIMED, create_interval, update_interval
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Component, ResultKind, Section, SpecimenType, Unit
+from core.blank_text import NOT_BLANK_PATTERN, WHITESPACE
 from core.models import AuditEvent
 
 DAY = datetime.date(2026, 1, 1)
@@ -59,12 +64,12 @@ def setting(make_user):
 def interval(setting, **details):
     details.setdefault("low", "0.50")
     details.setdefault("high", "16.9")
+    details.setdefault("source", "Synthetic study")
     return create_interval(
         unit_shown=UNCLAIMED,
         actor=setting["keeper"],
         component=setting["wbc"],
         species=setting["dog"],
-        source="Synthetic study",
         valid_from=DAY,
         **details,
     )
@@ -182,6 +187,60 @@ def test_moving_an_end_into_an_equal_match_with_sql_is_refused(setting):
 def test_rows_inserted_with_sql_are_checked(setting, columns, message):
     with pytest.raises(IntegrityError, match=message):
         raw_insert(setting, **columns)
+
+
+def test_interval_source_rule_in_model_and_migration():
+    state = MigrationLoader(None).project_state(("catalog", "0005_reference_intervals"))
+    migrated = state.models["catalog", "referenceinterval"].options["constraints"]
+    for constraints in (ReferenceInterval._meta.constraints, migrated):
+        rule = next(c for c in constraints if c.name == "refinterval_source_given")
+        assert rule.condition == Q(source__regex=NOT_BLANK_PATTERN)
+
+
+def test_interval_rules_are_free_of_server_whitespace_classes():
+    catalog = Path(__file__).resolve().parents[1]
+    paths = [
+        catalog / "interval_models.py",
+        *sorted((catalog / "migrations").glob("*interval*.py")),
+    ]
+    locale_classes = re.compile(r"\\\\[sS]|\\[sS]\b|\[\[:space:\]\]|\b(?:b|l|r)?trim\s*\(", re.I)
+    for path in paths:
+        assert not locale_classes.search(path.read_text()), path.name
+
+
+@pytest.mark.parametrize(
+    "source",
+    [" ", "\u00a0", "\u2003", "\u3000\t", WHITESPACE],
+    ids=["space", "no-break-space", "em-space", "ideographic-and-tab", "every-space"],
+)
+def test_sql_refuses_whitespace_only_interval_source(setting, source):
+    with pytest.raises(IntegrityError, match="refinterval_source_given"):
+        raw_insert(setting, source=source)
+    assert not ReferenceInterval.objects.exists()
+
+
+def test_interval_source_with_text_is_kept_as_inserted_by_sql(setting):
+    source = "\u00a0Synthetic study\u2003"
+    raw_insert(setting, source=source)
+    assert ReferenceInterval.objects.get().source == source
+
+
+def test_creating_and_correcting_an_interval_require_text_in_its_source(setting):
+    with pytest.raises(ValidationError) as refused:
+        interval(setting, source=WHITESPACE)
+    assert refused.value.error_dict["source"][0].code == "blank"
+    kept = interval(setting, source="\u2003Synthetic study\u00a0")
+    with pytest.raises(ValidationError) as refused:
+        update_interval(
+            actor=setting["keeper"],
+            interval_id=kept.pk,
+            expected_revision=kept.revision,
+            reason="Correct the citation",
+            source=WHITESPACE,
+        )
+    assert refused.value.error_dict["source"][0].code == "blank"
+    kept.refresh_from_db()
+    assert kept.source == "Synthetic study"
 
 
 def test_only_numeric_components_and_breeds_of_the_species(setting):

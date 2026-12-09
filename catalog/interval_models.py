@@ -20,6 +20,7 @@ from django.db import models
 from django.db.models import Q
 
 from animals.vocabulary import AgeUnit, Sex
+from core.blank_text import NOT_BLANK_PATTERN
 
 # A limit's digits: up to 12 before the decimal point and 6 after it.
 LIMIT_WHOLE_DIGITS = 12
@@ -193,7 +194,7 @@ class ReferenceInterval(models.Model):
                 violation_error_message="The end cannot be before the first day in use.",
             ),
             models.CheckConstraint(
-                condition=~Q(source=""),
+                condition=Q(source__regex=NOT_BLANK_PATTERN),
                 name="refinterval_source_given",
                 violation_error_message="Say where the limits come from.",
             ),

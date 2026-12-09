@@ -59,6 +59,7 @@ from django.utils import timezone
 from animals.models import Breed, Species
 from animals.vocabulary import DAYS_PER_UNIT, NEUTERED_SEXES, AgeUnit, Sex, sex_choices
 from core.audit import record_event, snapshot
+from core.blank_text import WHITESPACE
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
@@ -665,7 +666,7 @@ def create_interval(
         low=_limit(low, "low"),
         high=_limit(high, "high"),
         unit=unit,
-        source=(source or "").strip(),
+        source=(source or "").strip(WHITESPACE),
         valid_from=valid_from,
         valid_to=valid_to,
         is_demo=bool(is_demo),
@@ -774,7 +775,7 @@ def update_interval(*, actor, interval_id, expected_revision, reason, **data):
     before = interval_state(interval)
     day = today()
     if "source" in data:
-        interval.source = (data["source"] or "").strip()
+        interval.source = (data["source"] or "").strip(WHITESPACE)
     if "valid_to" in data and data["valid_to"] != interval.valid_to:
         end = data["valid_to"]
         if interval.valid_to is not None and interval.valid_to <= day:
