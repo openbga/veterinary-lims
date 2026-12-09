@@ -22,6 +22,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from external_ids.views import identifier_panel
 
 from .models import Accession
 from .order_views import specimen_order_panel
@@ -291,6 +292,7 @@ def specimen_detail(request, pk):
             "cancelled_notice": CANCELLED,
             "history": _specimen_history(specimen),
             **specimen_order_panel(specimen, roles),  # the order tests item's panel
+            **identifier_panel(specimen, roles),  # external_ids: identifiers of other systems
             **roles,
         }
     return render(request, "accessions/specimen_detail.html", context)

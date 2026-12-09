@@ -68,6 +68,8 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
 
 {% include "accessions/_orders_panel.html" with on_specimen=True %}
 
+{% include "external_ids/_identifiers_panel.html" %}
+
 {% history_panel events=history empty_title="No recorded changes" empty_body="The record of the specimen, its decision and corrections are listed here with their reasons." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}
