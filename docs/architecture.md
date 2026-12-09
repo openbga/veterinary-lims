@@ -23,6 +23,7 @@ with the frame ([roadmap](roadmap.md)); this page describes what exists.
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`). Reference intervals arrive with their roadmap item |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`) |
+| `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -514,6 +515,41 @@ a seed or an import names it by its exact symbol, refused when unknown or retire
 (`catalog.units.unit_for_symbol`). Decimal places and print orders are whole numbers: a fractional
 one is refused, never rounded. A choice list's values are not part of a revision: a value added is
 offered at once, and a result will keep the value it chose.
+
+## Code maps
+
+A code map (`terminology.models.CodeMap`) says that from its first day (`valid_from`) until its end
+(`valid_to`, the first day it no longer applies; none while it has no end) the laboratory's record
+of a kind with a local code is written as a code in a code system, with that system's display text
+and the release the code comes from. It points at the record by code, not by key, so it can be
+loaded before or after the record and survives the record's retirement. A breed, a test component
+and a result choice are identified within the record they belong to (`DOG/BEAGLE`, `CBC/WBC`,
+`POS-NEG/POS`): `terminology.local_codes.local_code` and `local_key` are the one place that form is
+built and read. A breed without a code cannot be mapped until it is given one. Organisms are a kind
+already; their list arrives with organisms. The product ships no codes of any external terminology:
+the laboratory enters them under its own licences, and the demonstration's maps use invented codes
+in a system named as invented, marked as demonstration values wherever shown.
+
+At most one map of a key (kind, local code, system; systems compared with PostgreSQL's `lower`) is
+in use on any day. There is no row to lock for a key, so `terminology.services` takes a
+transaction-level advisory lock (namespace 19580, the key's `hashtext` as the second key) and
+decides under it; the database's trigger (`terminology/migrations/0001_initial.py`) takes the same
+lock and repeats the check, so two overlapping maps saved at once are decided one after the other.
+Both refuse at an isolation stricter than READ COMMITTED. Lock order, in every change of the app:
+the acting account, the keys' advisory locks in ascending lock-key order, then the map rows. Nothing
+of `animals` or `catalog` is locked: the pages read those records through their selectors
+(`every_*`) and decide nothing from them. A CSV import takes the account and every key of its file
+before its first row, so its rows take nothing out of order, and compares a signed claim of what
+its preview saw under those locks.
+
+A map is never deleted. What it points at and its first day never change; its code, display text,
+release and note are corrected with a reason; an end is today or later by the laboratory's day,
+moves only until it is reached, and is never removed. The database refuses the same on any path,
+conservatively by a day where the rule depends on the date. Unapplying the migration is refused
+while any map, or any audit event of a map or of an import, exists.
+
+A message built later asks `terminology.selectors.code_for(kind, local_code, system=, on=)` (or
+`code_for_record(record, system=, on=)`) and records the map's code, display text and release.
 
 ## Animals and record numbers
 

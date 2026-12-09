@@ -198,6 +198,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         help_text="The external code system, for example LOINC, SNOMED CT, UCUM, a NAHLN value set or another system the laboratory names. Capitals are ignored when systems are compared.",
                         max_length=120,
+                        validators=[terminology.models.printed_text],
                         verbose_name="Code system",
                     ),
                 ),

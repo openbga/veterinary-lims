@@ -94,6 +94,7 @@ class CodeMap(models.Model):
     system = models.CharField(
         "Code system",
         max_length=SYSTEM_MAX,
+        validators=[printed_text],
         help_text="The external code system, for example LOINC, SNOMED CT, UCUM, a NAHLN value "
         "set or another system the laboratory names. Capitals are ignored when systems are "
         "compared.",

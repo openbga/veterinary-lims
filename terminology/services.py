@@ -353,6 +353,8 @@ def update_map(*, actor, map_id, expected_revision, reason, **data):
         raise ValidationError(FIXED)
     if isinstance(expected_revision, bool) or not isinstance(expected_revision, int):
         raise TypeError("expected_revision is a whole number.")
+    if isinstance(map_id, bool) or not isinstance(map_id, int):
+        raise TypeError("map_id is a code map's id.")
     reason = _text(reason, "reason")
     if not reason:
         raise ValidationError({"reason": REASON_REQUIRED})

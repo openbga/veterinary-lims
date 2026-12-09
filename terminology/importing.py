@@ -399,8 +399,11 @@ def _apply(actor, preview):
     return state
 
 
-def _token(preview, state):
-    return signing.dumps({"sha256": preview.sha256, "state": state}, salt=TOKEN_SALT)
+def _token(actor, preview, state):
+    """The preview's claim, signed: the account it was drawn for, the file and what it saw."""
+    return signing.dumps(
+        {"actor": actor.pk, "sha256": preview.sha256, "state": state}, salt=TOKEN_SALT
+    )
 
 
 def preview_file(*, actor, data):
@@ -416,7 +419,7 @@ def preview_file(*, actor, data):
             require_map_keeper(current)
             preview = parse(data)
             if not preview.file_errors:
-                preview.token = _token(preview, _apply(current, preview))
+                preview.token = _token(current, preview, _apply(current, preview))
         transaction.set_rollback(True)
     return preview
 
@@ -440,7 +443,11 @@ def commit_file(*, actor, data, token):
                 raise PermissionDenied("Your role does not permit this action.")
             require_map_keeper(current)
             preview = parse(data)
-            if not isinstance(claim, dict) or claim.get("sha256") != preview.sha256:
+            if (
+                not isinstance(claim, dict)
+                or claim.get("actor") != current.pk
+                or claim.get("sha256") != preview.sha256
+            ):
                 raise ValidationError(STALE)
             if preview.file_errors or not preview.ok:
                 raise ValidationError(ROW_ERRORS.format(count=preview.error_count))
