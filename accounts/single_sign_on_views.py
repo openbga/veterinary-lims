@@ -301,6 +301,12 @@ def single_sign_on_page(request):
         return render(request, "accounts/single_sign_on.html", context)
     from .confirmation import read
 
+    intent = None
+    if request.method == "POST":
+        intent = UNLINK if "drawn" in request.POST else LINK
+        if intent == UNLINK:
+            # Unlink also cancels a link request this browser started in another tab.
+            request.session.pop(sso.PENDING_KEY, None)
     local = read(user)
     if not (local.password or local.app):
         # Nothing here can confirm it is them (accounts.confirmation): no form, and the way out.
@@ -310,14 +316,8 @@ def single_sign_on_page(request):
     if request.method == "GET" and continue_url and "continue" in request.GET:
         context["continue_url"] = continue_url
         return render(request, "accounts/single_sign_on.html", context)
-    intent = None
-    if request.method == "POST":
-        intent = UNLINK if "drawn" in request.POST else LINK
     if link is None and intent == UNLINK:
-        # The link the page showed was ended meanwhile: nothing is unlinked, nothing starts, and a
-        # link request this browser had under way (from another tab) is dropped, so the person
-        # starts again from the page as it is.
-        request.session.pop(sso.PENDING_KEY, None)
+        # The link the page showed was ended meanwhile.
         context["stale"] = sso.UNLINK_ENDED
         context["form"] = LinkForm()
         return render(request, "accounts/single_sign_on.html", context)
@@ -354,7 +354,6 @@ def single_sign_on_page(request):
                 link = sso.current_link(user)
                 context.update(link=link, link_signs_in=sso.signs_in(link))
                 if link is None:
-                    request.session.pop(sso.PENDING_KEY, None)
                     context["form"] = LinkForm()
                     context["stale"] = sso.UNLINK_ENDED
                     return render(request, "accounts/single_sign_on.html", context)

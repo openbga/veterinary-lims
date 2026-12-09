@@ -130,8 +130,10 @@ def test_marked_provider_session_can_replace_password_after_fresh_app_code(
     assert event.actor_id == linked_staff.pk and event.after == {"compromised_mark": mark.pk}
 
 
-def test_marked_password_requires_proof_from_the_enrolled_app(linked_staff, monkeypatch):
-    """A valid recovery-code record is distinct from a fresh proof from the app."""
+def test_marked_password_requires_fresh_app_or_recovery_proof(
+    linked_staff, mark_password, monkeypatch
+):
+    # Ruled (Q5): fresh recovery-code proof is accepted even when the password is marked.
     import time
     from unittest.mock import sentinel
 
@@ -139,14 +141,20 @@ def test_marked_password_requires_proof_from_the_enrolled_app(linked_staff, monk
     from allauth.mfa.models import Authenticator
     from django.test import RequestFactory
 
-    from accounts.compromised import provider_session_proof
+    from accounts.compromised import NO_AUTHENTICATOR, provider_session_proof
 
-    TOTP.activate(linked_staff, generate_totp_secret())
-    RecoveryCodes.activate(linked_staff)
-    codes = Authenticator.objects.get(user=linked_staff, type=Authenticator.Type.RECOVERY_CODES)
-    record = {"method": "mfa", "reauthenticated": True, "id": codes.pk, "at": time.time()}
-    monkeypatch.setattr(login, "get_authentication_records", lambda *_: [record])
-    monkeypatch.setattr(reauthentication, "suspend_request", lambda *_: sentinel.prompt)
+    mark_password(linked_staff)
     request = RequestFactory().get(reverse("account-new-password"))
     request.user = linked_staff
+    record = {"method": "password", "reauthenticated": True, "at": time.time()}
+    monkeypatch.setattr(login, "get_authentication_records", lambda *_: [record])
+    monkeypatch.setattr(reauthentication, "suspend_request", lambda *_: sentinel.prompt)
+
+    assert provider_session_proof(request, linked_staff) == (None, NO_AUTHENTICATOR)
+    TOTP.activate(linked_staff, generate_totp_secret())
+    RecoveryCodes.activate(linked_staff)
     assert provider_session_proof(request, linked_staff) == (sentinel.prompt, None)
+
+    codes = Authenticator.objects.get(user=linked_staff, type=Authenticator.Type.RECOVERY_CODES)
+    record.update(method="mfa", id=codes.pk)
+    assert provider_session_proof(request, linked_staff) == (None, None)

@@ -21,7 +21,7 @@ from .test_single_sign_on import at_provider, local, password_sign_in
 
 
 @pytest.mark.parametrize("resolver_seconds", [0, 12])
-def test_successful_local_tls_response_has_its_budget_after_resolution(
+def test_discovery_budget_starts_before_name_resolution(
     provider, settings, monkeypatch, resolver_seconds
 ):
     """A local resolver returns a usable address. The TLS provider then answers normally."""
@@ -36,14 +36,15 @@ def test_successful_local_tls_response_has_its_budget_after_resolution(
         return answer
 
     monkeypatch.setattr(socket, "getaddrinfo", resolve_local)
-    try:
-        app = sso.client()
-    except sso.ProviderUnavailable:
-        app = None
+    # Ruled (SSO-16): lookup can outlast the budget, but does not start a fresh one.
+    if resolver_seconds > settings.OIDC_TIMEOUT_SECONDS:
+        with pytest.raises(sso.ProviderUnavailable) as error:
+            sso.client()
+        assert error.value.step == "discovery"
+    else:
+        assert sso.client().server_metadata["issuer"] == settings.OIDC_ISSUER
     assert len(lookup_finished) == 1
     assert time.monotonic() - lookup_finished[0] < settings.OIDC_TIMEOUT_SECONDS
-    assert app is not None, "The local provider's connection budget should begin after resolution"
-    assert app.server_metadata["issuer"] == settings.OIDC_ISSUER
 
 
 @pytest.mark.parametrize(
@@ -131,10 +132,10 @@ def test_stale_unlink_clears_pending_when_owner_has_already_relinked(client, pro
 
 
 @pytest.mark.parametrize("address_count", [1, 2])
-def test_one_provider_connection_budget_for_all_resolved_addresses(
+def test_each_resolved_address_can_use_the_full_connection_timeout(
     settings, monkeypatch, address_count
 ):
-    """Ordinary address failover uses one request budget. No sockets are opened."""
+    """Each address times out in turn. No sockets are opened."""
     from unittest.mock import Mock
 
     import requests
@@ -146,6 +147,7 @@ def test_one_provider_connection_budget_for_all_resolved_addresses(
     monkeypatch.setattr(urllib_timeout, "time", clock)
     addresses = [("192.0.2.1", 443), ("192.0.2.2", 443)][:address_count]
     resolutions = []
+    attempts = []
 
     def resolve(host, port, family, kind):
         assert host == "provider.example.invalid"
@@ -157,7 +159,7 @@ def test_one_provider_connection_budget_for_all_resolved_addresses(
 
         def connect(address):
             nonlocal elapsed
-            assert address in addresses
+            attempts.append((address, sock.settimeout.call_args.args[0]))
             # The synthetic OS reports timeout after the time its caller gave it.
             elapsed += sock.settimeout.call_args.args[0]
             raise TimeoutError("Synthetic connection timeout")
@@ -178,4 +180,6 @@ def test_one_provider_connection_budget_for_all_resolved_addresses(
         with pytest.raises(requests.RequestException):
             session.get("https://provider.example.invalid/metadata")
     assert resolutions == ["provider.example.invalid"]
-    assert 0 < elapsed <= settings.OIDC_TIMEOUT_SECONDS
+    # Ruled (SSO-16): each address can take the entire timeout before failover.
+    assert attempts == [(address, settings.OIDC_TIMEOUT_SECONDS) for address in addresses]
+    assert elapsed == address_count * settings.OIDC_TIMEOUT_SECONDS

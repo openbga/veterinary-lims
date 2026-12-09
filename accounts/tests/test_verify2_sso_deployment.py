@@ -37,11 +37,10 @@ def test_sso_09_compares_disabled_admin_with_a_nonexistent_admin_address(auth_br
     assert (missing_get.status_code, missing_get["Location"]) == (302, hold)
     assert browser.post(missing, secure=True).status_code == 403
 
-    actual = browser.get(disabled, secure=True)
-    assert (actual.status_code, actual.get("Location")) == (
-        missing_get.status_code,
-        missing_get.get("Location"),
-    )
+    # Ruled (SSO-09): the disabled address returns 404 even while the session is held.
+    for method in ("GET", "HEAD", "POST", "OPTIONS", "PUT", "PATCH", "DELETE"):
+        actual = browser.generic(method, disabled, secure=True)
+        assert (actual.status_code, actual.get("Location")) == (404, None)
 
 
 @pytest.mark.parametrize("field", ["unlinked_at", "last_used_at"])

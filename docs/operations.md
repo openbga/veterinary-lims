@@ -109,9 +109,9 @@ with the laboratory and its host.
 
 A superuser marks a password as compromised in the admin console. The mark ends the account's
 sessions and the password no longer signs the account in on its own; the person must choose a new
-password. After signing in through single sign-on, the person first gives a code from the account's
-authenticator app again (the marked password cannot prove the account); an account without an
-authenticator app cannot choose one from that session, and the superuser sets a new password on the
+password. After signing in through single sign-on, the person first gives
+a code from the authenticator app or a recovery code. The marked password cannot confirm their
+identity. If the account has no enrolled authenticator app, the superuser sets a new password on the
 account's password page. Server processes of an earlier release neither enforce nor lift a mark: while a
 deployment is still replacing processes, or after rolling back, mark passwords only once every
 process runs the current release, check open marks after a rollback, and for an urgent case clear
@@ -214,12 +214,12 @@ The application reads the provider's discovery document from
 a token names a key it has not seen. The document must name `OIDC_ISSUER` as its issuer, and every
 endpoint (authorization, token, keys) must be https, also on loopback and on a host listed in
 `OIDC_ENDPOINT_HOSTS`, on the issuer's host or such a host; only a plain http loopback issuer with
-`DEBUG` on may have plain http loopback endpoints. Each request to the provider (discovery, keys,
-the token) is bounded to 10 seconds from the start of its connection through the end of the answer's
-body (connecting, the TLS handshake, waiting for the answer and reading it), reads an uncompressed
-answer of at most 1 MiB and never follows a redirect. Resolving the provider's host name comes
-before that and is the system resolver's, with its own time limit (on Linux, `timeout` and
-`attempts` in `/etc/resolv.conf`). No answer in time, no
+`DEBUG` on may have plain http loopback endpoints. The 10-second budget for each discovery, keys or
+token request starts when the request starts. The system resolver uses its own time limit for the name
+lookup, and each resolved address can take up to 10 seconds to connect. Expiry does not interrupt
+either step while it is under way. With several addresses, the worst case is the lookup time plus
+10 seconds per address. The application uses the remaining budget to read the response, accepts
+an uncompressed body of at most 1 MiB and never follows a redirect. No answer in time, no
 connection, a redirect, a server error (5xx) or a larger answer means the provider is unavailable:
 the person is told single sign-on is not available right now, the sign-in log records
 `signin.sso_unavailable`, and the provider is not asked again for 30 seconds. Restart the
