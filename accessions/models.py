@@ -20,6 +20,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from animals.vocabulary import Age, AgeUnit, Sex, age_at
+from core.blank_text import NOT_BLANK_PATTERN
 from core.numbering import Counter
 
 from .numbering import NUMBER_PATTERN, PREFIX_PATTERN
@@ -262,7 +263,7 @@ class Accession(models.Model):
                         cancelled_at__isnull=False,
                         cancelled_by__isnull=False,
                     )
-                    & Q(cancel_reason__regex=r"\S")
+                    & Q(cancel_reason__regex=NOT_BLANK_PATTERN)
                 )
                 | (
                     ~Q(status=Status.CANCELLED)
