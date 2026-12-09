@@ -32,8 +32,9 @@
   "good_to_know": [
     "Until a size is saved, labels are 2 × 1 inches (50.8 × 25.4 mm). The page says (the default) until then.",
     "Labels are landscape: the height is never more than the width. Width runs from 30 to 150 mm and height from 15 to 100 mm.",
-    "A size too small for the barcode and QR code of a long identifier to print readably is refused, so a size that saves can hold the codes of a long identifier.",
-    "Prints already made keep the size they were printed at. Print pages drawn before the change are refused: review and print again."
+    "A size is refused when the codes of the laboratory's longest identifier would not fit at 203 dpi: 47.1 × 16.3 mm at least with no prefix, 58.1 mm wide with a four-letter prefix.",
+    "Prints already made keep the size they were printed at. Print pages drawn before the change are refused: review and print again.",
+    "Before using a size, print labels at it on your own printer and check that your scanners read them. This page checks the codes' size and layout, not your printer or scanner."
   ],
   "sections": [
     {
@@ -70,11 +71,11 @@
         },
         {
           "label": "A size that is too small",
-          "description": "A size is refused when the barcode (Code 128) or the QR code of a long identifier, such as one with a four-letter prefix, would print too small to read, or when its text would not fit even in the smallest letters. The message names the problem and says Choose a larger label size."
+          "description": "A size is refused when the barcode (Code 128) or the QR code of the longest identifier the laboratory's numbering gives now would print too small, or when its text would not fit even in the smallest letters. Both codes are drawn in whole dots of a 203 dpi printer, two or three to a barcode module and two or more to a QR code module, so a longer prefix needs a wider label. The message names the identifier and says Choose a larger label size. A prefix set later can make labels that no longer fit: their print is refused with the same message."
         },
         {
           "label": "No change",
-          "description": "Saving the size already in force is refused with Change at least one detail before saving. Sizes such as 50.8 and 50.80 are the same size."
+          "description": "Saving the size already in force is refused with Change at least one detail before saving. Sizes such as 50.8 and 50.80 are the same size, and either may be typed."
         },
         {
           "label": "A stale form",

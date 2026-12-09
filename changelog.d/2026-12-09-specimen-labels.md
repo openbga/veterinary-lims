@@ -19,14 +19,19 @@ type's code instead, and the page says so first.
 Scan a specimen, under Accessioning, opens a specimen from its label: scan it with a scanner that
 types like a keyboard, type the identifier and press Enter, or, where the browser can read codes,
 use the phone's camera. Every staff role may scan. A laboratory supervisor sets the label size under
-Setup; until then labels are 2 × 1 inches (50.8 × 25.4 mm).
+Setup; until then labels are 2 × 1 inches (50.8 × 25.4 mm). Both codes are drawn in whole dots of a
+203 dpi printer, so a size is accepted only when the codes of the laboratory's longest identifier
+fit at that resolution (47.1 × 16.3 mm at least with no prefix, wider with a prefix); print and scan
+test labels on the laboratory's own printer and scanners before using a size.
 
 ## Technical notes
 
 Migrations `labels.0001_label_size_and_prints` and `labels.0002_label_database_rules` add the new
 `labels` app's tables and triggers: a print is never changed or deleted, each printed specimen must
 belong to the print's accession and carry its identifier, and the label size row is never deleted.
-Prints name accessions and specimens without a foreign key constraint and lock nothing of theirs.
+A print holds the accession, its chosen specimens, their animals and types FOR SHARE while it
+decides, draws and records, so a rejection, cancellation or rename committed first means no label,
+and one committed later waits for it; a print's specimens are fixed in the database when it commits.
 Unapplying either migration is refused while any label record or its recorded history exists; an
 empty database reverses cleanly. New dependencies: ReportLab (the PDF), segno (the QR code) and
 python-barcode (the Code 128 symbol), all pure Python; the label font, DejaVu Sans Condensed, is
