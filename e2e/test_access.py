@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from conftest import DESKTOP, NARROW, Lab, View
-from helpers import sign_in, sign_out
+from helpers import make_user, sign_in, sign_out
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -65,6 +65,7 @@ STAFF_ITEMS = [
     "Client organizations",
     "Animals",
     "Accessions",
+    "Result entry",
     "Species",
     "Sections",
     "Specimen types",
@@ -427,3 +428,91 @@ def test_a_portal_account_is_refused_the_order_pages(page: Page, sign_in_as):
         f"/accessions/worklists/{section.pk}/",
     ):
         assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "enters"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("technologist", True),
+        ("pathologist", True),
+        ("client_services", False),
+        ("billing", False),
+    ],
+)
+def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_that_may(
+    page: Page, sign_in_as, role, enters
+):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as(role)
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+    ):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path in (f"/results/orders/{order.pk}/enter/", f"/results/orders/{order.pk}/complete/"):
+        status = page.goto(path).status
+        assert status == (200 if enters else 403), f"{role} {path}"
+    page.goto(f"/results/orders/{order.pk}/")
+    button = page.get_by_role("link", name="Enter results", exact=True)
+    expect(button).to_have_count(1 if enters else 0)
+
+
+def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page, demo: Lab):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/complete/",
+    ):
+        assert page.goto(path).status in (403, 404), path
+
+
+def test_a_portal_account_is_refused_the_results_pages(page: Page, sign_in_as):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as("client")
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/complete/",
+    ):
+        assert page.goto(path).status == 403, path
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_results_pages(page: Page, demo: Lab):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/complete/",
+    ):
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )

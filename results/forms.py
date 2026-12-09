@@ -55,6 +55,17 @@ def parse_claim(text):
     return ShownClaim(units=found["u"], values=found["v"])
 
 
+def places_help(unit_symbol, places):
+    """The help under a numeric line: its unit and how many decimal places it reports."""
+    if not places:
+        reported = "whole number"
+    elif places == 1:
+        reported = "up to 1 decimal place"
+    else:
+        reported = f"up to {places} decimal places"
+    return f"{unit_symbol}, {reported}" if unit_symbol else reported
+
+
 class EntryForm(StyledForm, forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     shown = forms.CharField(widget=forms.HiddenInput, required=False, max_length=40000)
@@ -99,10 +110,7 @@ class EntryForm(StyledForm, forms.Form):
                     label=component.name,
                     required=False,
                     max_length=40,
-                    help_text=(
-                        f"{component.unit_symbol + ', ' if component.unit_symbol else ''}"
-                        f"{'whole number' if not places else f'up to {places} decimal places'}"
-                    ),
+                    help_text=places_help(component.unit_symbol, places),
                     widget=forms.TextInput(
                         attrs={"inputmode": "decimal", "autocomplete": "off", "spellcheck": "false"}
                     ),
