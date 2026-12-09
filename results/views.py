@@ -27,7 +27,7 @@ from accessions.order_models import OrderStatus
 from accessions.order_selectors import order_for_entry, section_worklist, worklist_sections
 from accessions.specimens import is_conflict
 from accounts.roles import require_staff
-from catalog.models import ResultKind, Section, Unit
+from catalog.models import ChoiceValue, ResultKind, Section, Unit
 from catalog.selectors import offered_choice_values
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
@@ -214,16 +214,22 @@ def order_page(request, pk):
 # --- Entering -----------------------------------------------------------------------------------
 
 
-def _entry_reading(order, lines):
-    """What the entry form draws, read now: each choice line's offered values (active, and the
-    value the line holds), the units printed beside numbers, the comment, and the claim of those
-    units and values."""
+def _entry_reading(order, lines, posted=None):
+    """What the entry form draws, read now: each choice line's offered values (active, the value
+    the line holds, and on a post the value chosen if it is of the list, so that a value retired
+    meanwhile stays chosen and the save says why it is refused), the units printed beside numbers,
+    the comment, and the claim of those units and values."""
     offered, values = {}, []
     for line in lines:
         component = line.component
         if component.kind == ResultKind.CHOICE:
             current = line.result.choice_id if line.result else None
             found = list(offered_choice_values(component.choice_list_id, current))
+            chosen = whole_number((posted or {}).get(f"line-{component.component_id}") or "")
+            if chosen is not None and chosen not in {value.pk for value in found}:
+                found += list(
+                    ChoiceValue.objects.filter(pk=chosen, choice_list_id=component.choice_list_id)
+                )
             offered[component.choice_list_id] = found
             values.extend(found)
     unit_ids = {line.component.unit_id for line in lines if line.component.unit_id}
@@ -313,7 +319,8 @@ def enter(request, pk):
             order, lines = _read(pk)
             if order is None:
                 return render(request, "404.html", status=404)
-            form = _entry_form(request.POST, order, lines, _entry_reading(order, lines))
+            reading = _entry_reading(order, lines, request.POST)
+            form = _entry_form(request.POST, order, lines, reading)
             valid = form.is_valid()
         if valid:
             try:
@@ -334,7 +341,7 @@ def enter(request, pk):
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
-        reading = _entry_reading(order, lines)
+        reading = _entry_reading(order, lines, request.POST if request.method == "POST" else None)
         form = _entry_form(
             request.POST if request.method == "POST" else None, order, lines, reading
         )

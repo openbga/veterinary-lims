@@ -291,3 +291,17 @@ def test_the_worklist_query_count_does_not_grow_with_rows(
 def test_the_claim_text_is_drawn_from_the_records_shown(order, grams, value):
     text = claim_text([grams], [value("POS")])
     assert text == f"u{grams.pk}.1 v{value('POS').pk}.1"
+
+
+def test_a_value_retired_while_the_page_was_open_stays_chosen_and_is_refused(
+    client, tech, order, value
+):
+    client.force_login(tech)
+    pos = value("POS")
+    data = post_data(order, {"HW": str(pos.pk)})
+    type(pos).objects.filter(pk=pos.pk).update(is_active=False)
+    response = client.post(reverse("results:enter", args=[order.pk]), data)
+    page = response.content.decode().replace("&#x27;", "'")
+    assert response.status_code == 200 and services.CHOICE_NOT_OFFERED in page
+    assert re.search(rf'<option value="{pos.pk}"[^>]*selected', page)
+    assert not Result.objects.exists()
