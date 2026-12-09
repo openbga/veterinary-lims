@@ -77,7 +77,14 @@ def printing(actor, accession, specimens, *, copies=1, shown=None):
     )
 
 
-def save_size(actor, *, revision=0, width="57", height="25.4", reason="New stock"):
+def assert_default_size():
+    """The label size row as labels.0001 made it, and no save in the history."""
+    row = LabelSettings.objects.get()
+    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("50.8"), Decimal("25.4"), 1)
+    assert not AuditEvent.objects.filter(action="labels.size_set").exists()
+
+
+def save_size(actor, *, revision=1, width="57", height="25.4", reason="New stock"):
     return update_label_size(
         actor=actor,
         expected_revision=revision,
@@ -557,7 +564,7 @@ def test_a_stricter_isolation_is_refused_by_the_services(add, accession, cs, sup
             save_size(sup)
         assert ISOLATION in exc.value.messages
     nothing_recorded()
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
     assert printing(cs, accession, [specimen.pk], shown=shown)[0].pk  # at READ COMMITTED
 
 
@@ -578,8 +585,7 @@ def test_a_stock_too_small_written_without_the_service_is_refused_at_print(add, 
     specimen = add()
     with connection.cursor() as cursor:
         cursor.execute(
-            "INSERT INTO labels_labelsettings (id, width_mm, height_mm, revision) "
-            "VALUES (1, 30, 15, 1)"
+            "UPDATE labels_labelsettings SET width_mm = 30, height_mm = 15, revision = 2"
         )
     with pytest.raises(ValidationError) as exc:
         printing(cs, accession, [specimen.pk])
@@ -593,8 +599,8 @@ def test_a_stock_too_small_written_without_the_service_is_refused_at_print(add, 
 @pytest.mark.parametrize("role", SIZE_KEEPERS)
 def test_supervisors_and_admins_set_the_label_size(make_user, role):
     row = save_size(make_user(f"k-{role}", role))
-    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("57.0"), Decimal("25.4"), 1)
-    assert LabelSettings.objects.get().revision == 1
+    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("57.0"), Decimal("25.4"), 2)
+    assert LabelSettings.objects.get().revision == 2
 
 
 @pytest.mark.parametrize("role", NOT_SIZE_KEEPERS)
@@ -603,7 +609,7 @@ def test_other_roles_do_not_set_the_label_size(make_user, role):
     with pytest.raises(PermissionDenied):
         save_size(actor)
     nothing_recorded()
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_no_role_portal_and_inactive_accounts_do_not_set_the_label_size(make_user, clinic):
@@ -615,7 +621,7 @@ def test_no_role_portal_and_inactive_accounts_do_not_set_the_label_size(make_use
         with pytest.raises(PermissionDenied):
             save_size(actor)
     nothing_recorded()
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_the_role_is_asked_before_the_arguments_of_a_size(make_user):
@@ -633,7 +639,7 @@ def test_the_size_role_is_checked_on_the_held_reading(make_user):
     with pytest.raises(PermissionDenied):
         save_size(loaded)
     nothing_recorded()
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 # --- The label size: arguments and rules ---------------------------------------------------------
@@ -644,7 +650,7 @@ def test_a_reason_is_required_text(sup, reason):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, reason=reason)
     assert "reason" in messages(exc)
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
     nothing_recorded()
 
 
@@ -653,23 +659,21 @@ def test_the_expected_revision_is_a_real_whole_number(sup, revision):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, revision=revision)
     assert "expected_revision" in messages(exc)
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
-def test_the_expected_revision_counts_from_zero_and_a_stale_one_is_refused(sup):
-    assert save_size(sup, revision=0, width="57").revision == 1
-    with pytest.raises(ValidationError) as exc:
-        save_size(sup, revision=0, width="58")
-    assert exc.value.messages == [SIZE_REVISION]
-    with pytest.raises(ValidationError) as exc:
-        save_size(sup, revision=2, width="58")
-    assert exc.value.messages == [SIZE_REVISION]
+def test_the_expected_revision_is_the_stored_one_and_a_stale_one_is_refused(sup):
+    assert save_size(sup, revision=1, width="57").revision == 2  # the default is 1 (labels.0001)
+    for stale in (0, 1, 3):
+        with pytest.raises(ValidationError) as exc:
+            save_size(sup, revision=stale, width="58")
+        assert exc.value.messages == [SIZE_REVISION]
     with pytest.raises(ValidationError):
         save_size(sup, revision=-1, width="58")
-    assert save_size(sup, revision=1, width="58").revision == 2
-    assert save_size(sup, revision=2, width="59").revision == 3
+    assert save_size(sup, revision=2, width="58").revision == 3
+    assert save_size(sup, revision=3, width="59").revision == 4
     with pytest.raises(ValidationError) as exc:
-        save_size(sup, revision=1, width="60")
+        save_size(sup, revision=2, width="60")
     assert exc.value.messages == [SIZE_REVISION]
     assert LabelSettings.objects.get().width_mm == Decimal("59.0")
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 3
@@ -677,9 +681,9 @@ def test_the_expected_revision_counts_from_zero_and_a_stale_one_is_refused(sup):
 
 def test_the_second_of_two_first_saves_is_refused_as_stale(make_user):
     first, second = make_user("one", "supervisor"), make_user("two", "admin")
-    save_size(first, revision=0, width="57")
+    save_size(first, revision=1, width="57")
     with pytest.raises(ValidationError) as exc:
-        save_size(second, revision=0, width="60")  # it was shown the default
+        save_size(second, revision=1, width="60")  # it was shown the default
     assert exc.value.messages == [SIZE_REVISION]
     assert LabelSettings.objects.get().width_mm == Decimal("57.0")
     assert LabelSettings.objects.count() == 1
@@ -700,12 +704,12 @@ def test_the_default_saved_as_it_is_changes_nothing(sup, width, height):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, width=width, height=height)
     assert exc.value.messages == [NO_CHANGE]
-    assert not LabelSettings.objects.exists()  # the row made on the way is rolled back too
+    assert_default_size()
     nothing_recorded()
 
 
 def test_a_size_saved_again_in_another_form_changes_nothing(sup):
-    save_size(sup, revision=0, width="57", height="25.4")
+    save_size(sup, revision=1, width="57", height="25.4")
     for width, height in [
         (Decimal("57.0"), Decimal("25.40")),
         (57, "25.4"),
@@ -713,9 +717,9 @@ def test_a_size_saved_again_in_another_form_changes_nothing(sup):
         ("5.7E+1", "25.4"),
     ]:
         with pytest.raises(ValidationError) as exc:
-            save_size(sup, revision=1, width=width, height=height)
+            save_size(sup, revision=2, width=width, height=height)
         assert exc.value.messages == [NO_CHANGE]
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 1
 
 
@@ -758,7 +762,7 @@ def test_a_size_is_a_finite_number_never_a_float(sup, name, value):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, **{"width": values["width_mm"], "height": values["height_mm"]})
     assert messages(exc)[name] == [SIZE_NUMBER]
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
     nothing_recorded()
 
 
@@ -769,7 +773,7 @@ def test_zero_and_negative_zero_are_out_of_range_not_odd_values(sup, name, value
     with pytest.raises(ValidationError) as exc:
         save_size(sup, **{"width": values["width_mm"], "height": values["height_mm"]})
     assert messages(exc)[name] == [SIZE_RANGE]
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 @pytest.mark.parametrize(
@@ -794,7 +798,7 @@ def test_a_size_out_of_range_is_a_validation_error(sup, name, value):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, **values)
     assert messages(exc)[name] == [SIZE_RANGE]
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 @pytest.mark.parametrize("value", ["50.85", Decimal("50.85"), "50.81", "57.05", "50.80000001"])
@@ -802,7 +806,7 @@ def test_a_size_more_precise_than_a_tenth_is_a_validation_error(sup, value):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, width=value)
     assert messages(exc) == {"width_mm": [SIZE_PLACES]}
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_every_invalid_size_is_reported_with_the_reason_together(sup):
@@ -820,7 +824,7 @@ def test_a_label_higher_than_it_is_wide_is_refused(sup):
     with pytest.raises(ValidationError) as exc:
         save_size(sup, width="40", height="50")
     assert messages(exc) == {"height_mm": [LANDSCAPE]}
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
     row = save_size(sup, width="50", height="50")  # a square one is landscape enough
     assert row.height_mm == row.width_mm
 
@@ -832,14 +836,14 @@ def test_a_size_too_small_for_the_codes_of_a_long_identifier_is_refused(sup, wid
     with pytest.raises(ValidationError) as exc:
         save_size(sup, width=width, height=height)
     assert layout.LARGER in exc.value.messages[0]
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
     nothing_recorded()
 
 
 def test_the_size_audit_keeps_before_after_and_the_reason(sup, make_user):
     admin = make_user("boss", "admin")
-    save_size(sup, revision=0, width="57", height="30", reason="New roll of stock")
-    save_size(admin, revision=1, width="60.5", height="35", reason="Wider roll")
+    save_size(sup, revision=1, width="57", height="30", reason="New roll of stock")
+    save_size(admin, revision=2, width="60.5", height="35", reason="Wider roll")
     first, second = AuditEvent.objects.filter(action="labels.size_set").order_by("occurred_at")
     assert first.actor == sup and second.actor == admin
     assert first.object_type == "labels.labelsettings" and first.object_id == "1"
@@ -858,16 +862,20 @@ def test_the_reason_is_kept_trimmed_and_the_size_audited_normalized(sup):
     assert event.after == {"width_mm": "57.0", "height_mm": "30.0"}
 
 
-def test_a_label_size_row_is_made_by_the_first_save_only(sup):
-    assert label_settings().revision == 0
-    assert (label_settings().width_mm, label_settings().height_mm) == (
-        Decimal("50.8"),
-        Decimal("25.4"),
-    )
-    assert not LabelSettings.objects.exists()
+def test_the_label_size_row_is_the_default_at_revision_1_until_saved(sup):
+    row = LabelSettings.objects.get()  # labels.0001 makes it; no history says it was saved
+    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("50.8"), Decimal("25.4"), 1)
+    assert not selectors.size_was_saved()
     save_size(sup, width="57")
-    assert label_settings().revision == 1
+    assert label_settings().revision == 2 and selectors.size_was_saved()
     assert LabelSettings.objects.count() == 1
+
+
+def test_a_table_emptied_by_truncate_reads_as_the_default_and_a_save_makes_the_row_again(sup):
+    with connection.cursor() as cursor:
+        cursor.execute("TRUNCATE labels_labelsettings")
+    assert (label_settings().width_mm, label_settings().revision) == (Decimal("50.8"), 1)
+    assert save_size(sup, revision=1, width="57").revision == 2
 
 
 # --- Selectors ----------------------------------------------------------------------------------

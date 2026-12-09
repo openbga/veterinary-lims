@@ -20,8 +20,8 @@ class PrintForm(StyledForm, forms.Form):
 
     Typing kept when a session limit ends the session (accounts.kept) keeps the copies only: the
     specimens ticked are never kept (never_kept_fields), since the claim they were ticked against
-    (`shown`, a hidden value) cannot be kept with them. The page given back ticks none and says
-    why (labels.views.accession_labels)."""
+    (`shown`, a hidden value) cannot be kept with them. The page ticks none when drawn, and says
+    that ticks are not kept (labels.views.accession_labels)."""
 
     never_kept_fields = ("specimens",)
 
@@ -80,15 +80,8 @@ class TenthsField(forms.DecimalField):
 class LabelSizeForm(GroupedForm, StyledForm, forms.ModelForm):
     """The label size. Typing kept when a session limit ends the session is given back with the
     revision it was typed against (accounts.kept, kept_revision), so its save is checked against
-    the size as it stood then.
+    the size as it stood then. The hidden expected_revision is the size's revision as stored."""
 
-    The hidden expected_revision is the size's version as the form draws it: its revision counted
-    from 1 (VERSION_START), so the default never saved is 1, a version the kept-typing store treats
-    as known (0 there means a copy kept without one). The form reads a version back as the
-    revision (version - 1); 0, the default's revision as the service numbers it, is read as the
-    default too."""
-
-    VERSION_START = 1
     kept_revision = "expected_revision"
     expected_revision = forms.IntegerField(widget=forms.HiddenInput, min_value=0)
     reason = forms.CharField(
@@ -110,11 +103,7 @@ class LabelSizeForm(GroupedForm, StyledForm, forms.ModelForm):
         for name in ("width_mm", "height_mm"):
             self.fields[name].widget.attrs.update(inputmode="decimal", step="0.1")
         if self.instance is not None and "expected_revision" not in self.initial:
-            self.initial["expected_revision"] = self.instance.revision + self.VERSION_START
-
-    def clean_expected_revision(self):
-        """The size's revision the form was drawn with (labels.services.update_label_size)."""
-        return max(self.cleaned_data["expected_revision"] - self.VERSION_START, 0)
+            self.initial["expected_revision"] = self.instance.revision
 
     def _post_clean(self):
         pass  # labels.services.update_label_size checks the size under its lock

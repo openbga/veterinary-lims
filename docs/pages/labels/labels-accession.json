@@ -18,8 +18,8 @@
     {
       "title": "Print one specimen's label",
       "steps": [
-        "Open the specimen and select [[Print labels]]. Only that specimen is ticked.",
-        "Set [[Copies of each label]] and select [[Print labels]] again."
+        "Open the specimen and select [[Print labels]]. Its row is marked on the labels page.",
+        "Tick it, set [[Copies of each label]] and select [[Print labels]]."
       ]
     },
     {
@@ -40,7 +40,7 @@
     "A rejected specimen, and every specimen of a cancelled accession, takes no label, first print or reprint. A label puts a specimen into the laboratory's work, and these take no tests.",
     "The scan page still opens a specimen that takes no label, so a label printed earlier still leads to its page.",
     "A name the label font cannot draw is replaced by the animal's number or the type's code, never a blank box. [[Printed differently]] lists those labels before you print.",
-    "If a specimen, a name or the label size changed since the page was drawn, nothing is printed. After a session limit the copies come back but no specimen is ticked: tick them again.",
+    "If a specimen, a name or the label size changed since the page was drawn, nothing is printed. Ticks are not kept when a session ends: after signing in, tick the specimens again.",
     "The PDF is not stored. The print record is: who printed, when, which specimens, the copies and the size."
   ],
   "sections": [
@@ -69,7 +69,7 @@
       "items": [
         {
           "label": "Print (checkbox)",
-          "description": "Tick a specimen to print its label. When you open the page from the accession every specimen that takes a label starts ticked; when you open it from a specimen's page only that specimen is ticked. After a refused print your ticks are kept."
+          "description": "Tick a specimen to print its label. Nothing is ticked when the page opens, from the accession or from a specimen (its row is marked); the box in the heading ticks every specimen that takes a label. After a refused print your ticks are kept; after a session limit they are not."
         },
         {
           "label": "Specimen",

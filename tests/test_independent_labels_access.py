@@ -63,7 +63,9 @@ def assert_label_history(*, prints, size_changes):
     assert PrintedSpecimen.objects.count() == prints
     assert AuditEvent.objects.filter(action="labels.printed").count() == prints
     assert AuditEvent.objects.filter(action="labels.size_set").count() == size_changes
-    assert LabelSettings.objects.exists() == bool(size_changes)
+    # Ruled (revision 0): the size row always exists (labels.0001 makes it at revision 1);
+    # each save adds one.
+    assert LabelSettings.objects.get().revision == 1 + size_changes
 
 
 @pytest.mark.parametrize(
@@ -121,7 +123,7 @@ def test_label_routes_services_and_links_agree_on_roles(
     shown = issued_claim(local.accession)
     print_request = {"specimens": [local.pk], "copies": 1, "shown": shown}
     size_request = {
-        "expected_revision": 0,
+        "expected_revision": 1,  # Ruled (revision 0): the stored revision of the default, not 0
         "width_mm": "57.0",
         "height_mm": "32.0",
         "reason": "New test roll",
@@ -175,17 +177,17 @@ def test_label_routes_services_and_links_agree_on_roles(
     if size_allowed:
         saved = update_label_size(
             actor=actor,
-            expected_revision=1,
+            expected_revision=2,  # Ruled (revision 0): the default is 1, the first save 2
             width_mm=Decimal("60.0"),
             height_mm=Decimal("34.0"),
             reason="Another test roll",
         )
-        assert saved.revision == 2
+        assert saved.revision == 3  # Ruled (revision 0)
     else:
         with pytest.raises(PermissionDenied):
             update_label_size(
                 actor=actor,
-                expected_revision=0,
+                expected_revision=1,  # Ruled (revision 0)
                 width_mm=Decimal("57.0"),
                 height_mm=Decimal("32.0"),
                 reason="New test roll",

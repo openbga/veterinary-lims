@@ -124,7 +124,7 @@ def test_codes_and_text_agree_for_issued_identifier_shapes(prefix, serial, place
 def test_stock_at_accepted_boundary_has_decodable_codes_and_required_quiet_zones(sup):
     arguments = {
         "actor": sup,
-        "expected_revision": 0,
+        "expected_revision": 1,  # Ruled (revision 0): the stored revision of the default
         "reason": "Trying synthetic printer stock",
     }
     # Ruled (Question 1): the boundary moves from 44.8 / 44.9 x 16.2 / 44.9 x 16.3 to 47.0 / 47.1 x
@@ -133,7 +133,7 @@ def test_stock_at_accepted_boundary_has_decodable_codes_and_required_quiet_zones
         update_label_size(**arguments, width_mm="47.0", height_mm="16.3")
     with pytest.raises(ValidationError, match="QR code.*too small"):
         update_label_size(**arguments, width_mm="47.1", height_mm="16.2")
-    assert not LabelSettings.objects.exists()
+    assert LabelSettings.objects.get().revision == 1  # Ruled (revision 0): the default, unchanged
     saved = update_label_size(**arguments, width_mm="47.1", height_mm="16.3")
     assert (saved.width_mm, saved.height_mm) == (EDGE_STOCK.width, EDGE_STOCK.height)
 
@@ -222,7 +222,7 @@ def test_pdf_and_preview_treat_markup_and_link_text_as_literal(
     set_type_name(sup, serum, type_name)
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,  # Ruled (revision 0)
         width_mm="150",
         height_mm="50.8",
         reason="Using synthetic wide stock",
@@ -354,7 +354,7 @@ def test_no_partial_print_if_a_long_name_cannot_fit(client, receive, add, cs, re
     second = add(accession_id=accession.pk, subject=accession.subjects.get(animal=long_name).pk)
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,  # Ruled (revision 0)
         width_mm="47.1",  # Ruled (Question 1): 45 mm is below the smallest accepted width now
         height_mm="20",
         reason="Trying synthetic narrow stock",

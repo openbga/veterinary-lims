@@ -910,7 +910,9 @@ tables, while any system, identifier or audit event of one exists.
 ### Specimen labels
 
 `labels.services.print_labels` prints an accession's specimens at the laboratory's label size
-(`LabelSettings`, one row; 2 × 1 inches until a supervisor saves one) and records a `LabelPrint`
+(`LabelSettings`, one row that `labels.0001` makes at 2 × 1 inches, revision 1, and `reset_demo`
+makes again; a form posts the stored revision; the page calls the size the default until the
+history holds a save) and records a `LabelPrint`
 with its `PrintedSpecimen` rows and an audit event (who, when, the identifiers, the copies, the
 number of labels and the size; no animal name and nothing of a person). The PDF is drawn on request
 and not stored: one page per label, laid out by `labels.layout` (the Code 128 barcode across the

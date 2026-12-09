@@ -7,8 +7,16 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
-# Refuse the reverse while any record of the labels app is kept: the label size, a print or a
-# printed specimen, or an audit event of one (0002's guard refuses the same, first). First hold every
+# The label size row, made here with the default size at revision 1: it always exists, and a save
+# names the revision it read. No audit event: a migration records nobody's decision (the history
+# says whether a size was ever saved). core.demo.migration_starters names it.
+DEFAULT_SIZE = (
+    "INSERT INTO labels_labelsettings (id, width_mm, height_mm, revision) VALUES (1, 50.8, 25.4, 1)"
+)
+
+# Refuse the reverse while any record of the labels app is kept: a saved label size (the row as
+# this migration made it is not one), a print or a printed specimen, or an audit event of one
+# (0002's guard refuses the same, first). First hold every
 # table of the app, in the order a print takes them (a writer under way finishes first, and none
 # starts), then look. Plain SQL, self-contained; the last operation, so the first run on the way
 # down.
@@ -17,7 +25,8 @@ DO $$
 BEGIN
     LOCK TABLE labels_labelsettings, labels_labelprint, labels_printedspecimen
         IN ACCESS EXCLUSIVE MODE;
-    IF EXISTS (SELECT 1 FROM labels_labelsettings)
+    IF EXISTS (SELECT 1 FROM labels_labelsettings
+            WHERE NOT (id = 1 AND width_mm = 50.8 AND height_mm = 25.4 AND revision = 1))
         OR EXISTS (SELECT 1 FROM labels_labelprint)
         OR EXISTS (SELECT 1 FROM labels_printedspecimen)
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'labels.%')
@@ -230,5 +239,6 @@ class Migration(migrations.Migration):
                 condition=models.Q(("position__gte", 1)), name="printedspecimen_position_positive"
             ),
         ),
+        migrations.RunSQL(DEFAULT_SIZE, migrations.RunSQL.noop),
         migrations.RunSQL(migrations.RunSQL.noop, GUARD),
     ]

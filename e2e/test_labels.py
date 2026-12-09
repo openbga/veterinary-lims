@@ -105,7 +105,8 @@ def test_client_services_prints_chosen_specimens_and_the_print_is_recorded(
     ).to_be_visible()
     expect(page.get_by_text("Label size 50.8 × 25.4 mm")).to_be_visible()
 
-    # Each specimen with what its label says and how often it was printed; all chosen to begin with.
+    # Each specimen with what its label says and how often it was printed; none ticked to begin
+    # with (a person ticks what is printed), and the heading's box ticks them all.
     rows = specimen_rows(page)
     expect(rows).to_have_count(2)
     for specimen in (serum, urine):
@@ -116,11 +117,15 @@ def test_client_services_prints_chosen_specimens_and_the_print_is_recorded(
         expect(row).to_contain_text(
             f"{times} time{'s' if times != 1 else ''}, {labels} label{'s' if labels != 1 else ''}"
         )
-        expect(pick_box(page, specimen)).to_be_checked()
+        expect(pick_box(page, specimen)).not_to_be_checked()
+    expect(page.get_by_text("tick the specimens again")).to_be_visible()
     _prints, prints = earlier_prints(page)
     expect(prints).to_have_count(prints_before)
     fits(page, view)
 
+    page.get_by_label("Select all specimens that take a label", exact=True).check()
+    for specimen in (serum, urine):
+        expect(pick_box(page, specimen)).to_be_checked()
     pick_box(page, urine).uncheck()
     field(page, "Copies of each label").fill("2")
     fits(page, view)
@@ -182,12 +187,10 @@ def test_a_rejected_specimen_takes_no_label_and_a_refused_print_keeps_what_was_t
     checkbox = page.get_by_label(f"No label for {rejected.code}", exact=True)
     expect(checkbox).to_be_disabled()
     for specimen in taken:
-        expect(pick_box(page, specimen)).to_be_checked()
+        expect(pick_box(page, specimen)).not_to_be_checked()
     fits(page, view)
 
     # Nothing ticked: refused with the copies as typed, and nothing printed.
-    for specimen in taken:
-        pick_box(page, specimen).uncheck()
     field(page, "Copies of each label").fill("4")
     page.get_by_role("button", name="Print labels", exact=True).click()
     expect(page.get_by_text("Choose at least one specimen.").first).to_be_visible()
@@ -231,7 +234,7 @@ def test_a_specimen_that_takes_no_label_has_an_unchecked_disabled_box(page: Page
     expect(checkbox).not_to_be_checked()
 
 
-def test_print_labels_from_a_specimen_opens_the_labels_page_with_only_it_chosen(
+def test_print_labels_from_a_specimen_opens_the_labels_page_with_its_row_marked_nothing_ticked(
     page: Page, demo, view: View
 ):
     accession = accession_named("CAH-8821")
@@ -243,9 +246,13 @@ def test_print_labels_from_a_specimen_opens_the_labels_page_with_only_it_chosen(
     expect(page).to_have_url(
         re.compile(rf"/labels/accessions/{accession.pk}/\?specimen={urine.pk}$")
     )
-    expect(pick_box(page, urine)).to_be_checked()
+    expect(specimen_rows(page).filter(has_text=urine.code)).to_have_attribute(
+        "aria-current", "true"
+    )
+    expect(pick_box(page, urine)).not_to_be_checked()
     expect(pick_box(page, serum)).not_to_be_checked()
     fits(page, view)
+    pick_box(page, urine).check()
     data, _headers = print_and_capture(page)
     assert pdf_pages(data) == 1
     assert page.console_errors == []
@@ -398,7 +405,7 @@ def test_a_supervisor_sets_the_label_size_from_the_setup_menu(page: Page, demo, 
     expect(field(dialog, "Reason for change")).to_have_attribute("aria-invalid", "true")
     expect(field(dialog, "Width (mm)")).to_have_value("57")
     expect(field(dialog, "Height (mm)")).to_have_value("32")
-    assert label_settings().revision == 0
+    assert label_settings().revision == 1  # the default labels.0001 makes, unchanged
     fits(page, view)
 
     field(dialog, "Reason for change").fill(REASON)

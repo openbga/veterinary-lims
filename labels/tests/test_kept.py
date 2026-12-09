@@ -51,7 +51,7 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
 ):
     other = make_user("sup-two", "supervisor")
     update_label_size(
-        actor=sup, expected_revision=0, width_mm="57.2", height_mm="31.8", reason="First stock"
+        actor=sup, expected_revision=1, width_mm="57.2", height_mm="31.8", reason="First stock"
     )
     url = reverse("labels:size")
     browser = browser_for(sup)
@@ -62,14 +62,14 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
         "width_mm": "60",
         "height_mm": "30",
         "reason": "Wider stock arrived",
-        "expected_revision": "2",  # the size's revision 1, as the form draws it (from 1)
+        "expected_revision": "2",  # the first save made 2 (labels.0001 made 1)
         "_vr_kept": token[1].decode(),
     }
     past_the_limit(sup)
     assert to_sign_in(browser.post(url, typed))  # the session ended: kept, nothing saved
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2
     update_label_size(
-        actor=other, expected_revision=1, width_mm="70", height_mm="35", reason="Other stock"
+        actor=other, expected_revision=2, width_mm="70", height_mm="35", reason="Other stock"
     )
     browser.force_login(sup)
     given_back = browser.get(url)
@@ -85,7 +85,7 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
     assert refused.context["form"]["width_mm"].value() == "60"
     assert refused.context["form"]["reason"].value() == "Wider stock arrived"
     saved = LabelSettings.objects.get()
-    assert (saved.width_mm, saved.revision) == (70, 2)
+    assert (saved.width_mm, saved.revision) == (70, 3)
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 2
 
 
@@ -115,14 +115,14 @@ def test_the_print_form_keeps_the_copies_never_the_ticks_and_its_own_post_is_ref
     )
     browser.force_login(cs)
     given_back = browser.get(url)
-    assert given_back.context["choose_again"]
+    assert given_back.context["kept"]["restored"]  # the copies given back
     assert given_back.context["form"]["copies"].value() == "3"
     assert not any(row["checked"] for row in given_back.context["rows"])  # no tick given back
     assert b"tick the specimens again" in given_back.content
     assert given_back.context["rows"][1]["label"].animal.startswith("Rexford · ")
     again = browser.get(url)  # the copy is given back once
-    assert not again.context["choose_again"]
-    assert [row["checked"] for row in again.context["rows"]] == [True, True]
+    assert not again.context["kept"].get("restored")
+    assert [row["checked"] for row in again.context["rows"]] == [False, False]  # never by default
     refused = browser.post(url, posted)  # the page as it was, sent again after sign-in
     assert refused["Content-Type"].startswith("text/html")
     assert TEXT_CHANGED.format(codes=second.code).encode() in refused.content

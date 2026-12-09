@@ -53,7 +53,8 @@ def test_returned_print_form_preserves_old_selection_and_claim_or_requires_resel
     url = reverse("labels:accession", args=[accession.pk])
     client.force_login(cs)
     typed = PrintControls(client.get(url)).values
-    assert typed["specimens"] == [str(first.pk), str(second.pk)]
+    # Ruled (recovered print): nothing is ticked by default, the first specimen neither
+    assert typed["specimens"] == [] and str(first.pk) not in typed["specimens"]
     typed.update(specimens=[str(second.pk)], copies="3")
     past_the_limit(cs)
     stopped = client.post(url, typed, HTTP_REFERER=f"http://testserver{url}")
@@ -102,7 +103,7 @@ def test_size_page_carries_revision_of_the_dimensions_it_displays(
     if saved_before:
         update_label_size(
             actor=sup,
-            expected_revision=0,
+            expected_revision=1,  # Ruled (revision 0): the stored revision of the default
             width_mm="60",
             height_mm="30",
             reason="Initial stock",
@@ -115,7 +116,7 @@ def test_size_page_carries_revision_of_the_dimensions_it_displays(
         try:
             update_label_size(
                 actor=other,
-                expected_revision=int(saved_before),
+                expected_revision=int(saved_before) + 1,  # Ruled (revision 0): as stored
                 width_mm="80",
                 height_mm="40",
                 reason="Wider stock",
@@ -139,8 +140,8 @@ def test_size_page_carries_revision_of_the_dimensions_it_displays(
     stock = drawn.context["stock"]
     assert (stock.width, stock.height) == (Decimal(width), Decimal(height))
     assert stock.text in drawn.content.decode()
-    # Ruled (Rule 29 follow-up, revision 0): the form draws the size's revision counted from 1,
-    # so the default never saved is 1 and the saved size's revision 1 is 2.
+    # Ruled (revision 0): the form posts the stored revision: 1 for the default labels.0001
+    # made, 2 once saved.
     assert str(form["expected_revision"].value()) == str(int(saved_before) + 1)
     posted = client.post(
         url,
@@ -155,7 +156,8 @@ def test_size_page_carries_revision_of_the_dimensions_it_displays(
     assert SIZE_REVISION in posted.context["form"].non_field_errors()
     assert posted.context["form"]["reason"].value() == "Opened before stock changed"
     latest = LabelSettings.objects.get()
-    assert (latest.width_mm, latest.height_mm, latest.revision) == (80, 40, int(saved_before) + 1)
+    # Ruled (revision 0): one more than the stored revision the other save named
+    assert (latest.width_mm, latest.height_mm, latest.revision) == (80, 40, int(saved_before) + 2)
 
 
 @pytest.mark.django_db
@@ -170,7 +172,7 @@ def test_size_advice_describes_what_the_saved_minimum_can_hold(client, sup, acce
     saved = client.post(
         size,
         {
-            "expected_revision": "0",
+            "expected_revision": "1",  # Ruled (revision 0): the stored revision of the default
             "width_mm": "47.1",
             "height_mm": "16.3",
             "reason": "Test the smallest stock described on the page",
@@ -180,7 +182,7 @@ def test_size_advice_describes_what_the_saved_minimum_can_hold(client, sup, acce
         assert saved.context["form"].errors
         return
     assert saved.status_code == 302
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2  # Ruled (revision 0)
     url = reverse("labels:accession", args=[accession.pk])
     page = client.get(url)
     printed = client.post(
@@ -211,8 +213,8 @@ def test_recovery_identifies_a_first_stock_save_as_a_change_after_known_default_
     original = client.get(url)
     form = original.context["form"]
     old_revision = str(form["expected_revision"].value())
-    # Ruled (Rule 29 follow-up, revision 0): the known default is drawn as 1, not 0.
-    assert old_revision == "1" and not LabelSettings.objects.exists()
+    # Ruled (revision 0): the form posts the stored revision of the default labels.0001 made, 1.
+    assert old_revision == "1" and not AuditEvent.objects.filter(action="labels.size_set").exists()
     typed = {
         "_vr_kept": KEPT_FIELD.search(original.content)[1].decode(),
         "expected_revision": old_revision,
@@ -224,8 +226,8 @@ def test_recovery_identifies_a_first_stock_save_as_a_change_after_known_default_
     stopped = client.post(url, typed, HTTP_REFERER=f"http://testserver{url}")
     assert stopped.status_code == 302 and stopped.url.startswith(reverse("account_login"))
     update_label_size(
-        actor=other, expected_revision=0, width_mm="80", height_mm="40", reason="First stock save"
-    )
+        actor=other, expected_revision=1, width_mm="80", height_mm="40", reason="First stock save"
+    )  # Ruled (revision 0)
     login = client.post(stopped.url, {"login": sup.username, "password": PASSWORD})
     assert login.status_code == 302 and login.url == url
     returned = client.get(login.url)
@@ -234,7 +236,7 @@ def test_recovery_identifies_a_first_stock_save_as_a_change_after_known_default_
     assert restored == {key: value for key, value in typed.items() if key != "_vr_kept"}
     refused = client.post(url, restored)
     assert SIZE_REVISION in refused.context["form"].non_field_errors()
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2  # Ruled (revision 0)
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 1
     assert b"kept without the version" not in returned.content, (
         "The form restored its original revision 0 and correctly refused the stale save, "
@@ -267,7 +269,8 @@ def test_four_letter_prefix_settings_accept_the_stock_that_decodes_the_original_
     for width, height in (("58.0", "16.3"), ("58.1", "16.2")):
         refused = client.post(url, {**initial, "width_mm": width, "height_mm": height})
         assert refused.status_code == 200 and refused.context["form"].errors
-        assert not LabelSettings.objects.exists()
+        # Ruled (revision 0): the default, unchanged
+        assert LabelSettings.objects.get().revision == 1
     saved = client.post(url, {**initial, "width_mm": "58.1", "height_mm": "16.3"})
     assert saved.status_code == 302
     row = LabelSettings.objects.get()

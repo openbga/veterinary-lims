@@ -80,7 +80,8 @@ def restore():
 def keep(kind, print_now=None, add=None, sup=None):
     """Keep one record of the labels app (or only its history)."""
     if kind == "size":
-        LabelSettings.objects.create(pk=1, width_mm="57", height_mm="25.4", revision=1)
+        # A saved size: the row labels.0001 made (the default at revision 1) alone is no record.
+        LabelSettings.objects.filter(pk=1).update(width_mm="57", revision=2)
     elif kind == "print":
         print_now([add()])
     else:
@@ -149,13 +150,13 @@ def test_reversing_is_refused_while_a_record_or_its_history_is_kept(
     with pytest.raises(DatabaseError, match="Label records or their history exist"):
         migrate([("labels", None)])
     assert intact()
-    assert LabelSettings.objects.exists() == (kind == "size")
+    assert (LabelSettings.objects.get().revision > 1) == (kind == "size")
     assert LabelPrint.objects.exists() == (kind == "print")
 
 
-def test_a_print_alone_refuses_without_the_size_row(restore, add, print_now):
+def test_a_print_alone_refuses_with_the_size_row_as_the_migration_made_it(restore, add, print_now):
     print_now([add()])
-    assert not LabelSettings.objects.exists()
+    assert LabelSettings.objects.get().revision == 1
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([("labels", None)])
     assert intact()
@@ -187,8 +188,7 @@ def test_the_first_migrations_guard_refuses_on_its_own(restore, kind, sup):
     if kind == "size":
         with connection.cursor() as cursor:
             cursor.execute(
-                "INSERT INTO labels_labelsettings (id, width_mm, height_mm, revision) "
-                "VALUES (1, 57, 25.4, 1)"
+                "UPDATE labels_labelsettings SET width_mm = 57, revision = 2 WHERE id = 1"
             )
     else:
         keep("event", sup=sup)

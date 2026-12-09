@@ -7,6 +7,25 @@ import pytest
 from accessions.tests.conftest import *  # noqa: F403
 from accessions.tests.specimens.conftest import *  # noqa: F403
 
+
+@pytest.fixture(autouse=True)
+def label_size_row(request):
+    """The label size row as labels.0001 makes it (the default at revision 1), for every test
+    that uses the database: the test runner's flush after a transactional test empties the table
+    with TRUNCATE, as reset_demo does before it makes the row again."""
+    marker = request.node.get_closest_marker("django_db")
+    if marker is None and not {"db", "transactional_db"} & set(request.fixturenames):
+        return
+    if marker is not None:
+        request.getfixturevalue("_django_db_helper")
+    else:  # set up the database the test asks for before this fixture writes to it
+        names = set(request.fixturenames)
+        request.getfixturevalue("transactional_db" if "transactional_db" in names else "db")
+    from labels.services import _ensure_settings_row
+
+    _ensure_settings_row()
+
+
 PRINTERS = ("admin", "supervisor", "client_services", "technologist")
 NOT_PRINTERS = ("pathologist", "billing")
 SIZE_KEEPERS = ("admin", "supervisor")

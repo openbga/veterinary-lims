@@ -43,7 +43,7 @@ from .permissions import (
     require_label_printer,
     require_label_size_keeper,
 )
-from .selectors import accession_prints, print_counts
+from .selectors import accession_prints, print_counts, size_was_saved
 from .services import (
     label_settings,
     print_claim,
@@ -93,16 +93,13 @@ def _page(request, accession, form, *, settings_row, specimens):
     """The context of an accession's labels page, from the reading the caller holds."""
     counts = print_counts(specimen.pk for specimen in specimens)
     rows = _rows(specimens, counts)
-    chosen = form.chosen()
+    # Nothing is ticked when the page is drawn, also after sign-in: a person ticks what is printed.
+    # A refused print is drawn again with the ticks it sent. The specimen a link came from
+    # (?specimen=) is marked, not ticked.
+    chosen = form.chosen() or set()
     for row in rows:
-        if row["problem"]:
-            row["checked"] = False
-        elif chosen is None:
-            row["checked"] = (
-                form.initial_choice is None or row["specimen"].pk == form.initial_choice
-            )
-        else:
-            row["checked"] = str(row["specimen"].pk) in chosen
+        row["checked"] = not row["problem"] and str(row["specimen"].pk) in chosen
+        row["from_link"] = row["specimen"].pk == form.initial_choice
     return {
         "page_title": f"Labels for {accession.number}",
         "accession": accession,
@@ -113,7 +110,7 @@ def _page(request, accession, form, *, settings_row, specimens):
         "left_out": [row for row in rows if row["label"] and row["label"].name_left_out],
         "type_left_out": [row for row in rows if row["label"] and row["label"].type_left_out],
         "stock": stock_of(settings_row),
-        "size_saved": bool(settings_row.revision),
+        "size_saved": size_was_saved(),
         "prints": accession_prints(accession.pk, limit=PRINTS_SHOWN),
         "max_copies": MAX_COPIES,
         "max_labels": MAX_LABELS,
@@ -126,16 +123,11 @@ def _page(request, accession, form, *, settings_row, specimens):
     }
 
 
-NONE_TICKED = 0  # PrintForm.initial_choice: no specimen is a choice of id 0, so none is ticked
-
-
 def _kept(request, form, accession):
     """The print form's part in keeping typing after a session limit (accounts.kept): the copies
-    only (PrintForm.never_kept_fields). When a copy is given back, no specimen is ticked
-    (choose_again) and the page says why: the ticks were not kept with the page they were made
-    on."""
-    contents = kept.prepare(request, form, f"labels-print-{accession.pk}")
-    return {"kept": contents, "choose_again": bool(contents and contents.get("restored"))}
+    only (PrintForm.never_kept_fields); the page ticks nothing when drawn, so nothing is ticked
+    after sign-in either, and the page says ticks are not kept."""
+    return {"kept": kept.prepare(request, form, f"labels-print-{accession.pk}")}
 
 
 def _reading(accession_pk):
@@ -224,9 +216,7 @@ def accession_labels(request, pk):
             initial={"copies": 1, "shown": print_claim(accession, specimens, settings_row)},
         )
         form.initial_choice = initial_choice
-        given = _kept(request, form, accession)  # before the rows are worked out
-        if given["choose_again"]:
-            form.initial_choice = NONE_TICKED
+        given = _kept(request, form, accession)  # the copies, before the form is drawn
         context = {
             **_page(request, accession, form, settings_row=settings_row, specimens=specimens),
             **given,
@@ -276,7 +266,7 @@ def label_size(request):
                 "submit_label": "Save label size",
                 "form": form,
                 "stock": stock_of(row),
-                "size_saved": bool(row.revision),
+                "size_saved": size_was_saved(),
                 "roles": SIZE_ROLES,
                 "crumbs": [("Label size", None)],
                 "cancel_url": reverse("dashboard"),

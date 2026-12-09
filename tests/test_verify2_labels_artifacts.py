@@ -23,7 +23,7 @@ def test_round_one_verification_files_adopted_with_only_ruled_changes(part):
     original = (original_folder() / name).read_bytes()
     assert subprocess.check_output(["git", "show", f"5e03294:tests/{name}"], cwd=ROOT) == original
     current = (ROOT / "tests" / name).read_bytes()
-    if part not in ("forms", "history"):
+    if part not in ("forms", "history", "round"):  # Ruled (revision 0): round's marker set too
         assert current == original
         return
     diff = difflib.unified_diff(original.decode().splitlines(), current.decode().splitlines())
@@ -33,13 +33,18 @@ def test_round_one_verification_files_adopted_with_only_ruled_changes(part):
             hunks.append([])
         elif hunks:
             hunks[-1].append(line)
-    marker, count = {
-        "forms": ("Ruled (Rule 29 follow-up, revision 0)", 2),
-        "history": ("Ruled (L07)", 1),
+    # Ruled (revision 0): the third round adapts the cases that posted 0 for the default
+    # ("Ruled (revision 0)") and the print page's default ticks ("Ruled (recovered print)").
+    markers, count = {
+        "forms": (("Ruled (revision 0)", "Ruled (recovered print)"), 11),
+        "history": (("Ruled (L07)", "Ruled (revision 0)"), 2),
+        "round": (("Ruled (revision 0)",), 1),
     }[part]
     assert len(hunks) == count
     for hunk in hunks:
-        assert any(line.startswith("+") and marker in line for line in hunk), hunk
+        assert any(
+            line.startswith("+") and any(marker in line for marker in markers) for line in hunk
+        ), hunk
 
 
 @pytest.mark.parametrize(

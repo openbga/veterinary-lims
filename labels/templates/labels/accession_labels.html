@@ -7,7 +7,7 @@ the accession's earlier prints. Printing answers with the PDF itself. Context
 (labels.views.accession_labels, drawn from one reading): accession, accession_url, form
 (labels.forms.PrintForm), rows (specimen, label: labels.content.LabelContent or None, problem,
 printed: (times, labels, last) or None, checked), printable, left_out, type_left_out, stock,
-size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare), choose_again.
+size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare); a row's from_link marks the specimen a link came from.
 {% endcomment %}
 {% block title %}Labels · {{ accession.number }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -32,18 +32,18 @@ size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare)
 <form class="vr-form" method="post" novalidate id="label-print-form">
   {% csrf_token %}
   {% if kept %}{% include "includes/kept_typing.html" with kept=kept only %}{% endif %}
-  {% if choose_again %}{% notice tone="warning" label="Choose the specimens again" %}Your session ended before these labels were printed. The number of copies was kept, but the specimens you ticked were not: they were ticked against the page as it was then. Review the labels below, tick the specimens again, then print.{% endnotice %}{% endif %}
   {% form_errors form=form %}
   {{ form.shown }}
   {% panel title="Specimens" heading_id="label-specimens-heading" count=rows|length table=True class="mb-3" %}
+    <p class="small" id="label-ticks-note">No specimen is ticked when this page opens: tick the ones to print, or tick the box in the heading to choose them all. Ticks are not kept when a session ends: after signing in again, review the labels and tick the specimens again.</p>
     <p class="vr-muted small">Each label holds the specimen identifier as text, as a Code 128 barcode and as a QR code, with the animal and the specimen type. The codes hold the identifier only. A rejected specimen, or any specimen of a cancelled accession, takes no label.</p>
     {% if form.specimens.errors %}<ul class="vr-field-errors px-3" id="id_specimens_error">{% for error in form.specimens.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
     {% list_results items=rows empty_title="No specimens yet" empty_body="Record the accession's specimens first; their labels are printed here." action_url=accession_url action_label="Back to the accession" %}
       <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="label-specimens-heading">
-        <thead><tr><th scope="col"><span class="visually-hidden">Print</span></th><th scope="col">Specimen</th><th scope="col">On the label</th><th scope="col">Decision</th><th scope="col">Printed</th></tr></thead>
+        <thead><tr><th scope="col">{% if printable %}{% select_all name="specimens" label="Select all specimens that take a label" %}{% else %}<span class="visually-hidden">Print</span>{% endif %}</th><th scope="col">Specimen</th><th scope="col">On the label</th><th scope="col">Decision</th><th scope="col">Printed</th></tr></thead>
         <tbody>
           {% for row in rows %}{% with specimen=row.specimen %}
-          <tr>
+          <tr{% if row.from_link %} class="table-active" aria-current="true"{% endif %}>
             <td>{% if row.problem %}{% row_select name="specimens" label="No label for "|add:specimen.code checked=False selected_values=None disabled=True describedby="label-problem-"|add:specimen.code %}{% else %}{% row_select name="specimens" value=specimen.pk label="Print "|add:specimen.code checked=row.checked id="label-pick-"|add:specimen.code %}{% endif %}</td>
             <th scope="row">{% if row.problem %}<span class="vr-id">{{ specimen.code }}</span>{% else %}<label class="vr-id" for="label-pick-{{ specimen.code }}">{{ specimen.code }}</label>{% endif %}</th>
             <td>{% if row.label %}<div>{{ row.label.animal }}</div><div class="vr-muted">{{ row.label.specimen_type }}</div>{% else %}<span class="vr-muted" id="label-problem-{{ specimen.code }}">No label: {% if accession.is_cancelled %}the accession is cancelled{% else %}rejected{% endif %}</span>{% endif %}</td>

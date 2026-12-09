@@ -304,13 +304,13 @@ def test_a_print_waits_for_a_size_save_under_way_and_is_then_refused_as_changed(
     add, accession, cs, sup
 ):
     specimen = add()
-    sizing(sup, 0, "57")
+    sizing(sup, 1, "57")
     shown = claim_of(accession)
     saved, release, pids = threading.Event(), threading.Event(), {}
 
     def save():
         with transaction.atomic():
-            sizing(sup, 1, "60")
+            sizing(sup, 2, "60")
             saved.set()
             assert release.wait(WAIT)
 
@@ -330,14 +330,14 @@ def test_a_print_waits_for_a_size_save_under_way_and_is_then_refused_as_changed(
         refused = printed.result(WAIT)
     assert refused is not None and "60 × 25.4 mm" in refused[0]
     assert not LabelPrint.objects.exists()
-    assert LabelSettings.objects.get().revision == 2
+    assert LabelSettings.objects.get().revision == 3
 
 
 def test_a_size_save_waits_for_a_print_under_way_which_keeps_the_size_it_read(
     add, accession, cs, sup
 ):
     specimen = add()
-    sizing(sup, 0, "57")
+    sizing(sup, 1, "57")
     shown = claim_of(accession)
     printed, release, pids = threading.Event(), threading.Event(), {}
 
@@ -349,7 +349,40 @@ def test_a_size_save_waits_for_a_print_under_way_which_keeps_the_size_it_read(
 
     def save():
         pids["save"] = backend_pid()
-        return sizing(sup, 1, "60").revision
+        return sizing(sup, 2, "60").revision
+
+    with ThreadPoolExecutor(2) as pool:
+        printing_ = in_thread(pool, print_)
+        assert printed.wait(WAIT)
+        saving = in_thread(pool, save)
+        try:
+            assert waiting_on_a_lock(wait_for(pids, "save")), "the save did not wait"
+        finally:
+            release.set()
+        printing_.result(WAIT)
+        assert saving.result(WAIT) == 3
+    stored = LabelPrint.objects.get()
+    assert (str(stored.width_mm), str(stored.height_mm)) == ("57.0", "25.4")
+    assert LabelSettings.objects.get().width_mm == 60
+
+
+# Ruled (L02): the label size has a lock of its own (labels.services.SIZE_LOCK) whether or not its
+# row was saved: a first size save waits for a print of the default size, which keeps the default
+# (the save went ahead before).
+def test_a_first_size_save_waits_for_a_print_of_the_default_size(add, accession, cs, sup):
+    specimen = add()
+    shown = claim_of(accession)  # the default size labels.0001 made, revision 1
+    printed, release, pids = threading.Event(), threading.Event(), {}
+
+    def print_():
+        with transaction.atomic():
+            printing(cs, accession, [specimen], shown)
+            printed.set()
+            assert release.wait(WAIT)
+
+    def save():
+        pids["save"] = backend_pid()
+        return sizing(sup, 1, "57").revision
 
     with ThreadPoolExecutor(2) as pool:
         printing_ = in_thread(pool, print_)
@@ -362,39 +395,6 @@ def test_a_size_save_waits_for_a_print_under_way_which_keeps_the_size_it_read(
         printing_.result(WAIT)
         assert saving.result(WAIT) == 2
     stored = LabelPrint.objects.get()
-    assert (str(stored.width_mm), str(stored.height_mm)) == ("57.0", "25.4")
-    assert LabelSettings.objects.get().width_mm == 60
-
-
-# Ruled (L02): the label size has a lock of its own (labels.services.SIZE_LOCK) whether or not its
-# row was saved: a first size save waits for a print of the default size, which keeps the default
-# (the save went ahead before).
-def test_a_first_size_save_waits_for_a_print_of_the_default_size(add, accession, cs, sup):
-    specimen = add()
-    shown = claim_of(accession)  # the default size, revision 0: no row yet
-    printed, release, pids = threading.Event(), threading.Event(), {}
-
-    def print_():
-        with transaction.atomic():
-            printing(cs, accession, [specimen], shown)
-            printed.set()
-            assert release.wait(WAIT)
-
-    def save():
-        pids["save"] = backend_pid()
-        return sizing(sup, 0, "57").revision
-
-    with ThreadPoolExecutor(2) as pool:
-        printing_ = in_thread(pool, print_)
-        assert printed.wait(WAIT)
-        saving = in_thread(pool, save)
-        try:
-            assert waiting_on_a_lock(wait_for(pids, "save")), "the save did not wait"
-        finally:
-            release.set()
-        printing_.result(WAIT)
-        assert saving.result(WAIT) == 1
-    stored = LabelPrint.objects.get()
     assert (str(stored.width_mm), str(stored.height_mm)) == ("50.8", "25.4")
     with pytest.raises(ValidationError) as exc:  # the old claim is stale now
         printing(cs, accession, [specimen], shown)
@@ -406,7 +406,7 @@ def _two_first_saves(actors):
 
     def save(actor, width):
         start.wait(WAIT)
-        return refusal(lambda: sizing(actor, 0, width))
+        return refusal(lambda: sizing(actor, 1, width))
 
     with ThreadPoolExecutor(2) as pool:
         first = in_thread(pool, lambda: save(actors[0], "57"))
@@ -419,11 +419,11 @@ def test_two_first_size_saves_at_once_make_one_and_refuse_the_other_as_stale(mak
     actors = [make_user("sup-a", "supervisor"), make_user("sup-b", "admin")]
     for round_ in range(8):
         with connection.cursor() as cursor:
-            cursor.execute("TRUNCATE labels_labelsettings")  # a first save again
+            cursor.execute("TRUNCATE labels_labelsettings")  # a first save again, row made anew
         results = _two_first_saves(actors)
         assert sorted(result is None for result in results) == [False, True], (round_, results)
         assert [result for result in results if result] == [[SIZE_REVISION]]
-        assert LabelSettings.objects.get().revision == 1
+        assert LabelSettings.objects.get().revision == 2
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 8
 
 
@@ -494,7 +494,7 @@ def writers(add, accession, cs, sup):
     shown = claim_of(accession)
     return {
         "print": lambda: printing(cs, accession, [specimen], shown),
-        "size": lambda: sizing(sup, 0, "57"),
+        "size": lambda: sizing(sup, 1, "57"),
     }
 
 
@@ -504,7 +504,7 @@ def test_a_record_committed_while_the_guard_waits_refuses_the_reverse(restore, w
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert applied() == ["0001_label_size_and_prints", "0002_label_database_rules"]
     assert LabelPrint.objects.count() == (kind == "print")
-    assert LabelSettings.objects.count() == (kind == "size")
+    assert (LabelSettings.objects.get().revision > 1) == (kind == "size")
 
 
 @pytest.mark.parametrize("kind", ["print", "size"])
@@ -700,4 +700,4 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
     assert LabelSettings.objects.count() <= 1
     if LabelSettings.objects.exists():
         revision = LabelSettings.objects.get().revision
-        assert AuditEvent.objects.filter(action="labels.size_set").count() == revision
+        assert AuditEvent.objects.filter(action="labels.size_set").count() == revision - 1

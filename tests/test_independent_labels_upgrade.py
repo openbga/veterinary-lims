@@ -22,6 +22,7 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 from labels.models import LabelPrint, LabelSettings, PrintedSpecimen
 from labels.services import label_settings, print_claim, print_labels, update_label_size
+from labels.tests.conftest import label_size_row  # noqa: F401  Ruled (revision 0): the row labels.0001 makes
 
 FIRST = "0001_label_size_and_prints"
 SECOND = "0002_label_database_rules"
@@ -140,7 +141,9 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
     assert migrations() == current_migrations
     assert label_triggers() == LABEL_TRIGGER_NAMES
     assert snapshots(*old_models) == old_rows
-    assert not any(snapshots(*LABEL_MODELS))
+    # Ruled (revision 0): the label size row labels.0001 makes is no label record
+    assert not any(snapshots(LabelPrint, PrintedSpecimen))
+    assert LabelSettings.objects.get().revision == 1
     assert demo.is_sealed(Lab.objects.get())
 
     # seed_demo is additive. Merely running it on an existing demonstration does not
@@ -148,7 +151,9 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
     seed_demo()
     seed_demo()
     assert snapshots(*old_models) == old_rows
-    assert not any(snapshots(*LABEL_MODELS))
+    # Ruled (revision 0): the label size row labels.0001 makes is no label record
+    assert not any(snapshots(LabelPrint, PrintedSpecimen))
+    assert LabelSettings.objects.get().revision == 1
     print_for_existing_specimen()
     assert (LabelPrint.objects.count(), PrintedSpecimen.objects.count()) == (1, 1)
 
@@ -204,7 +209,9 @@ def test_reverse_guard_keeps_migration_when_only_label_audit_history_exists(stop
             after={"width_mm": "57.0", "height_mm": "32.0"},
             reason="Synthetic retained history",
         )
-    assert not any(snapshots(*LABEL_MODELS))
+    # Ruled (revision 0): the label size row labels.0001 makes is no label record
+    assert not any(snapshots(LabelPrint, PrintedSpecimen))
+    assert LabelSettings.objects.get().revision == 1
     before = snapshots(AuditEvent)
     with pytest.raises(DatabaseError, match=REFUSED):
         migrate("labels", "zero")
@@ -229,7 +236,9 @@ def test_empty_labels_schema_can_reverse_and_reapply_with_accessions():
     assert migrations() == full
     assert LABEL_TABLES <= tables()
     assert label_triggers() == LABEL_TRIGGER_NAMES
-    assert not any(snapshots(*LABEL_MODELS))
+    # Ruled (revision 0): the label size row labels.0001 makes is no label record
+    assert not any(snapshots(LabelPrint, PrintedSpecimen))
+    assert LabelSettings.objects.get().revision == 1
 
 
 @pytest.mark.django_db(transaction=True)
@@ -238,12 +247,13 @@ def test_seed_twice_preserves_prints_and_settings_and_reset_recreates_only_examp
     assert demo.is_sealed(Lab.objects.get())
     assert list(LabelPrint.objects.order_by("pk").values_list("copies", flat=True)) == [1, 2, 1]
     assert AuditEvent.objects.filter(action="labels.printed").count() == 3
-    assert not LabelSettings.objects.exists()
+    # Ruled (revision 0): the default, as labels.0001 made it
+    assert LabelSettings.objects.get().revision == 1
 
     actor = User.objects.get(username="demo_supervisor")
     update_label_size(
         actor=actor,
-        expected_revision=0,
+        expected_revision=1,  # Ruled (revision 0)
         width_mm=Decimal("57.0"),
         height_mm=Decimal("32.0"),
         reason="Demonstration visitor changed stock",
@@ -255,7 +265,8 @@ def test_seed_twice_preserves_prints_and_settings_and_reset_recreates_only_examp
 
     reset_demo()
     assert demo.is_sealed(Lab.objects.get())
-    assert not LabelSettings.objects.exists()
+    # Ruled (revision 0): made again as labels.0001 made it
+    assert LabelSettings.objects.get().revision == 1
     assert list(LabelPrint.objects.order_by("pk").values_list("pk", "copies")) == [
         (1, 1),
         (2, 2),
@@ -275,7 +286,10 @@ def test_seed_twice_preserves_prints_and_settings_and_reset_recreates_only_examp
 
 @pytest.mark.django_db
 def test_reset_refuses_a_database_with_only_a_saved_label_size(demo_env):
-    LabelSettings.objects.create(pk=1, width_mm=Decimal("57.0"), height_mm=Decimal("32.0"))
+    # Ruled (revision 0): the row exists from labels.0001; a saved size is that row changed
+    LabelSettings.objects.filter(pk=1).update(
+        width_mm=Decimal("57.0"), height_mm=Decimal("32.0"), revision=2
+    )
     before = snapshots(*LABEL_MODELS, AuditEvent)
     with pytest.raises(CommandError, match="not empty.*labels_labelsettings"):
         reset_demo()
@@ -295,16 +309,17 @@ def test_setup_lab_does_not_create_label_rows_or_authorize_demo_reset(demo_env, 
     )
     lab = Lab.objects.get()
     assert not demo.is_sealed(lab)
-    assert not any(snapshots(*LABEL_MODELS))
+    # Ruled (revision 0): only the size row labels.0001 makes, the default at revision 1
+    assert not any(snapshots(LabelPrint, PrintedSpecimen))
     assert (label_settings().width_mm, label_settings().height_mm, label_settings().revision) == (
         Decimal("50.8"),
         Decimal("25.4"),
-        0,
+        1,
     )
     actor = User.objects.get(username="fixture_admin")
     update_label_size(
         actor=actor,
-        expected_revision=0,
+        expected_revision=1,  # Ruled (revision 0)
         width_mm=Decimal("57.0"),
         height_mm=Decimal("32.0"),
         reason="Synthetic laboratory configuration",

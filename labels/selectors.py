@@ -3,6 +3,8 @@ the reader)."""
 
 from django.db.models import Count, F, Max, Sum
 
+from core.models import AuditEvent
+
 from .models import LabelPrint, PrintedSpecimen
 
 
@@ -31,3 +33,9 @@ def accession_prints(accession_id, limit=None):
         .order_by("-printed_at", "-pk")
     )
     return list(prints[:limit] if limit else prints)
+
+
+def size_was_saved():
+    """Whether anyone ever saved a label size, from the history (a labels.size_set event): until
+    then the size is the default labels.0001 made, whatever its row's revision."""
+    return AuditEvent.objects.filter(action="labels.size_set").exists()

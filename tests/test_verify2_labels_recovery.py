@@ -126,7 +126,8 @@ def test_no_ticks_after_sign_in(delivery, copies, cs, sup, rex, accession, add):
         url += f"?specimen={first.pk}"
     page = browser.get(url)
     original = PrintControls(page).values
-    assert str(first.pk) in original["specimens"]
+    # Ruled (recovered print): nothing is ticked by default, not even the specimen a link names
+    assert str(first.pk) not in original["specimens"] and not original["specimens"]
     original.update(specimens=[str(second.pk)], copies=copies)
     past_the_limit(cs)
     if delivery == "expired-post":

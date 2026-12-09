@@ -38,7 +38,8 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
     unmarked = [
         "\n".join(hunk)
         for hunk in hunks
-        if not any(re.search(r"Ruled \((?:L12|Question 1)\)", line) for line in hunk)
+        # Ruled (revision 0): the adopted cases that posted 0 for the default carry this marker too.
+        if not any(re.search(r"Ruled \((?:L12|Question 1|revision 0)\)", line) for line in hunk)
     ]
     assert not unmarked, "\n".join(unmarked)
 

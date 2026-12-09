@@ -28,7 +28,7 @@ def seeded(monkeypatch):
 @pytest.mark.django_db
 def test_the_seed_prints_and_reprints_labels_at_the_default_size(seeded):
     assert "example label print" not in seeded, seeded
-    assert not LabelSettings.objects.exists()  # the seed never sets the label size
+    assert LabelSettings.objects.get().revision == 1  # the seed never sets the label size
     prints = list(LabelPrint.objects.order_by("pk"))
     assert len(prints) == 3
     assert [p.copies for p in prints] == [1, 2, 1]

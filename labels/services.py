@@ -204,14 +204,15 @@ def _held(current, require):
 
 
 def label_settings():
-    """The label size as it stands: the saved row, or the default of 2 x 1 inches never saved
-    (revision 0)."""
+    """The label size as it stands: its row (labels.0001 makes it with the default of 2 x 1 inches
+    at revision 1), or that same default when the row is not there (a table emptied with
+    TRUNCATE: reset_demo, the test runner's flush)."""
     return LabelSettings.objects.filter(pk=SETTINGS_ID).first() or _default_settings()
 
 
 def _default_settings():
     return LabelSettings(
-        pk=SETTINGS_ID, width_mm=DEFAULT_WIDTH, height_mm=DEFAULT_HEIGHT, revision=0
+        pk=SETTINGS_ID, width_mm=DEFAULT_WIDTH, height_mm=DEFAULT_HEIGHT, revision=1
     )
 
 
@@ -237,13 +238,13 @@ def _shared_settings():
 
 
 def _ensure_settings_row():
-    """Make the label size row (the default, revision 0, as it reads when never saved) when there
-    is none, so that the first two saves lock the same row: the second waits for the first's key
-    and makes nothing, then reads the first's size and is refused as stale."""
+    """Make the label size row as labels.0001 makes it (the default, revision 1) when a TRUNCATE
+    took it, so that two saves lock the same row: the second waits for the first's key and makes
+    nothing, then reads the first's size and is refused as stale."""
     table = connection.ops.quote_name(LabelSettings._meta.db_table)
     with connection.cursor() as cursor:
         cursor.execute(
-            f"INSERT INTO {table} (id, width_mm, height_mm, revision) VALUES (%s, %s, %s, 0) "
+            f"INSERT INTO {table} (id, width_mm, height_mm, revision) VALUES (%s, %s, %s, 1) "
             "ON CONFLICT (id) DO NOTHING",
             [SETTINGS_ID, DEFAULT_WIDTH, DEFAULT_HEIGHT],
         )
@@ -257,8 +258,8 @@ def _size_state(row):
 def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
     """Set the laboratory's label size (millimetres, landscape, large enough for both codes and the
     identifier's line of an identifier of the usual shape with the laboratory's prefix now:
-    labels.layout.check_stock). `expected_revision` is the revision the form showed
-    (0 for the default never saved). A reason is required; a change that changes nothing is
+    labels.layout.check_stock). `expected_revision` is the revision the form showed, as stored
+    (1 for the default never saved). A reason is required; a change that changes nothing is
     refused. Labels already printed keep the size they were printed at."""
     require_label_size_keeper(actor)  # who asks, before anything else
     expected_revision = _whole(expected_revision, "expected_revision")

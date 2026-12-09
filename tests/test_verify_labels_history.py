@@ -66,7 +66,7 @@ def test_committed_writer_wins_before_print_decides(
             else:
                 update_label_size(
                     actor=sup,
-                    expected_revision=0,
+                    expected_revision=1,  # Ruled (revision 0): the stored revision of the default
                     width_mm="80",
                     height_mm="40",
                     reason="First stock delivery",

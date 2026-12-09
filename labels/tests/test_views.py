@@ -157,7 +157,7 @@ def test_every_printer_role_sees_each_specimen_with_its_label_decision_and_print
     assert "2 times, 5 labels" in page
     assert page.count("Not yet") == 2
     assert "No label: rejected" in page
-    assert ticks(page) == {undecided.pk: True, accepted.pk: True}
+    assert ticks(page) == {undecided.pk: False, accepted.pk: False}  # nothing ticked to begin with
     assert print_button(page)
     assert "Label size 50.8 × 25.4 mm" in page and "(the default)" in page
 
@@ -247,23 +247,29 @@ def test_an_accession_that_does_not_exist_is_not_found(client, staff, add):
 # --- What the page shows ------------------------------------------------------------------------
 
 
-def test_every_printable_specimen_is_ticked_when_none_is_asked_for(client, staff, three):
+def test_no_specimen_is_ticked_when_the_page_opens_and_the_heading_box_selects_all(
+    client, staff, three
+):
     staff("technologist")
     page = client.get(labels_url(three[0].accession)).content.decode()
-    assert ticks(page) == {three[0].pk: True, three[1].pk: True}
+    assert ticks(page) == {three[0].pk: False, three[1].pk: False}
+    assert 'data-vr-select-all="specimens"' in page
+    assert "tick the specimens again" in page  # ticks are not kept when a session ends
 
 
-def test_the_specimen_parameter_preselects_only_that_specimen(client, staff, three):
+def test_the_specimen_parameter_marks_that_specimen_and_ticks_nothing(client, staff, three):
     staff("technologist")
     undecided, accepted, _refused = three
-    page = client.get(labels_url(undecided.accession), {"specimen": accepted.pk})
-    assert ticks(page.content.decode()) == {undecided.pk: False, accepted.pk: True}
+    response = client.get(labels_url(undecided.accession), {"specimen": accepted.pk})
+    assert ticks(response.content.decode()) == {undecided.pk: False, accepted.pk: False}
+    rows = {row["specimen"].pk: row["from_link"] for row in response.context["rows"]}
+    assert rows == {undecided.pk: False, accepted.pk: True, three[2].pk: False}
 
 
 @pytest.mark.parametrize(
     "asked", ["rejected", "other", "unknown", "abc", "١", "1e3", "-1", "0", "9" * 40, ""]
 )
-def test_a_specimen_parameter_that_names_no_printable_specimen_ticks_them_all(
+def test_a_specimen_parameter_that_names_no_printable_specimen_marks_and_ticks_nothing(
     client, staff, three, add, other_accession, asked
 ):
     foreign = add(accession_id=other_accession.pk, subject=other_accession.subjects.get().pk)
@@ -271,7 +277,8 @@ def test_a_specimen_parameter_that_names_no_printable_specimen_ticks_them_all(
     value = {"rejected": three[2].pk, "other": foreign.pk, "unknown": 987654}.get(asked, asked)
     response = client.get(labels_url(three[0].accession), {"specimen": value})
     assert response.status_code == 200
-    assert ticks(response.content.decode()) == {three[0].pk: True, three[1].pk: True}
+    assert ticks(response.content.decode()) == {three[0].pk: False, three[1].pk: False}
+    assert not any(row["from_link"] for row in response.context["rows"])
 
 
 def test_a_rejected_specimen_has_no_checkbox_value_and_says_why(client, staff, three):
@@ -350,7 +357,7 @@ def test_the_page_lists_earlier_prints_with_who_when_what_copies_and_size(
     print_now([first, second], copies=2)
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,
         width_mm=Decimal("57"),
         height_mm=Decimal("32"),
         reason="New",
@@ -441,7 +448,7 @@ def test_printing_uses_the_laboratory_label_size_in_force(client, staff, accessi
     specimen = add()
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,
         width_mm=Decimal("101.6"),
         height_mm=Decimal("50.8"),
         reason="Large stock",
@@ -518,7 +525,7 @@ def test_a_stale_claim_after_a_label_size_change_keeps_the_typing_and_a_fresh_cl
     shown = claim_in(client.get(labels_url(accession)).content.decode())
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,
         width_mm=Decimal("57"),
         height_mm=Decimal("32"),
         reason="New",
@@ -749,7 +756,7 @@ def test_a_label_that_does_not_fit_the_size_is_refused_with_the_reason_and_nothi
     add()
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,
         width_mm=Decimal("47.1"),  # Ruled (Question 1): the smallest width accepted (was 45)
         height_mm=Decimal("20"),
         reason="Small",
@@ -880,14 +887,16 @@ def test_the_specimen_page_offers_no_print_labels_for_a_rejected_specimen_or_a_c
     assert f"{labels_url(accession)}?specimen={fine.pk}" not in specimen_page(client, fine)
 
 
-def test_the_link_from_the_specimen_page_opens_the_page_with_that_specimen_ticked(
+def test_the_link_from_the_specimen_page_opens_the_page_with_that_specimen_marked(
     client, staff, accession, add
 ):
     first, second = add(), add()
     staff("client_services")
     page = specimen_page(client, second)
     address = re.search(r'href="([^"]*\?specimen=\d+)"', page).group(1)
-    assert ticks(client.get(address).content.decode()) == {first.pk: False, second.pk: True}
+    opened = client.get(address)
+    assert ticks(opened.content.decode()) == {first.pk: False, second.pk: False}
+    assert [row["from_link"] for row in opened.context["rows"]] == [False, True]
 
 
 # --- The label size -----------------------------------------------------------------------------
@@ -896,12 +905,18 @@ def test_the_link_from_the_specimen_page_opens_the_page_with_that_specimen_ticke
 SIZE = reverse("labels:size")
 
 
+def assert_default_size():
+    """The label size row as labels.0001 made it, and no save in the history."""
+    assert LabelSettings.objects.get().revision == 1
+    assert not AuditEvent.objects.filter(action="labels.size_set").exists()
+
+
 def size_data(**values):
     data = {
         "width_mm": "57",
         "height_mm": "32",
         "reason": "New stock",
-        "expected_revision": "0",
+        "expected_revision": "1",  # the default as labels.0001 made it
     }
     data.update(values)
     return data
@@ -922,7 +937,7 @@ def test_the_other_staff_roles_are_refused_the_label_size_get_and_post(client, m
     client.force_login(make_user(f"u-{role}", role))
     assert client.get(SIZE).status_code == 403
     assert client.post(SIZE, size_data()).status_code == 403
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_portal_accounts_and_staff_without_a_role_are_refused_the_label_size(
@@ -935,14 +950,14 @@ def test_portal_accounts_and_staff_without_a_role_are_refused_the_label_size(
         client.force_login(account)
         assert client.get(SIZE).status_code == 403
         assert client.post(SIZE, size_data()).status_code == 403
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_a_visitor_who_is_not_signed_in_is_sent_to_sign_in_from_the_label_size(client):
     for response in (client.get(SIZE), client.post(SIZE, size_data())):
         assert response.status_code == 302
         assert reverse("account_login") in response["Location"]
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_an_inactive_supervisor_is_sent_to_sign_in_from_the_label_size(client, make_user):
@@ -951,7 +966,7 @@ def test_an_inactive_supervisor_is_sent_to_sign_in_from_the_label_size(client, m
     person.is_active = False
     person.save()
     assert client.post(SIZE, size_data()).status_code == 302
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_saving_a_size_redirects_with_a_success_message_and_the_page_shows_it(client, staff):
@@ -963,7 +978,7 @@ def test_saving_a_size_redirects_with_a_success_message_and_the_page_shows_it(cl
     page = text(client.get(SIZE))
     assert "57 × 32 mm" in page and "the default" not in page
     row = LabelSettings.objects.get()
-    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("57.0"), Decimal("32.0"), 1)
+    assert (row.width_mm, row.height_mm, row.revision) == (Decimal("57.0"), Decimal("32.0"), 2)
     event = AuditEvent.objects.get(action="labels.size_set")
     assert event.reason == "New stock"
 
@@ -981,7 +996,8 @@ def test_a_saved_size_is_the_size_of_the_next_print(client, staff, accession, ad
 @pytest.mark.parametrize(
     ("changes", "message", "revision"),
     [
-        ({"expected_revision": "0"}, "The label size changed", 1),
+        ({"expected_revision": "1"}, "The label size changed", 1),
+        ({"expected_revision": "0"}, "The label size changed", 0),  # 0 is no revision
         ({"width_mm": "50.8", "height_mm": "25.4"}, "Change at least one detail", 0),
         ({"width_mm": "50", "height_mm": "60"}, "A label is landscape", 0),
         ({"width_mm": "35", "height_mm": "15"}, "too small", 0),
@@ -1009,7 +1025,7 @@ def test_a_refused_size_keeps_what_was_typed_and_says_why(
     if revision:  # somebody saved while the form was open
         update_label_size(
             actor=sup,
-            expected_revision=0,
+            expected_revision=1,
             width_mm=Decimal("60"),
             height_mm=Decimal("40"),
             reason="Meanwhile",
@@ -1023,33 +1039,30 @@ def test_a_refused_size_keeps_what_was_typed_and_says_why(
     assert f'value="{data["width_mm"]}"' in page
     assert f'value="{data["height_mm"]}"' in page
     assert data["reason"] in page
-    assert LabelSettings.objects.count() == revision
     assert AuditEvent.objects.filter(action="labels.size_set").count() == revision
-    if revision:
-        assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 1 + revision
 
 
 def test_a_stale_size_form_is_refused_again_until_the_page_is_loaded_again(client, staff, sup):
     update_label_size(
         actor=sup,
-        expected_revision=0,
+        expected_revision=1,
         width_mm=Decimal("60"),
         height_mm=Decimal("40"),
         reason="First",
     )
     staff("supervisor")
-    first = client.post(SIZE, size_data(expected_revision="0"))
+    first = client.post(SIZE, size_data(expected_revision="1"))
     assert "The label size changed" in text(first)
-    again = client.post(SIZE, size_data(expected_revision="0"))
+    again = client.post(SIZE, size_data(expected_revision="1"))
     assert again.status_code == 200 and "The label size changed" in text(again)
-    assert LabelSettings.objects.get().revision == 1
-    # The page loaded again carries the current revision (1, drawn counted from 1 as 2), so saving
-    # then goes ahead.
+    assert LabelSettings.objects.get().revision == 2
+    # The page loaded again carries the current revision, 2, so saving then goes ahead.
     page = text(client.get(SIZE))
     revision = re.search(r'name="expected_revision"[^>]*value="(\d+)"', page)
     assert revision and revision.group(1) == "2"
     assert client.post(SIZE, size_data(expected_revision="2")).status_code == 302
-    assert LabelSettings.objects.get().revision == 2
+    assert LabelSettings.objects.get().revision == 3
 
 
 def test_a_width_in_arabic_indic_digits_is_never_a_server_error(client, staff):
@@ -1059,7 +1072,7 @@ def test_a_width_in_arabic_indic_digits_is_never_a_server_error(client, staff):
     if response.status_code == 302:  # the number field reads the digits as 57
         assert LabelSettings.objects.get().width_mm == Decimal("57.0")
     else:
-        assert not LabelSettings.objects.exists()
+        assert_default_size()
 
 
 def test_a_size_that_is_saved_twice_in_a_row_with_the_same_values_is_refused_the_second_time(
@@ -1067,20 +1080,20 @@ def test_a_size_that_is_saved_twice_in_a_row_with_the_same_values_is_refused_the
 ):
     staff("supervisor")
     assert client.post(SIZE, size_data()).status_code == 302
-    again = client.post(SIZE, size_data(expected_revision="2"))  # revision 1, drawn as 2
+    again = client.post(SIZE, size_data(expected_revision="2"))  # the first save made 2
     assert again.status_code == 200
     assert "Change at least one detail" in text(again)
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2
 
 
 def test_csrf_is_enforced_on_the_label_size(make_user):
     guarded = Client(enforce_csrf_checks=True)
     guarded.force_login(make_user("csrf", "supervisor"))
     assert guarded.post(SIZE, size_data()).status_code == 403
-    assert not LabelSettings.objects.exists()
+    assert_default_size()
 
 
 def test_the_admin_can_save_the_label_size_too(client, staff):
     staff("admin")
     assert client.post(SIZE, size_data()).status_code == 302
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2

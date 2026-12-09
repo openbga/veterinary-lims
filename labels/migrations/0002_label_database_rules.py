@@ -99,14 +99,16 @@ DROP TRIGGER IF EXISTS labels_labelprint_rules ON labels_labelprint;
 DROP FUNCTION IF EXISTS labels_print_rules();
 """
 
-# The same refusal as 0001's (any record of the labels app or its history), taken first on the way
-# down so that the rules are never dropped while records are kept.
+# The same refusal as 0001's (any record of the labels app or its history; the label size row as
+# 0001 made it is none), taken first on the way down so that the rules are never dropped while
+# records are kept.
 GUARD = """
 DO $$
 BEGIN
     LOCK TABLE labels_labelsettings, labels_labelprint, labels_printedspecimen
         IN ACCESS EXCLUSIVE MODE;
-    IF EXISTS (SELECT 1 FROM labels_labelsettings)
+    IF EXISTS (SELECT 1 FROM labels_labelsettings
+            WHERE NOT (id = 1 AND width_mm = 50.8 AND height_mm = 25.4 AND revision = 1))
         OR EXISTS (SELECT 1 FROM labels_labelprint)
         OR EXISTS (SELECT 1 FROM labels_printedspecimen)
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'labels.%')

@@ -32,6 +32,7 @@ INSERT_ITEM = (
     "INSERT INTO labels_printedspecimen (label_print_id, position, specimen_id, code) "
     "VALUES (%s, %s, %s, %s)"
 )
+UPDATE_SIZE = "UPDATE labels_labelsettings SET width_mm = %s, height_mm = %s"
 INSERT_SIZE = (
     "INSERT INTO labels_labelsettings (id, width_mm, height_mm, revision) VALUES (%s, %s, %s, 1)"
 )
@@ -274,28 +275,26 @@ def test_a_print_size_is_in_range_and_landscape(accession, cs, width, height):
 def test_the_edges_of_the_size_range_are_accepted(accession, cs, specimen, width, height):
     # Ruled (L03): a print commits only with its specimens.
     insert_item(insert_print(accession, cs, width=width, height=height), 1, specimen)
-    run(INSERT_SIZE, [1, width, height])
+    run(UPDATE_SIZE, [width, height])
 
 
 # --- The label size row -------------------------------------------------------------------------
 
 
 def test_the_label_size_is_one_row_with_id_one(sup):
-    run(INSERT_SIZE, [1, "57", "25.4"])
+    assert LabelSettings.objects.get().pk == 1  # labels.0001 made it
     refused(INSERT_SIZE, [2, "57", "25.4"], match="labelsettings_single_row")
     refused(INSERT_SIZE, [1, "58", "25.4"], match="labelsettings_pkey|duplicate key")
     assert LabelSettings.objects.count() == 1
 
 
 def test_the_label_size_row_keeps_its_id(sup):
-    run(INSERT_SIZE, [1, "57", "25.4"])
     refused("UPDATE labels_labelsettings SET id = 2", match="labelsettings_single_row")
     run("UPDATE labels_labelsettings SET width_mm = 60, revision = 2")  # its size may change
     assert LabelSettings.objects.get().width_mm == 60
 
 
 def test_the_label_size_row_is_never_deleted(sup):
-    run(INSERT_SIZE, [1, "57", "25.4"])
     refused("DELETE FROM labels_labelsettings", match="kept, never deleted")
     with pytest.raises(IntegrityError, match="kept, never deleted"), transaction.atomic():
         LabelSettings.objects.all().delete()
@@ -314,14 +313,8 @@ def test_the_label_size_row_is_never_deleted(sup):
     ],
 )
 def test_the_label_size_is_in_range_and_landscape(sup, width, height, constraint):
-    refused(INSERT_SIZE, [1, width, height], match=constraint)
-    assert not LabelSettings.objects.exists()
-    run(INSERT_SIZE, [1, "57", "25.4"])
-    refused(
-        "UPDATE labels_labelsettings SET width_mm = %s, height_mm = %s",
-        [width, height],
-        match=constraint,
-    )
+    refused(UPDATE_SIZE, [width, height], match=constraint)
+    assert LabelSettings.objects.get().revision == 1  # unchanged
 
 
 # --- Isolation ----------------------------------------------------------------------------------
@@ -375,7 +368,7 @@ def test_a_raw_print_naming_a_cancelled_accession_is_accepted(accession, cs, add
 
 @pytest.mark.django_db(transaction=True)
 def test_truncate_still_empties_the_tables(printed, sup):
-    run(INSERT_SIZE, [1, "57", "25.4"])
+    run(UPDATE_SIZE, ["57", "25.4"])
     run("TRUNCATE labels_printedspecimen, labels_labelprint, labels_labelsettings RESTART IDENTITY")
     assert not LabelPrint.objects.exists()
     assert not PrintedSpecimen.objects.exists()

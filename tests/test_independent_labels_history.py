@@ -56,7 +56,7 @@ def test_print_agrees_with_state_committed_before_pdf_is_drawn(
             else:
                 update_label_size(
                     actor=sup,
-                    expected_revision=0,
+                    expected_revision=1,  # Ruled (revision 0): the stored revision of the default
                     width_mm="80",
                     height_mm="40",
                     reason="Changed physical stock",
@@ -176,12 +176,13 @@ def test_invalid_width_is_reported_without_a_size_or_audit(client, sup, width):
     client.force_login(sup)
     response = client.post(
         reverse("labels:size"),
-        {"width_mm": width, "height_mm": "30", "expected_revision": 0, "reason": "New stock"},
+        # Ruled (revision 0): the form posts the stored revision of the default, 1
+        {"width_mm": width, "height_mm": "30", "expected_revision": 1, "reason": "New stock"},
     )
     assert response.status_code == 200
     assert response.context["form"].errors
     assert response.context["form"]["width_mm"].value() == width
-    assert not LabelSettings.objects.exists()
+    assert LabelSettings.objects.get().revision == 1  # Ruled (revision 0): the default, unchanged
     assert not AuditEvent.objects.filter(action="labels.size_set").exists()
 
 
@@ -189,10 +190,11 @@ def test_size_form_accepts_exact_tenths_with_trailing_zeroes(client, sup):
     client.force_login(sup)
     response = client.post(
         reverse("labels:size"),
-        {"width_mm": "57.20", "height_mm": "31.80", "expected_revision": 0, "reason": "New stock"},
+        # Ruled (revision 0): the form posts the stored revision of the default, 1; the save makes 2
+        {"width_mm": "57.20", "height_mm": "31.80", "expected_revision": 1, "reason": "New stock"},
     )
     assert response.status_code == 302, response.context["form"].errors.as_data()
-    assert LabelSettings.objects.get().revision == 1
+    assert LabelSettings.objects.get().revision == 2
 
 
 def test_print_and_stock_writes_roll_back_if_audit_fails(monkeypatch, add, print_now, sup):
@@ -209,9 +211,9 @@ def test_print_and_stock_writes_roll_back_if_audit_fails(monkeypatch, add, print
         print_now([specimen])
     with pytest.raises(AuditUnavailable):
         update_label_size(
-            actor=sup, expected_revision=0, width_mm="57.2", height_mm="31.8", reason="New stock"
-        )
+            actor=sup, expected_revision=1, width_mm="57.2", height_mm="31.8", reason="New stock"
+        )  # Ruled (revision 0): the stored revision of the default
     assert not PrintedSpecimen.objects.exists()
     assert not LabelPrint.objects.exists()
-    assert not LabelSettings.objects.exists()
+    assert LabelSettings.objects.get().revision == 1  # Ruled (revision 0): the default, rolled back
     assert not AuditEvent.objects.filter(action__startswith="labels.").exists()
