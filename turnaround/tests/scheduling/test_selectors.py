@@ -19,6 +19,12 @@ from turnaround.selectors import monthly_counts, order_deadline, scheduled_order
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def laboratory_clock_zone(settings):
+    # The local dates in the synthetic receipts are specified for this laboratory.
+    settings.TIME_ZONE = "America/New_York"
+
+
 @pytest.fixture
 def order_at(cs, receive, rex, add):
     def order(moment, *tests, priority="routine"):
@@ -33,9 +39,8 @@ def order_at(cs, receive, rex, add):
 
 
 def test_due_days_skip_the_receipt_day_and_holidays_across_new_year(
-    cs, order_at, chem, settings, monkeypatch
+    cs, order_at, chem, monkeypatch
 ):
-    settings.TIME_ZONE = "America/New_York"
     # Two instants either side of the lab's midnight, on Monday/Tuesday.
     (a,) = order_at("2024-12-31T04:59:59+00:00", chem)
     (b,) = order_at("2024-12-31T05:00:01+00:00", chem, priority="stat")
@@ -59,8 +64,7 @@ def test_due_days_skip_the_receipt_day_and_holidays_across_new_year(
             assert not scheduled_orders(cs, deadline=opposite).exists()
 
 
-def test_midnight_changes_due_date_and_receipt_month(cs, order_at, chem, settings):
-    settings.TIME_ZONE = "America/New_York"
+def test_midnight_changes_due_date_and_receipt_month(cs, order_at, chem):
     (a,) = order_at("2025-01-01T04:59:59+00:00", chem)
     (b,) = order_at("2025-01-01T05:00:00+00:00", chem)
     Target.objects.create(test=chem, business_days=1)
