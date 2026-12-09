@@ -484,7 +484,7 @@ def comment(request, pk):
                 refusal = ValidationError(CONFLICT)
             else:
                 messages.success(request, f"Comment saved for {order.test_code}.")
-                return redirect(order_url + "#comment-heading")
+                return redirect(order_url)  # no fragment: a dialog over the page reloads it
     with one_reading():
         require_entrant(reading_account(request))
         order = _order(pk)
