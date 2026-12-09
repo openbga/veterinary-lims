@@ -177,11 +177,11 @@ def test_raw_sql_racing_for_one_revision_number_cannot_both_commit(tech, order):
         "INSERT INTO results_resultrevision (result_id, number, kind, reason, changed_at, "
         "changed_by_id, value_text, qualifier, value_decimal, not_done_reason, unit_id, "
         "unit_symbol, collected_on, age_days, judgement, interval_revision, interval_low, "
-        "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id) "
+        "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo) "
         "SELECT id, 2, kind, 'By hand.', changed_at, changed_by_id, value_text, qualifier, "
         "value_decimal, not_done_reason, unit_id, unit_symbol, collected_on, age_days, "
         "judgement, interval_revision, interval_low, interval_high, interval_unit_symbol, "
-        "interval_is_demo, flag, choice_id FROM results_result WHERE id = %s"
+        "interval_is_demo, flag, choice_id, is_demo FROM results_result WHERE id = %s"
     )
 
     def write(text):

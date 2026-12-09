@@ -31,11 +31,11 @@ REVISION_FROM_RESULT = (
     "INSERT INTO results_resultrevision (result_id, number, kind, reason, changed_at, "
     "changed_by_id, value_text, qualifier, value_decimal, not_done_reason, unit_id, "
     "unit_symbol, collected_on, age_days, judgement, interval_revision, interval_low, "
-    "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id) "
+    "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo) "
     "SELECT id, 2, kind, 'Corrected by hand.', changed_at, changed_by_id, value_text, "
     "qualifier, value_decimal, not_done_reason, unit_id, unit_symbol, collected_on, "
     "age_days, judgement, interval_revision, interval_low, interval_high, "
-    "interval_unit_symbol, interval_is_demo, flag, choice_id "
+    "interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo "
     "FROM results_result WHERE id = %s"
 )
 
@@ -76,11 +76,11 @@ def test_a_change_with_its_revision_is_accepted(saved, tech):
             "INSERT INTO results_resultrevision (result_id, number, kind, reason, changed_at, "
             "changed_by_id, value_text, qualifier, value_decimal, not_done_reason, unit_id, "
             "unit_symbol, collected_on, age_days, judgement, interval_revision, interval_low, "
-            "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id) "
+            "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo) "
             "SELECT id, 2, kind, 'Corrected by hand.', changed_at, changed_by_id, value_text, "
             "qualifier, value_decimal, not_done_reason, unit_id, unit_symbol, collected_on, "
             "age_days, judgement, interval_revision, interval_low, interval_high, "
-            "interval_unit_symbol, interval_is_demo, flag, choice_id "
+            "interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo "
             "FROM results_result WHERE id = %s",
             [saved.pk],
         )
@@ -115,11 +115,11 @@ def test_a_revision_beyond_its_result_or_with_a_gap_is_refused(saved):
         "INSERT INTO results_resultrevision (result_id, number, kind, reason, changed_at, "
         "changed_by_id, value_text, qualifier, value_decimal, not_done_reason, unit_id, "
         "unit_symbol, collected_on, age_days, judgement, interval_revision, interval_low, "
-        "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id) "
+        "interval_high, interval_unit_symbol, interval_is_demo, flag, choice_id, is_demo) "
         "SELECT id, %s, kind, 'A change.', changed_at, changed_by_id, value_text, qualifier, "
         "value_decimal, not_done_reason, unit_id, unit_symbol, collected_on, age_days, "
         "judgement, interval_revision, interval_low, interval_high, interval_unit_symbol, "
-        "interval_is_demo, flag, choice_id FROM results_result WHERE id = %s"
+        "interval_is_demo, flag, choice_id, is_demo FROM results_result WHERE id = %s"
     )
     refused(insert, [3, saved.pk], "without a gap")
     refused(insert, [2, saved.pk], "latest revision")
@@ -144,9 +144,10 @@ def test_a_line_must_be_one_of_the_order_revision(saved, order, chem):
     refused(
         "INSERT INTO results_result (order_id, component_id, kind, value_text, qualifier, "
         "not_done_reason, unit_symbol, judgement, interval_unit_symbol, interval_is_demo, flag, "
-        "revision, entered_at, entered_by_id, changed_at, changed_by_id) "
+        "revision, entered_at, entered_by_id, changed_at, changed_by_id, is_demo) "
         "SELECT order_id, %s, 'text', 'x', '', '', '', 'not_judged', '', false, '', 1, "
-        "entered_at, entered_by_id, entered_at, entered_by_id FROM results_result WHERE id = %s",
+        "entered_at, entered_by_id, entered_at, entered_by_id, false FROM results_result "
+        "WHERE id = %s",
         [other_component.pk, saved.pk],
         "component of the order",
     )
