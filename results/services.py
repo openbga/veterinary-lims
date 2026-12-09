@@ -26,22 +26,26 @@ intervals, reference records), never going back up either:
    needs.
 
 What the page showed. The order's revision covers the order and its results. A form also claims
-what it showed of catalog records whose wording the save depends on: the revision of the unit
-printed beside a numeric line and of each value it offered on a choice line. The claim is
-required for every numeric value with a unit and every value chosen, and is compared under the
-records' locks: a unit or a value corrected since the page was drawn saves nothing.
+what it showed whose meaning the save depends on: the revision of the unit printed beside a
+numeric line, of each value it offered on a choice line, and of the order's comment. The claim is
+required for every number given with a unit and every value chosen, whether or not the line
+changes, and for the comment when the save changes it (so it never replaces a comment the person
+was not shown), and is compared under the records' locks whatever else is wrong with the save:
+a unit, a value or the comment changed since the page was drawn saves nothing, and every such
+line is named in the refusal together with every other error.
 
-Arguments are typed at this boundary: a number is a whole number, a record its whole-number id or
-the record, text a string, `lines` a dict read once, and `shown` a ShownClaim. Reasons for not
-doing a line, for a change, and the comment are narrative: the history keeps them as written, and
-their help asks staff not to repeat a person's details there. Values are history, not audit
-payload: an audit event names the result and its revision number, and ResultRevision keeps the
-values.
+Arguments are typed at this boundary: the actor an account, a number a whole number, a record its
+whole-number id or the record, text a string PostgreSQL can store (no NUL), `lines` a dict read
+once, and `shown` a ShownClaim. Reasons for not doing a line, for a change, and the comment are
+narrative: the history keeps them as written, and their help asks staff not to repeat a person's
+details there. Values are history, not audit payload: an audit event names the result and its
+revision number, and ResultRevision keeps the values.
 """
 
 from typing import NamedTuple
 
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.contrib.auth import get_user_model
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
 
@@ -59,7 +63,7 @@ from jobs.locks import share_lock
 from .intervals import judge
 from .models import TEXT_MAX, Judgement, OrderComment, Qualifier, Result, ResultRevision
 from .permissions import require_entrant
-from .values import read_number, read_text, same_number
+from .values import read_number, read_text, same_number, storable
 
 ISOLATION = (
     "Results are saved only at READ COMMITTED isolation: at a stricter level a reading under the "
@@ -90,6 +94,11 @@ CHOICE_CHANGED = (
     "choice and save again; nothing was saved."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this line."
+COMMENT_CHANGED = (
+    "The comment was changed since the page was shown; how it reads now is shown with it. Check "
+    "it and save again; nothing was saved."
+)
+COMMENT_SHOWN_MISSING = "Reload the page: it did not say which comment it showed."
 NOTHING_CHANGED = "Nothing changed: no value or comment differs from what is saved."
 REASON_NEEDED = "Say why the saved values or the comment are changed."
 REASON_UNUSED = (
@@ -117,11 +126,12 @@ class Line(NamedTuple):
 
 
 class ShownClaim(NamedTuple):
-    """What a form showed of catalog records: the revision of each unit (by id) and of each
-    choice value (by id) it drew."""
+    """What a form showed: the revision of each unit (by id) and of each choice value (by id) it
+    drew, and of the order's comment (0 when it showed none; None when it does not say)."""
 
     units: dict
     values: dict
+    comment: int | None = None
 
 
 class Saved(NamedTuple):
@@ -152,7 +162,10 @@ def _optional_text(value, name):
         return ""
     if not isinstance(value, str):
         raise ValidationError({name: "Write this as text."})
-    value = value.strip()
+    try:
+        value = storable(value).strip()
+    except ValidationError as exc:
+        raise ValidationError({name: exc.messages}) from exc
     if len(value) > TEXT_MAX:
         raise ValidationError({name: f"Keep this to {TEXT_MAX} characters."})
     return value
@@ -181,7 +194,10 @@ def _claim(shown):
         if any(type(k) is not int or type(v) is not int for k, v in mapping.items()):
             raise ValidationError(SHOWN_MISSING)
         claims.append(mapping)
-    return ShownClaim(*claims)
+    comment = shown.comment
+    if comment is not None and (type(comment) is not int or comment < 0):
+        raise ValidationError({"comment": COMMENT_SHOWN_MISSING})
+    return ShownClaim(*claims, comment)
 
 
 def _require_read_committed():
@@ -192,7 +208,7 @@ def _require_read_committed():
 
 
 def _held(actor):
-    if actor is None:
+    if not isinstance(actor, get_user_model()):
         raise PermissionDenied("Your role does not permit this action.")
     require_entrant(actor)
     return actor
@@ -201,10 +217,11 @@ def _held(actor):
 # --- Reading under lock -------------------------------------------------------------------------
 
 
-def _locked_order(order_id, expected_revision):
+def _locked_order(order_id, expected_revision=None):
     """Steps 2 to 4: the order's accession FOR UPDATE, its specimen FOR SHARE and the order FOR
-    UPDATE, each read under its lock; the order's revision rechecked and whether it takes
-    results decided from these readings."""
+    UPDATE, each read under its lock; whether it takes results decided from these readings, and
+    the order's revision rechecked when `expected_revision` is given (save_results compares it
+    itself, with the claims)."""
     accession_id = (
         OrderedTest.objects.filter(pk=order_id).values_list("accession_id", flat=True).first()
     )
@@ -229,7 +246,7 @@ def _locked_order(order_id, expected_revision):
         raise ValidationError(REVIEWED)
     if not specimen.is_testable:
         raise ValidationError(NOT_TESTABLE.format(decision=specimen.get_decision_display().lower()))
-    if order.revision != expected_revision:
+    if expected_revision is not None and order.revision != expected_revision:
         raise ValidationError(ORDER_CHANGED)
     return order
 
@@ -285,14 +302,18 @@ def _read_line(line, given, errors):
     value, not_done = given.value, given.not_done
     if not_done is not None and not isinstance(not_done, str):
         raise ValidationError({key: "Write the reason as text."})
-    not_done = (not_done or "").strip()
+    try:
+        not_done = storable(not_done or "").strip()
+    except ValidationError as exc:
+        _add(errors, key, exc.messages)
+        return None
     empty_value = value is None or (isinstance(value, str) and not value.strip())
     if not_done and not empty_value:
-        errors[key] = BOTH
+        _add(errors, key, BOTH)
         return None
     if not_done:
         if len(not_done) > TEXT_MAX:
-            errors[key] = f"Keep the reason to {TEXT_MAX} characters."
+            _add(errors, key, f"Keep the reason to {TEXT_MAX} characters.")
             return None
         return _Wanted(line, None, "", None, not_done)
     if empty_value:
@@ -308,7 +329,7 @@ def _read_line(line, given, errors):
             return _Wanted(line, None, read_text(value), None, "")
         return _Wanted(line, None, "", _key(value, key, ChoiceValue), "")
     except ValidationError as exc:
-        errors[key] = exc.messages
+        _add(errors, key, exc.messages)
         return None
 
 
@@ -357,7 +378,7 @@ def save_results(
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
-        order = _locked_order(order_id, expected_revision)
+        order = _locked_order(order_id)
         components = revision_components(order.test_revision)  # in print order
         if any(pk not in {line.component_id for line in components} for pk in given):
             raise ValidationError(UNKNOWN_LINE)
@@ -367,23 +388,63 @@ def save_results(
         }
         held_comment = OrderComment.objects.select_for_update().filter(order=order).first()
 
-        errors, wanted = {}, []
-        for line in components:
+        # Every error is gathered and the claims compared under lock whatever else is wrong.
+        errors = {}
+        if order.revision != expected_revision:
+            _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
+        given_lines = [line for line in components if line.component_id in given]
+        read = {}
+        for line in given_lines:
             pk = line.component_id
-            if pk not in given:
-                continue
             reading = _read_line(line, given[pk], errors)
-            if reading is None:
-                if pk in saved and f"line-{pk}" not in errors:
-                    errors[f"line-{pk}"] = KEEP_LINE
-                continue
-            if _differs(reading, saved.get(pk)):
-                wanted.append(reading)
-        if errors:
-            raise ValidationError(errors)
+            if reading is not None:
+                read[pk] = reading
+            elif pk in saved and f"line-{pk}" not in errors:
+                _add(errors, f"line-{pk}", KEEP_LINE)
+        wanted = [w for w in read.values() if _differs(w, saved.get(w.line.component_id))]
+
+        # Step 6: the catalog. Components of the lines that change first, then the units and the
+        # values compared or copied, each FOR SHARE.
+        share_lock(Component, [w.line.component_id for w in wanted])
+        judged = {}
+        if not errors:
+            judged = {
+                w.line.component_id: judge(
+                    w.reading,
+                    component_id=w.line.component_id,
+                    unit_id=w.line.unit_id,
+                    subject=order.specimen.subject,
+                    collected_on=order.specimen.collection_date,
+                )
+                for w in wanted
+                if w.reading is not None
+            }
+        claimed_units = {
+            line.component_id: line.unit_id
+            for line in given_lines
+            if line.kind == ResultKind.NUMERIC and line.unit_id and _typed(given[line.component_id])
+        }
+        unit_ids = set(claimed_units.values())
+        unit_ids |= {
+            j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
+        }
+        share_lock(Unit, unit_ids)
+        units = Unit.objects.in_bulk(unit_ids)
+        choice_ids = {w.choice_id for w in read.values() if w.choice_id is not None}
+        share_lock(ChoiceValue, choice_ids)
+        choices = ChoiceValue.objects.in_bulk(choice_ids)
+        _check_shown(claimed_units, read, saved, shown, units, choices, errors)
         comment_changed = comment is not None and comment != (
             held_comment.text if held_comment else ""
         )
+        if comment_changed:  # what the post would replace is the comment it showed
+            if shown.comment is None:
+                _add(errors, "comment", COMMENT_SHOWN_MISSING)
+            elif shown.comment != (held_comment.revision if held_comment else 0):
+                _add(errors, "comment", COMMENT_CHANGED)
+        if errors:
+            raise ValidationError(errors)
+
         changes_saved = any(w.line.component_id in saved for w in wanted) or (
             comment_changed and held_comment is not None
         )
@@ -393,32 +454,6 @@ def save_results(
             raise ValidationError({"reason": REASON_NEEDED})
         if reason and not changes_saved:
             raise ValidationError({"reason": REASON_UNUSED})
-
-        # Step 6: the catalog. Components first, then the units and values copied or compared.
-        share_lock(Component, [w.line.component_id for w in wanted])
-        judged = {
-            w.line.component_id: judge(
-                w.reading,
-                component_id=w.line.component_id,
-                unit_id=w.line.unit_id,
-                subject=order.specimen.subject,
-                collected_on=order.specimen.collection_date,
-            )
-            for w in wanted
-            if w.reading is not None
-        }
-        unit_ids = {w.line.unit_id for w in wanted if w.reading is not None and w.line.unit_id}
-        unit_ids |= {
-            j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
-        }
-        share_lock(Unit, unit_ids)
-        units = Unit.objects.in_bulk(unit_ids)
-        choice_ids = {w.choice_id for w in wanted if w.choice_id is not None}
-        share_lock(ChoiceValue, choice_ids)
-        choices = ChoiceValue.objects.in_bulk(choice_ids)
-        _check_shown(wanted, saved, shown, units, choices, errors)
-        if errors:
-            raise ValidationError(errors)
 
         now = timezone.now()
         results = []
@@ -449,34 +484,46 @@ def save_results(
         return Saved(order, results, comment_changed)
 
 
-def _check_shown(wanted, saved, shown, units, choices, errors):
+def _typed(given):
+    """Whether a line given has a value typed (what its unit claim is needed for)."""
+    return isinstance(given.value, str) and bool(given.value.strip())
+
+
+def _add(errors, key, messages):
+    errors.setdefault(key, []).extend([messages] if isinstance(messages, str) else messages)
+
+
+def _check_shown(claimed_units, read, saved, shown, units, choices, errors):
     """Compare what the form showed with the records as read under their locks: the unit beside
-    each number and each value chosen. A choice must be a value of the line's list that is offered
-    (active, or the value the line holds)."""
-    for w in wanted:
+    each number given (`claimed_units`: a line's component id to its unit's id), changed or not,
+    and each value chosen. A choice must be a value of the line's list that is offered (active,
+    or the value the line holds)."""
+    for pk, unit_id in claimed_units.items():
+        unit, claimed = units.get(unit_id), shown.units.get(unit_id)
+        if claimed is None:
+            _add(errors, f"line-{pk}", SHOWN_MISSING)
+        elif unit is None or unit.revision != claimed:
+            _add(
+                errors, f"line-{pk}", UNIT_CHANGED.format(symbol=unit.symbol if unit else "removed")
+            )
+    for w in read.values():
+        if w.choice_id is None:
+            continue
         key = f"line-{w.line.component_id}"
-        if w.reading is not None and w.line.unit_id is not None:
-            unit = units.get(w.line.unit_id)
-            claimed = shown.units.get(w.line.unit_id)
-            if claimed is None:
-                errors[key] = SHOWN_MISSING
-            elif unit is None or unit.revision != claimed:
-                errors[key] = UNIT_CHANGED.format(symbol=unit.symbol if unit else "removed")
-        if w.choice_id is not None:
-            value = choices.get(w.choice_id)
-            held = saved.get(w.line.component_id)
-            if (
-                value is None
-                or value.choice_list_id != w.line.choice_list_id
-                or not (value.is_active or (held is not None and held.choice_id == value.pk))
-            ):
-                errors[key] = CHOICE_NOT_OFFERED
-                continue
-            claimed = shown.values.get(value.pk)
-            if claimed is None:
-                errors[key] = SHOWN_MISSING
-            elif claimed != value.revision:
-                errors[key] = CHOICE_CHANGED.format(label=value.label)
+        value = choices.get(w.choice_id)
+        held = saved.get(w.line.component_id)
+        if (
+            value is None
+            or value.choice_list_id != w.line.choice_list_id
+            or not (value.is_active or (held is not None and held.choice_id == value.pk))
+        ):
+            _add(errors, key, CHOICE_NOT_OFFERED)
+            continue
+        claimed = shown.values.get(value.pk)
+        if claimed is None:
+            _add(errors, key, SHOWN_MISSING)
+        elif claimed != value.revision:
+            _add(errors, key, CHOICE_CHANGED.format(label=value.label))
 
 
 def _values(w, judged, units, choices):

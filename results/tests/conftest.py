@@ -22,9 +22,10 @@ NOT_ENTRANTS = ("client_services", "billing")
 
 
 def claim_now(order):
-    """What an entry page drawn now claims: every unit of the order's lines and every value of
-    their lists, at the revisions the database holds."""
+    """What an entry page drawn now claims: every unit of the order's lines, every value of
+    their lists and the order's comment, at the revisions the database holds."""
     from catalog.revisions import revision_components
+    from results.models import OrderComment
 
     lines = revision_components(OrderedTest.objects.get(pk=order.pk).test_revision)
     unit_ids = [line.unit_id for line in lines if line.unit_id]
@@ -34,6 +35,10 @@ def claim_now(order):
         values=dict(
             ChoiceValue.objects.filter(choice_list_id__in=list_ids).values_list("pk", "revision")
         ),
+        comment=OrderComment.objects.filter(order_id=order.pk)
+        .values_list("revision", flat=True)
+        .first()
+        or 0,
     )
 
 

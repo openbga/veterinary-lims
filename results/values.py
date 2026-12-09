@@ -16,9 +16,13 @@ removed, is kept as typed, and the number is the Decimal it writes. What a numbe
   so a value with more places is refused and the person enters it as it is to be reported; fewer
   places are kept as typed (5 for a line of two places stays 5);
 - at most 12 digits before the point, and 40 characters in all;
-- optionally `<` or `>` first, with or without a space after it (`<5`, `> 100`), when the value
+- optionally `<` or `>` first, with or without one space after it (`<5`, `> 100`), when the value
   lies below or above what the method measures. `<` or `>` alone, doubled, or followed by `=`, and
-  `≤` or `≥`, are refused.
+  `≤` or `≥`, are refused, as is anything else between it and the number (a tab, a line break,
+  two spaces).
+
+Text PostgreSQL cannot store (a NUL character) is refused in every text read here: a number, a
+text result, a reason and a comment.
 
 A negative zero is zero: -0 is kept as typed and read as 0.
 
@@ -52,6 +56,8 @@ COMMA = "Use a point for decimal places and no thousands separator: 1.5 or 1500.
 EXPONENT = "Write the number in full, without an exponent: 1000, not 1e3."
 DIGITS = "Use the digits 0 to 9."
 SPACES = "Write the number without spaces inside it."
+AFTER_QUALIFIER = "Put at most one space between {qualifier} and the number."
+NUL = "Remove the NUL character: it cannot be stored."
 LEADING_POINT = "Write a zero before the point: 0.5, not .5."
 NOT_A_NUMBER = (
     "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
@@ -100,7 +106,7 @@ def read_number(text, *, decimals):
         raise TypeError("Give the value as text.")
     if type(decimals) is not int or not 0 <= decimals <= DECIMAL_PLACES:
         raise TypeError("Give the line's decimal places as a whole number from 0 to 6.")
-    text = text.strip()
+    text = storable(text).strip()
     if not text:
         raise ValidationError(EMPTY)
     if len(text) > NUMBER_TEXT_MAX:
@@ -109,11 +115,14 @@ def read_number(text, *, decimals):
     if text[0] in "≤≥":
         raise ValidationError(NOT_LESS_EQUAL)
     if text[0] in "<>":
-        qualifier, rest = text[0], text[1:].strip()
-        if not rest:
+        qualifier, rest = text[0], text[1:]
+        rest = rest[1:] if rest.startswith(" ") else rest
+        if not rest.strip():
             raise ValidationError(QUALIFIER_ALONE.format(qualifier=qualifier))
         if rest[0] in "<>=≤≥":
             raise ValidationError(ONE_QUALIFIER)
+        if rest[0].isspace() or not rest[0].isprintable():
+            raise ValidationError(AFTER_QUALIFIER.format(qualifier=qualifier))
     if not NUMBER.fullmatch(rest):
         raise ValidationError(_why_not(rest))
     number = Decimal(rest)
@@ -136,11 +145,18 @@ def read_text(text, *, empty=TEXT_EMPTY, name="text"):
     characters."""
     if not isinstance(text, str):
         raise TypeError(f"Give the {name} as text.")
-    text = text.strip()
+    text = storable(text).strip()
     if not text:
         raise ValidationError(empty)
     if len(text) > TEXT_MAX:
         raise ValidationError(TEXT_TOO_LONG)
+    return text
+
+
+def storable(text):
+    """`text` (a str) unchanged, or a ValidationError when PostgreSQL cannot store it (a NUL)."""
+    if "\x00" in text:
+        raise ValidationError(NUL)
     return text
 
 
