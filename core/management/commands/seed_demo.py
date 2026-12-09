@@ -72,17 +72,17 @@ ANNOUNCED_ACCOUNTS = (
     (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests, choice lists, accessions, "
-        "code maps, specimens and their rejection reasons",
+        "specimens and their rejection reasons, species, breeds, sections, specimen types, "
+        "units, tests, choice lists, accessions and code maps",
     ),
     (
         "demo_client_services",
         "client services: client organizations, sites, contacts, portal access, animals, "
-        "accessions and specimens",
+        "accessions, specimens",
     ),
     (
         "demo_technologist",
-        "technologist: animals, specimens and their receipt decision; reads client "
+        "technologist: animals; specimens and their receipt decision; reads client "
         "organizations, reference data and accessions",
     ),
     ("demo_pathologist", "pathologist: reads client organizations, reference data and accessions"),
