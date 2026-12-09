@@ -167,19 +167,22 @@ def test_a_print_of_the_most_labels_allowed_goes_ahead(add, accession, cs):
     assert label_print.items.count() == len(specimens)
 
 
-def test_a_generator_of_specimens_is_read_once(add, accession, cs):
+# Ruled (L07): the service takes a list, tuple or set; a generator chooses nothing.
+def test_a_generator_of_specimens_is_refused_as_no_choice(add, accession, cs):
     first, second = add(), add()
     shown = print_claim(accession, list(accession_specimens(accession)), label_settings())
-    reads = []
+    chosen = (specimen.pk for specimen in (second, first))
+    with pytest.raises(ValidationError) as refused:
+        printing(cs, accession, chosen, shown=shown)
+    assert refused.value.message_dict == {"specimens": [NONE_CHOSEN]}
+    assert not PrintedSpecimen.objects.exists()
 
-    def chosen():
-        for specimen in (second, first):
-            reads.append(specimen.pk)
-            yield specimen.pk
 
-    printing(cs, accession, chosen(), shown=shown)
-    assert reads == [second.pk, first.pk]
-    assert PrintedSpecimen.objects.count() == 2
+def test_a_tuple_of_specimens_is_printed(add, accession, cs):
+    first, second = add(), add()
+    shown = print_claim(accession, list(accession_specimens(accession)), label_settings())
+    issued, _ = printing(cs, accession, (second.pk, first.pk), shown=shown)
+    assert sorted(issued.items.values_list("code", flat=True)) == [first.code, second.code]
 
 
 # --- Printing: who may -------------------------------------------------------------------------
