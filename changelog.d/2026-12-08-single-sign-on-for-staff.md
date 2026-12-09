@@ -26,9 +26,13 @@ stops start-up). Optional: `OIDC_PROVIDER_NAME`, `OIDC_SCOPES`, `OIDC_TOKEN_AUTH
 Single sign-on in docs/operations.md. Register `<public address>/accounts/single-sign-on/callback/`
 at the provider as a confidential client with PKCE; the public address is `PUBLIC_URL`, as for
 emailed links. The issuer and every endpoint must be https (plain http only on localhost with
-`DEBUG` on). Each request to the provider takes at most 10 seconds in all and reads at most 1 MiB;
-an outage is retried after 30 seconds. New dependencies: Authlib (with joserfc) and
-Requests (with urllib3, idna, charset-normalizer and certifi). Migration
+`DEBUG` on). There is no single time limit for a whole provider request. The system resolver looks
+up the provider's name under its own time limit. Each address tried gets up to 10 seconds to
+connect. The TLS handshake, each wait for response headers and each body read get up to 10 seconds
+each. The application accepts an uncompressed body of at most 1 MiB and never follows redirects.
+After a failure, the server process waits 30 seconds before asking the provider again.
+New dependencies: Authlib (with joserfc) and Requests (with urllib3, idna, charset-normalizer and
+certifi). Migration
 `accounts.0004_single_sign_on` adds the table `accounts_singlesignonlink` with database rules that
 refuse deleting a link or changing what it links, a subject that is not 1 to 255 ASCII characters
 and a link ended or used before it was made, and adds the new sign-in factors to the choices

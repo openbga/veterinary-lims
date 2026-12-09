@@ -435,10 +435,10 @@ NO_AUTHENTICATOR = (
 def provider_session_proof(request, user):
     """For a session single sign-on started (accounts.middleware): the provider proved the person,
     not this account, and the marked password proves nothing, so choosing a new password needs a
-    code from the account's authenticator app given again within ACCOUNT_REAUTHENTICATION_TIMEOUT
-    seconds, from an authenticator the account still has. Returns (answer, guidance): the
-    re-authentication page to go to first, or the guidance for an account without an
-    authenticator app; (None, None) when the code was given."""
+    code from the account's authenticator app or a recovery code, given again within
+    ACCOUNT_REAUTHENTICATION_TIMEOUT seconds using an authenticator the account still has.
+    Return (answer, guidance) with the re-authentication page or guidance for an account without
+    an authenticator app. Return (None, None) when the code was given."""
     import time
 
     from allauth.account import app_settings as account_settings

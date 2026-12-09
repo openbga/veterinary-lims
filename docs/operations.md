@@ -214,16 +214,17 @@ The application reads the provider's discovery document from
 a token names a key it has not seen. The document must name `OIDC_ISSUER` as its issuer, and every
 endpoint (authorization, token, keys) must be https, also on loopback and on a host listed in
 `OIDC_ENDPOINT_HOSTS`, on the issuer's host or such a host; only a plain http loopback issuer with
-`DEBUG` on may have plain http loopback endpoints. The 10-second budget for each discovery, keys or
-token request starts when the request starts. The system resolver uses its own time limit for the name
-lookup, and each resolved address can take up to 10 seconds to connect. Expiry does not interrupt
-either step while it is under way. With several addresses, the worst case is the lookup time plus
-10 seconds per address. The application uses the remaining budget to read the response, accepts
-an uncompressed body of at most 1 MiB and never follows a redirect. No answer in time, no
+`DEBUG` on may have plain http loopback endpoints.
+
+There is no single time limit for a whole discovery, keys or token request. The system resolver
+looks up the provider's name under its own time limit.
+Each address tried gets up to 10 seconds to connect. The TLS handshake, each wait for response
+headers and each read of the body also get up to 10 seconds. The application accepts only an
+uncompressed body of at most 1 MiB. It never follows redirects. No answer in time, no
 connection, a redirect, a server error (5xx) or a larger answer means the provider is unavailable:
 the person is told single sign-on is not available right now, the sign-in log records
-`signin.sso_unavailable`, and the provider is not asked again for 30 seconds. Restart the
-application after changing any of these settings. ID tokens must be signed with an asymmetric
+`signin.sso_unavailable`, and this server process waits 30 seconds before asking the provider again.
+Restart the application after changing any of these settings. ID tokens must be signed with an asymmetric
 algorithm (RS256 and the like); HS256 and unsigned tokens are refused, as is a subject that is not 1
 to 255 ASCII characters.
 

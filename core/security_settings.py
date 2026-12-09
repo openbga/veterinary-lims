@@ -51,7 +51,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "c76799c2161d050ab9e3c1fe7145f1f01604f1b20cbd4cb6e8c45ead2c4901c8"
+RELEASE_SETTINGS_SHA256 = "38f9e305d66b897c5749677870721469a01ef31d1606b453c503bd3b27ab5273"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -470,8 +470,15 @@ def _single_sign_on():
         "creates no account and gives no role, and client portal accounts cannot use it. "
         f"{second} From a session started this way, setting a password, adding or removing an "
         "authenticator app and recovery codes first ask for the account's password or an "
-        "authenticator code again. Every request to the provider is https and is bounded to "
-        f"{settings.OIDC_TIMEOUT_SECONDS} seconds from the start of its connection.",
+        "authenticator code again. Provider requests use HTTPS except for local development on "
+        "loopback with a plain HTTP issuer and DEBUG on. There is no single time limit for a whole "
+        "provider request. "
+        "The system resolver looks up the provider's name under its own time limit. Each address "
+        f"tried gets up to {settings.OIDC_TIMEOUT_SECONDS} seconds to connect. The TLS handshake, "
+        "each wait for response headers and each body read get up to "
+        f"{settings.OIDC_TIMEOUT_SECONDS} seconds each. The application accepts at most 1 MiB of "
+        "uncompressed response data and never follows redirects. After a failure, this server "
+        f"process waits {single_sign_on.RETRY_SECONDS} seconds before asking the provider again.",
         "OIDC_ISSUER",
     )
 

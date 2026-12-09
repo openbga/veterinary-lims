@@ -165,11 +165,9 @@ def test_body_limit_without_a_declared_length(size, accepted):
             sso._read_body(response, deadline)
 
 
-def test_discovery_budget_runs_from_the_connections_start(settings, monkeypatch):
-    # Ruled (SSO-16): the ten-second budget runs from the start of the connection through the body;
-    # resolving the provider's name is the system resolver's, with its own time limit. Here the
-    # resolver answers at once with a local server that accepts the connection and never answers,
-    # and the request must give up within the budget of the connection's start.
+def test_discovery_times_out_waiting_for_tls(settings, monkeypatch):
+    # Ruled (SSO-16): lookup and connect finish immediately here. The local server never answers
+    # the TLS handshake, which gets up to ten seconds.
     import time
 
     from accounts import single_sign_on as sso

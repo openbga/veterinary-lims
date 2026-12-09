@@ -233,8 +233,9 @@ OIDC_ENDPOINT_HOSTS = [host for host in OIDC_ENDPOINT_HOSTS if host]
 OIDC_SECOND_FACTOR_AT_PROVIDER = (
     os.environ.get("OIDC_SECOND_FACTOR_AT_PROVIDER", "false").strip().lower() == "true"
 )
-# Seconds each request to the provider (discovery, keys, the token) may take from the start of its
-# connection through the answer's body. Resolving the provider's name is the system resolver's.
+# The system resolver looks up the provider's name under its own time limit. This setting caps
+# each address's connection attempt, the TLS handshake, each wait for headers and each body read.
+# There is no single time limit for the whole request.
 OIDC_TIMEOUT_SECONDS = 10
 SINGLE_SIGN_ON = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET)
 if SINGLE_SIGN_ON:

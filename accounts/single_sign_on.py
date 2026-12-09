@@ -92,8 +92,7 @@ LEEWAY_SECONDS = 60
 DISCOVERY_SECONDS = 24 * 60 * 60
 # After the provider could not be used (discovery, the keys or the token: no answer in time, no
 # connection, a redirect, a server error or an answer too large), sign-ins and links wait this long
-# before it is asked again, so an unreachable provider does not hold a server process for the
-# whole time budget on every request.
+# before the same server process asks it again.
 RETRY_SECONDS = 30
 # The largest answer read from the provider; a larger one counts as the provider being unavailable.
 RESPONSE_BYTES = 1024 * 1024
@@ -243,10 +242,9 @@ def _outage(step):
 
 
 def _read_body(response, deadline):
-    """The answer's body, read before `deadline` (time.monotonic()) and at most RESPONSE_BYTES;
-    raises requests.Timeout or requests.ConnectionError otherwise. Each read waits at most the time
-    left (the socket's timeout is set before it), so connecting, waiting for the answer and
-    reading it take OIDC_TIMEOUT_SECONDS in all."""
+    """Accept an uncompressed body of at most RESPONSE_BYTES. Check the monotonic deadline
+    before each read. If time remains and the socket is available, set its timeout to the
+    remaining time, with a minimum of 0.01 seconds."""
     import requests
     from urllib3.exceptions import HTTPError, ReadTimeoutError
 
@@ -283,10 +281,11 @@ def _read_body(response, deadline):
 
 
 def _bounded(session):
-    """`session` with every request to the provider bounded: OIDC_TIMEOUT_SECONDS from the start of
-    the connection through the answer's body (connect, TLS, headers and body together) and at most
-    RESPONSE_BYTES of an uncompressed body. Resolving the provider's name comes before the
-    connection and is the system resolver's, with its own time limit. Returns the session."""
+    """Return the session with timeouts for provider connections and reads. The system resolver
+    has its own time limit. Each address tried gets OIDC_TIMEOUT_SECONDS to connect. The TLS
+    handshake, each wait for headers and each body read get at most OIDC_TIMEOUT_SECONDS.
+    Headers and body reads can time out sooner. There is no single time limit for a whole
+    request. _read_body enforces the size limit."""
     from requests.adapters import HTTPAdapter
     from urllib3.util import Timeout
 
@@ -321,8 +320,9 @@ def _session_class():
 
     class ProviderSession(OAuth2Session):
         """Every request to the provider's keys and token endpoint: only to an allowed host, never
-        following a redirect, bounded in time and size (_bounded). No answer in time, no
-        connection, a redirect, a server error or an answer too large is an outage (_outage)."""
+        following a redirect, with the connection, read and size limits set by _bounded.
+        No answer in time, no connection, a redirect, a server error or an answer too large is
+        an outage (_outage)."""
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
