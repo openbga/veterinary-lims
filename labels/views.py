@@ -228,36 +228,43 @@ def accession_labels(request, pk):
 # --- The label size -----------------------------------------------------------------------------
 
 
+@transaction.non_atomic_requests  # one_reading and the service open their own transactions
 @login_required
 def label_size(request):
     require_label_size_keeper(request.user)
-    row = label_settings()
-    data = request.POST if request.method == "POST" else None
-    # The form draws the size's version from the very row it shows (LabelSizeForm).
-    form = LabelSizeForm(data, instance=row)
-    if request.method == "POST" and form.is_valid():
-        try:
-            update_label_size(
-                actor=request.user,
-                expected_revision=form.cleaned_data["expected_revision"],
-                width_mm=form.cleaned_data["width_mm"],
-                height_mm=form.cleaned_data["height_mm"],
-                reason=form.cleaned_data["reason"],
-            )
-        except ValidationError as exc:
-            _errors(form, exc)
-        except OperationalError as exc:
-            if not is_conflict(exc):
-                raise
-            form.add_error(None, CONFLICT)
-        else:
-            saved = label_settings()
-            messages.success(request, f"Label size saved: {stock_of(saved).text}.")
-            # Away from the form, as the other settings forms do: the dialog closes.
-            return redirect("dashboard")
-    # Drawn in one transaction with taking back typing kept when a session limit ended the
-    # session (accounts.kept, `keep`); the form posts the revision it was typed against.
-    with transaction.atomic():
+    form = None
+    if request.method == "POST":
+        # The service saves at READ COMMITTED, outside any reading.
+        form = LabelSizeForm(request.POST, instance=label_settings())
+        if form.is_valid():
+            try:
+                update_label_size(
+                    actor=request.user,
+                    expected_revision=form.cleaned_data["expected_revision"],
+                    width_mm=form.cleaned_data["width_mm"],
+                    height_mm=form.cleaned_data["height_mm"],
+                    reason=form.cleaned_data["reason"],
+                )
+            except ValidationError as exc:
+                _errors(form, exc)
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                form.add_error(None, CONFLICT)
+            else:
+                saved = label_settings()
+                messages.success(request, f"Label size saved: {stock_of(saved).text}.")
+                # Away from the form, as the other settings forms do: the dialog closes.
+                return redirect("dashboard")
+    # One reading (rule 30): the size, its revision and the history that decides "the default"
+    # caption, drawn together with taking back typing kept when a session limit ended the session
+    # (accounts.kept, `keep`). A first drawing's form posts the revision of the row it shows; a
+    # refused form keeps the revision it was typed against.
+    with one_reading():
+        row = label_settings()
+        size_saved = size_was_saved()
+        if form is None:
+            form = LabelSizeForm(instance=row)
         return render(
             request,
             "labels/size_form.html",
@@ -266,7 +273,7 @@ def label_size(request):
                 "submit_label": "Save label size",
                 "form": form,
                 "stock": stock_of(row),
-                "size_saved": size_was_saved(),
+                "size_saved": size_saved,
                 "roles": SIZE_ROLES,
                 "crumbs": [("Label size", None)],
                 "cancel_url": reverse("dashboard"),
