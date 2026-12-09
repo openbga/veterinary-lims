@@ -23,7 +23,7 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
-from .migration_helpers import current_receipt_columns
+from .migration_helpers import BEFORE_FIELDS, current_receipt_columns
 
 SPECIMENS = ("accessions", "0004_specimen_database_rules")
 ORDER_TABLE = ("accessions", "0005_ordered_tests")
@@ -250,23 +250,29 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     migrate(ORDER_RULES)
 
     assert rows(OrderedTest, AuditEvent) == orders_before
-    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
-    assert rows(OrderedTest, AuditEvent) == orders_before
-    cancelled = cancel_order(
-        actor=first.ordered_by,
-        order_id=first.pk,
-        expected_revision=first.revision,
-        reason="Synthetic request withdrawn during rollout.",
+    # Exercise cancellation on 0006 itself. Its service joins the specimen for its code.
+    # Read only columns available at that release, leaving the service and its locks intact.
+    orders_at_0006 = OrderedTest.objects.all().defer(
+        "specimen__parent", "specimen__kind", "specimen__made_on", "specimen__is_demonstration"
     )
+    with monkeypatch.context() as previous:
+        previous.setattr(OrderedTest.objects, "get_queryset", orders_at_0006.all)
+        previous.setattr(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS))
+        cancelled = cancel_order(
+            actor=first.ordered_by,
+            order_id=first.pk,
+            expected_revision=first.revision,
+            reason="Synthetic request withdrawn during rollout.",
+        )
     assert cancelled.status == "cancelled"
     event = AuditEvent.objects.get(
         object_type=ORDER_HISTORY, object_id=str(first.pk), action="orderedtest.cancelled"
     )
     assert event.reason == cancelled.cancel_reason
 
-    before_premises = rows(OrderedTest, AuditEvent)
+    at_0006 = rows(OrderedTest, AuditEvent)
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
-    assert rows(OrderedTest, AuditEvent) == before_premises
+    assert rows(OrderedTest, AuditEvent) == at_0006
     reset_demo()
     assert OrderedTest.objects.get(**order_key).status == "ordered"
     assert not AuditEvent.objects.filter(reason=cancelled.cancel_reason).exists()
