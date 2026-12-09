@@ -68,6 +68,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Specimens, condition on receipt and rejection | Specimens of an accession's animals, recorded by client services, technologists or a supervisor, each with its type, number of containers and its own collection date where it differs, identified as the accession number and its place (`26-000123-1`), never given again; the coolant as found and container problems on arrival; the receipt decision: accepted, accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints), rejected with a reason from the laboratory's list (kept by a supervisor) and a note, or not decided yet; corrections with a reason keeping every earlier value; a cancelled accession takes none and keeps its own; the database keeps identifiers and places fixed and refuses deletion; records that support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
 | Order tests on specimens | Tests from the catalog ordered on an accepted specimen of an open accession by client services, technologists or a supervisor, offered where the test applies to the animal's species and accepts the specimen type, and ordered outside that only with a reason kept for a supervisor; routine or STAT; who asked (the submitter on the form, or the laboratory); each order keeps the test revision it was made against, one open order of a test per specimen; cancellation with a reason by client services or a supervisor before results; a specimen with open orders is not rejected or retyped; each section's worklist of open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop; the accession's status follows its orders from one rule (received while tests are ordered; in progress once one has results, set when results are entered) |
 | External identifiers on accessions, animals and specimens | Identifiers that other systems give the laboratory's records (a practice's visit or requisition number, a referral laboratory's accession number, a state record number) on accessions, animals and specimens, each with its system and scheme from the laboratory's list (kept by a supervisor, retired rather than deleted), stored as written, without surrounding spaces, and compared ignoring capitals and spaces; one system gives a value to one record of each kind at a time, held by the database; added, corrected with a reason (the history keeps the earlier value) and ended by the roles that change the record; a cancelled accession takes none; found from the Accessions and Animals lists and a Find by identifier page; nothing is fetched from the other system |
+| Premises on client sites | On a client site of kind premises, a premises identification number checked as seven letters and digits with its check character (ISO 7064 MOD 37,36, as the APHIS technical reference works it) and a location identifier of six or eight characters starting with a State or Tribal code, each unique among the organization's active sites; the collection premises chosen on an accession at receipt and through corrections with a reason, a premises site of the submitting or the owner organization, fixed once the accession is cancelled; `accessions.selectors.collection_premises`, what the report prints (the site's name and both numbers), which Release preliminary and final reports prints; the demonstration's invented numbers marked wherever they are shown |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -140,7 +141,9 @@ export outbox), and the interfaces that wait for a partner.
   number and page numbers on every page, the submitter, owner, animals with species, breed, sex and
   age, specimens with collection and receipt dates, rejected specimens and deviation statements,
   each test with its values, units, intervals and flags, comments, who reviewed and released, the
-  version and what it replaces, and a clear end of report. Staff read and download every version from
+  version and what it replaces, the collection premises with its premises identification number
+  and location identifier as `accessions.selectors.collection_premises` gives them, and a clear
+  end of report. Staff read and download every version from
   the accession.
 - **Basis:** AAVLD Requirements, version 2018-07, §5.10.8 (interim reports uniquely identified,
   listing tests completed and pending; the final report references the interim reports it replaces);
@@ -360,17 +363,6 @@ export outbox), and the interfaces that wait for a partner.
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Premises on client sites
-
-- **Delivers:** a premises identification number on a client site of kind premises, checked as seven
-  characters with its check character, and a location identifier; the collection premises chosen on
-  an accession; both printed on the report.
-- **Basis:** APHIS Official Animal Identification Device Standards, v3.1 (2024) (premises
-  identification number format); NAHLN HL7 Implementation Guide v5.0 (the premises of collection
-  in a results message).
-- **Depends on:** Receive an accession with its animals.
-- **Leaves out:** looking numbers up with an authority; county and geographic coordinates.
 
 ### Herds, flocks, pens and tanks as subjects
 
@@ -714,7 +706,9 @@ the rules, accreditation and contracts that apply to it.
 | [APHIS, National List of Reportable Animal Diseases](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) | 2026-12-08 | Page last modified 2026-11-16; its material is supplementary to the proposed rule. A proposal, not in force |
 | [NAHLN HL7 Implementation Guide, Results, v5.0](https://vtsl.vetmed.vt.edu/vs/Documents/NAHLN_Results%20IG_v5.pdf) (2020-05-13) | 2026-12-08 | HL7 v2.6 with XML encoding; a patient may be one animal or a group; species coded with SNOMED CT in PID-35 |
 | [APHIS, Quick User Guide to NAHLN HL7 Messaging](https://www.aphis.usda.gov/sites/default/files/MessagingQuickGuide.pdf) | 2026-12-08 | Results are sent when "final and verified"; mapping local terms is the most demanding step. No date in the document |
-| [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08 | Animal identification number (15 digits, country or manufacturer code first) and premises identification number (seven characters, the last a check character under ISO/IEC 7064) |
+| [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08, read again 2026-12-09 | Animal identification number (15 digits, country or manufacturer code first); premises identification number (seven characters, the last a check character "based on ISO/IEC 7064:2003", which system not named) and location identifier (six or eight characters, the State or Tribal code first), neither with O or I outside that code (Location Numbering Systems, Table 3). The sample numbers in its table illustrate the format and do not pass a check |
+| [9 CFR §81.1](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-B/part-81/section-81.1), definitions (chronic wasting disease) | 2026-12-09 | eCFR current to 2026-12-07: a seven-character premises identification number's check digit "is based upon the ISO 7064 Mod 36/37 check digit algorithm" |
+| [APHIS, NAIS Program Standards and Technical Reference, v2.1](https://www.cdfa.ca.gov/ahfss/animal_health/pdfs/nais/program_standard_and_technical_reference10-07.pdf) (October 2007) | 2026-12-09 | Section III gives the ISO 7064 MOD 37,36 check character for premises identification numbers: character values (Table A-2), steps and the worked number 104G7M3 (Table A-4). A copy kept by the California Department of Food and Agriculture; the program it served has ended, the algorithm is the one the CFR names |
 | [CLSI VET01S, 7th edition](https://clsi.org/shop/standards/vet01s/) (2024-01-09) | 2026-12-08 | Publisher page only. The standard and its tables are licensed |
 | [UCUM licence, version 1.1](https://ucum.org/license) (June 2024) | 2026-12-08 | No charge, royalty-free and revocable; distribution with the notices; no changes to the content |
 | [Vertebrate Breed Ontology](https://obofoundry.org/ontology/vbo.html) | 2026-12-08 | CC BY 4.0 |

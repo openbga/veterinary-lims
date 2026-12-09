@@ -152,12 +152,20 @@
     {
       "title": "Sites",
       "paragraphs": [
-        "The clinics, farms or premises, offices, facilities and collection sites of the organization, active sites first, then by name. Portal access can be narrowed to sites."
+        "The clinics, farms or premises, offices, facilities and collection sites of the organization, active sites first, then by name. Portal access can be narrowed to sites. A site of kind Farm, ranch or premises can carry its premises numbers."
       ],
       "items": [
         {
           "label": "Site, Code, Kind, Phone, Address",
           "description": "The site's name (marked Inactive when deactivated), its code, its kind (Clinic or hospital, Farm, ranch or premises, Office, Facility or department, Field or collection site, Other), its phone (tap to call) and its street address line and city. Blank values show a dash. For Laboratory supervisors, Client services staff and Administrators the name opens the site form; for other staff it is plain text."
+        },
+        {
+          "label": "Premises numbers",
+          "description": "The site's PIN and location identifier (LID), one per line, for a site that has them; a dash when it has neither. Only a site of kind Farm, ranch or premises has them. They are checked for their form only, never looked up with an animal health authority."
+        },
+        {
+          "label": "Demonstration values",
+          "description": "A warning mark under the numbers while one of them is still the demonstration's invented one, not the number of any real place. It goes once a person has changed every number the demonstration wrote."
         },
         {
           "label": "Add site",

@@ -14,6 +14,8 @@ from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import CANCELLED, add_specimen
 from core.models import AuditEvent
 
+from ..migration_helpers import current_receipt_columns
+
 GUARD = "Accession records or their history exist"
 BEFORE = ("accessions", "0002_accession_database_rules")
 
@@ -82,11 +84,15 @@ def test_a_populated_accession_database_upgrades_and_keeps_its_rules(
     restore, receive, rex, cs, serum
 ):
     migrate([BEFORE])
-    open_one = receive(animals=[rex])
-    cancelled = receive(animals=[rex])
-    cancel_accession(
-        actor=cs, accession_id=cancelled.pk, expected_revision=cancelled.revision, reason="twice"
-    )
+    with current_receipt_columns():
+        open_one = receive(animals=[rex])
+        cancelled = receive(animals=[rex])
+        cancel_accession(
+            actor=cs,
+            accession_id=cancelled.pk,
+            expected_revision=cancelled.revision,
+            reason="twice",
+        )
     events = AuditEvent.objects.filter(object_type__startswith="accessions.").count()
     migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
     assert AuditEvent.objects.filter(object_type__startswith="accessions.").count() == events

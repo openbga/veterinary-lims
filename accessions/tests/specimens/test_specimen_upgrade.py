@@ -7,6 +7,8 @@ empty database reverses cleanly."""
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from unittest.mock import patch
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
@@ -18,8 +20,11 @@ from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import add_specimen, create_rejection_reason
 from core.audit import record_event
 
+from ..migration_helpers import BEFORE_FIELDS, current_receipt_columns, subject_at_specimen_schema
+
 WAIT = 15
 BEFORE = ("accessions", "0002_accession_database_rules")
+SPECIMEN_RULE = ("accessions", "0004_specimen_database_rules")
 
 
 class RolledBack(Exception):
@@ -61,16 +66,22 @@ def test_an_empty_database_reverses_cleanly_and_upgrades_again(restore):
     assert "accessions_specimen" not in tables()
     assert applied()[-1] == BEFORE[1]
     migrate()
+    assert applied()[-1] == leaf()
     assert {"accessions_specimen", "accessions_rejectionreason"} <= tables()
+
+
+def accession_rows():
+    return list(Accession.objects.values(*BEFORE_FIELDS))
 
 
 @pytest.mark.django_db(transaction=True)
 def test_accessions_from_before_upgrade_and_take_specimens(restore, receive, rex, cs, serum):
     migrate([BEFORE])
-    accession = receive(animals=[rex])
-    before = list(Accession.objects.values())
+    with current_receipt_columns():
+        accession = receive(animals=[rex])
+    before = accession_rows()
     migrate()
-    assert list(Accession.objects.values()) == before
+    assert accession_rows() == before
     specimen = add_specimen(
         actor=cs,
         accession_id=accession.pk,
@@ -188,25 +199,59 @@ def race(add, *, commit):
         return reverse.result(WAIT)
 
 
+@contextmanager
+def specimen_schema():
+    """Run the predecessor's race with its physical schema, restoring the tip even on failure."""
+    migrate([SPECIMEN_RULE])
+    try:
+        yield
+    finally:
+        migrate()
+
+
+@pytest.fixture
+def prepare_specimen_writer(rex, cs, serum):
+    def prepare():
+        subject = subject_at_specimen_schema(cs, rex)
+        return lambda: add_specimen(
+            actor=cs,
+            accession_id=subject.accession_id,
+            subject=subject.pk,
+            specimen_type=serum.pk,
+            type_shown=serum.name,
+            coolant_state="cold",
+        )
+
+    return prepare
+
+
 @pytest.fixture
 def add_reason(sup):
     return lambda: create_rejection_reason(actor=sup, code="HAEMOLYSED", label="Haemolysed")
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore, add):
-    outcome = race(add, commit=True)
-    assert outcome is not None and "manage.py migrate" in str(outcome)
-    assert Specimen.objects.count() == 1
-    assert applied()[-1] == leaf()
+def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(
+    restore, prepare_specimen_writer
+):
+    # Ruled (V07): prepare the receipt only after the real reverse. The specimen writer
+    # locks and reads the accession using only fields that existed in its release.
+    with specimen_schema():
+        writer = prepare_specimen_writer()
+        with patch.object(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS)):
+            outcome = race(writer, commit=True)
+        assert outcome is not None and "manage.py migrate" in str(outcome)
+        assert Specimen.objects.count() == 1
+        assert applied()[-1] == "0004_specimen_database_rules"
 
 
 @pytest.mark.django_db(transaction=True)
 def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, add_reason):
-    outcome = race(add_reason, commit=True)
-    assert outcome is not None and "manage.py migrate" in str(outcome)
-    assert RejectionReason.objects.count() == 1
-    assert applied()[-1] == leaf()
+    with specimen_schema():
+        outcome = race(add_reason, commit=True)
+        assert outcome is not None and "manage.py migrate" in str(outcome)
+        assert RejectionReason.objects.count() == 1
+        assert applied()[-1] == "0004_specimen_database_rules"
 
 
 @pytest.mark.django_db(transaction=True)

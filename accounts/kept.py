@@ -92,7 +92,7 @@ from django.utils.module_loading import import_string
 
 from core.ids import whole_number
 from core.lookups import RemoteSelect
-from core.widgets import SuggestInput
+from core.widgets import SuggestInput, TelInput
 
 from .acting import INT4
 from .models import AccountSession, KeptDraft, KeptDraftCutoff, User
@@ -131,6 +131,7 @@ TYPED_WIDGETS = (
     forms.TextInput,
     forms.Textarea,
     forms.EmailInput,
+    TelInput,
     forms.URLInput,
     forms.NumberInput,
     forms.DateInput,
@@ -164,6 +165,7 @@ FAMILIES = {
     SuggestInput: "text",
     forms.Textarea: "text",
     forms.EmailInput: "text",
+    TelInput: "text",
     forms.URLInput: "text",
     forms.NumberInput: "number",
     forms.DateInput: "date",

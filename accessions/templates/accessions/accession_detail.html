@@ -5,7 +5,8 @@ One accession: its number, status and priority, who sent it and for whom, the re
 animals with the species, breed, sex and age copied when it was received, the history the
 submitter gave, and its change history. Context (accessions.views.accession_detail, drawn from
 one reading): accession (with its organizations, site, veterinarian and accounts), subjects (in
-their order, each with its animal and copied details), can_receive, cancelled_notice, history
+their order, each with its animal and copied details), premises (what the report prints of the
+collection premises, accessions.selectors.collection_premises, or None), can_receive, cancelled_notice, history
 (entries oldest first: title, at, actor, reason, changes, detail), list_url.
 {% endcomment %}
 {% block title %}{{ accession.number }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
@@ -34,6 +35,7 @@ their order, each with its animal and copied details), can_receive, cancelled_no
       {% fact label="Submitting veterinarian" value=accession.veterinarian.name empty="Not named" %}
       {% fact label="Licence or accreditation number" value=accession.veterinarian_licence empty="Not given" %}
       {% fact label="Owner or producer" empty="The submitting organization" %}{% if accession.owner %}<a href="{% url 'clients:client-detail' accession.owner.pk %}">{{ accession.owner.name }}</a>{% elif accession.owner_name %}{{ accession.owner_name }}{% endif %}{% endfact %}
+      {% fact label="Collection premises" empty="Not named" %}{% if premises %}{{ premises.site_name }}{% if premises.premises_number %}<br>PIN <span class="vr-id">{{ premises.premises_number }}</span>{% endif %}{% if premises.location_identifier %}<br>LID <span class="vr-id">{{ premises.location_identifier }}</span>{% endif %}{% if premises.demonstration %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}{% if not accession.collection_premises.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}{% endif %}{% endfact %}
       {% fact label="Bill to" %}<a href="{% url 'clients:client-detail' accession.bill_to.pk %}">{{ accession.bill_to.name }}</a>{% endfact %}
       {% fact label="Client's reference" value=accession.client_reference empty="Not given" %}
       {% fact label="Collection date" %}<time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>{% endfact %}

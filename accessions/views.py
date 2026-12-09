@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from accounts import kept
 from accounts.models import User
 from accounts.roles import require_staff
 from animals.models import IdentifierScheme
@@ -53,7 +54,13 @@ from .permissions import (
     require_numbering_admin,
     require_receiver,
 )
-from .selectors import accession_subjects, search_accessions, with_parties, with_subjects
+from .selectors import (
+    accession_subjects,
+    collection_premises,
+    search_accessions,
+    with_parties,
+    with_subjects,
+)
 from .services import (
     ACCESSION_CHANGED,
     CANCELLED,
@@ -115,6 +122,7 @@ FIELD_LABELS = {
     "veterinarian": "Submitting veterinarian",
     "owner": "Owner or producer organization",
     "bill_to": "Bill to",
+    "collection_premises": "Collection premises",
     "client_reference": "Client's reference",
     "purpose": "Purpose of testing",
     "collected_on": "Collection date",
@@ -138,6 +146,7 @@ def _names(events):
         "owner": "client",
         "bill_to": "client",
         "submitter_site": "site",
+        "collection_premises": "site",
         "veterinarian": "contact",
         "received_by": "user",
     }
@@ -147,12 +156,12 @@ def _names(events):
                 if state.get(name) is not None:
                     ids[kind].add(state[name])
     users = User.objects.filter(pk__in=ids["user"])
+    sites = dict(ClientSite.objects.filter(pk__in=ids["site"]).values_list("pk", "name"))
     return {
         "owner": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
         "bill_to": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
-        "submitter_site": dict(
-            ClientSite.objects.filter(pk__in=ids["site"]).values_list("pk", "name")
-        ),
+        "submitter_site": sites,
+        "collection_premises": sites,
         "veterinarian": dict(
             ClientContact.objects.filter(pk__in=ids["contact"]).values_list("pk", "name")
         ),
@@ -189,6 +198,21 @@ def _shown(name, value, names, *, zone=False):
     return value
 
 
+def _premises(state, names):
+    """A collection premises in the history: the site's and its organization's names as the event
+    recorded them, else (an event written without them) the site's name now."""
+    site_id = state.get("collection_premises")
+    if site_id is None:
+        return "—"
+    named = state.get("collection_premises_named")
+    if named and len(named) == 3:
+        site, organization, account = named
+        return f"{site} — {organization} ({account})"
+    # Older events lack the account code. Their own site ID distinguishes them after renames.
+    label = " — ".join(named) if named else _shown("collection_premises", site_id, names)
+    return f"{label} (site #{site_id})"
+
+
 def _entry(event, names):
     before, after = event.before or {}, event.after or {}
     title = {
@@ -203,6 +227,9 @@ def _entry(event, names):
         changes = []
         for field, label in FIELD_LABELS.items():
             if field not in after or before.get(field) == after.get(field):
+                continue
+            if field == "collection_premises":
+                changes.append((label, _premises(before, names), _premises(after, names)))
                 continue
             pair = (_shown(field, before.get(field), names), _shown(field, after.get(field), names))
             for zone in (True, "exact"):
@@ -307,6 +334,7 @@ def accession_detail(request, pk):
             ),
             "accession": accession,
             "subjects": subjects,
+            "premises": collection_premises(accession),
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
             "history": _history(accession),
@@ -509,23 +537,38 @@ def accession_correct(request, pk):
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, accession.pk)
-    return render(
-        request,
-        "accessions/correct_form.html",
-        {
-            "page_title": f"Correct {number}",
-            "submit_label": "Save corrections",
-            "form": form,
-            "number": number,
-            "submitter": submitter,
-            "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (number, record_url),
-                ("Correct details", None),
-            ],
-            "cancel_url": record_url,
-        },
-    )
+    # What was typed is kept when a session limit signs the person out (accounts.kept), with the
+    # revision it was typed against (CorrectForm.kept_revision); a copy given back is taken and
+    # the page drawn in one transaction.
+    # A savepoint also rolls the take back when this request already has a transaction.
+    with one_reading(), transaction.atomic():
+        marker = kept.prepare(request, form, f"accession-correct-{accession.pk}")
+        if marker and marker.get("restored"):
+            form.ask_for_premises_again()
+        elif (
+            form.is_bound and "collection_premises" not in form.data and not form.reselect_premises
+        ):
+            # Redisplay the stored choice on an invalid form from the previous release.
+            form.data = form.data.copy()
+            form.data["collection_premises"] = form.initial["collection_premises"]
+        return render(
+            request,
+            "accessions/correct_form.html",
+            {
+                "page_title": f"Correct {number}",
+                "submit_label": "Save corrections",
+                "form": form,
+                "number": number,
+                "submitter": submitter,
+                "kept": marker,
+                "crumbs": [
+                    ("Accessions", reverse("accessions:list")),
+                    (number, record_url),
+                    ("Correct details", None),
+                ],
+                "cancel_url": record_url,
+            },
+        )
 
 
 @login_required

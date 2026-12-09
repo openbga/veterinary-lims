@@ -3,12 +3,18 @@
 {% comment %}
 Add or edit a client site (requirement C2): core/record_form.html plus the site's history when
 editing. Context: as core/record_form.html (form is clients.forms.SiteForm or SiteEditForm),
-history (AuditEvent of the site, newest first; shown oldest first; empty when adding). A site has
-no page of its own: saving returns to the organization's Sites panel.
+history (AuditEvent of the site, newest first; shown oldest first; empty when adding; each with
+`changes`, the premises numbers it changed as (label, before, after)). A site has no page of its
+own: saving returns to the organization's Sites panel. shown_demo_numbers lists the displayed numbers that came from the demonstration seed.
 {% endcomment %}
 {% block content %}
+{% if shown_demo_numbers %}
+{% notice tone="warning" label="Demonstration values" %}The {{ shown_demo_numbers|join:" and " }} of this site {% if shown_demo_numbers|length == 2 %}are{% else %}is{% endif %} invented for the demonstration, not the number of any real place. Changing a number clears its mark.{% endnotice %}
+{% endif %}
 {{ block.super }}
 {% if history %}
-{% history_panel events=history|dictsort:"occurred_at" heading_id="site-history-heading" class="mt-3" %}{% endhistory_panel %}
+{% history_panel events=history|dictsort:"occurred_at" heading_id="site-history-heading" class="mt-3" %}
+  {% for event in history|dictsort:"occurred_at" %}{% history_item title=event.action|action_label at=event.occurred_at actor=event.actor reason=event.reason detail=event.detail changes=event.changes by=None extra=None %}{% endfor %}
+{% endhistory_panel %}
 {% endif %}
 {% endblock %}

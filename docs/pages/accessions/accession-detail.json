@@ -113,6 +113,10 @@
           "description": "The owner or producer organization, linked, or the owner's name when the owner is a person the laboratory keeps no organization for. When neither is given it reads The submitting organization."
         },
         {
+          "label": "Collection premises",
+          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports are meant to print them, but no report does yet."
+        },
+        {
           "label": "Bill to",
           "description": "The organization that pays, linked. It is the submitting organization unless another was chosen."
         },
@@ -254,7 +258,7 @@
         },
         {
           "label": "History",
-          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and says how many days each animal's age moved when the collection date changed. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
         }
       ]
     },

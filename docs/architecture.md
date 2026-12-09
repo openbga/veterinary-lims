@@ -738,6 +738,31 @@ down across two apps (through animals or clients) can already have unapplied a m
 other app: nothing of this app is dropped, and the refusal tells the operator to run
 `manage.py migrate`, which applies the rest again.
 
+An accession's collection premises (`collection_premises`) is a client site of kind premises of the
+submitting or the owner organization. A site of kind premises can carry a premises identification
+number and a location identifier; `clients/premises.py` is the one place their text is classified
+(ASCII letters and digits in capitals, no O or I outside a leading State or Tribal code, and the
+PIN's check character, ISO 7064 MOD 37,36 as the APHIS technical reference works it), and the
+database checks only their shape, that only a premises site has them, and that each is unique among
+one organization's active sites (two organizations may record the same premises, as a farm and the
+producer who leases it). The receipt and a correction hold the submitting site and the collection
+premises FOR SHARE together, by ascending id, after the organizations; a site's change takes the
+site FOR UPDATE, so a change of its kind or status and a receipt naming it wait for each other. The
+trigger of `accessions/migrations/0021_collection_premises_rules.py` checks the premises, read FOR
+SHARE, when it is chosen or changed and when the owner changes; a site taken out of kind premises
+or deactivated later stays on the accessions that name it. The receipt and correction forms carry a
+signed claim of the name and numbers each premises option showed, and the service compares the
+chosen one under its lock (as specimens do for a type's name), since the report prints them.
+`accessions.selectors.collection_premises`
+is what a report prints: the site's name and its numbers as the site holds them, and whether they
+are the demonstration's invented ones (`ClientSite.premises_demo`, set only by the seed; a number a
+person changes is marked as replaced, and the site's mark goes once no number the seed wrote is
+stored). The options and their claim come from one reading of the sites (`accessions.forms.DrawnOnce`).
+A correction's history keeps the premises' name and organization as they read then. A site an
+accession names, as its submitting site or collection premises, is never moved to another
+organization (trigger `accessions_named_site_stays`, migration 0021, which also refuses to install
+over stored accessions that break the rule).
+
 Every accession service that writes refuses to run at an isolation stricter than READ COMMITTED
 (the frame's rule, `core.preferences.WRITABLE_ISOLATION`): its decisions rest on rows read under
 lock, which only READ COMMITTED reads as they stand once the lock is held. The database's subject

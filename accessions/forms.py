@@ -3,7 +3,9 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.db.models import Q
+from django.forms.models import ModelChoiceIterator
 from django.forms.utils import ErrorDict, ErrorList
 from django.utils import timezone
 
@@ -14,6 +16,7 @@ from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .selectors import animal_option, offered_animals
+from .services import PREMISES_NOT_OFFERED, PREMISES_SHOWN_MISSING
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 DATETIME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
@@ -85,6 +88,51 @@ def site_choices(field, client, current=None):
         is_active=True
     ) | ClientSite.objects.filter(pk=getattr(current, "pk", current), client=client)
     field.empty_label = "No site named"
+
+
+class DrawnOnce(ModelChoiceIterator):
+    """A choice field's options from one reading of its queryset (drawn_rows): the rows are read
+    the first time the options or the form's claim need them, and both are worked out from those
+    very rows, so a change committed while the page is drawn never pairs an option's label with
+    a claim of another state of the site."""
+
+    def __iter__(self):
+        if self.field.empty_label is not None:
+            yield ("", self.field.empty_label)
+        for row in drawn_rows(self.field):
+            yield self.choice(row)
+
+    def __len__(self):
+        return len(drawn_rows(self.field)) + (self.field.empty_label is not None)
+
+    def __bool__(self):
+        return self.field.empty_label is not None or bool(drawn_rows(self.field))
+
+
+def drawn_rows(field):
+    """The rows a DrawnOnce field draws, read once per form."""
+    if field.drawn is None:
+        field.drawn = list(field.queryset)
+    return field.drawn
+
+
+def premises_choices(field, clients, current=None):
+    """Sites of kind premises of the submitting and the owner organization offered as the
+    collection premises: the active ones, and the one already chosen whatever has changed since
+    (accessions.services checks the choice again under lock). Drawn once (DrawnOnce) with the
+    claim of what they show."""
+    ids = [client.pk for client in clients if client is not None]
+    field.iterator, field.drawn = DrawnOnce, None  # before the queryset, which sets the widget's
+    field.queryset = (
+        ClientSite.objects.filter(client_id__in=ids, kind=ClientSite.Kind.PREMISES, is_active=True)
+        | ClientSite.objects.filter(pk=getattr(current, "pk", current), client_id__in=ids)
+    ).select_related("client")
+    field.empty_label = "No collection premises named"
+    several = len(ids) > 1
+    field.label_from_instance = lambda site: (
+        f"{site.premises_label} — {site.client.name}" if several else site.premises_label
+    )
+    field.error_messages["invalid_choice"] = PREMISES_NOT_OFFERED
 
 
 def contact_choices(field, client, current=None):
@@ -164,8 +212,35 @@ def receiver_choices(field, current=None):
     )
 
 
+PREMISES_SALT = "accessions.details-form.premises"
+
+
+class ShownInput(forms.HiddenInput):
+    """The signed claim of what the form shows, worked out when it is drawn, whatever was
+    posted."""
+
+    def __init__(self, token, attrs=None):
+        super().__init__(attrs)
+        self.token = token
+
+    def format_value(self, value):
+        return self.token()
+
+
 class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
-    """The accession's details, for a submitter (and owner organization) already chosen."""
+    """The accession's details, for a submitter (and owner organization) already chosen.
+
+    The form carries a signed claim of the collection premises it offered (`premises_claim`): each
+    site's name, premises identification number and location identifier as drawn, worked out when
+    the page is drawn whatever was posted. On a post it gives the service those of the premises
+    chosen (`premises_shown`), which accessions.services compares under lock, since the report
+    prints them."""
+
+    premises_claim = forms.CharField(required=False, widget=forms.HiddenInput)
+    # Typing given back after a session limit (accounts.kept) comes back without the collection
+    # premises: its claim of what the page showed is not kept with the copy, so it is chosen again
+    # (the field's help says why).
+    never_kept_fields = ("collection_premises",)
 
     received_by = StaffChoiceField(
         empty_label="Choose who received it",
@@ -192,7 +267,12 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         ),
         (
             "Owner and billing",
-            (("owner", "col-md-6"), ("owner_name", "col-md-6"), ("bill_to", "col-md-6")),
+            (
+                ("owner", "col-md-6"),
+                ("owner_name", "col-md-6"),
+                ("bill_to", "col-md-6"),
+                ("collection_premises", "col-md-6"),
+            ),
         ),
         (
             "Receipt",
@@ -219,6 +299,7 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             "veterinarian_licence",
             "owner_name",
             "bill_to",
+            "collection_premises",
             "collected_on",
             "received_at",
             "received_by",
@@ -236,12 +317,17 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             "submitter_site": "Site",
             "veterinarian": "Submitting veterinarian",
             "bill_to": "Bill to",
+            "collection_premises": "Collection premises",
             "priority": "Priority",
         }
         help_texts = {
             "submitter_site": "The submitting organization's site it came from, when named.",
             "veterinarian": "A contact of the submitting organization.",
             "bill_to": "The submitting organization unless changed.",
+            "collection_premises": "The farm, ranch or premises where the specimens were "
+            "collected: a site of kind premises of the submitting or the owner organization, "
+            "shown with its premises identification number and location identifier. Not kept "
+            "if a session limit signs you out: choose it again, as the site may have changed.",
             "collected_on": "The day the specimens were collected.",
             "priority": "STAT asks for the work before routine work.",
         }
@@ -252,6 +338,13 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         self.submitter, self.owner = submitter, owner
         site_choices(self.fields["submitter_site"], submitter, stored and stored.submitter_site_id)
         contact_choices(self.fields["veterinarian"], submitter, stored and stored.veterinarian_id)
+        # The submitter's and the owner organization's premises: on a correction, the owner
+        # stored now (a newly chosen owner's premises are offered once the owner is saved).
+        premises_choices(
+            self.fields["collection_premises"],
+            [submitter, owner if owner is not None else (stored and stored.owner)],
+            stored and stored.collection_premises_id,
+        )
         bill_to = self.fields["bill_to"]
         bill_to.queryset = Client.objects.filter(is_active=True) | Client.objects.filter(
             pk=stored.bill_to_id if stored else None
@@ -264,9 +357,73 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         receiver_choices(self.fields["received_by"], stored and stored.received_by_id)
         if stored is not None:
             self.fields["received_at"].stored = stored.received_at
+        self.fields["premises_claim"].widget = ShownInput(self.premises_token)
+        self.premises_shown = None
         if owner is not None:
             self.fields.pop("owner_name")  # the owner organization is named instead
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
+
+    # --- The claim of the premises the form shows ---
+
+    def _claim_key(self):
+        """What the claim belongs to: this accession, or a receipt of these organizations."""
+        if self.instance.pk:
+            return ["c", self.instance.pk]
+        return ["r", self.submitter.pk, self.owner.pk if self.owner is not None else None]
+
+    reselect_premises = False
+
+    def premises_token(self):
+        offered = drawn_rows(self.fields["collection_premises"])  # the rows the options show
+        return signing.dumps(
+            {
+                "k": self._claim_key(),
+                "reselect": self.reselect_premises,
+                "p": {
+                    str(site.pk): [site.name, site.premises_number, site.location_identifier]
+                    for site in offered
+                },
+            },
+            salt=PREMISES_SALT,
+            compress=True,
+        )
+
+    def _posted_claim(self):
+        try:
+            claim = signing.loads(self.data.get("premises_claim") or "", salt=PREMISES_SALT)
+        except signing.BadSignature:
+            return None
+        if not isinstance(claim, dict) or claim.get("k") != self._claim_key():
+            return None
+        return claim if isinstance(claim.get("p"), dict) else None
+
+    def clean(self):
+        data = super().clean()
+        data.pop("premises_claim", None)
+        if self["collection_premises"].field.widget.value_omitted_from_data(
+            self.data, self.files, self.add_prefix("collection_premises")
+        ):
+            # Drawn by the previous release (during a deployment), the form did not carry the
+            # choice: absent is not empty, so the accession keeps its collection premises.
+            data.pop("collection_premises", None)
+            return data
+        chosen = data.get("collection_premises")
+        stored = self.instance.collection_premises_id if self.instance.pk else None
+        if chosen is not None and chosen.pk != stored:
+            claim = self._posted_claim()
+            if claim is None:
+                self.add_error("collection_premises", PREMISES_SHOWN_MISSING)
+            elif str(chosen.pk) not in claim["p"]:
+                self.add_error("collection_premises", PREMISES_NOT_OFFERED)
+            else:
+                self.premises_shown = claim["p"][str(chosen.pk)]
+        return data
+
+    def _with_claim(self, data):
+        data.pop("premises_claim", None)
+        if self.premises_shown is not None:
+            data["premises_shown"] = self.premises_shown
+        return data
 
 
 class ReceiveForm(AccessionDetailsForm):
@@ -355,7 +512,7 @@ class ReceiveForm(AccessionDetailsForm):
         ):
             data.pop(name, None)
         data["owner"] = self.owner
-        return data
+        return self._with_claim(data)
 
 
 class CorrectForm(AccessionDetailsForm):
@@ -371,6 +528,10 @@ class CorrectForm(AccessionDetailsForm):
         help_text="Leave blank when the submitter owns the animals or the owner is a person.",
     )
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    # Typing given back after a session limit is saved against the accession as it stood when it
+    # was typed (accounts.kept).
+    kept_revision = "expected_revision"
+    kept_fetched = ("owner", "bill_to", "received_by")
     reason = forms.CharField(
         label="Reason for correction",
         help_text=REASON_KEPT,
@@ -386,10 +547,37 @@ class CorrectForm(AccessionDetailsForm):
         )
         owner.empty_label = "No owner organization"
         self.initial.setdefault("owner", stored.owner_id)
+        if self.is_bound and (self._posted_claim() or {}).get("reselect"):
+            self.ask_for_premises_again()
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
 
+    def ask_for_premises_again(self):
+        """The recovered typing has no premises claim. Require a fresh choice, including a
+        deliberate choice to clear the association, before saving the recovered form."""
+        self.reselect_premises = True
+        field = self.fields["collection_premises"]
+        self.initial["collection_premises"] = None
+        # A placeholder and an explicit opt-out must submit different values.
+        field.empty_values = (*field.empty_values, "none")
+        clear_label = field.empty_label
+        field.empty_label = None
+        field.widget.choices = [
+            ("", "Choose a collection premises"),
+            ("none", clear_label),
+            *field.choices,
+        ]
+        field.help_text = (
+            "Your earlier premises choice could not be restored because the site may have "
+            "changed. Please choose it again or select No collection premises named."
+        )
+
     def clean(self):
-        data = super().clean()
+        data = super().clean()  # the premises claim (AccessionDetailsForm.clean)
+        if self.reselect_premises and not self.data.get(self.add_prefix("collection_premises")):
+            self.add_error(
+                "collection_premises",
+                "Choose a collection premises or select No collection premises named.",
+            )
         if data.get("owner") and data.get("owner_name"):
             self.add_error(
                 "owner_name", "Choose an owner organization or write the owner's name, not both."
@@ -400,7 +588,7 @@ class CorrectForm(AccessionDetailsForm):
         data = dict(self.cleaned_data)
         for name in ("expected_revision", "reason"):
             data.pop(name, None)
-        return data
+        return self._with_claim(data)
 
 
 class CancelForm(GroupedForm, StyledForm, forms.Form):
