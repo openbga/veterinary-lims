@@ -29,7 +29,9 @@ check that an identifier is on exactly one record, a partial unique index on sys
 and matching key among identifiers that have not ended, and triggers that keep an identifier's
 system, record and creator, freeze an ended identifier, refuse a new or corrected identifier on a
 cancelled accession, keep a system's code, refuse any deletion and refuse saving at an isolation
-stricter than READ COMMITTED. Reversing it is refused while any system, identifier or their history
+stricter than READ COMMITTED. Database checks reject whitespace-only system names, schemes,
+identifier values, matching keys and reasons for ending an identifier in every database locale.
+Reversing it is refused while any system, identifier or their history
 exists. No migration is added to the accessions, animals or catalog apps. A new app is added to
 the settings, so the release settings digest changes. The demonstration seed adds five systems,
 one retired, and seven identifiers; an existing demonstration shows them after its next reset.

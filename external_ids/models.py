@@ -30,6 +30,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
+from core.blank_text import NOT_BLANK_PATTERN
 
 from .identifiers import KEY_MAX, VALUE_MAX
 
@@ -82,12 +83,12 @@ class ExternalSystem(models.Model):
                 "the code.",
             ),
             models.CheckConstraint(
-                condition=Q(name__regex=r"\S"),
+                condition=Q(name__regex=NOT_BLANK_PATTERN),
                 name="externalsystem_name_given",
                 violation_error_message="Write the system's name.",
             ),
             models.CheckConstraint(
-                condition=Q(scheme__regex=r"\S"),
+                condition=Q(scheme__regex=NOT_BLANK_PATTERN),
                 name="externalsystem_scheme_given",
                 violation_error_message="Write the scheme.",
             ),
@@ -212,13 +213,17 @@ class ExternalIdentifier(models.Model):
                 "identifier of this system.",
             ),
             models.CheckConstraint(
-                condition=Q(value__regex=r"\S") & ~Q(key=""),
+                condition=Q(value__regex=NOT_BLANK_PATTERN) & Q(key__regex=NOT_BLANK_PATTERN),
                 name="externalidentifier_value_given",
                 violation_error_message="Type the identifier as the other system writes it.",
             ),
             models.CheckConstraint(
                 condition=Q(ended_at__isnull=True, ended_by__isnull=True, end_reason="")
-                | Q(ended_at__isnull=False, ended_by__isnull=False, end_reason__regex=r"\S"),
+                | Q(
+                    ended_at__isnull=False,
+                    ended_by__isnull=False,
+                    end_reason__regex=NOT_BLANK_PATTERN,
+                ),
                 name="externalidentifier_end_complete",
                 violation_error_message="An ended identifier records when, by whom and why.",
             ),
