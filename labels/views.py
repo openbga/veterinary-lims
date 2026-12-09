@@ -225,7 +225,8 @@ def label_size(request):
     require_label_size_keeper(request.user)
     row = label_settings()
     data = request.POST if request.method == "POST" else None
-    form = LabelSizeForm(data, instance=row, initial={"expected_revision": row.revision})
+    # The form draws the size's version from the very row it shows (LabelSizeForm).
+    form = LabelSizeForm(data, instance=row)
     if request.method == "POST" and form.is_valid():
         try:
             update_label_size(

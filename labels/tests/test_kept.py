@@ -61,7 +61,7 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
         "width_mm": "60",
         "height_mm": "30",
         "reason": "Wider stock arrived",
-        "expected_revision": "1",
+        "expected_revision": "2",  # the size's revision 1, as the form draws it (from 1)
         "_vr_kept": token[1].decode(),
     }
     past_the_limit(sup)
@@ -76,7 +76,7 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
     assert form["width_mm"].value() == "60"
     assert form["height_mm"].value() == "30"
     assert form["reason"].value() == "Wider stock arrived"
-    assert str(form["expected_revision"].value()) == "1"  # as typed against, not 2
+    assert str(form["expected_revision"].value()) == "2"  # as typed against, not 3
     again = {name: str(form[name].value()) for name in typed if name != "_vr_kept"}
     refused = browser.post(url, again)
     assert refused.status_code == 200

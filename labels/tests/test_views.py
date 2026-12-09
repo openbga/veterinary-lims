@@ -1043,11 +1043,12 @@ def test_a_stale_size_form_is_refused_again_until_the_page_is_loaded_again(clien
     again = client.post(SIZE, size_data(expected_revision="0"))
     assert again.status_code == 200 and "The label size changed" in text(again)
     assert LabelSettings.objects.get().revision == 1
-    # The page loaded again carries the current revision, so saving then goes ahead.
+    # The page loaded again carries the current revision (1, drawn counted from 1 as 2), so saving
+    # then goes ahead.
     page = text(client.get(SIZE))
     revision = re.search(r'name="expected_revision"[^>]*value="(\d+)"', page)
-    assert revision and revision.group(1) == "1"
-    assert client.post(SIZE, size_data(expected_revision="1")).status_code == 302
+    assert revision and revision.group(1) == "2"
+    assert client.post(SIZE, size_data(expected_revision="2")).status_code == 302
     assert LabelSettings.objects.get().revision == 2
 
 
@@ -1066,7 +1067,7 @@ def test_a_size_that_is_saved_twice_in_a_row_with_the_same_values_is_refused_the
 ):
     staff("supervisor")
     assert client.post(SIZE, size_data()).status_code == 302
-    again = client.post(SIZE, size_data(expected_revision="1"))
+    again = client.post(SIZE, size_data(expected_revision="2"))  # revision 1, drawn as 2
     assert again.status_code == 200
     assert "Change at least one detail" in text(again)
     assert LabelSettings.objects.get().revision == 1

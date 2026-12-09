@@ -139,7 +139,9 @@ def test_size_page_carries_revision_of_the_dimensions_it_displays(
     stock = drawn.context["stock"]
     assert (stock.width, stock.height) == (Decimal(width), Decimal(height))
     assert stock.text in drawn.content.decode()
-    assert str(form["expected_revision"].value()) == str(int(saved_before))
+    # Ruled (Rule 29 follow-up, revision 0): the form draws the size's revision counted from 1,
+    # so the default never saved is 1 and the saved size's revision 1 is 2.
+    assert str(form["expected_revision"].value()) == str(int(saved_before) + 1)
     posted = client.post(
         url,
         {
@@ -209,7 +211,8 @@ def test_recovery_identifies_a_first_stock_save_as_a_change_after_known_default_
     original = client.get(url)
     form = original.context["form"]
     old_revision = str(form["expected_revision"].value())
-    assert old_revision == "0" and not LabelSettings.objects.exists()
+    # Ruled (Rule 29 follow-up, revision 0): the known default is drawn as 1, not 0.
+    assert old_revision == "1" and not LabelSettings.objects.exists()
     typed = {
         "_vr_kept": KEPT_FIELD.search(original.content)[1].decode(),
         "expected_revision": old_revision,
