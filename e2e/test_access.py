@@ -273,12 +273,14 @@ def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_th
     from accessions.specimen_models import Decision, RejectionReason, Specimen
 
     accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = Specimen.objects.filter(accession=accession, parent__isnull=True).first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.get(decision=Decision.PENDING)
     reason = RejectionReason.objects.first()
     sign_in_as(role)
     for path in (
         f"/accessions/specimens/{specimen.pk}/",
+        f"/accessions/specimens/{derived.pk}/",
         "/accessions/rejection-reasons/",
         f"/accessions/rejection-reasons/{reason.pk}/",
     ):
@@ -287,6 +289,8 @@ def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_th
         (f"/accessions/{accession.pk}/specimens/new/", records),
         (f"/accessions/specimens/{pending.pk}/decide/", records),
         (f"/accessions/specimens/{specimen.pk}/correct/", corrects),
+        (f"/accessions/specimens/{derived.parent_id}/derive/", records),
+        (f"/accessions/specimens/{derived.pk}/correct-derived/", corrects),
         ("/accessions/rejection-reasons/new/", keeps),
         (f"/accessions/rejection-reasons/{reason.pk}/edit/", keeps),
     ):
@@ -379,7 +383,8 @@ def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
     from accessions.specimen_models import RejectionReason, Specimen
 
     accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = Specimen.objects.filter(accession=accession, parent__isnull=True).first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     reason = RejectionReason.objects.first()
     sign_in_as("client")
     for path in (
@@ -387,6 +392,9 @@ def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
         f"/accessions/specimens/{specimen.pk}/",
         f"/accessions/specimens/{specimen.pk}/decide/",
         f"/accessions/specimens/{specimen.pk}/correct/",
+        f"/accessions/specimens/{derived.pk}/",
+        f"/accessions/specimens/{derived.parent_id}/derive/",
+        f"/accessions/specimens/{derived.pk}/correct-derived/",
         "/accessions/rejection-reasons/",
         "/accessions/rejection-reasons/new/",
         f"/accessions/rejection-reasons/{reason.pk}/",

@@ -40,6 +40,10 @@ STAFF = [
     "/accessions/specimens/{specimen}/",
     "/accessions/specimens/{specimen}/decide/",
     "/accessions/specimens/{specimen}/correct/",
+    "/accessions/{derived_accession}/",
+    "/accessions/specimens/{derived}/",
+    "/accessions/specimens/{derived_parent}/derive/",
+    "/accessions/specimens/{derived}/correct-derived/",
     "/accessions/rejection-reasons/",
     "/accessions/rejection-reasons/new/",
     "/accessions/rejection-reasons/{rejection_reason}/",
@@ -207,6 +211,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     orderable = order.specimen_id
     worklist_section = Section.objects.get(code="CLINPATH").pk
     rejection_reason = RejectionReason.objects.order_by("label").first().pk
@@ -261,6 +266,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 rejection_reason=rejection_reason,
                 order=order.pk,
                 orderable=orderable,
+                derived_accession=derived.accession_id,
+                derived=derived.pk,
+                derived_parent=derived.parent_id,
                 worklist_section=worklist_section,
                 ext_identifier=ext_identifier.pk,
                 ext_accession=ext_accession,
