@@ -12,20 +12,23 @@ import pytest
 try:
     # Not on this branch's base until the rebase, so the import sorter takes it for a third party.
     from catalog.intervals import UnitShown, create_interval, update_interval  # noqa: I001
-    from catalog.selectors import interval_for  # noqa: F401, I001  the contract tested here
+    from catalog.selectors import interval_for  # noqa: I001  the contract tested here
 except ImportError:
-    pytest.skip(
-        "catalog.selectors.interval_for is not on this branch's base yet: reference intervals "
-        "arrive with the coordinator's rebase, and these tests run from then on",
-        allow_module_level=True,
-    )
+    interval_for = None
 
 from accessions.order_models import OrderedTest
 from catalog.models import Component, Unit
 from results.models import Flag, Judgement, Result
 from results.tests.conftest import enter
 
-pytestmark = pytest.mark.django_db
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.skipif(
+        interval_for is None,
+        reason="catalog.selectors.interval_for is not on this branch's base yet: reference "
+        "intervals arrive with the coordinator's rebase, and these tests run from then on",
+    ),
+]
 
 
 @pytest.fixture

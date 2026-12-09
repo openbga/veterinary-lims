@@ -133,7 +133,7 @@
           "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
         },
         {
-          "label": "Open results",
+          "label": "Results and history",
           "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
         }
       ]

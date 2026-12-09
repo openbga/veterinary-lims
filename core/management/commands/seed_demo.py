@@ -517,6 +517,7 @@ def held_reach(user):
     from animals.permissions import can_keep_animals, can_keep_species
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
+    from results.permissions import can_enter
 
     if user.client_id is None:
         return {
@@ -525,6 +526,7 @@ def held_reach(user):
             "records animals": can_keep_animals(user),
             "receives accessions": can_receive(user),
             "records specimens": can_record_specimens(user),
+            "enters results": can_enter(user),
         }
     return {
         "organizations": {user.client.account_number},
