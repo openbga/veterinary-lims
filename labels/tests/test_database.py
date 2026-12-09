@@ -173,7 +173,7 @@ def test_a_printed_specimen_of_a_print_that_does_not_exist_is_refused(specimen):
     assert not PrintedSpecimen.objects.exists()
 
 
-@pytest.mark.parametrize("code", ["OTHER-1", "", " ", "x"])
+@pytest.mark.parametrize("code", ["OTHER-1", "", " ", "\u00a0", "\u2003", "\u3000 \t", "x"])
 def test_a_printed_specimen_carries_the_specimens_own_identifier(accession, cs, add, code):
     first, second = add(), add()
     print_id = insert_print(accession, cs)

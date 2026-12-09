@@ -29,6 +29,7 @@ from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import CONFLICT, is_conflict
 from accounts import kept
 from accounts.roles import require_staff
+from core.blank_text import is_blank
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
@@ -307,7 +308,7 @@ def scan(request):
             response = redirect("accessions:specimen-detail", pk=found.pk)
             response["Permissions-Policy"] = SCAN_PERMISSIONS
             return response
-        not_found = bool(raw.strip())
+        not_found = not is_blank(raw)
     form = ScanForm({"code": raw} if raw is not None else None)
     response = render(
         request,

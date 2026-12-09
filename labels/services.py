@@ -60,6 +60,7 @@ from accounts.acting import holding
 from animals.models import Animal
 from catalog.models import SpecimenType
 from core.audit import record_event
+from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
@@ -143,10 +144,9 @@ def _key(value, name, model):
 def _reason(reason):
     if reason is not None and not isinstance(reason, str):
         raise ValidationError({"reason": "Write the reason as text."})
-    reason = (reason or "").strip()
-    if not reason:
+    if reason is None or is_blank(reason):
         raise ValidationError({"reason": "A reason is required."})
-    return reason
+    return reason.strip()
 
 
 def normal_size(value, name):
