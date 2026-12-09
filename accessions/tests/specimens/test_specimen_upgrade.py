@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.db.migrations.loader import MigrationLoader
 
 from accessions.models import Accession
 from accessions.specimen_models import RejectionReason, Specimen
@@ -35,6 +36,13 @@ def applied():
     with connection.cursor() as cursor:
         cursor.execute("SELECT name FROM django_migrations WHERE app = 'accessions' ORDER BY name")
         return [row[0] for row in cursor.fetchall()]
+
+
+def leaf():
+    """The accessions app's latest migration: a refused reverse stops there, whichever item's
+    guard (the first run on the way down) refused it."""
+    graph = MigrationLoader(None, ignore_no_migrations=True).graph
+    return next(name for app, name in graph.leaf_nodes() if app == "accessions")
 
 
 def tables():
@@ -190,7 +198,7 @@ def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore,
     outcome = race(add, commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert Specimen.objects.count() == 1
-    assert applied()[-1] == "0004_specimen_database_rules"
+    assert applied()[-1] == leaf()
 
 
 @pytest.mark.django_db(transaction=True)
@@ -198,7 +206,7 @@ def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, a
     outcome = race(add_reason, commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert RejectionReason.objects.count() == 1
-    assert applied()[-1] == "0004_specimen_database_rules"
+    assert applied()[-1] == leaf()
 
 
 @pytest.mark.django_db(transaction=True)

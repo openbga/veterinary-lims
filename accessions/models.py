@@ -61,6 +61,7 @@ class Status(models.TextChoices):
     tests and release reports add their values (in progress, preliminary, final, amended)."""
 
     RECEIVED = "received", "Received"
+    IN_PROGRESS = "in_progress", "In progress"
     CANCELLED = "cancelled", "Cancelled"
 
 
@@ -434,5 +435,7 @@ class Subject(models.Model):
         return age
 
 
-# Specimens and the laboratory's rejection reasons (the specimens item).
+# Specimens and the laboratory's rejection reasons (the specimens item), and the tests ordered on
+# them (the order tests item).
+from .order_models import OrderedTest  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401
