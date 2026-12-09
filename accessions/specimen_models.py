@@ -33,6 +33,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
+from core.blank_text import NOT_BLANK_PATTERN
 
 # Said beside every free-text field whose wording the change history keeps as written.
 PERSON_NOTE = (
@@ -110,7 +111,7 @@ class RejectionReason(models.Model):
                 "the code.",
             ),
             models.CheckConstraint(
-                condition=Q(label__regex=r"\S"),
+                condition=Q(label__regex=NOT_BLANK_PATTERN),
                 name="rejectionreason_label_given",
                 violation_error_message="Write the wording.",
             ),
@@ -266,14 +267,17 @@ class Specimen(models.Model):
                 | (
                     Q(decision=Decision.DEVIATION)
                     & _decided()
-                    & Q(deviation__regex=r"\S", report_statement__regex=r"\S")
+                    & Q(
+                        deviation__regex=NOT_BLANK_PATTERN,
+                        report_statement__regex=NOT_BLANK_PATTERN,
+                    )
                     & _no_rejection()
                 )
                 | (
                     Q(decision=Decision.REJECTED)
                     & _decided()
                     & _no_deviation()
-                    & Q(rejection_reason__isnull=False, rejection_note__regex=r"\S")
+                    & Q(rejection_reason__isnull=False, rejection_note__regex=NOT_BLANK_PATTERN)
                 ),
                 name="specimen_decision_complete",
                 violation_error_message="A decision records what it needs: a deviation its text "

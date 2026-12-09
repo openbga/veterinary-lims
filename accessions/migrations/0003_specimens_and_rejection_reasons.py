@@ -103,7 +103,12 @@ class Migration(migrations.Migration):
                         violation_error_message="Use capital letters, digits, hyphens and underscores in the code.",
                     ),
                     models.CheckConstraint(
-                        condition=models.Q(("label__regex", "\\S")),
+                        condition=models.Q(
+                            (
+                                "label__regex",
+                                "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                            )
+                        ),
                         name="rejectionreason_label_given",
                         violation_error_message="Write the wording.",
                     ),
@@ -376,8 +381,14 @@ class Migration(migrations.Migration):
                                 ("decision", "deviation"),
                                 ("decided_at__isnull", False),
                                 ("decided_by__isnull", False),
-                                ("deviation__regex", "\\S"),
-                                ("report_statement__regex", "\\S"),
+                                (
+                                    "deviation__regex",
+                                    "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                                ),
+                                (
+                                    "report_statement__regex",
+                                    "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                                ),
                                 ("rejection_note", ""),
                                 ("rejection_reason__isnull", True),
                             ),
@@ -389,7 +400,10 @@ class Migration(migrations.Migration):
                                 ("client_consulted", False),
                                 ("deviation", ""),
                                 ("report_statement", ""),
-                                ("rejection_note__regex", "\\S"),
+                                (
+                                    "rejection_note__regex",
+                                    "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                                ),
                                 ("rejection_reason__isnull", False),
                             ),
                             _connector="OR",
