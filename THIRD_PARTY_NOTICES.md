@@ -21,6 +21,11 @@ files in the image. Do not strip those files or the notices in bundled browser a
 | joserfc (installed with Authlib) | BSD-3-Clause; https://github.com/authlib/joserfc/blob/main/LICENSE |
 | Requests | Apache-2.0; https://github.com/psf/requests/blob/main/LICENSE |
 | Installed with Requests: urllib3, idna, charset-normalizer, certifi | urllib3 MIT (https://github.com/urllib3/urllib3/blob/main/LICENSE.txt); idna BSD-3-Clause (https://github.com/kjd/idna/blob/master/LICENSE.md); charset-normalizer MIT (https://github.com/jawah/charset_normalizer/blob/master/LICENSE); certifi MPL-2.0 (https://github.com/certifi/python-certifi/blob/master/LICENSE) |
+| ReportLab (label PDFs) | BSD-3-Clause; https://hg.reportlab.com/hg-public/reportlab/file/tip/LICENSE.txt |
+| charset-normalizer (via ReportLab) | MIT; https://github.com/jawah/charset_normalizer/blob/master/LICENSE |
+| segno (label QR codes) | BSD-3-Clause; https://github.com/heuer/segno/blob/master/LICENSE; "QR Code" is a registered trademark of DENSO WAVE INCORPORATED |
+| python-barcode (label Code 128 barcodes) | MIT; https://github.com/WhyNotHugo/python-barcode/blob/main/LICENCE |
+| DejaVu Sans Condensed 2.37, regular and bold (the label font, labels/fonts) | Bitstream Vera Fonts licence, with DejaVu changes in the public domain and Arev glyphs under the Arev licence; https://github.com/dejavu-fonts/dejavu-fonts; retain labels/fonts/LICENSE |
 | Bootstrap 5.3.8 | MIT; https://github.com/twbs/bootstrap/blob/v5.3.8/LICENSE; retain bundled license header/file under static/vendor/bootstrap-5.3.8/ |
 | Popper (bundled in the Bootstrap JavaScript) | MIT. [Popper license and copyright](static/vendor/bootstrap-5.3.8/popper.LICENSE) |
 | Bootstrap Icons 1.13.2 (subset in static/img/icons.svg, symbols copied verbatim) | MIT; https://github.com/twbs/icons/blob/v1.13.2/LICENSE; retain static/img/icons.LICENSE |
@@ -30,6 +35,7 @@ files in the image. Do not strip those files or the notices in bundled browser a
 | Vanilla Calendar Pro 3.4.0 | MIT; https://github.com/uvarov-frontend/vanilla-calendar-pro/blob/v3.4.0/LICENSE; retain bundled LICENSE and the header under static/vendor/vanilla-calendar-pro-3.4.0/ |
 | DataTables 3.1.5 / ColReorder 3.1.2 (with Bootstrap 5 integrations) | MIT; https://datatables.net/license/mit; retain bundled License.txt under static/vendor/datatables/ |
 | Playwright / pytest-playwright (optional test tools) | Apache-2.0; https://github.com/microsoft/playwright-python/blob/main/LICENSE |
+| zxing-cpp and pypdfium2 (test tools: decoding the labels' codes, reading their PDFs) | Apache-2.0 (zxing-cpp); BSD-3-Clause and Apache-2.0, bundling PDFium (pypdfium2) |
 
 The container image is built on `python:3.14.10-slim-bookworm` (Debian 12) plus the `uv` binary
 from `ghcr.io/astral-sh/uv`. The base image keeps the licences and notices recorded under

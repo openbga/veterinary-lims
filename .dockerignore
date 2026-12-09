@@ -21,6 +21,9 @@
 !core/demo_assets/*.png
 !external_ids/**/*.py
 !jobs/**/*.py
+!labels/**/*.py
+!labels/fonts/*.ttf
+!labels/fonts/LICENSE
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**
