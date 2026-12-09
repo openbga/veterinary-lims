@@ -14,7 +14,8 @@ from .selectors import accession_results, order_results
 def _summary(lines):
     entered = sum(1 for line in lines if line.result is not None)
     flagged = [
-        f"{line.component.code} {line.result.get_flag_display().lower()}"
+        f"{line.component.code} {display.flag_label(line.result)[:1].lower()}"
+        f"{display.flag_label(line.result)[1:]}"
         for line in lines
         if line.result is not None and line.result.flag
     ]
@@ -52,7 +53,7 @@ def order_panel(order, roles):
             {
                 "line": line.component,
                 "value": display.value_label(line.result),
-                "flag": line.result.get_flag_display() if line.result and line.result.flag else "",
+                "flag": display.flag_label(line.result),
                 "limits": display.limits_label(line.result),
                 "note": display.judgement_note(line.result),
             }

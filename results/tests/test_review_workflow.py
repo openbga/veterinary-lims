@@ -235,7 +235,9 @@ def test_stale_entry_redraw_shows_the_current_comment_before_inviting_a_retry(
     refused = client.post(url, posted)
     assert refused.status_code == 200
     assert services.ORDER_CHANGED in refused.context["form"].non_field_errors()
-    assert refused.context["form"]["comment"].value() == posted["comment"]
+    # Ruled (ER-05): after a colleague changed the comment, the box holds the comment as it reads
+    # now (the text posted was the one shown, so nothing typed is given beside it).
+    assert refused.context["form"]["comment"].value() == current_comment
     assert OrderComment.objects.get(order=order).text == current_comment
     # The redraw advances the revision. Show the competing text alongside the retained
     # draft, just as the form shows the current saved value beside each result field.

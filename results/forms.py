@@ -26,6 +26,7 @@ from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 
 from .models import PERSON_NOTE, TEXT_MAX
+from .permissions import can_enter
 from .services import UNKNOWN_LINE, Line, ShownClaim
 
 NOT_DONE_HELP = f"Fill in only when the line was not done, instead of a value. {PERSON_NOTE}"
@@ -42,9 +43,13 @@ FIELDS_PER_LINE = 3
 FIELDS_BESIDE_LINES = 20
 
 
-def posted_fields(pk):
+def posted_fields(request, pk):
     """The most fields the entry form of order `pk` posts, from its test revision's line count
-    (core.request_limits.FIELD_LIMITS), or None for an order that does not exist."""
+    (core.request_limits.FIELD_LIMITS, which caps it), for a caller who may enter results; None
+    for any other caller (anonymous, a portal or roleless account: decided before the order is
+    read) and for an order that does not exist."""
+    if not can_enter(request.user):
+        return None
     content = (
         OrderedTest.objects.filter(pk=pk).values_list("test_revision__content", flat=True).first()
     )
@@ -217,6 +222,28 @@ class EntryForm(StyledForm, forms.Form):
                 value=value, not_done=self.cleaned_data.get(f"{name}-not-done") or ""
             )
         return lines
+
+    def raw_values(self):
+        """What was posted, as results.services.compare_claims takes it, for a form that did not
+        validate: each line's value and reason as sent, the claim, the revision and the comment."""
+        data, lines = self.data, {}
+        for line in self.lines:
+            component = line.component
+            name = f"line-{component.component_id}"
+            value = data.get(name) or ""
+            if component.kind == ResultKind.NUMERIC:
+                value = f"{data.get(f'{name}-qualifier') or ''}{value.strip()}"
+            elif component.kind == ResultKind.CHOICE:
+                value = whole_number(value) or ""
+            lines[component.component_id] = Line(
+                value=value, not_done=data.get(f"{name}-not-done") or ""
+            )
+        return {
+            "expected_revision": whole_number(data.get("expected_revision") or ""),
+            "lines": lines,
+            "shown": parse_claim(data.get("shown")),
+            "comment": data.get("comment") or "",
+        }
 
     def values(self):
         return {

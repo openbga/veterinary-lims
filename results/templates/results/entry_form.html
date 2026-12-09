@@ -7,8 +7,9 @@ choice from its list, or text) or the reason it was not done, and what is saved 
 the comment and the reason for changing saved values. Context (results.views.enter, drawn from one
 reading): form (results.forms.EntryForm), order, accession, rows (pairs of a form row and its
 results.views._rows entry), crumbs, cancel_url, submit_label, subject, collected_on, age_days and
-age_text (the age on the collection day), comment_now (on a page drawn again: the comment as saved
-now when it differs from what is typed in its box).
+age_text (the age on the collection day), comment_typed (on a page drawn again after another
+person changed the comment: the box holds the comment as it is now, and this is the text the
+person had typed, when they had changed it).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
@@ -32,7 +33,7 @@ now when it differs from what is typed in its box).
   <fieldset class="vr-form-section">
     <legend>Comment and reason</legend>
     {{ form.comment.as_field_group }}
-    {% if comment_now %}<p class="small" id="comment-now"><strong>The comment as saved now:</strong> {{ comment_now.text }}</p>{% endif %}
+    {% if comment_typed %}<p class="small" id="comment-typed"><strong>Your text, not saved:</strong> {{ comment_typed }}</p>{% endif %}
     {{ form.reason.as_field_group }}
   </fieldset>
   {{ form.expected_revision }}{{ form.shown }}

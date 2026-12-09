@@ -24,6 +24,7 @@ are results.services'. The database keeps identity, history and the consistency 
 """
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -74,6 +75,9 @@ class Flag(models.TextChoices):
     HIGH = "high", "High"
 
 
+FLOAT_REFUSED = "A result's number is a Decimal read from its text, never a float."
+
+
 class ExactDecimalField(models.DecimalField):
     """A PostgreSQL numeric with no fixed scale: a number keeps the decimal places it was typed
     with (0.50 stays 0.50) and compares equal to the same number written otherwise (0.5). The
@@ -83,12 +87,19 @@ class ExactDecimalField(models.DecimalField):
     def db_type(self, connection):
         return "numeric"
 
+    def to_python(self, value):
+        # full_clean() runs this before save(): a float is refused here as get_prep_value refuses
+        # it, never converted first.
+        if isinstance(value, float):
+            raise ValidationError(FLOAT_REFUSED, code="float")
+        return super().to_python(value)
+
     def get_prep_value(self, value):
         # A binary float writes another number than the one typed (0.1 is 0.1000000000000000055…):
         # refused on every path through the model, saves and lookups alike. The database also
         # checks a result's number against its text (results 0002).
         if isinstance(value, float):
-            raise TypeError("A result's number is a Decimal read from its text, never a float.")
+            raise TypeError(FLOAT_REFUSED)
         return super().get_prep_value(value)
 
 

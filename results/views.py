@@ -44,6 +44,7 @@ from .permissions import ENTRY_ROLES, require_entrant
 from .selectors import (
     ResultLine,
     comment_of,
+    comment_text_at,
     order_history,
     order_results,
     result_counts,
@@ -54,6 +55,7 @@ from .services import (
     CONFLICT,
     ORDER_CHANGED,
     UNIT_CHANGED,
+    compare_claims,
     complete_order,
     save_results,
 )
@@ -134,7 +136,7 @@ def _rows(lines):
                 "value": display.value_label(result),
                 "limits": display.limits_label(result),
                 "note": display.judgement_note(result),
-                "flag": result.get_flag_display() if result and result.flag else "",
+                "flag": display.flag_label(result),
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
             }
         )
@@ -158,10 +160,10 @@ def _history(order):
             limits = display.limits_label(entry.revision)
             note = display.judgement_note(entry.revision)
             if entry.revision.flag:
-                detail = f"{detail + ' · ' if detail else ''}{entry.revision.get_flag_display()}"
+                detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
-            elif note:
+            if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
         entries.append(
             {
@@ -286,17 +288,10 @@ def _with_current_symbols(lines, symbols):
 
 
 def _claim_changes(form, posted, reading):
-    """Say on each line whose unit or offered value changed since the page was drawn, and on the
-    comment if it changed and the text typed would replace it: compared with the posted claim on
-    every post, whatever else was refused."""
+    """Say on each line whose unit or offered value changed since the page was drawn, as this
+    reading draws it (the comparison under lock is the service's; this covers a refusal that came
+    before it, such as an order closed meanwhile). The comment is _comment_as_now's."""
     claim = parse_claim(posted)
-    comment = reading["comment"]
-    typed = (form["comment"].value() or "").strip()
-    if typed != (comment.text if comment else "") and claim.comment != (
-        comment.revision if comment else 0
-    ):
-        if COMMENT_CHANGED not in form.errors.get("comment", []):
-            form.add_error("comment", COMMENT_CHANGED)
     for row in form.rows:
         component = row["line"].component
         name = f"line-{component.component_id}"
@@ -315,11 +310,40 @@ def _claim_changes(form, posted, reading):
                     break
 
 
-def _entry_context(order, lines, form, reading):
-    saved = reading["comment"]
-    typed = (form["comment"].value() or "").strip() if form.is_bound else None
+def _comment_as_now(data, order):
+    """A page drawn again after the comment changed since it was shown (its claimed revision is
+    not the current one): the box holds the comment as it is now, so the claim that advances with
+    it vouches for what the box shows and a resubmission cannot write the old text back; the
+    text the person had typed is given beside it when they had changed the comment. Returns the
+    data to draw from, the text typed (or None) and whether the comment changed."""
+    claim = parse_claim(data.get("shown"))
+    current = comment_of(order)
+    if claim.comment is None or claim.comment == (current.revision if current else 0):
+        return data, None, False
+    typed = (data.get("comment") or "").strip()
+    shown_text = comment_text_at(current, claim.comment) if current else ""
+    data = data.copy()
+    data["comment"] = current.text if current else ""
+    return data, (typed if typed and typed != shown_text else None), True
+
+
+def _stale_claims(request, order, form):
+    """For a form that did not validate: what changed since the page was drawn, compared under
+    the locks a save takes (results.services.compare_claims), as a ValidationError, or None."""
+    try:
+        errors = compare_claims(actor=request.user, order_id=order.pk, **form.raw_values())
+    except ValidationError as exc:
+        return exc
+    except OperationalError as exc:
+        if not is_conflict(exc):
+            raise
+        return ValidationError(CONFLICT)
+    return ValidationError(errors) if errors else None
+
+
+def _entry_context(order, lines, form, reading, comment_typed=None):
     return {
-        "comment_now": saved if form.is_bound and saved and typed != saved.text else None,
+        "comment_typed": comment_typed,
         "page_title": f"Enter results: {order.test_name} on {order.specimen.code}",
         "submit_label": "Save results",
         "form": form,
@@ -346,7 +370,9 @@ def enter(request, pk):
             reading = _entry_reading(order, lines, request.POST)
             form = _entry_form(request.POST, order, lines, reading)
             valid = form.is_valid()
-        if valid:
+        if not valid:
+            refusal = _stale_claims(request, order, form)
+        else:
             try:
                 save_results(actor=request.user, order_id=order.pk, **form.values())
             except ValidationError as exc:
@@ -366,14 +392,17 @@ def enter(request, pk):
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
-        reading = _entry_reading(order, lines, request.POST if request.method == "POST" else None)
-        form = _entry_form(
-            request.POST if request.method == "POST" else None, order, lines, reading
-        )
+        data, comment_typed, comment_changed = None, None, False
+        if request.method == "POST":
+            data, comment_typed, comment_changed = _comment_as_now(request.POST, order)
+        reading = _entry_reading(order, lines, data)
+        form = _entry_form(data, order, lines, reading)
         if form.is_bound:
             form.is_valid()
             if refusal is not None:
                 _errors(form, refusal)
+            if comment_changed and COMMENT_CHANGED not in form.errors.get("comment", []):
+                form.add_error("comment", COMMENT_CHANGED)
             posted = whole_number(form.data.get("expected_revision"))
             if (
                 posted is not None
@@ -385,7 +414,7 @@ def enter(request, pk):
         return render(
             request,
             "results/entry_form.html",
-            _entry_context(order, lines, form, reading),
+            _entry_context(order, lines, form, reading, comment_typed),
         )
 
 

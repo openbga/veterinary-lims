@@ -8,6 +8,7 @@ from .models import Judgement
 
 DEMO_MARK = "demonstration values"
 VALUE_DEMO_MARK = "demonstration value"
+FLAG_DEMO_MARK = "demonstration limits"
 
 
 def number_text(value):
@@ -45,6 +46,16 @@ def limits_label(values):
     if values.interval_is_demo:
         text += f" ({DEMO_MARK})"
     return text
+
+
+def flag_label(values):
+    """A number's flag as pages show it, wherever they do: Low or High, marked when the limits it
+    was worked from are demonstration values (rule 24), even for a measured value. "" without
+    one."""
+    if values is None or not values.flag:
+        return ""
+    text = values.get_flag_display()
+    return f"{text} ({FLAG_DEMO_MARK})" if values.interval_is_demo else text
 
 
 def judgement_note(values):

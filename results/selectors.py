@@ -5,6 +5,7 @@
 - order_history(order): every revision of every line of an order, oldest first, with its values,
   reason, who and when; and the comment's changes and the order's status moves from the audit
   trail.
+- comment_of(order), comment_text_at(comment, revision): the comment, and its text at a revision.
 - value_authors(order): the accounts that entered or changed any value of an order (every
   ResultRevision's author, the first entries included; writing the comment is not a value).
 - result_counts(queryset): orders with `entered_count`, the lines that have a result.
@@ -71,6 +72,25 @@ def accession_results(accession):
 def comment_of(order):
     """The comment on `order`, or None."""
     return OrderComment.objects.filter(order_id=_id(order)).select_related("written_by").first()
+
+
+def comment_text_at(comment, revision):
+    """The text `comment` (an OrderComment) had at `revision`, from its audit trail (each write
+    records the text and revision after it); "" at revision 0, before the first; None when the
+    trail does not say."""
+    if revision == 0:
+        return ""
+    event = (
+        AuditEvent.objects.filter(
+            object_type="results.ordercomment",
+            object_id=str(comment.pk),
+            action__in=list(COMMENT_TITLES),
+            after__revision=revision,
+        )
+        .order_by("pk")
+        .first()
+    )
+    return None if event is None else (event.after or {}).get("text")
 
 
 def value_authors(order):

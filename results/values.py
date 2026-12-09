@@ -21,8 +21,8 @@ removed, is kept as typed, and the number is the Decimal it writes. What a numbe
   `≤` or `≥`, are refused, as is anything else between it and the number (a tab, a line break,
   two spaces).
 
-Text PostgreSQL cannot store (a NUL character) is refused in every text read here: a number, a
-text result, a reason and a comment.
+Text PostgreSQL cannot store (a NUL character, or an unpaired surrogate UTF-8 cannot encode) is
+refused in every text read here: a number, a text result, a reason and a comment.
 
 A negative zero is zero: -0 is kept as typed and read as 0.
 
@@ -58,6 +58,7 @@ DIGITS = "Use the digits 0 to 9."
 SPACES = "Write the number without spaces inside it."
 AFTER_QUALIFIER = "Put at most one space between {qualifier} and the number."
 NUL = "Remove the NUL character: it cannot be stored."
+UNENCODABLE = "Remove the character that cannot be stored (an unpaired surrogate)."
 LEADING_POINT = "Write a zero before the point: 0.5, not .5."
 NOT_A_NUMBER = (
     "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
@@ -154,9 +155,14 @@ def read_text(text, *, empty=TEXT_EMPTY, name="text"):
 
 
 def storable(text):
-    """`text` (a str) unchanged, or a ValidationError when PostgreSQL cannot store it (a NUL)."""
+    """`text` (a str) unchanged, or a ValidationError when PostgreSQL cannot store it: a NUL, or a
+    code point UTF-8 cannot encode (an unpaired surrogate, which a Python str may hold)."""
     if "\x00" in text:
         raise ValidationError(NUL)
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValidationError(UNENCODABLE) from exc
     return text
 
 

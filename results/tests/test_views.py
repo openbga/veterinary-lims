@@ -332,8 +332,16 @@ def test_the_entry_form_field_limit_follows_its_order_and_no_other_route_changes
 
     settings.DATA_UPLOAD_MAX_NUMBER_FIELDS = 10
     client.force_login(tech)
-    limit = posted_fields(order.pk)
-    assert limit == 20 + 3 * len(lines_of(order)) and posted_fields(0) is None
+    from types import SimpleNamespace
+
+    from django.contrib.auth.models import AnonymousUser
+
+    from core.request_limits import FIELDS_CAP
+
+    limit = posted_fields(SimpleNamespace(user=tech), order.pk)
+    assert limit == 20 + 3 * len(lines_of(order)) < FIELDS_CAP
+    assert posted_fields(SimpleNamespace(user=tech), 0) is None
+    assert posted_fields(SimpleNamespace(user=AnonymousUser()), order.pk) is None
     data = post_data(order, {"NOTE": "Clear"})
     padding = {f"x{i}": "" for i in range(limit - len(data))}
     url = reverse("results:enter", args=[order.pk])

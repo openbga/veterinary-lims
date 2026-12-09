@@ -95,8 +95,8 @@ CHOICE_CHANGED = (
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this line."
 COMMENT_CHANGED = (
-    "The comment was changed since the page was shown; how it reads now is shown with it. Check "
-    "it and save again; nothing was saved."
+    "The comment was changed since the page was shown; the box now holds it as it reads now. "
+    "Check it and save again; nothing was saved."
 )
 COMMENT_SHOWN_MISSING = "Reload the page: it did not say which comment it showed."
 NOTHING_CHANGED = "Nothing changed: no value or comment differs from what is saved."
@@ -157,17 +157,20 @@ def _key(value, name, model):
     return value
 
 
-def _optional_text(value, name):
+def _optional_text(value, name, errors):
+    """`value` stripped; what is wrong with it (not storable, too long) goes into `errors`, so the
+    claims are still compared under lock. Only a value that is not text is refused at once."""
     if value is None:
         return ""
     if not isinstance(value, str):
         raise ValidationError({name: "Write this as text."})
     try:
-        value = storable(value).strip()
+        storable(value)
     except ValidationError as exc:
-        raise ValidationError({name: exc.messages}) from exc
+        _add(errors, name, exc.messages)
+    value = value.strip()
     if len(value) > TEXT_MAX:
-        raise ValidationError({name: f"Keep this to {TEXT_MAX} characters."})
+        _add(errors, name, f"Keep this to {TEXT_MAX} characters.")
     return value
 
 
@@ -371,10 +374,11 @@ def save_results(
     expected_revision = _whole(expected_revision, "expected_revision")
     given = _lines(lines)
     shown = _claim(shown)
-    comment = None if comment is None else _optional_text(comment, "comment")
-    reason = _optional_text(reason, "reason")
     if type(demo) is not bool:
         raise ValidationError({"demo": "Say yes or no."})
+    errors = {}  # every error is gathered, and the claims compared under lock whatever is wrong
+    comment = None if comment is None else _optional_text(comment, "comment", errors)
+    reason = _optional_text(reason, "reason", errors)
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
@@ -388,8 +392,6 @@ def save_results(
         }
         held_comment = OrderComment.objects.select_for_update().filter(order=order).first()
 
-        # Every error is gathered and the claims compared under lock whatever else is wrong.
-        errors = {}
         if order.revision != expected_revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
         given_lines = [line for line in components if line.component_id in given]
@@ -419,29 +421,12 @@ def save_results(
                 for w in wanted
                 if w.reading is not None
             }
-        claimed_units = {
-            line.component_id: line.unit_id
-            for line in given_lines
-            if line.kind == ResultKind.NUMERIC and line.unit_id and _typed(given[line.component_id])
-        }
-        unit_ids = set(claimed_units.values())
-        unit_ids |= {
+        interval_units = {
             j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
         }
-        share_lock(Unit, unit_ids)
-        units = Unit.objects.in_bulk(unit_ids)
-        choice_ids = {w.choice_id for w in read.values() if w.choice_id is not None}
-        share_lock(ChoiceValue, choice_ids)
-        choices = ChoiceValue.objects.in_bulk(choice_ids)
-        _check_shown(claimed_units, read, saved, shown, units, choices, errors)
-        comment_changed = comment is not None and comment != (
-            held_comment.text if held_comment else ""
+        units, choices, comment_changed = _compare_claims(
+            given_lines, given, saved, held_comment, shown, comment, errors, interval_units
         )
-        if comment_changed:  # what the post would replace is the comment it showed
-            if shown.comment is None:
-                _add(errors, "comment", COMMENT_SHOWN_MISSING)
-            elif shown.comment != (held_comment.revision if held_comment else 0):
-                _add(errors, "comment", COMMENT_CHANGED)
         if errors:
             raise ValidationError(errors)
 
@@ -493,28 +478,51 @@ def _add(errors, key, messages):
     errors.setdefault(key, []).extend([messages] if isinstance(messages, str) else messages)
 
 
-def _check_shown(claimed_units, read, saved, shown, units, choices, errors):
-    """Compare what the form showed with the records as read under their locks: the unit beside
-    each number given (`claimed_units`: a line's component id to its unit's id), changed or not,
-    and each value chosen. A choice must be a value of the line's list that is offered (active,
-    or the value the line holds)."""
+def _chosen(line, given):
+    """The value chosen on a choice line as given (a ChoiceValue or its id), whatever else is
+    wrong with the line (a reason for not doing it beside it, say), or None."""
+    if line.kind != ResultKind.CHOICE:
+        return None
+    value = given.value
+    if isinstance(value, ChoiceValue):
+        return value.pk
+    return value if type(value) is int else None
+
+
+def _compare_claims(given_lines, given, saved, held_comment, shown, comment, errors, more_units=()):
+    """Step 6's catalog step 5 and the comparison of what the form showed, independent of every
+    other error: the units of the numbers given (and `more_units`, the intervals' units) FOR
+    SHARE, then the values chosen FOR SHARE, each ascending id; the unit beside each number given,
+    changed or not, each value chosen, and the comment when the post changes it, compared with
+    the claim. Returns (units, choices, whether the comment changes)."""
+    claimed_units = {
+        line.component_id: line.unit_id
+        for line in given_lines
+        if line.kind == ResultKind.NUMERIC and line.unit_id and _typed(given[line.component_id])
+    }
+    unit_ids = set(claimed_units.values()) | set(more_units)
+    share_lock(Unit, unit_ids)
+    units = Unit.objects.in_bulk(unit_ids)
+    chosen = {
+        line.component_id: (line, value)
+        for line in given_lines
+        if (value := _chosen(line, given[line.component_id])) is not None
+    }
+    choice_ids = {value for _, value in chosen.values()}
+    share_lock(ChoiceValue, choice_ids)
+    choices = ChoiceValue.objects.in_bulk(choice_ids)
     for pk, unit_id in claimed_units.items():
         unit, claimed = units.get(unit_id), shown.units.get(unit_id)
         if claimed is None:
             _add(errors, f"line-{pk}", SHOWN_MISSING)
         elif unit is None or unit.revision != claimed:
-            _add(
-                errors, f"line-{pk}", UNIT_CHANGED.format(symbol=unit.symbol if unit else "removed")
-            )
-    for w in read.values():
-        if w.choice_id is None:
-            continue
-        key = f"line-{w.line.component_id}"
-        value = choices.get(w.choice_id)
-        held = saved.get(w.line.component_id)
+            symbol = unit.symbol if unit else "removed"
+            _add(errors, f"line-{pk}", UNIT_CHANGED.format(symbol=symbol))
+    for pk, (line, value_id) in chosen.items():
+        key, value, held = f"line-{pk}", choices.get(value_id), saved.get(pk)
         if (
             value is None
-            or value.choice_list_id != w.line.choice_list_id
+            or value.choice_list_id != line.choice_list_id
             or not (value.is_active or (held is not None and held.choice_id == value.pk))
         ):
             _add(errors, key, CHOICE_NOT_OFFERED)
@@ -524,6 +532,45 @@ def _check_shown(claimed_units, read, saved, shown, units, choices, errors):
             _add(errors, key, SHOWN_MISSING)
         elif claimed != value.revision:
             _add(errors, key, CHOICE_CHANGED.format(label=value.label))
+    comment_changed = comment is not None and comment != (held_comment.text if held_comment else "")
+    if comment_changed:  # what the post would replace is the comment it showed
+        if shown.comment is None:
+            _add(errors, "comment", COMMENT_SHOWN_MISSING)
+        elif shown.comment != (held_comment.revision if held_comment else 0):
+            _add(errors, "comment", COMMENT_CHANGED)
+    return units, choices, comment_changed
+
+
+@transaction.atomic
+def compare_claims(*, actor, order_id, expected_revision, lines, shown, comment=None):
+    """What a form that cannot be saved as posted (a field the form itself refuses) showed and
+    another person has changed since: the order's revision, and the claims of save_results,
+    compared under the same locks in the same order. Saves nothing. Returns the errors as
+    save_results gives them ({} when nothing changed), or raises what save_results raises before
+    it compares (a closed order, a line of another order, an actor who may not enter)."""
+    _held(actor)
+    order_id = _key(order_id, "order", OrderedTest)
+    given = _lines(lines)
+    shown = _claim(shown)
+    errors = {}
+    comment = None if comment is None else _optional_text(comment, "comment", {})
+    with holding(actor) as current:
+        _held(current)
+        _require_read_committed()
+        order = _locked_order(order_id)
+        components = revision_components(order.test_revision)
+        if any(pk not in {line.component_id for line in components} for pk in given):
+            raise ValidationError(UNKNOWN_LINE)
+        saved = {
+            result.component_id: result
+            for result in Result.objects.select_for_update().filter(order=order).order_by("pk")
+        }
+        held_comment = OrderComment.objects.select_for_update().filter(order=order).first()
+        if type(expected_revision) is int and expected_revision != order.revision:
+            _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
+        given_lines = [line for line in components if line.component_id in given]
+        _compare_claims(given_lines, given, saved, held_comment, shown, comment, errors)
+        return errors
 
 
 def _values(w, judged, units, choices):
