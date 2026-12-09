@@ -13,6 +13,7 @@
 !accounts/**/*.py
 !animals/**/*.py
 !catalog/**/*.py
+!terminology/**/*.py
 !attachments/**/*.py
 !clients/**/*.py
 !config/**/*.py

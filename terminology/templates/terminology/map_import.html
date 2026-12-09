@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Import code maps from a CSV file: choose the file, read the preview (refused rows first, each with
+its line and reasons), then import every row or none. Context (terminology.views.map_import): form
+(terminology.forms.UploadForm), preview (terminology.importing.Preview or None), commit_form
+(CommitForm carrying the file and the preview's signed claim, or None when nothing can be
+imported), columns (importing.COLUMNS), max_kib, max_rows, licence_note, crumbs, cancel_url.
+Every cell is shown as text: a cell that looks like a spreadsheet formula is never evaluated.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p class="vr-muted">{{ licence_note }} The file is read, not kept: the history records its SHA-256 checksum and how many maps it added.</p>
+{% if preview %}
+{% panel title="Preview" heading_id="preview-heading" table=True class="mb-3" %}
+  {% if preview.file_errors %}
+  {% notice tone="danger" label="File refused" %}{% for message in preview.file_errors %}<p class="mb-1">{{ message }}</p>{% endfor %}Nothing was imported. Correct the file and choose it again.{% endnotice %}
+  {% elif preview.refused_rows %}
+  {% notice tone="danger" label="Rows refused" %}{{ preview.refused_rows|length }} of {{ preview.rows|length }} row{{ preview.rows|length|pluralize }} cannot be imported, so nothing will be. Correct them in the file and choose it again.{% endnotice %}
+  {% elif commit_form %}
+  {% notice tone="success" label="Ready" %}{{ preview.counts.created }} map{{ preview.counts.created|pluralize }} will be added{% if preview.counts.unchanged %}; {{ preview.counts.unchanged }} row{{ preview.counts.unchanged|pluralize }} already in the code maps will be left as they are{% endif %}. Nothing is saved until you import.{% endnotice %}
+  {% else %}
+  {% notice tone="neutral" label="Nothing new" %}Every row is already in the code maps. Nothing would change.{% endnotice %}
+  {% endif %}
+  {% if preview.rows %}
+  <p class="vr-muted small">File checksum (SHA-256) <span class="vr-id">{{ preview.sha256 }}</span></p>
+  <div class="vr-table-wrap"><table class="table vr-table">
+    <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Kind</th><th scope="col">Local code</th><th scope="col">Code system</th><th scope="col">Code</th><th scope="col">In use from</th></tr></thead>
+    <tbody>
+      {% for row in preview.ordered_rows %}
+      <tr>
+        <th scope="row">{{ row.line }}</th>
+        <td>{% if row.errors %}{% status label="Refused" tone="danger" plain=True %}<ul class="mb-0 small">{% for error in row.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% elif row.action == "unchanged" %}{% status label="Already mapped" tone="neutral" plain=True %}{% else %}{% status label="Will be added" tone="success" plain=True %}{% endif %}</td>
+        <td>{{ row.values.kind|default:"—" }}</td>
+        <td class="vr-id">{{ row.values.local_code|default:"—" }}</td>
+        <td>{{ row.values.system|default:"—" }}</td>
+        <td class="vr-id">{{ row.values.code|default:"—" }}</td>
+        <td class="vr-nowrap">{{ row.values.valid_from|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+{% endpanel %}
+{% if commit_form %}
+{% form_page form=commit_form submit_label="Import maps" no_required_note=True cancel_url=cancel_url %}
+  <input type="hidden" name="step" value="commit">{{ commit_form.payload }}{{ commit_form.token }}
+{% endform_page %}
+{% endif %}
+{% endif %}
+{% form_page form=form multipart=True submit_label="Preview" cancel_url=cancel_url %}
+  <fieldset class="vr-form-section">
+    <legend>{% if preview %}Choose another file{% else %}CSV file{% endif %}</legend>
+    <input type="hidden" name="step" value="preview">
+    {{ form.file.as_field_group }}
+    <p class="vr-muted small mb-0">At most {{ max_kib }} KiB and {{ max_rows }} rows. <a href="{% url 'terminology:map-import-template' %}">Download a blank file</a> with the header row.</p>
+  </fieldset>
+{% endform_page %}
+{% panel title="Columns" heading_id="columns-heading" table=True class="mt-3" %}
+  <div class="vr-table-wrap"><table class="table vr-table">
+    <thead><tr><th scope="col">Column</th><th scope="col">Required</th><th scope="col">What it holds</th></tr></thead>
+    <tbody>
+      {% for column in columns %}
+      <tr><th scope="row" class="vr-id">{{ column.name }}</th><td>{% if column.required %}Yes{% else %}No{% endif %}</td><td>{{ column.help }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="vr-muted small mb-0">Each row adds one map, all rows or none. A row the same as a map already kept (the same record, system, first day, code, display text, release, end and note) is left as it is. A row that would overlap another map of the same record and system is refused: end that map first.</p>
+{% endpanel %}
+{% endblock %}

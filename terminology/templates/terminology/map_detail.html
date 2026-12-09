@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One code map: the laboratory's record it points at (by kind and local code; local is the record
+when the laboratory has one with that code, else None), the external code, its days in use, the
+other maps of the same record and system, and its history. Context (terminology.views.map_detail,
+drawn from one reading): object (CodeMap with state and state_label), local
+(terminology.local_codes.LocalRecord or None), others (CodeMaps of the same key, each with
+state_label), can_keep_maps, history (entries oldest first), list_url, demo_mark, licence_note.
+{% endcomment %}
+{% block title %}{{ object.local_code }} in {{ object.system }} · Code maps · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Code maps" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if object.state == "in_use" %}{% status label=object.state_label tone="success" plain=True %}{% elif object.state == "scheduled" %}{% status label=object.state_label tone="info" plain=True %}{% else %}{% status label=object.state_label tone="neutral" plain=True %}{% endif %}</li>
+  <li>{{ object.get_local_kind_display }}</li>
+  {% if object.is_demo %}<li>{% status label=demo_mark tone="info" plain=True %}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_maps %}<a class="btn btn-outline-secondary" href="{% url 'terminology:map-edit' object.pk %}">Correct or end</a>{% endif %}{% endblock %}
+{% block content %}
+{% if object.is_demo %}
+{% notice tone="info" label=demo_mark %}This map's code system and code are invented for the demonstration. They are not codes of any real terminology.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Laboratory record" heading_id="record-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Kind of record" value=object.get_local_kind_display %}
+      {% fact label="Local code" class="vr-id" value=object.local_code %}
+      {% if local %}
+      {% fact label="Record" %}<a href="{{ local.url }}">{{ local.name }}</a>{% if not local.is_active %} (retired){% endif %}{% endfact %}
+      {% else %}
+      {% fact label="Record" value="The laboratory has no record with this code yet. The map applies once one is added." %}
+      {% endif %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="External code" heading_id="code-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Code system" value=object.system %}
+    {% fact label="Code" class="vr-id" value=object.code %}
+    {% fact label="Display text" value=object.display empty="Not recorded" wide=True %}
+    {% fact label="Release" value=object.system_release empty="Not recorded" %}
+    {% fact label="In use from" value=object.valid_from|date:"Y-m-d" %}
+    {% fact label="Ends on" value=object.valid_to|date:"Y-m-d" empty="No end" %}
+    {% fact label="Note" value=object.note empty="None" wide=True %}
+  </dl>
+  <p class="vr-muted small mb-0">{{ licence_note }}</p>
+{% endpanel %}
+
+{% panel title="Other maps of this record in this system" heading_id="others-heading" count=others|length table=True class="mb-3" %}
+  {% list_results items=others empty_title="No other maps" empty_body="Maps of this record in this code system for other days are listed here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Display text</th><th scope="col">In use from</th><th scope="col">Ends on</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for other in others %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'terminology:map-detail' other.pk %}"><span class="vr-id">{{ other.code }}</span></a>{% if other.is_demo %} {% status label=demo_mark tone="info" plain=True %}{% endif %}</th>
+          <td>{{ other.display|default:"—" }}</td>
+          <td class="vr-nowrap">{{ other.valid_from|date:"Y-m-d" }}</td>
+          <td class="vr-nowrap">{{ other.valid_to|date:"Y-m-d"|default:"—" }}</td>
+          <td>{{ other.state_label }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this map are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

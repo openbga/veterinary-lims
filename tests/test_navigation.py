@@ -60,6 +60,7 @@ NON_PAGE_ROUTES = {
     "lab-logo-remove",
     "lab-logo-image",
     "lab-certificate-remove",
+    "terminology:map-import-template",
     "health",
     "lookup",
     "preference",
@@ -214,6 +215,7 @@ COMMON_MENU = {
     "units",
     "tests",
     "choice-lists",
+    "code-maps",
     "lab-profile",
 }
 ROLE_MENUS = {

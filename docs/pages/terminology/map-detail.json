@@ -1,0 +1,162 @@
+{
+  "id": "terminology-map-detail",
+  "routes": [
+    "terminology:map-detail"
+  ],
+  "title": "Code map",
+  "purpose": "See one code map: the laboratory's record it points at, the external code, the days it is in use, the other maps of the same record and system, and its history.",
+  "summary": "One map from a laboratory record to a code in an external code system, with the days it applies, the other maps of that record and system, and its history. Supervisors and Administrators correct or end it here.",
+  "tasks": [
+    {
+      "title": "See what a record is mapped to",
+      "steps": [
+        "Read the [[Laboratory record]] panel for the record and the [[External code]] panel for its code, release and days in use."
+      ]
+    },
+    {
+      "title": "Correct a map",
+      "steps": [
+        "Select [[Correct or end]], change the code, display text, release or note, and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "End a map",
+      "steps": [
+        "Select [[Correct or end]], enter the first day the map no longer applies in [[Ends on]] (today or later) and write the reason.",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Map the record to another code from a later day",
+      "steps": [
+        "End this map on that day, then select [[Code maps]] in the breadcrumb and [[New map]].",
+        "Enter the same kind, local code and code system, the new code, and that day in [[In use from]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the [[History]] panel: each entry shows who changed what, when, the reason, and the values before and after."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role reads this page. Only Laboratory supervisors and Administrators see [[Correct or end]]; the server refuses other roles and client portal accounts.",
+    "What a map points at and its first day never change. An end given or moved is today or later and is never removed; once it is reached it no longer moves. Maps are ended, never deleted.",
+    "A map can exist before its record does, and stays when the record is retired. The [[Record]] line says when the laboratory has no record with the code yet.",
+    "A correction needs a reason and is kept in the history with the values before and after.",
+    "The product ships no codes of any external code system; the laboratory enters its own under its own licences. A [[Demonstration value]] map uses an invented code."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Status",
+          "description": "Worked out from the days and today's date, not recorded: In use, Not yet in use, Ended, or Never in use for a map whose end is its first day."
+        },
+        {
+          "label": "Kind of record",
+          "description": "The kind of the laboratory's record, shown next to the status."
+        },
+        {
+          "label": "Demonstration value",
+          "description": "Shown on a map of the public demonstration, with a notice that its code system and code are invented for the demonstration and are not codes of any real terminology."
+        },
+        {
+          "label": "Correct or end",
+          "description": "Opens the form that corrects the map's code, display text, release or note, or gives or moves its end. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Laboratory record panel",
+      "items": [
+        {
+          "label": "Kind of record",
+          "description": "Species, Breed, Specimen type, Test, Test component, Unit, Organism or Result choice."
+        },
+        {
+          "label": "Local code",
+          "description": "The code the map points at: the record's own code, or for a breed, a test component and a result choice the code it belongs to first, a slash and its own (DOG/BEAGLE, CBC/WBC, POS-NEG/POS). It never changes."
+        },
+        {
+          "label": "Record",
+          "description": "A link to the laboratory's record with that code, marked (retired) when it is retired. When the laboratory has no record with the code, the line says so and that the map applies once one is added. A breed with no code of its own cannot be found this way. Organisms have no list yet, so an organism map shows no record."
+        }
+      ]
+    },
+    {
+      "title": "External code panel",
+      "items": [
+        {
+          "label": "Code system",
+          "description": "The external system, as written when the map was saved. It never changes."
+        },
+        {
+          "label": "Code",
+          "description": "The code in that system, exactly as the system writes it."
+        },
+        {
+          "label": "Display text",
+          "description": "The system's display text, or Not recorded."
+        },
+        {
+          "label": "Release",
+          "description": "The release or version of the system the code comes from, or Not recorded."
+        },
+        {
+          "label": "In use from",
+          "description": "The first day the map applies. It never changes."
+        },
+        {
+          "label": "Ends on",
+          "description": "The first day the map no longer applies, or No end."
+        },
+        {
+          "label": "Note",
+          "description": "Why the code was chosen, or a reference the laboratory keeps, or None."
+        }
+      ],
+      "paragraphs": [
+        "The panel repeats that the product ships no codes of any external terminology and that the laboratory enters the codes it uses under its own licences for each code system."
+      ]
+    },
+    {
+      "title": "Other maps of this record in this system",
+      "items": [
+        {
+          "label": "Other maps panel",
+          "description": "Every other map of the same record and code system, whatever the capitals of the system, by first day, with its code, display text, In use from, Ends on and status. A map of the demonstration carries Demonstration value. The code opens that map. With none, the panel says No other maps. A record has at most one map in a system in use on any day, so these are earlier, later or ended maps."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to this map, oldest first, with the person, the time, the reason and each changed detail's value before and after. The first entry is Map added and later ones Map changed; a correction lists the Code, Display text, Release, Ends on or Note that changed. A map added by hand has no reason; one added by an import carries the file's SHA-256 checksum as its reason. A map with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Rules and access",
+      "paragraphs": [
+        "Maps are ended, never deleted: the application never deletes one, and the database refuses a row deletion. An end given to a saved map, or moved, is today or later, by the laboratory's day, and is never removed. A map added with both days already past is accepted, so the laboratory can load its earlier maps. A correction applies to every day the map is in use, so what it answers for a day already past changes with it.",
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, the other maps and the history are read together, so they agree with each other."
+      ]
+    }
+  ],
+  "sources": [
+    "terminology/urls.py",
+    "terminology/views.py",
+    "terminology/models.py",
+    "terminology/services.py",
+    "terminology/local_codes.py",
+    "terminology/permissions.py",
+    "terminology/templates/terminology/map_detail.html",
+    "changelog.d/2026-12-08-code-maps.md"
+  ]
+}

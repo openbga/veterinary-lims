@@ -71,6 +71,7 @@ STAFF_ITEMS = [
     "Units",
     "Tests",
     "Choice lists",
+    "Code maps",
     "Laboratory profile",
 ]
 ADMIN_ONLY = ["Record retention", "Scheduled jobs", "Announcements"]

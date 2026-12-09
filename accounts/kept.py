@@ -88,6 +88,7 @@ from django.utils.module_loading import import_string
 
 from core.ids import whole_number
 from core.lookups import RemoteSelect
+from core.widgets import SuggestInput
 
 from .acting import INT4
 from .models import AccountSession, KeptDraft, KeptDraftCutoff, User
@@ -131,6 +132,7 @@ TYPED_WIDGETS = (
     forms.DateInput,
     forms.TimeInput,
     forms.DateTimeInput,
+    SuggestInput,  # free text with suggestions (a code map's code system)
 )
 CHOSEN_WIDGETS = (forms.Select, forms.RadioSelect, forms.CheckboxInput)
 SEVERAL_WIDGETS = (forms.CheckboxSelectMultiple,)  # a list of values
@@ -155,6 +157,7 @@ CHOOSERS = frozenset()
 # shows an answer given to another question (a "no" as a ticked confirmation).
 FAMILIES = {
     forms.TextInput: "text",
+    SuggestInput: "text",
     forms.Textarea: "text",
     forms.EmailInput: "text",
     forms.URLInput: "text",

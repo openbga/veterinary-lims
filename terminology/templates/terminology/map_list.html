@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's code maps. Context (core.lists.list_response): page_obj (CodeMap), filter_form
+(terminology.forms.MapFilter), q, sort, per_page, active_filters and the toolbar context;
+can_keep_maps (terminology.permissions), today (the laboratory's day: a map's status reads from
+it), licence_note, demo_mark. A map of the demonstration seed is marked with demo_mark.
+{% endcomment %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'terminology:unmapped' %}">Not yet mapped</a>{% if can_keep_maps %}<a class="btn btn-outline-secondary" href="{% url 'terminology:map-import' %}">{% icon name="file-earmark-arrow-up" %}Import</a><a class="btn btn-primary" href="{% url 'terminology:map-create' %}">{% icon name="plus-lg" %}New map</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_maps %}{% url 'terminology:map-create' as create_url %}{% endif %}
+<p class="vr-muted">{{ licence_note }}</p>
+{% panel title="Code maps" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter code maps" grid="terminology.maps" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="code maps" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No maps are hidden by an invalid filter." no_results_title="No code maps match these filters" empty_title="No code maps yet" empty_body="Link the laboratory's species, breeds, specimen types, tests, components, units and result choices to the codes of the systems its messages use. Add maps one at a time or import a CSV file." action_url=create_url action_label="New map" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="terminology.maps" data-vr-grid-version="1" aria-labelledby="code-maps-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Local code" asc="local_code" desc="-local_code" col="local_code" locked=True %}
+          {% sort_header label="Kind" asc="kind" desc="-kind" col="kind" %}
+          {% sort_header label="Code system" asc="system" desc="-system" col="system" %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Display text" asc="display" desc="-display" col="display" priority="low" %}
+          {% sort_header label="Release" asc="release" desc="-release" col="release" priority="low" %}
+          {% sort_header label="In use from" asc="valid_from" desc="-valid_from" col="valid_from" %}
+          {% sort_header label="Ends on" asc="valid_to" desc="-valid_to" col="valid_to" %}
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for map in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'terminology:map-detail' map.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}"><span class="vr-id">{{ map.local_code }}</span></a></th>
+          <td>{{ map.get_local_kind_display }}</td>
+          <td>{{ map.system }}{% if map.is_demo %} {% status label=demo_mark tone="info" plain=True %}{% endif %}</td>
+          <td class="vr-id">{{ map.code }}</td>
+          <td>{{ map.display|default:"—" }}</td>
+          <td>{{ map.system_release|default:"—" }}</td>
+          <td class="vr-nowrap">{{ map.valid_from|date:"Y-m-d" }}</td>
+          <td class="vr-nowrap">{{ map.valid_to|date:"Y-m-d"|default:"—" }}</td>
+          <td>{% if map.valid_to and map.valid_to <= map.valid_from %}{% status label="Never in use" tone="neutral" plain=True %}{% elif map.valid_from > today %}{% status label="Not yet in use" tone="info" plain=True %}{% elif map.valid_to and map.valid_to <= today %}{% status label="Ended" tone="neutral" plain=True %}{% else %}{% status label="In use" tone="success" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

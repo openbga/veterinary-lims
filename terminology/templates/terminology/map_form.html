@@ -1,0 +1,16 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+New code map, or correct or end one: core/record_form.html. Context: as core/record_form.html
+(form is terminology.forms.MapForm or MapEditForm); editing adds object (CodeMap with state_label)
+and demo_mark; adding adds licence_note. What a map points at (kind, local code, code system) and
+its first day never change, so the edit form shows them as text.
+{% endcomment %}
+{% block content %}
+{% if object %}
+<p class="vr-muted">{{ object.get_local_kind_display }} <span class="vr-id">{{ object.local_code }}</span> in {{ object.system }}, in use from {{ object.valid_from|date:"Y-m-d" }} ({{ object.state_label|lower }}){% if object.is_demo %} · {{ demo_mark }}{% endif %}. What a map points at and its first day never change: to map the record to another code from a later day, end this map and add another.</p>
+{% else %}
+<p class="vr-muted">{{ licence_note }} A map can be added before the record exists: it applies once the record has this code.</p>
+{% endif %}
+{{ block.super }}
+{% endblock %}

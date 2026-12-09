@@ -46,6 +46,8 @@ NON_PAGE_ROUTES = {
     "lab-logo-remove": "POST action on the laboratory profile",
     "lab-logo-image": "Logo image previewed on the laboratory profile",
     "lab-certificate-remove": "POST action on the laboratory profile",
+    "terminology:map-import-template": "CSV download of a blank import file; the import page "
+    "explains it",
 }
 
 

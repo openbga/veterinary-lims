@@ -303,6 +303,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from terminology.models import CodeMap
 
     sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
@@ -365,6 +366,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
+        "terminology:map-create": reverse("terminology:map-create"),
+        "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

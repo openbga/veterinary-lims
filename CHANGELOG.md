@@ -95,6 +95,38 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Map the laboratory's records to external code systems (2026-12-08, Code maps)
+
+  A new Code maps page under Reference data. A laboratory supervisor or administrator links the
+  laboratory's species, breeds, specimen types, tests, test components, units and result choices to a
+  code in an external code system, such as LOINC, SNOMED CT, UCUM, a NAHLN value set or another system
+  the laboratory names, with the system's display text, the release the code comes from and the days
+  the map is in use. A map points at the record by its code, so it can be added before the record
+  exists and stays when the record is retired. A record has at most one map in a system on any day: a
+  map that would overlap another is refused. Maps are never deleted: a map is ended, and its code,
+  display text, release and note can be corrected with a reason (a correction applies to every day
+  the map is in use). Maps can also be imported from a CSV
+  file the laboratory prepares: a preview lists every row, names each refused row with its reasons,
+  and then every row is imported or none. Not yet mapped lists the records of a kind with no map in a
+  chosen system. Every staff role reads the maps. The product ships no codes of any external code
+  system: the laboratory enters the codes it uses under its own licences for each system.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `terminology.0001_initial` adds the code map table and database triggers that refuse a
+  change of what a map points at (kind, local code, code system), its first day or its id, any
+  deletion, removing an end, moving an end that may already have been reached or setting one before
+  the database's yesterday, and two maps of one record and system in use on the same day (checked
+  under the same advisory lock the application takes, one of 16 per key's hash, at READ COMMITTED
+  only). It changes no existing
+  row. Unapplying it is refused while the database holds any code map or the recorded history of a
+  map or of a map import; an empty database unapplies cleanly. `setup_lab` loads no maps. The
+  demonstration seed adds fourteen maps to invented codes in a demonstration code system, marked as
+  demonstration values wherever they are shown. An existing demonstration shows them after its next
+  reset, or after `seed_demo` on a database that holds no code maps.
+
+  </details>
+
 - **Added:** OpenBGA Veterinary LIMS first frame (2026-12-08)
 
   Staff sign in to the laboratory's workspace, keep the laboratory profile, manage client organizations with their sites, contacts and portal accounts, and publish announcements. Client portal users sign in to their own organization's workspace. Administrators manage accounts, roles, sign-in security and session limits.
