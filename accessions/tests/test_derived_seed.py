@@ -1,0 +1,97 @@
+"""The demonstration keeps each derived specimen independently and labels its identifier."""
+
+import io
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.urls import reverse
+
+from accessions import derived_seed
+from accessions.days import laboratory_date, laboratory_today
+from accessions.order_models import OrderedTest
+from accessions.specimen_models import DerivedKind, Specimen
+from core.models import AuditEvent
+
+from .conftest import PASSWORD
+
+
+@pytest.fixture
+def seed(db, monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+
+    def run():
+        output = io.StringIO()
+        call_command("seed_demo", stdout=output, verbosity=1)
+        return output.getvalue()
+
+    return run
+
+
+def test_seed_records_siblings_and_nested_specimen_once_and_marks_them_where_shown(seed, client):
+    output = seed()
+    assert "example derived specimen" not in output
+    assert "example order on a derived specimen" not in output
+    derived = Specimen.objects.filter(parent__isnull=False).select_related("accession", "parent")
+    first, second, nested = derived.order_by("pk")
+    root = first.parent
+    assert [row.code for row in (first, second, nested)] == [
+        f"{root.code}.1",
+        f"{root.code}.2",
+        f"{root.code}.1.1",
+    ]
+    assert second.parent_id == root.pk and nested.parent_id == first.pk
+    for row in (first, second, nested):
+        assert row.is_demonstration and row.kind == DerivedKind.ALIQUOT
+        assert row.made_on == laboratory_date(row.accession.received_at) <= laboratory_today()
+        assert row.subject_id == root.subject_id and row.specimen_type_id == root.specimen_type_id
+        assert row.decision is None and row.decided_by_id is None
+    events = AuditEvent.objects.filter(action="specimen.derived").order_by("pk")
+    assert [event.after["parent"] for event in events] == [root.code, root.code, first.code]
+    assert all(event.after["is_demonstration"] for event in events)
+    (order,) = OrderedTest.objects.filter(specimen__in=derived).select_related("test")
+    assert order.test.code == "BVDV-PCR" and order.specimen_id == nested.pk
+    assert order.status == "ordered" and not order.outside_rule
+
+    client.force_login(nested.created_by)
+    for view, pk in (
+        ("detail", root.accession_id),
+        ("specimen-detail", first.pk),
+        ("specimen-detail", nested.pk),
+        ("order-detail", order.pk),
+        ("worklist", order.test.section_id),
+    ):
+        response = client.get(reverse(f"accessions:{view}", args=[pk]))
+        assert response.status_code == 200
+        assert f"{nested.code} (demonstration)" in response.content.decode(), view
+
+    snapshot = list(derived.order_by("pk").values())
+    counts = (AuditEvent.objects.count(), OrderedTest.objects.count())
+    seed()
+    assert list(derived.order_by("pk").values()) == snapshot
+    assert (AuditEvent.objects.count(), OrderedTest.objects.count()) == counts
+
+
+def test_a_refused_preparation_discards_its_own_work_and_reports_its_dependants(seed, monkeypatch):
+    add = derived_seed.add_derived_specimen
+    attempts = []
+
+    def refuse_first(**values):
+        child = add(**values)
+        attempts.append(child.pk)
+        if len(attempts) == 1:
+            raise ValidationError("Synthetic laboratory refusal of this preparation.")
+        return child
+
+    monkeypatch.setattr(derived_seed, "add_derived_specimen", refuse_first)
+    output = seed()
+    assert "Left out 2 example derived specimens" in output
+    assert "Left out 1 example order on a derived specimen" in output
+    (sibling,) = Specimen.objects.filter(parent__isnull=False)
+    assert sibling.pk == attempts[1]
+    assert sibling.code == f"{sibling.parent.code}.1"
+    assert not OrderedTest.objects.filter(specimen__parent__isnull=False).exists()
+    assert list(
+        AuditEvent.objects.filter(action="specimen.derived").values_list("object_id", flat=True)
+    ) == [str(sibling.pk)]

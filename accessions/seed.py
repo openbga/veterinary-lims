@@ -21,6 +21,7 @@ from animals.models import Animal, AnimalIdentifier, Breed, Species
 from clients.models import ClientContact, ClientSite
 
 from .days import laboratory_date
+from .derived_seed import seed_derived_specimens
 from .models import Accession
 from .order_seed import seed_orders
 from .services import cancel_accession, correct_accession, receive_accession
@@ -224,6 +225,7 @@ def seed_records(ctx):
     seed_orders(ctx, named)  # the order tests item
     # What later seeds (labels) use by identity, not by looking it up again.
     ctx.created["accessions"] = {"first": first, "stat": stat, "herd": herd, "kept": kept}
+    seed_derived_specimens(ctx, survey)
     left_out = [first, stat, herd, survey, kept, twice].count(None)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(
