@@ -36,7 +36,7 @@
   ],
   "good_to_know": [
     "Client services staff, Technologists, Supervisors and Administrators can order tests. Other staff roles can read orders but not place them.",
-    "Only an accepted specimen, or one accepted with a deviation, takes tests, and not on a cancelled accession. A test already ordered on the specimen and not cancelled is not offered again.",
+    "Only an accepted specimen, or one with a deviation, takes tests, not on a cancelled accession. A test already ordered and not cancelled, or of a retired section, is not offered.",
     "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
     "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
     "Each order keeps the test revision that was current when you ordered it, whatever the catalog says later."
@@ -109,7 +109,7 @@
         },
         {
           "label": "Stale or retired test",
-          "description": "If the specimen changed after the page was drawn, the save is refused with This specimen changed since the page was shown and nothing is saved. A test retired or changed in the catalog since is refused by name. A form that lost its signed list of choices is refused with This page is out of date. Reload it, check your choices and save again."
+          "description": "If the specimen changed after the page was drawn, the save is refused with This specimen changed since the page was shown and nothing is saved. A test retired or changed in the catalog since is refused by name, and so is a test whose section was retired: move the test to an active section first. A form that lost its signed list of choices, or typing given back after a session limit when the specimen or a test changed since it was typed, is refused with This page is out of date: the specimen or a test changed since it was drawn, and what you typed is kept; the page then shows the choices as they are now."
         },
         {
           "label": "Refused save",

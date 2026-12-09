@@ -806,9 +806,13 @@ then locks in one order fitted after the accession's and into the catalog's: the
 UPDATE (so ordering, cancelling, a specimen change and a cancellation or correction of the
 accession take turns, and the accession's orders are read under it), the specimen FOR SHARE when
 ordering (only on a specimen `accessions.specimen_selectors.orderable_specimens` returns) or the
-order FOR UPDATE when cancelling, then the tests FOR SHARE in ascending id (the catalog's step 2;
-no component, interval or reference record is locked). A form carries the specimen's revision and
-a signed claim of each offered test's revision number, compared under those locks. The accession's
+order FOR UPDATE when cancelling, then the tests FOR SHARE in ascending id (the catalog's step 2),
+then their sections FOR SHARE (step 5; a test of a retired section takes no new order). The order
+form is drawn in one reading (`core.concurrency.one_reading`): the specimen, the tests offered and
+a signed claim of the specimen's revision and each offered test's revision number, worked out from
+the tests drawn, compared under those locks. The form posts a digest of the claim as its
+`kept_revision`, so typing given back after a session limit is saved only if nothing it was typed
+against changed. The accession's
 status follows its orders from one function, `follow_orders`, called in every order change's
 transaction under the accession's lock: received while no order has results, in progress once one
 has; a change takes a new accession revision and its own audit event. A specimen correction that
@@ -816,8 +820,9 @@ would reject the specimen or change its type or animal is refused while it has a
 not cancelled (`refuse_change_with_orders`).
 
 `accessions.order_selectors` gives the next items a section's worklist (`section_worklist`, open
-orders on accessions that are not cancelled, STAT first and then the oldest received, with the
-days since receipt worked out in SQL in the laboratory's zone), an accession's and a specimen's
+orders on accessions that are not cancelled, STAT first and then the oldest received, sorted by
+priority and then receipt as a row value, with the days since receipt worked out in SQL in the
+laboratory's zone; the test is sorted and searched by the name and code frozen in the revision), an accession's and a specimen's
 orders (`accession_orders`, `specimen_orders`), and one order with the result lines its frozen
 revision lists in print order (`order_for_entry`). Triggers in
 `accessions/migrations/0006_ordered_test_database_rules.py` keep an order's test, revision,

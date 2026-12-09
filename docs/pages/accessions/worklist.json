@@ -45,7 +45,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals. An order is listed once."
+          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals. The test's name and code match as the Test column shows them (frozen when the test was ordered) and also as the catalog has them now. An order is listed once."
         },
         {
           "label": "Priority",
@@ -82,7 +82,7 @@
         },
         {
           "label": "Test",
-          "description": "The test's name and code as the revision ordered froze them, with an Outside the catalog's rule mark for an order placed outside the rule. Sortable."
+          "description": "The test's name and code as the revision ordered froze them, with an Outside the catalog's rule mark for an order placed outside the rule. Sortable by that name and then code, as shown."
         },
         {
           "label": "Priority",

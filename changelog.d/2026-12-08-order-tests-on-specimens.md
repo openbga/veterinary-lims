@@ -13,7 +13,8 @@ offers for the animal's species that accept the specimen's type. Any other activ
 ordered with a reason, which the order keeps and shows for a supervisor to read later. Each order
 is routine or STAT and records who asked for it: the submitter on the submission form, or the
 laboratory. An order keeps the test as the catalog described it when it was ordered (its revision),
-and a test is ordered only once on a specimen until that order is cancelled.
+and a test is ordered only once on a specimen until that order is cancelled. A test of a
+retired section is not offered: it is moved to an active section first.
 
 Client services, laboratory supervisors and administrators cancel an order with a reason before its
 results are entered; the order and its reason stay in its history. A specimen with tests ordered on
