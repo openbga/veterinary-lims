@@ -43,7 +43,7 @@
   ],
   "good_to_know": [
     "Every staff role reads this page. Only Laboratory supervisors and Administrators see [[Correct or end]]; the server refuses other roles and client portal accounts.",
-    "What a map points at and its first day never change. An end is today or later and is never removed; once it is reached it no longer moves. Maps are ended, never deleted.",
+    "What a map points at and its first day never change. An end given or moved is today or later and is never removed; once it is reached it no longer moves. Maps are ended, never deleted.",
     "A map can exist before its record does, and stays when the record is retired. The [[Record]] line says when the laboratory has no record with the code yet.",
     "A correction needs a reason and is kept in the history with the values before and after.",
     "The product ships no codes of any external code system; the laboratory enters its own under its own licences. A [[Demonstration value]] map uses an invented code."
@@ -144,7 +144,7 @@
     {
       "title": "Rules and access",
       "paragraphs": [
-        "Maps are ended, never deleted: the database refuses a deletion. An end is today or later, by the laboratory's day, and is never removed. A map added with both days already past is accepted, so the laboratory can load its earlier maps.",
+        "Maps are ended, never deleted: the application never deletes one, and the database refuses a row deletion. An end given to a saved map, or moved, is today or later, by the laboratory's day, and is never removed. A map added with both days already past is accepted, so the laboratory can load its earlier maps. A correction applies to every day the map is in use, so what it answers for a day already past changes with it.",
         "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, the other maps and the history are read together, so they agree with each other."
       ]
     }

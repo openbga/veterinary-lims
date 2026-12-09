@@ -104,7 +104,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   the map is in use. A map points at the record by its code, so it can be added before the record
   exists and stays when the record is retired. A record has at most one map in a system on any day: a
   map that would overlap another is refused. Maps are never deleted: a map is ended, and its code,
-  display text, release and note can be corrected with a reason. Maps can also be imported from a CSV
+  display text, release and note can be corrected with a reason (a correction applies to every day
+  the map is in use). Maps can also be imported from a CSV
   file the laboratory prepares: a preview lists every row, names each refused row with its reasons,
   and then every row is imported or none. Not yet mapped lists the records of a kind with no map in a
   chosen system. Every staff role reads the maps. The product ships no codes of any external code
@@ -116,7 +117,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   change of what a map points at (kind, local code, code system), its first day or its id, any
   deletion, removing an end, moving an end that may already have been reached or setting one before
   the database's yesterday, and two maps of one record and system in use on the same day (checked
-  under the same advisory lock the application takes, at READ COMMITTED only). It changes no existing
+  under the same advisory lock the application takes, one of 16 per key's hash, at READ COMMITTED
+  only). It changes no existing
   row. Unapplying it is refused while the database holds any code map or the recorded history of a
   map or of a map import; an empty database unapplies cleanly. `setup_lab` loads no maps. The
   demonstration seed adds fourteen maps to invented codes in a demonstration code system, marked as

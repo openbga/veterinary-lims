@@ -25,7 +25,7 @@
     {
       "title": "End a map",
       "steps": [
-        "Enter the first day the map no longer applies in [[Ends on]]: today or later.",
+        "On the map's page select [[Correct or end]] and enter the first day the map no longer applies in [[Ends on]]: today or later.",
         "Write the [[Reason for change]] and select [[Save changes]]. The end cannot be removed afterward."
       ]
     },
@@ -42,7 +42,7 @@
     "Write a breed, a test component or a result choice as PARENT/CHILD: DOG/BEAGLE, CBC/WBC, POS-NEG/POS. The record need not exist yet, and the map stays when it is retired.",
     "At most one map of a record and system is in use on any day. A map that would overlap another is refused, naming it: end that map first, or choose other days.",
     "What a map points at and its first day never change. To map a record to another code from a later day, end this map and add another. Maps are ended, never deleted.",
-    "An end is today or later and is never removed. A correction needs a reason, and a stale form is refused with your input kept."
+    "An end given or moved is today or later and never removed; a new map may have both days past. A correction needs a reason and applies to every day the map is in use, past days included."
   ],
   "sections": [
     {
@@ -136,11 +136,11 @@
       "items": [
         {
           "label": "One map in use per day",
-          "description": "At most one map of a record and a code system is in use on any day. A map is in use from its first day until the day before its end. Adding a map, or moving an end later, is refused when another map of the same record and system would then be in use on one of the same days, with a message that names the record, the system and the other map with its code, display text and days: end that map first, or choose other days. Another map from the same first day is also refused (This record already has a map in this system from that day.). The check holds even when two people save at the same moment: the second is refused."
+          "description": "At most one map of a record and a code system is in use on any day. A map is in use from its first day until the day before its end. Adding a map, or moving an end later, is refused when another map of the same record and system would then be in use on one of the same days, with a message that names the record, the system and the other map with its code, display text and days: end that map first, or choose other days. Another map from the same first day is refused with the same message, or, when that map was withdrawn before it applied, with This record already has a map in this system from that day. The check holds even when two people save at the same moment: the second is refused."
         },
         {
           "label": "Ends",
-          "description": "An end is today or later, by the laboratory's day, so what a map answered for a day already past stays as it was: An end is today or later. It is on or after the first day (an end equal to the first day withdraws the map before it applied; it is then shown as Never in use). An end moves only while it has not been reached, and is never removed: An end, once given, is never removed. A map whose end has been reached refuses a new end with This map has ended. Its end no longer changes. Its code, display text, release and note can still be corrected."
+          "description": "An end given to a saved map, or moved, is today or later, by the laboratory's day: An end is today or later: a map is not ended on a day already past. It is on or after the first day (an end equal to the first day withdraws the map before it applied; it is then shown as Never in use). An end moves only while it has not been reached, and is never removed: An end, once given, is never removed. A map whose end has been reached refuses a new end with This map has ended. Its end no longer changes. Its code, display text, release and note can still be corrected."
         },
         {
           "label": "Near midnight",
@@ -152,7 +152,7 @@
         },
         {
           "label": "Corrections",
-          "description": "A correction changes the code, display text, release or note for every day the map applies; to change the code from a later day, end the map and add another. A map is never deleted."
+          "description": "A correction changes the code, display text, release or note for every day the map is in use, days already past included: what the map answers for a past day changes with it. Use it to put right a mistake. To change the code from a later day only, end the map and add another. A map is never deleted."
         },
         {
           "label": "Demonstration maps",

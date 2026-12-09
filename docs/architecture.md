@@ -532,21 +532,26 @@ in a system named as invented, marked as demonstration values wherever shown.
 
 At most one map of a key (kind, local code, system; systems compared with PostgreSQL's `lower`) is
 in use on any day. There is no row to lock for a key, so `terminology.services` takes a
-transaction-level advisory lock (namespace 19580, the key's `hashtext` as the second key) and
-decides under it; the database's trigger (`terminology/migrations/0001_initial.py`) takes the same
+transaction-level advisory lock (namespace 19580; the second key is the key's bucket, the low four
+bits of its `hashtext`, one of 16, so a transaction holds at most 16 such locks however large a
+file) and decides under it; the database's trigger (`terminology/migrations/0001_initial.py`) takes the same
 lock and repeats the check, so two overlapping maps saved at once are decided one after the other.
 Both refuse at an isolation stricter than READ COMMITTED. Lock order, in every change of the app:
-the acting account, the keys' advisory locks in ascending lock-key order, then the map rows. Nothing
+the acting account, the advisory locks of the keys' buckets in ascending order, then the map rows. Nothing
 of `animals` or `catalog` is locked: the pages read those records through their selectors
-(`every_*`) and decide nothing from them. A CSV import takes the account and every key of its file
-before its first row, so its rows take nothing out of order, and compares a signed claim of what
+(`every_*`) and decide nothing from them. A CSV import takes the account and the bucket of every key
+of its file before its first row, so its rows take nothing out of order, and compares a signed claim of what
 its preview saw under those locks.
 
-A map is never deleted. What it points at and its first day never change; its code, display text,
-release and note are corrected with a reason; an end is today or later by the laboratory's day,
-moves only until it is reached, and is never removed. The database refuses the same on any path,
-conservatively by a day where the rule depends on the date. Unapplying the migration is refused
-while any map, or any audit event of a map or of an import, exists.
+The application never deletes a map. What it points at and its first day never change; its code,
+display text, release and note are corrected with a reason, and a correction applies to every day
+the map is in use, days already past included; an end given to a saved map, or moved, is today or
+later by the laboratory's day, moves only until it is reached, and is never removed. A new map may
+have both days past, to load the laboratory's earlier maps. The database refuses a row deletion
+and the other changes on any path, conservatively by a day where the rule depends on the date.
+`reset_demo`, and the test runner's flush, empty the table with `TRUNCATE`, which fires no row
+trigger: that is the one way maps leave the database. Unapplying the migration is refused while
+any map, or any audit event of a map or of an import, exists.
 
 A message built later asks `terminology.selectors.code_for(kind, local_code, system=, on=)` (or
 `code_for_record(record, system=, on=)`) and records the map's code, display text and release.

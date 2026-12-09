@@ -156,7 +156,7 @@
         },
         {
           "label": "Changed since the preview",
-          "description": "The import is refused with The code maps of these records changed since the preview, or the preview is too old if the maps of any record the file names changed after the preview, or the preview is more than a day old. Preview the file again. If every row has become already mapped, the message is Nothing to import: every row is already in the code maps. Nothing was changed."
+          "description": "The import is refused with The code maps of these records changed since the preview, or the preview is too old if the maps of any record the file names changed after the preview, or the preview is more than a day old. Preview the file again. Maps added by hand after the preview for the file's rows also give this message; the new preview then shows those rows as Already mapped, and Nothing new when every row is."
         },
         {
           "label": "Same rules as adding by hand",
