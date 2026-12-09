@@ -16,6 +16,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   <details><summary>Technical notes</summary>
 
   Run migrations to install the turnaround calendar, test targets and first-completion records.
+  Once any turnaround records or audit history exist, the migration refuses reversal to preserve them.
   Existing finished orders without a recorded completion time appear as unknown in monthly counts.
 
   </details>
