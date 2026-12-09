@@ -77,6 +77,8 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.debug import sensitive_variables
 
+from core.blank_text import is_blank
+
 from .models import AccountSession, SignInEvent, SignInFactor, SingleSignOnLink
 from .single_sign_on_settings import loopback_http, secure_url
 
@@ -672,7 +674,7 @@ def valid_subject(subject):
         isinstance(subject, str)
         and 1 <= len(subject) <= SUBJECT_LIMIT
         and subject.isascii()
-        and bool(subject.strip())
+        and not is_blank(subject)
     )
 
 

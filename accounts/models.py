@@ -4,6 +4,8 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models, transaction
 from django.db.models.functions import Now
 
+from core.blank_text import NOT_BLANK_PATTERN
+
 from .roles import CAPABILITIES
 
 # The columns whose change takes access away from the account's work under way: whether it
@@ -531,7 +533,8 @@ class SingleSignOnLink(models.Model):
                 name="single_sign_on_identity_once",
             ),
             models.CheckConstraint(
-                condition=~models.Q(issuer="") & ~models.Q(subject=""),
+                condition=models.Q(issuer__regex=NOT_BLANK_PATTERN)
+                & models.Q(subject__regex=NOT_BLANK_PATTERN),
                 name="single_sign_on_identity_given",
             ),
         ]

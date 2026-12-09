@@ -5,6 +5,9 @@ import django.db.models.functions.datetime
 from django.conf import settings
 from django.db import migrations, models
 
+# Freeze core.blank_text.NOT_BLANK_PATTERN for this migration.
+NOT_BLANK = "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]"
+
 # Single sign-on links are kept once made (accounts.single_sign_on): the database refuses to delete
 # one, to change its account, identity, label or time of linking, and to change one that has ended.
 # A subject is 1 to 255 ASCII characters (OpenID Connect Core 1.0 section 2), checked by counting
@@ -210,8 +213,8 @@ class Migration(migrations.Migration):
                     ),
                     models.CheckConstraint(
                         condition=models.Q(
-                            models.Q(("issuer", ""), _negated=True),
-                            models.Q(("subject", ""), _negated=True),
+                            ("issuer__regex", NOT_BLANK),
+                            ("subject__regex", NOT_BLANK),
                         ),
                         name="single_sign_on_identity_given",
                     ),
