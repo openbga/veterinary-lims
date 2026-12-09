@@ -27,9 +27,9 @@ size row FOR UPDATE (made at the default when there is none), then the accession
 settings row FOR SHARE (the prefix the size must hold).
 
 A print page carries a signed claim (`shown`, django.core.signing) of what it showed: the
-accession, the label size's revision, each specimen's revision and a digest of each label's text
-(the identifier, the animal and the specimen type as drawn, and whether a name was left out). The
-claim is required, and a print whose claim differs from what it reads under its locks (the size
+accession, the label size's revision, each specimen's revision and a digest of what the page shows
+for it (the identifier, the animal and the specimen type as drawn, whether a name was left out, and
+the animal's name and number and the type's name and code as recorded). The claim is required, and a print whose claim differs from what it reads under its locks (the size
 changed, a specimen was decided or corrected, an animal or a type renamed) is refused, with no
 label drawn and nothing saved: the person reviews the page again.
 
@@ -44,7 +44,6 @@ their pages say why they took none.
 """
 
 import hashlib
-from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation
 
 from django.core import signing
@@ -172,9 +171,9 @@ def normal_size(value, name):
 
 
 def _specimen_ids(values):
-    """The chosen specimens, read once: whole-number ids or Specimen records, each kept once in the
-    order given."""
-    if isinstance(values, str | bytes) or not isinstance(values, Iterable):
+    """The chosen specimens, given as a list, tuple or set (anything else chooses none):
+    whole-number ids or Specimen records, each kept once in the order given."""
+    if not isinstance(values, list | tuple | set):
         raise ValidationError({"specimens": NONE_CHOSEN})
     chosen = []
     for value in values:
@@ -320,21 +319,30 @@ def printable_problem(specimen):
     return None
 
 
-def text_digest(label):
-    """A digest of what `label` (a LabelContent) says, as the page shows it and the PDF draws it."""
+def text_digest(specimen, label):
+    """A digest of what the page shows for `specimen` and its label (`label`, its LabelContent):
+    the label as the PDF draws it, and the names it is drawn from as recorded (the animal's name
+    and number, the type's name and code), so a rename shows the preview again even when the
+    printed text stays the same (a name the font cannot draw, renamed to another)."""
+    subject = specimen.subject
+    animal = subject.animal
     parts = (
         label.code,
         label.animal,
         label.specimen_type,
         "name left out" if label.name_left_out else "",
         "type left out" if label.type_left_out else "",
+        animal.name if animal is not None else "",
+        animal.number if animal is not None else f"Animal {subject.sequence}",
+        specimen.specimen_type.name,
+        specimen.specimen_type.code,
     )
     return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:32]
 
 
 def print_claim(accession, specimens, settings_row):
     """The signed claim a print page carries: the accession, the label size's revision, and the
-    revision of each specimen it showed with a digest of what its label says (labels.content),
+    revision of each specimen it showed with a digest of what the page shows for it (text_digest),
     computed from the very objects the page draws."""
     specimens = list(specimens)
     return signing.dumps(
@@ -342,7 +350,9 @@ def print_claim(accession, specimens, settings_row):
             "accession": accession.pk,
             "size": settings_row.revision,
             "specimens": {str(specimen.pk): specimen.revision for specimen in specimens},
-            "text": {str(specimen.pk): text_digest(content(specimen)) for specimen in specimens},
+            "text": {
+                str(specimen.pk): text_digest(specimen, content(specimen)) for specimen in specimens
+            },
         },
         salt=CLAIM_SALT,
         compress=True,
@@ -437,8 +447,8 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
         labels = [content(specimen) for specimen in ordered]
         renamed = [
             label.code
-            for label in labels
-            if claim["text"].get(str(label.specimen_id)) != text_digest(label)
+            for specimen, label in zip(ordered, labels, strict=True)
+            if claim["text"].get(str(specimen.pk)) != text_digest(specimen, label)
         ]
         if renamed:
             raise ValidationError(TEXT_CHANGED.format(codes=", ".join(renamed)))

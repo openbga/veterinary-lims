@@ -172,17 +172,17 @@ def test_another_rename_after_the_fallback_preview_requires_review(
     assert not AuditEvent.objects.filter(action="labels.printed").exists()
 
 
+# Ruled (L07): the service takes a list, tuple or set, as the order service does; the case runs on
+# those three instead of a ctypes array.
 @pytest.mark.django_db
+@pytest.mark.parametrize("collection", [list, tuple, set])
 def test_print_accepts_a_specimen_collection_using_the_python_sequence_protocol(
-    add, accession, claim, cs
+    collection, add, accession, claim, cs
 ):
-    from ctypes import c_int64
-
     from labels.services import print_labels
 
     specimen = add()
-    # A standard-library sequence can provide indexed iteration without an __iter__ method.
-    chosen = (c_int64 * 1)(specimen.pk)
+    chosen = collection([specimen.pk])
     assert list(chosen) == [specimen.pk]
     issued, data = print_labels(
         actor=cs, accession_id=accession.pk, specimens=chosen, copies=1, shown=claim(accession)
