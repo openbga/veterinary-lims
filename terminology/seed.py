@@ -16,7 +16,7 @@ any hour in any zone; one record shows an earlier map that has ended.
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 
 from accounts.models import User
 
@@ -55,11 +55,12 @@ def seed_setup(ctx):
 
 
 def _added(step):
-    """Run one map in its own savepoint: the map, or None when it is refused."""
+    """Run one map in its own savepoint: the map, or None when it is refused, by the service or
+    by the database's rules; nothing of it is left behind."""
     try:
         with transaction.atomic():
             return step()
-    except ValidationError:
+    except ValidationError, DatabaseError:
         return None
 
 
