@@ -238,7 +238,7 @@ def test_a_superuser_unlinks_another_account_with_a_reason(provider, staff, make
     admin = BrowserClient()
     admin.force_login(root)
     change = admin.get(reverse("admin:accounts_user_change", args=[staff.pk])).content.decode()
-    assert "Single sign-on" in change and "Unlink" in change
+    assert "field-single_sign_on" in change and "Unlink" in change
     url = reverse("admin:accounts_user_single_sign_on", args=[staff.pk])
     refused = admin.post(url, {"reason": "", "drawn": link.pk})
     assert refused.status_code == 200
@@ -272,7 +272,7 @@ def test_the_admin_console_shows_nothing_of_single_sign_on_unless_configured(sta
     admin = BrowserClient()
     admin.force_login(root)
     change = admin.get(reverse("admin:accounts_user_change", args=[staff.pk])).content.decode()
-    assert "Single sign-on" not in change
+    assert "field-single_sign_on" not in change
     url = reverse("admin:accounts_user_single_sign_on", args=[staff.pk])
     assert admin.get(url).status_code == 404
 

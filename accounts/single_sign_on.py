@@ -793,6 +793,11 @@ def session_started(user, *, link_id, session_id, factor, refused):
     )
 
 
+def log_unavailable(request, step):
+    """The provider could not be used for a request under way, in the sign-in log."""
+    logger.warning("signin.sso_unavailable step=%s", step, extra={"request": request})
+
+
 def log_refusal(user, request, reason):
     """A sign-in through single sign-on that did not sign in, in the sign-in log: with the
     username when it concerns a known account, and a fixed word for why."""

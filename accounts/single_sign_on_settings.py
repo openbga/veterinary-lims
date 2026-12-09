@@ -29,14 +29,15 @@ def secure_url(value):
         url.port  # noqa: B018 - raises ValueError for a port that is not a number
     except ValueError:
         return False
-    if not url.hostname or url.username is not None or url.password is not None or url.fragment:
+    # "#" itself, even with nothing after it, is a fragment.
+    if not url.hostname or url.username is not None or url.password is not None or "#" in value:
         return False
     return url.scheme == "https" or (url.scheme == "http" and url.hostname in LOOPBACK)
 
 
 def check_settings(*, issuer, scopes, auth_method, prompt, hosts):
     """Raise RuntimeError, naming the setting, for a configuration single sign-on cannot use."""
-    if len(issuer) > ISSUER_LENGTH or not secure_url(issuer) or urlsplit(issuer).query:
+    if len(issuer) > ISSUER_LENGTH or not secure_url(issuer) or "?" in issuer:
         raise RuntimeError(
             "OIDC_ISSUER must be an https address without a query or fragment, at most "
             f"{ISSUER_LENGTH} characters (http only on localhost)."

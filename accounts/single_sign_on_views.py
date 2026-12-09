@@ -115,6 +115,7 @@ def callback(request):
     try:
         found = sso.identity(pending, request.GET)
     except sso.ProviderUnavailable:
+        sso.log_unavailable(request, "answer")
         messages.error(request, sso.UNAVAILABLE)
         return redirect(back)
     except sso.Refused as refused:
