@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import time
+from ctypes import c_ushort  # noqa: F401  Ruled (L12): restored as adopted; the link check that used it was replaced
 from decimal import Decimal
 
 import pypdfium2 as pdfium
