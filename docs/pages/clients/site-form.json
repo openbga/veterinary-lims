@@ -54,7 +54,7 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Site, Address and phone, Premises numbers, Instructions and, when editing, Status and Change record. Surrounding spaces are removed from the code, name, phone, city, ZIP code, PIN and LID before saving. The PIN and LID boxes take more characters than a number has, so a pasted number with spaces around it is never cut short: anything that is not one whole number is refused."
+        "The form is grouped as Site, Address and phone, Premises numbers, Instructions and, when editing, Status and Change record. Surrounding spaces are removed from the code, name, phone, city, ZIP code, PIN and LID before saving. The PIN and LID boxes submit the whole paste. After trimming ordinary surrounding spaces, the form accepts only a complete number or a blank. Pasted nonbreaking spaces are refused."
       ],
       "items": [
         {
@@ -119,7 +119,7 @@
         },
         {
           "label": "Demonstration values",
-          "description": "While one of the site's numbers is still the demonstration's invented one, a Demonstration values notice at the top of the edit form says which (the PIN, the LID or both) and that it is not the number of any real place. A number you change is no longer marked; the site keeps the mark while a number the demonstration wrote is still stored. The mark shows wherever the numbers show: on the organization's Sites panel and on an accession that names the site as its collection premises."
+          "description": "While one of the site's numbers is still the demonstration's invented one, the Demonstration values notice identifies each invented number currently shown. If validation returns a typed replacement, the notice applies only to an invented number still displayed. A number you change is no longer marked; the site keeps the mark while a number the demonstration wrote is still stored. The mark shows wherever the numbers show: on the organization's Sites panel and on an accession that names the site as its collection premises."
         },
         {
           "label": "Where the numbers are used",
@@ -148,7 +148,7 @@
         },
         {
           "label": "History",
-          "description": "If a session limit signs you out while you edit a site, what you typed is kept and put back when you sign in again and open the same site; if someone changed the site in between, saving it is refused and the page says so. When editing, a History panel under the form lists the site's recorded changes with the person, the time and the reason, oldest first, and, for a change of the PIN or LID, the previous and the new number (blank when there was none). A new site has none."
+          "description": "If a session limit signs you out while you edit a site, your entries, including Phone, are put back when you sign in again and open the same site; if someone changed the site in between, saving it is refused and the page says so. When editing, a History panel under the form lists the site's recorded changes with the person, the time and the reason, oldest first, and, for a change of the PIN or LID, the previous and the new number (blank when there was none). An invented number carries its demonstration label in History even after you replace it. A new site has none."
         }
       ]
     }

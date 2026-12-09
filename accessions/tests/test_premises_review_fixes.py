@@ -21,7 +21,7 @@ from django.urls import reverse
 from accessions.models import Accession
 from accessions.services import SITE_NOT_OFFERED, correct_accession
 from clients.models import ClientSite
-from clients.premises import LID_LENGTH_MESSAGE
+from clients.premises import LID_LENGTH_MESSAGE, PIN_CHARACTERS
 from clients.services import create_site
 from core.models import AuditEvent
 
@@ -138,9 +138,25 @@ def test_the_events_keep_the_premises_and_its_organization_as_named_then(cs, rec
     )
     received = AuditEvent.objects.get(action="accession.received", object_id=str(record.pk))
     corrected = AuditEvent.objects.get(action="accession.corrected", object_id=str(record.pk))
-    assert received.after["collection_premises_named"] == [north.name, clinic.name]
-    assert corrected.before["collection_premises_named"] == [north.name, clinic.name]
-    assert corrected.after["collection_premises_named"] == [south.name, clinic.name]
+    # Ruled (V04): the event records the account code with the organization name.
+    organization = [clinic.name, clinic.account_number]
+    assert received.after["collection_premises_named"] == [north.name, *organization]
+    assert corrected.before["collection_premises_named"] == [north.name, *organization]
+    assert corrected.after["collection_premises_named"] == [south.name, *organization]
+
+
+def test_older_history_labels_distinguish_the_recorded_sites_without_an_account_code():
+    from accessions.views import _premises
+
+    names = {"collection_premises": {11: "Renamed gate", 12: "Renamed gate"}}
+    old = {"collection_premises_named": ["North gate", "Example Clinic"]}
+    for site_id in (11, 12):
+        assert _premises({**old, "collection_premises": site_id}, names) == (
+            f"North gate — Example Clinic (site #{site_id})"
+        )
+        assert (
+            _premises({"collection_premises": site_id}, names) == f"Renamed gate (site #{site_id})"
+        )
 
 
 # --- P01, P04: the site form --------------------------------------------------------------------
@@ -169,7 +185,8 @@ def test_the_site_form_takes_more_than_a_number_and_trims_it(client, cs, clinic)
     url = reverse("clients:site-create", args=[clinic.pk])
     form = client.get(url).context["form"]
     for name in ("premises_number", "location_identifier"):
-        assert int(form.fields[name].widget.attrs["maxlength"]) > 8
+        # Ruled (V01): even a long paste must reach server validation intact.
+        assert "maxlength" not in form.fields[name].widget.attrs
     saved = client.post(url, site_post(location_identifier="  zz789234  "))
     assert saved.status_code == 302
     assert ClientSite.objects.get(name="Synthetic west yard").location_identifier == "ZZ789234"
@@ -186,6 +203,20 @@ def test_the_site_form_refuses_whatever_is_not_one_whole_number(client, cs, clin
     assert not ClientSite.objects.filter(name="Synthetic west yard").exists()
     if typed.strip().isalnum():
         assert refused.context["form"].errors["location_identifier"] == [LID_LENGTH_MESSAGE]
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("premises_number", "\u00a0ZZ3412X"), ("location_identifier", "ZZ789234\u2003")],
+)
+def test_the_site_form_submits_non_ascii_padding_to_the_classifier(client, cs, clinic, name, value):
+    client.force_login(cs)
+    refused = client.post(
+        reverse("clients:site-create", args=[clinic.pk]), site_post(**{name: value})
+    )
+    assert refused.status_code == 200
+    assert refused.context["form"].errors[name] == [PIN_CHARACTERS]
+    assert not ClientSite.objects.filter(name="Synthetic west yard").exists()
 
 
 def test_an_empty_number_on_a_current_site_form_still_clears_it(client, cs, clinic):

@@ -371,11 +371,14 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             return ["c", self.instance.pk]
         return ["r", self.submitter.pk, self.owner.pk if self.owner is not None else None]
 
+    reselect_premises = False
+
     def premises_token(self):
         offered = drawn_rows(self.fields["collection_premises"])  # the rows the options show
         return signing.dumps(
             {
                 "k": self._claim_key(),
+                "reselect": self.reselect_premises,
                 "p": {
                     str(site.pk): [site.name, site.premises_number, site.location_identifier]
                     for site in offered
@@ -385,15 +388,14 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             compress=True,
         )
 
-    def _posted_premises(self):
+    def _posted_claim(self):
         try:
             claim = signing.loads(self.data.get("premises_claim") or "", salt=PREMISES_SALT)
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or claim.get("k") != self._claim_key():
             return None
-        offered = claim.get("p")
-        return offered if isinstance(offered, dict) else None
+        return claim if isinstance(claim.get("p"), dict) else None
 
     def clean(self):
         data = super().clean()
@@ -408,13 +410,13 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         chosen = data.get("collection_premises")
         stored = self.instance.collection_premises_id if self.instance.pk else None
         if chosen is not None and chosen.pk != stored:
-            offered = self._posted_premises()
-            if offered is None:
+            claim = self._posted_claim()
+            if claim is None:
                 self.add_error("collection_premises", PREMISES_SHOWN_MISSING)
-            elif str(chosen.pk) not in offered:
+            elif str(chosen.pk) not in claim["p"]:
                 self.add_error("collection_premises", PREMISES_NOT_OFFERED)
             else:
-                self.premises_shown = offered[str(chosen.pk)]
+                self.premises_shown = claim["p"][str(chosen.pk)]
         return data
 
     def _with_claim(self, data):
@@ -529,6 +531,7 @@ class CorrectForm(AccessionDetailsForm):
     # Typing given back after a session limit is saved against the accession as it stood when it
     # was typed (accounts.kept).
     kept_revision = "expected_revision"
+    kept_fetched = ("owner", "bill_to", "received_by")
     reason = forms.CharField(
         label="Reason for correction",
         help_text=REASON_KEPT,
@@ -544,10 +547,37 @@ class CorrectForm(AccessionDetailsForm):
         )
         owner.empty_label = "No owner organization"
         self.initial.setdefault("owner", stored.owner_id)
+        if self.is_bound and (self._posted_claim() or {}).get("reselect"):
+            self.ask_for_premises_again()
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
+
+    def ask_for_premises_again(self):
+        """The recovered typing has no premises claim. Require a fresh choice, including a
+        deliberate choice to clear the association, before saving the recovered form."""
+        self.reselect_premises = True
+        field = self.fields["collection_premises"]
+        self.initial["collection_premises"] = None
+        # A placeholder and an explicit opt-out must submit different values.
+        field.empty_values = (*field.empty_values, "none")
+        clear_label = field.empty_label
+        field.empty_label = None
+        field.widget.choices = [
+            ("", "Choose a collection premises"),
+            ("none", clear_label),
+            *field.choices,
+        ]
+        field.help_text = (
+            "Your earlier premises choice could not be restored because the site may have "
+            "changed. Please choose it again or select No collection premises named."
+        )
 
     def clean(self):
         data = super().clean()  # the premises claim (AccessionDetailsForm.clean)
+        if self.reselect_premises and not self.data.get(self.add_prefix("collection_premises")):
+            self.add_error(
+                "collection_premises",
+                "Choose a collection premises or select No collection premises named.",
+            )
         if data.get("owner") and data.get("owner_name"):
             self.add_error(
                 "owner_name", "Choose an owner organization or write the owner's name, not both."

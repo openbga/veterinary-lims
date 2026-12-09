@@ -401,8 +401,10 @@ def test_the_history_shows_the_site_name_under_collection_premises(client, cs, p
     correct(cs, plain, collection_premises=None)
     client.force_login(cs)
     history = client.get(reverse("accessions:detail", args=[plain.pk])).context["history"]
-    assert history[1]["changes"] == [("Collection premises", "—", "North barn")]
-    assert history[2]["changes"] == [("Collection premises", "North barn", "—")]
+    # Ruled (V09): history identifies the organization and account as well as the site.
+    label = "North barn — Example Clinic (EXCLIN)"
+    assert history[1]["changes"] == [("Collection premises", "—", label)]
+    assert history[2]["changes"] == [("Collection premises", label, "—")]
 
 
 @pytest.mark.parametrize("how", ["deactivated", "left premises"])
@@ -934,7 +936,10 @@ def test_the_correction_form_sets_the_premises_with_its_claim(signed_in, cs, pla
     plain.refresh_from_db()
     assert plain.collection_premises_id == north.pk and plain.revision == 2
     history = response.context["history"]
-    assert history[-1]["changes"] == [("Collection premises", "—", "North barn")]
+    # Ruled (V09): the correction shows the same account-qualified history label.
+    assert history[-1]["changes"] == [
+        ("Collection premises", "—", "North barn — Example Clinic (EXCLIN)")
+    ]
     assert "North barn" in text(response)
 
 

@@ -2,6 +2,8 @@
 organizations and their contacts. Every staff role reads; MANAGE_ROLES change (clients.services
 checks again)."""
 
+from string import whitespace
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -9,6 +11,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from accounts import kept
 from accounts.grant_ends import has_ended, last_day_of
 from accounts.models import User
 from accounts.roles import require_staff
@@ -385,6 +388,13 @@ def site_edit(request, pk, site_pk=None):
     client = get_object_or_404(Client, pk=pk)
     site = get_object_or_404(ClientSite, pk=site_pk, client=client) if site_pk else None
     record_url = reverse("clients:client-detail", kwargs={"pk": client.pk})
+    # ModelForm validation copies posted values onto its instance. Keep the stored provenance
+    # before validation so the notice can describe the values the operator actually sees.
+    seeded = {
+        field: getattr(site, field)
+        for field, _ in SITE_NUMBER_LABELS
+        if site and getattr(site, f"{field}_demo")
+    }
     if site:
         name = site.name
         form = SiteEditForm(
@@ -407,6 +417,21 @@ def site_edit(request, pk, site_pk=None):
     # (accounts.kept), with the revision it was typed against (SiteEditForm.kept_revision); a
     # copy given back is taken and the page drawn in one transaction.
     with transaction.atomic():
+        marker = kept.prepare(request, form, f"site-edit-{site.pk}") if site else None
+        if site and form.is_bound:
+            # Only the redisplay fills absent legacy controls. An explicit blank stays blank.
+            form.data = form.data.copy()
+            for field, _ in SITE_NUMBER_LABELS:
+                form.data.setdefault(field, form.initial[field])
+        shown_demo_numbers = []
+        for field, number in seeded.items():
+            shown = (form[field].value() or "").strip(whitespace)
+            if shown.isascii() and shown.upper() == number:
+                shown_demo_numbers.append(
+                    "premises identification number"
+                    if field == "premises_number"
+                    else "location identifier"
+                )
         return render(
             request,
             "clients/site_form.html",
@@ -415,8 +440,8 @@ def site_edit(request, pk, site_pk=None):
                 "submit_label": "Save changes" if site else "Add site",
                 "form": form,
                 "object": site,
-                "keep": "site-edit" if site else "",
-                "keep_id": site.pk if site else "",
+                "kept": marker,
+                "shown_demo_numbers": shown_demo_numbers,
                 "inactive_notice": "This site is inactive. Its records and history are kept.",
                 "crumbs": [
                     ("Client organizations", reverse("clients:client-list")),
@@ -435,6 +460,13 @@ SITE_NUMBER_LABELS = (
 )
 
 
+def _historical_number(state, name):
+    value = state.get(name) or ""
+    if value and state.get("premises_demo") and not state.get(f"{name}_replaced"):
+        return f"{value} (demonstration value)"
+    return value
+
+
 def _site_history(site):
     """The site's history with the premises numbers each event changed, as (label, before,
     after), read from the event (what it recorded, whatever the site holds now)."""
@@ -442,7 +474,7 @@ def _site_history(site):
     for event in events:
         before, after = event.before or {}, event.after or {}
         event.changes = [
-            (label, before.get(name) or "", after.get(name) or "")
+            (label, _historical_number(before, name), _historical_number(after, name))
             for name, label in SITE_NUMBER_LABELS
             if event.action == "site.updated"
             and name in after

@@ -5,12 +5,11 @@ Add or edit a client site (requirement C2): core/record_form.html plus the site'
 editing. Context: as core/record_form.html (form is clients.forms.SiteForm or SiteEditForm),
 history (AuditEvent of the site, newest first; shown oldest first; empty when adding; each with
 `changes`, the premises numbers it changed as (label, before, after)). A site has no page of its
-own: saving returns to the organization's Sites panel. While one of the site's premises numbers
-is the demonstration seed's (object.premises_demo), a notice says which (object.demo_numbers).
+own: saving returns to the organization's Sites panel. shown_demo_numbers lists the displayed numbers that came from the demonstration seed.
 {% endcomment %}
 {% block content %}
-{% if object.premises_demo %}
-{% notice tone="warning" label="Demonstration values" %}The {{ object.demo_numbers }} of this site {% if object.premises_number_demo and object.location_identifier_demo %}are{% else %}is{% endif %} invented for the demonstration, not the number of any real place. Changing a number clears its mark.{% endnotice %}
+{% if shown_demo_numbers %}
+{% notice tone="warning" label="Demonstration values" %}The {{ shown_demo_numbers|join:" and " }} of this site {% if shown_demo_numbers|length == 2 %}are{% else %}is{% endif %} invented for the demonstration, not the number of any real place. Changing a number clears its mark.{% endnotice %}
 {% endif %}
 {{ block.super }}
 {% if history %}

@@ -13,9 +13,6 @@ from .premises import clean_location_identifier, clean_premises_number
 from .services import NUMBERS_NEED_PREMISES
 
 PREMISES_FIELDS = ("premises_number", "location_identifier")
-# What the boxes for the premises numbers take: more than the longest number (eight), so that
-# nothing is cut before the server sees it.
-PREMISES_INPUT_LENGTH = 24
 
 # Suggestions only: the role is free text, and "Other" takes any wording the laboratory uses.
 CONTACT_ROLES = (
@@ -287,19 +284,17 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # A box that took only as many characters as the longest number would cut a pasted one
-        # with spaces around it short, and the rest could read as another valid number: the box
-        # takes more, the outer spaces are trimmed, and clients.premises refuses whatever is not
-        # one whole number.
+        # Send the whole paste to the domain classifier, including its surrounding whitespace.
         for name in PREMISES_FIELDS:
             field = self.fields[name]
+            field.strip = False
             field.max_length = None
             field.validators = [
                 validator
                 for validator in field.validators
                 if not isinstance(validator, MaxLengthValidator)
             ]
-            field.widget.attrs["maxlength"] = str(PREMISES_INPUT_LENGTH)
+            field.widget.attrs.pop("maxlength", None)
 
     def clean_premises_number(self):
         return _classified(self.cleaned_data.get("premises_number"), clean_premises_number)

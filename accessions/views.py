@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from accounts import kept
 from accounts.models import User
 from accounts.roles import require_staff
 from animals.models import IdentifierScheme
@@ -200,10 +201,16 @@ def _shown(name, value, names, *, zone=False):
 def _premises(state, names):
     """A collection premises in the history: the site's and its organization's names as the event
     recorded them, else (an event written without them) the site's name now."""
+    site_id = state.get("collection_premises")
+    if site_id is None:
+        return "—"
     named = state.get("collection_premises_named")
-    if named:
-        return " — ".join(named)
-    return _shown("collection_premises", state.get("collection_premises"), names)
+    if named and len(named) == 3:
+        site, organization, account = named
+        return f"{site} — {organization} ({account})"
+    # Older events lack the account code. Their own site ID distinguishes them after renames.
+    label = " — ".join(named) if named else _shown("collection_premises", site_id, names)
+    return f"{label} (site #{site_id})"
 
 
 def _entry(event, names):
@@ -533,7 +540,17 @@ def accession_correct(request, pk):
     # What was typed is kept when a session limit signs the person out (accounts.kept), with the
     # revision it was typed against (CorrectForm.kept_revision); a copy given back is taken and
     # the page drawn in one transaction.
-    with transaction.atomic():
+    # A savepoint also rolls the take back when this request already has a transaction.
+    with one_reading(), transaction.atomic():
+        marker = kept.prepare(request, form, f"accession-correct-{accession.pk}")
+        if marker and marker.get("restored"):
+            form.ask_for_premises_again()
+        elif (
+            form.is_bound and "collection_premises" not in form.data and not form.reselect_premises
+        ):
+            # Redisplay the stored choice on an invalid form from the previous release.
+            form.data = form.data.copy()
+            form.data["collection_premises"] = form.initial["collection_premises"]
         return render(
             request,
             "accessions/correct_form.html",
@@ -543,8 +560,7 @@ def accession_correct(request, pk):
                 "form": form,
                 "number": number,
                 "submitter": submitter,
-                "keep": "accession-correct",
-                "keep_id": accession.pk,
+                "kept": marker,
                 "crumbs": [
                     ("Accessions", reverse("accessions:list")),
                     (number, record_url),

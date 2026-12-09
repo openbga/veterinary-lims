@@ -93,8 +93,9 @@ def test_a_correction_given_back_after_another_save_is_refused_with_the_typing_k
     content = given_back.content.decode()
     assert TYPED in content and "This record changed after you typed it" in content
     form = given_back.context["form"]
-    assert form["collection_premises"].value() == premises.pk  # the stored one, not the typed
-    assert "Not kept if a session limit signs you out" in form["collection_premises"].help_text
+    # Ruled (V06): the stored site also needs an explicit choice on a recovered form.
+    assert not form["collection_premises"].value()
+    assert "choose it again" in form["collection_premises"].help_text
     drawn = drawn_value(given_back, "expected_revision")
     assert drawn == str(record.revision)  # the revision the typing was against, not the current
 

@@ -230,6 +230,25 @@ def test_recovered_premises_choice_keeps_its_original_claim_or_asks_for_a_new_ch
         not selected and "choose it again" in explanation
     ), "The recovered form selected the stored site again and accepted it without reselection."
 
+    # Ruled (V06): submitting the recovered placeholder keeps the record intact.
+    if not selected:
+        data = correct_data(
+            record, history=TYPED, collection_premises="", premises_claim=recovered_claim
+        )
+        refused = client.post(url, data)
+        assert (
+            refused.status_code == 200 and "collection_premises" in refused.context["form"].errors
+        )
+        record.refresh_from_db()
+        assert record.collection_premises_id == premises.pk and record.history != TYPED
+        assert not AuditEvent.objects.filter(
+            action="accession.corrected", object_id=str(record.pk)
+        ).exists()
+        data.update(collection_premises="none", premises_claim=claim_of(refused))
+        assert client.post(url, data).status_code == 302
+        record.refresh_from_db()
+        assert (record.collection_premises_id, record.history) == (None, TYPED)
+
 
 @pytest.mark.django_db(transaction=True)
 def test_recovered_correction_draws_choices_and_claim_from_the_same_reading(

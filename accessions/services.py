@@ -275,7 +275,7 @@ def _audited(accession, *, subjects=None):
 
 def _premises_named(accession):
     """The collection premises as it is named when the event is written: the site's name and its
-    organization's name (None without one), so that the history reads as it was after a rename,
+    organization's name and account code (or record ID), as they stood before any rename,
     and tells two same-named sites of different organizations apart. The caller holds the site
     FOR SHARE (_check_details)."""
     from clients.models import ClientSite
@@ -283,7 +283,8 @@ def _premises_named(accession):
     if accession.collection_premises_id is None:
         return None
     site = ClientSite.objects.select_related("client").get(pk=accession.collection_premises_id)
-    return [site.name, site.client.name]
+    account = site.client.account_number or f"organization #{site.client_id}"
+    return [site.name, site.client.name, account]
 
 
 def _compared(accession):

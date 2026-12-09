@@ -258,7 +258,7 @@
         },
         {
           "label": "History",
-          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises from the earlier site's name to the new one, with a dash for none, and says how many days each animal's age moved when the collection date changed. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
         }
       ]
     },

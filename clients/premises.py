@@ -27,6 +27,7 @@ laboratory can tell from the number (looking numbers up with an authority is not
 """
 
 import re
+from string import whitespace
 
 from django.core.exceptions import ValidationError
 
@@ -64,7 +65,7 @@ def _ascii_upper(value):
         return ""
     if not isinstance(value, str):
         raise ValidationError(NOT_TEXT)
-    value = value.strip()
+    value = value.strip(whitespace)  # Only ordinary ASCII whitespace surrounds a number.
     if not value:
         return ""
     if not re.fullmatch(r"[0-9A-Za-z]+", value, flags=re.ASCII):

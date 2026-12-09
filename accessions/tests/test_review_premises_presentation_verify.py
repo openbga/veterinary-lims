@@ -40,6 +40,10 @@ def test_a_replaced_seed_number_stays_labelled_in_site_history(client, cs, clini
     history = history.split("</section>", 1)[0]
     assert PIN in history and LID in history and REPLACEMENT in history and "ZZ1009" in history
     assert "demonstration" in history.lower()
+    for value in (PIN, LID):
+        assert f"{value} (demonstration value)" in history
+    for value in (REPLACEMENT, "ZZ1009"):
+        assert f"{value} (demonstration value)" not in history
 
 
 def test_refused_site_edit_does_not_call_a_typed_replacement_seed_data(client, cs, clinic):
@@ -63,6 +67,7 @@ def test_refused_site_edit_does_not_call_a_typed_replacement_seed_data(client, c
     site.refresh_from_db()
     assert site.premises_number == PIN and site.premises_number_demo
     content = response.content.decode()
+    assert "The location identifier of this site is invented" in content
     assert (
         "The premises identification number and location identifier of this site are invented"
         not in content
