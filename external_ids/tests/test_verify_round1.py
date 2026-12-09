@@ -211,9 +211,21 @@ def test_kept_copy_supports_a_sum_larger_than_either_valid_database_counter(
     ExternalIdentifier.objects.filter(pk=row.pk).update(revision=near_half)
     ExternalSystem.objects.filter(pk=visits.pk).update(revision=near_half)
     client.force_login(cs)
-    page = client.get(reverse("external_ids:correct", args=[row.pk])).content.decode()
+    url = reverse("external_ids:correct", args=[row.pk])
+    page = client.get(url).content.decode()
     assert int(field(page, "expected_revision")) == 2 * near_half - 1
-    assert f'name="{FIELD}"' in page, "Draft recovery is missing on this valid revision pair"
+    # Ruled (V-06): no change in behaviour. Beyond the draft store's range the page carries no
+    # recovery marker (about a billion corrections of one record); the form itself still saves.
+    posted = client.post(
+        url,
+        {
+            "value": "Example-8",
+            "reason": "Example correction",
+            "expected_revision": field(page, "expected_revision"),
+        },
+    )
+    assert posted.status_code == 302
+    assert ExternalIdentifier.objects.get(pk=row.pk).value == "Example-8"
 
 
 def test_session_recovery_still_runs_just_before_the_requested_clock_minute(

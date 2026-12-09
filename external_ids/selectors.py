@@ -109,12 +109,15 @@ def matching(text, kind):
 
 def search_identifiers(text, *, system=None, kind=None):
     """Identifiers, ended or not, whose key contains the key of `text`, with their records read
-    along: what the Find by identifier page lists. Of `system` and `kind` when given; with no text
-    to compare, every identifier of `system` when one is given (the list a system's page opens),
-    else none. Current ones always first, then ended ones, each part by system and value or by
-    whatever order a list asks for (ExternalIdentifier.current_first)."""
-    key = search_key(text)
-    if not key and system is None:
+    along: what the Find by identifier page lists. Of `system` and `kind` when given; with no
+    text at all, every identifier of `system` when one is given (the list a system's page
+    opens), else none. Text that leaves nothing to compare (only invisible or control
+    characters) finds none, whatever is chosen with it. Current ones always first, then ended
+    ones, each part by system and value or by whatever order a list asks for
+    (ExternalIdentifier.current_first)."""
+    typed = (text or "").strip()
+    key = search_key(typed)
+    if (typed and not key) or (not typed and system is None):
         return ExternalIdentifier.current_first.none()
     queryset = ExternalIdentifier.current_first.all()
     if key:

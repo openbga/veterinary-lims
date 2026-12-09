@@ -67,10 +67,10 @@ def _textarea(rows=2):
 
 def _value_field(**extra):
     # strip=False: external_ids.identifiers refuses a control or line separator character at an
-    # edge before it trims ordinary spaces; the field's own stripping would hide it.
-    return forms.CharField(
-        label="Identifier", max_length=VALUE_MAX, help_text=VALUE_HELP, strip=False, **extra
-    )
+    # edge before it trims ordinary spaces; the field's own stripping would hide it. No
+    # max_length here: the limit (VALUE_MAX) applies after the outer spaces are trimmed, in
+    # clean_value, as the service applies it.
+    return forms.CharField(label="Identifier", help_text=VALUE_HELP, strip=False, **extra)
 
 
 def _checked_value(value):
@@ -89,12 +89,18 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
         label="System",
         empty_label="Choose the system",
         widget=forms.Select,
-        help_text="The system that gives this number, with which of its numbers it is.",
+        help_text="The system that gives this number, with which of its numbers it is. When "
+        "typing is given back after a session ends, the number comes back but the system does "
+        "not: choose it again from the list as it reads now.",
     )
     value = _value_field()
     shown = forms.CharField(required=False, widget=forms.HiddenInput)
 
     groups = (("Identifier of another system", (("system", "col-md-6"), ("value", "col-md-6"))),)
+    # Typing given back after a session limit (accounts.kept) restores the number, never the
+    # system: the claim of what the list showed is not kept with the copy, so the choice comes
+    # back cleared and the system's help says why (rules-from-reviews 29).
+    never_kept_fields = ("system",)
 
     def __init__(self, *args, kind, record, **kwargs):
         super().__init__(*args, **kwargs)
@@ -106,10 +112,13 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
             else offered_systems()
         )
         # One reading of the systems for what the list shows and what the claim vouches for
-        # (rules-from-reviews 30): a system renamed while the page is drawn cannot pair an old
-        # label in the list with its new one in the claim.
-        self.offered_rows = list(offered_systems())
-        shown_rows = list(field.queryset) if self.is_bound else self.offered_rows
+        # (rules-from-reviews 30), on a fresh page and on one drawn again after an error alike: a
+        # system renamed while the page is drawn cannot pair an old label in the list with its
+        # new one in the claim. A page drawn again lists every system (so a choice retired since
+        # stays chosen and the service refuses it); its claim covers the active ones of the same
+        # reading.
+        shown_rows = list(field.queryset)
+        self.offered_rows = [row for row in shown_rows if row.is_active]
         field.choices = [("", field.empty_label)] + [
             (row.pk, field.label_from_instance(row)) for row in shown_rows
         ]
@@ -161,6 +170,9 @@ class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
     system's), so a system renamed or reworded since the page was drawn refuses the save, and a
     copy given back after a session limit posts the one it was typed against (`kept_revision`)."""
 
+    # A shown revision above accounts.kept.REVISION_MAX (2,147,483,647) gets no draft token, so a
+    # copy could not be given back; reaching it takes about a billion changes of one identifier
+    # and its system. The form itself still saves there (reviewer's ruling V-06).
     kept_revision = "expected_revision"
     value = _value_field()
     reason = forms.CharField(

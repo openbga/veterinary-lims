@@ -59,6 +59,7 @@ from .services import (
     record_label,
     update_system,
 )
+from .templatetags.external_identifiers import lab_zone
 
 # PostgreSQL's bigint: an id above it names no record (an int path converter takes any length).
 MAX_ID = 2**63 - 1
@@ -271,7 +272,7 @@ def _identifier_history(identifier):
         entries.append(
             {
                 "title": IDENTIFIER_TITLES.get(event.action, event.action),
-                "at": event.occurred_at,
+                "at": lab_zone(event.occurred_at),  # the laboratory's day and time
                 "actor": event.actor,
                 "reason": event.reason,
                 "changes": changes,
@@ -298,7 +299,7 @@ def _system_history(row):
         entries.append(
             {
                 "title": f"System {verb}",
-                "at": event.occurred_at,
+                "at": lab_zone(event.occurred_at),  # the laboratory's day and time
                 "actor": event.actor,
                 "reason": event.reason,
                 "changes": changes,
