@@ -36,20 +36,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   <details><summary>Technical notes</summary>
 
-  A new app, `results`, with migrations `results.0001_results` and
-  `results.0002_result_database_rules`: result lines, their revisions and the comment on an order.
+  A new app, `results`, with migrations `results.0001_results`,
+  `results.0002_result_database_rules` and `results.0003_result_interval`: result lines, their
+  revisions, the comment on an order, and the reference interval each number was judged against
+  (a foreign key to `catalog.ReferenceInterval`, which can then no longer be deleted).
   Database triggers keep a result's order, component and first entry, refuse any deletion, keep
   revisions append-only and numbered without a gap, require each revision to record its result as
   written (the first entry's included, however many commit together), check that a number equals the
-  number its text writes and that a copied unit symbol or choice label is the record's when written,
-  check that a line belongs to the order's test revision with its kind, unit and list, and refuse
+  number its text writes, that a copied unit symbol or choice label is the record's when written,
+  and that the copy of the reference interval (its revision, limits, unit and demonstration mark) is
+  the interval's when written, check that a line belongs to the order's test revision with its kind, unit and list, and refuse
   saving at an isolation stricter than READ COMMITTED. The entry page's form may post as many fields
   as its order's lines need (`core.request_limits.FIELD_LIMITS`); every other form keeps
-  `DATA_UPLOAD_MAX_NUMBER_FIELDS`. Reversing either migration
-  is refused while any result, revision, comment or their history exists. The app is added to
+  `DATA_UPLOAD_MAX_NUMBER_FIELDS`. Reversing any of the three migrations is refused while any result, revision, comment or their history exists. The app is added to
   `INSTALLED_APPS`, so the release settings digest changes. The demonstration seed enters invented
   values, marked as demonstration values, only on the example orders it placed in the same run, each
-  example whole or not at all; an existing demonstration shows them after its next reset.
+  example whole or not at all, judged against the catalog seed's invented intervals; an existing
+  demonstration shows them after its next reset.
 
   </details>
 

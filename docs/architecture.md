@@ -876,8 +876,13 @@ even when later changes commit with it) and a result to change again only once t
 kept, check at commit (deferred) that a result's latest revision is kept, check that a number
 equals the number its text writes and that a copied unit symbol or choice label is the record's
 when written (read FOR SHARE), check that a line belongs to the order's test revision with its
-kind, unit and list, and refuse a stricter isolation. Reversing
-migration 0001 or 0002 is refused while any record of the results app or its history exists.
+kind, unit and list, and refuse a stricter isolation. Migration 0003 names the reference
+interval a number was judged against (`interval`, PROTECT) and holds its copy true when written:
+revision, limits as written, demonstration mark, the unit's symbol read FOR SHARE, the interval's
+component the line's, "judged" only in the interval's unit; the interval row is read, not locked
+(what the copy holds never changes; its revision changes under the component's lock, which the
+service holds FOR SHARE). Reversing migration 0001, 0002 or 0003 is refused while any record of
+the results app or its history exists.
 
 ## Stored records and files
 
