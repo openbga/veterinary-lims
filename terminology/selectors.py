@@ -64,7 +64,7 @@ def systems_in_use():
     """The code systems the laboratory's maps name, each once (the first spelling saved), by
     name."""
     seen = {}
-    for system in CodeMap.objects.order_by("system", "pk").values_list("system", flat=True):
+    for system in CodeMap.objects.order_by("pk").values_list("system", flat=True):
         seen.setdefault(system.casefold(), system)
     return sorted(seen.values(), key=str.casefold)
 
