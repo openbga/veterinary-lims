@@ -219,3 +219,64 @@ def test_concurrent_type_rename_pairs_label_and_claim_in_one_snapshot(
     assert result.status_code == 200 and result.context["form"].errors
     assert "Revised wording" in result.content.decode()
     assert parent.children.count() == 1 and parent.children.first().kind == DerivedKind.ALIQUOT
+
+
+@pytest.mark.django_db(transaction=True)
+def test_record_values_and_type_offer_belong_to_one_render_reading(
+    client, cs, sup, parent, child, edta
+):
+    client.force_login(cs)
+    url = reverse("accessions:derived-correct", args=[child.pk])
+
+    def change_both():
+        # The sibling connection commits the correction and rename together after the view
+        # reads the specimen, before it reads the type picker.
+        correct_derived_specimen(
+            actor=sup,
+            specimen_id=child.pk,
+            expected_revision=child.revision,
+            parent_revision=parent.revision,
+            reason="Check the preparation kind.",
+            kind=DerivedKind.SLIDE,
+            made_on=child.made_on,
+            specimen_type=edta.pk,
+            type_shown=edta.name,
+        )
+        update_specimen_type(
+            actor=sup,
+            specimen_type_id=edta.pk,
+            expected_revision=edta.revision,
+            reason="Use the new name.",
+            name="Revised material name",
+        )
+
+    html = get_during_change(client, url, Specimen, change_both)
+    claim = signing.loads(input_value(html, "shown"), salt=SHOWN_SALT)
+    posted = RecordForm(html).values
+    assert posted["kind"] == "aliquot"
+    assert int(posted["expected_revision"]) == claim["revision"] == child.revision
+    assert option_label(html, "specimen_type", edta.pk) == claim["types"][str(edta.pk)] == edta.name
+    result = client.post(url, posted | {"kind": "cassette", "reason": "Checked the entry."})
+    child.refresh_from_db()
+    assert result.status_code == 200 and result.context["form"].errors
+    assert child.kind == DerivedKind.SLIDE
+
+
+def test_refused_save_displays_the_type_retired_while_typing(client, cs, sup, parent, edta):
+    client.force_login(cs)
+    url = reverse("accessions:derived-add", args=[parent.pk])
+    posted = form_values(client, url) | values(edta)
+    update_specimen_type(
+        actor=sup,
+        specimen_type_id=edta.pk,
+        expected_revision=edta.revision,
+        reason="Retired the local description.",
+        is_active=False,
+    )
+    result = client.post(url, posted)
+    html = result.content.decode()
+    assert result.status_code == 200 and "specimen_type" in result.context["form"].errors
+    assert option_label(html, "specimen_type", edta.pk) == f"{edta.name} (retired)"
+    fields = RecordForm(html).values
+    assert all(fields[key] == value for key, value in values(edta).items())
+    assert not parent.children.exists()
