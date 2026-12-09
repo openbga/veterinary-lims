@@ -750,7 +750,10 @@ premises FOR SHARE together, by ascending id, after the organizations; a site's 
 site FOR UPDATE, so a change of its kind or status and a receipt naming it wait for each other. The
 trigger of `accessions/migrations/0021_collection_premises_rules.py` checks the premises, read FOR
 SHARE, when it is chosen or changed and when the owner changes; a site taken out of kind premises
-or deactivated later stays on the accessions that name it. `accessions.selectors.collection_premises`
+or deactivated later stays on the accessions that name it. The receipt and correction forms carry a
+signed claim of the name and numbers each premises option showed, and the service compares the
+chosen one under its lock (as specimens do for a type's name), since the report prints them.
+`accessions.selectors.collection_premises`
 is what a report prints: the site's name and its numbers as the site holds them, and whether they
 are the demonstration's invented ones (`ClientSite.premises_demo`, set only by the seed and cleared
 when a person changes either number).
