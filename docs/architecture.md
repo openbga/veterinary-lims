@@ -25,6 +25,7 @@ what exists.
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
+| `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -832,6 +833,43 @@ specimen, accession, reason and creator, keep a cancelled order as cancelled, re
 cancelled accession or on a specimen that is not accepted (reading each under a row lock), refuse
 rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
 migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
+
+### Results
+
+A result (`results.models.Result`) is one line of an order: one per component of the order's
+frozen test revision (`catalog.revisions.revision_components`), never the test as it is today. It
+holds the value as typed, the qualifier (`<` or `>`), the number read from it exactly as a Decimal
+(`results.values.read_number`, the one reading of typed numbers: ASCII digits, no rounding, no
+decimal comma, exponent or plus sign, at most the component's decimal places), the choice and its
+label as chosen, or the text; or the reason the line was not done. A number keeps what it was
+judged against: the collection day and age in days, the reference interval found by
+`results.intervals` (the one call to `catalog.selectors.interval_for`, with the subject as the
+accession copied it on the specimen's collection day), its revision, limits, unit and
+demonstration mark, the judgement (compared, no interval, or another unit: not compared) and the
+flag. A qualified value is flagged only by what it says for certain. Every save of a line writes a
+`ResultRevision` with the next number, holding every value field as it then was, who and when,
+and from the second on the reason; the comment on an order (`OrderComment`) is audited with its
+text before and after.
+
+`results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
+then locks after `accessions.orders` and into the catalog's order, never going back up either: the
+order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results
+and comment, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
+or ended for one waits), reference intervals read without locks, then units and choice values FOR
+SHARE (step 5). Every save, comment change and completion takes a new order revision, which the
+form carries; the form also claims the revision of each unit and choice value it showed, compared
+under those locks. The first save moves the order to in progress and calls
+`accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
+result. A reviewed order is refused (the review item sets it).
+
+`results.selectors` gives the next items an order's lines in print order with their results
+(`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
+who entered or changed any value (`value_authors`). Triggers in
+`results/migrations/0002_result_database_rules.py` keep a result's order, component, kind and first
+entry, refuse deletion, keep revisions append-only and numbered without a gap, check at commit
+(deferred) that a result's values are those of its latest revision, check that a line belongs to
+the order's test revision with its kind, unit and list, and refuse a stricter isolation. Reversing
+migration 0001 or 0002 is refused while any record of the results app or its history exists.
 
 ## Stored records and files
 

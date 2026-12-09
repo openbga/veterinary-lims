@@ -67,6 +67,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Reference intervals | Reference intervals for numeric components, kept by a supervisor: a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed; low and high limits kept exactly as typed, either open; the component's unit; the source as the laboratory writes it; the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex); two intervals that would match the same animal equally are refused when saved, also by the database. A preview answers which interval applies to a test's components for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none; the demonstration's are invented and marked as demonstration values |
 | Specimens, condition on receipt and rejection | Specimens of an accession's animals, recorded by client services, technologists or a supervisor, each with its type, number of containers and its own collection date where it differs, identified as the accession number and its place (`26-000123-1`), never given again; the coolant as found and container problems on arrival; the receipt decision: accepted, accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints), rejected with a reason from the laboratory's list (kept by a supervisor) and a note, or not decided yet; corrections with a reason keeping every earlier value; a cancelled accession takes none and keeps its own; the database keeps identifiers and places fixed and refuses deletion; records that support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
 | Order tests on specimens | Tests from the catalog ordered on an accepted specimen of an open accession by client services, technologists or a supervisor, offered where the test applies to the animal's species and accepts the specimen type, and ordered outside that only with a reason kept for a supervisor; routine or STAT; who asked (the submitter on the form, or the laboratory); each order keeps the test revision it was made against, one open order of a test per specimen; cancellation with a reason by client services or a supervisor before results; a specimen with open orders is not rejected or retyped; each section's worklist of open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop; the accession's status follows its orders from one rule (received while tests are ordered; in progress once one has results, set when results are entered) |
+| Results with species reference intervals | Result entry from each section's list of open orders or the accession's page, by technologists, pathologists and supervisors: a line for each component of the test as it was ordered, a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, or text; "not done" with a reason; a comment on the order. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day as the accession copied them, and keeps that interval's limits and unit with a low or high flag; a result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -91,24 +92,6 @@ retention, custody), then the internal design for interfaces (code maps, externa
 export outbox), and the interfaces that wait for a partner.
 
 ## Next
-
-### Enter results with species reference intervals
-
-- **Delivers:** result entry from a section's worklist or the accession page, by technologists,
-  pathologists and supervisors: one line per component, a numeric value kept exactly as typed with
-  an optional qualifier (`<`, `>`), a choice from the component's list, or text; "not done" with a
-  reason; and a comment on the order. For numeric values the interval for the animal's species, sex
-  and age at collection is chosen when the value is saved, kept with the result (its limits, unit and
-  which interval it was), and the value flagged low or high against it; a result with no matching
-  interval says so. The entrant marks the order complete when every line has a value or "not done".
-  A value changed before review needs a reason and keeps the earlier one, shown in the order's
-  history.
-- **Depends on:** Reference intervals by species, sex and age; Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `analytical/models.py` and `analytical/services.py`
-  (results with revisions kept), and `analytical/parsing.py` (values kept as text, read without
-  binary floats).
-- **Leaves out:** titres, calculated values, organisms and narrative reports; critical limits;
-  instrument files; runs and controls.
 
 ### Independent review of results
 

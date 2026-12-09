@@ -350,6 +350,32 @@ received, with the accession, animal, specimen, test, priority and the days sinc
 received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
 phone.
 
+## Enter results
+
+Technologists, pathologists and laboratory supervisors (and administrators) enter results.
+
+1. Under **Accessioning**, open **Result entry** and choose the section, or open the accession and
+   use its **Results** panel. A section's list shows its open orders, STAT first and then the oldest
+   received, with how many lines have a result.
+2. Open the order and choose **Enter results**. There is one line for each component of the test as
+   it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
+   what the method measures), choose a value from the list, or write text. Write **Not done
+   because** instead of a value for a line that was not done, and add a comment if needed.
+3. Choose **Save results**. Each number is compared with the reference interval for the animal's
+   species, sex, breed and age on the collection day, as the accession copied them; the result
+   keeps that interval and shows low or high, or says that no interval matches. The order and the
+   accession move to **In progress**.
+4. When every line has a value or a reason it was not done, choose **Mark complete**.
+5. To change a saved value, type the new one and give the reason. The earlier value stays in the
+   order's history, which the order's results page shows with who changed it, when and why.
+
+A number is kept exactly as typed: entry refuses what it would have to round or could misread (a
+decimal comma, an exponent, a plus sign, more decimal places than the line reports) and says what
+to change. A value after **<** or **>** is flagged only when every value it allows lies outside the
+interval. If someone else saves the order, or a unit or list value is corrected in the catalog,
+while the form is open, nothing is saved and what was typed is kept. A cancelled order or
+accession, a reviewed order and a specimen that may not take tests take no results.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -420,7 +446,11 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. The sign-in page lists the
+submission, and a citrate plasma not decided yet. The dog's chemistry profile and heartworm antigen have
+results and are complete: one value low, one high, one with no matching interval, one below what is
+measured, one line not done, a comment, and one value changed with its reason; the STAT cat's blood
+count is in progress and the dog's urinalysis is still to enter. Every value is invented and marked
+as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -449,16 +479,7 @@ Built: see [Order tests on specimens](#order-tests-on-specimens).
 
 #### 4. Work a section's worklist and enter results
 
-**Planned** ([Enter results with species reference intervals](roadmap.md#enter-results-with-species-reference-intervals)).
-
-1. In **Worklists**, choose the section. Open orders show STAT first, then by days since receipt.
-2. Open an order. Each component is one row: type the value, choose from the list or write text.
-   Numeric values are flagged low or high against the interval for the animal's species, sex and age,
-   and the interval is shown beside the value. A row with no interval says so.
-3. Mark a line **Not done** with a reason where it cannot be reported.
-4. Choose **Complete** when every line has a value or is not done. The order moves to review.
-5. To change a value before review, change it and give the reason. The earlier value stays in the
-   order's history.
+Built: see [Enter results](#enter-results).
 
 #### 5. Review results
 
