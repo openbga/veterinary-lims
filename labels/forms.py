@@ -16,7 +16,14 @@ SIZE_REASON = (
 
 
 class PrintForm(StyledForm, forms.Form):
-    """Which of the accession's specimens to print, and how many copies of each label."""
+    """Which of the accession's specimens to print, and how many copies of each label.
+
+    Typing kept when a session limit ends the session (accounts.kept) keeps the copies only: the
+    specimens ticked are never kept (never_kept_fields), since the claim they were ticked against
+    (`shown`, a hidden value) cannot be kept with them. The page given back ticks none and says
+    why (labels.views.accession_labels)."""
+
+    never_kept_fields = ("specimens",)
 
     specimens = forms.TypedMultipleChoiceField(
         label="Specimens",

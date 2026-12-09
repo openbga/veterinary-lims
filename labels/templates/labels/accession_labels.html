@@ -7,7 +7,7 @@ the accession's earlier prints. Printing answers with the PDF itself. Context
 (labels.views.accession_labels, drawn from one reading): accession, accession_url, form
 (labels.forms.PrintForm), rows (specimen, label: labels.content.LabelContent or None, problem,
 printed: (times, labels, last) or None, checked), printable, left_out, type_left_out, stock,
-size_saved, prints, max_copies, max_labels, crumbs.
+size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare), choose_again.
 {% endcomment %}
 {% block title %}Labels · {{ accession.number }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -31,6 +31,8 @@ size_saved, prints, max_copies, max_labels, crumbs.
 {# form: bulk-selection — tick specimens, then print their labels #}
 <form class="vr-form" method="post" novalidate id="label-print-form">
   {% csrf_token %}
+  {% if kept %}{% include "includes/kept_typing.html" with kept=kept only %}{% endif %}
+  {% if choose_again %}{% notice tone="warning" label="Choose the specimens again" %}Your session ended before these labels were printed. The number of copies was kept, but the specimens you ticked were not: they were ticked against the page as it was then. Review the labels below, tick the specimens again, then print.{% endnotice %}{% endif %}
   {% form_errors form=form %}
   {{ form.shown }}
   {% panel title="Specimens" heading_id="label-specimens-heading" count=rows|length table=True class="mb-3" %}

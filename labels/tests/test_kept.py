@@ -1,8 +1,9 @@
 """Typing given back after a session limit (accounts.kept) and what a form shows against what it
 claims, on the label pages: the label size form keeps what was typed with the revision it was typed
-against (kept_revision); the print form keeps nothing (its claim is a signed token the kept copy
-cannot hold), and its own post, claim included, is refused as changed after sign-in when the
-labels changed meanwhile. The print page's claim is computed from the very objects it draws."""
+against (kept_revision); the print form keeps the copies only, never the ticks (their claim is a
+signed token the kept copy cannot hold), so the page given back ticks none and says why, and its
+own post, claim included, is refused as changed after sign-in when the labels changed meanwhile.
+The print page's claim is computed from the very objects it draws."""
 
 import re
 import threading
@@ -88,18 +89,20 @@ def test_size_typing_kept_at_a_session_limit_is_refused_against_a_size_changed_s
     assert AuditEvent.objects.filter(action="labels.size_set").count() == 2
 
 
-def test_the_print_form_keeps_no_typing_and_its_own_post_is_refused_as_changed_after_sign_in(
+def test_the_print_form_keeps_the_copies_never_the_ticks_and_its_own_post_is_refused_after_sign_in(
     add, accession, cs, rex, sup
 ):
     first, second = add(), add()
     url = reverse("labels:accession", args=[accession.pk])
     browser = browser_for(cs)
     page = browser.get(url)
-    assert not KEPT_FIELD.search(page.content)  # no copy of the ticks is kept
+    token = KEPT_FIELD.search(page.content)
+    assert token, "the print form keeps typing (its copies)"
     posted = {
         "shown": page.context["form"]["shown"].value(),
         "specimens": [str(second.pk)],
         "copies": "3",
+        "_vr_kept": token[1].decode(),
     }
     past_the_limit(cs)
     assert to_sign_in(browser.post(url, posted))
@@ -111,14 +114,21 @@ def test_the_print_form_keeps_no_typing_and_its_own_post_is_refused_as_changed_a
         name="Rexford",
     )
     browser.force_login(cs)
-    assert not KEPT_FIELD.search(browser.get(url).content)
+    given_back = browser.get(url)
+    assert given_back.context["choose_again"]
+    assert given_back.context["form"]["copies"].value() == "3"
+    assert not any(row["checked"] for row in given_back.context["rows"])  # no tick given back
+    assert b"tick the specimens again" in given_back.content
+    assert given_back.context["rows"][1]["label"].animal.startswith("Rexford · ")
+    again = browser.get(url)  # the copy is given back once
+    assert not again.context["choose_again"]
+    assert [row["checked"] for row in again.context["rows"]] == [True, True]
     refused = browser.post(url, posted)  # the page as it was, sent again after sign-in
     assert refused["Content-Type"].startswith("text/html")
     assert TEXT_CHANGED.format(codes=second.code).encode() in refused.content
     rows = {row["specimen"].pk: row for row in refused.context["rows"]}
     assert rows[second.pk]["checked"] and not rows[first.pk]["checked"]
     assert refused.context["form"]["copies"].value() == "3"
-    assert rows[second.pk]["label"].animal.startswith("Rexford · ")
     assert not LabelPrint.objects.exists()
 
 

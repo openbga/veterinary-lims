@@ -27,6 +27,7 @@ from accessions.models import Accession
 from accessions.specimen_models import Specimen
 from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import CONFLICT, is_conflict
+from accounts import kept
 from accounts.roles import require_staff
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
@@ -125,6 +126,18 @@ def _page(request, accession, form, *, settings_row, specimens):
     }
 
 
+NONE_TICKED = 0  # PrintForm.initial_choice: no specimen is a choice of id 0, so none is ticked
+
+
+def _kept(request, form, accession):
+    """The print form's part in keeping typing after a session limit (accounts.kept): the copies
+    only (PrintForm.never_kept_fields). When a copy is given back, no specimen is ticked
+    (choose_again) and the page says why: the ticks were not kept with the page they were made
+    on."""
+    contents = kept.prepare(request, form, f"labels-print-{accession.pk}")
+    return {"kept": contents, "choose_again": bool(contents and contents.get("restored"))}
+
+
 def _reading(accession_pk):
     accession = get_object_or_404(Accession, pk=accession_pk)
     specimens = list(accession_specimens(accession))
@@ -193,6 +206,7 @@ def accession_labels(request, pk):
                 _errors(form, failure)
             context = {
                 **_page(request, accession, form, settings_row=settings_row, specimens=specimens),
+                **_kept(request, form, accession),
                 **roles,
             }
         return render(request, "labels/accession_labels.html", context, status=200)
@@ -210,8 +224,12 @@ def accession_labels(request, pk):
             initial={"copies": 1, "shown": print_claim(accession, specimens, settings_row)},
         )
         form.initial_choice = initial_choice
+        given = _kept(request, form, accession)  # before the rows are worked out
+        if given["choose_again"]:
+            form.initial_choice = NONE_TICKED
         context = {
             **_page(request, accession, form, settings_row=settings_row, specimens=specimens),
+            **given,
             **roles,
         }
     return render(request, "labels/accession_labels.html", context)
