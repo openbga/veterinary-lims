@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 from conftest import View
 from django.db.models.functions import Now
-from helpers import field, native_select, pick, sign_in
+from helpers import field, pick, sign_in
 from playwright.sync_api import Page, expect
 from test_kept_typing import INACTIVITY, open_session
 
@@ -113,9 +113,9 @@ def test_weekdays_typed_before_sign_out_cannot_overwrite_another_save(page: Page
     expect(page).to_have_url(re.compile(re.escape(address) + "$"))
     expect(dialog.locator("[data-vr-kept-notice]")).to_be_visible()
     expect(field(dialog, "Reason for change")).to_have_value(reason)
-    expect(native_select(days)).to_have_values(["0", "1", "2", "3", "4", "5"])
+    expect(dialog.locator('select[name="weekdays"]')).to_have_values(["0", "1", "2", "3", "4", "5"])
     dialog.get_by_role("button", name="Save changes", exact=True).click()
     expect(dialog).to_contain_text(re.compile("changed", re.I))
     expect(field(dialog, "Reason for change")).to_have_value(reason)
-    expect(native_select(days)).to_have_values(["0", "1", "2", "3", "4", "5"])
+    expect(dialog.locator('select[name="weekdays"]')).to_have_values(["0", "1", "2", "3", "4", "5"])
     assert working_week(other).weekdays == (0, 1, 2, 3)
