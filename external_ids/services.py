@@ -132,11 +132,15 @@ def _flag(value, name):
     return value
 
 
+# The largest id a PostgreSQL bigint holds: a larger whole number names no record.
+BIGINT_MAX = 2**63 - 1
+
+
 def _key(value, name, model=None):
-    """The id of `value`: an instance of `model` or its whole-number id."""
+    """The id of `value`: an instance of `model` or its whole-number id, within a bigint."""
     if model is not None and isinstance(value, model):
         value = value.pk
-    if type(value) is not int:
+    if type(value) is not int or not 0 < value <= BIGINT_MAX:
         raise ValidationError({name: "Choose a record from the list."})
     return value
 

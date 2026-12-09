@@ -142,8 +142,10 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
+        # The animal table comes through accessions (0001 depends on animals 0004). No direct
+        # dependency on the latest animals migration: unapplying animals then meets its own
+        # guard first, as before this app existed.
         ("accessions", "0004_specimen_database_rules"),
-        ("animals", "0005_species_and_breed_keep_their_ids"),
         ("core", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]

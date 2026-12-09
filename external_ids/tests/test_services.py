@@ -1262,3 +1262,21 @@ def test_the_trigger_refuses_a_raw_write_at_a_stricter_isolation(
         run("UPDATE external_ids_externalidentifier SET value = 'V-5' WHERE id = %s", [added.pk])
     assert ExternalIdentifier.objects.count() == 1
     insert_identifier(visits, cs, accession=accession, value="V-9")  # READ COMMITTED: accepted
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("record_id", [0, -1, 2**63, 10**30])
+def test_an_id_no_bigint_holds_is_an_ordinary_refusal(add, accession, visits, cs, record_id):
+    from external_ids.services import add_identifier, end_identifier
+
+    with pytest.raises(ValidationError):
+        add_identifier(
+            actor=cs,
+            kind="accession",
+            record_id=record_id,
+            system=visits.pk,
+            value="V-1",
+            system_shown=str(visits),
+        )
+    with pytest.raises(ValidationError):
+        end_identifier(actor=cs, identifier_id=record_id, expected_revision=1, reason="Test")
