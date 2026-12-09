@@ -47,22 +47,33 @@ def test_refused_print_requires_a_new_tick_even_after_correcting_the_error(
     else:
         assert "The label size changed" in str(refused.context["form"].non_field_errors())
     redrawn = PrintControls(refused).values
+    # Ruled (redraw keeps the submitted ticks): a page drawn again after the person's own refused
+    # submission shows the ticks just submitted and no others, with the refusal and the fresh
+    # preview above them (rule 7); a first drawing and a page after sign-in tick nothing.
+    assert redrawn["specimens"] == [str(second.pk)]
+    page = refused.content.decode()
+    if error == "copies":
+        assert "Give a number of copies from 1 to" in page
+    else:
+        assert "The label size changed" in page
+        stock = refused.context["stock"]
+        assert (stock.width, stock.height) == (70, 35) and stock.text in page  # the new preview
+        assert redrawn["shown"] != original["shown"]  # the claim of the page drawn again
     if error == "copies":
         redrawn["copies"] = "2"
-    # Submit exactly the successful controls, without touching any specimen on this drawing.
+    # Submit exactly the successful controls: the ticks are the ones the person submitted.
     retry = browser.post(url, redrawn)
     issued = list(
         AuditEvent.objects.filter(action="labels.printed").values_list("after", flat=True)
     )
     observed = (
-        redrawn["specimens"],
         retry["Content-Type"].split(";")[0],
         LabelPrint.objects.count(),
         list(PrintedSpecimen.objects.values_list("code", flat=True)),
-        issued,
+        [(event["specimens"], event["labels"]) for event in issued],
     )
-    assert observed == ([], "text/html", 0, [], []), (
-        f"Redrawn ticks, response, and history: {observed}"
+    assert observed == ("application/pdf", 1, [second.code], [([second.code], 2)]), (
+        f"Response and history: {observed}"
     )
 
 
