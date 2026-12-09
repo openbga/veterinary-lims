@@ -363,7 +363,7 @@ def order_tests(
     type is ordered only with `outside_reason`, which is refused when every test is offered. A
     test already ordered on the specimen and not cancelled is refused. Every test chosen is
     ordered, or none. Returns the orders, in the order of the tests' ids."""
-    require_orderer(actor)  # who asks, before anything is locked
+    _held(actor, require_orderer)  # who asks, before anything is locked (None is refused too)
     specimen_id = _key(specimen_id, "specimen", Specimen)
     expected_revision = _whole(expected_revision, "expected_revision")
     test_ids = _test_ids(tests)
@@ -431,7 +431,7 @@ def order_tests(
 def cancel_order(*, actor, order_id, expected_revision, reason):
     """Cancel an order before its results are entered, with a reason. It keeps what was ordered
     and is not changed after; the same test may be ordered again on the specimen."""
-    require_order_canceller(actor)  # who asks, before the reason and before anything is locked
+    _held(actor, require_order_canceller)  # who asks, before the reason and before any lock
     reason = _reason(reason)
     expected_revision = _whole(expected_revision, "expected_revision")
     order_id = _key(order_id, "order", OrderedTest)

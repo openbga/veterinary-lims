@@ -31,7 +31,7 @@
   "good_to_know": [
     "The identifier and the accession never change here. A specimen is never deleted.",
     "A correction needs a reason and at least one changed detail. Saving with nothing changed is refused.",
-    "A decided specimen is not put back to not decided. A specimen not decided yet can be decided here. While a test ordered on the specimen is not cancelled, rejecting it or changing its type or animal is refused: cancel the order first.",
+    "A decided specimen is not put back to not decided; one not decided yet can be decided here. With a test ordered and not cancelled, rejecting it or changing its type or animal is refused.",
     "Changing the decision records you and the time as the person who decided it. The history keeps the earlier decision.",
     "A cancelled accession's specimens cannot be corrected. If the specimen changed after you opened the form, saving is refused and what you typed is kept."
   ],
