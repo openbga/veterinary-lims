@@ -16,6 +16,7 @@ from core.constraints import save_unique as _save_unique
 
 from .models import Client, ClientContact, ClientSite, PortalAccess, Responsibility
 from .permissions import require_client_manager
+from .premises import clean_location_identifier, clean_premises_number
 
 CLIENT_FIELDS = (
     "name",
@@ -44,7 +45,13 @@ SITE_FIELDS = (
     "postal_code",
     "phone",
     "instructions",
+    "premises_number",
+    "location_identifier",
     "is_active",
+)
+NUMBERS_NEED_PREMISES = (
+    "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that "
+    "kind."
 )
 
 
@@ -391,18 +398,53 @@ def update_contact(*, actor, contact_id, expected_revision, reason, sites=None, 
     return contact
 
 
+def _site_state(site):
+    """What the history keeps of a site: its details and whether its premises numbers are the
+    demonstration's. A premises number is a place's, not a person's: it is kept as written."""
+    return {**snapshot(site), "premises_demo": site.premises_demo}
+
+
+def _check_premises(site):
+    """Clean the site's premises numbers (clients.premises, the one classifier) and refuse them on
+    a site of another kind. Raises ValidationError naming each field."""
+    errors = {}
+    for name, clean in (
+        ("premises_number", clean_premises_number),
+        ("location_identifier", clean_location_identifier),
+    ):
+        try:
+            setattr(site, name, clean(getattr(site, name)))
+        except ValidationError as exc:
+            errors[name] = exc.messages
+    if not errors and not site.is_premises:
+        for name in ("premises_number", "location_identifier"):
+            if getattr(site, name):
+                errors[name] = NUMBERS_NEED_PREMISES
+    if errors:
+        raise ValidationError(errors)
+    if not (site.premises_number or site.location_identifier):
+        site.premises_demo = False
+
+
 @transaction.atomic
-def create_site(*, actor, client_id, **data):
+def create_site(*, actor, client_id, premises_demo=False, **data):
     """Add a site to an organization. Its code, when given, is unique within the organization
-    whatever its case (database constraint client_site_code)."""
+    whatever its case (database constraint client_site_code); a premises number or location
+    identifier, given only on a site of kind premises, is unique among the organization's active
+    sites (client_site_pin, client_site_lid). `premises_demo` (a bool; only the demonstration
+    seed sets it) marks its premises numbers as invented."""
     require_client_manager(actor)  # who asks, before anything is locked
+    if type(premises_demo) is not bool:
+        raise ValidationError({"premises_demo": "Give yes or no."})
     actor = _held_manager(actor)
     client = Client.objects.select_for_update().get(pk=client_id)
     site = ClientSite(client=client, **{k: v for k, v in data.items() if k in SITE_FIELDS})
     _strip(site, ("code", "name", "phone", "city", "postal_code"))
+    site.premises_demo = premises_demo
+    _check_premises(site)
     site.full_clean()
     _save_unique(site)
-    record_event(actor=actor, action="site.created", obj=site, after=snapshot(site))
+    record_event(actor=actor, action="site.created", obj=site, after=_site_state(site))
     return site
 
 
@@ -418,7 +460,13 @@ def _value_changes(stored, data, name):
 @transaction.atomic
 def update_site(*, actor, site_id, expected_revision, reason, **data):
     """Change or deactivate a site. Deactivating keeps its records, contacts and history; it is
-    only no longer offered for portal scopes."""
+    only no longer offered for portal scopes or as an accession's collection premises. A site
+    taken out of kind premises keeps no premises numbers (clear them first); accessions that
+    name it as their collection premises keep it, as they keep an inactive site.
+
+    Takes the site FOR UPDATE: a receipt or correction naming it as collection premises holds it
+    FOR SHARE (accessions.services), so either waits for the other and decides from what it
+    left."""
     require_client_manager(actor)  # who asks, before anything is locked
     reason = _reason(reason)
     actor = _held_manager(actor)
@@ -433,13 +481,18 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
         raise ValidationError("This site changed. Reload and review the current record.")
     if not directory and _value_changes(site.code, data, "code"):
         raise ValidationError("This site changed. Reload and review the current record.")
-    before = snapshot(site)
+    before = _site_state(site)
     for name in SITE_FIELDS:
         if name in data:
             setattr(site, name, data[name])
     _strip(site, ("code", "name", "phone", "city", "postal_code"))
+    _check_premises(site)
+    if any(
+        getattr(site, name) != before[name] for name in ("premises_number", "location_identifier")
+    ):
+        site.premises_demo = False  # a number a person wrote is not the demonstration's
     site.full_clean()
-    if snapshot(site) == before:
+    if _site_state(site) == before:
         raise ValidationError("Change at least one detail before saving.")
     site.revision += 1
     _save_unique(site)
@@ -448,7 +501,7 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
         action="site.updated",
         obj=site,
         before=before,
-        after=snapshot(site),
+        after=_site_state(site),
         reason=reason,
     )
     return site

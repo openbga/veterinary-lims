@@ -4,9 +4,13 @@
 Add or edit a client site (requirement C2): core/record_form.html plus the site's history when
 editing. Context: as core/record_form.html (form is clients.forms.SiteForm or SiteEditForm),
 history (AuditEvent of the site, newest first; shown oldest first; empty when adding). A site has
-no page of its own: saving returns to the organization's Sites panel.
+no page of its own: saving returns to the organization's Sites panel. While the site's premises
+numbers are the demonstration seed's (object.premises_demo), a notice says they are invented.
 {% endcomment %}
 {% block content %}
+{% if object.premises_demo %}
+{% notice tone="warning" label="Demonstration values" %}The premises identification number and location identifier of this site are invented for the demonstration. They are not the numbers of any real place. Changing either one clears this mark.{% endnotice %}
+{% endif %}
 {{ block.super }}
 {% if history %}
 {% history_panel events=history|dictsort:"occurred_at" heading_id="site-history-heading" class="mt-3" %}{% endhistory_panel %}

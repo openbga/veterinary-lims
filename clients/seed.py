@@ -16,6 +16,7 @@ from accounts.grant_ends import later_today
 from accounts.models import User
 
 from .models import Client, ClientContact, ClientSite
+from .premises import demonstration_number
 from .services import (
     add_contact,
     create_client,
@@ -24,6 +25,18 @@ from .services import (
     set_portal_access,
     update_client,
 )
+
+# Premises numbers of the demonstration's premises sites, by (account code, site code): invented,
+# starting ZZ, which is no State or Tribal code, so no real place's number is shown. Each PIN's
+# last character is its check character (clients.premises), and each site is saved marked as
+# holding demonstration values (ClientSite.premises_demo), which every page shows.
+DEMO_PREMISES = {
+    ("EXDAIRY", "NORTH"): {
+        "premises_number": demonstration_number("ZZ0001"),
+        "location_identifier": "ZZ1001",
+    },
+    ("EXDAIRY", "SOUTH"): {"premises_number": demonstration_number("ZZ0002")},
+}
 
 # The staff account the seed acts as: a role that manages client organizations.
 SEED_ACTOR = "demo_client_services"
@@ -298,8 +311,16 @@ def _seed_clients(actor):
         created[fields["account_number"]] = client
         by_code = {}
         for code, name, kind, phone in sites:
+            numbers = DEMO_PREMISES.get((fields["account_number"], code), {})
             by_code[code] = create_site(
-                actor=actor, client_id=client.pk, code=code, name=name, kind=kind, phone=phone
+                actor=actor,
+                client_id=client.pk,
+                code=code,
+                name=name,
+                kind=kind,
+                phone=phone,
+                premises_demo=bool(numbers),
+                **numbers,
             )
         for name, role, email, phone, responsibilities, site_codes in contacts:
             add_contact(

@@ -201,6 +201,28 @@ class ClientSite(models.Model):
     instructions = models.TextField(
         blank=True, help_text="Internal instructions. Not shown to the client."
     )
+    # Of a site of kind premises only (clients.premises checks the text; the database its shape).
+    premises_number = models.CharField(
+        "Premises identification number (PIN)",
+        max_length=7,
+        blank=True,
+        help_text="Seven letters and digits, the last a check character, as a State, Tribal or "
+        "Federal animal health authority assigned it. Unique among this organization's active "
+        "sites.",
+    )
+    location_identifier = models.CharField(
+        "Location identifier (LID)",
+        max_length=8,
+        blank=True,
+        help_text="Six or eight letters and digits starting with the State or Tribal code, where "
+        "the State issues its own location numbers. Unique among this organization's active "
+        "sites.",
+    )
+    # The premises numbers are the demonstration's invented ones: only the demonstration seed sets
+    # it, and a change to either number clears it (clients.services.update_site).
+    premises_demo = models.BooleanField(
+        "Demonstration premises numbers", default=False, editable=False
+    )
     is_active = models.BooleanField(default=True)
     revision = models.PositiveIntegerField(default=1)
 
@@ -215,10 +237,69 @@ class ClientSite(models.Model):
                 name="client_site_code",
                 violation_error_message="Another site of this organization already uses this code.",
             ),
+            models.CheckConstraint(
+                condition=models.Q(premises_number="")
+                | models.Q(premises_number__regex=r"^[0-9A-Z]{7}$"),
+                name="client_site_pin_shape",
+                violation_error_message="A premises identification number is seven capital "
+                "letters and digits.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(location_identifier="")
+                | models.Q(location_identifier__regex=r"^[A-Z]{2}([0-9A-Z]{4}|[0-9A-Z]{6})$"),
+                name="client_site_lid_shape",
+                violation_error_message="A location identifier is six or eight capital letters "
+                "and digits starting with two letters.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(kind="premises")
+                | models.Q(premises_number="", location_identifier=""),
+                name="client_site_numbers_on_premises",
+                violation_error_message="Premises numbers belong to a site of kind Farm, ranch or "
+                "premises.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(premises_demo=False)
+                | ~models.Q(premises_number="")
+                | ~models.Q(location_identifier=""),
+                name="client_site_demo_marks_numbers",
+                violation_error_message="Only premises numbers are marked as demonstration values.",
+            ),
+            models.UniqueConstraint(
+                fields=["client", "premises_number"],
+                condition=~models.Q(premises_number="") & models.Q(is_active=True),
+                name="client_site_pin",
+                violation_error_message="Another active site of this organization already has "
+                "this premises identification number.",
+            ),
+            models.UniqueConstraint(
+                fields=["client", "location_identifier"],
+                condition=~models.Q(location_identifier="") & models.Q(is_active=True),
+                name="client_site_lid",
+                violation_error_message="Another active site of this organization already has "
+                "this location identifier.",
+            ),
         ]
 
     def __str__(self):
         return f"{self.name} ({self.client})"
+
+    @property
+    def is_premises(self):
+        return self.kind == self.Kind.PREMISES
+
+    @property
+    def premises_label(self):
+        """How a choice of collection premises reads: the site's name and its numbers, marked
+        when they are the demonstration's."""
+        numbers = [
+            f"PIN {self.premises_number}" if self.premises_number else "",
+            f"LID {self.location_identifier}" if self.location_identifier else "",
+        ]
+        label = " · ".join(part for part in (self.name, *numbers) if part)
+        if self.premises_demo:
+            label = f"{label} (demonstration values)"
+        return label if self.is_active else f"{label}, inactive"
 
 
 class PortalAccess(models.Model):
