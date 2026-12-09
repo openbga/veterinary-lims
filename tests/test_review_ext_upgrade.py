@@ -279,8 +279,8 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
     assert contents.count(registration) == 1
     earlier_release = contents.replace(registration, b"")
     assert sha256(earlier_release).hexdigest() == (
-        "d904960d579ed501490abfdfe9ad298efe44d9fc8d1249f767a03893a01eca65"
-    )  # Ruled (1442be9): config/settings.py at the rebased specimens candidate.
+        "38f9e305d66b897c5749677870721469a01ef31d1606b453c503bd3b27ab5273"
+    )  # Ruled (46f4550): config/settings.py on main before adding external_ids.
     assert security_settings.changed_settings(*security_settings.FILES) == []
 
 
