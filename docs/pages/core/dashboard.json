@@ -110,7 +110,7 @@
       "items": [
         {
           "label": "Section",
-          "description": "All sections gives the laboratory totals. Each active section has a row, as does a retired section with open orders. Orders are grouped by the test’s current section. A note identifies demonstration targets and holidays in use."
+          "description": "All sections gives the laboratory totals. Each active section has a row, as does a retired section with open orders. Orders are grouped by the test’s current section. Screen readers announce the section code with each count. A note identifies demonstration targets and holidays in use."
         },
         {
           "label": "Overdue",

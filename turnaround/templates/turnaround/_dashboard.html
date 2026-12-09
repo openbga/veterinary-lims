@@ -13,8 +13,8 @@
         {% for section in turnaround.sections %}
         <tr>
           <th scope="row" class="vr-wrap">{{ section.name }}{% if not section.is_active %} <span class="vr-muted">(retired)</span>{% endif %}</th>
-          <td data-vr-label="Overdue" class="text-end"><a class="btn btn-link btn-sm" href="{{ worklist_url }}?section={{ section.pk }}&amp;deadline=overdue" aria-label="Overdue orders, {{ section.name }}: {{ section.overdue }}">{{ section.overdue }}</a></td>
-          <td data-vr-label="Due today" class="text-end"><a class="btn btn-link btn-sm" href="{{ worklist_url }}?section={{ section.pk }}&amp;deadline=today" aria-label="Orders due today, {{ section.name }}: {{ section.due_today }}">{{ section.due_today }}</a></td>
+          <td data-vr-label="Overdue" class="text-end"><a class="btn btn-link btn-sm" href="{{ worklist_url }}?section={{ section.pk }}&amp;deadline=overdue" aria-label="Overdue orders, {{ section.name }} ({{ section.code }}): {{ section.overdue }}">{{ section.overdue }}</a></td>
+          <td data-vr-label="Due today" class="text-end"><a class="btn btn-link btn-sm" href="{{ worklist_url }}?section={{ section.pk }}&amp;deadline=today" aria-label="Orders due today, {{ section.name }} ({{ section.code }}): {{ section.due_today }}">{{ section.due_today }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

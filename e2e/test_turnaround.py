@@ -119,3 +119,36 @@ def test_weekdays_typed_before_sign_out_cannot_overwrite_another_save(page: Page
     expect(field(dialog, "Reason for change")).to_have_value(reason)
     expect(dialog.locator('select[name="weekdays"]')).to_have_values(["0", "1", "2", "3", "4", "5"])
     assert working_week(other).weekdays == (0, 1, 2, 3)
+
+
+def test_dashboard_count_links_distinguish_sections_with_the_same_name(page: Page, demo):
+    from accessions.order_models import OrderedTest
+    from accounts.models import User
+    from catalog.services import create_section, update_section
+
+    supervisor = User.objects.get(username="demo_supervisor")
+    order = OrderedTest.objects.get(test__code="CHEM", status="ordered")
+    old = order.test.section
+    update_section(
+        actor=supervisor,
+        section_id=old.pk,
+        expected_revision=old.revision,
+        is_active=False,
+        reason="Synthetic section replacement",
+    )
+    new = create_section(actor=supervisor, code="EXNEW", name=old.name)
+
+    sign_in(page, supervisor.username, demo.password)
+    panel = page.get_by_role("region", name="Turnaround by section", exact=True)
+    expect(panel).to_have_count(1)
+    for section in (old, new):
+        for label, deadline in (("Overdue orders", "overdue"), ("Orders due today", "today")):
+            name = re.compile(rf"^{label}, {re.escape(section.name)} \({section.code}\): \d+$")
+            link = page.get_by_role("link", name=name)
+            expect(link).to_have_count(1)
+            expect(link).to_have_attribute(
+                "href", f"/turnaround/?section={section.pk}&deadline={deadline}"
+            )
+
+    page.goto(f"/accessions/orders/{order.pk}/")
+    expect(page.locator("dt").filter(has_text=re.compile("^Due date$"))).to_have_count(1)
