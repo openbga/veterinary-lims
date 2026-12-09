@@ -69,6 +69,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Order tests on specimens | Tests from the catalog ordered on an accepted specimen of an open accession by client services, technologists or a supervisor, offered where the test applies to the animal's species and accepts the specimen type, and ordered outside that only with a reason kept for a supervisor; routine or STAT; who asked (the submitter on the form, or the laboratory); each order keeps the test revision it was made against, one open order of a test per specimen; cancellation with a reason by client services or a supervisor before results; a specimen with open orders is not rejected or retyped; each section's worklist of open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop; the accession's status follows its orders from one rule (received while tests are ordered; in progress once one has results, set when results are entered) |
 | External identifiers on accessions, animals and specimens | Identifiers that other systems give the laboratory's records (a practice's visit or requisition number, a referral laboratory's accession number, a state record number) on accessions, animals and specimens, each with its system and scheme from the laboratory's list (kept by a supervisor, retired rather than deleted), stored as written, without surrounding spaces, and compared ignoring capitals and spaces; one system gives a value to one record of each kind at a time, held by the database; added, corrected with a reason (the history keeps the earlier value) and ended by the roles that change the record; a cancelled accession takes none; found from the Accessions and Animals lists and a Find by identifier page; nothing is fetched from the other system |
 | Premises on client sites | On a client site of kind premises, a premises identification number checked as seven letters and digits with its check character (ISO 7064 MOD 37,36, as the APHIS technical reference works it) and a location identifier of six or eight characters starting with a State or Tribal code, each unique among the organization's active sites; the collection premises chosen on an accession at receipt and through corrections with a reason, a premises site of the submitting or the owner organization, fixed once the accession is cancelled; `accessions.selectors.collection_premises`, what the report prints (the site's name and both numbers), which Release preliminary and final reports prints; the demonstration's invented numbers marked wherever they are shown |
+| Specimen labels and scanning | Labels for an accession's specimens as a PDF at the laboratory's label size (2 × 1 inches until a supervisor sets another), one label to a page, each with the specimen identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type, printed and reprinted with a number of copies by the staff who record specimens; every print recorded with who, when, which specimens and how many copies; no label for a rejected specimen or a cancelled accession; a Scan page where a keyboard-wedge scanner, typing or, where the browser can read codes, a phone's camera opens the specimen by its exact identifier |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -222,17 +223,6 @@ export outbox), and the interfaces that wait for a partner.
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Specimen labels and scanning
-
-- **Delivers:** labels for an accession's specimens as a PDF at the laboratory's label size, each
-  with the specimen identifier as text, as a Code 128 barcode and as a QR code, the animal's name or
-  identifier and the specimen type; reprint with a count; and a Scan page where a scanner or a
-  phone's camera opens the specimen.
-- **Depends on:** Specimens, condition on receipt and rejection.
-- **Port from:** OpenBGA Environmental LIMS `receipt/labels.py` (Code 128 SVG); OpenBGA QM LIMS
-  `labels/render.py` and `labels/layout.py` (a one-page PDF at label size with a QR code).
-- **Leaves out:** printer languages and direct printing; client-printed labels.
 
 ### Aliquots, blocks, slides and other derived specimens
 

@@ -1,0 +1,107 @@
+{
+  "id": "labels-size",
+  "routes": [
+    "labels:size"
+  ],
+  "title": "Label size",
+  "purpose": "Set the width and height of the labels the laboratory prints, in millimetres.",
+  "summary": "Set the size of the label stock in the laboratory's label printer, in millimetres. Only Supervisors and Administrators can change it. It applies to labels printed after the change.",
+  "tasks": [
+    {
+      "title": "Set the label size",
+      "steps": [
+        "Enter [[Width (mm)]] and [[Height (mm)]] to a tenth of a millimetre, for example 57.2 and 31.8.",
+        "Write the [[Reason for change]] and select [[Save label size]]."
+      ]
+    },
+    {
+      "title": "Use a common US label size",
+      "steps": [
+        "For 2 × 1 inches enter 50.8 and 25.4. For 2.25 × 1.25 inches enter 57.2 and 31.8.",
+        "Write the reason and select [[Save label size]]."
+      ]
+    },
+    {
+      "title": "Fix a label that does not fit",
+      "steps": [
+        "Enter a larger [[Width (mm)]] and [[Height (mm)]] that match the stock in the printer.",
+        "Write the reason and select [[Save label size]], then print the labels again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Until a size is saved, labels are 2 × 1 inches (50.8 × 25.4 mm). The page says (the default) until then.",
+    "Labels are landscape: the height is never more than the width. Width runs from 30 to 150 mm and height from 15 to 100 mm.",
+    "A size too small for the barcode and QR code of a long identifier to print readably is refused, so a size that saves can hold the codes of a long identifier.",
+    "Prints already made keep the size they were printed at. Print pages drawn before the change are refused: review and print again."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Width (mm)",
+          "description": "Required. The label's width in millimetres, across the printer, for example 50.8 for 2 inches. From 30 to 150, to a tenth of a millimetre at most. Anything else is refused with Give the size in millimetres, for example 50.8, A label is from 30 to 150 mm wide and from 15 to 100 mm high, or Give the size to a tenth of a millimetre at most."
+        },
+        {
+          "label": "Height (mm)",
+          "description": "Required. The label's height in millimetres, for example 25.4 for 1 inch. From 15 to 100, to a tenth of a millimetre at most. A label is landscape, so a height above the width is refused with A label is landscape: no higher than it is wide."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required. Kept with the change in the history. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Save label size",
+          "description": "Saves the size, records an audit event with the earlier size, the new size and the reason, and returns to this page with the message Label size saved: followed by the size, for example 57.2 × 31.8 mm. Labels printed after the change use it."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leaves the page without saving and opens Scan a specimen."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "items": [
+        {
+          "label": "Sizes",
+          "description": "2 × 1 inches is 50.8 × 25.4 mm, the default until a size is saved. 2.25 × 1.25 inches is about 57.2 × 31.8 mm. Use the size of the label stock in the printer: a PDF page is exactly this size, and it should be printed at actual size."
+        },
+        {
+          "label": "A size that is too small",
+          "description": "A size is refused when the barcode (Code 128) or the QR code of a long identifier, such as one with a four-letter prefix, would print too small to read, or when its text would not fit even in the smallest letters. The message names the problem and says Choose a larger label size."
+        },
+        {
+          "label": "No change",
+          "description": "Saving the size already in force is refused with Change at least one detail before saving. Sizes such as 50.8 and 50.80 are the same size."
+        },
+        {
+          "label": "A stale form",
+          "description": "If the size was changed after you opened the form, saving is refused with The label size changed. Reload and review the current size. Reload the page, review the size now in force and save again if you still want the change."
+        },
+        {
+          "label": "Earlier prints",
+          "description": "Every print keeps the size it was printed at, shown in Earlier prints on the accession's labels page. A print page drawn before the change is refused when someone prints from it; the page reloads at the new size."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Only Supervisors and Administrators can open or save this page, and it is reached from Label size in the Setup section of the menu. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "labels/urls.py",
+    "labels/views.py",
+    "labels/forms.py",
+    "labels/services.py",
+    "labels/permissions.py",
+    "labels/models.py",
+    "labels/layout.py",
+    "labels/templates/labels/size_form.html",
+    "templates/core/record_form.html"
+  ]
+}

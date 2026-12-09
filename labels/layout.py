@@ -116,8 +116,7 @@ def plan(stock, code):
     bar_module = min(BAR_MODULE[1], inner / span)
     if bar_module < BAR_MODULE[0]:
         raise LabelTooSmall(
-            f"The barcode of {code} would print too small to read on a {stock.text} label. "
-            f"{LARGER}"
+            f"The barcode of {code} would print too small to read on a {stock.text} label. {LARGER}"
         )
     bar_height = min(max(height * BAR_SHARE, BAR_HEIGHT[0]), BAR_HEIGHT[1])
     top = height - 2 * MARGIN - bar_height - GAP
@@ -126,8 +125,7 @@ def plan(stock, code):
     qr_module = side / (len(matrix) + 2 * QR_QUIET)
     if top <= 0 or qr_module < QR_MODULE_MIN:
         raise LabelTooSmall(
-            f"The QR code of {code} would print too small to read on a {stock.text} label. "
-            f"{LARGER}"
+            f"The QR code of {code} would print too small to read on a {stock.text} label. {LARGER}"
         )
     return Plan(
         width=width,

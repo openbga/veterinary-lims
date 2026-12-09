@@ -97,7 +97,9 @@ def _page(request, accession, form, *, settings_row, specimens):
         if row["problem"]:
             row["checked"] = False
         elif chosen is None:
-            row["checked"] = form.initial_choice is None or row["specimen"].pk == form.initial_choice
+            row["checked"] = (
+                form.initial_choice is None or row["specimen"].pk == form.initial_choice
+            )
         else:
             row["checked"] = str(row["specimen"].pk) in chosen
     return {

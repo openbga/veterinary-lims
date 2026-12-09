@@ -28,6 +28,7 @@ size_saved, prints, max_copies, max_labels, crumbs.
   </ul>
 {% endnotice %}
 {% endif %}
+{# form: bulk-selection — tick specimens, then print their labels #}
 <form class="vr-form" method="post" novalidate id="label-print-form">
   {% csrf_token %}
   {% form_errors form=form %}

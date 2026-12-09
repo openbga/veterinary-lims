@@ -15,6 +15,7 @@ browser has its own barcode detection; otherwise it says so.
 {% notice tone="danger" label="Not found" focus=True id="scan-not-found" %}{{ not_found }}{% endnotice %}
 {% endif %}
 {% panel title="Scan or type" heading_id="scan-heading" class="mb-3" %}
+  {# form: filter — a GET search that opens the specimen it names #}
   <form class="vr-form" method="get" novalidate id="scan-form" role="search" aria-labelledby="scan-heading">
     <div class="vr-field">
       <label class="form-label" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>

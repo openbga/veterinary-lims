@@ -155,7 +155,7 @@ Accession, animal and specimen numbers are built; the others are **Planned** wit
 | Identifier | Form | Rule |
 | --- | --- | --- |
 | Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Built. Given when the accession is received; never reused, a cancelled accession keeps it; the year is the year of receipt in the laboratory's time zone |
-| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation. Planned: derived specimens, and printing on labels as text, Code 128 and QR |
+| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation, and printed on labels as text, Code 128 and QR code. Planned: derived specimens |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
 | Identifier from another system | As the other system writes it, without surrounding spaces, with that system and scheme | Built. Never parsed or reformatted; one record of each kind per system and value at a time; the laboratory's own numbers stay the records' identifiers |
@@ -363,7 +363,7 @@ Each requirement below is built by exactly one roadmap item.
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
 | 15 | Panels | [Panels](roadmap.md#panels) |
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
-| 17 | Specimen labels with barcodes and a scan page | [Specimen labels and scanning](roadmap.md#specimen-labels-and-scanning) |
+| 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | [Aliquots, blocks, slides and other derived specimens](roadmap.md#aliquots-blocks-slides-and-other-derived-specimens) |
 | 19 | Titre results | [Titre results](roadmap.md#titre-results) |
 | 20 | Calculated results with formula and inputs shown | [Calculated results](roadmap.md#calculated-results) |

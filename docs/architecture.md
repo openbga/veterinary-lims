@@ -9,7 +9,7 @@ served locally. [Browser dependency versions and licenses](../static/vendor/READ
 This repository holds the frame, what every laboratory workflow needs before it has records of its
 own, and the first of the domain: the laboratory's species and breeds, sections, specimen types and
 units, animals with their identifiers, accessions received with their animals, and their specimens
-decided on receipt, with tests ordered on them. The rest of the domain (results, review, reports) is
+decided on receipt, with tests ordered on them, labels and scanning. The rest of the domain (results, review, reports) is
 planned work that registers its pieces with the frame ([roadmap](roadmap.md)); this page describes
 what exists.
 
@@ -26,6 +26,7 @@ what exists.
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
+| `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -66,7 +67,9 @@ services, technologist and supervisor roles, corrected by the client services an
 roles, and the rejection reasons kept by the supervisor role (`accessions/specimen_permissions.py`);
 tests are ordered by the client services, technologist and supervisor roles and orders cancelled
 by the client services and supervisor roles (`accessions/order_permissions.py`); every staff role
-reads them all, the section worklists included. No portal page shows accessions yet.
+reads them all, the section worklists included.
+Labels are printed by the roles that record specimens and the label size set by the supervisor
+role (`labels/permissions.py`); every staff role reads them all and scans. No portal page shows accessions yet.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -903,6 +906,35 @@ creator, freeze an ended identifier, refuse a new or corrected identifier on a c
 or its specimens (read under the accession's row lock), keep a system's code, refuse deleting
 either and refuse at a stricter isolation. Reversing the migration is refused, after it holds both
 tables, while any system, identifier or audit event of one exists.
+
+### Specimen labels
+
+`labels.services.print_labels` prints an accession's specimens at the laboratory's label size
+(`LabelSettings`, one row; 2 × 1 inches until a supervisor saves one) and records a `LabelPrint`
+with its `PrintedSpecimen` rows and an audit event (who, when, the identifiers, the copies, the
+number of labels and the size; no animal name and nothing of a person). The PDF is drawn on request
+and not stored: one page per label, laid out by `labels.layout` (the Code 128 barcode across the
+bottom, the QR code beside the text, both holding the identifier only, each refused when its modules
+would print too small) and drawn by `labels.render` with ReportLab in its invariant mode, so the same
+labels give the same bytes. Text a font cannot draw as written is decided by one function
+(`labels.fonts.drawable`); the label prints the animal's number or the type's code in its place. A
+rejected specimen and the specimens of a cancelled accession take no label.
+
+A print holds the acting account and the label size row FOR SHARE (setting the size takes it FOR
+UPDATE) and nothing else: it reads the accession and the chosen specimens through
+`accessions.specimen_selectors` in one statement without a lock, and its rows name them without a
+foreign key constraint, so it never waits for or holds up a specimen or accession change. The print
+page carries a signed claim of the size's revision and each specimen's revision; a difference prints
+nothing. Triggers in `labels/migrations/0002_label_database_rules.py` keep prints as recorded (no
+update, no deletion), check by reading that each printed specimen belongs to the print's accession
+and carries its identifier, keep the size row, and refuse at a stricter isolation. Reversing either
+labels migration is refused while any label record or audit event of one exists.
+
+The Scan page (`labels.views.scan`) treats scanned text as untrusted: it trims the spaces around it,
+looks the identifier up exactly, opens the specimen's page by its id, and gives one answer for
+anything else. It sends `Permissions-Policy: camera=(self)` (every other page keeps the camera off)
+and loads only `static/js/scan.js`, which uses the browser's own `BarcodeDetector` and says so where
+the browser has none; the content security policy is unchanged.
 
 ## Stored records and files
 

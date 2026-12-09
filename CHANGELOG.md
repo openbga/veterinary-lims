@@ -8,6 +8,39 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Specimen labels and scanning (2026-12-09, Accessions)
+
+  An accession's Specimens panel has Print labels. Client services, technologists, laboratory
+  supervisors and administrators choose the specimens and the copies of each, and the labels open as
+  a PDF, one label to a page at the laboratory's label size, ready for the label printer. Each label
+  carries the specimen identifier as text, as a Code 128 barcode and as a QR code, with the animal's
+  name and number and the specimen type; the codes hold the identifier only. Every print and reprint
+  is recorded with who, when, the specimens and the copies, and the page shows how many times each
+  specimen's labels were printed. A rejected specimen, and the specimens of a cancelled accession,
+  take no label. A name the label font cannot draw as written prints the animal's number or the
+  type's code instead, and the page says so first.
+
+  Scan a specimen, under Accessioning, opens a specimen from its label: scan it with a scanner that
+  types like a keyboard, type the identifier and press Enter, or, where the browser can read codes,
+  use the phone's camera. Every staff role may scan. A laboratory supervisor sets the label size under
+  Setup; until then labels are 2 × 1 inches (50.8 × 25.4 mm).
+
+  <details><summary>Technical notes</summary>
+
+  Migrations `labels.0001_label_size_and_prints` and `labels.0002_label_database_rules` add the new
+  `labels` app's tables and triggers: a print is never changed or deleted, each printed specimen must
+  belong to the print's accession and carry its identifier, and the label size row is never deleted.
+  Prints name accessions and specimens without a foreign key constraint and lock nothing of theirs.
+  Unapplying either migration is refused while any label record or its recorded history exists; an
+  empty database reverses cleanly. New dependencies: ReportLab (the PDF), segno (the QR code) and
+  python-barcode (the Code 128 symbol), all pure Python; the label font, DejaVu Sans Condensed, is
+  vendored in `labels/fonts`. The PDF is drawn on request and not stored, and the same labels give the
+  same bytes. The Scan page alone sends `Permissions-Policy: camera=(self)`; the content security
+  policy is unchanged. The demonstration seed prints labels for two accessions and one reprint, at the
+  default size.
+
+  </details>
+
 - **Security:** Django security release and tooling updates (2026-12-08)
 
   The bundled Django is now 5.2.20, a security release. Deployers should update to this version.
