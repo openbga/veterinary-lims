@@ -577,8 +577,8 @@ def test_demo_sign_in_announcement_names_the_catalog_maintenance_role(client, mo
     lines = dict(
         line.split("**: ", 1) for line in notice.body.splitlines() if line.startswith("**")
     )
-    # Joined with the accessions item: the catalog's maintenance role is still named.
-    assert lines["**demo_supervisor"].endswith("units, tests, choice lists and accessions")
+    # Joined with the accessions and code maps items: the catalog's maintenance role is still named.
+    assert lines["**demo_supervisor"].endswith("units, tests, choice lists, accessions and code maps")
     for account in ("demo_technologist", "demo_pathologist", "demo_billing"):
         assert lines[f"**{account}"].endswith(
             "reads client organizations, reference data and accessions"
@@ -586,4 +586,4 @@ def test_demo_sign_in_announcement_names_the_catalog_maintenance_role(client, mo
     assert "**demo_admin" not in lines
     login = client.get(reverse("account_login"))
     assert login.status_code == 200
-    assert b"units, tests, choice lists and accessions" in login.content
+    assert b"units, tests, choice lists, accessions and code maps" in login.content
