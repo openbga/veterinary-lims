@@ -2,22 +2,36 @@
 checks its role on that reading, refuses an isolation stricter than READ COMMITTED, and records an
 attributed audit event in the same transaction.
 
-Lock order: the acting account (accounts.acting.holding), then the label size row (FOR SHARE when
-printing, FOR UPDATE when setting it). Nothing else is locked: a print reads the accession and its
-specimens through accessions.specimen_selectors in one statement, without a lock, and its rows name
-them without a foreign key constraint (labels.models), so a print never waits for, and never holds
-up, a change to a specimen or an accession, and no service of another app waits for anything a
-print holds. The specimen services' own order (accessions.specimens) is untouched.
+Lock order of a print, after the accessions app's own (accessions.specimens: the acting account, the
+accession, its specimens, then the reference records they name):
 
-What a print decides from the specimens (that each is on the accession, is not rejected, and its
-accession is not cancelled; what its label says) is read in that one statement, at READ
-COMMITTED, as the specimens stand when it runs. A cancellation or a rejection committed a moment
-later does not undo a print already made; the print record keeps when it was made.
+1. the acting account (accounts.acting.holding);
+2. the label size's lock (SIZE_LOCK) shared, then its row FOR SHARE when one was saved: setting
+   the size takes the lock exclusive, so a save, the first included, waits for a print under way
+   and a print for a save, without a print ever writing the size row;
+3. the accession FOR SHARE: a cancellation or a correction of it, and every specimen change,
+   takes it FOR UPDATE first, so none runs while a print decides, and two prints go ahead together;
+4. the chosen specimens FOR SHARE, in id order;
+5. their animals FOR SHARE (a rename takes the animal FOR UPDATE and nothing of accessions or
+   labels);
+6. their specimen types FOR SHARE (the catalog's last step, as a specimen change takes it).
+
+Under those locks the print reads the accession and the chosen specimens with their animals and
+types again, in one statement (accessions.specimen_selectors), and decides from that reading: each
+is on the accession, is not rejected, its accession is not cancelled, and its label says what the
+page showed. The PDF is drawn from that reading inside the same transaction, before the print and
+its audit event are recorded, so a rejection, a cancellation, a rename or a size committed first
+means no label and no record, and one that commits later waits for the print and comes after it in
+the history. A setting of the label size takes the acting account, the size's lock exclusive, the
+size row FOR UPDATE (made at the default when there is none), then the accession numbering's
+settings row FOR SHARE (the prefix the size must hold).
 
 A print page carries a signed claim (`shown`, django.core.signing) of what it showed: the
-accession, the label size's revision and each specimen's revision. The claim is required, and a
-print whose claim differs from what it reads (the size changed, a specimen was decided or
-corrected) is refused, with no label drawn and nothing saved: the person reviews the page again.
+accession, the label size's revision, each specimen's revision and a digest of each label's text
+(the identifier, the animal and the specimen type as drawn, and whether a name was left out). The
+claim is required, and a print whose claim differs from what it reads under its locks (the size
+changed, a specimen was decided or corrected, an animal or a type renamed) is refused, with no
+label drawn and nothing saved: the person reviews the page again.
 
 Arguments are typed at this boundary: a revision and a number of copies are whole numbers, a size
 a Decimal, an accession or a specimen its whole-number id or the record, and the specimens are an
@@ -29,6 +43,8 @@ specimen into the laboratory's work; these take no tests. The scan page still op
 their pages say why they took none.
 """
 
+import hashlib
+from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation
 
 from django.core import signing
@@ -37,9 +53,12 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from accessions.models import Accession, Status
+from accessions.numbering import held_prefix
 from accessions.specimen_models import Decision, Specimen
 from accessions.specimen_selectors import accession_specimens
 from accounts.acting import holding
+from animals.models import Animal
+from catalog.models import SpecimenType
 from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
@@ -66,10 +85,17 @@ ISOLATION = (
     "stricter level the reading could come from before the change it waited for."
 )
 CLAIM_SALT = "labels.print"
+# The label size's advisory lock (PostgreSQL's two-key form; accounts.acting, core.demo and the
+# others use 19554 to 19561).
+SIZE_LOCK = (19562, 0)
 SHOWN_MISSING = "Reload the page: it did not say what it showed. Nothing was printed."
 SIZE_CHANGED = (
     "The label size changed to {size} since this page was drawn. Review the labels and print "
     "again; nothing was printed."
+)
+TEXT_CHANGED = (
+    "What a label says changed since this page was drawn ({codes}): an animal or a specimen type "
+    "was renamed. Review the labels and print again; nothing was printed."
 )
 SPECIMENS_CHANGED = (
     "A specimen changed since this page was drawn ({codes}). Review the labels and print again; "
@@ -148,7 +174,7 @@ def normal_size(value, name):
 def _specimen_ids(values):
     """The chosen specimens, read once: whole-number ids or Specimen records, each kept once in the
     order given."""
-    if isinstance(values, str | bytes) or values is None:
+    if isinstance(values, str | bytes) or not isinstance(values, Iterable):
         raise ValidationError({"specimens": NONE_CHOSEN})
     chosen = []
     for value in values:
@@ -193,8 +219,19 @@ def stock_of(row):
     return Stock(row.width_mm, row.height_mm)
 
 
+def _hold_size(*, shared):
+    """Take the label size's lock (SIZE_LOCK) until the transaction ends: shared to print,
+    exclusive to set the size. It stands for the size whether or not its row was ever saved, so a
+    first save waits for a print under way, and a print for a save."""
+    function = "pg_advisory_xact_lock_shared" if shared else "pg_advisory_xact_lock"
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT {function}(%s, %s)", list(SIZE_LOCK))
+
+
 def _shared_settings():
-    """The label size held FOR SHARE and read under that lock, or the default never saved."""
+    """The label size, read under its lock held shared (and its row, when saved, FOR SHARE), or
+    the default never saved."""
+    _hold_size(shared=True)
     share_lock(LabelSettings, [SETTINGS_ID])
     return label_settings()
 
@@ -218,8 +255,9 @@ def _size_state(row):
 
 @transaction.atomic
 def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
-    """Set the laboratory's label size (millimetres, landscape, large enough for the codes and the
-    identifier of a long specimen identifier). `expected_revision` is the revision the form showed
+    """Set the laboratory's label size (millimetres, landscape, large enough for both codes and the
+    identifier's line of the longest identifier the laboratory's numbering gives with its prefix
+    now: labels.layout.check_stock). `expected_revision` is the revision the form showed
     (0 for the default never saved). A reason is required; a change that changes nothing is
     refused. Labels already printed keep the size they were printed at."""
     require_label_size_keeper(actor)  # who asks, before anything else
@@ -240,6 +278,7 @@ def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
     with holding(actor) as current:
         current = _held(current, require_label_size_keeper)
         _require_read_committed()
+        _hold_size(shared=False)
         _ensure_settings_row()
         row = LabelSettings.objects.select_for_update().get(pk=SETTINGS_ID)
         if row.revision != expected_revision:
@@ -249,7 +288,9 @@ def update_label_size(*, actor, expected_revision, width_mm, height_mm, reason):
         if height > width:
             raise ValidationError({"height_mm": LANDSCAPE})
         try:
-            check_stock(Stock(width, height))
+            # The longest identifier of the laboratory's numbering as it stands, its prefix held
+            # FOR SHARE (accessions.numbering.held_prefix) after the size row.
+            check_stock(Stock(width, height), held_prefix())
         except LabelTooSmall as exc:
             raise ValidationError(str(exc)) from None
         before = _size_state(row)  # the default when never saved
@@ -279,14 +320,29 @@ def printable_problem(specimen):
     return None
 
 
+def text_digest(label):
+    """A digest of what `label` (a LabelContent) says, as the page shows it and the PDF draws it."""
+    parts = (
+        label.code,
+        label.animal,
+        label.specimen_type,
+        "name left out" if label.name_left_out else "",
+        "type left out" if label.type_left_out else "",
+    )
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:32]
+
+
 def print_claim(accession, specimens, settings_row):
-    """The signed claim a print page carries: the accession, the label size's revision and the
-    revision of each specimen it showed."""
+    """The signed claim a print page carries: the accession, the label size's revision, and the
+    revision of each specimen it showed with a digest of what its label says (labels.content),
+    computed from the very objects the page draws."""
+    specimens = list(specimens)
     return signing.dumps(
         {
             "accession": accession.pk,
             "size": settings_row.revision,
             "specimens": {str(specimen.pk): specimen.revision for specimen in specimens},
+            "text": {str(specimen.pk): text_digest(content(specimen)) for specimen in specimens},
         },
         salt=CLAIM_SALT,
         compress=True,
@@ -304,7 +360,28 @@ def _claim(shown, accession_id):
         raise ValidationError(SHOWN_MISSING)
     if not isinstance(claim.get("specimens"), dict) or type(claim.get("size")) is not int:
         raise ValidationError(SHOWN_MISSING)
+    if not isinstance(claim.get("text"), dict):
+        raise ValidationError(SHOWN_MISSING)
     return claim
+
+
+def _held_specimens(accession_id, chosen):
+    """The chosen specimens of the accession, read with their accession, animals and types after
+    taking locks 3 to 6 of the print's order (see the module), in their order on the accession."""
+    if not share_lock(Accession, [accession_id]):
+        raise ValidationError(NO_ACCESSION)
+    # A specimen never moves to another accession (accessions' rules): which of the chosen are
+    # this accession's is read before their locks.
+    mine = Specimen.objects.filter(pk__in=chosen, accession_id=accession_id)
+    if len(share_lock(Specimen, mine.values_list("pk", flat=True))) != len(chosen):
+        raise ValidationError({"specimens": NOT_ON_ACCESSION})
+    # Read with the specimens held: a correction of a specimen's type waits for the print.
+    held = list(mine.values_list("subject__animal_id", "specimen_type_id"))
+    animals, types = {animal for animal, _ in held}, {kind for _, kind in held}
+    share_lock(Animal, animals)
+    share_lock(SpecimenType, types)
+    # Read once more under every lock: what the print decides from and draws.
+    return list(accession_specimens(accession_id).filter(pk__in=chosen))
 
 
 def _audited(label_print, items, accession):
@@ -343,16 +420,7 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
         settings_row = _shared_settings()
         if settings_row.revision != claim["size"]:
             raise ValidationError(SIZE_CHANGED.format(size=stock_of(settings_row).text))
-        # One statement: the accession and the chosen specimens as they stand, unlocked.
-        found = {
-            specimen.pk: specimen
-            for specimen in accession_specimens(accession_id).filter(pk__in=chosen)
-        }
-        if not found and not Accession.objects.filter(pk=accession_id).exists():
-            raise ValidationError(NO_ACCESSION)
-        if len(found) != len(chosen):
-            raise ValidationError({"specimens": NOT_ON_ACCESSION})
-        ordered = sorted(found.values(), key=lambda specimen: specimen.sequence)
+        ordered = _held_specimens(accession_id, chosen)
         changed = [
             specimen.code
             for specimen in ordered
@@ -366,8 +434,17 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
         rejected = [specimen.code for specimen in ordered if specimen.decision == Decision.REJECTED]
         if rejected:
             raise ValidationError({"specimens": REJECTED.format(codes=", ".join(rejected))})
-        stock = stock_of(settings_row)
         labels = [content(specimen) for specimen in ordered]
+        renamed = [
+            label.code
+            for label in labels
+            if claim["text"].get(str(label.specimen_id)) != text_digest(label)
+        ]
+        if renamed:
+            raise ValidationError(TEXT_CHANGED.format(codes=", ".join(renamed)))
+        stock = stock_of(settings_row)
+        # Drawn under the locks, from the reading decided on, before anything is recorded: a label
+        # that does not fit records nothing.
         try:
             document = render.pdf(
                 labels, stock, copies=copies, title=f"Specimen labels {accession.number}"
@@ -379,6 +456,7 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
             printed_by=current,
             printed_at=timezone.now(),
             copies=copies,
+            specimen_count=len(labels),
             width_mm=stock.width,
             height_mm=stock.height,
         )

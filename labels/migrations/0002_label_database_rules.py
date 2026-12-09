@@ -2,7 +2,11 @@
 
 A print and its printed specimens are kept as recorded: never changed, never deleted. A print names
 an accession that exists; each printed specimen is a specimen of its print's accession and carries
-that specimen's own identifier. These rows name accessions and specimens without a foreign key
+that specimen's own identifier. A print's specimens are fixed when it is recorded: it names how
+many it has (specimen_count); each printed specimen takes the place after one already taken (or
+the first), up to that number; and a print refers to its printed specimen in the last place (a foreign key checked when
+the transaction commits), so a print is committed only with every place filled, and nothing can be
+added to it afterwards. These rows name accessions and specimens without a foreign key
 constraint (labels.models), so the rules read those rows without locking them: a specimen and an
 accession are never deleted and never change their accession or identifier (the accessions app's
 own rules), so what the read finds stays true. Like the accessions app's rules, these refuse at an
@@ -40,7 +44,8 @@ BEGIN
                 USING ERRCODE = 'foreign_key_violation';
         END IF;
     ELSE
-        SELECT specimen.accession_id, specimen.code, printed.accession_id AS print_accession_id
+        SELECT specimen.accession_id, specimen.code, printed.accession_id AS print_accession_id,
+                printed.specimen_count
             INTO held
             FROM accessions_specimen AS specimen, labels_labelprint AS printed
             WHERE specimen.id = NEW.specimen_id AND printed.id = NEW.label_print_id;
@@ -50,6 +55,16 @@ BEGIN
         THEN
             RAISE EXCEPTION 'A printed specimen is a specimen of its print''s accession, with that '
                 'specimen''s own identifier.' USING ERRCODE = 'foreign_key_violation';
+        END IF;
+        IF NEW.position > held.specimen_count
+            OR (NEW.position > 1 AND NOT EXISTS (
+                SELECT 1 FROM labels_printedspecimen
+                WHERE label_print_id = NEW.label_print_id AND position = NEW.position - 1
+            ))
+        THEN
+            RAISE EXCEPTION 'A print''s specimens are fixed when it is recorded: each takes the '
+                'place after the one before it, up to the number of specimens it names.'
+                USING ERRCODE = 'check_violation';
         END IF;
     END IF;
     RETURN NEW;
@@ -62,6 +77,10 @@ CREATE TRIGGER labels_printedspecimen_rules
     BEFORE INSERT OR UPDATE OR DELETE ON labels_printedspecimen
     FOR EACH ROW EXECUTE FUNCTION labels_print_rules();
 
+ALTER TABLE labels_labelprint ADD CONSTRAINT labelprint_items_complete
+    FOREIGN KEY (id, specimen_count) REFERENCES labels_printedspecimen (label_print_id, position)
+    DEFERRABLE INITIALLY DEFERRED;
+
 CREATE FUNCTION labels_settings_is_kept() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'The label size is kept, never deleted.' USING ERRCODE = 'check_violation';
@@ -72,6 +91,7 @@ CREATE TRIGGER labels_labelsettings_is_kept
     FOR EACH ROW EXECUTE FUNCTION labels_settings_is_kept();
 """
 DROP = """
+ALTER TABLE labels_labelprint DROP CONSTRAINT IF EXISTS labelprint_items_complete;
 DROP TRIGGER IF EXISTS labels_labelsettings_is_kept ON labels_labelsettings;
 DROP FUNCTION IF EXISTS labels_settings_is_kept();
 DROP TRIGGER IF EXISTS labels_printedspecimen_rules ON labels_printedspecimen;

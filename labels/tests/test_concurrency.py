@@ -22,6 +22,10 @@ from accessions.services import cancel_accession
 from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import add_specimen, correct_specimen, decide_specimen
+from animals.models import Animal
+from animals.services import update_animal
+from catalog.models import SpecimenType
+from catalog.services import update_specimen_type
 from core.models import AuditEvent
 from labels.models import LabelPrint, LabelSettings, PrintedSpecimen
 from labels.services import (
@@ -150,12 +154,15 @@ def test_many_prints_at_once_never_deadlock(make_user, add, accession):
 # --- A print against a change to a specimen -----------------------------------------------------
 
 
-def test_a_print_does_not_wait_for_a_specimen_decision_under_way_and_goes_ahead_on_the_old_claim(
+# Ruled (L01): a print decides under the accession's lock and its specimens', so it waits for a
+# specimen decision under way and is then refused as changed (before, it went ahead on the old
+# claim).
+def test_a_print_waits_for_a_specimen_decision_under_way_and_is_then_refused_as_changed(
     add, accession, cs, tech
 ):
     specimen = add()
     shown = claim_of(accession)
-    deciding, release = threading.Event(), threading.Event()
+    deciding, release, pids = threading.Event(), threading.Event(), {}
 
     def decide():
         with transaction.atomic():
@@ -168,21 +175,74 @@ def test_a_print_does_not_wait_for_a_specimen_decision_under_way_and_goes_ahead_
             deciding.set()
             assert release.wait(WAIT)
 
+    def print_():
+        pids["print"] = backend_pid()
+        return refusal(lambda: printing(cs, accession, [specimen], shown))
+
     with ThreadPoolExecutor(2) as pool:
         decision = in_thread(pool, decide)
         assert deciding.wait(WAIT)
+        printed = in_thread(pool, print_)
         try:
-            # The print reads the specimen as it stands (not decided yet) and waits for nothing.
-            printed = in_thread(pool, lambda: printing(cs, accession, [specimen], shown))
-            assert printed.result(WAIT)[0].pk
+            assert waiting_on_a_lock(wait_for(pids, "print")), "the print did not wait"
         finally:
             release.set()
         decision.result(WAIT)
-    assert LabelPrint.objects.count() == 1
-    # The decision is committed now: the same claim is stale.
-    with pytest.raises(ValidationError) as exc:
-        printing(cs, accession, [specimen], shown)
-    assert specimen.code in exc.value.messages[0]
+        refused = printed.result(WAIT)
+    assert refused is not None and specimen.code in refused[0]
+    assert refused[0].startswith("A specimen changed")
+    assert not LabelPrint.objects.exists()
+
+
+# Ruled (L01): a rejection or a cancellation waits for a print under way, which is recorded first.
+@pytest.mark.parametrize("change", ["reject", "cancel"])
+def test_a_rejection_or_cancellation_waits_for_a_print_under_way_and_comes_after_it(
+    add, accession, cs, sup, leaked, change
+):
+    specimen = add()
+    shown = claim_of(accession)
+    reason = leaked
+    printed, release, pids = threading.Event(), threading.Event(), {}
+
+    def print_():
+        with transaction.atomic():
+            printing(cs, accession, [specimen], shown)
+            printed.set()
+            assert release.wait(WAIT)
+
+    def alter():
+        pids["change"] = backend_pid()
+        if change == "cancel":
+            return cancel_accession(
+                actor=sup,
+                accession_id=accession.pk,
+                expected_revision=Accession.objects.get(pk=accession.pk).revision,
+                reason="Duplicate",
+            )
+        return decide_specimen(
+            actor=sup,
+            specimen_id=specimen.pk,
+            expected_revision=specimen.revision,
+            decision="rejected",
+            rejection_reason=reason.pk,
+            reason_shown=reason.label,
+            rejection_note="Leaking",
+        )
+
+    with ThreadPoolExecutor(2) as pool:
+        printing_ = in_thread(pool, print_)
+        assert printed.wait(WAIT)
+        altered = in_thread(pool, alter)
+        try:
+            assert waiting_on_a_lock(wait_for(pids, "change")), "the change did not wait"
+        finally:
+            release.set()
+        printing_.result(WAIT)
+        altered.result(WAIT)
+    action = "accession.cancelled" if change == "cancel" else "specimen.decided"
+    assert LabelPrint.objects.get().printed_at <= AuditEvent.objects.get(action=action).occurred_at
+    with pytest.raises(ValidationError):  # and no label after it
+        printing(cs, accession, [specimen], claim_of(accession))
     assert LabelPrint.objects.count() == 1
 
 
@@ -306,10 +366,13 @@ def test_a_size_save_waits_for_a_print_under_way_which_keeps_the_size_it_read(
     assert LabelSettings.objects.get().width_mm == 60
 
 
-def test_a_first_size_save_does_not_wait_for_a_print_of_the_default_size(add, accession, cs, sup):
+# Ruled (L02): the label size has a lock of its own (labels.services.SIZE_LOCK) whether or not its
+# row was saved: a first size save waits for a print of the default size, which keeps the default
+# (the save went ahead before).
+def test_a_first_size_save_waits_for_a_print_of_the_default_size(add, accession, cs, sup):
     specimen = add()
     shown = claim_of(accession)  # the default size, revision 0: no row yet
-    printed, release = threading.Event(), threading.Event()
+    printed, release, pids = threading.Event(), threading.Event(), {}
 
     def print_():
         with transaction.atomic():
@@ -317,16 +380,22 @@ def test_a_first_size_save_does_not_wait_for_a_print_of_the_default_size(add, ac
             printed.set()
             assert release.wait(WAIT)
 
+    def save():
+        pids["save"] = backend_pid()
+        return sizing(sup, 0, "57").revision
+
     with ThreadPoolExecutor(2) as pool:
         printing_ = in_thread(pool, print_)
         assert printed.wait(WAIT)
+        saving = in_thread(pool, save)
         try:
-            saving = in_thread(pool, lambda: sizing(sup, 0, "57").revision)
-            assert saving.result(WAIT) == 1
+            assert waiting_on_a_lock(wait_for(pids, "save")), "the save did not wait"
         finally:
             release.set()
         printing_.result(WAIT)
-    assert LabelPrint.objects.count() == 1
+        assert saving.result(WAIT) == 1
+    stored = LabelPrint.objects.get()
+    assert (str(stored.width_mm), str(stored.height_mm)) == ("50.8", "25.4")
     with pytest.raises(ValidationError) as exc:  # the old claim is stale now
         printing(cs, accession, [specimen], shown)
     assert "size changed" in exc.value.messages[0]
@@ -551,6 +620,26 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
             created = new_accession()
             with lock:
                 pool_ids.append(created)
+        elif kind == "rename":
+            # A print holds the animal and the specimen type FOR SHARE (L01, L04): renames of both.
+            if rng.random() < 0.5:
+                animal = Animal.objects.get(pk=rex.pk)
+                update_animal(
+                    actor=cs,
+                    animal_id=animal.pk,
+                    expected_revision=animal.revision,
+                    reason="Synthetic rename",
+                    name=rng.choice(["Rex", "Rexford"]),
+                )
+            else:
+                kind_of = SpecimenType.objects.get(pk=rng.choice(types).pk)
+                update_specimen_type(
+                    actor=keepers[0],
+                    specimen_type_id=kind_of.pk,
+                    expected_revision=kind_of.revision,
+                    reason="Synthetic rename",
+                    name=rng.choice([f"{kind_of.code} sample", f"{kind_of.code} tube"]),
+                )
 
     def worker(seed, kinds):
         rng = random.Random(seed)
@@ -584,6 +673,7 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
         ("print", "print", "cancel", "receive"),
         ("size", "correct", "decide"),
         ("print", "receive", "size"),
+        ("print", "rename", "decide"),  # Ruled (L01): renames under way against prints
     ]
     with ThreadPoolExecutor(len(plans)) as executor:
         futures = [in_thread(executor, lambda s=s, k=k: worker(s, k)) for s, k in enumerate(plans)]

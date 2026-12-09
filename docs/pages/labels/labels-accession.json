@@ -125,7 +125,7 @@
     {
       "title": "Names the label font cannot draw",
       "paragraphs": [
-        "Labels use DejaVu Sans Condensed. It draws Latin letters with their accents, Greek, Cyrillic, Armenian and Georgian. A name it cannot draw as written is not printed. The Printed differently notice lists the label before you print, and the label carries the animal's number instead of the animal's name, or the specimen type's code instead of its name. A label never shows a blank box or a question mark.",
+        "Labels use DejaVu Sans Condensed. It draws Latin letters with their accents, Greek, Cyrillic, Armenian and Georgian. A name it cannot draw as written is not printed. The Printed differently notice lists the label before you print, and the label carries the animal's number instead of the animal's name, or the specimen type's code instead of its name. A label never shows a blank box or a question mark. Invisible formatting characters (joiners, variation selectors) and an accent with no letter before it are treated the same way. Spaces other than the ordinary space, such as an em space, are printed as typed.",
         "Not drawn as written: names in a right-to-left script such as Hebrew or Arabic; names in a script the font lacks, such as Chinese, Japanese, Korean, the Indic scripts or Thai; and names that contain an invisible formatting or control character. The identifier, the animal's number and the type's code are letters, digits and hyphens, which the font always draws."
       ]
     },
@@ -154,7 +154,7 @@
       "items": [
         {
           "label": "The page changed since it was drawn",
-          "description": "Each page carries what it showed: the label size and each specimen as they stood. If the size changed, the message says The label size changed to the new size since this page was drawn. Review the labels and print again; nothing was printed. If a specimen was decided or corrected, it says A specimen changed since this page was drawn, naming its identifier, with the same advice. The page then reloads as it stands now, with your ticks and copies kept, and nothing is printed or recorded."
+          "description": "Each page carries what it showed: the label size and each specimen as they stood. If the size changed, the message says The label size changed to the new size since this page was drawn. Review the labels and print again; nothing was printed. If a specimen was decided or corrected, it says A specimen changed since this page was drawn, naming its identifier, with the same advice. If an animal or a specimen type was renamed, so that a label would say something other than the page showed, it says What a label says changed since this page was drawn, naming the identifiers. A rejection, a cancellation or a rename that someone saves while a print is under way waits for the print and comes after it in the history. The page then reloads as it stands now, with your ticks and copies kept, and nothing is printed or recorded."
         },
         {
           "label": "A specimen that no longer takes a label",

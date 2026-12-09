@@ -246,20 +246,24 @@ def label_size(request):
             messages.success(request, f"Label size saved: {stock_of(saved).text}.")
             # Away from the form, as the other settings forms do: the dialog closes.
             return redirect("dashboard")
-    return render(
-        request,
-        "labels/size_form.html",
-        {
-            "page_title": "Label size",
-            "submit_label": "Save label size",
-            "form": form,
-            "stock": stock_of(row),
-            "size_saved": bool(row.revision),
-            "roles": SIZE_ROLES,
-            "crumbs": [("Label size", None)],
-            "cancel_url": reverse("dashboard"),
-        },
-    )
+    # Drawn in one transaction with taking back typing kept when a session limit ended the
+    # session (accounts.kept, `keep`); the form posts the revision it was typed against.
+    with transaction.atomic():
+        return render(
+            request,
+            "labels/size_form.html",
+            {
+                "page_title": "Label size",
+                "submit_label": "Save label size",
+                "form": form,
+                "stock": stock_of(row),
+                "size_saved": bool(row.revision),
+                "roles": SIZE_ROLES,
+                "crumbs": [("Label size", None)],
+                "cancel_url": reverse("dashboard"),
+                "keep": "labels-size",
+            },
+        )
 
 
 # --- Scan -----------------------------------------------------------------------------------------

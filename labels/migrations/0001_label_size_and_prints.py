@@ -61,6 +61,15 @@ class Migration(migrations.Migration):
                         default=1, help_text="From 1 to 10.", verbose_name="Copies of each label"
                     ),
                 ),
+                (
+                    "specimen_count",
+                    models.PositiveSmallIntegerField(
+                        editable=False,
+                        help_text="How many specimens the print names: its printed specimens are "
+                        "these, fixed when it is recorded (migration 0002's rules).",
+                        verbose_name="Specimens",
+                    ),
+                ),
                 ("width_mm", models.DecimalField(decimal_places=1, editable=False, max_digits=4)),
                 ("height_mm", models.DecimalField(decimal_places=1, editable=False, max_digits=4)),
                 (
@@ -181,6 +190,13 @@ class Migration(migrations.Migration):
                 condition=models.Q(("copies__gte", 1), ("copies__lte", 10)),
                 name="labelprint_copies_range",
                 violation_error_message="Print from 1 to 10 copies of each label.",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="labelprint",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("specimen_count__gte", 1), ("specimen_count__lte", 200)),
+                name="labelprint_specimen_count_range",
             ),
         ),
         migrations.AddConstraint(

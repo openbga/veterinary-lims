@@ -6,15 +6,18 @@ labels are 2 x 1 inches (50.8 x 25.4 mm), a common tube label in United States l
 
 A print (LabelPrint) records who printed labels for which specimens of one accession, when, at
 what size and how many copies of each; its items (PrintedSpecimen) name each specimen and the
-identifier printed. The PDF is drawn on request from the specimens as they stand and is not kept
+identifier printed. The PDF is drawn on request, from the specimens as the print read them under
+its locks, and is not kept
 (labels.render); the print record and its audit event say what was asked for. A first print and a
 reprint are the same record: how many times a specimen's labels were printed is counted from them.
 
-The print record reads specimens and accessions and names them, but holds no lock on them and no
-foreign key constraint to them (a foreign key check would lock their rows FOR KEY SHARE): the
-database rules of migration 0002 check, by reading, that each named specimen exists, belongs to the
-print's accession and carries the identifier printed. A specimen and an accession are never deleted
-and keep their identifiers (accessions' own rules), so that reading stays true. Every row here is
+The print record names specimens and accessions without a foreign key constraint to them (the
+print service holds them FOR SHARE while it decides, labels.services; a constraint would add its
+own FOR KEY SHARE checks on every insert): the database rules of migration 0002 check, by reading,
+that each named specimen exists, belongs to the print's accession and carries the identifier
+printed, and that a print's specimens are the number it names, fixed when it is recorded. A
+specimen and an accession are never deleted and keep their identifiers (accessions' own rules), so
+that reading stays true. Every row here is
 kept: a print is never changed or deleted, and the label size row keeps its id.
 """
 
@@ -98,6 +101,12 @@ class LabelPrint(models.Model):
     copies = models.PositiveSmallIntegerField(
         "Copies of each label", default=1, help_text=f"From 1 to {MAX_COPIES}."
     )
+    specimen_count = models.PositiveSmallIntegerField(
+        "Specimens",
+        editable=False,
+        help_text="How many specimens the print names: its printed specimens are these, fixed when "
+        "it is recorded (migration 0002's rules).",
+    )
     width_mm = models.DecimalField(max_digits=4, decimal_places=1, editable=False)
     height_mm = models.DecimalField(max_digits=4, decimal_places=1, editable=False)
 
@@ -108,6 +117,10 @@ class LabelPrint(models.Model):
                 condition=Q(copies__gte=1, copies__lte=MAX_COPIES),
                 name="labelprint_copies_range",
                 violation_error_message=f"Print from 1 to {MAX_COPIES} copies of each label.",
+            ),
+            models.CheckConstraint(
+                condition=Q(specimen_count__gte=1, specimen_count__lte=MAX_LABELS),
+                name="labelprint_specimen_count_range",
             ),
             models.CheckConstraint(
                 condition=Q(

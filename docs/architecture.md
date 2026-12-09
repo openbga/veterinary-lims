@@ -920,15 +920,33 @@ labels give the same bytes. Text a font cannot draw as written is decided by one
 (`labels.fonts.drawable`); the label prints the animal's number or the type's code in its place. A
 rejected specimen and the specimens of a cancelled accession take no label.
 
-A print holds the acting account and the label size row FOR SHARE (setting the size takes it FOR
-UPDATE) and nothing else: it reads the accession and the chosen specimens through
-`accessions.specimen_selectors` in one statement without a lock, and its rows name them without a
-foreign key constraint, so it never waits for or holds up a specimen or accession change. The print
-page carries a signed claim of the size's revision and each specimen's revision; on a difference no
-label is printed and nothing is recorded. Triggers in `labels/migrations/0002_label_database_rules.py` keep prints as recorded (no
-update, no deletion), check by reading that each printed specimen belongs to the print's accession
-and carries its identifier, keep the size row, and refuse at a stricter isolation. Reversing either
-labels migration is refused while any label record or audit event of one exists.
+A print takes its locks after the accessions app's order: the acting account; the label size's
+advisory lock shared, then its row FOR SHARE when one was saved (setting the size takes the lock
+exclusive, so a save, the first included, waits for a print under way; then the row FOR UPDATE and
+the accession numbering's settings FOR SHARE for the prefix the size must hold); the accession FOR SHARE (a cancellation, a correction and every
+specimen change take it FOR UPDATE first, so none runs while a print decides, and two prints go
+ahead together); the chosen specimens, their animals and their specimen types FOR SHARE. Under those
+locks it reads the accession and the specimens with their animals and types again in one statement,
+decides (on the accession, not rejected, accession not cancelled, the text the page showed), draws
+the PDF from that reading and records the print and its audit event in the same transaction: a
+rejection, cancellation, rename or size committed first means no label and no record, and one that
+commits later comes after the print in the history. The print page carries a signed claim of the
+size's revision, each specimen's revision and a digest of each label's text, computed from the
+objects the page draws; on a difference no label is printed and nothing is recorded. A print names
+how many specimens it has; in `labels/migrations/0002_label_database_rules.py` each printed
+specimen must take the next place of its print up to that number, and a print refers to its item in
+the last place through a foreign key checked at commit, so a print commits only complete and
+nothing can be added to it afterwards. They also keep prints as recorded (no update, no
+deletion), check by reading that each printed specimen belongs to the print's accession and carries
+its identifier, keep the size row, and refuse at a stricter isolation. Reversing either labels
+migration is refused while any label record or audit event of one exists.
+
+Both codes are drawn in whole dots of a 203 dpi printer on its dot grid (`labels.layout.DOT`): a
+barcode module of two or three dots, a QR code module of two or more. A size is saved only when the
+codes and identifier line of the longest identifier the laboratory's numbering gives with its
+current prefix fit; the tests read both codes back at 203 dpi at the smallest such size. The PDF's
+bytes depend on nothing of the host (ReportLab's invariant date is set whatever
+`SOURCE_DATE_EPOCH` says), and the text is clipped to its box beside the QR code's quiet zone.
 
 The Scan page (`labels.views.scan`) treats scanned text as untrusted: it trims the spaces around it,
 looks the identifier up exactly, opens the specimen's page by its id, and gives one answer for

@@ -1,6 +1,8 @@
 """Forms of the label pages: printing an accession's labels, setting the label size, and the scan
 box. The services check everything again (labels.services); these turn typed text into values."""
 
+from decimal import Decimal, InvalidOperation
+
 from django import forms
 
 from core.forms import REASON_HELP, GroupedForm, StyledForm
@@ -53,7 +55,27 @@ class PrintForm(StyledForm, forms.Form):
         return {str(value) for value in self.data.getlist(self.add_prefix("specimens"))}
 
 
+class TenthsField(forms.DecimalField):
+    """Millimetres to a tenth: 57.20 is 57.2, as labels.services.normal_size reads it; a value more
+    precise than a tenth stays as typed and is refused there."""
+
+    def to_python(self, value):
+        number = super().to_python(value)
+        if number is None or not number.is_finite():
+            return number
+        try:
+            tenths = number.quantize(Decimal("0.1"))
+        except InvalidOperation:
+            return number
+        return tenths if tenths == number else number
+
+
 class LabelSizeForm(GroupedForm, StyledForm, forms.ModelForm):
+    """The label size. Typing kept when a session limit ends the session is given back with the
+    revision it was typed against (accounts.kept, kept_revision), so its save is checked against
+    the size as it stood then."""
+
+    kept_revision = "expected_revision"
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
         label="Reason for change", help_text=SIZE_REASON, widget=forms.Textarea(attrs={"rows": 2})
@@ -67,6 +89,7 @@ class LabelSizeForm(GroupedForm, StyledForm, forms.ModelForm):
     class Meta:
         model = LabelSettings
         fields = ["width_mm", "height_mm"]
+        field_classes = {"width_mm": TenthsField, "height_mm": TenthsField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
