@@ -6,7 +6,7 @@
   ],
   "title": "Site form",
   "purpose": "Add a site of a client organization, such as a clinic, farm, office or collection site, or change its details, internal instructions and whether it is active.",
-  "summary": "Add a site of a client organization or change one. Sites let you narrow a portal account's access and say which contacts serve where.",
+  "summary": "Add a site of a client organization or change one. Sites let you narrow a portal account's access and say which contacts serve where. A farm, ranch or premises can carry its premises numbers.",
   "tasks": [
     {
       "title": "Add a site",
@@ -20,6 +20,14 @@
       "steps": [
         "Open the organization and select the site's name in the [[Sites]] panel.",
         "Change the details, write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Record a premises' numbers",
+      "steps": [
+        "Choose the [[Kind]] Farm, ranch or premises.",
+        "Enter the [[Premises identification number (PIN)]] and, if the State issues one, the [[Location identifier (LID)]].",
+        "Select [[Add site]] or [[Save changes]]. The numbers are checked for their form only, not looked up."
       ]
     },
     {
@@ -39,14 +47,14 @@
     "Only Laboratory supervisors, Client services staff and Administrators can open this form.",
     "Internal instructions are for laboratory staff. The client never sees them.",
     "An inactive site is no longer offered when you set portal access or choose the sites a contact serves. Existing choices stay.",
-    "A site code, when given, must be unique within the organization, whatever its capitals.",
+    "A site code is unique within the organization. A premises number or location identifier is unique among its active sites. Two organizations may record the same premises.",
     "If someone else changed the site after you opened the form, saving is refused. Reload and review first."
   ],
   "sections": [
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Site, Address and phone, Instructions and, when editing, Status and Change record. Surrounding spaces are removed from the code, name, phone, city and ZIP code before saving."
+        "The form is grouped as Site, Address and phone, Premises numbers, Instructions and, when editing, Status and Change record. Surrounding spaces are removed from the code, name, phone, city and ZIP code before saving."
       ],
       "items": [
         {
@@ -59,7 +67,7 @@
         },
         {
           "label": "Kind",
-          "description": "Clinic or hospital, Farm, ranch or premises, Office, Facility or department, Field or collection site, or Other. Office is the default."
+          "description": "Clinic or hospital, Farm, ranch or premises, Office, Facility or department, Field or collection site, or Other. Office is the default. Choosing any kind but Farm, ranch or premises while a premises number is entered is refused with Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind. Clear the numbers first to change the kind of a premises."
         },
         {
           "label": "Street address, Suite, building or PO box",
@@ -74,6 +82,14 @@
           "description": "Optional, up to 40 characters, shown as entered. On the organization's page it places a call on a phone."
         },
         {
+          "label": "Premises identification number (PIN)",
+          "description": "Optional, and only for a site of kind Farm, ranch or premises. Seven letters and digits, the last a check character, as the animal health authority assigned it. Surrounding spaces are removed and the number is saved in capitals. The first two characters may be a State or Tribal code. Refused with A premises identification number is seven letters and digits. for any other length; with Use only the letters A to Z and the digits 0 to 9. for any other character; with A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one). when it has an O or I elsewhere; and with The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration. when the check fails. The check is ISO 7064 MOD 37,36, worked as the APHIS National Animal Identification System Program Standards and Technical Reference, v2.1 (October 2007) works it and 9 CFR 81.1 names it. The number is checked for its form only: it is never looked up with an animal health authority, so a well formed number may still not be the one the authority issued to this place. Unique among the organization's active sites."
+        },
+        {
+          "label": "Location identifier (LID)",
+          "description": "Optional, and only for a site of kind Farm, ranch or premises. Six or eight letters and digits; the first two letters are a State or Tribal code, where the State issues its own location numbers. It has no check character. Surrounding spaces are removed and it is saved in capitals. Refused with A location identifier is six or eight letters and digits. for any other length; with Use only the letters A to Z and the digits 0 to 9. for any other character; with A location identifier starts with the two letters of a State or Tribal code. when the first two are not letters; and with A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one). Unique among the organization's active sites. Like the PIN, it is checked for its form only."
+        },
+        {
           "label": "Internal instructions",
           "description": "Optional. For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
         },
@@ -84,6 +100,30 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the site's history."
+        }
+      ]
+    },
+    {
+      "title": "Premises numbers",
+      "paragraphs": [
+        "The two numbers belong to a site of kind Farm, ranch or premises, and both are optional. The form checks each for its form only. Nothing is looked up with a State, Tribal or Federal animal health authority."
+      ],
+      "items": [
+        {
+          "label": "Unique among active sites",
+          "description": "Within one organization, an active site cannot repeat another active site's PIN or location identifier. Refused with Another active site of this organization already has this premises identification number. or Another active site of this organization already has this location identifier. An inactive site's numbers do not count. Two organizations may record the same premises."
+        },
+        {
+          "label": "Change of kind",
+          "description": "A site of kind Farm, ranch or premises with numbers cannot be changed to another kind until both numbers are cleared. Staff who try are told Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
+        },
+        {
+          "label": "Demonstration values",
+          "description": "While the site's numbers are the demonstration's invented ones, a Demonstration values notice at the top of the edit form says they are not the numbers of any real place. Changing either number clears the mark. The mark shows wherever the numbers show: on the organization's Sites panel and on an accession that names the site as its collection premises."
+        },
+        {
+          "label": "Where the numbers are used",
+          "description": "The site's Premises numbers column on the organization's page, and the choice of Collection premises when an accession is received or its details corrected."
         }
       ]
     },
@@ -117,6 +157,7 @@
     "clients/urls.py",
     "clients/views.py",
     "clients/forms.py",
+    "clients/premises.py",
     "clients/models.py",
     "clients/services.py",
     "clients/permissions.py",

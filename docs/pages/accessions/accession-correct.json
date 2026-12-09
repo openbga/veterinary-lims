@@ -26,13 +26,20 @@
       "steps": [
         "Choose another [[Owner or producer organization]], or clear it and write the [[Owner's name]]. Write the reason and select [[Save corrections]]."
       ]
+    },
+    {
+      "title": "Name or change the collection premises",
+      "steps": [
+        "Choose another [[Collection premises]], or choose none. Write the reason and select [[Save corrections]].",
+        "To name a premises of a new owner, change the [[Owner or producer organization]] and save first, then correct the premises."
+      ]
     }
   ],
   "good_to_know": [
     "The number, the submitting organization and the animals never change here. To change those, cancel the accession and receive it again.",
     "A corrected collection date works each animal's age at collection again from what was copied on receipt. Species, breed and sex are not changed.",
     "The history says that the licence number or the owner's name changed, never the values.",
-    "The owner organization can change only while every animal stays one of the submitter's or the owner's.",
+    "The owner organization can change only while every animal stays one of the submitter's or the owner's, and the collection premises stays a site of the submitter or the owner.",
     "A correction needs a reason and at least one changed detail. If someone else changed the accession after you opened the form, saving is refused."
   ],
   "sections": [
@@ -69,6 +76,10 @@
         {
           "label": "Bill to",
           "description": "Required. The organization that pays. An organization already chosen stays available if it was deactivated."
+        },
+        {
+          "label": "Collection premises",
+          "description": "Optional. An active site of kind Farm, ranch or premises of the submitting organization or of the owner organization stored now. A new owner's premises are not offered until the owner is saved: choose the owner, save, then correct the premises. The premises already chosen stays offered, even if the site was deactivated or changed kind since; an inactive one reads with , inactive. A newly chosen premises must be an active premises site of the submitter or the stored owner; any other is refused with Choose an active site of kind Farm, ranch or premises of the submitting or the owner organization. Changing the owner so that the premises chosen is no longer a site of the submitter or the owner is refused with The collection premises is a site of the owner organization. Choose another collection premises, or keep the owner. No collection premises named when blank. The history lists a change from the earlier site's name to the new one, with a dash for none. Reports are meant to print the premises, but no report does yet."
         },
         {
           "label": "Collection date",
@@ -115,6 +126,7 @@
     "accessions/forms.py",
     "accessions/services.py",
     "accessions/models.py",
+    "clients/models.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/correct_form.html",
     "templates/core/record_form.html"
