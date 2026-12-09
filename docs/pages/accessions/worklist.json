@@ -1,0 +1,144 @@
+{
+  "id": "accessions-worklist",
+  "routes": [
+    "accessions:worklist"
+  ],
+  "title": "Section worklist",
+  "purpose": "See the open orders of one section's tests, STAT first and then the oldest received, and open an order.",
+  "summary": "The tests one section still has to work, STAT first and then the oldest received, each with its accession, animal, specimen and days since receipt. Search, filter or sort the list, then open an order.",
+  "tasks": [
+    {
+      "title": "Work the section's queue",
+      "steps": [
+        "Read the list from the top: STAT orders come first, then the oldest received.",
+        "Select an accession number to open its order."
+      ]
+    },
+    {
+      "title": "Find an order",
+      "steps": [
+        "Type an accession number, specimen identifier, animal number or name, or a test's code or name in [[Search]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Show only STAT orders",
+      "steps": [
+        "Choose STAT under [[Priority]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find tests ordered outside the catalog's rule",
+      "steps": [
+        "Choose Ordered outside the rule under [[Catalog's rule]] and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Portal accounts and accounts without a laboratory role are refused.",
+    "Only open orders are listed: ordered or in progress, on accessions that are not cancelled. An order leaves the list when it is complete or cancelled.",
+    "Days since receipt counts whole days from the laboratory's day of receipt to today, in the laboratory's time zone.",
+    "Sorting by a column replaces the STAT-first, oldest-first order."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals. An order is listed once."
+        },
+        {
+          "label": "Priority",
+          "description": "Any priority, Routine or STAT. Shown next to the search."
+        },
+        {
+          "label": "Catalog's rule",
+          "description": "Any order, or Ordered outside the rule, which keeps only orders placed for a test the catalog did not offer for the animal's species or the specimen type. Shown next to the search."
+        },
+        {
+          "label": "Apply",
+          "description": "Combines the search and the filters across all open orders of the section and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The accession number, linked to the order's page. Always shown. Sortable."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal's number or name with its species as copied when the accession was received. Not sortable."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen's identifier with its type. Sortable."
+        },
+        {
+          "label": "Test",
+          "description": "The test's name and code as the revision ordered froze them, with an Outside the catalog's rule mark for an order placed outside the rule. Sortable."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine, or STAT in a mark. Sortable."
+        },
+        {
+          "label": "Days since receipt",
+          "description": "Whole days from the laboratory's day of receipt to today, in the laboratory's time zone. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Ordered or In progress. Not sortable."
+        }
+      ]
+    },
+    {
+      "title": "Order and table controls",
+      "items": [
+        {
+          "label": "Default order",
+          "description": "STAT orders first, then routine ones, each with the oldest received first."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching orders, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Accession column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Filter and sort (phones)",
+          "description": "On a narrow screen the search, filters, Apply, Clear all, Columns and the sort links are behind one Filter and sort button, and each order shows as a card with its accession number as the heading."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "The list holds the open orders (ordered or in progress) of the tests that belong to this section now, on accessions that are not cancelled. A cancelled accession's orders leave the worklist and stay on record.",
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No orders are hidden by an invalid filter. When nothing matches, the list says No open orders match these filters; when the section has none, it says Nothing to work.",
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The breadcrumb returns to Worklists."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_forms.py",
+    "accessions/order_selectors.py",
+    "accessions/order_models.py",
+    "accessions/templates/accessions/worklist.html",
+    "accessions/templates/accessions/_order_status.html"
+  ]
+}

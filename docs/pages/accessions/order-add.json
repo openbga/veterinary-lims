@@ -1,0 +1,136 @@
+{
+  "id": "accessions-order-add",
+  "routes": [
+    "accessions:order-add"
+  ],
+  "title": "Order tests",
+  "purpose": "Order one or more tests on an accepted specimen, with their priority and who asked for them.",
+  "summary": "Order tests on one accepted specimen. You tick the tests the catalog offers for the animal's species and the specimen type, choose the priority and say who asked. Each order keeps the test revision current now.",
+  "tasks": [
+    {
+      "title": "Order tests the catalog offers",
+      "steps": [
+        "Tick the tests you need under [[Tests offered for this animal and specimen]].",
+        "Check [[Priority]] and [[Asked for by]], then select [[Order tests]]. The accession's page shows the new orders in its [[Orders]] panel."
+      ]
+    },
+    {
+      "title": "Order a test the catalog does not offer here",
+      "steps": [
+        "Choose it under [[Other tests, outside the catalog's rule]].",
+        "Write the [[Reason for ordering outside the catalog's rule]] and select [[Order tests]]. The order is marked as outside the rule."
+      ]
+    },
+    {
+      "title": "Order a STAT test",
+      "steps": [
+        "Choose STAT under [[Priority]], tick the tests and select [[Order tests]]. STAT orders come first on the section's worklist."
+      ]
+    },
+    {
+      "title": "Leave without ordering",
+      "steps": [
+        "Select [[Cancel]] to return to the specimen. Nothing is ordered."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Client services staff, Technologists, Supervisors and Administrators can order tests. Other staff roles can read orders but not place them.",
+    "Only an accepted specimen, or one accepted with a deviation, takes tests, and not on a cancelled accession. A test already ordered on the specimen and not cancelled is not offered again.",
+    "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
+    "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
+    "Each order keeps the test revision that was current when you ordered it, whatever the catalog says later."
+  ],
+  "sections": [
+    {
+      "title": "Page and who can use it",
+      "paragraphs": [
+        "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that each order keeps the test as the catalog describes it now, and that a test the catalog does not offer for this species or specimen type is ordered only with a reason. When tests are already ordered on the specimen it lists their codes as Already ordered on this specimen, so not offered again.",
+        "The form is grouped as Tests and Order. The page opens from Order tests on the specimen's page or from Order tests on followed by the specimen's identifier in the accession's Orders panel. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order tests. Cancel returns to the specimen's page.",
+        "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+      ]
+    },
+    {
+      "title": "Tests",
+      "items": [
+        {
+          "label": "Tests offered for this animal and specimen",
+          "description": "Checkboxes, one per test, shown as the test's name, its code and its section. They are the active tests the catalog offers for the animal's species (as copied on the accession) that accept this specimen type and report at least one result line. A test the catalog offers for every species counts for any species. Tests already ordered on the specimen and not cancelled are left out. When none is left it says the catalog offers no other test and points to the other tests below."
+        },
+        {
+          "label": "Other tests, outside the catalog's rule",
+          "description": "A list in which you can choose several: the other active tests that report something, which the catalog does not offer for this species or specimen type. Ordering one needs the reason below. Tests already ordered and not cancelled are left out here too."
+        },
+        {
+          "label": "Reason for ordering outside the catalog's rule",
+          "description": "Only with a test from the other list. Required then, up to 2000 characters, and kept with the order as written. Left empty with such a test it is refused, naming the tests. Written when every test chosen is offered, it is refused with Only for a test the catalog does not offer for this animal and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        }
+      ]
+    },
+    {
+      "title": "Order",
+      "items": [
+        {
+          "label": "Priority",
+          "description": "Required choice, Routine or STAT. It starts as the accession's priority and applies to every test ordered in this save. STAT orders come first on the section's worklist."
+        },
+        {
+          "label": "Asked for by",
+          "description": "Required choice: The submitter, on the submission form (chosen at first) or The laboratory. It records who asked for the tests and applies to every test ordered in this save."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Order tests",
+          "description": "Orders every test chosen, each against the test's current revision, which the order keeps, and returns to the accession's page with the message Ordered on followed by the specimen's identifier and the codes. Each order, with who and when, is kept in its history. The accession stays Received: its status becomes In progress only once an order has results."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the specimen's page without ordering."
+        },
+        {
+          "label": "Choose at least one test",
+          "description": "A save with no test ticked or chosen is refused with Choose at least one test."
+        },
+        {
+          "label": "Already ordered",
+          "description": "A test ordered on the specimen and not cancelled is refused with Already ordered on this specimen, naming it. After the order is cancelled, the test can be ordered again."
+        },
+        {
+          "label": "Specimen not testable",
+          "description": "Opening the page for a specimen that is rejected or not decided yet returns to the specimen with the message Tests are ordered only on an accepted specimen. A save for such a specimen is refused with Tests are ordered only on an accepted specimen, naming its decision, and nothing is saved."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "A cancelled accession takes no new order. Opening the page for one returns to the specimen with the message This accession is cancelled. It takes no new order, and its orders are kept as they were."
+        },
+        {
+          "label": "Stale or retired test",
+          "description": "If the specimen changed after the page was drawn, the save is refused with This specimen changed since the page was shown and nothing is saved. A test retired or changed in the catalog since is refused by name. A form that lost its signed list of choices is refused with This page is out of date. Reload it, check your choices and save again."
+        },
+        {
+          "label": "Refused save",
+          "description": "A refusal appears beside the field it concerns, or above the form, and the form keeps what you typed. If another change to the records was being saved at the same moment, nothing is saved and you are asked to save again."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_forms.py",
+    "accessions/orders.py",
+    "accessions/order_models.py",
+    "accessions/order_permissions.py",
+    "accessions/order_selectors.py",
+    "accessions/templates/accessions/order_form.html",
+    "templates/core/record_form.html"
+  ]
+}

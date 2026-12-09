@@ -29,6 +29,13 @@
       ]
     },
     {
+      "title": "Order or cancel tests on the specimen",
+      "steps": [
+        "In the [[Orders]] panel select [[Order tests]], tick the tests and select [[Order tests]] again.",
+        "To cancel an order, select its test, then [[Cancel order]], write the reason and select [[Cancel order]] again."
+      ]
+    },
+    {
       "title": "See what changed and why",
       "steps": [
         "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
@@ -39,7 +46,7 @@
     "Every staff role can read this page. Only Client services staff, Technologists, Supervisors and Administrators see [[Record decision]], and only while the specimen is not decided yet.",
     "Only Client services staff, Supervisors and Administrators see [[Correct specimen]]. A cancelled accession's specimens cannot be decided or corrected.",
     "The identifier never changes and is not given to another specimen, even when the specimen is rejected.",
-    "A rejected specimen and one not decided yet take no tests. The report lists a rejected specimen with its reason.",
+    "A rejected specimen and one not decided yet take no tests. A specimen with a test ordered and not cancelled cannot be rejected until the order is cancelled.",
     "A correction keeps the earlier values and your reason in the history. A decided specimen is not put back to not decided."
   ],
   "sections": [
@@ -150,6 +157,31 @@
       ]
     },
     {
+      "title": "Orders",
+      "items": [
+        {
+          "label": "Orders",
+          "description": "Every test ordered on this specimen, cancelled ones too, as placed, with a count. A note says tests are ordered on an accepted specimen and an order is cancelled with a reason before its results are entered. An order is never removed. An empty panel says No tests ordered yet."
+        },
+        {
+          "label": "Order tests",
+          "description": "Opens the form to order tests on this specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators only when the specimen is accepted or accepted with a deviation and the accession is not cancelled. Not shown to other roles; the server refuses their requests too. The empty state offers the same action to those who may use it."
+        },
+        {
+          "label": "Test, Priority, Asked for by, Ordered, Status",
+          "description": "The test's name, linked to the order's page, with its code and an Outside the catalog's rule mark when it was ordered outside the catalog's rule; Routine or STAT; The submitter or The laboratory; when it was ordered; and Ordered, In progress, Complete, Reviewed or Cancelled as a mark."
+        },
+        {
+          "label": "Cancelling an order",
+          "description": "Done on the order's page with Cancel order, by Client services staff, Laboratory supervisors and Administrators, while the order is Ordered and the accession is not cancelled."
+        },
+        {
+          "label": "Orders and corrections",
+          "description": "While a test is ordered on the specimen and not cancelled, correcting it to Rejected, or changing its type or animal, is refused until the order is cancelled."
+        }
+      ]
+    },
+    {
       "title": "History",
       "items": [
         {
@@ -176,6 +208,7 @@
     "accessions/specimens.py",
     "accessions/specimen_permissions.py",
     "accessions/templates/accessions/specimen_detail.html",
-    "accessions/templates/accessions/_decision.html"
+    "accessions/templates/accessions/_decision.html",
+    "accessions/templates/accessions/_orders_panel.html"
   ]
 }

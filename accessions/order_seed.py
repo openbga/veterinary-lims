@@ -20,6 +20,15 @@ from catalog.models import Test
 from .orders import cancel_order, order_tests
 from .specimen_models import Specimen
 
+OUTSIDE_REASON = (
+    "Demonstration seed: the molecular section runs this herd's milk for BVDV screening alongside "
+    "the serum; the catalog lists the PCR for blood and serum only."
+)
+WITHDRAWN = (
+    "Demonstration seed: the agency withdrew the request, this calf was tested in last month's "
+    "round."
+)
+
 
 def _specimen(accession, type_code):
     if accession is None:
@@ -76,9 +85,7 @@ def seed_orders(ctx, accessions):
             "BVDV-PCR",
             {
                 "requested_by": "laboratory",
-                "outside_reason": "The molecular section runs this herd's milk for BVDV "
-                "screening alongside the serum; the catalog lists the PCR for blood and serum "
-                "only.",
+                "outside_reason": OUTSIDE_REASON,
             },
         ),
         (desk, survey, "SERUM", "BVDV-PCR", {}),
@@ -95,8 +102,7 @@ def seed_orders(ctx, accessions):
                     actor=desk,
                     order_id=withdrawn.pk,
                     expected_revision=withdrawn.revision,
-                    reason="The agency withdrew the request: this calf was tested in last "
-                    "month's round.",
+                    reason=WITHDRAWN,
                 )
         except ValidationError:
             left_out += 1
