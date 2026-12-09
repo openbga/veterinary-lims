@@ -12,6 +12,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.orders import ISOLATION, cancel_order, order_tests
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
+from core.blank_text import WHITESPACE_CODE_POINTS
 
 from .order_fixtures import (
     cancel,
@@ -367,6 +368,23 @@ def test_an_order_outside_the_rule_records_why_and_one_inside_does_not(cs, speci
         with transaction.atomic():
             insert(specimen, titre, cs, **values)
     insert(specimen, titre, cs, outside_rule=True, outside_reason="Asked for it.")
+
+
+@pytest.mark.django_db
+def test_raw_sql_refuses_whitespace_only_order_reasons(cs, specimen, titre, order):
+    for point in WHITESPACE_CODE_POINTS:
+        blank = chr(point)
+        with (
+            pytest.raises(IntegrityError, match="orderedtest_outside_with_reason"),
+            transaction.atomic(),
+        ):
+            insert(specimen, titre, cs, outside_rule=True, outside_reason=blank)
+        refused(
+            "UPDATE accessions_orderedtest SET status = 'cancelled', cancel_reason = %s, "
+            "cancelled_at = now(), cancelled_by_id = %s WHERE id = %s",
+            [blank, cs.pk, order.pk],
+            match="orderedtest_cancelled_with_reason",
+        )
 
 
 @pytest.mark.django_db

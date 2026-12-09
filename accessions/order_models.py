@@ -20,6 +20,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from core.blank_text import NOT_BLANK_PATTERN
+
 from .models import PERSON_NOTE, Priority
 
 NARRATIVE_MAX = 2000
@@ -137,7 +139,7 @@ class OrderedTest(models.Model):
                 violation_error_message="Choose who asked for the test.",
             ),
             models.CheckConstraint(
-                condition=Q(outside_rule=True, outside_reason__regex=r"\S")
+                condition=Q(outside_rule=True, outside_reason__regex=NOT_BLANK_PATTERN)
                 | Q(outside_rule=False, outside_reason=""),
                 name="orderedtest_outside_with_reason",
                 violation_error_message="A test ordered outside the catalog's rule records why; "
@@ -150,7 +152,7 @@ class OrderedTest(models.Model):
                         cancelled_at__isnull=False,
                         cancelled_by__isnull=False,
                     )
-                    & Q(cancel_reason__regex=r"\S")
+                    & Q(cancel_reason__regex=NOT_BLANK_PATTERN)
                 )
                 | (
                     ~Q(status="cancelled")

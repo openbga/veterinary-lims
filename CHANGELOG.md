@@ -210,6 +210,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Callers of `order_tests` pass a list, tuple or set of catalog tests or their integer IDs.
   A mapping or another unsupported collection returns a validation error on `tests`.
 
+  PostgreSQL rejects a whitespace-only reason for ordering outside the catalog's rule or cancelling
+  an order in every database locale.
+
   Migrations `accessions.0005_ordered_tests` and `accessions.0006_ordered_test_database_rules` add
   the ordered test table, the accession status "in progress", a partial unique index allowing one
   order of a test per specimen that is not cancelled, and database triggers that keep an order's

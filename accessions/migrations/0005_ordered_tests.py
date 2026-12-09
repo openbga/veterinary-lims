@@ -270,7 +270,13 @@ class Migration(migrations.Migration):
             model_name="orderedtest",
             constraint=models.CheckConstraint(
                 condition=models.Q(
-                    models.Q(("outside_reason__regex", "\\S"), ("outside_rule", True)),
+                    models.Q(
+                        (
+                            "outside_reason__regex",
+                            "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                        ),
+                        ("outside_rule", True),
+                    ),
                     models.Q(("outside_reason", ""), ("outside_rule", False)),
                     _connector="OR",
                 ),
@@ -286,7 +292,10 @@ class Migration(migrations.Migration):
                         ("cancelled_at__isnull", False),
                         ("cancelled_by__isnull", False),
                         ("status", "cancelled"),
-                        ("cancel_reason__regex", "\\S"),
+                        (
+                            "cancel_reason__regex",
+                            "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                        ),
                     ),
                     models.Q(
                         models.Q(("status", "cancelled"), _negated=True),
