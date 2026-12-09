@@ -29,13 +29,17 @@ SYSTEM_KEEPERS = ("admin", "supervisor")
 NOT_SYSTEM_KEEPERS = ("client_services", "technologist", "pathologist", "billing")
 
 
+# The real clock, read before any test patches django.utils.timezone.now.
+REAL_NOW = timezone.now
+
+
 @pytest.fixture(autouse=True)
 def test_clock(monkeypatch):
     wanted = os.environ.get("EXTERNAL_IDS_TEST_CLOCK")
     if not wanted:
         return
     hour, minute = (int(part) for part in wanted.split(":"))
-    real = timezone.now
+    real = REAL_NOW  # the unpatched clock, also when this runs again inside a patched test
     started = real()
     base = started.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if base > started:
