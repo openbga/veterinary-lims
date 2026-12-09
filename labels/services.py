@@ -29,9 +29,10 @@ settings row FOR SHARE (the prefix the size must hold).
 A print page carries a signed claim (`shown`, django.core.signing) of what it showed: the
 accession, the label size's revision, each specimen's revision and a digest of what the page shows
 for it (the identifier, the animal and the specimen type as drawn, whether a name was left out, and
-the animal's name and number and the type's name and code as recorded). The claim is required, and a print whose claim differs from what it reads under its locks (the size
-changed, a specimen was decided or corrected, an animal or a type renamed) is refused, with no
-label drawn and nothing saved: the person reviews the page again.
+the animal's name and number and the type's name and code as recorded). The claim is required, and
+a print whose claim differs from what it reads under its locks (the size changed, a specimen was
+decided or corrected, an animal or a type renamed) is refused, with no label drawn and nothing
+saved: the person reviews the page again.
 
 Arguments are typed at this boundary: a revision and a number of copies are whole numbers, a size
 a Decimal, an accession or a specimen its whole-number id or the record, and the specimens are an
