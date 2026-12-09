@@ -192,7 +192,8 @@ def interval_for(component, *, species, sex=None, age_days=None, breed=None, on)
     value; None, "" or unknown when not known), `age_days` (a Decimal or int number of days at
     collection, from animals.vocabulary.age_in_days; None when not known), `breed` (a Breed, its
     id or None) and `on` (a datetime.date, the collection day in the laboratory's zone; a
-    string or None is a TypeError). Keyword-only after `component`; this signature is stable.
+    string or None is a TypeError, and so is a datetime, raised before any query). Keyword-only
+    after `component`; this signature is stable.
 
     Returns the one most specific interval in use on `on`, with its `unit`, `species` and `breed`
     already read. A result copies its `pk`, `revision`, `low` and `high` (Decimals; either may be

@@ -47,7 +47,7 @@ only reads intervals. The database's equal-match trigger takes the component fir
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -278,7 +278,7 @@ def _id(record):
 
 
 def _ranked(component, *, species, sex, age_days, breed, on):
-    if not isinstance(on, date):
+    if not isinstance(on, date) or isinstance(on, datetime):  # a datetime is not a day
         raise TypeError("Give the day as a date.")
     candidates = (
         ReferenceInterval.objects.filter(
@@ -610,6 +610,7 @@ def create_interval(
     Locks, in the catalog's order: the acting account; the component (3); the intervals of the
     component and species it is compared with (4); the species, the breed and the unit FOR SHARE
     (5)."""
+    _typed_claim(unit_shown)  # a programming error, before anything else is read or refused
     actor = _held_keeper(actor)
     _require_read_committed()
     if component is None:
@@ -697,27 +698,35 @@ def unit_wording(unit):
     return unit.symbol if unit is not None else "no unit"
 
 
+def _typed_claim(claim):
+    """TypeError unless `claim` is one create_interval takes: UNCLAIMED, a UnitWritten, or a
+    complete UnitShown (a unit with the revision of its wording, or NO_UNIT)."""
+    if claim is UNCLAIMED or isinstance(claim, UnitWritten):
+        return
+    if not isinstance(claim, UnitShown):
+        raise TypeError(
+            "Say which unit wording the limits are for: a UnitShown with its revision, "
+            "NO_UNIT, or a UnitWritten."
+        )
+    if (claim.unit_id is None) != (claim.revision is None):
+        raise TypeError(
+            "A claim of a unit carries the revision of its wording as shown; a claim of no "
+            "unit carries none."
+        )
+
+
 def _check_claim(claim, unit):
     """Refuse when `claim` (see create_interval) does not name `unit`, the component's unit as
     read under its lock, as it now stands."""
+    _typed_claim(claim)
     if claim is UNCLAIMED:
         return
     if isinstance(claim, UnitWritten):
         same = (unit is None and claim.symbol is None) or (
             unit is not None and unit.symbol == claim.symbol
         )
-    elif isinstance(claim, UnitShown):
-        if (claim.unit_id is None) != (claim.revision is None):
-            raise TypeError(
-                "A claim of a unit carries the revision of its wording as shown; a claim of no "
-                "unit carries none."
-            )
-        same = claim_matches(claim, unit)
     else:
-        raise TypeError(
-            "Say which unit wording the limits are for: a UnitShown with its revision, "
-            "NO_UNIT, or a UnitWritten."
-        )
+        same = claim_matches(claim, unit)
     if not same:
         raise ValidationError({"component": unit_changed_error(unit)})
 
