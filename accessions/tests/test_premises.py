@@ -1303,6 +1303,22 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
 
 
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("target", [AT_0020, BEFORE])
+def test_each_premises_reverse_locks_the_order_table(restore, target):
+    if target == BEFORE:
+        migrate([AT_0020])
+    with transaction.atomic():
+        migrate([target])
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid = pg_backend_pid() "
+                "AND relation = 'accessions_orderedtest'::regclass AND granted "
+                "AND mode = 'AccessExclusiveLock')"
+            )
+            assert cursor.fetchone() == (True,)
+
+
+@pytest.mark.django_db(transaction=True)
 def test_the_rule_is_refused_to_be_dropped_while_an_accession_exists(restore, plain):
     before = applied()
     with pytest.raises(DatabaseError, match=KEPT):

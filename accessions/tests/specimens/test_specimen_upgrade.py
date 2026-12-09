@@ -14,13 +14,13 @@ import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.loader import MigrationLoader
-from django.utils import timezone
 
-from accessions.days import laboratory_date
 from accessions.models import Accession
 from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import add_specimen, create_rejection_reason
 from core.audit import record_event
+
+from ..migration_helpers import BEFORE_FIELDS, current_receipt_columns, subject_at_specimen_schema
 
 WAIT = 15
 BEFORE = ("accessions", "0002_accession_database_rules")
@@ -70,36 +70,15 @@ def test_an_empty_database_reverses_cleanly_and_upgrades_again(restore):
     assert {"accessions_specimen", "accessions_rejectionreason"} <= tables()
 
 
-# Columns of accessions_accession that migrations after BEFORE (and after this item) add: today's
-# Accession model writes them, so a receipt through today's services at BEFORE has them added,
-# empty, for the receipt only, and dropped before the upgrade (premises lane, accessions 0020).
-LATER_COLUMNS = ("collection_premises_id",)
-
-
-def received_at_before(receive, **details):
-    with connection.cursor() as cursor:
-        for column in LATER_COLUMNS:
-            cursor.execute(f"ALTER TABLE accessions_accession ADD COLUMN {column} bigint NULL")
-    accession = receive(**details)
-    with connection.cursor() as cursor:
-        for column in LATER_COLUMNS:
-            cursor.execute(f"ALTER TABLE accessions_accession DROP COLUMN {column}")
-    return accession
-
-
 def accession_rows():
     return list(Accession.objects.values(*BEFORE_FIELDS))
-
-
-BEFORE_FIELDS = [
-    field.attname for field in Accession._meta.concrete_fields if field.column not in LATER_COLUMNS
-]
 
 
 @pytest.mark.django_db(transaction=True)
 def test_accessions_from_before_upgrade_and_take_specimens(restore, receive, rex, cs, serum):
     migrate([BEFORE])
-    accession = received_at_before(receive, animals=[rex])
+    with current_receipt_columns():
+        accession = receive(animals=[rex])
     before = accession_rows()
     migrate()
     assert accession_rows() == before
@@ -228,34 +207,6 @@ def specimen_schema():
         yield
     finally:
         migrate()
-
-
-def subject_at_specimen_schema(actor, animal):
-    """Set up the writer's accession and subject using only the predecessor's columns."""
-    apps = MigrationExecutor(connection).loader.project_state([SPECIMEN_RULE]).apps
-    now = timezone.now()
-    day = laboratory_date(now)
-    accession = apps.get_model("accessions", "Accession").objects.create(
-        number=f"{day:%y}-000001",
-        year=day.year,
-        sequence=1,
-        submitter_id=animal.client_id,
-        bill_to_id=animal.client_id,
-        collected_on=day,
-        received_at=now,
-        received_by_id=actor.pk,
-        created_by_id=actor.pk,
-        route="courier",
-    )
-    return apps.get_model("accessions", "Subject").objects.create(
-        accession=accession,
-        sequence=1,
-        animal_id=animal.pk,
-        species_id=animal.species_id,
-        breed_id=animal.breed_id,
-        sex=animal.sex,
-        birth_date=animal.birth_date,
-    )
 
 
 @pytest.fixture

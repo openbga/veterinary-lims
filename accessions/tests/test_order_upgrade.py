@@ -7,6 +7,7 @@ an empty database reverses cleanly and upgrades again."""
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
@@ -19,6 +20,7 @@ from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import add_specimen
 from core.models import AuditEvent
 
+from .migration_helpers import BEFORE_FIELDS, subject_at_specimen_schema
 from .order_fixtures import place
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
@@ -80,23 +82,24 @@ def indexes():
 
 
 @pytest.fixture
-def record_specimen(receive, rex, cs, serum):
+def record_specimen(rex, cs, serum):
     """Receive an accession and record an accepted specimen on it, in the caller's transaction;
     needs no accession fixture, so the database starts empty."""
 
     def record():
-        accession = receive(animals=[rex])
+        subject = subject_at_specimen_schema(cs, rex)
         return add_specimen(
             actor=cs,
-            accession_id=accession.pk,
-            subject=accession.subjects.get().pk,
+            accession_id=subject.accession_id,
+            subject=subject.pk,
             specimen_type=serum.pk,
             type_shown=serum.name,
             coolant_state="cold",
             decision="accepted",
         )
 
-    return record
+    with patch.object(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS)):
+        yield record
 
 
 @pytest.fixture
@@ -154,9 +157,12 @@ def test_accessions_and_specimens_from_before_upgrade_and_take_orders(
     migrate([BEFORE_ORDERS])
     specimen = record_specimen()
     accession = specimen.accession
-    before = list(Accession.objects.values()), list(Specimen.objects.values())
+    before = list(Accession.objects.values(*BEFORE_FIELDS)), list(Specimen.objects.values())
     migrate()
-    assert (list(Accession.objects.values()), list(Specimen.objects.values())) == before
+    assert (
+        list(Accession.objects.values(*BEFORE_FIELDS)),
+        list(Specimen.objects.values()),
+    ) == before
     (order,) = place(cs, specimen, chem)
     assert OrderedTest.objects.get().pk == order.pk
     assert Accession.objects.get(pk=accession.pk).status == "received"
@@ -304,10 +310,11 @@ def race(add, *, commit):
 
 @pytest.mark.django_db(transaction=True)
 def test_an_order_committed_while_the_guard_waits_refuses_the_reverse(restore, record_an_order):
+    migrate([("accessions", "0006_ordered_test_database_rules")])
     outcome = race(record_an_order, commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert OrderedTest.objects.count() == 1
-    assert applied()[-1] == leaf()
+    assert applied()[-1] == "0006_ordered_test_database_rules"
     assert {*RULES, SPECIMEN_RULE} <= triggers()
 
 
@@ -315,6 +322,7 @@ def test_an_order_committed_while_the_guard_waits_refuses_the_reverse(restore, r
 def test_an_order_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(
     restore, record_an_order
 ):
+    migrate([("accessions", "0006_ordered_test_database_rules")])
     assert race(record_an_order, commit=False) is None
     assert applied()[-1] == WITHOUT_RULES[1]
     assert not ({*RULES, SPECIMEN_RULE} & triggers())

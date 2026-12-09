@@ -21,6 +21,7 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
+from .migration_helpers import BEFORE_FIELDS, current_receipt_columns
 
 SPECIMENS = ("accessions", "0004_specimen_database_rules")
 ORDER_TABLE = ("accessions", "0005_ordered_tests")
@@ -42,7 +43,7 @@ def rows(*models):
 
 
 def migrate(target):
-    MigrationExecutor(connection).migrate([target])
+    return MigrationExecutor(connection).migrate([target])
 
 
 def seed_demo():
@@ -73,28 +74,33 @@ def restore_schema(transactional_db):
 def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     restore_schema, demo_environment, monkeypatch
 ):
-    migrate(SPECIMENS)
+    old_apps = migrate(SPECIMENS).apps
+    previous_models = [
+        old_apps.get_model("accessions", "Accession") if model is Accession else model
+        for model in OLD_MODELS
+    ]
     assert OrderedTest._meta.db_table not in connection.introspection.table_names()
-    with monkeypatch.context() as previous_release:
-        # The seed in the specimen release did everything up to, but not including, this call.
+    with current_receipt_columns(), monkeypatch.context() as previous_release:
+        # This release had neither collection premises nor the final order-seeding step.
+        previous_release.setattr(seed, "_premises", lambda *_: None)
         previous_release.setattr(seed, "seed_orders", lambda *_: None)
         seed_demo()
-    before = rows(*OLD_MODELS, TestRevision, AuditEvent)
+    before = rows(*previous_models, TestRevision, AuditEvent)
     assert all(before.values())
     assert demo.is_sealed(Lab.objects.get())
 
     with pytest.raises(CommandError, match="migrations the database lacks"):
         reset_demo()
-    assert rows(*OLD_MODELS, TestRevision, AuditEvent) == before
+    assert rows(*previous_models, TestRevision, AuditEvent) == before
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     assert ORDER_TABLE in MigrationRecorder(connection).applied_migrations()
     assert ORDER_RULES in MigrationRecorder(connection).applied_migrations()
-    assert rows(*OLD_MODELS, TestRevision, AuditEvent) == before
+    assert rows(*previous_models, TestRevision, AuditEvent) == before
     assert not OrderedTest.objects.exists()
 
     seed_demo()
-    assert rows(*OLD_MODELS, TestRevision, AuditEvent) == before
+    assert rows(*previous_models, TestRevision, AuditEvent) == before
     assert not OrderedTest.objects.exists()
 
     reset_demo()
@@ -123,14 +129,18 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
 
 @pytest.mark.django_db(transaction=True)
 def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_table(
-    restore_schema, demo_environment
+    restore_schema, demo_environment, monkeypatch
 ):
     migrate(ORDER_TABLE)
-    seed_demo()
+    with current_receipt_columns(), monkeypatch.context() as previous_release:
+        previous_release.setattr(seed, "_premises", lambda *_: None)
+        seed_demo()
     orders_before = rows(OrderedTest, AuditEvent)
     first = OrderedTest.objects.filter(status="ordered").earliest("pk")
     order_key = {
-        "accession__client_reference": first.accession.client_reference,
+        "accession__client_reference": Accession.objects.values_list(
+            "client_reference", flat=True
+        ).get(pk=first.accession_id),
         "specimen__sequence": first.specimen.sequence,
         "test__code": first.test.code,
     }
@@ -139,18 +149,23 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     migrate(ORDER_RULES)
 
     assert rows(OrderedTest, AuditEvent) == orders_before
-    cancelled = cancel_order(
-        actor=first.ordered_by,
-        order_id=first.pk,
-        expected_revision=first.revision,
-        reason="Synthetic request withdrawn during rollout.",
-    )
+    with monkeypatch.context() as previous_release:
+        previous_release.setattr(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS))
+        cancelled = cancel_order(
+            actor=first.ordered_by,
+            order_id=first.pk,
+            expected_revision=first.revision,
+            reason="Synthetic request withdrawn during rollout.",
+        )
     assert cancelled.status == "cancelled"
     event = AuditEvent.objects.get(
         object_type=ORDER_HISTORY, object_id=str(first.pk), action="orderedtest.cancelled"
     )
     assert event.reason == cancelled.cancel_reason
 
+    before_premises = rows(OrderedTest, AuditEvent)
+    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert rows(OrderedTest, AuditEvent) == before_premises
     reset_demo()
     assert OrderedTest.objects.get(**order_key).status == "ordered"
     assert not AuditEvent.objects.filter(reason=cancelled.cancel_reason).exists()
