@@ -95,6 +95,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
         specimen_tables.add("accessions_orderedtest")  # the order tests item
+        specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         added = set(connection.introspection.table_names()) - tables_before
         assert added == accession_tables | specimen_tables
         assert stored_rows(*original_models) == before
