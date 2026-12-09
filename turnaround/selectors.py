@@ -50,7 +50,8 @@ class BusinessDueDay(Func):
         )
         SELECT (
             SELECT start_day + step FROM generate_series(
-                1, 7 * (remaining + (SELECT count(*)::integer FROM turnaround_holiday WHERE active))
+                1, 7 * (1 + (SELECT count(*)::integer FROM turnaround_holiday
+                              WHERE active AND day > anchor))
             ) AS step
              WHERE (mask & (1 << (extract(isodow FROM start_day + step)::integer - 1))) <> 0
                AND NOT EXISTS (SELECT 1 FROM turnaround_holiday
