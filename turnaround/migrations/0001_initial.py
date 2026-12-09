@@ -11,9 +11,14 @@ BEGIN
     IF NEW.status IN ('complete', 'reviewed') THEN
         IF TG_OP = 'INSERT' OR OLD.status NOT IN ('complete', 'reviewed') THEN
             INSERT INTO turnaround_completion (order_id, completed_at)
-                VALUES (NEW.id, statement_timestamp())
+                VALUES (NEW.id, clock_timestamp())
                 ON CONFLICT (order_id) DO NOTHING;
         END IF;
+    ELSIF TG_OP = 'UPDATE' AND OLD.status IN ('complete', 'reviewed') THEN
+        -- A pre-installation completion was never timed. Re-opening must not let a
+        -- later completion take its place. Keep the unknown instant across subsequent changes.
+        INSERT INTO turnaround_completion (order_id, completed_at) VALUES (NEW.id, NULL)
+            ON CONFLICT (order_id) DO NOTHING;
     END IF;
     RETURN NEW;
 END;
@@ -114,7 +119,7 @@ class Migration(migrations.Migration):
                         to="accessions.orderedtest",
                     ),
                 ),
-                ("completed_at", models.DateTimeField(editable=False)),
+                ("completed_at", models.DateTimeField(editable=False, null=True)),
             ],
         ),
         migrations.CreateModel(

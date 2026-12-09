@@ -767,6 +767,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("accessions", "0021_collection_premises_rules"),
         ("accessions", "0020_accession_collection_premises"),
+        ("turnaround", "0001_initial"),
         ("accessions", "0006_ordered_test_database_rules"),
         ("accessions", "0005_ordered_tests"),
         ("accessions", "0004_specimen_database_rules"),

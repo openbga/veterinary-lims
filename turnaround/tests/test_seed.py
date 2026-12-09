@@ -60,7 +60,7 @@ def test_fresh_seed_shows_three_invented_targets_and_two_closures(demo_env):
     assert {(event.actor.username, event.reason, event.after["is_demo"]) for event in events} == {
         ("demo_supervisor", seed.REASON, True)
     }
-    assert working_week().weekdays == (0, 1, 2, 3, 4)
+    assert working_week(User.objects.get(username="demo_supervisor")).weekdays == (0, 1, 2, 3, 4)
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ def test_reseeding_preserves_custom_working_days_holidays_and_targets(prior_demo
     save_target(actor=prior_demo, test_code="CBC", business_days=5, expected_revision=0)
     original_events = AuditEvent.objects.count()
     run_seed()
-    assert working_week().weekdays == (1, 2)
+    assert working_week(prior_demo).weekdays == (1, 2)
     assert list(Holiday.objects.values_list("name", "active")) == [("One-off closure", False)]
     assert list(Target.objects.values_list("test_id", "business_days")) == [("CBC", 5)]
     assert AuditEvent.objects.count() == original_events
@@ -148,7 +148,7 @@ def test_real_setup_has_default_weekdays_and_no_demonstration_rules(demo_env):
     )
     # A laboratory named like the demo still owns its calendar.
     run_seed()
-    assert working_week().weekdays == (0, 1, 2, 3, 4)
+    assert working_week(User.objects.get(username="example_operator")).weekdays == (0, 1, 2, 3, 4)
     assert not WorkingWeek.objects.exists()
     assert not Holiday.objects.exists() and not Target.objects.exists()
     with pytest.raises(CommandError, match="not created by the demonstration seed"):

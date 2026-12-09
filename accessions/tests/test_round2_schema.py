@@ -249,7 +249,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
     try:
         ContentType.objects.clear_cache()
         # The release before accessions had none of the apps built on them.
-        later = ("accessions", "external_ids", "labels")
+        later = ("accessions", "external_ids", "labels", "turnaround")
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(

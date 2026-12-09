@@ -82,4 +82,4 @@ class Completion(models.Model):
         on_delete=models.PROTECT,
         related_name="turnaround_completion",
     )
-    completed_at = models.DateTimeField(editable=False)
+    completed_at = models.DateTimeField(null=True, editable=False)

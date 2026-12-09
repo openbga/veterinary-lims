@@ -20,7 +20,7 @@ from core.constraints import save_unique
 from core.preferences import WRITABLE_ISOLATION
 
 from .models import MAX_BUSINESS_DAYS, Holiday, Target, WorkingWeek
-from .permissions import require_manager
+from .permissions import require_manager, require_reader
 
 CALENDAR_LOCK = 19563
 CHANGED = "This setting changed. Review the current value and save again."
@@ -45,8 +45,9 @@ def _lock_calendar():
         cursor.execute("SELECT pg_advisory_xact_lock(%s, 1)", [CALENDAR_LOCK])
 
 
-def working_week():
-    """The current week, including the default on a fresh installation. Caller checks the reader."""
+def working_week(actor):
+    """The current week, including the default on a fresh installation."""
+    require_reader(actor)
     return WorkingWeek.objects.filter(pk=1).first() or WorkingWeek(pk=1, revision=0)
 
 
@@ -58,7 +59,7 @@ def _check_revision(actual, expected):
 
 
 def _reason(value, *, required):
-    if not isinstance(value, str):
+    if not isinstance(value, str) or "\x00" in value:
         raise ValidationError({"reason": "Give a reason in words."})
     if required and is_blank(value):
         raise ValidationError({"reason": "A reason is required."})
@@ -116,7 +117,7 @@ def save_holiday(
     _lock_calendar()
     if type(day) is not date:
         raise ValidationError({"day": "Give the holiday date."})
-    if not isinstance(name, str) or is_blank(name) or len(name.strip()) > 120:
+    if not isinstance(name, str) or "\x00" in name or is_blank(name) or len(name.strip()) > 120:
         raise ValidationError({"name": "Give a holiday name of up to 120 characters."})
     if type(active) is not bool or type(is_demo) is not bool:
         raise ValidationError("Use a true or false value for the holiday flags.")
@@ -151,7 +152,7 @@ def save_holiday(
 @transaction.atomic
 def save_target(*, actor, test_code, business_days, expected_revision, reason="", is_demo=False):
     actor = _manager(actor)
-    if not isinstance(test_code, str) or is_blank(test_code):
+    if not isinstance(test_code, str) or "\x00" in test_code or is_blank(test_code):
         raise ValidationError({"test_code": "Choose a catalog test."})
     if business_days is not None and (
         type(business_days) is not int or not 0 <= business_days <= MAX_BUSINESS_DAYS
