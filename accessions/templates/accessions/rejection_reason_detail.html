@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One rejection reason: its wording, code, status, how many specimens were rejected with it, and its
+history. Context (accessions.specimen_views.reason_detail, drawn from one reading): object
+(RejectionReason), used, can_keep_reasons, retired_notice, history (entries oldest first: title,
+at, actor, reason, changes), list_url.
+{% endcomment %}
+{% block title %}{{ object.label }} · Rejection reasons · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Rejection reasons" section_url=list_url current=object.label %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if object.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ object.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_reasons %}<a class="btn btn-outline-secondary" href="{% url 'accessions:rejection-reason-edit' object.pk %}">Edit rejection reason</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not object.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Rejection reason" heading_id="rejection-reason-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Wording" value=object.label %}
+      {% fact label="Code" class="vr-id" value=object.code %}
+      {% fact label="Specimens rejected with it" value=used %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this rejection reason are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=object.code %}{% endblock %}

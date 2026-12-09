@@ -62,6 +62,7 @@ from .services import (
     receive_accession,
     update_numbering,
 )
+from .specimen_views import specimen_panel
 
 ACCESSION_COLUMNS = {
     "number": "number",
@@ -304,6 +305,7 @@ def accession_detail(request, pk):
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
             "history": _history(accession),
+            **specimen_panel(accession, roles),  # the specimens item's panel
             **roles,
         }
     return render(request, "accessions/accession_detail.html", context)

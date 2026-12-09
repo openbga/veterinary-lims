@@ -4,14 +4,21 @@
     "accessions:detail"
   ],
   "title": "Accession",
-  "purpose": "See one received submission: who sent it and for whom, how it was received, its animals as they were on receipt, the history the submitter gave, and every correction.",
-  "summary": "One received submission with its number, who sent it, the animals on it as they were on receipt, the submitter's history and every later change with its reason.",
+  "purpose": "See one received submission: who sent it and for whom, how it was received, its animals as they were on receipt, its specimens and their receipt decisions, the history the submitter gave, and every correction.",
+  "summary": "One received submission with its number, who sent it, its animals as they were on receipt, its specimens and their decisions, the submitter's history and every later change with its reason.",
   "tasks": [
     {
       "title": "Check what was received",
       "steps": [
         "Read the facts at the top for the submitter, owner, collection date and how it arrived.",
         "Read the [[Animals]] table for each animal's species, breed, sex and age at collection."
+      ]
+    },
+    {
+      "title": "Add a specimen",
+      "steps": [
+        "In the [[Specimens]] panel select [[Add specimen]].",
+        "Fill in the specimen, how it arrived and the decision, then select [[Record specimen]]. It appears in the panel with its identifier."
       ]
     },
     {
@@ -29,14 +36,15 @@
       ]
     },
     {
-      "title": "Open an animal or the submitting organization",
+      "title": "Open an animal, a specimen or the submitting organization",
       "steps": [
-        "Select the animal's number in the [[Animals]] table, or the organization's name in the facts."
+        "Select the animal's number in the [[Animals]] table, a specimen's identifier in the [[Specimens]] panel, or the organization's name in the facts."
       ]
     }
   ],
   "good_to_know": [
     "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
+    "Client services staff, Technologists, Supervisors and Administrators see [[Add specimen]], and not once the accession is cancelled. A rejected or undecided specimen takes no tests.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
@@ -154,6 +162,47 @@
       ]
     },
     {
+      "title": "Specimens",
+      "items": [
+        {
+          "label": "Specimens",
+          "description": "The specimens recorded on the accession, in their order on it, with a count. The note above the table says a rejected or undecided specimen takes no tests and that a collection date is shown where it differs from the accession's. A specimen is never removed from the accession."
+        },
+        {
+          "label": "Add specimen",
+          "description": "Opens the form to record a specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too. The empty state, No specimens yet, offers the same action to those who may use it."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen's identifier, linked to its page: the accession number, a hyphen and its place on the accession, for example 26-000123-1. It is never changed or given again."
+        },
+        {
+          "label": "Animal (specimens)",
+          "description": "The animal the specimen came from: its number or name, with its species as copied on receipt."
+        },
+        {
+          "label": "Type",
+          "description": "The specimen type's name."
+        },
+        {
+          "label": "Containers",
+          "description": "How many tubes, cups, jars or bags it came in."
+        },
+        {
+          "label": "Collected",
+          "description": "The specimen's own collection date when it differs from the accession's; otherwise As the accession."
+        },
+        {
+          "label": "On arrival",
+          "description": "The coolant as it was found on arrival, with each container problem (Broken, Leaked, Unlabelled, Wrong tube) as a warning mark below it."
+        },
+        {
+          "label": "Decision",
+          "description": "Not decided yet, Accepted, Accepted with a deviation or Rejected, as a mark, with the rejection reason below it for a rejected specimen. Accepted, with or without a deviation, can take tests; a rejected or undecided specimen cannot."
+        }
+      ]
+    },
+    {
       "title": "Clinical history and change history",
       "items": [
         {
@@ -181,6 +230,11 @@
     "accessions/selectors.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_detail.html",
-    "accessions/templates/accessions/_status.html"
+    "accessions/templates/accessions/_status.html",
+    "accessions/specimen_views.py",
+    "accessions/specimen_permissions.py",
+    "accessions/specimen_selectors.py",
+    "accessions/templates/accessions/_specimens_panel.html",
+    "accessions/templates/accessions/_decision.html"
   ]
 }

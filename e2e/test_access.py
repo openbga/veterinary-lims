@@ -251,3 +251,102 @@ def test_a_portal_account_is_refused_the_accession_pages(page: Page, sign_in_as)
         f"/accessions/{accession.pk}/cancel/",
     ):
         assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "records", "corrects", "keeps"),
+    [
+        ("admin", True, True, True),
+        ("supervisor", True, True, True),
+        ("client_services", True, True, False),
+        ("technologist", True, False, False),
+        ("pathologist", False, False, False),
+        ("billing", False, False, False),
+    ],
+)
+def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_that_may(
+    page: Page, sign_in_as, role, records, corrects, keeps
+):
+    from accessions.models import Accession
+    from accessions.specimen_models import Decision, RejectionReason, Specimen
+
+    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    specimen = Specimen.objects.filter(accession=accession).first()
+    pending = Specimen.objects.get(decision=Decision.PENDING)
+    reason = RejectionReason.objects.first()
+    sign_in_as(role)
+    for path in (
+        f"/accessions/specimens/{specimen.pk}/",
+        "/accessions/rejection-reasons/",
+        f"/accessions/rejection-reasons/{reason.pk}/",
+    ):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path, allowed in (
+        (f"/accessions/{accession.pk}/specimens/new/", records),
+        (f"/accessions/specimens/{pending.pk}/decide/", records),
+        (f"/accessions/specimens/{specimen.pk}/correct/", corrects),
+        ("/accessions/rejection-reasons/new/", keeps),
+        (f"/accessions/rejection-reasons/{reason.pk}/edit/", keeps),
+    ):
+        status = page.goto(path).status
+        assert status == (200 if allowed else 403), f"{role} {path}"
+
+
+def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change(
+    page: Page, sign_in_as
+):
+    from accessions.models import Accession
+    from accessions.services import cancel_accession
+    from accessions.specimen_models import Specimen
+    from accounts.models import User
+
+    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    cancel_accession(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Synthetic cancellation for the specimen sweep",
+    )
+    specimen = Specimen.objects.filter(accession=accession).first()
+    sign_in_as("supervisor")
+    record = re.compile(rf"/accessions/{accession.pk}/#specimens-heading$")
+    page.goto(f"/accessions/{accession.pk}/specimens/new/")
+    expect(page).to_have_url(record)
+    expect(
+        page.get_by_role("alert").get_by_text(
+            "This accession is cancelled. It takes no new specimen"
+        )
+    ).to_be_visible()
+    expect(page.get_by_role("link", name="Add specimen")).to_have_count(0)
+    page.goto(f"/accessions/specimens/{specimen.pk}/")
+    for action in ("Correct specimen", "Record decision"):
+        expect(page.get_by_role("link", name=action, exact=True)).to_have_count(0)
+    for path in ("correct", "decide"):
+        page.goto(f"/accessions/specimens/{specimen.pk}/{path}/")
+        expect(page).to_have_url(re.compile(rf"/accessions/specimens/{specimen.pk}/$"))
+        expect(
+            page.get_by_role("alert").get_by_text(
+                "This accession is cancelled. It takes no new specimen"
+            )
+        ).to_be_visible()
+
+
+def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
+    from accessions.models import Accession
+    from accessions.specimen_models import RejectionReason, Specimen
+
+    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    specimen = Specimen.objects.filter(accession=accession).first()
+    reason = RejectionReason.objects.first()
+    sign_in_as("client")
+    for path in (
+        f"/accessions/{accession.pk}/specimens/new/",
+        f"/accessions/specimens/{specimen.pk}/",
+        f"/accessions/specimens/{specimen.pk}/decide/",
+        f"/accessions/specimens/{specimen.pk}/correct/",
+        "/accessions/rejection-reasons/",
+        "/accessions/rejection-reasons/new/",
+        f"/accessions/rejection-reasons/{reason.pk}/",
+        f"/accessions/rejection-reasons/{reason.pk}/edit/",
+    ):
+        assert page.goto(path).status == 403, path

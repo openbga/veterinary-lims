@@ -1,0 +1,142 @@
+{
+  "id": "accessions-specimen-correct",
+  "routes": [
+    "accessions:specimen-correct"
+  ],
+  "title": "Correct specimen",
+  "purpose": "Correct what was recorded for a specimen, including its decision, with a reason that stays in its history.",
+  "summary": "Fix what was recorded wrongly for a specimen. The identifier and the accession never change, and every correction keeps the earlier value and your reason in the history.",
+  "tasks": [
+    {
+      "title": "Correct a detail",
+      "steps": [
+        "Change the detail, for example [[Containers]] or [[Coolant on arrival]], and write the [[Reason for correction]].",
+        "Select [[Save corrections]]. The specimen's page shows the change in its history."
+      ]
+    },
+    {
+      "title": "Change the decision",
+      "steps": [
+        "Choose the new [[Decision]] and fill in its section: the deviation fields, or the rejection reason and note.",
+        "Write the [[Reason for correction]] and select [[Save corrections]]."
+      ]
+    },
+    {
+      "title": "Move a specimen to another animal",
+      "steps": [
+        "Choose another [[Animal]] of the accession, write the reason and select [[Save corrections]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The identifier and the accession never change here. A specimen is never deleted.",
+    "A correction needs a reason and at least one changed detail. Saving with nothing changed is refused.",
+    "A decided specimen is not put back to not decided. A specimen not decided yet can be decided here.",
+    "Changing the decision records you and the time as the person who decided it. The history keeps the earlier decision.",
+    "A cancelled accession's specimens cannot be corrected. If the specimen changed after you opened the form, saving is refused and what you typed is kept."
+  ],
+  "sections": [
+    {
+      "title": "Page and fields",
+      "paragraphs": [
+        "A line above the form gives the specimen identifier, the accession number, its collection date and when it was received. The form shows the specimen as recorded and is grouped as Specimen, On arrival, Receipt decision, Accepted with a deviation, Rejected and Change record. Surrounding spaces are removed from the text fields. The page opens from Correct specimen on the specimen's page, and Cancel returns to that page.",
+        "The fields of Animal, Specimen type, Containers, Collection date, Coolant on arrival, Container problems and the decision fields are the same as on the add form, with the same rules and refusals. Changing the decision uses the same rules as deciding: a deviation needs its text and the statement for the report, a rejection its reason and its note. What is typed in the section of another decision is left out of the record."
+      ],
+      "items": [
+        {
+          "label": "Animal",
+          "description": "Required. One of the accession's animals. Choosing another moves the specimen to that animal. The collection date is then checked against that animal's date of birth as copied on receipt."
+        },
+        {
+          "label": "Specimen type",
+          "description": "Required. Active specimen types by name, and the specimen's own type even when the laboratory has since retired it, shown with (retired). A newly chosen type must be active."
+        },
+        {
+          "label": "Containers",
+          "description": "Required whole number from 1 to 99."
+        },
+        {
+          "label": "Collection date",
+          "description": "Required. Shows the specimen's own date, or the accession's when it has none. Saved as the specimen's own only when it differs from the accession's. Refused when it has not come yet, follows the day received, or is before the animal's date of birth as copied on receipt. If the accession's collection date is corrected while this form is open, saving is refused with what you typed kept (The accession's collection date is now …); check the date and save again."
+        },
+        {
+          "label": "Coolant on arrival",
+          "description": "Required. The coolant as it was found when the package was opened."
+        },
+        {
+          "label": "Container problems",
+          "description": "Optional checkboxes: Broken, Leaked, Unlabelled, Wrong tube."
+        },
+        {
+          "label": "Decision",
+          "description": "Required. Accepted, Accepted with a deviation or Rejected. Not decided yet is offered only while the specimen is not decided yet; choosing it for a decided specimen is refused with A decided specimen is not put back to undecided."
+        },
+        {
+          "label": "Deviation",
+          "description": "For Accepted with a deviation; required then. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Client consulted, Client asked for testing to go ahead",
+          "description": "For Accepted with a deviation. Asking for testing to go ahead needs Client consulted, or it is refused with Record that the client was consulted when they asked."
+        },
+        {
+          "label": "Statement for the report",
+          "description": "For Accepted with a deviation; required then. Printed on the report: which results the deviation may affect. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "For Rejected; required then. The laboratory's active rejection reasons, and the specimen's own reason even when retired, shown with (retired). Its wording is what the report prints."
+        },
+        {
+          "label": "Note on the rejection",
+          "description": "For Rejected; required then. What was found, and what the client was told. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required. Kept with the change in the specimen's history. Do not repeat a person's name or contact details here; it is kept in the record's history. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Save corrections",
+          "description": "Saves the changed details and returns to the specimen's page with the message Corrections recorded with their reason. The history keeps the earlier and new values, who made the change, when and the reason. Refused with Change at least one detail before saving. when nothing changed."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the specimen's page without saving."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "Opening this page for a specimen of a cancelled accession returns to the specimen's page with the message This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the specimen changed after you opened the form, saving is refused with This specimen changed. Reload and review the current record. What you typed is kept."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "After a session limit, the form restores your typing. If the accession collection date or the wording of a selected type or rejection reason cannot be confirmed, enter the cleared field again. If the specimen itself changed, saving the recovered correction is refused. Copy what you need and choose Discard to open the current record."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Technologists and other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/specimen_form.html",
+    "templates/core/record_form.html",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_verify_recovery.py"
+  ]
+}

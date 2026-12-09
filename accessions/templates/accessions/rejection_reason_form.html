@@ -1,0 +1,11 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+New rejection reason, or edit one: core/record_form.html, with the reason's code (which never
+changes, so the edit form has no field for it). Context: as core/record_form.html (form is
+accessions.specimen_forms.RejectionReasonForm or RejectionReasonEditForm), code (editing only).
+{% endcomment %}
+{% block content %}
+{% if object %}<p class="vr-muted">Code <span class="vr-id">{{ code }}</span>. A rejection reason's code never changes. Specimens rejected with it keep it; a new wording applies to what is shown from now on, and the history keeps the earlier one.</p>{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -3,8 +3,8 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, animals, receiving accessions, code maps to external terminologies, announcements, account
-administration and the public demonstration.
+catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
+condition on receipt, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -22,9 +22,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; reads species |
-| Technologist | `technologist` | Records animals; reads client organizations, accessions, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; reads species |
+| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; reads client organizations, accessions, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, species and the laboratory profile |
 | Billing | `billing` | Reads client organizations, animals, accessions, species and the laboratory profile |
 
@@ -238,6 +238,7 @@ received. Each change is recorded on the accession's page with the values before
 reason; the licence number and the owner's name are recorded as changed, never shown. An
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
+
 ## Code maps to external terminologies
 
 Laboratory supervisors and Administrators keep **Code maps** under **Reference data**; every staff
@@ -290,6 +291,33 @@ ships none: each is the laboratory's own.
    on a day, and lists for each numeric component the interval that applies and the less specific
    ones it was preferred to.
 5. A component's unit does not change while one of its intervals has not ended.
+
+## Specimens on an accession
+
+Client services, Technologists, Laboratory supervisors and Administrators record the specimens of
+an open accession and decide each on receipt; Client services, Laboratory supervisors and
+Administrators correct them; every staff role reads them. A cancelled accession takes no specimen
+and its specimens are not changed.
+
+1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal and the
+   specimen type, give the number of containers, and change the collection date only when this
+   specimen was collected on another day than the accession's.
+2. Record the coolant as found when the package was opened (none, cold packs still cold or warm,
+   dry ice present or gone) and any container problems: broken, leaked, unlabelled, wrong tube.
+3. Decide it: **Accepted**; **Accepted with a deviation**, describing the deviation, whether the
+   client was consulted and asked for testing to go ahead, and the statement the report prints
+   naming the results it may affect; or **Rejected**, with a reason from the laboratory's list and
+   a note. **Not decided yet** leaves it pending: open it later and choose **Record decision**.
+4. Choose **Record specimen**. It takes the accession number and its place on the accession, such
+   as `26-000123-1`; the identifier is never given again, also after a rejection or a cancellation.
+5. On the specimen's page, **Correct specimen** changes what was recorded, the decision included,
+   with a reason; a decided specimen is not put back to undecided. The history keeps every earlier
+   value with who, when and why.
+
+A pending or rejected specimen takes no tests; a rejected one is listed on the report with its
+reason, and an accepted one with a deviation carries its statement. A Laboratory supervisor keeps
+the reasons under **Reference data**, **Rejection reasons**: each has a code that never changes and
+the wording the report prints, and is retired rather than deleted. The product ships no reasons.
 
 ## What a portal account sees
 
@@ -358,7 +386,10 @@ STAT cat, a mixed clinic's submission for the dairy with a heifer recorded on re
 surveillance submission, and an owner's horse for export received twice, the second cancelled; one
 has a corrected reference in its history. Fourteen code maps to invented codes in an invented code
 system, each marked **Demonstration value**, show the code maps, one record with an earlier map that
-has ended. The sign-in page lists the
+has ended.
+The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
+with five example rejection reasons to choose from, a serum collected the day before its
+submission, and a citrate plasma not decided yet. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -378,15 +409,8 @@ Built: see [Species and breeds](#species-and-breeds),
 
 #### 2. Record specimens on an accession
 
-**Planned** ([Specimens, condition on receipt and rejection](roadmap.md#specimens-condition-on-receipt-and-rejection)).
-Receiving the accession and its animals is built: see [Receive an accession](#receive-an-accession).
-
-1. On the accession, under **Specimens**, add each specimen for its animal with its type. Record the
-   coolant state and any container problem.
-2. Decide each specimen: **Accept**, **Accept with deviation** (describe it, record whether the
-   client was consulted and asked to go ahead, and which results it may affect) or **Reject** with a
-   reason.
-On a phone, each step is its own section of the page and the thumb bar carries **Save** and **Next**.
+Built: see [Receive an accession](#receive-an-accession) and
+[Specimens on an accession](#specimens-on-an-accession).
 
 #### 3. Order tests
 

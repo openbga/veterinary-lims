@@ -1,0 +1,13 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Record a specimen on an accession, decide one on receipt, or correct one: core/record_form.html
+with the accession (and the specimen's identifier, which never changes). The deviation and the
+rejection sections apply only to their decision; what is typed in the other is left out. Context:
+as core/record_form.html (form is accessions.specimen_forms.AddSpecimenForm, DecideForm or
+CorrectSpecimenForm), accession, specimen (deciding or correcting).
+{% endcomment %}
+{% block content %}
+<p class="vr-muted">{% if specimen %}<span class="vr-id">{{ specimen.code }}</span> of accession{% else %}Accession{% endif %} <span class="vr-id">{{ accession.number }}</span>, collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>.{% if not specimen %} The specimen takes the accession's number and its place on it; the identifier is never given again.{% endif %} Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one.</p>
+{{ block.super }}
+{% endblock %}

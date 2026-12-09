@@ -55,6 +55,7 @@ from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
 from .permissions import require_numbering_admin, require_receiver
+from .specimens import follow_accession_correction
 
 # The details a receipt records and a correction may change. The number and the submitting
 # organization never change.
@@ -599,6 +600,10 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
             before=before,
             after=after,
             reason=reason,
+        )
+        # The specimens item: its specimens' own collection dates against the corrected dates.
+        follow_accession_correction(
+            actor=current, accession=accession, before=locked, reason=reason
         )
         return accession
 

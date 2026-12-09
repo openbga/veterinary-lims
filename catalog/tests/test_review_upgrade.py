@@ -143,6 +143,14 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     reset_demo work afterwards. The demonstration's test catalog is left out, so that 0004 and
     0003 (which refuse the same way while it has records) unapply first."""
     monkeypatch.setattr("catalog.seed.seed_records", lambda ctx: None)
+    # The catalog's own records only: the accessions seed (accessions, specimens and their
+    # rejection reasons) is left out, since accessions 0003 depends on the catalog and its
+    # guard would refuse first while they exist.
+    from core import seeding
+
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+    )
     try:
         # Empty: a clean round trip.
         migrate([("catalog", "0001_initial")])

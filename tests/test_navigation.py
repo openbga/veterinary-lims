@@ -220,6 +220,7 @@ COMMON_MENU = {
     "choice-lists",
     "code-maps",
     "reference-intervals",
+    "rejection-reasons",
     "lab-profile",
 }
 ROLE_MENUS = {

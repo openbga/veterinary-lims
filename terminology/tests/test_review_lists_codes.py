@@ -931,11 +931,11 @@ def test_the_seed_announces_the_supervisor_with_the_exact_new_ending():
     from core.management.commands.seed_demo import ANNOUNCED_ACCOUNTS
 
     summary = dict(ANNOUNCED_ACCOUNTS)["demo_supervisor"]
-    # Rebased on the accession (#10), which named accessions in the same sentence: still exact.
+    # The supervisor also records specimens and keeps their rejection reasons.
     assert summary == (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests, choice lists, accessions and "
-        "code maps"
+        "specimens and their rejection reasons, species, breeds, sections, specimen types, "
+        "units, tests, choice lists, accessions and code maps"
     )
     assert summary.endswith("units, tests, choice lists, accessions and code maps")
     assert "units, tests and choice lists" not in summary

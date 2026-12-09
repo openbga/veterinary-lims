@@ -432,3 +432,7 @@ class Subject(models.Model):
             self.age_days, self.age_estimated = age.days, age.estimated
             self.age_text = age.describe()
         return age
+
+
+# Specimens and the laboratory's rejection reasons (the specimens item).
+from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

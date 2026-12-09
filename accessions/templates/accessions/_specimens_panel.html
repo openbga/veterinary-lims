@@ -1,0 +1,29 @@
+{% load ui %}{% comment %}
+The Specimens panel of an accession's page: each specimen with its identifier, animal, type,
+containers, collection date, coolant and container problems on arrival, and the receipt decision.
+Context (accessions.specimen_views.specimen_panel, in the page's reading): accession, specimens
+(in their order), can_record_specimens.
+{% endcomment %}
+{% if can_record_specimens %}{% url 'accessions:specimen-add' accession.pk as add_url %}{% endif %}
+{% panel title="Specimens" heading_id="specimens-heading" count=specimens|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_record_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Add specimen</a>{% endif %}{% endfill %}
+  <p class="vr-muted small">A rejected or undecided specimen takes no tests. A collection date is shown where it differs from the accession's.</p>
+  {% list_results items=specimens empty_title="No specimens yet" empty_body="Record each specimen that came with the accession, with its condition on arrival and the receipt decision." action_url=add_url action_label="Add specimen" %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="specimens-heading">
+      <thead><tr><th scope="col">Specimen</th><th scope="col">Animal</th><th scope="col">Type</th><th scope="col">Containers</th><th scope="col">Collected</th><th scope="col">On arrival</th><th scope="col">Decision</th></tr></thead>
+      <tbody>
+        {% for specimen in specimens %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}</a></th>
+          <td><div>{{ specimen.subject.animal.label }} <span class="vr-muted">{{ specimen.subject.species.common_name }}</span></div></td>
+          <td>{{ specimen.specimen_type.name }}</td>
+          <td>{{ specimen.containers }}</td>
+          <td>{% if specimen.collected_on %}<time datetime="{{ specimen.collected_on|date:'Y-m-d' }}">{{ specimen.collected_on|date:"Y-m-d" }}</time>{% else %}<span class="vr-muted">As the accession</span>{% endif %}</td>
+          <td><div>{{ specimen.get_coolant_state_display }}{% if specimen.container_problems %}<ul class="list-unstyled mb-0">{% for problem in specimen.problems_shown %}<li>{% status label=problem tone="warning" plain=True %}</li>{% endfor %}</ul>{% endif %}</div></td>
+          <td><div>{% include "accessions/_decision.html" with plain=True %}{% if specimen.rejection_reason %}<div class="small">{{ specimen.rejection_reason.label }}</div>{% endif %}</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}

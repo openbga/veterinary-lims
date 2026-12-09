@@ -93,7 +93,9 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         assert stored_rows(*original_models) == before
 
         call_command("migrate", interactive=False, verbosity=0)
-        assert set(connection.introspection.table_names()) - tables_before == accession_tables
+        specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
+        added = set(connection.introspection.table_names()) - tables_before
+        assert added == accession_tables | specimen_tables
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 

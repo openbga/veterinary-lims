@@ -1,0 +1,170 @@
+{
+  "id": "accessions-specimen-add",
+  "routes": [
+    "accessions:specimen-add"
+  ],
+  "title": "Add specimen",
+  "purpose": "Record a specimen that came with an accession, its condition on arrival and, if you can, the decision to accept or reject it.",
+  "summary": "Record one specimen of one of the accession's animals: its type, containers, how it arrived and the receipt decision. It takes the accession's number and its place on it as its identifier.",
+  "tasks": [
+    {
+      "title": "Record an accepted specimen",
+      "steps": [
+        "Choose the [[Animal]] and the [[Specimen type]], and check [[Containers]] and [[Collection date]].",
+        "Choose [[Coolant on arrival]] and tick any [[Container problems]] you see.",
+        "Leave [[Decision]] on Accepted and select [[Record specimen]]. The accession's page shows it in the [[Specimens]] panel."
+      ]
+    },
+    {
+      "title": "Record a specimen accepted with a deviation",
+      "steps": [
+        "Choose Accepted with a deviation under [[Decision]].",
+        "Write the [[Deviation]] and the [[Statement for the report]], and tick [[Client consulted]] and [[Client asked for testing to go ahead]] if they apply.",
+        "Select [[Record specimen]]."
+      ]
+    },
+    {
+      "title": "Record a rejected specimen",
+      "steps": [
+        "Choose Rejected under [[Decision]].",
+        "Choose the [[Reason for rejecting]], write the [[Note on the rejection]] and select [[Record specimen]]."
+      ]
+    },
+    {
+      "title": "Record a specimen now and decide it later",
+      "steps": [
+        "Choose Not decided yet under [[Decision]] and select [[Record specimen]].",
+        "Open the specimen later and select [[Record decision]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The identifier is the accession number, a hyphen and the specimen's place on the accession, for example 26-000123-2. It is never changed or given again, even if the specimen is rejected.",
+    "Fill in only the section of the decision you chose. What you type in the other section is left out of the record.",
+    "A specimen that is rejected or not decided yet takes no tests. Accepted, with or without a deviation, can take tests.",
+    "Client services staff, Technologists, Supervisors and Administrators can add a specimen, and not to a cancelled accession. Other staff roles can read but not add.",
+    "If the form is refused, it stays open with what you typed and the reason shown beside the field."
+  ],
+  "sections": [
+    {
+      "title": "Page and who can use it",
+      "paragraphs": [
+        "A line above the form gives the accession number, its collection date and when it was received, and says that the specimen takes the accession's number and its place on it. It also reminds you to fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one.",
+        "The form is grouped as Specimen, On arrival, Receipt decision, Accepted with a deviation and Rejected. Surrounding spaces are removed from the text fields. The page opens from Add specimen in the Specimens panel of the accession's page, and Cancel returns to that panel.",
+        "The record supports ISO/IEC 17025:2017 §7.4.2 (unambiguous identification of items, kept while the laboratory holds them, allowing subdivision) and §7.4.3 (deviations on receipt recorded, the customer consulted and the results recorded, with a disclaimer in the report naming the results a deviation may affect), as reproduced in the FDA and Vet-LIRN white paper (2022). The software records what the laboratory did."
+      ]
+    },
+    {
+      "title": "Specimen",
+      "items": [
+        {
+          "label": "Animal",
+          "description": "Required. One of the animals on this accession, shown as its number, its name when it has one, and its species. When the accession has one animal it is already chosen. Any other animal is refused with Choose one of this accession's animals."
+        },
+        {
+          "label": "Specimen type",
+          "description": "Required. The laboratory's active specimen types, by name. A type retired or renamed since the page was drawn is refused with Choose an active specimen type, or with This specimen type is now called followed by its new name, and nothing is saved."
+        },
+        {
+          "label": "Containers",
+          "description": "Required whole number from 1 to 99, shown as 1 at first: how many tubes, cups, jars or bags the specimen came in. Outside that range it is refused with Give between 1 and 99 containers."
+        },
+        {
+          "label": "Collection date",
+          "description": "Required. It shows the accession's collection date; change it only when this specimen was collected on another day. The date is kept as the specimen's own only when it differs from the accession's, and the specimen's page shows (the accession's) otherwise. Refused when it is a day that has not come (This day has not come yet.), follows the day the accession was received (The collection date cannot follow the day the accession was received.) or is before the animal's date of birth as copied on receipt (the message names the animal and its birth date). If the accession's collection date is corrected while this form is open, saving is refused with what you typed kept (The accession's collection date is now …); check the date and save again."
+        }
+      ]
+    },
+    {
+      "title": "On arrival",
+      "items": [
+        {
+          "label": "Coolant on arrival",
+          "description": "Required. The coolant as it was found when the package was opened: No coolant (ambient), Cold packs, still cold, Cold packs, warm, Dry ice present or Dry ice gone. It is what was found, not what the specimen type calls for."
+        },
+        {
+          "label": "Container problems",
+          "description": "Optional checkboxes: Broken, Leaked, Unlabelled, Wrong tube. Leave all clear when the containers arrived intact and labelled. A problem is a record of what was seen; it does not reject the specimen by itself."
+        }
+      ]
+    },
+    {
+      "title": "Decision",
+      "items": [
+        {
+          "label": "Decision",
+          "description": "Required choice, Accepted at first: Not decided yet, Accepted, Accepted with a deviation or Rejected. A specimen not decided yet, or rejected, takes no tests."
+        },
+        {
+          "label": "Deviation",
+          "description": "For Accepted with a deviation only; required then. How the specimen departs from what the laboratory specifies, as found on receipt, for example haemolysed or warm on arrival. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history. Left blank for that decision it is refused with Required for this decision."
+        },
+        {
+          "label": "Client consulted",
+          "description": "For Accepted with a deviation. Tick when the client was consulted about the deviation."
+        },
+        {
+          "label": "Client asked for testing to go ahead",
+          "description": "For Accepted with a deviation. Tick when the client, consulted, asked the laboratory to test it all the same. Refused with Record that the client was consulted when they asked. when Client consulted is not ticked."
+        },
+        {
+          "label": "Statement for the report",
+          "description": "For Accepted with a deviation only; required then. Printed on the report: which results the deviation may affect. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history. Refused with Required for this decision when blank."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "For Rejected only; required then. Chosen from the laboratory's active rejection reasons. The wording shown here is the wording the report prints. A reason retired or reworded since the page was drawn is refused (Choose an active rejection reason, or This rejection reason now reads followed by the new wording) and nothing is saved."
+        },
+        {
+          "label": "Note on the rejection",
+          "description": "For Rejected only; required then. What was found, and what the client was told. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Other decisions' fields",
+          "description": "The deviation fields are used only with Accepted with a deviation, and the rejection fields only with Rejected. Whatever is typed in the section of another decision is left out of the record."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Record specimen",
+          "description": "Saves the specimen and returns to the accession's Specimens panel with the message Specimen followed by its identifier and recorded: and its decision. The recording, with who and when, is kept in the specimen's history. A decided specimen also records who decided it and when."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession's page without saving."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "A cancelled accession takes no new specimen. Opening this page for one returns to the accession with the message This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+        },
+        {
+          "label": "Refused save",
+          "description": "A refusal appears beside the field it concerns, or above the form, and the form keeps what you typed. If another change to the records was being saved at the same moment, nothing is saved and you are asked to save again. A form that lost its signed list of choices, or that belongs to another accession, is refused with This page is out of date. Reload it, check your choices and save again."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "After a session limit, sign in and reopen this form. If the accession collection date or the wording of a selected type or rejection reason cannot be confirmed, that field is blank. Check the date above the form and enter the date or choose the item again."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/specimen_form.html",
+    "templates/core/record_form.html",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_verify_recovery.py"
+  ]
+}

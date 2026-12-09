@@ -1,0 +1,121 @@
+{
+  "id": "accessions-specimen-decide",
+  "routes": [
+    "accessions:specimen-decide"
+  ],
+  "title": "Record decision",
+  "purpose": "Decide a specimen that was recorded without a decision: accept it, accept it with a deviation, or reject it with a reason.",
+  "summary": "Decide a specimen that is not decided yet: accepted, accepted with a deviation or rejected. Client services staff, Technologists, Supervisors and Administrators can do it.",
+  "tasks": [
+    {
+      "title": "Accept a specimen",
+      "steps": [
+        "Choose Accepted under [[Decision]] and select [[Record decision]]."
+      ]
+    },
+    {
+      "title": "Accept a specimen with a deviation",
+      "steps": [
+        "Choose Accepted with a deviation under [[Decision]].",
+        "Write the [[Deviation]] and the [[Statement for the report]], tick [[Client consulted]] and [[Client asked for testing to go ahead]] if they apply, and select [[Record decision]]."
+      ]
+    },
+    {
+      "title": "Reject a specimen",
+      "steps": [
+        "Choose Rejected under [[Decision]].",
+        "Choose the [[Reason for rejecting]], write the [[Note on the rejection]] and select [[Record decision]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Not decided yet is not a choice here. Only a specimen not decided yet can be decided; a decided one is changed with a correction and a reason.",
+    "Fill in only the section of the decision you chose. What you type in the other section is left out of the record.",
+    "The deviation needs its text and the statement for the report. A rejection needs its reason and its note. A decision without them is refused.",
+    "If the specimen changed after you opened the form, saving is refused and what you typed is kept. A cancelled accession's specimens cannot be decided."
+  ],
+  "sections": [
+    {
+      "title": "Page and fields",
+      "paragraphs": [
+        "A line above the form gives the specimen identifier, the accession number, its collection date and when it was received. The form is grouped as Receipt decision, Accepted with a deviation and Rejected. Surrounding spaces are removed from the text fields. The page opens from Record decision on the specimen's page, and Cancel returns to that page.",
+        "The record supports ISO/IEC 17025:2017 §7.4.3 (deviations on receipt recorded, the customer consulted and the results recorded, with a disclaimer in the report naming the results a deviation may affect), as reproduced in the FDA and Vet-LIRN white paper (2022). The software records what the laboratory did."
+      ],
+      "items": [
+        {
+          "label": "Decision",
+          "description": "Required, with no choice made at first: Accepted, Accepted with a deviation or Rejected. A specimen not decided yet, or rejected, takes no tests."
+        },
+        {
+          "label": "Deviation",
+          "description": "For Accepted with a deviation only; required then. How the specimen departs from what the laboratory specifies, as found on receipt, for example haemolysed or warm on arrival. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history. Left blank for that decision it is refused with Required for this decision."
+        },
+        {
+          "label": "Client consulted",
+          "description": "For Accepted with a deviation. Tick when the client was consulted about the deviation."
+        },
+        {
+          "label": "Client asked for testing to go ahead",
+          "description": "For Accepted with a deviation. Tick when the client, consulted, asked the laboratory to test it all the same. Refused with Record that the client was consulted when they asked. when Client consulted is not ticked."
+        },
+        {
+          "label": "Statement for the report",
+          "description": "For Accepted with a deviation only; required then. Printed on the report: which results the deviation may affect. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history. Refused with Required for this decision when blank."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "For Rejected only; required then. Chosen from the laboratory's active rejection reasons; the wording shown is the wording the report prints. A reason retired or reworded since the page was drawn is refused (Choose an active rejection reason, or This rejection reason now reads followed by the new wording) and nothing is saved."
+        },
+        {
+          "label": "Note on the rejection",
+          "description": "For Rejected only; required then. What was found, and what the client was told. Up to 2000 characters. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Record decision",
+          "description": "Saves the decision, with who decided it and when, and returns to the specimen's page with the message of the identifier followed by the decision, for example 26-000123-1: Accepted. The history records the decision with the earlier and new values."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the specimen's page without saving."
+        },
+        {
+          "label": "Already decided",
+          "description": "Opening this page for a specimen that is already decided returns to the specimen's page with the message This specimen is already decided. Correct it with a reason instead. Saving a form for a specimen decided in the meantime is refused with the same words."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "Opening this page for a specimen of a cancelled accession returns to the specimen's page with the message This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the specimen changed after you opened the form, saving is refused with This specimen changed. Reload and review the current record. What you typed is kept."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "After a session limit, the form restores your typing. If the original rejection wording cannot be confirmed, choose the reason again. If the specimen changed, saving the recovered decision is refused. Copy what you need and choose Discard to open the current record."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/specimen_form.html",
+    "templates/core/record_form.html",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_verify_recovery.py"
+  ]
+}

@@ -8,8 +8,8 @@ served locally. [Browser dependency versions and licenses](../static/vendor/READ
 
 This repository holds the frame, what every laboratory workflow needs before it has records of its
 own, and the first of the domain: the laboratory's species and breeds, sections, specimen types
-and units, animals with their identifiers, and accessions received with their animals. The rest of
-the domain (specimens, tests, results, review, reports) is planned work that registers its pieces
+and units, animals with their identifiers, accessions received with their animals, and their
+specimens decided on receipt. The rest of the domain (tests, results, review, reports) is planned work that registers its pieces
 with the frame ([roadmap](roadmap.md)); this page describes what exists.
 
 ## Application boundaries
@@ -22,7 +22,7 @@ with the frame ([roadmap](roadmap.md)); this page describes what exists.
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
-| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`) |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`) |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -59,8 +59,10 @@ by the supervisor role (`animals/permissions.py`), and so are sections, specimen
 (`catalog/permissions.py`), as are tests, components and choice lists; animals by the client
 services, technologist and supervisor roles (`animals/permissions.py`); accessions are received,
 corrected and cancelled by the client services and supervisor roles, and the number prefix is set
-by the admin role (`accessions/permissions.py`); every staff role reads them all. No portal page
-shows accessions yet.
+by the admin role (`accessions/permissions.py`); specimens are recorded and decided by the client
+services, technologist and supervisor roles, corrected by the client services and supervisor
+roles, and the rejection reasons kept by the supervisor role (`accessions/specimen_permissions.py`);
+every staff role reads them all. No portal page shows accessions yet.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -334,9 +336,8 @@ current session's for a shared demonstration account.
 What a person was typing is kept across a sign-out by a limit
 ([accounts/kept.py](../accounts/kept.py)). A full-page form drawn with `{% form_page keep=... %}`
 carries a hidden token signed for its account, its session row, the form's key and the names of the
-fields that may be kept: visible fields a person types in or chooses from, never a file, a hidden
-value such as a revision, a password or a field the form lists in `never_kept_fields`; a form with
-more than 200 such fields gets no token. In this release the new client organization form keeps
+visible fields a person types in or chooses from. Files, passwords and fields listed in
+`never_kept_fields` are excluded. A form with more than 200 eligible fields gets no token. The new client organization form keeps typing
 (key `client-new`, passed as `keep` to `core/record_form.html`); feature forms opt in the same way.
 Once the page learns that its session has ended it sends what is typed with the token to
 `account/session/keep/`, which needs no session and no CSRF token (the signed token is the proof)
@@ -351,8 +352,11 @@ choice no longer offered or a field no longer on the form is left as drawn, and 
 The copies are locked `FOR UPDATE SKIP LOCKED` and emptied in a savepoint of the page's reading, so
 a page that fails rolls the take back and a page that finds the copy held by another gives nothing
 back. A form that posts the revision it was drawn from names that field in `kept_revision`; the
-copy keeps it and the save is checked against the record as it stood when the person typed. Sign
-out discards the copies, and the scheduled job `remove_kept_typing` removes them 24 hours after
+copy keeps it and the save is checked against the record as it stood when the person typed.
+A form can also name its signed offer in `kept_claim`. The recovery token binds the field name
+and the digest of the offer to that drawing. The copy can hold the matching offer within the
+usual size limits. On recovery the form checks the saved choices against its current offer.
+Sign out discards the copies, and the scheduled job `remove_kept_typing` removes them 24 hours after
 their session ended. Copies have no audit event and are never logged. Not covered: in a browser
 that has no cookie yet, answers of two different sign-ins arriving in either order leave one
 sign-in's value; and if the cookie is deleted while two pages of an ended session send their
@@ -741,6 +745,47 @@ records that they were given or changed. The clinical history and the reasons ar
 written, so their earlier wording stays in the history; their help asks people not to repeat a
 person's name or contact details there. The receipt time is kept in the history to the
 microsecond.
+
+### Specimens
+
+A specimen (`accessions.specimen_models.Specimen`) is one specimen of one of its accession's
+animals: its type (`catalog.SpecimenType`, chosen from `catalog.selectors.offered_specimen_types`;
+a retired type a specimen holds stays), the number of containers, its own collection date only
+where it differs from the accession's, the coolant as found and the container problems on arrival,
+and the receipt decision: pending, accepted, accepted with a deviation (the text, whether the
+client was consulted and asked for testing to go ahead, and the statement the report prints) or
+rejected with a `RejectionReason` and a note. Its identifier is the accession number, a hyphen and
+its place (`accessions.numbering.format_specimen_code`); a derived specimen will extend it with a
+point. The records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3, as reproduced in the FDA and
+Vet-LIRN white paper (2022-08-15); they record what the laboratory did.
+
+`accessions.specimens` holds the acting account, refuses an isolation stricter than READ
+COMMITTED, then takes its locks in one order after the accession's: the accession FOR UPDATE (so a
+cancellation or a correction of the accession and a specimen change take turns, and the next place
+is read under that lock), the specimen FOR UPDATE, then the specimen type (the catalog's last
+step) and the rejection reason FOR SHARE, so retiring or rewording either waits for the change. A
+place is the next after the highest given, issued when the transaction commits; with no deletion
+it is never given again. A form carries a signed claim of the type's name and the reason's
+wording it showed, and of the accession's collection date beside a date given, which the service
+compares under those locks. Each drawing builds the option labels and signed wording from the
+same rows. A difference at save time keeps the typing on the page. After a session limit, the
+form clears a date or selection whose original meaning it cannot confirm and asks for it again.
+A correction of the accession calls `accessions.specimens.follow_accession_correction` under the
+accession's lock: it refuses a day of receipt before a specimen's own collection date, and clears
+an own date the corrected collection date now equals, taking those specimens FOR UPDATE after the
+accession. A deadlock or serialization failure is answered as a stale form.
+Corrections need a reason and the specimen's revision; the history keeps every earlier value, and
+the deviation, statement and notes as written. `accessions.specimen_selectors` gives the next items
+an accession's specimens, those that may take tests (`orderable_specimens`), and what a report
+lists (`rejected_specimens`, `deviation_statements`).
+
+Triggers in `accessions/migrations/0004_specimen_database_rules.py` keep a specimen's id,
+accession, place, identifier and creator, refuse a new specimen whose identifier is not its
+accession's number and place or whose place is not after every place given, a specimen of another
+accession's animal, any specimen written on a cancelled accession (read under the accession's row
+lock), a rejection reason's code change, and deleting either; they refuse at a stricter isolation
+too. Model constraints keep each decision complete. Reversing migration 0003 or 0004 is refused,
+after it holds both tables, while any specimen, rejection reason or audit event of one exists.
 
 ## Stored records and files
 

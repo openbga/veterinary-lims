@@ -65,6 +65,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Accessions with their animals | The accession, the laboratory's record of one submission, received by client services or a supervisor and numbered at once (`26-000123`: a two-digit year and a sequence that starts again each year, with an optional prefix of up to four letters an administrator sets) from a counter that never gives a number twice; the submitting organization, site and veterinarian with a licence or accreditation number, the owner or producer (an organization or a name), the bill-to organization, the client's reference, the purpose of testing, the collection date, when, how and by whom it was received, routine or STAT, and the clinical history; its animals chosen from the submitter's or the owner's or recorded on the same page, each with a copy of its species, breed, sex and age at collection; a list with filters and search, an accession page, corrections with a reason, and cancellation with a reason |
 | Code maps | Maps from the laboratory's species, breeds, specimen types, tests, test components, units and result choices (and organisms, by code, until they have a list) to a code in an external code system (LOINC, SNOMED CT, UCUM, a NAHLN value set or any system the laboratory names), each with the display text, the release it comes from and the days it is in use; a map points at the record by its code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), so it can be added before the record exists and stays when the record is retired; at most one map of a record and system in use on any day; maps ended, never deleted, with an end given or moved that is today or later and never removed, and corrections that need a reason and apply to every day the map is in use; import from a CSV file the laboratory prepares, previewed row by row, all rows or none; a list of the records not yet mapped in a system; read by every staff role and kept by supervisors and administrators; no terminology content shipped with the product, and invented demonstration maps marked as such |
 | Reference intervals | Reference intervals for numeric components, kept by a supervisor: a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed; low and high limits kept exactly as typed, either open; the component's unit; the source as the laboratory writes it; the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex); two intervals that would match the same animal equally are refused when saved, also by the database. A preview answers which interval applies to a test's components for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none; the demonstration's are invented and marked as demonstration values |
+| Specimens, condition on receipt and rejection | Specimens of an accession's animals, recorded by client services, technologists or a supervisor, each with its type, number of containers and its own collection date where it differs, identified as the accession number and its place (`26-000123-1`), never given again; the coolant as found and container problems on arrival; the receipt decision: accepted, accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints), rejected with a reason from the laboratory's list (kept by a supervisor) and a note, or not decided yet; corrections with a reason keeping every earlier value; a cancelled accession takes none and keeps its own; the database keeps identifiers and places fixed and refuses deletion; records that support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -90,26 +91,6 @@ export outbox), and the interfaces that wait for a partner.
 
 ## Next
 
-
-### Specimens, condition on receipt and rejection
-
-- **Delivers:** specimens on an accession, each for one of its animals: type, number of containers,
-  collection date where it differs, and an identifier formed from the accession number
-  (`26-000123-1`) that is never reused. Receipt records the coolant state on arrival and container
-  problems (broken, leaked, unlabelled, wrong tube) and decides each specimen: accepted; accepted
-  with a deviation, with the deviation as text, whether the client was consulted and asked for
-  testing to go ahead, and a statement printed on the report naming the results the deviation may
-  affect; or rejected with a reason from the laboratory's list and a note. A rejected specimen takes
-  no tests and is listed on the report. Corrections after receipt need a reason and keep the first
-  values.
-- **Basis:** ISO/IEC 17025:2017 §7.4.2 and §7.4.3 (deviations on receipt recorded, the client
-  consulted, and a disclaimer on the report when testing goes ahead), as reproduced in the FDA and
-  Vet-LIRN white paper (2022).
-- **Depends on:** Receive an accession with its animals; Sections, specimen types and units.
-- **Port from:** OpenBGA Environmental LIMS `receipt/models.py` (`Sample`, `Container`) and its
-  receipt inspection in `receipt/services.py`.
-- **Leaves out:** labels; aliquots and other derived specimens; storage and disposal; pooled
-  specimens.
 
 ### Order tests on specimens
 
