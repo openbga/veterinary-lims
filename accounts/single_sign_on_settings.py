@@ -25,6 +25,13 @@ HOST = re.compile(
 # percent-encoded one): no space, no control character, nothing outside ASCII.
 URL_CHARACTERS = re.compile(r"[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
 PERCENT = re.compile(r"%(?![0-9A-Fa-f]{2})")
+# Each part, with what RFC 3986 lets it hold unencoded: the host a registered name (section 3.2.2)
+# or an IP literal in brackets, then an optional port; the path segments pchar (section 3.3); the
+# query pchar, "/" and "?" (section 3.4). Square brackets belong to an IP literal only.
+_PCHAR = r"A-Za-z0-9\-._~!$&'()*+,;=:@%"
+NETLOC = re.compile(r"([A-Za-z0-9\-._~!$&'()*+,;=%]+|\[[0-9A-Fa-f:.]+\])(:[0-9]*)?")
+PATH = re.compile(rf"[{_PCHAR}/]*")
+QUERY = re.compile(rf"[{_PCHAR}/?]*")
 LOOPBACK = frozenset({"localhost", "127.0.0.1"})
 
 
@@ -42,6 +49,10 @@ def _parts(value):
         return None
     # "#" itself, even with nothing after it, is a fragment.
     if not url.hostname or url.username is not None or url.password is not None or "#" in value:
+        return None
+    if not (
+        NETLOC.fullmatch(url.netloc) and PATH.fullmatch(url.path) and QUERY.fullmatch(url.query)
+    ):
         return None
     return url
 

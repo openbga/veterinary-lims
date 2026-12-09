@@ -9,8 +9,8 @@ from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.messages import get_messages
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
+from django.db.models.functions import Now
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.html import escape
 
 from accounts import single_sign_on as sso
@@ -267,7 +267,8 @@ def test_queryset_cannot_change_the_identity_or_reopen_the_link(staff, provider)
     rows = SingleSignOnLink.objects.filter(pk=link.pk)
     with pytest.raises(IntegrityError), transaction.atomic():
         rows.update(subject="replacement-identity")
-    rows.update(unlinked_at=timezone.now())
+    # Ruled (SSO-15): the end is written with the database's clock, as the start is.
+    rows.update(unlinked_at=Now())
     with pytest.raises(IntegrityError), transaction.atomic():
         rows.update(unlinked_at=None)
     link.refresh_from_db()

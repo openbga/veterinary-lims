@@ -145,7 +145,7 @@ def sign_in_start(request):
 @sensitive_variables()
 def callback(request):
     """Where the provider sends the browser back, for a sign-in or a link. The answer is claimed
-    once (single_sign_on.claim), so two requests carrying it at the same moment, even from one
+    once (single_sign_on.claim_outcome), so two requests carrying it at the same moment, even from one
     browser session, go on once; the other is refused as already used."""
     pending = request.session.pop(sso.PENDING_KEY, None)  # each request is answered once
     purpose = pending.get("purpose") if isinstance(pending, dict) else None
@@ -154,13 +154,19 @@ def callback(request):
     if not sso.answered(pending, request.GET):
         sso.log_refusal(None, request, "state")
         return _refuse(request, sso.EXPIRED, back)
-    if not sso.claim(pending):
+    claimed = sso.claim_outcome(pending)
+    if claimed == sso.TAKEN:
         # Another request carrying this answer took it: that request decides for the browser,
         # whose session this one leaves as it is.
         sso.log_refusal(None, request, "used")
         request.session.modified = False
         messages.error(request, sso.EXPIRED)
         return redirect(back)
+    if claimed != sso.CLAIMED:
+        # The shared cache could not be used: nobody holds the answer, which is refused like any
+        # other, with nothing left to resume.
+        sso.log_unavailable(request, "claim")
+        return _refuse(request, sso.UNAVAILABLE, back)
     try:
         found = sso.identity(pending, request.GET)
     except sso.ProviderUnavailable as unavailable:
@@ -293,6 +299,13 @@ def single_sign_on_page(request):
         if request.method == "POST":
             raise PermissionDenied(refused)
         return render(request, "accounts/single_sign_on.html", context)
+    from .confirmation import read
+
+    local = read(user)
+    if not (local.password or local.app):
+        # Nothing here can confirm it is them (accounts.confirmation): no form, and the way out.
+        context["no_local_factor"] = sso.NO_LOCAL_FACTOR
+        return render(request, "accounts/single_sign_on.html", context)
     continue_url = _pending_link(request, user) if link is None else None
     if request.method == "GET" and continue_url and "continue" in request.GET:
         context["continue_url"] = continue_url
@@ -301,7 +314,10 @@ def single_sign_on_page(request):
     if request.method == "POST":
         intent = UNLINK if "drawn" in request.POST else LINK
     if link is None and intent == UNLINK:
-        # The link the page showed was ended meanwhile: nothing is unlinked, and nothing started.
+        # The link the page showed was ended meanwhile: nothing is unlinked, nothing starts, and a
+        # link request this browser had under way (from another tab) is dropped, so the person
+        # starts again from the page as it is.
+        request.session.pop(sso.PENDING_KEY, None)
         context["stale"] = sso.UNLINK_ENDED
         context["form"] = LinkForm()
         return render(request, "accounts/single_sign_on.html", context)
@@ -338,6 +354,7 @@ def single_sign_on_page(request):
                 link = sso.current_link(user)
                 context.update(link=link, link_signs_in=sso.signs_in(link))
                 if link is None:
+                    request.session.pop(sso.PENDING_KEY, None)
                     context["form"] = LinkForm()
                     context["stale"] = sso.UNLINK_ENDED
                     return render(request, "accounts/single_sign_on.html", context)

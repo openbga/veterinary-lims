@@ -160,6 +160,11 @@ STAFF_ONLY = "Single sign-on is for laboratory staff accounts."
 SHARED = "This is a shared demonstration account. It cannot be linked to single sign-on."
 CHANGED_MEANWHILE = "The link changed while this page was open. Look at it again and start again."
 UNLINK_ENDED = "The link shown was already ended, so nothing was unlinked. " + NOT_LINKED
+NO_LOCAL_FACTOR = (
+    "Your account has no password or authenticator app to confirm it is you, so its single "
+    "sign-on cannot be changed from here. Ask your laboratory's administrator to reset your "
+    "password."
+)
 ISOLATION = "Single sign-on can be changed only at READ COMMITTED."
 
 
@@ -276,9 +281,10 @@ def _read_body(response, deadline):
 
 
 def _bounded(session):
-    """`session` with every request to the provider bounded: OIDC_TIMEOUT_SECONDS in all (connect,
-    the answer's headers and its body together) and at most RESPONSE_BYTES of an uncompressed
-    body. Returns the session."""
+    """`session` with every request to the provider bounded: OIDC_TIMEOUT_SECONDS from the start of
+    the connection through the answer's body (connect, TLS, headers and body together) and at most
+    RESPONSE_BYTES of an uncompressed body. Resolving the provider's name comes before the
+    connection and is the system resolver's, with its own time limit. Returns the session."""
     from requests.adapters import HTTPAdapter
     from urllib3.util import Timeout
 
@@ -537,18 +543,36 @@ def answered(pending, params):
     )
 
 
-def claim(pending):
-    """Claim the answer to `pending` (answered()) once, across every request and server process:
-    True for the first request that claims it, False for any other, even one that read the same
-    browser session before the first wrote it. Kept in the shared cache (a row with a unique key, a
-    keyed digest of the state) for as long as the request could still be answered."""
-    from django.core.cache import cache
+CLAIMED = "claimed"
+TAKEN = "taken"
+CLAIM_UNAVAILABLE = "unavailable"
 
-    return cache.add(
-        f"single_sign_on:answered:{pending['state']}",
-        True,
-        timeout=PENDING_SECONDS + LEEWAY_SECONDS,
-    )
+
+def claim(pending):
+    """Whether this request claimed the answer to `pending` (claim_outcome is CLAIMED)."""
+    return claim_outcome(pending) == CLAIMED
+
+
+def claim_outcome(pending):
+    """Claim the answer to `pending` (answered()) once, across every request and server process:
+    CLAIMED for the first request that claims it; TAKEN when another request did, even one that read
+    the same browser session before the first wrote it; CLAIM_UNAVAILABLE when the shared cache
+    could not be read or written (then nobody holds the claim, and the answer is refused like any
+    other). Kept in the shared cache (a row with a unique key, a keyed digest of the state) for as
+    long as the request could still be answered."""
+    from django.core.cache import cache
+    from django.db import DatabaseError
+
+    key = f"single_sign_on:answered:{pending['state']}"
+    try:
+        with transaction.atomic():
+            if cache.add(key, True, timeout=PENDING_SECONDS + LEEWAY_SECONDS):
+                return CLAIMED
+        # Django's database cache reports a failed write as it reports a key held: read it back.
+        with transaction.atomic():
+            return TAKEN if cache.get(key) is not None else CLAIM_UNAVAILABLE
+    except DatabaseError:
+        return CLAIM_UNAVAILABLE
 
 
 def discard_sign_in(request):

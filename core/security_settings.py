@@ -51,7 +51,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "08289a7d535b11b355f9e3c30588bdbc54678c5970d9738f40d3edde3df9bbc4"
+RELEASE_SETTINGS_SHA256 = "bd675c7a61834276b6a46e3af20f7247dfb14e699173f7667b0217190da3b661"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -470,8 +470,8 @@ def _single_sign_on():
         "creates no account and gives no role, and client portal accounts cannot use it. "
         f"{second} From a session started this way, setting a password, adding or removing an "
         "authenticator app and recovery codes first ask for the account's password or an "
-        "authenticator code again. Every request to the provider is https and takes at most "
-        f"{settings.OIDC_TIMEOUT_SECONDS} seconds.",
+        "authenticator code again. Every request to the provider is https and is bounded to "
+        f"{settings.OIDC_TIMEOUT_SECONDS} seconds from the start of its connection.",
         "OIDC_ISSUER",
     )
 

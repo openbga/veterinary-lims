@@ -17,6 +17,7 @@ from django.db import DatabaseError, connection, transaction
 from django.db.migrations import AlterField
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
+from django.db.models.functions import Now
 from django.urls import reverse
 from django.utils import timezone
 from packaging.requirements import Requirement
@@ -410,8 +411,9 @@ def test_rollback_guard_preserves_migration_and_evidence_with_a_link_or_only_his
     records = SingleSignOnLink.objects.all()
     history = AuditEvent.objects.filter(action="account.single_sign_on_unlinked")
     if kept == "link":
+        # Ruled (SSO-15): the end is written with the database's clock, as the start is.
         SingleSignOnLink.objects.create(
-            user=staff, issuer=ISSUER, subject="expired", unlinked_at=timezone.now()
+            user=staff, issuer=ISSUER, subject="expired", unlinked_at=Now()
         )
     else:
         with transaction.atomic():

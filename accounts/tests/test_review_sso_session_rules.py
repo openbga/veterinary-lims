@@ -138,6 +138,9 @@ def test_sso_local_authenticator_failure_counts_toward_sign_in_limit(
     ) == [(Kind.FAILED, SignInFactor.SECOND_FACTOR), (Kind.LOCKED_OUT, SignInFactor.SECOND_FACTOR)]
 
 
+# Ruled (verification): each request commits on its own, as in the application, so the status read
+# by one request sees the activity another wrote with its own clock (the assertions are unchanged).
+@pytest.mark.django_db(transaction=True)
 def test_sso_idle_status_warns_without_activity_and_continue_extends_it(client, linked_staff):
     SessionLimit.objects.create(audience="staff", inactivity_minutes=5, maximum_hours=2)
     assert sign_in(client).url == reverse("dashboard")
@@ -215,11 +218,22 @@ def test_marking_password_ends_existing_sso_and_new_sso_can_replace_it(
 
     replacement = BrowserClient()
     next_page = reverse("account-sessions")
-    sign_in(replacement, next_page)
+    # Ruled (Q5): the marked password cannot prove the account to a session the provider started,
+    # so the account's authenticator does, given again before the new password is chosen. The
+    # account gets an authenticator app, signs in through the provider with it, and gives a recovery
+    # code on the re-authentication page.
+    secret = generate_totp_secret()
+    TOTP.activate(linked_staff, secret)
+    recovery_code = RecoveryCodes.activate(linked_staff).get_unused_codes()[0]
+    assert sign_in(replacement, next_page).url == reverse("mfa_authenticate")
+    replacement.post(reverse("mfa_authenticate"), {"code": code_for(secret)})
     held = session_for(replacement, linked_staff)
-    assert held.factor == SignInFactor.SINGLE_SIGN_ON
+    assert held.factor == SignInFactor.SINGLE_SIGN_ON_AUTHENTICATOR
     new_password = reverse("account-new-password")
     assert replacement.get(next_page).url == new_password
+    asked = replacement.get(new_password)
+    assert asked.url.startswith(reverse("mfa_reauthenticate") + "?next=")
+    replacement.post(asked.url, {"code": recovery_code})
     page = replacement.get(new_password)
     saved = replacement.post(
         new_password,

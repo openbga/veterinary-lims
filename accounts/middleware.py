@@ -19,6 +19,7 @@ proof already. Choose a new password, after a superuser marked the password as c
 """
 
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import redirect
 
 ALLOWED_ROUTES = frozenset({"account_login", "account_logout"})
@@ -26,6 +27,11 @@ REFUSAL = (
     "This is a shared demonstration account. Its password, email addresses and two-factor "
     "settings cannot be changed."
 )
+# The admin console's single sign-on page (accounts.admin): while single sign-on is not configured
+# it answers as not found here, before the holds that follow (accounts.enrolment,
+# accounts.compromised) would send a held session elsewhere. (The person's own single sign-on
+# routes are not even matched then: accounts.single_sign_on_views.configured_path.)
+SINGLE_SIGN_ON_ADMIN_ROUTES = frozenset({"admin:accounts_user_single_sign_on"})
 FACTOR_ROUTES = frozenset(
     {
         "account_set_password",
@@ -91,6 +97,11 @@ class LockedCredentialsMiddleware:
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         match = request.resolver_match
+        if match.view_name in SINGLE_SIGN_ON_ADMIN_ROUTES:
+            from .single_sign_on import configured
+
+            if not configured():
+                raise Http404("Single sign-on is not configured.")
         settings_page = match.route.startswith("accounts/") or match.view_name.startswith(
             "admin:password_change"
         )
