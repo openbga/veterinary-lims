@@ -24,6 +24,7 @@ from catalog.models import (
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
+from terminology import seed as terminology_seed
 
 pytestmark = pytest.mark.django_db
 
@@ -234,6 +235,8 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
         # The preceding release seeded catalog setup only, before the test catalog tables existed.
         with monkeypatch.context() as previous_release:
             previous_release.setattr(seed, "seed_records", lambda context: None)
+            # Rule 26: that release had no code maps either; their seed reads the test catalog.
+            previous_release.setattr(terminology_seed, "seed_records", lambda context: None)
             call_command("seed_demo", verbosity=0)
         references = stored_rows(REFERENCE_MODELS)
         audit = stored_rows((AuditEvent,))
