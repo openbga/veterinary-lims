@@ -17,7 +17,7 @@ later does not undo a print already made; the print record keeps when it was mad
 A print page carries a signed claim (`shown`, django.core.signing) of what it showed: the
 accession, the label size's revision and each specimen's revision. The claim is required, and a
 print whose claim differs from what it reads (the size changed, a specimen was decided or
-corrected) saves nothing and prints nothing: the person reviews the page again.
+corrected) is refused, with no label drawn and nothing saved: the person reviews the page again.
 
 Arguments are typed at this boundary: a revision and a number of copies are whole numbers, a size
 a Decimal, an accession or a specimen its whole-number id or the record, and the specimens are an

@@ -924,8 +924,8 @@ A print holds the acting account and the label size row FOR SHARE (setting the s
 UPDATE) and nothing else: it reads the accession and the chosen specimens through
 `accessions.specimen_selectors` in one statement without a lock, and its rows name them without a
 foreign key constraint, so it never waits for or holds up a specimen or accession change. The print
-page carries a signed claim of the size's revision and each specimen's revision; a difference prints
-nothing. Triggers in `labels/migrations/0002_label_database_rules.py` keep prints as recorded (no
+page carries a signed claim of the size's revision and each specimen's revision; on a difference no
+label is printed and nothing is recorded. Triggers in `labels/migrations/0002_label_database_rules.py` keep prints as recorded (no
 update, no deletion), check by reading that each printed specimen belongs to the print's accession
 and carries its identifier, keep the size row, and refuse at a stricter isolation. Reversing either
 labels migration is refused while any label record or audit event of one exists.

@@ -117,8 +117,13 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "external_ids_externalsystem",
             "external_ids_externalidentifier",
         }
+        label_tables = {  # the specimen labels item, built on accessions
+            "labels_labelsettings",
+            "labels_labelprint",
+            "labels_printedspecimen",
+        }
         added = set(connection.introspection.table_names()) - tables_before
-        assert added == accession_tables | specimen_tables | external_tables
+        assert added == accession_tables | specimen_tables | external_tables | label_tables
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 

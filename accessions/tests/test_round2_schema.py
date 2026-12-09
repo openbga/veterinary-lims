@@ -248,8 +248,8 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         cursor.execute(f"SET search_path TO {schema}")
     try:
         ContentType.objects.clear_cache()
-        # The release before accessions had no external identifiers app either (it came later).
-        later = ("accessions", "external_ids")
+        # The release before accessions had none of the apps built on them.
+        later = ("accessions", "external_ids", "labels")
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(
