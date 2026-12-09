@@ -16,3 +16,8 @@ urlpatterns = [
 from .specimen_urls import urlpatterns as specimen_urlpatterns  # noqa: E402
 
 urlpatterns += specimen_urlpatterns
+
+# Ordered tests and section worklists (the order tests item).
+from .order_urls import urlpatterns as order_urlpatterns  # noqa: E402
+
+urlpatterns += order_urlpatterns

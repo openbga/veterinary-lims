@@ -1,0 +1,132 @@
+"""The demonstration seed's orders (accessions.order_seed), placed through accessions.orders as the
+demonstration's staff: across sections, one STAT, one ordered outside the catalog's rule with its
+reason, one cancelled with its reason, none on a specimen that takes no test, no accession's status
+moved, and nothing added again by a second run."""
+
+import io
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+
+import accessions.order_seed as order_seed
+from accessions.models import Accession
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.order_seed import OUTSIDE_REASON, WITHDRAWN
+from accessions.specimen_models import Specimen
+from catalog.models import Test, TestRevision
+from core.models import AuditEvent
+
+from .conftest import PASSWORD
+
+
+@pytest.fixture
+def seeded(db, monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    out = io.StringIO()
+    call_command("seed_demo", verbosity=1, stdout=out)
+    return out.getvalue()
+
+
+@pytest.mark.django_db
+def test_the_seed_orders_tests_across_at_least_two_sections(seeded):
+    assert "example order" not in seeded, seeded
+    orders = OrderedTest.objects.select_related("test__section")
+    assert orders.count() >= 6
+    assert len({order.test.section_id for order in orders}) >= 2
+    assert {order.ordered_by.username for order in orders} <= {
+        "demo_client_services",
+        "demo_technologist",
+    }
+
+
+@pytest.mark.django_db
+def test_exactly_one_order_is_stat_one_outside_the_rule_and_one_cancelled(seeded):
+    assert OrderedTest.objects.filter(priority="stat").count() == 1
+    (outside,) = OrderedTest.objects.filter(outside_rule=True)
+    assert outside.outside_reason == OUTSIDE_REASON
+    assert outside.requested_by == "laboratory"
+    (cancelled,) = OrderedTest.objects.filter(status=OrderStatus.CANCELLED)
+    assert cancelled.cancel_reason == WITHDRAWN
+    assert cancelled.cancelled_by.username == "demo_client_services"
+    assert cancelled.cancelled_at is not None
+    # Anything invented says so wherever it is shown.
+    for text in (outside.outside_reason, cancelled.cancel_reason):
+        assert text.startswith("Demonstration seed: ")
+    assert OrderedTest.objects.filter(outside_rule=False).exclude(outside_reason="").count() == 0
+
+
+@pytest.mark.django_db
+def test_nothing_is_ordered_on_a_specimen_that_takes_no_test(seeded):
+    takes_none = Specimen.objects.exclude(decision__in=["accepted", "deviation"])
+    assert takes_none.exists()  # the rejected and the undecided specimens are there
+    assert not OrderedTest.objects.filter(specimen__in=takes_none).exists()
+    cancelled = Accession.objects.filter(status="cancelled")
+    assert not OrderedTest.objects.filter(accession__in=cancelled).exists()
+    # No open order on a specimen that is not accepted: the same rule the database holds.
+    assert (
+        not OrderedTest.objects.exclude(status="cancelled")
+        .exclude(specimen__decision__in=["accepted", "deviation"])
+        .exists()
+    )
+
+
+@pytest.mark.django_db
+def test_accession_statuses_are_still_received_or_cancelled(seeded):
+    statuses = sorted(Accession.objects.values_list("status", flat=True))
+    assert statuses == ["cancelled"] + ["received"] * 5
+    assert not AuditEvent.objects.filter(action="accession.status_followed").exists()
+
+
+@pytest.mark.django_db
+def test_every_order_is_audited(seeded):
+    assert AuditEvent.objects.filter(action="orderedtest.ordered").count() == (
+        OrderedTest.objects.count()
+    )
+    cancelled = AuditEvent.objects.get(action="orderedtest.cancelled")
+    assert cancelled.reason == WITHDRAWN
+    ordered = AuditEvent.objects.filter(action="orderedtest.ordered", after__outside_rule=True)
+    assert [event.after["outside_reason"] for event in ordered] == [OUTSIDE_REASON]
+
+
+@pytest.mark.django_db
+def test_a_second_run_adds_nothing_and_changes_no_configuration(seeded):
+    orders = list(OrderedTest.objects.order_by("pk").values())
+    events = AuditEvent.objects.count()
+    tests = list(Test.objects.order_by("pk").values_list("pk", "revision", "current_revision_id"))
+    revisions = TestRevision.objects.count()
+    statuses = list(Accession.objects.order_by("pk").values_list("pk", "status", "revision"))
+    call_command("seed_demo", verbosity=0)
+    assert list(OrderedTest.objects.order_by("pk").values()) == orders
+    assert AuditEvent.objects.count() == events
+    assert (
+        list(Test.objects.order_by("pk").values_list("pk", "revision", "current_revision_id"))
+        == tests
+    )
+    assert TestRevision.objects.count() == revisions
+    assert (
+        list(Accession.objects.order_by("pk").values_list("pk", "status", "revision")) == statuses
+    )
+
+
+@pytest.mark.django_db
+def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
+    """Each order stands or falls alone (its own savepoint), and the run says how many it left."""
+    monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    placed = order_seed.order_tests
+
+    def refusing_bvdv(**values):
+        test = Test.objects.get(pk=values["tests"][0])
+        if test.code == "BVDV-PCR":
+            raise ValidationError("The laboratory's configuration refuses this test.")
+        return placed(**values)
+
+    monkeypatch.setattr(order_seed, "order_tests", refusing_bvdv)
+    out = io.StringIO()
+    call_command("seed_demo", verbosity=1, stdout=out)
+    assert not OrderedTest.objects.filter(test__code="BVDV-PCR").exists()
+    assert not OrderedTest.objects.filter(status="cancelled").exists()
+    assert OrderedTest.objects.count() == 4
+    assert "Left out 3 example orders" in out.getvalue()

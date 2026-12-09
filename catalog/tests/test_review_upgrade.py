@@ -226,6 +226,10 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
 
     patch = pytest.MonkeyPatch()
     patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
+    # Leave the accession tables and their history empty so the catalog guard decides both times.
+    patch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+    )
     try:
         call_command("seed_demo", verbosity=0)
         # As the hosted demonstration stands after a scheduled reset: every id numbered from 1.

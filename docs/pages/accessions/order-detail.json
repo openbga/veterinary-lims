@@ -1,0 +1,154 @@
+{
+  "id": "accessions-order-detail",
+  "routes": [
+    "accessions:order-detail"
+  ],
+  "title": "Ordered test",
+  "purpose": "See one ordered test: the test and revision ordered, its specimen and animal, priority, status and result lines, and its history with the reason for any cancellation.",
+  "summary": "One ordered test: which test and revision, on which specimen, how urgent, who asked, where it stands, the result lines it lists, and the history of its ordering and cancellation.",
+  "tasks": [
+    {
+      "title": "Check what was ordered and where it stands",
+      "steps": [
+        "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
+        "Read [[Result lines]] for the lines the revision ordered lists."
+      ]
+    },
+    {
+      "title": "Cancel an order",
+      "steps": [
+        "Select [[Cancel order]], write the reason and select [[Cancel order]] again.",
+        "The order stays on record, marked Cancelled with your reason."
+      ]
+    },
+    {
+      "title": "See why a test was ordered outside the catalog's rule",
+      "steps": [
+        "Read the notice [[Outside the catalog's rule]] above the panels for the reason given.",
+        "The history's Test ordered entry repeats it."
+      ]
+    },
+    {
+      "title": "Open the specimen, the animal or the accession",
+      "steps": [
+        "Select the identifier, the animal or the accession number in the [[Order]] panel, or use the breadcrumb."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Cancel order]], and only while the order is Ordered and the accession is not cancelled.",
+    "An order keeps the test revision that was current when it was ordered. Changing the test in the catalog later does not change the order.",
+    "A cancelled order is not changed after, and the same test can be ordered on the specimen again.",
+    "The days beside Received are whole days from the laboratory's day of receipt to today, in the laboratory's time zone."
+  ],
+  "sections": [
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows the test's name and the specimen identifier, the order's status as a pill, STAT when the priority is STAT, and the specimen. The breadcrumb runs Accessions, the accession number, the specimen identifier, then the test's code."
+        },
+        {
+          "label": "Cancel order",
+          "description": "Opens the cancellation form. Shown to Client services staff, Laboratory supervisors and Administrators only while the order's status is Ordered and the accession is not cancelled. Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Accession cancelled notice",
+          "description": "When the accession is cancelled the page says This accession is cancelled. It takes no new order, and its orders are kept as they were."
+        },
+        {
+          "label": "Cancelled notice",
+          "description": "A cancelled order shows who cancelled it, when and the reason."
+        },
+        {
+          "label": "Outside the catalog's rule notice",
+          "description": "Shown when the order was placed for a test the catalog did not offer for the animal's species or this specimen type. It repeats the reason given."
+        }
+      ]
+    },
+    {
+      "title": "Order panel",
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test's name as the revision ordered froze it, linked to the test's page, with its code."
+        },
+        {
+          "label": "Test revision ordered",
+          "description": "The number of the test revision that was current when the test was ordered, linked to that revision. The order keeps it, whatever the catalog says later."
+        },
+        {
+          "label": "Section",
+          "description": "The laboratory section the test belongs to now. The section's worklist lists the order while it is open."
+        },
+        {
+          "label": "Status",
+          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine or STAT. STAT orders come first on the worklist."
+        },
+        {
+          "label": "Asked for by",
+          "description": "The submitter, on the submission form, or The laboratory."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen's identifier, linked to its page, with its type."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal's number or name, linked to its page, with its species as copied when the accession was received."
+        },
+        {
+          "label": "Accession",
+          "description": "The accession number, linked to the accession's Orders panel."
+        },
+        {
+          "label": "Received",
+          "description": "When the accession was received, with how many whole days ago, counted from the laboratory's day of receipt to today in the laboratory's time zone."
+        },
+        {
+          "label": "Ordered",
+          "description": "When the order was placed and by whom."
+        }
+      ]
+    },
+    {
+      "title": "Result lines",
+      "items": [
+        {
+          "label": "Result lines panel",
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list or Text; the unit is a dash when there is none. With none it says No result lines."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused, and an order that does not exist shows the page-not-found page. The facts and the history are read together, so they agree with each other. An order is never deleted: it is cancelled."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_models.py",
+    "accessions/orders.py",
+    "accessions/order_permissions.py",
+    "accessions/order_selectors.py",
+    "accessions/templates/accessions/order_detail.html",
+    "accessions/templates/accessions/_order_status.html"
+  ]
+}

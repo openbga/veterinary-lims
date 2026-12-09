@@ -24,6 +24,7 @@ from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
 from .models import Accession
+from .order_views import specimen_order_panel
 from .specimen_forms import (
     AddSpecimenForm,
     CorrectSpecimenForm,
@@ -289,6 +290,7 @@ def specimen_detail(request, pk):
             "can_correct": open_ and bool(held.intersection(CORRECT_ROLES)),
             "cancelled_notice": CANCELLED,
             "history": _specimen_history(specimen),
+            **specimen_order_panel(specimen, roles),  # the order tests item's panel
             **roles,
         }
     return render(request, "accessions/specimen_detail.html", context)

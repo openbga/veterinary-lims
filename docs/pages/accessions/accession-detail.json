@@ -11,7 +11,8 @@
       "title": "Check what was received",
       "steps": [
         "Read the facts at the top for the submitter, owner, collection date and how it arrived.",
-        "Read the [[Animals]] table for each animal's species, breed, sex and age at collection."
+        "Read the [[Animals]] table for each animal's species, breed, sex and age at collection.",
+        "Select an animal's number in the [[Animals]] table, a specimen's identifier in the [[Specimens]] panel, or the organization's name in the facts, to open it."
       ]
     },
     {
@@ -29,22 +30,23 @@
       ]
     },
     {
+      "title": "Order or cancel tests",
+      "steps": [
+        "In the [[Orders]] panel select Order tests on and an accepted specimen's identifier, tick the tests and select [[Order tests]].",
+        "To cancel an order, select its test, then [[Cancel order]], write the reason and select [[Cancel order]] again."
+      ]
+    },
+    {
       "title": "Cancel an accession",
       "steps": [
         "Select [[Cancel accession]], write the reason and select [[Cancel accession]] again.",
         "The accession keeps its number and every detail."
       ]
-    },
-    {
-      "title": "Open an animal, a specimen or the submitting organization",
-      "steps": [
-        "Select the animal's number in the [[Animals]] table, a specimen's identifier in the [[Specimens]] panel, or the organization's name in the facts."
-      ]
     }
   ],
   "good_to_know": [
     "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
-    "Client services staff, Technologists, Supervisors and Administrators see [[Add specimen]], and not once the accession is cancelled. A rejected or undecided specimen takes no tests.",
+    "Client services staff, Technologists, Supervisors and Administrators see [[Add specimen]] and the order buttons in [[Orders]], and not once cancelled. Only an accepted specimen takes tests.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
@@ -80,7 +82,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, or Cancelled once it has been cancelled."
+          "description": "Received, In progress once one of its orders has results, or Cancelled once it has been cancelled. Ordering and cancelling tests leave it Received."
         },
         {
           "label": "Priority",
@@ -203,6 +205,47 @@
       ]
     },
     {
+      "title": "Orders",
+      "items": [
+        {
+          "label": "Orders",
+          "description": "Every test ordered on the accession's specimens, cancelled ones too, by specimen and then in the order they were placed, with a count. A note says tests are ordered on an accepted specimen and an order is cancelled with a reason before its results are entered. An order is never removed."
+        },
+        {
+          "label": "Order tests on",
+          "description": "One button for each specimen that may take tests, followed by its identifier. Opens the form to order tests on it. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled, for accepted specimens and those accepted with a deviation only. Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Test (orders)",
+          "description": "The test's name, linked to the order's page, with its code as the order's test revision froze it, and an Outside the catalog's rule mark when the test was ordered although the catalog does not offer it for the animal's species or the specimen type."
+        },
+        {
+          "label": "Specimen (orders)",
+          "description": "The identifier and type of the specimen the test is ordered on."
+        },
+        {
+          "label": "Priority (orders)",
+          "description": "Routine, or STAT in a mark."
+        },
+        {
+          "label": "Asked for by",
+          "description": "The submitter, or The laboratory."
+        },
+        {
+          "label": "Ordered",
+          "description": "When the order was placed."
+        },
+        {
+          "label": "Status (orders)",
+          "description": "Ordered, In progress, Complete, Reviewed or Cancelled, as a mark. Cancelling is done on the order's page with Cancel order, by Client services staff, Laboratory supervisors and Administrators, while the order is Ordered."
+        },
+        {
+          "label": "Orders and the accession's status",
+          "description": "The accession's status follows its orders: Received while none has results, In progress once one has. The History lists such a change as Status followed its orders. A cancelled accession keeps its orders as they were, and they leave the worklists. An empty panel says No tests ordered yet."
+        }
+      ]
+    },
+    {
       "title": "Clinical history and change history",
       "items": [
         {
@@ -235,6 +278,7 @@
     "accessions/specimen_permissions.py",
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_specimens_panel.html",
-    "accessions/templates/accessions/_decision.html"
+    "accessions/templates/accessions/_decision.html",
+    "accessions/templates/accessions/_orders_panel.html"
   ]
 }

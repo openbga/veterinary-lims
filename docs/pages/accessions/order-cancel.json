@@ -1,0 +1,70 @@
+{
+  "id": "accessions-order-cancel",
+  "routes": [
+    "accessions:order-cancel"
+  ],
+  "title": "Cancel order",
+  "purpose": "Cancel an ordered test with a reason, before any result is entered. The order stays on record.",
+  "summary": "Cancel an ordered test that should not be run, with a reason. The order stays on record as cancelled, and the test can be ordered on the specimen again.",
+  "tasks": [
+    {
+      "title": "Cancel an order",
+      "steps": [
+        "Write the [[Reason for cancelling]].",
+        "Select [[Cancel order]]. The order's page then shows it as cancelled."
+      ]
+    },
+    {
+      "title": "Back out without cancelling",
+      "steps": [
+        "Select [[Cancel]] to return to the order unchanged."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An order can be cancelled only while it is Ordered, before its results are entered. Once it has results it cannot be cancelled here.",
+    "Cancelling does not delete anything. The order keeps what was ordered and is not changed after.",
+    "The test can be ordered on the specimen again. While it is ordered and not cancelled, the specimen cannot be rejected or have its type or animal corrected.",
+    "Only Client services staff, Laboratory supervisors and Administrators can cancel an order."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Cancel order (legend)",
+          "description": "A line names the test, its code and the specimen, and says the order keeps what was ordered and is not changed after, and that the test can be ordered on the specimen again."
+        },
+        {
+          "label": "Reason for cancelling",
+          "description": "Required, up to 2000 characters. Kept with the order, where it is shown with who cancelled it and when, and in its history. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Cancel order",
+          "description": "Marks the order Cancelled and records who cancelled it, when and why. It returns to the order's page with the message naming the test's code and the specimen followed by cancelled. The accession's status then follows its remaining orders."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the order without changing it."
+        }
+      ]
+    },
+    {
+      "title": "Rules and states",
+      "paragraphs": [
+        "Opening this page for an order that is already cancelled returns to the order with the message This order is already cancelled. For an order with results the message is This order has results. An order is cancelled only before its results are entered. For an order on a cancelled accession it is This accession is cancelled. It takes no new order, and its orders are kept as they were.",
+        "If the order changed after you opened the form, cancelling is refused with This order changed. Reload and review the current record, and what you typed is kept. If another change to these records was being saved at the same moment, nothing is saved and you are asked to save again.",
+        "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save. The form keeps what you typed when a session limit signs you out."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_forms.py",
+    "accessions/orders.py",
+    "accessions/order_models.py",
+    "accessions/order_permissions.py",
+    "accessions/templates/accessions/order_cancel_form.html"
+  ]
+}

@@ -212,6 +212,7 @@ COMMON_MENU = {
     "clients",
     "animals",
     "accessions",
+    "worklists",
     "species",
     "sections",
     "specimen-types",

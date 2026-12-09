@@ -22,11 +22,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; reads species |
-| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; reads client organizations, accessions, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, animals, accessions, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, accessions, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
+| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -319,6 +319,37 @@ reason, and an accepted one with a deviation carries its statement. A Laboratory
 the reasons under **Reference data**, **Rejection reasons**: each has a code that never changes and
 the wording the report prints, and is retired rather than deleted. The product ships no reasons.
 
+## Order tests on specimens
+
+Client services, Technologists, Laboratory supervisors and Administrators order tests on an
+accepted specimen (with or without a deviation) of an open accession; Client services, Laboratory
+supervisors and Administrators cancel an order; every staff role reads orders and worklists.
+
+1. On the accession's page, under **Orders**, choose **Order tests on** the specimen, or open the
+   specimen and choose **Order tests**.
+2. Tick the tests asked for. The boxes are the tests the catalog offers for the animal's species
+   (every species when a test names none) that accept the specimen's type. A test already ordered
+   on the specimen and not cancelled is not offered again.
+3. To order another active test, choose it under **Other tests, outside the catalog's rule** and
+   write the reason; the order keeps the reason for a supervisor to read.
+4. Choose **Routine** or **STAT** (the accession's priority to begin with) and who asked: the
+   submitter on the submission form, or the laboratory. Choose **Order tests**.
+5. Each order keeps the test's revision as the catalog described it then; its page lists the result
+   lines that revision prints, in order.
+6. To cancel an order before its results are entered, open it and choose **Cancel order** with a
+   reason. The same test can then be ordered again.
+
+A specimen with an order that is not cancelled is not rejected, and its type or animal is not
+corrected, until the order is cancelled. A cancelled accession takes no order and its orders are
+kept as they were; they leave the worklists. The accession stays **Received** while tests are
+ordered and moves to **In progress** once one of its orders has results.
+
+Under **Accessioning**, **Worklists** lists the sections with their open and STAT orders. A
+section's worklist lists the orders of its tests still to be worked, STAT first and then the oldest
+received, with the accession, animal, specimen, test, priority and the days since the accession was
+received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
+phone.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -414,14 +445,7 @@ Built: see [Receive an accession](#receive-an-accession) and
 
 #### 3. Order tests
 
-**Planned** ([Order tests on specimens](roadmap.md#order-tests-on-specimens)).
-
-1. On the accession, open a specimen and choose **Order tests**.
-2. The list offers the tests for the animal's species and the specimen's type. Search by code or
-   name and tick the tests asked for on the form. Mark STAT where asked.
-3. To order a test outside the species or specimen type it names, choose **Show all tests** and give
-   a reason.
-4. To cancel an order before it has results, open it and choose **Cancel** with a reason.
+Built: see [Order tests on specimens](#order-tests-on-specimens).
 
 #### 4. Work a section's worklist and enter results
 

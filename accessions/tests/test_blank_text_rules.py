@@ -14,7 +14,7 @@ LOCALE_CLASSES = re.compile(r"\\\\[sS]|\\[sS]\b|\[\[:space:\]\]|\b(?:b|l|r)?trim
 
 
 def test_no_rule_of_the_item_uses_the_servers_whitespace_classes():
-    sources = [APP / "models.py", *sorted((APP / "migrations").glob("0*.py"))]
+    sources = [*sorted(APP.glob("*models.py")), *sorted((APP / "migrations").glob("0*.py"))]
     found = [
         f"{path.relative_to(APP)}:{number}: {line.strip()}"
         for path in sources

@@ -14,7 +14,7 @@ from animals.services import create_animal
 from animals.tests.test_review_animal_migrations import demo_env as demo_env
 from animals.tests.test_review_animal_migrations import seed_state
 from animals.tests.test_review_animal_rules import execute, refused
-from core import demo
+from core import demo, seeding
 from core.models import AuditEvent, Lab
 
 PREVIOUS = "0002_database_rules"
@@ -280,6 +280,10 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, mo
     from catalog import demo_intervals
 
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
+    # The order migrations would refuse first on any accession record, even a rejection reason.
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+    )
     call_command("seed_demo", verbosity=0)
     baseline = seed_state()
     history = rows(AuditEvent)

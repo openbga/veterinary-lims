@@ -7,10 +7,11 @@ online access. Python dependencies are pinned in [uv.lock](../uv.lock) and brows
 served locally. [Browser dependency versions and licenses](../static/vendor/README.md)
 
 This repository holds the frame, what every laboratory workflow needs before it has records of its
-own, and the first of the domain: the laboratory's species and breeds, sections, specimen types
-and units, animals with their identifiers, accessions received with their animals, and their
-specimens decided on receipt. The rest of the domain (tests, results, review, reports) is planned work that registers its pieces
-with the frame ([roadmap](roadmap.md)); this page describes what exists.
+own, and the first of the domain: the laboratory's species and breeds, sections, specimen types and
+units, animals with their identifiers, accessions received with their animals, and their specimens
+decided on receipt, with tests ordered on them. The rest of the domain (results, review, reports) is
+planned work that registers its pieces with the frame ([roadmap](roadmap.md)); this page describes
+what exists.
 
 ## Application boundaries
 
@@ -22,7 +23,7 @@ with the frame ([roadmap](roadmap.md)); this page describes what exists.
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
-| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`) |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -62,7 +63,9 @@ corrected and cancelled by the client services and supervisor roles, and the num
 by the admin role (`accessions/permissions.py`); specimens are recorded and decided by the client
 services, technologist and supervisor roles, corrected by the client services and supervisor
 roles, and the rejection reasons kept by the supervisor role (`accessions/specimen_permissions.py`);
-every staff role reads them all. No portal page shows accessions yet.
+tests are ordered by the client services, technologist and supervisor roles and orders cancelled
+by the client services and supervisor roles (`accessions/order_permissions.py`); every staff role
+reads them all, the section worklists included. No portal page shows accessions yet.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -786,6 +789,49 @@ accession's animal, any specimen written on a cancelled accession (read under th
 lock), a rejection reason's code change, and deleting either; they refuse at a stricter isolation
 too. Model constraints keep each decision complete. Reversing migration 0003 or 0004 is refused,
 after it holds both tables, while any specimen, rejection reason or audit event of one exists.
+
+### Ordered tests
+
+An order (`accessions.order_models.OrderedTest`) is one catalog test on one specimen. It keeps the
+test's revision current when it was ordered (`catalog.TestRevision`), its priority (routine or
+STAT), who asked (the submitter on the form, or the laboratory), and, when the test is not one of
+`catalog.selectors.orderable_tests` for the animal's species as copied on the accession and the
+specimen's type, the reason given. Its status is ordered, in progress, complete, reviewed or
+cancelled; ordering sets ordered, cancelling (before any result) sets cancelled, and the results
+and review items set the rest. A partial unique index keeps one order of a test per specimen that
+is not cancelled; the service turns a collision into a message.
+
+`accessions.orders` holds the acting account, refuses an isolation stricter than READ COMMITTED,
+then locks in one order fitted after the accession's and into the catalog's: the accession FOR
+UPDATE (so ordering, cancelling, a specimen change and a cancellation or correction of the
+accession take turns, and the accession's orders are read under it), the specimen FOR SHARE when
+ordering (only on a specimen `accessions.specimen_selectors.orderable_specimens` returns) or the
+order FOR UPDATE when cancelling, then the tests FOR SHARE in ascending id (the catalog's step 2),
+then their sections FOR SHARE (step 5; a test of a retired section takes no new order). The order
+form is drawn in one reading (`core.concurrency.one_reading`): the specimen, the tests offered and
+a signed claim of the specimen's revision and each offered test's revision number, worked out from
+the tests drawn. The kept-typing store holds one revision number, so the copy keeps a 31-bit
+digest of the claim as its `kept_revision`. A different digest on recovery flags a stale copy.
+Two different claims can share a digest, in which case recovery misses the change. The service
+still checks the specimen and selected test revisions from the submitted signed claim under lock.
+
+The accession's status follows its orders from one function, `follow_orders`, called in every
+order change's transaction under the accession's lock: received while no order has results, in
+progress once one has; a change takes a new accession revision and its own audit event. A specimen
+correction that would reject the specimen or change its type or animal is refused while it has an
+order that is not cancelled (`refuse_change_with_orders`).
+
+`accessions.order_selectors` gives the next items a section's worklist (`section_worklist`, open
+orders on accessions that are not cancelled, STAT first and then the oldest received, sorted by
+priority and then receipt as a row value, with the days since receipt worked out in SQL in the
+laboratory's zone; the test is sorted and searched by the name and code frozen in the revision), an accession's and a specimen's
+orders (`accession_orders`, `specimen_orders`), and one order with the result lines its frozen
+revision lists in print order (`order_for_entry`). Triggers in
+`accessions/migrations/0006_ordered_test_database_rules.py` keep an order's test, revision,
+specimen, accession, reason and creator, keep a cancelled order as cancelled, refuse an order on a
+cancelled accession or on a specimen that is not accepted (reading each under a row lock), refuse
+rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
+migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
 
 ## Stored records and files
 

@@ -58,6 +58,7 @@ from jobs.locks import share_lock
 from .days import laboratory_date, laboratory_today
 from .models import Accession, Status, Subject
 from .numbering import format_specimen_code
+from .orders import refuse_change_with_orders
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -708,6 +709,10 @@ def correct_specimen(
         )
         if _compared(specimen) == compared:
             raise ValidationError(NO_CHANGE)
+        # The order tests item: no rejecting, retyping or moving a specimen with open orders.
+        refuse_change_with_orders(
+            specimen, stored_subject=before["subject"], stored_type=before["specimen_type"]
+        )
         if specimen.decision != stored_decision:
             _decided(specimen, current)
         specimen.revision += 1

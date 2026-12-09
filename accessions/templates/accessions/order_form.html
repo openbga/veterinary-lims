@@ -1,0 +1,12 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Order tests on one specimen: core/record_form.html with what the order is decided from (the
+specimen, its type, the animal and its species as copied on the accession) and the tests already
+ordered on it. Context: as core/record_form.html (form is accessions.order_forms.OrderTestsForm),
+accession, specimen.
+{% endcomment %}
+{% block content %}
+<p class="vr-muted"><span class="vr-id">{{ specimen.code }}</span>, {{ specimen.specimen_type.name }}, of {{ specimen.subject.animal.label }} ({{ specimen.subject.species.common_name }}) on accession <span class="vr-id">{{ accession.number }}</span>, received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>. Each order keeps the test as the catalog describes it now. A test the catalog does not offer for this species or specimen type is ordered only with a reason.{% with codes=form.ordered_codes %}{% if codes %} Already ordered on this specimen, so not offered again: <span class="vr-id">{{ codes|join:", " }}</span>.{% endif %}{% endwith %}</p>
+{{ block.super }}
+{% endblock %}

@@ -350,3 +350,80 @@ def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
         f"/accessions/rejection-reasons/{reason.pk}/edit/",
     ):
         assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "orders", "cancels"),
+    [
+        ("admin", True, True),
+        ("supervisor", True, True),
+        ("client_services", True, True),
+        ("technologist", True, False),
+        ("pathologist", False, False),
+        ("billing", False, False),
+    ],
+)
+def test_order_pages_are_read_by_every_staff_role_and_changed_by_the_roles_that_may(
+    page: Page, sign_in_as, role, orders, cancels
+):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as(role)
+    for path in (
+        f"/accessions/orders/{order.pk}/",
+        "/accessions/worklists/",
+        f"/accessions/worklists/{section.pk}/",
+    ):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path, allowed in (
+        (f"/accessions/specimens/{order.specimen_id}/orders/new/", orders),
+        (f"/accessions/orders/{order.pk}/cancel/", cancels),
+    ):
+        status = page.goto(path).status
+        assert status == (200 if allowed else 403), f"{role} {path}"
+
+
+def test_a_cancelled_accession_takes_no_order_and_its_orders_do_not_change(page: Page, sign_in_as):
+    from accessions.order_models import OrderedTest
+    from accessions.services import cancel_accession
+    from accounts.models import User
+
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    accession = order.accession
+    cancel_accession(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Synthetic cancellation for the order sweep",
+    )
+    sign_in_as("supervisor")
+    notice = "This accession is cancelled. It takes no new order"
+    page.goto(f"/accessions/specimens/{order.specimen_id}/orders/new/")
+    expect(page).to_have_url(re.compile(rf"/accessions/specimens/{order.specimen_id}/$"))
+    expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
+    expect(page.get_by_role("link", name="Order tests", exact=True)).to_have_count(0)
+    page.goto(f"/accessions/orders/{order.pk}/cancel/")
+    expect(page).to_have_url(re.compile(rf"/accessions/orders/{order.pk}/$"))
+    expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
+    expect(page.get_by_role("link", name="Cancel order", exact=True)).to_have_count(0)
+    assert OrderedTest.objects.get(pk=order.pk).status == "ordered"
+
+
+def test_a_portal_account_is_refused_the_order_pages(page: Page, sign_in_as):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as("client")
+    for path in (
+        f"/accessions/specimens/{order.specimen_id}/orders/new/",
+        f"/accessions/orders/{order.pk}/",
+        f"/accessions/orders/{order.pk}/cancel/",
+        "/accessions/worklists/",
+        f"/accessions/worklists/{section.pk}/",
+    ):
+        assert page.goto(path).status == 403, path

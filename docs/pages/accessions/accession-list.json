@@ -57,7 +57,7 @@
         },
         {
           "label": "Status",
-          "description": "Shown next to the search: Any status, Received or Cancelled."
+          "description": "Shown next to the search: Any status, Received, In progress or Cancelled."
         },
         {
           "label": "Priority",
@@ -122,7 +122,7 @@
         },
         {
           "label": "Status",
-          "description": "Received or Cancelled. Sortable."
+          "description": "Received, In progress or Cancelled. An accession stays Received while tests are ordered and shows In progress once one of its orders has results. Sortable."
         }
       ]
     },

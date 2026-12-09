@@ -44,6 +44,11 @@ STAFF = [
     "/accessions/rejection-reasons/new/",
     "/accessions/rejection-reasons/{rejection_reason}/",
     "/accessions/rejection-reasons/{rejection_reason}/edit/",
+    "/accessions/specimens/{orderable}/orders/new/",
+    "/accessions/orders/{order}/",
+    "/accessions/orders/{order}/cancel/",
+    "/accessions/worklists/",
+    "/accessions/worklists/{worklist_section}/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -151,6 +156,7 @@ def check(page: Page, where: str, problems: list):
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from accessions.models import Accession
+    from accessions.order_models import OrderedTest
     from accessions.specimen_models import Decision, RejectionReason, Specimen
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
@@ -161,6 +167,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    orderable = order.specimen_id
+    worklist_section = Section.objects.get(code="CLINPATH").pk
     rejection_reason = RejectionReason.objects.order_by("label").first().pk
     species = Species.objects.order_by("common_name").first().pk
     section = Section.objects.order_by("name").first().pk
@@ -200,6 +209,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 species_dog=species_dog,
                 specimen=specimen,
                 rejection_reason=rejection_reason,
+                order=order.pk,
+                orderable=orderable,
+                worklist_section=worklist_section,
             )
         )
         check(page, url, problems)
@@ -246,6 +258,7 @@ LISTS = [
     "/code-maps/",
     "/intervals/",
     "/accessions/rejection-reasons/",
+    "/accessions/worklists/{worklist_section}/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
@@ -292,7 +305,11 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     page.set_viewport_size(phone)
     signed_in = None
     problems = []
+    from catalog.models import Section
+
+    worklist_section = Section.objects.get(code="CLINPATH").pk
     for url in LISTS:
+        url = url.format(worklist_section=worklist_section)
         account = "demo_admin"
         if account != signed_in:
             page.context.clear_cookies()

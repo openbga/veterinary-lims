@@ -1,0 +1,68 @@
+{
+  "id": "accessions-worklist-index",
+  "routes": [
+    "accessions:worklists"
+  ],
+  "title": "Worklists",
+  "purpose": "See each laboratory section with how many tests it still has to work and how many of them are STAT, and open its worklist.",
+  "summary": "The laboratory's sections, each with the number of orders it still has open and how many of those are STAT. Open a section to see its worklist.",
+  "tasks": [
+    {
+      "title": "Open a section's worklist",
+      "steps": [
+        "Find the section in [[Sections]] and select its name."
+      ]
+    },
+    {
+      "title": "See where STAT work is waiting",
+      "steps": [
+        "Read the [[STAT]] column: a number in a mark is the section's STAT orders still open, and 0 means none.",
+        "Select the section's name to see them first in its worklist."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Portal accounts and accounts without a laboratory role are refused.",
+    "Open orders are those ordered or in progress on accessions that are not cancelled. Complete, reviewed and cancelled orders are not counted.",
+    "A retired section is listed, with (retired), only while it still has open orders. It takes no new order: its tests are moved to an active section first.",
+    "An order counts toward the section the test belongs to now, so moving a test to another section moves its open orders."
+  ],
+  "sections": [
+    {
+      "title": "Sections panel",
+      "items": [
+        {
+          "label": "Sections",
+          "description": "Each active section, and each retired section that still has open orders, by name, with a count. A note says each section's worklist lists the orders it still has to work, STAT first and then the oldest received."
+        },
+        {
+          "label": "Section",
+          "description": "The section's name, linked to its worklist, with (retired) when the laboratory has retired it."
+        },
+        {
+          "label": "Open orders",
+          "description": "How many orders of the section's tests are ordered or in progress on accessions that are not cancelled."
+        },
+        {
+          "label": "STAT",
+          "description": "How many of those open orders are STAT, shown in a mark, or 0 when none is."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "With no section yet the page says No sections yet: a supervisor adds the laboratory's sections in the catalog, and each section gets a worklist.",
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The page is reached from Worklists under Accessioning in the menu."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_selectors.py",
+    "accessions/order_models.py",
+    "accessions/templates/accessions/worklist_index.html",
+    "core/templatetags/navigation.py"
+  ]
+}

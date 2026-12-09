@@ -96,7 +96,13 @@ STAFF_NAV = (
             "accessions:specimen-detail",
             "accessions:specimen-decide",
             "accessions:specimen-correct",
+            "accessions:order-add",
+            "accessions:order-detail",
+            "accessions:order-cancel",
         ),
+    ),
+    NavItem(
+        "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
     ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
@@ -243,7 +249,7 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions",)),
+    ("desk", "Accessioning", ("accessions", "worklists")),
     (
         "reference",
         "Reference data",
@@ -277,6 +283,7 @@ STAFF_MENU_ROLES = {
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
+    "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,

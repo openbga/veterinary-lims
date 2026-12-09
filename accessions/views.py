@@ -43,6 +43,7 @@ from .forms import (
     quiet_formset,
 )
 from .models import Accession, Priority, Purpose, Route
+from .order_views import order_panel, status_followed
 from .permissions import (
     NUMBERING_ROLES,
     RECEIVE_ROLES,
@@ -193,6 +194,7 @@ def _entry(event, names):
         "accession.received": "Accession received",
         "accession.corrected": "Details corrected",
         "accession.cancelled": "Accession cancelled",
+        "accession.status_followed": "Status followed its orders",  # the order tests item
     }.get(event.action, event.action)
     changes = []
     detail = None
@@ -217,6 +219,8 @@ def _entry(event, names):
             detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
     elif event.action == "accession.received" and after.get("animals"):
         detail = f"Animals: {', '.join(after['animals'])}."
+    elif event.action == "accession.status_followed":  # the order tests item
+        changes, detail = status_followed(before, after)
     return {
         "title": title,
         "at": event.occurred_at,
@@ -306,6 +310,7 @@ def accession_detail(request, pk):
             "cancelled_notice": CANCELLED_NOTICE,
             "history": _history(accession),
             **specimen_panel(accession, roles),  # the specimens item's panel
+            **order_panel(accession, roles),  # the order tests item's panel
             **roles,
         }
     return render(request, "accessions/accession_detail.html", context)
