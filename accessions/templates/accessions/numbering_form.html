@@ -1,0 +1,10 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+The accession number prefix, set by an administrator: core/record_form.html with the number's
+format. Context: as core/record_form.html (form is accessions.forms.NumberingForm), example_year.
+{% endcomment %}
+{% block content %}
+<p class="vr-muted">An accession number is the prefix, the year's two digits, a hyphen and the year's sequence, for example <span class="vr-id">{{ example_year|stringformat:"02d" }}-000123</span>. The sequence starts again at 1 each January. A number is never given twice; a change of prefix applies to new numbers only.</p>
+{{ block.super }}
+{% endblock %}

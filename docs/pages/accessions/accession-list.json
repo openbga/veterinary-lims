@@ -1,0 +1,172 @@
+{
+  "id": "accessions-accession-list",
+  "routes": [
+    "accessions:list"
+  ],
+  "title": "Accessions",
+  "purpose": "Find the submissions the laboratory has received by number, the client's reference or an animal, and open one to see its animals and history.",
+  "summary": "Every submission the laboratory has received, newest first, each with its accession number. Search by number, client's reference or animal, then open one. Client services staff receive new ones here.",
+  "tasks": [
+    {
+      "title": "Find an accession",
+      "steps": [
+        "Type an accession number, the client's reference, or an animal's name, number or identifier in [[Search]] and select [[Apply]].",
+        "Select the accession number to open it."
+      ]
+    },
+    {
+      "title": "Receive a submission",
+      "steps": [
+        "Select [[Receive accession]], choose the submitting organization and select [[Continue]].",
+        "Fill in the details and the animals, then select [[Receive accession]]. The accession gets its number then."
+      ]
+    },
+    {
+      "title": "See one organization's accessions",
+      "steps": [
+        "Select [[More filters]], choose the [[Client organization]] and select [[Apply]]. It matches accessions the organization submitted and accessions it owns the animals of."
+      ]
+    },
+    {
+      "title": "Narrow the list by status, priority or date",
+      "steps": [
+        "Choose a [[Status]] or [[Priority]] next to the search. Open [[More filters]] for [[Received from]] and [[Received to]].",
+        "Select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Change the number prefix",
+      "steps": [
+        "Select [[Accession numbers]], enter the prefix and a reason, and select [[Save numbering]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Client services staff, Laboratory supervisors and Administrators see [[Receive accession]]; only Administrators see [[Accession numbers]].",
+    "Portal accounts and accounts without a laboratory role are refused. The portal does not show accessions yet.",
+    "A cancelled accession stays in the list with its number. The number is never given to another accession.",
+    "Search finds an animal's identifier however it was spaced or hyphenated, and finds the accessions that animal is on."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For identifiers only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. An accession is listed once however many animals match."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: Any status, Received or Cancelled."
+        },
+        {
+          "label": "Priority",
+          "description": "Shown next to the search: Routine or STAT, or both. STAT asks for the work before routine work."
+        },
+        {
+          "label": "More filters",
+          "description": "Opens Client organization, Received from and Received to."
+        },
+        {
+          "label": "Client organization",
+          "description": "Any organization, or one organization (active or not). Keeps accessions the organization submitted and accessions whose owner or producer organization it is."
+        },
+        {
+          "label": "Received from / Received to",
+          "description": "Keep accessions received on or after, and on or before, the day given, by the date of receipt in the laboratory's time zone. Received to before Received from is refused with End date must be on or after the start date."
+        },
+        {
+          "label": "Receive accession",
+          "description": "Client services staff, Laboratory supervisors and Administrators receive a submission here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Accession numbers",
+          "description": "Administrators only. Opens the page that sets the prefix of new accession numbers."
+        },
+        {
+          "label": "Number link",
+          "description": "The accession number opens its page. The Accessions link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Number",
+          "description": "The accession number, given when the accession was received, for example 26-000123. It never changes. Always shown. Sortable."
+        },
+        {
+          "label": "Received",
+          "description": "The date and time the submission arrived, in the laboratory's time zone. The default sort is Received, newest first."
+        },
+        {
+          "label": "Submitting organization",
+          "description": "The organization that sent the submission. It never changes. Sortable."
+        },
+        {
+          "label": "Animals",
+          "description": "Each animal on the accession, by name or number, with its species, one per line. A dash when there is none. Not sortable."
+        },
+        {
+          "label": "Client's reference",
+          "description": "The submitter's own number for the submission, exactly as written, or a dash. Sortable. Hidden by default on narrow screens until you show it in Columns."
+        },
+        {
+          "label": "Purpose",
+          "description": "Why the testing is asked for: Diagnostic, Regulatory, Surveillance, Research, Export or Other. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine, or STAT. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Received or Cancelled. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all accessions and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching accessions, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Number column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No accessions are hidden by an invalid filter. When nothing matches, the list says No accessions match these filters; when none has been received, it says No accessions yet and offers Receive accession to those who may receive one.",
+        "Every staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. Accessions are cancelled, never deleted, so a number always leads to its record."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/views.py",
+    "accessions/forms.py",
+    "accessions/selectors.py",
+    "accessions/models.py",
+    "accessions/permissions.py",
+    "accessions/templates/accessions/accession_list.html",
+    "accessions/templates/accessions/_status.html"
+  ]
+}

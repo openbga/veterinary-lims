@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Cancel an accession with a reason. It keeps its number, which is never given again, and every
+detail; nothing is deleted. Context: form (CancelForm), accession, submit_label, crumbs,
+cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=True %}
+  <fieldset class="vr-form-section">
+    <legend>Cancel accession</legend>
+    <p class="vr-muted"><span class="vr-id">{{ accession.number }}</span> keeps its number, which is never given again, and every detail. A cancelled accession is not changed after.</p>
+    {{ form.reason.as_field_group }}
+  </fieldset>
+  {{ form.expected_revision }}
+{% endform_page %}
+{% endblock %}

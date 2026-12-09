@@ -398,13 +398,13 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
     # The wording as joined with the sections, specimen types and units item and the test catalog.
     assert published["demo_supervisor"] == (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
-        "species, breeds, sections, specimen types, units, tests and choice lists"
+        "species, breeds, sections, specimen types, units, tests, choice lists and accessions"
     )
     assert published["demo_client_services"] == (
-        "client services: client organizations, sites, contacts, portal access, animals"
+        "client services: client organizations, sites, contacts, portal access, animals, accessions"
     )
     assert published["demo_technologist"] == (
-        "technologist: animals; reads client organizations and reference data"
+        "technologist: animals; reads client organizations, reference data and accessions"
     )
     assert published["demo_pathologist"].startswith("pathologist: reads ")
     assert published["demo_billing"].startswith("billing: reads ")

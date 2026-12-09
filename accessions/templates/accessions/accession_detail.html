@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One accession: its number, status and priority, who sent it and for whom, the receipt, its
+animals with the species, breed, sex and age copied when it was received, the history the
+submitter gave, and its change history. Context (accessions.views.accession_detail, drawn from
+one reading): accession (with its organizations, site, veterinarian and accounts), subjects (in
+their order, each with its animal and copied details), can_receive, cancelled_notice, history
+(entries oldest first: title, at, actor, reason, changes, detail), list_url.
+{% endcomment %}
+{% block title %}{{ accession.number }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Accessions" section_url=list_url current=accession.number %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "accessions/_status.html" with plain=True %}</li>
+  {% if accession.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
+  <li>{{ accession.submitter.name }}</li>
+  <li>Received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_receive and not accession.is_cancelled %}<a class="btn btn-outline-danger" href="{% url 'accessions:cancel' accession.pk %}">Cancel accession</a><a class="btn btn-outline-secondary" href="{% url 'accessions:correct' accession.pk %}">Correct details</a>{% endif %}{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}
+{% notice tone="neutral" label="Cancelled" %}<p class="mb-1">{{ cancelled_notice }}</p><p class="mb-0">Cancelled by {{ accession.cancelled_by.get_full_name|default:accession.cancelled_by.username }} on <time datetime="{{ accession.cancelled_at|date:'c' }}">{{ accession.cancelled_at|date:"Y-m-d H:i" }}</time>: {{ accession.cancel_reason }}</p>{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Accession" heading_id="accession-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Accession number" class="vr-id" value=accession.number %}
+      {% fact label="Status" %}{% include "accessions/_status.html" with plain=True %}{% endfact %}
+      {% fact label="Priority" %}{% if accession.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}{% endfact %}
+      {% fact label="Purpose of testing" value=accession.get_purpose_display %}
+      {% fact label="Submitting organization" %}<a href="{% url 'clients:client-detail' accession.submitter.pk %}">{{ accession.submitter.name }}</a>{% endfact %}
+      {% fact label="Site" value=accession.submitter_site.name empty="Not named" %}
+      {% fact label="Submitting veterinarian" value=accession.veterinarian.name empty="Not named" %}
+      {% fact label="Licence or accreditation number" value=accession.veterinarian_licence empty="Not given" %}
+      {% fact label="Owner or producer" empty="The submitting organization" %}{% if accession.owner %}<a href="{% url 'clients:client-detail' accession.owner.pk %}">{{ accession.owner.name }}</a>{% elif accession.owner_name %}{{ accession.owner_name }}{% endif %}{% endfact %}
+      {% fact label="Bill to" %}<a href="{% url 'clients:client-detail' accession.bill_to.pk %}">{{ accession.bill_to.name }}</a>{% endfact %}
+      {% fact label="Client's reference" value=accession.client_reference empty="Not given" %}
+      {% fact label="Collection date" %}<time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
+      {% fact label="Received by" value=accession.received_by.get_full_name|default:accession.received_by.username %}
+      {% fact label="How it came" value=accession.get_route_display %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Animals" heading_id="animals-heading" count=subjects|length table=True class="mb-3" %}
+  <p class="vr-muted small">Species, breed, sex and age as they were on receipt; the age is at collection.</p>
+  {% list_results items=subjects empty_title="No animals" empty_body="An accession is received with its animals." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Animal</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Identifiers</th></tr></thead>
+      <tbody>
+        {% for subject in subjects %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.number }}</a>{% if subject.animal.name %} {{ subject.animal.name }}{% endif %}</th>
+          <td>{{ subject.species.common_name }}</td>
+          <td>{% if subject.breed %}{{ subject.breed.name }}{% elif subject.breed_text %}{{ subject.breed_text }} <span class="vr-muted">(as written)</span>{% else %}—{% endif %}</td>
+          <td>{{ subject.get_sex_display }}</td>
+          <td>{{ subject.age_text|default:"Not recorded" }}</td>
+          <td>{% if subject.animal.active_identifiers %}<ul class="list-unstyled mb-0">{% for identifier in subject.animal.active_identifiers %}<li>{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% panel title="Clinical history" heading_id="clinical-history-heading" class="mb-3" %}
+  {% if accession.history %}<p class="mb-0">{{ accession.history|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">The submitter gave no clinical history.</p>{% endif %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Receipt, corrections and cancellation are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

@@ -1,0 +1,186 @@
+{
+  "id": "accessions-accession-detail",
+  "routes": [
+    "accessions:detail"
+  ],
+  "title": "Accession",
+  "purpose": "See one received submission: who sent it and for whom, how it was received, its animals as they were on receipt, the history the submitter gave, and every correction.",
+  "summary": "One received submission with its number, who sent it, the animals on it as they were on receipt, the submitter's history and every later change with its reason.",
+  "tasks": [
+    {
+      "title": "Check what was received",
+      "steps": [
+        "Read the facts at the top for the submitter, owner, collection date and how it arrived.",
+        "Read the [[Animals]] table for each animal's species, breed, sex and age at collection."
+      ]
+    },
+    {
+      "title": "Correct the details",
+      "steps": [
+        "Select [[Correct details]].",
+        "Change what was entered wrongly, write the reason and select [[Save corrections]]."
+      ]
+    },
+    {
+      "title": "Cancel an accession",
+      "steps": [
+        "Select [[Cancel accession]], write the reason and select [[Cancel accession]] again.",
+        "The accession keeps its number and every detail."
+      ]
+    },
+    {
+      "title": "Open an animal or the submitting organization",
+      "steps": [
+        "Select the animal's number in the [[Animals]] table, or the organization's name in the facts."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
+    "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
+    "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
+    "The licence number and the owner's name are kept out of the change history. It says only that they changed."
+  ],
+  "sections": [
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows the accession number, its status, STAT when the priority is STAT, the submitting organization and when it was received."
+        },
+        {
+          "label": "Correct details",
+          "description": "Opens the correction form. Shown to Client services staff, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too."
+        },
+        {
+          "label": "Cancel accession",
+          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled."
+        },
+        {
+          "label": "Cancelled notice",
+          "description": "A cancelled accession shows a Cancelled notice above the facts that says who cancelled it, when and why, and that it keeps its number and every detail as it was."
+        }
+      ]
+    },
+    {
+      "title": "Accession facts",
+      "items": [
+        {
+          "label": "Accession number",
+          "description": "Given when the accession was received. A prefix (if the administrator has set one), the year's two digits, a hyphen and at least six digits, for example 26-000123. It is never changed or given again."
+        },
+        {
+          "label": "Status",
+          "description": "Received, or Cancelled once it has been cancelled."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine or STAT. STAT asks for the work before routine work."
+        },
+        {
+          "label": "Purpose of testing",
+          "description": "Diagnostic, Regulatory, Surveillance, Research, Export or Other."
+        },
+        {
+          "label": "Submitting organization",
+          "description": "The organization that sent the submission, linked to its page. It never changes."
+        },
+        {
+          "label": "Site",
+          "description": "The submitting organization's site it came from, or Not named."
+        },
+        {
+          "label": "Submitting veterinarian",
+          "description": "A contact of the submitting organization, or Not named."
+        },
+        {
+          "label": "Licence or accreditation number",
+          "description": "The submitting veterinarian's number as entered, or Not given. Not shown in the change history."
+        },
+        {
+          "label": "Owner or producer",
+          "description": "The owner or producer organization, linked, or the owner's name when the owner is a person the laboratory keeps no organization for. When neither is given it reads The submitting organization."
+        },
+        {
+          "label": "Bill to",
+          "description": "The organization that pays, linked. It is the submitting organization unless another was chosen."
+        },
+        {
+          "label": "Client's reference",
+          "description": "The submitter's own number for the submission, as written, or Not given."
+        },
+        {
+          "label": "Collection date",
+          "description": "The day the specimens were collected. Each animal's age at collection is worked out from it."
+        },
+        {
+          "label": "Received",
+          "description": "The date and time the submission arrived, in the laboratory's time zone."
+        },
+        {
+          "label": "Received by",
+          "description": "The laboratory account that received the submission."
+        },
+        {
+          "label": "How it came",
+          "description": "Courier, Mail, Drop-off or Other."
+        }
+      ]
+    },
+    {
+      "title": "Animals",
+      "items": [
+        {
+          "label": "Animals",
+          "description": "The animals on the accession, in the order they were put on it, with a count. The note above the table says species, breed, sex and age are as they were on receipt and the age is at collection."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal's number, linked to its page, with its name when it has one."
+        },
+        {
+          "label": "Species, Breed, Sex",
+          "description": "Copied when the accession was received. A breed written by the submitter shows with (as written); a dash means none."
+        },
+        {
+          "label": "Age at collection",
+          "description": "The age on the collection date, worked out from the animal's date of birth or estimate as copied on receipt; an estimated age says so. Not recorded when the animal had neither, or when the collection date comes before it. A corrected collection date works the age again from that copy."
+        },
+        {
+          "label": "Identifiers",
+          "description": "The animal's active identifiers now, each with its scheme and value, one per line, or a dash. Unlike the other columns these are read from the animal's current record."
+        }
+      ]
+    },
+    {
+      "title": "Clinical history and change history",
+      "items": [
+        {
+          "label": "Clinical history",
+          "description": "The history the submitter gave: signs, duration, treatment, herd details, as entered. When none was given it says The submitter gave no history."
+        },
+        {
+          "label": "History",
+          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and says how many days each animal's age moved when the collection date changed. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, animals and change history are read together so they agree with each other. The page footer gives the accession number, when the page was produced and who viewed it."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/views.py",
+    "accessions/models.py",
+    "accessions/services.py",
+    "accessions/selectors.py",
+    "accessions/permissions.py",
+    "accessions/templates/accessions/accession_detail.html",
+    "accessions/templates/accessions/_status.html"
+  ]
+}

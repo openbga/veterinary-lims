@@ -54,11 +54,11 @@ role. Superuser status alone grants no role.
 
 | Role | Work |
 | --- | --- |
-| Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists; records animals. Planned: keeps reference intervals; cancels orders; opens amendments; places holds |
+| Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists; records animals; receives, corrects and cancels accessions. Planned: keeps reference intervals; cancels orders; opens amendments; places holds |
 | Technologist | Records animals and their identifiers. Planned: records specimen condition, orders tests, enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers. Planned: receives accessions, records specimens, rejects specimens, orders tests |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions. Planned: records specimens, rejects specimens, orders tests |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
 
@@ -85,9 +85,8 @@ results and reports, billing, logistics, quality, technical, general) and can be
 contact and a sign-in account are separate records. Organizations, sites and contacts are
 deactivated, never deleted, and each organization has a timeline of its changes.
 
-**Planned.** The submitting veterinarian is a contact of a practice, with a licence or accreditation
-number given on the accession ([Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals)).
-A site of kind premises carries a premises identification number
+The submitting veterinarian is a contact of the submitting organization, with a licence or
+accreditation number given on the accession. **Planned:** a site of kind premises carries a premises identification number
 ([Premises on client sites](roadmap.md#premises-on-client-sites)).
 
 ## Client portal rules
@@ -110,8 +109,8 @@ requests that client services receive into accessions
 
 ## Entities and relationships
 
-**Planned**, apart from the client records above, species and breeds, and animals with their
-identifiers.
+**Planned**, apart from the client records above, species and breeds, animals with their
+identifiers, and accessions with their animals.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -133,8 +132,8 @@ Accession --< Charge line --> Invoice
 | Breed | Species, name, optional code | Built. Kept by the laboratory; names unique within the species; a code, once given, never changes; retired, not deleted |
 | Animal | Number `AN-000123`, organization, name, species, breed, sex, date of birth or estimated age with the date given, colour and markings, owner's name as text, identifiers | Built. Number and organization never change; identifiers are (scheme, value) pairs stored exactly as written, an official animal identification number checked to be 15 digits and a microchip number 9 to 15 digits; a duplicate within the organization asks for confirmation; deactivated, never deleted |
 | Group | Organization, premises, kind, species, production class | One species per group |
-| Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, history, status | A number is never reused; cancelled with a reason, never deleted |
-| Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | A copy taken when the accession is opened, so later edits to the animal do not change what was reported |
+| Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, clinical history, status | Built. A number is never reused; the number and the submitting organization never change; details are corrected with a reason; cancelled with a reason, never deleted |
+| Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built for animals (groups are planned). A copy taken when the accession is received, so later edits to the animal do not change it; a corrected collection date works the age again from the copied date of birth or estimate |
 | Specimen | Identifier, subject, type, containers, collection date, coolant state, container problems, decision (accepted, accepted with deviation, rejected) with reason, parent | Identifiers extend the accession number and are never reused |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
 | Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
@@ -145,12 +144,11 @@ Accession --< Charge line --> Invoice
 
 ## Identifiers
 
-**Planned** ([Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals)
-and the items after it).
+Accession and animal numbers are built; the others are **Planned** with the items that use them.
 
 | Identifier | Form | Rule |
 | --- | --- | --- |
-| Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Given when the accession is opened; never reused, a cancelled accession keeps it |
+| Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Built. Given when the accession is received; never reused, a cancelled accession keeps it; the year is the year of receipt in the laboratory's time zone |
 | Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Printed on labels as text, Code 128 and QR |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |

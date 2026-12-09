@@ -58,6 +58,13 @@ def test_seed_rolls_back_a_refused_animal_and_reports_exact_skip_count(
     # The service has completed its own transaction. A later validation error must still undo
     # this example's number, animal, both identifiers and all three audit events.
     monkeypatch.setattr(seed, "create_animal", refuse_after_creating_comet)
+    # The animals seed alone: the accessions seed records an animal of its own and reports what
+    # it leaves out in the same words.
+    from core import seeding
+
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+    )
     stdout = StringIO()
     call_command("seed_demo", stdout=stdout, verbosity=0)
 

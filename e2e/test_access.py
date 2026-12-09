@@ -64,6 +64,7 @@ STAFF_ITEMS = [
     "Dashboard",
     "Client organizations",
     "Animals",
+    "Accessions",
     "Species",
     "Sections",
     "Specimen types",
@@ -131,7 +132,9 @@ def test_role_menu_on_desktop_and_mobile(page: Page, sign_in_as, request, viewpo
     expect(nav).to_be_visible()
     for label in absent:
         expect(nav.get_by_role("link", name=label, exact=True)).to_have_count(0)
-    expect(nav.locator(".vr-nav-heading")).to_have_text(["Clients", "Reference data", "Setup"])
+    expect(nav.locator(".vr-nav-heading")).to_have_text(
+        ["Clients", "Accessioning", "Reference data", "Setup"]
+    )
     for label in STAFF_ITEMS + (ADMIN_ONLY if role == "admin" else []):
         expect(nav.get_by_role("link", name=label, exact=True)).to_be_visible()
     destination = "Client organizations"
@@ -199,4 +202,50 @@ def test_a_portal_account_is_refused_the_animal_pages(page: Page, sign_in_as):
     animal = Animal.objects.first()
     sign_in_as("client")
     for path in ("/animals/", "/animals/new/", f"/animals/{animal.pk}/"):
+        assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "writes"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("client_services", True),
+        ("technologist", False),
+        ("pathologist", False),
+        ("billing", False),
+    ],
+)
+def test_accession_pages_are_read_by_every_staff_role_and_changed_by_the_receivers(
+    page: Page, sign_in_as, role, writes
+):
+    from accessions.models import Accession
+
+    accession = Accession.objects.filter(status="received").first()
+    sign_in_as(role)
+    for path in ("/accessions/", f"/accessions/{accession.pk}/"):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path in (
+        "/accessions/new/",
+        f"/accessions/{accession.pk}/correct/",
+        f"/accessions/{accession.pk}/cancel/",
+    ):
+        assert page.goto(path).status == (200 if writes else 403), f"{role} {path}"
+    numbering = page.goto("/accessions/numbering/").status
+    assert numbering == (200 if role == "admin" else 403), f"{role} numbering"
+
+
+def test_a_portal_account_is_refused_the_accession_pages(page: Page, sign_in_as):
+    from accessions.models import Accession
+
+    accession = Accession.objects.filter(status="received").first()
+    sign_in_as("client")
+    for path in (
+        "/accessions/",
+        "/accessions/new/",
+        "/accessions/numbering/",
+        f"/accessions/{accession.pk}/",
+        f"/accessions/{accession.pk}/correct/",
+        f"/accessions/{accession.pk}/cancel/",
+    ):
         assert page.goto(path).status == 403, path

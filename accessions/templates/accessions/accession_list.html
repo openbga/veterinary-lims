@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's accessions, newest received first. Context (core.lists.list_response): page_obj
+(Accession, with its organizations and listed_subjects), filter_form (AccessionFilter), q, sort,
+per_page, active_filters and the toolbar context (inline, more, more_open, active, placeholder);
+can_receive and can_set_numbering (accessions.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_set_numbering %}<a class="btn btn-outline-secondary" href="{% url 'accessions:numbering' %}">Accession numbers</a>{% endif %}{% if can_receive %}<a class="btn btn-primary" href="{% url 'accessions:receive' %}">{% icon name="plus-lg" %}Receive accession</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_receive %}{% url 'accessions:receive' as receive_url %}{% endif %}
+{% panel title="Accessions" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter accessions" grid="accessions.accession" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="accessions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No accessions are hidden by an invalid filter." no_results_title="No accessions match these filters" empty_title="No accessions yet" empty_body="Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals." action_url=receive_url action_label="Receive accession" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="accessions.accession" data-vr-grid-version="1" aria-label="Accessions">
+      <thead>
+        <tr>
+          {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
+          {% sort_header label="Received" asc="received" desc="-received" col="received" %}
+          {% sort_header label="Submitting organization" asc="submitter" desc="-submitter" col="submitter" %}
+          <th scope="col" data-vr-col="animals" data-vr-col-label="Animals">Animals</th>
+          {% sort_header label="Client's reference" asc="reference" desc="-reference" col="reference" priority="low" %}
+          {% sort_header label="Purpose" asc="purpose" desc="-purpose" col="purpose" priority="low" %}
+          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
+          {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for accession in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' accession.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}</a></th>
+          <td class="vr-nowrap"><time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{{ accession.submitter.name }}</td>
+          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+          <td>{{ accession.client_reference|default:"—" }}</td>
+          <td>{{ accession.get_purpose_display }}</td>
+          <td>{% if accession.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td>{% include "accessions/_status.html" with plain=True %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

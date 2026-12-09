@@ -296,6 +296,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
     from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
@@ -319,6 +320,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     identifier = animal.identifiers.first()
     cbc = Test.objects.get(code="CBC")
     choices = ChoiceList.objects.get(code="POS-NEG")
+    accession = Accession.objects.filter(status="received").first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -359,6 +361,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:choice-value-edit": reverse(
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
+        "accessions:receive": reverse("accessions:receive"),
+        "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
+        "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "accessions:numbering": reverse("accessions:numbering"),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),
