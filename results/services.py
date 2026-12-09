@@ -335,13 +335,16 @@ class _SavedNumber(NamedTuple):
 
 
 @transaction.atomic
-def save_results(*, actor, order_id, expected_revision, lines, shown, comment=None, reason=""):
+def save_results(
+    *, actor, order_id, expected_revision, lines, shown, comment=None, reason="", demo=False
+):
     """Save the lines given for an order (`lines`: a component's id to a Line), and its comment
     when `comment` is given (None leaves it as it is). A line not given, or given empty, is left
     as it is; a saved line cannot be emptied. A change of a saved line or of the comment needs
     `reason`. Each line saved gets its next revision; a numeric value is judged against the
     reference interval that applies (results.intervals). The first save moves the order from
-    ordered to in progress. Every line given is saved, or none. Returns Saved."""
+    ordered to in progress. Every line given is saved, or none. `demo` (a bool) marks the values
+    saved as invented by the demonstration seed. Returns Saved."""
     _held(actor)  # who asks, before anything is locked (None is refused too)
     order_id = _key(order_id, "order", OrderedTest)
     expected_revision = _whole(expected_revision, "expected_revision")
@@ -349,6 +352,8 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, comment=No
     shown = _claim(shown)
     comment = None if comment is None else _optional_text(comment, "comment")
     reason = _optional_text(reason, "reason")
+    if type(demo) is not bool:
+        raise ValidationError({"demo": "Say yes or no."})
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
@@ -422,9 +427,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, comment=No
                 order,
                 w,
                 saved.get(w.line.component_id),
-                judged,
-                units,
-                choices,
+                {**_values(w, judged, units, choices), "is_demo": demo},
                 actor=current,
                 at=now,
                 reason=reason,
@@ -527,8 +530,7 @@ def _values(w, judged, units, choices):
     return values
 
 
-def _write(order, w, result, judged, units, choices, *, actor, at, reason):
-    values = _values(w, judged, units, choices)
+def _write(order, w, result, values, *, actor, at, reason):
     if result is None:
         result = Result(
             order=order,

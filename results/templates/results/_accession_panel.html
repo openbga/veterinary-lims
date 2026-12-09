@@ -12,7 +12,7 @@ result_orders.
       <tbody>
         {% for item in result_orders %}{% with order=item.order %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{{ item.url }}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span></th>
+          <th scope="row"><a class="vr-row-link" href="{{ item.url }}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if item.demo %}<div class="vr-muted small">Demonstration values</div>{% endif %}</th>
           <td><span class="vr-id">{{ order.specimen.code }}</span></td>
           <td>{{ item.entered }} of {{ item.total }}</td>
           <td>{% if item.flagged %}{% status label=item.flagged|join:", " tone="warning" plain=True %}{% else %}—{% endif %}</td>

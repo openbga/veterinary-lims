@@ -18,7 +18,8 @@ def _summary(lines):
         for line in lines
         if line.result is not None and line.result.flag
     ]
-    return {"entered": entered, "total": len(lines), "flagged": flagged}
+    demo = any(line.result is not None and line.result.is_demo for line in lines)
+    return {"entered": entered, "total": len(lines), "flagged": flagged, "demo": demo}
 
 
 def accession_panel(accession, roles):

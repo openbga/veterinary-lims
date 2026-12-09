@@ -174,6 +174,12 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
+                    "is_demo",
+                    models.BooleanField(
+                        default=False, editable=False, verbose_name="Demonstration value"
+                    ),
+                ),
+                (
                     "kind",
                     models.CharField(
                         choices=[
@@ -380,6 +386,12 @@ class Migration(migrations.Migration):
                         default="",
                         editable=False,
                         max_length=10,
+                    ),
+                ),
+                (
+                    "is_demo",
+                    models.BooleanField(
+                        default=False, editable=False, verbose_name="Demonstration value"
                     ),
                 ),
                 ("number", models.PositiveIntegerField(editable=False)),

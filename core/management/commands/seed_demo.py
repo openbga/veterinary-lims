@@ -73,7 +73,7 @@ ANNOUNCED_ACCOUNTS = (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
-        "units, tests, choice lists, accessions and code maps",
+        "units, tests, choice lists, accessions, code maps and results",
     ),
     (
         "demo_client_services",
@@ -82,10 +82,13 @@ ANNOUNCED_ACCOUNTS = (
     ),
     (
         "demo_technologist",
-        "technologist: animals; specimens and their receipt decision; reads client "
+        "technologist: animals; specimens and their receipt decision; results; reads client "
         "organizations, reference data and accessions",
     ),
-    ("demo_pathologist", "pathologist: reads client organizations, reference data and accessions"),
+    (
+        "demo_pathologist",
+        "pathologist: results; reads client organizations, reference data and accessions",
+    ),
     ("demo_billing", "billing: reads client organizations, reference data and accessions"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
     ("demo_client_farm", "client portal of a dairy farm, one premises only"),
@@ -473,7 +476,8 @@ def seeded_reach(username):
     species and breeds (animals.permissions.KEEPER_ROLES) and records animals
     (animals.permissions.ANIMAL_ROLES) and receives accessions
     (accessions.permissions.RECEIVE_ROLES) and records specimens
-    (accessions.specimen_permissions.RECORD_ROLES). Portal: its own organization, and the
+    (accessions.specimen_permissions.RECORD_ROLES) and enters results
+    (results.permissions.ENTRY_ROLES). Portal: its own organization, and the
     listed sites, or every active site of a whole-organization grant.
     """
     from accessions.permissions import RECEIVE_ROLES
@@ -481,6 +485,7 @@ def seeded_reach(username):
     from animals.permissions import ANIMAL_ROLES, KEEPER_ROLES
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
+    from results.permissions import ENTRY_ROLES
 
     authority = seeded_authority(username)
     if authority["portal"] is None:
@@ -493,6 +498,7 @@ def seeded_reach(username):
             "records animals": bool(roles & set(ANIMAL_ROLES)),
             "receives accessions": bool(roles & set(RECEIVE_ROLES)),
             "records specimens": bool(roles & set(RECORD_ROLES)),
+            "enters results": bool(roles & set(ENTRY_ROLES)),
         }
     code, _, sites = authority["portal"]
     if sites is None:

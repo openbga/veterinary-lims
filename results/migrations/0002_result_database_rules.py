@@ -158,6 +158,7 @@ BEGIN
         OR v.interval_unit_symbol IS DISTINCT FROM r.interval_unit_symbol
         OR v.interval_is_demo IS DISTINCT FROM r.interval_is_demo
         OR v.flag IS DISTINCT FROM r.flag
+        OR v.is_demo IS DISTINCT FROM r.is_demo
         OR v.changed_at IS DISTINCT FROM r.changed_at
         OR v.changed_by_id IS DISTINCT FROM r.changed_by_id
     THEN

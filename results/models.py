@@ -158,6 +158,8 @@ class ValueFields(models.Model):
     flag = models.CharField(
         max_length=10, choices=Flag.choices, blank=True, default="", editable=False
     )
+    # Invented by the demonstration seed: every page that shows the value says so.
+    is_demo = models.BooleanField("Demonstration value", default=False, editable=False)
 
     class Meta:
         abstract = True

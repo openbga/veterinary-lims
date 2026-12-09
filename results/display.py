@@ -7,6 +7,7 @@ were typed with. An interval whose limits are demonstration values says so where
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
+VALUE_DEMO_MARK = "demonstration value"
 
 
 def number_text(value):
@@ -19,10 +20,12 @@ def value_label(values):
     if values is None:
         return ""
     if values.not_done_reason:
-        return f"Not done: {values.not_done_reason}"
-    if values.unit_symbol:
-        return f"{values.value_text} {values.unit_symbol}"
-    return values.value_text
+        text = f"Not done: {values.not_done_reason}"
+    elif values.unit_symbol:
+        text = f"{values.value_text} {values.unit_symbol}"
+    else:
+        text = values.value_text
+    return f"{text} ({VALUE_DEMO_MARK})" if values.is_demo else text
 
 
 def limits_label(values):
