@@ -6,6 +6,7 @@ import json
 from decimal import Decimal
 
 import pytest
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -19,7 +20,7 @@ from accessions.services import (
     update_numbering,
 )
 from animals.models import Animal
-from animals.services import DuplicateIdentifier
+from animals.services import DuplicateIdentifier, read_confirmation
 from clients.models import Client, ClientContact, ClientSite
 from core.models import AuditEvent
 
@@ -291,7 +292,18 @@ def test_a_new_animal_born_after_collection_is_refused(receive, rex, dog):
     assert "birth_date" in caught.value.error.message_dict
 
 
-def test_a_duplicate_identifier_asks_for_confirmation(receive, rex, dog):
+def advance_the_signing_clock(monkeypatch):
+    """Each token is signed a second after the last: a token carries the second it was issued in
+    (django.core.signing.dumps is timestamped), so two notices of the same facts are compared by
+    the facts they sign (read_confirmation), never as strings."""
+    seconds = iter(range(1_800_000_000, 1_900_000_000))
+    monkeypatch.setattr(
+        signing.TimestampSigner, "timestamp", lambda self: signing.b62_encode(next(seconds))
+    )
+
+
+def test_a_duplicate_identifier_asks_for_confirmation(monkeypatch, receive, rex, dog):
+    advance_the_signing_clock(monkeypatch)
     rex.identifiers.create(scheme="microchip", value="985112000000888")
     row = {
         "client_id": rex.client_id,
@@ -308,7 +320,10 @@ def test_a_duplicate_identifier_asks_for_confirmation(receive, rex, dog):
     # A forged or altered token confirms nothing either; a fresh one is issued.
     with pytest.raises(DuplicateIdentifier) as again:
         receive(new_animals=[{**row, "confirmation": "forged"}], confirm_duplicates=True)
-    assert again.value.confirmation == notice.value.confirmation
+    assert again.value.confirmation != notice.value.confirmation  # issued later
+    assert read_confirmation(again.value.confirmation) == read_confirmation(
+        notice.value.confirmation
+    )
     # The token without the box confirms nothing.
     with pytest.raises(DuplicateIdentifier):
         receive(new_animals=[{**row, "confirmation": notice.value.confirmation}])
@@ -319,8 +334,9 @@ def test_a_duplicate_identifier_asks_for_confirmation(receive, rex, dog):
 
 
 def test_a_token_of_another_person_or_of_other_holders_confirms_nothing(
-    make_user, receive, rex, dog, clinic
+    monkeypatch, make_user, receive, rex, dog, clinic
 ):
+    advance_the_signing_clock(monkeypatch)
     rex.identifiers.create(scheme="microchip", value="985112000000888")
     row = {
         "client_id": clinic.pk,
@@ -338,7 +354,7 @@ def test_a_token_of_another_person_or_of_other_holders_confirms_nothing(
     twin.identifiers.create(scheme="microchip", value="985 112 000 000 888")
     with pytest.raises(DuplicateIdentifier) as fresh:
         receive(new_animals=[{**row, "confirmation": token}], confirm_duplicates=True)
-    assert fresh.value.confirmation != token
+    assert read_confirmation(fresh.value.confirmation) != read_confirmation(token)
     assert not Accession.objects.exists()
 
 
