@@ -1,0 +1,627 @@
+"""Entering an order's results, its comment, and marking it complete.
+
+Each change holds the acting account, checks its role on that reading, refuses an isolation
+stricter than READ COMMITTED, locks what it decides from, rechecks the order's revision (every
+save of a result, of the comment and the completion take a new one, so a page drawn before
+another person's save is refused as changed) and records an attributed audit event in the same
+transaction.
+
+Lock order, fitted after accessions.orders' (the acting account, the accession FOR UPDATE, then
+what belongs to it) and into the catalog's (catalog.lab_tests: account, test, components,
+intervals, reference records), never going back up either:
+
+1. the acting account (accounts.acting.holding);
+2. the order's accession FOR UPDATE: ordering, cancelling an order, a correction or cancellation
+   of the accession and every change to one of its specimens take it too, so none runs while
+   results are saved, and the accession's status follows its orders under it;
+3. the order's specimen FOR SHARE (a rejection or retyping holds it FOR UPDATE);
+4. the order FOR UPDATE;
+5. this app's rows of the order: its results FOR UPDATE, ascending id, then its comment;
+6. the catalog, from its step 3 on: the components of the lines being saved FOR SHARE, ascending
+   id (an interval added or ended for one waits, as does a change to its test's components);
+   reference intervals are read, not locked (their limits never change, and their end changes
+   only under the component's lock); then the units and the choice values the save copies or
+   compares, FOR SHARE, units before values, each ascending id (step 5). No catalog service
+   locks a row of accessions or results, so none waits for this one while holding what it
+   needs.
+
+What the page showed. The order's revision covers the order and its results. A form also claims
+what it showed of catalog records whose wording the save depends on: the revision of the unit
+printed beside a numeric line and of each value it offered on a choice line. The claim is
+required for every numeric value with a unit and every value chosen, and is compared under the
+records' locks: a unit or a value corrected since the page was drawn saves nothing.
+
+Arguments are typed at this boundary: a number is a whole number, a record its whole-number id or
+the record, text a string, `lines` a dict read once, and `shown` a ShownClaim. Reasons for not
+doing a line, for a change, and the comment are narrative: the history keeps them as written, and
+their help asks staff not to repeat a person's details there. Values are history, not audit
+payload: an audit event names the result and its revision number, and ResultRevision keeps the
+values.
+"""
+
+from typing import NamedTuple
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import connection, transaction
+from django.utils import timezone
+
+from accessions.models import Accession, Status
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.orders import follow_orders
+from accessions.specimen_models import Specimen
+from accounts.acting import holding
+from catalog.models import ChoiceValue, Component, ResultKind, Unit
+from catalog.revisions import revision_components
+from core.audit import record_event
+from core.preferences import WRITABLE_ISOLATION
+from jobs.locks import share_lock
+
+from .intervals import judge
+from .models import TEXT_MAX, Judgement, OrderComment, Qualifier, Result, ResultRevision
+from .permissions import require_entrant
+from .values import read_number, read_text, same_number
+
+ISOLATION = (
+    "Results are saved only at READ COMMITTED isolation: at a stricter level a reading under the "
+    "order's lock could come from before the lock."
+)
+NO_ORDER = "This order is not available."
+CANCELLED_ACCESSION = "This accession is cancelled: its orders take no results."
+NOT_TESTABLE = "This order's specimen is {decision}: results are not entered on it."
+CANCELLED_ORDER = "This order is cancelled: it takes no results."
+REVIEWED = "This order is reviewed: its results change only through an amendment."
+ORDER_CHANGED = (
+    "This order's results changed since the page was shown. Check them and save again; nothing "
+    "was saved."
+)
+UNKNOWN_LINE = "Enter results only on the lines of this order."
+BOTH = "Give a value or say why the line was not done, not both."
+KEEP_LINE = (
+    "A saved line keeps a value or the reason it was not done: change it rather than empty it."
+)
+NOT_DONE_EMPTY = "Say why the line was not done."
+CHOICE_NOT_OFFERED = "Choose a value from this line's list."
+UNIT_CHANGED = (
+    "This line's unit was corrected in the catalog since the page was shown; it is now {symbol}. "
+    "Check the value and save again; nothing was saved."
+)
+CHOICE_CHANGED = (
+    "This value was corrected in its list since the page was shown; it is now {label}. Check the "
+    "choice and save again; nothing was saved."
+)
+SHOWN_MISSING = "Reload the page: it did not say what it showed for this line."
+NOTHING_CHANGED = "Nothing changed: no value or comment differs from what is saved."
+REASON_NEEDED = "Say why the saved values or the comment are changed."
+REASON_UNUSED = (
+    "A reason is only for changing a saved value or the comment, and none is changed: leave it "
+    "empty."
+)
+INCOMPLETE = (
+    "Every line needs a value or the reason it was not done before the order is complete. Still "
+    "to enter: {codes}."
+)
+ALREADY_COMPLETE = "This order is already complete."
+CONFLICT = (
+    "Another change to these records was being saved at the same moment. Nothing was saved; "
+    "what you typed is kept. Save again."
+)
+
+
+class Line(NamedTuple):
+    """What is given for one line: `value` (text for a numeric or text line; a ChoiceValue or its
+    whole-number id for a choice line; "" or None for none) or `not_done` (the reason the line
+    was not done)."""
+
+    value: object = ""
+    not_done: str = ""
+
+
+class ShownClaim(NamedTuple):
+    """What a form showed of catalog records: the revision of each unit (by id) and of each
+    choice value (by id) it drew."""
+
+    units: dict
+    values: dict
+
+
+class Saved(NamedTuple):
+    order: OrderedTest
+    results: list  # the Results saved, in print order
+    comment_changed: bool
+
+
+# --- Typed arguments ----------------------------------------------------------------------------
+
+
+def _whole(value, name):
+    if type(value) is not int:
+        raise ValidationError({name: "Give a whole number."})
+    return value
+
+
+def _key(value, name, model):
+    if isinstance(value, model):
+        value = value.pk
+    if type(value) is not int:
+        raise ValidationError({name: "Choose a record from the list."})
+    return value
+
+
+def _optional_text(value, name):
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValidationError({name: "Write this as text."})
+    value = value.strip()
+    if len(value) > TEXT_MAX:
+        raise ValidationError({name: f"Keep this to {TEXT_MAX} characters."})
+    return value
+
+
+def _lines(lines):
+    """The lines given, read once: a dict of a component's whole-number id to a Line."""
+    if not isinstance(lines, dict):
+        raise ValidationError(UNKNOWN_LINE)
+    given = {}
+    for key, line in dict(lines).items():
+        if type(key) is not int or not isinstance(line, Line):
+            raise ValidationError(UNKNOWN_LINE)
+        given[key] = line
+    return given
+
+
+def _claim(shown):
+    if not isinstance(shown, ShownClaim):
+        raise ValidationError(SHOWN_MISSING)
+    claims = []
+    for mapping in (shown.units, shown.values):
+        if not isinstance(mapping, dict):
+            raise ValidationError(SHOWN_MISSING)
+        mapping = dict(mapping)
+        if any(type(k) is not int or type(v) is not int for k, v in mapping.items()):
+            raise ValidationError(SHOWN_MISSING)
+        claims.append(mapping)
+    return ShownClaim(*claims)
+
+
+def _require_read_committed():
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError(ISOLATION)
+
+
+def _held(actor):
+    if actor is None:
+        raise PermissionDenied("Your role does not permit this action.")
+    require_entrant(actor)
+    return actor
+
+
+# --- Reading under lock -------------------------------------------------------------------------
+
+
+def _locked_order(order_id, expected_revision):
+    """Steps 2 to 4: the order's accession FOR UPDATE, its specimen FOR SHARE and the order FOR
+    UPDATE, each read under its lock; the order's revision rechecked and whether it takes
+    results decided from these readings."""
+    accession_id = (
+        OrderedTest.objects.filter(pk=order_id).values_list("accession_id", flat=True).first()
+    )
+    if accession_id is None:
+        raise ValidationError(NO_ORDER)
+    accession = Accession.objects.select_for_update().filter(pk=accession_id).first()
+    specimen_id = OrderedTest.objects.filter(pk=order_id).values_list("specimen_id", flat=True)[0]
+    share_lock(Specimen, [specimen_id])
+    specimen = Specimen.objects.select_related("subject").get(pk=specimen_id)
+    specimen.accession = accession
+    order = (
+        OrderedTest.objects.select_for_update(of=("self",))
+        .select_related("test_revision")
+        .get(pk=order_id)
+    )
+    order.accession, order.specimen = accession, specimen
+    if accession.status == Status.CANCELLED:
+        raise ValidationError(CANCELLED_ACCESSION)
+    if order.status == OrderStatus.CANCELLED:
+        raise ValidationError(CANCELLED_ORDER)
+    if order.status == OrderStatus.REVIEWED:
+        raise ValidationError(REVIEWED)
+    if not specimen.is_testable:
+        raise ValidationError(NOT_TESTABLE.format(decision=specimen.get_decision_display().lower()))
+    if order.revision != expected_revision:
+        raise ValidationError(ORDER_CHANGED)
+    return order
+
+
+def _audited(order, line, result):
+    """What the history keeps of a result's change: which line of which order and its revision
+    number. The values are in its ResultRevision."""
+    return {
+        "accession": order.accession.number,
+        "specimen": order.specimen.code,
+        "order": order.pk,
+        "test_code": order.test_code,
+        "component": line.component_id,
+        "component_code": line.code,
+        "revision": result.revision,
+        "not_done": bool(result.not_done_reason),
+        "changed_at": result.changed_at.isoformat(),
+    }
+
+
+def _move_status(order, status, *, actor, action, cause):
+    """Set the order's status (with its next revision), audit it and make the accession's status
+    follow its orders (accessions.orders.follow_orders), under the locks held."""
+    before = {"status": order.status, "revision": order.revision}
+    order.status = status
+    order.revision += 1
+    order.save(update_fields=["status", "revision"])
+    record_event(
+        actor=actor,
+        action=action,
+        obj=order,
+        before=before,
+        after={"status": order.status, "revision": order.revision, "test_code": order.test_code},
+    )
+    follow_orders(order.accession, actor=actor, cause=cause)
+
+
+# --- What is given for each line ----------------------------------------------------------------
+
+
+class _Wanted(NamedTuple):
+    """A line's new state, read from what was given (not yet saved)."""
+
+    line: object  # catalog.revisions.RevisionComponent
+    reading: object  # results.values.Reading for a number, else None
+    text: str  # the text of a text line
+    choice_id: int | None
+    not_done: str
+
+
+def _read_line(line, given, errors):
+    key = f"line-{line.component_id}"
+    value, not_done = given.value, given.not_done
+    if not_done is not None and not isinstance(not_done, str):
+        raise ValidationError({key: "Write the reason as text."})
+    not_done = (not_done or "").strip()
+    empty_value = value is None or (isinstance(value, str) and not value.strip())
+    if not_done and not empty_value:
+        errors[key] = BOTH
+        return None
+    if not_done:
+        if len(not_done) > TEXT_MAX:
+            errors[key] = f"Keep the reason to {TEXT_MAX} characters."
+            return None
+        return _Wanted(line, None, "", None, not_done)
+    if empty_value:
+        return None
+    try:
+        if line.kind == ResultKind.NUMERIC:
+            if not isinstance(value, str):
+                raise ValidationError("Enter the number as text.")
+            return _Wanted(line, read_number(value, decimals=line.decimals or 0), "", None, "")
+        if line.kind == ResultKind.TEXT:
+            if not isinstance(value, str):
+                raise ValidationError("Enter the result as text.")
+            return _Wanted(line, None, read_text(value), None, "")
+        return _Wanted(line, None, "", _key(value, key, ChoiceValue), "")
+    except ValidationError as exc:
+        errors[key] = exc.messages
+        return None
+
+
+def _differs(wanted, result):
+    """Whether `wanted` says something other than the saved `result` (normalized: 2.00 is 2)."""
+    if result is None:
+        return True
+    if wanted.not_done or result.not_done_reason:
+        return wanted.not_done != result.not_done_reason
+    if wanted.reading is not None:
+        saved = (result.qualifier, result.value_decimal)
+        return not same_number(wanted.reading, _SavedNumber(*saved))
+    if wanted.choice_id is not None:
+        return wanted.choice_id != result.choice_id
+    return wanted.text != result.value_text
+
+
+class _SavedNumber(NamedTuple):
+    qualifier: str
+    number: object
+
+
+# --- Saving -------------------------------------------------------------------------------------
+
+
+@transaction.atomic
+def save_results(*, actor, order_id, expected_revision, lines, shown, comment=None, reason=""):
+    """Save the lines given for an order (`lines`: a component's id to a Line), and its comment
+    when `comment` is given (None leaves it as it is). A line not given, or given empty, is left
+    as it is; a saved line cannot be emptied. A change of a saved line or of the comment needs
+    `reason`. Each line saved gets its next revision; a numeric value is judged against the
+    reference interval that applies (results.intervals). The first save moves the order from
+    ordered to in progress. Every line given is saved, or none. Returns Saved."""
+    _held(actor)  # who asks, before anything is locked (None is refused too)
+    order_id = _key(order_id, "order", OrderedTest)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    given = _lines(lines)
+    shown = _claim(shown)
+    comment = None if comment is None else _optional_text(comment, "comment")
+    reason = _optional_text(reason, "reason")
+    with holding(actor) as current:
+        current = _held(current)
+        _require_read_committed()
+        order = _locked_order(order_id, expected_revision)
+        components = revision_components(order.test_revision)  # in print order
+        if any(pk not in {line.component_id for line in components} for pk in given):
+            raise ValidationError(UNKNOWN_LINE)
+        saved = {
+            result.component_id: result
+            for result in Result.objects.select_for_update().filter(order=order).order_by("pk")
+        }
+        held_comment = OrderComment.objects.select_for_update().filter(order=order).first()
+
+        errors, wanted = {}, []
+        for line in components:
+            pk = line.component_id
+            if pk not in given:
+                continue
+            reading = _read_line(line, given[pk], errors)
+            if reading is None:
+                if pk in saved and f"line-{pk}" not in errors:
+                    errors[f"line-{pk}"] = KEEP_LINE
+                continue
+            if _differs(reading, saved.get(pk)):
+                wanted.append(reading)
+        if errors:
+            raise ValidationError(errors)
+        comment_changed = comment is not None and comment != (
+            held_comment.text if held_comment else ""
+        )
+        changes_saved = any(w.line.component_id in saved for w in wanted) or (
+            comment_changed and held_comment is not None
+        )
+        if not wanted and not comment_changed:
+            raise ValidationError(NOTHING_CHANGED)
+        if changes_saved and not reason:
+            raise ValidationError({"reason": REASON_NEEDED})
+        if reason and not changes_saved:
+            raise ValidationError({"reason": REASON_UNUSED})
+
+        # Step 6: the catalog. Components first, then the units and values copied or compared.
+        share_lock(Component, [w.line.component_id for w in wanted])
+        judged = {
+            w.line.component_id: judge(
+                w.reading,
+                component_id=w.line.component_id,
+                unit_id=w.line.unit_id,
+                subject=order.specimen.subject,
+                collected_on=order.specimen.collection_date,
+            )
+            for w in wanted
+            if w.reading is not None
+        }
+        unit_ids = {w.line.unit_id for w in wanted if w.reading is not None and w.line.unit_id}
+        unit_ids |= {
+            j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
+        }
+        share_lock(Unit, unit_ids)
+        units = Unit.objects.in_bulk(unit_ids)
+        choice_ids = {w.choice_id for w in wanted if w.choice_id is not None}
+        share_lock(ChoiceValue, choice_ids)
+        choices = ChoiceValue.objects.in_bulk(choice_ids)
+        _check_shown(wanted, saved, shown, units, choices, errors)
+        if errors:
+            raise ValidationError(errors)
+
+        now = timezone.now()
+        results = []
+        for w in wanted:
+            result = _write(
+                order,
+                w,
+                saved.get(w.line.component_id),
+                judged,
+                units,
+                choices,
+                actor=current,
+                at=now,
+                reason=reason,
+            )
+            results.append(result)
+        if comment_changed:
+            _write_comment(order, held_comment, comment, actor=current, at=now, reason=reason)
+        if order.status == OrderStatus.ORDERED:
+            _move_status(
+                order,
+                OrderStatus.IN_PROGRESS,
+                actor=current,
+                action="orderedtest.results_started",
+                cause=f"Results entered for {order.test_code} on {order.specimen.code}",
+            )
+        else:
+            order.revision += 1
+            order.save(update_fields=["revision"])
+        return Saved(order, results, comment_changed)
+
+
+def _check_shown(wanted, saved, shown, units, choices, errors):
+    """Compare what the form showed with the records as read under their locks: the unit beside
+    each number and each value chosen. A choice must be a value of the line's list that is offered
+    (active, or the value the line holds)."""
+    for w in wanted:
+        key = f"line-{w.line.component_id}"
+        if w.reading is not None and w.line.unit_id is not None:
+            unit = units.get(w.line.unit_id)
+            claimed = shown.units.get(w.line.unit_id)
+            if claimed is None:
+                errors[key] = SHOWN_MISSING
+            elif unit is None or unit.revision != claimed:
+                errors[key] = UNIT_CHANGED.format(symbol=unit.symbol if unit else "removed")
+        if w.choice_id is not None:
+            value = choices.get(w.choice_id)
+            held = saved.get(w.line.component_id)
+            if (
+                value is None
+                or value.choice_list_id != w.line.choice_list_id
+                or not (value.is_active or (held is not None and held.choice_id == value.pk))
+            ):
+                errors[key] = CHOICE_NOT_OFFERED
+                continue
+            claimed = shown.values.get(value.pk)
+            if claimed is None:
+                errors[key] = SHOWN_MISSING
+            elif claimed != value.revision:
+                errors[key] = CHOICE_CHANGED.format(label=value.label)
+
+
+def _values(w, judged, units, choices):
+    """The value fields of the line's new state, as results.models.ValueFields names them."""
+    values = {
+        "value_text": "",
+        "qualifier": Qualifier.NONE,
+        "value_decimal": None,
+        "choice_id": None,
+        "not_done_reason": w.not_done,
+        "unit_id": None,
+        "unit_symbol": "",
+        "collected_on": None,
+        "age_days": None,
+        "judgement": Judgement.NOT_JUDGED,
+        "interval_revision": None,
+        "interval_low": None,
+        "interval_high": None,
+        "interval_unit_symbol": "",
+        "interval_is_demo": False,
+        "flag": "",
+    }
+    if w.reading is not None:
+        found = judged[w.line.component_id]
+        unit = units.get(w.line.unit_id) if w.line.unit_id else None
+        values.update(
+            value_text=w.reading.text,
+            qualifier=w.reading.qualifier,
+            value_decimal=w.reading.number,
+            unit_id=unit.pk if unit else None,
+            unit_symbol=unit.symbol if unit else "",
+            collected_on=found.collected_on,
+            age_days=found.age_days,
+            judgement=found.judgement,
+            flag=found.flag,
+        )
+        interval = found.interval
+        if interval is not None:
+            interval_unit = units.get(interval.unit_id) if interval.unit_id else None
+            values.update(
+                interval_revision=interval.revision,
+                interval_low=interval.low,
+                interval_high=interval.high,
+                interval_unit_symbol=interval_unit.symbol if interval_unit else "",
+                interval_is_demo=interval.is_demo,
+            )
+    elif w.choice_id is not None:
+        values.update(value_text=choices[w.choice_id].label, choice_id=w.choice_id)
+    elif not w.not_done:
+        values.update(value_text=w.text)
+    return values
+
+
+def _write(order, w, result, judged, units, choices, *, actor, at, reason):
+    values = _values(w, judged, units, choices)
+    if result is None:
+        result = Result(
+            order=order,
+            component_id=w.line.component_id,
+            kind=w.line.kind,
+            entered_at=at,
+            entered_by=actor,
+            changed_at=at,
+            changed_by=actor,
+            **values,
+        )
+        result.save()
+        action, reason = "result.entered", ""
+    else:
+        for name, value in values.items():
+            setattr(result, name, value)
+        result.revision += 1
+        result.changed_at, result.changed_by = at, actor
+        result.save()
+        action = "result.changed"
+    ResultRevision.objects.create(
+        result=result,
+        number=result.revision,
+        kind=result.kind,
+        reason=reason,
+        changed_at=at,
+        changed_by=actor,
+        **values,
+    )
+    record_event(
+        actor=actor, action=action, obj=result, after=_audited(order, w.line, result), reason=reason
+    )
+    return result
+
+
+def _write_comment(order, held, text, *, actor, at, reason):
+    before = {"text": held.text, "revision": held.revision} if held else {}
+    if held is None:
+        held = OrderComment.objects.create(order=order, text=text, written_at=at, written_by=actor)
+        action = "ordercomment.written"
+    else:
+        held.text, held.written_at, held.written_by = text, at, actor
+        held.revision += 1
+        held.save()
+        action = "ordercomment.changed"
+    record_event(
+        actor=actor,
+        action=action,
+        obj=held,
+        before=before,
+        after={
+            "text": held.text,
+            "revision": held.revision,
+            "order": order.pk,
+            "accession": order.accession.number,
+            "test_code": order.test_code,
+            "written_at": at.isoformat(),
+        },
+        reason=reason if before else "",
+    )
+
+
+@transaction.atomic
+def complete_order(*, actor, order_id, expected_revision):
+    """Mark an order complete: every line of its test revision has a value or the reason it was
+    not done. Its results can still be changed, with a reason, until it is reviewed."""
+    _held(actor)
+    order_id = _key(order_id, "order", OrderedTest)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    with holding(actor) as current:
+        current = _held(current)
+        _require_read_committed()
+        order = _locked_order(order_id, expected_revision)
+        if order.status == OrderStatus.COMPLETE:
+            raise ValidationError(ALREADY_COMPLETE)
+        entered = set(
+            Result.objects.select_for_update()
+            .filter(order=order)
+            .order_by("pk")
+            .values_list("component_id", flat=True)
+        )
+        missing = [
+            line.code
+            for line in revision_components(order.test_revision)
+            if line.component_id not in entered
+        ]
+        if missing:
+            raise ValidationError(INCOMPLETE.format(codes=", ".join(missing)))
+        _move_status(
+            order,
+            OrderStatus.COMPLETE,
+            actor=current,
+            action="orderedtest.completed",
+            cause=f"{order.test_code} on {order.specimen.code} complete",
+        )
+        return order
