@@ -9,9 +9,9 @@ The output is the same bytes for the same labels: ReportLab's invariant mode fix
 date and the document id, and the date is set again to that fixed moment whatever the host says
 (ReportLab would take SOURCE_DATE_EPOCH from the environment), so nothing of the moment, the
 account or the host is written into the file. The document's title names the accession only.
-Every ReportLab setting that changes the bytes written (how streams are encoded and compressed,
-the invariant mode, comments, font subsetting and the like: PINNED) is set for each drawing,
-whatever the host's ReportLab settings or RL_* environment variables say, and put back after it.
+Every ReportLab setting that changes the bytes written is pinned (labels.pdf_settings) when this
+app's first ReportLab module is imported, before a font is registered or a label laid out, and
+again for each drawing, whatever the host's ReportLab settings or RL_* environment variables say.
 
 The text is drawn clipped to its own box, beside the QR code's quiet zone and above the barcode,
 so no glyph (a mark that reaches out of its letter's box, say) can print inside either code's
@@ -23,15 +23,12 @@ event say what was printed, by whom and when.
 
 import hashlib
 import io
-import threading
 import time
-from contextlib import contextmanager
 
-from reportlab import rl_config
 from reportlab.lib.utils import TimeStamp
 from reportlab.pdfgen import canvas
 
-from . import fonts
+from . import fonts, pdf_settings
 from .layout import DOT, GAP, MM, LabelTooSmall, fit, plan
 
 __all__ = ["LabelTooSmall", "laid_out", "pdf"]
@@ -52,44 +49,6 @@ class _Invariant(TimeStamp):
         self.YMDhms = tuple(self.lt)[:6]
         self.dhh = self.dmm = 0
         self.tzname = "UTC"
-
-
-# ReportLab's settings read while a PDF is written that change its bytes, as this renderer pins
-# them (ReportLab 5's defaults, with the invariant mode on). They are module-wide, so a drawing
-# holds _PINNING while it sets and uses them.
-PINNED = {
-    "useA85": 1,  # streams ASCII85-encoded after compression
-    "wrapA85": 0,
-    "pageCompression": 1,
-    "invariant": 1,
-    "pdfComments": 0,
-    "pdfMultiLine": 0,
-    "documentLang": None,
-    "defaultEncoding": "WinAnsiEncoding",
-    "canvas_basefontname": "Helvetica",
-    "canvas_baseColor": None,
-    "allowTTFSubsetting": [],
-    "ttfAsciiReadable": 1,
-    "reserveTTFNotdef": 1,
-    "autoGenerateMissingTTFName": 0,
-    "shapeChecking": 1,
-    "unShapedFontGlob": [],
-}
-_PINNING = threading.Lock()
-
-
-@contextmanager
-def _pinned():
-    """ReportLab's byte-changing settings set to PINNED until the drawing ends."""
-    with _PINNING:
-        before = {name: getattr(rl_config, name) for name in PINNED}
-        try:
-            for name, value in PINNED.items():
-                setattr(rl_config, name, list(value) if isinstance(value, list) else value)
-            yield
-        finally:
-            for name, value in before.items():
-                setattr(rl_config, name, value)
 
 
 def _fixed(page):
@@ -173,7 +132,7 @@ def pdf(labels, stock, *, copies=1, title="Specimen labels"):
     pages = laid_out(labels, stock)
     output = io.BytesIO()
     size = (float(stock.width) * MM, float(stock.height) * MM)
-    with _pinned():
+    with pdf_settings.pinned():
         page = canvas.Canvas(output, pagesize=size, invariant=1, pageCompression=1)
         _fixed(page)
         page.setTitle(title)

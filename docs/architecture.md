@@ -947,9 +947,11 @@ codes and identifier line of an identifier of the usual shape fit (`labels.layou
 current prefix, the year, a six-digit sequence and a place up to 99); a longer identifier whose
 codes do not fit is refused when printed. The tests read both codes back at 203 dpi at the smallest
 such size. The PDF's bytes depend on nothing of the host: ReportLab's invariant date is set
-whatever `SOURCE_DATE_EPOCH` says, and every ReportLab setting that changes the bytes is pinned for
-each drawing (`labels.render.PINNED`). The text is clipped to its box beside the QR code's quiet
-zone.
+whatever `SOURCE_DATE_EPOCH` says, and every ReportLab setting that changes the bytes
+(`labels.pdf_settings.PINNED`) is pinned when `labels.fonts` is first imported, before a font is
+registered or a label laid out, and again for each drawing; `std14Embed`, which ReportLab reads
+when its font data is imported, is set through the object that keeps it. The text is clipped to its
+box beside the QR code's quiet zone.
 
 The Scan page (`labels.views.scan`) treats scanned text as untrusted: it trims the spaces around it,
 looks the identifier up exactly, opens the specimen's page by its id, and gives one answer for

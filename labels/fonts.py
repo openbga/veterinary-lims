@@ -24,6 +24,8 @@ from pathlib import Path
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
+from . import pdf_settings  # pins ReportLab's settings before a font is registered
+
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
 REGULAR = "LabelSans"
 BOLD = "LabelSansBold"
@@ -70,7 +72,9 @@ def ignorable(character):
 def register():
     """Register the two faces with ReportLab once; returns their names."""
     for name, filename in FILES.items():
-        pdfmetrics.registerFont(TTFont(name, str(FONT_DIR / filename)))
+        asciireadable = pdf_settings.PINNED["ttfAsciiReadable"]
+        font = TTFont(name, str(FONT_DIR / filename), asciiReadable=asciireadable)
+        pdfmetrics.registerFont(font)
     return REGULAR, BOLD
 
 
