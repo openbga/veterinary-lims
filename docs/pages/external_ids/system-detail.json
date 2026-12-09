@@ -1,0 +1,115 @@
+{
+  "id": "external-ids-system-detail",
+  "routes": [
+    "external_ids:system-detail"
+  ],
+  "title": "External system",
+  "purpose": "See one other system whose numbers the laboratory records: its name, scheme, code, status and history.",
+  "summary": "One system whose numbers the laboratory records: its name, scheme and code, how many current numbers it gives, and every change with its reason.",
+  "tasks": [
+    {
+      "title": "See which numbers a system gives",
+      "steps": [
+        "Read [[Current identifiers it gives]] for how many records carry its numbers now.",
+        "Select [[Find by identifier]] to search its numbers, or choose it in [[System]] there."
+      ]
+    },
+    {
+      "title": "Change or retire the system",
+      "steps": [
+        "Select [[Edit system]], make the change, write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what changed and why",
+      "steps": [
+        "Read the history below the panel. Each entry shows who did it, when, the reason and each changed value."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. Nothing is fetched from the other system.",
+    "A retired system keeps the numbers it gave on their records and is not offered for new ones.",
+    "The code never changes. The count is of numbers that have not ended; ended numbers stay on their records.",
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit system]]."
+  ],
+  "sections": [
+    {
+      "title": "What this page shows",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in."
+      ]
+    },
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows the system's name and scheme, its status as a pill (Active or Retired) and its code. The breadcrumb returns to External systems with the search, sort and page you came from."
+        },
+        {
+          "label": "Edit system",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators. Not shown to other staff roles; the server refuses their requests too."
+        },
+        {
+          "label": "Retired notice",
+          "description": "A retired system shows a note that its identifiers stay on their records and that it is not offered for new ones."
+        }
+      ]
+    },
+    {
+      "title": "System panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The system or organization that gives the numbers."
+        },
+        {
+          "label": "Scheme",
+          "description": "Which of its numbers these are."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, never changed."
+        },
+        {
+          "label": "Current identifiers it gives",
+          "description": "How many identifiers of this system have not ended, across accessions, animals and specimens. It is counted when the page is drawn."
+        },
+        {
+          "label": "Find by identifier",
+          "description": "Opens Find by identifier with this system chosen."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "System added",
+          "description": "Who added the system and when."
+        },
+        {
+          "label": "System changed",
+          "description": "Who changed the name, scheme or status, when, the reason and each earlier and new value. Entries are listed oldest first and are never changed."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/models.py",
+    "external_ids/templates/external_ids/system_detail.html"
+  ]
+}

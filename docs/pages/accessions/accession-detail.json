@@ -259,6 +259,15 @@
       ]
     },
     {
+      "title": "Identifiers from other systems",
+      "items": [
+        {
+          "label": "Identifiers from other systems",
+          "description": "Numbers other systems give this accession, such as a practice's visit number or a referral laboratory's accession number, kept as written for the laboratory's records. They are not the accession number or the client's reference. Client services staff, Laboratory supervisors and Administrators see Add identifier, Correct and End; every staff role reads the panel. A cancelled accession takes no new or corrected number but can end one. Select a number to see its page and history; Correct and End are in each row's Actions menu. Nothing is fetched from the other system."
+        }
+      ]
+    },
+    {
       "title": "Access",
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, animals and change history are read together so they agree with each other. The page footer gives the accession number, when the page was produced and who viewed it."
@@ -279,6 +288,7 @@
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_specimens_panel.html",
     "accessions/templates/accessions/_decision.html",
-    "accessions/templates/accessions/_orders_panel.html"
+    "accessions/templates/accessions/_orders_panel.html",
+    "external_ids/templates/external_ids/_identifiers_panel.html"
   ]
 }

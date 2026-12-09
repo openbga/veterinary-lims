@@ -1,0 +1,149 @@
+{
+  "id": "external-ids-find",
+  "routes": [
+    "external_ids:find"
+  ],
+  "title": "Find by identifier",
+  "purpose": "Find the accessions, animals and specimens that carry, or carried, a number another system gives them.",
+  "summary": "Type a number another system gave a record, such as a practice's visit number or a referral laboratory's accession number, to find its accession, animal or specimen, including numbers that have ended.",
+  "tasks": [
+    {
+      "title": "Find a record by another system's number",
+      "steps": [
+        "Type the number, or part of it, in [[Search]] and select [[Apply]].",
+        "Select the number to see its record and history, or the number under [[Number]] to open the record itself."
+      ]
+    },
+    {
+      "title": "Narrow the search to one system or one kind of record",
+      "steps": [
+        "Choose a system in [[System]] or a kind of record in [[Record]], type the number and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "See every number a system gives",
+      "steps": [
+        "Open External systems, open the system and select [[Find by identifier]] to search only its numbers."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. Search those on the Animals list.",
+    "Capitals and spaces are ignored and part of a number is enough, but punctuation counts: 12-3 does not find 1-23.",
+    "Numbers that have ended are listed too, after the current ones, so you can see where a number used to be. Check [[Status]] before you trust a row.",
+    "Nothing is shown until you type something. The Accessions and Animals lists also find a record by these numbers, and this page also finds specimens.",
+    "Every staff role can read this page. Client portal accounts and accounts without a laboratory role are refused."
+  ],
+  "sections": [
+    {
+      "title": "What this page finds",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
+        "A value is kept as written, apart from surrounding spaces, and is never read as a number. When values are compared, for the one-holder rule and in search, capitals and spaces are ignored and punctuation counts: V-1023, v-1023 and V - 1023 are one identifier, while 12-3 and 1-23 are not.",
+        "Search looks at every identifier, current or ended, whose value contains what you typed once capitals and spaces are set aside, then lists current ones first, then by system and value. Text with control or invisible characters finds nothing."
+      ]
+    },
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "The number, or part of it, as the other system writes it. Up to 200 characters. Matching ignores capitals, spaces and full-width characters; punctuation counts."
+        },
+        {
+          "label": "System",
+          "description": "Optional. Keeps only numbers of one system. Choose Any system to search all of them. Retired systems are listed too, because their numbers stay on records."
+        },
+        {
+          "label": "Record",
+          "description": "Optional. Keeps only numbers on Accession, Animal or Specimen records. Choose Any record for all three."
+        },
+        {
+          "label": "Apply",
+          "description": "Runs the search across all identifiers and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the empty page. Removing one chip clears that criterion and keeps the others."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Identifier",
+          "description": "The number as the other system writes it, linked to its page with its history. Always shown. Sortable."
+        },
+        {
+          "label": "System",
+          "description": "The system's name and the scheme of the number, for example Visit number. Sortable."
+        },
+        {
+          "label": "Record",
+          "description": "Which kind of record carries it: Accession, Animal or Specimen. Sortable."
+        },
+        {
+          "label": "Number",
+          "description": "The record's own number (an accession's or animal's number, a specimen's identifier), linked to the record's page."
+        },
+        {
+          "label": "Status",
+          "description": "Current while the number is on the record, Ended once it has been ended. An ended number stays listed."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching identifiers, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. Identifier stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "States",
+      "items": [
+        {
+          "label": "Type an identifier to search",
+          "description": "Shown before any search. The page lists nothing until the Search box has text with something to compare."
+        },
+        {
+          "label": "No identifiers match",
+          "description": "Nothing carries or carried an identifier containing the text. Check it as the other system writes it, or clear the system and record filters."
+        },
+        {
+          "label": "Invalid filter",
+          "description": "An invalid filter shows no rows and the message Correct the highlighted filter above. No identifiers are hidden by an invalid filter."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/selectors.py",
+    "external_ids/templates/external_ids/find.html",
+    "external_ids/templates/external_ids/_record_link.html",
+    "templates/includes/grid_toolbar.html"
+  ]
+}
