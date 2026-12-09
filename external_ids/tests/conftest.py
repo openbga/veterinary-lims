@@ -2,8 +2,8 @@
 clinic's dog with one specimen, the farm's cow, and two systems of the laboratory's list.
 
 EXTERNAL_IDS_TEST_CLOCK=HH:MM runs these tests with the clock (django.utils.timezone.now) set to
-that UTC time today and running on from there, to show that no test depends on the hour it runs
-(run them at 01:30 and 23:30)."""
+that UTC time (today's, or yesterday's when today's is still to come) and running on from there, to
+show that no test depends on the hour it runs (run them at 01:30 and 23:30)."""
 
 import datetime
 import os
@@ -37,6 +37,11 @@ def test_clock(monkeypatch):
     real = timezone.now
     started = real()
     base = started.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if base > started:
+        # The latest such time, never one still to come: PostgreSQL's now() is not patched, and
+        # what compares the two (a session ended by a limit, kept typing) needs the application's
+        # clock no later than the database's.
+        base -= datetime.timedelta(days=1)
     monkeypatch.setattr(timezone, "now", lambda: base + (real() - started))
 
 
