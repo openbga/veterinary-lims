@@ -31,7 +31,8 @@
     "A number is judged against the interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, when it is saved.",
     "A value after < or > is flagged only when every value it allows lies outside the interval: <5 against 3 to 10 is not flagged.",
     "An interval in another unit than the line is found but not compared, and the page says so.",
-    "Values invented by the demonstration are marked demonstration value; limits invented for it are marked demonstration values."
+    "Values invented by the demonstration are marked demonstration value; limits invented for it are marked demonstration values.",
+    "A flag worked out from demonstration limits is marked so, here and on the accession's page, even when the value was measured."
   ],
   "sections": [
     {

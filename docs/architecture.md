@@ -859,9 +859,13 @@ or ended for one waits), reference intervals read without locks, then units and 
 SHARE (step 5). Every save, comment change and completion takes a new order revision, which the
 form carries; the form also claims the revision of each unit and choice value it showed and of the
 comment, compared under those locks for every line given (changed or not) and for a changed
-comment, with every refusal reported together. The entry page's role check, data and claim come
+comment, first and whatever else is wrong (a form the page itself refuses is compared by
+`compare_claims` under the same locks), with every refusal reported together. After a colleague
+changed the comment, the page drawn again holds the comment as it is now in its box and the
+person's own text beside it. The entry page's role check, data and claim come
 from one reading; its form may post as many fields as the order's lines need
-(`core.request_limits.FIELD_LIMITS`, read before CSRF parses the body). The first save moves the
+(`core.request_limits.FIELD_LIMITS`, read in process_view after authentication and before CSRF
+parses the body, only for an entrant and up to a fixed cap). The first save moves the
 order to in progress and calls
 `accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
 result. A reviewed order is refused (the review item sets it).
@@ -876,13 +880,15 @@ even when later changes commit with it) and a result to change again only once t
 kept, check at commit (deferred) that a result's latest revision is kept, check that a number
 equals the number its text writes and that a copied unit symbol or choice label is the record's
 when written (read FOR SHARE), check that a line belongs to the order's test revision with its
-kind, unit and list, and refuse a stricter isolation. Migration 0003 names the reference
-interval a number was judged against (`interval`, PROTECT) and holds its copy true when written:
-revision, limits as written, demonstration mark, the unit's symbol read FOR SHARE, the interval's
-component the line's, "judged" only in the interval's unit; the interval row is read, not locked
-(what the copy holds never changes; its revision changes under the component's lock, which the
-service holds FOR SHARE). Reversing migration 0001, 0002 or 0003 is refused while any record of
-the results app or its history exists.
+kind, unit and list, and refuse a stricter isolation. The tables name, from migration 0001, the
+reference interval a number was judged against (`interval`, PROTECT, with a CHECK that it and its
+copy go together), and 0002 holds the copy true when written: revision, limits as written,
+demonstration mark, the unit's symbol, the interval's component the line's, "judged" only in the
+interval's unit. The units (the number's and the interval's, ascending id) and then the choice
+value are read FOR SHARE whatever path writes; the interval row is read, not locked (what the copy
+holds never changes; its revision changes under the component's lock, which the service holds FOR
+SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
+history exists.
 
 ## Stored records and files
 
