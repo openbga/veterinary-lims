@@ -48,6 +48,8 @@ for ordering outside the catalog's rule and the reason for cancelling are narrat
 keeps them as written, and their help asks staff not to repeat a person's details there.
 """
 
+from collections.abc import Mapping
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -165,15 +167,10 @@ def _choice(value, choices, name, message):
 
 
 def _test_ids(tests):
-    """The tests given, read once: a collection (not text or a mapping) of Tests or their
-    whole-number ids, each once, ascending."""
-    if isinstance(tests, (str, bytes, dict)) or tests is None:
+    """Return the distinct test IDs in ascending order."""
+    if not isinstance(tests, (list, tuple, set)) or isinstance(tests, Mapping):
         raise ValidationError({"tests": "Choose tests from the list."})
-    try:
-        items = list(tests)
-    except TypeError:
-        raise ValidationError({"tests": "Choose tests from the list."}) from None
-    ids = {_key(test, "tests", Test) for test in items}
+    ids = {_key(test, "tests", Test) for test in tests}
     if not ids:
         raise ValidationError({"tests": NO_TESTS})
     return sorted(ids)
@@ -381,9 +378,9 @@ def order_tests(
     requested_by=RequestedBy.SUBMITTER,
     outside_reason="",
 ):
-    """Order `tests` (Tests or their ids) on an accepted specimen of an open accession, each
-    against the test's current revision, which the order keeps. `expected_revision` is the
-    specimen's revision the form showed and `revisions_shown` maps each test's id to the revision
+    """Order a list, tuple or set of Tests or their ids on an accepted specimen of an open
+    accession. Each order keeps the test's current revision. `expected_revision` is the specimen
+    revision the form showed and `revisions_shown` maps each test's id to the revision
     number it showed. A test the catalog does not offer for the animal's species or the specimen's
     type is ordered only with `outside_reason`, which is refused when every test is offered. A
     test already ordered on the specimen and not cancelled is refused. Every test chosen is

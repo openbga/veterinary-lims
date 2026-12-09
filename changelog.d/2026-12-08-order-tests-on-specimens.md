@@ -29,6 +29,9 @@ Every staff role reads orders and worklists; portal accounts see none.
 
 ## Technical notes
 
+Callers of `order_tests` pass a list, tuple or set of catalog tests or their integer IDs.
+A mapping or another unsupported collection returns a validation error on `tests`.
+
 Migrations `accessions.0005_ordered_tests` and `accessions.0006_ordered_test_database_rules` add
 the ordered test table, the accession status "in progress", a partial unique index allowing one
 order of a test per specimen that is not cancelled, and database triggers that keep an order's

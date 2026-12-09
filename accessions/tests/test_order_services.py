@@ -200,15 +200,16 @@ def test_an_offered_test_is_ordered_against_its_current_revision(cs, specimen, c
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("collection", [list, tuple, set])
 def test_several_tests_are_ordered_at_once_in_the_order_of_their_ids(
-    cs, specimen, chem, titre, cow_pcr, make_user
+    cs, specimen, chem, titre, cow_pcr, make_user, collection
 ):
     ids = sorted([chem.pk, titre.pk])
     orders = order_tests(
         actor=cs,
         specimen_id=specimen.pk,
         expected_revision=specimen.revision,
-        tests=[titre, chem.pk],  # a record and an id, not in id order
+        tests=collection([titre, chem.pk]),
         revisions_shown=shown(chem, titre),
     )
     assert [order.test_id for order in orders] == ids
@@ -608,10 +609,10 @@ def test_the_revisions_are_whole_numbers(cs, chem, specimen, bad):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("bad", ["CHEM", b"CHEM", {"CHEM": 1}, [None], [1.5], [True], ["1"], [[1]]])
-def test_tests_are_records_or_ids_in_an_iterable(cs, chem, specimen, bad):
+def test_invalid_selection_returns_a_tests_field_error(cs, chem, specimen, bad):
     if isinstance(bad, dict):
         bad = {chem.pk: 1}
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as exc:
         order_tests(
             actor=cs,
             specimen_id=specimen.pk,
@@ -619,6 +620,7 @@ def test_tests_are_records_or_ids_in_an_iterable(cs, chem, specimen, bad):
             tests=bad,
             revisions_shown=shown(chem),
         )
+    assert set(exc.value.message_dict) == {"tests"}
     assert not OrderedTest.objects.exists()
 
 
@@ -636,22 +638,19 @@ def test_no_tests_is_a_message(cs, specimen):
 
 
 @pytest.mark.django_db
-def test_tests_given_as_a_generator_are_read_once(cs, chem, titre, specimen):
-    read = []
-
-    def given():
-        for test in (chem, titre, chem):
-            read.append(test.pk)
-            yield test.pk
-
-    orders = order_tests(
-        actor=cs,
-        specimen_id=specimen.pk,
-        expected_revision=specimen.revision,
-        tests=given(),
-        revisions_shown=shown(chem, titre),
-    )
-    assert len(orders) == 2 and len(read) == 3
+def test_generator_of_valid_ids_is_refused(cs, chem, titre, specimen):
+    # Ruled (O-07): callers must pass a list, tuple or set.
+    with pytest.raises(ValidationError) as exc:
+        order_tests(
+            actor=cs,
+            specimen_id=specimen.pk,
+            expected_revision=specimen.revision,
+            tests=(test.pk for test in (chem, titre, chem)),
+            revisions_shown=shown(chem, titre),
+        )
+    assert set(exc.value.message_dict) == {"tests"}
+    assert not OrderedTest.objects.exists()
+    assert not AuditEvent.objects.filter(action="orderedtest.ordered").exists()
 
 
 @pytest.mark.django_db

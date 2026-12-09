@@ -207,6 +207,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   <details><summary>Technical notes</summary>
 
+  Callers of `order_tests` pass a list, tuple or set of catalog tests or their integer IDs.
+  A mapping or another unsupported collection returns a validation error on `tests`.
+
   Migrations `accessions.0005_ordered_tests` and `accessions.0006_ordered_test_database_rules` add
   the ordered test table, the accession status "in progress", a partial unique index allowing one
   order of a test per specimen that is not cancelled, and database triggers that keep an order's
