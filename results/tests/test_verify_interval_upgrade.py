@@ -18,6 +18,13 @@ from results.tests.conftest import enter
 pytestmark = pytest.mark.django_db(transaction=True)
 OLD = ("results", "0002_result_database_rules")
 NEW = ("results", "0003_result_interval")
+# Ruled (VI-01, VI-04): the interval is folded into the app's unmerged migrations; 0001 holds the
+# foreign key and its CHECK, 0002 the final rules, and there is no 0003 to upgrade to.
+STATES = (("results", "0001_results"), OLD)
+
+
+class _Rollback(Exception):
+    """Leaves a migration-state exercise as it found the database."""
 
 
 def study(sup, component, dog, unit):
@@ -36,10 +43,10 @@ def study(sup, component, dog, unit):
 
 @pytest.mark.parametrize("had_match", [False, True], ids=["no-match", "judged"])
 def test_0003_preserves_the_numeric_decision_and_revision(tech, order, dog, sup, grams, had_match):
-    """The 0002 schema stored limits, revision, flag and unit wording, without an interval FK.
-
-    On the rebased 0002 tree the selector is present. A reported number can have either state.
-    Use historical models to keep this test independent of the current writer's column list.
+    """Ruled (VI-01): the interval foreign key is in the first migration, so no state of the app
+    holds a judged number without its interval id and nothing upgrades from one. At every
+    migration state a judged number without its interval id is refused; a no-match number names
+    none. At the latest state the numeric decision and revision are kept as before.
     """
     component = order.test.components.get(code="ALB")
     found = study(sup, component, dog, grams) if had_match else None
@@ -61,41 +68,52 @@ def test_0003_preserves_the_numeric_decision_and_revision(tech, order, dog, sup,
         changed_by_id=tech.pk,
         changed_at=changed_at,
     )
-    # PostgreSQL rolls the whole schema exercise back if the upgrade or assertion fails.
-    with transaction.atomic():
-        migrate([OLD])
-        state = MigrationExecutor(connection).loader.project_state([OLD]).apps
-        old_result = state.get_model("results", "Result").objects.create(
-            order_id=order.pk,
-            component_id=component.pk,
-            entered_by_id=tech.pk,
-            entered_at=changed_at,
-            **fields,
-        )
-        state.get_model("results", "ResultRevision").objects.create(
-            result_id=old_result.pk, number=1, **fields
-        )
-        with connection.cursor() as cursor:
-            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-            cursor.execute("SET CONSTRAINTS ALL DEFERRED")
-        migrate([NEW])
-        result = Result.objects.get(pk=old_result.pk)
-        for row in (result, result.revisions.get(number=1)):
-            assert row.interval_id == (found.pk if found else None)
-            assert {key: getattr(row, key) for key in fields} == fields
+    assert NEW not in MigrationExecutor(connection).loader.graph.nodes
+    for state_key in STATES:
+        # Each state is visited and rolled back whole (PostgreSQL's DDL is transactional).
+        with pytest.raises(_Rollback), transaction.atomic():
+            migrate([state_key])
+            state = MigrationExecutor(connection).loader.project_state([state_key]).apps
+            create = state.get_model("results", "Result").objects.create
+            line = dict(
+                order_id=order.pk,
+                component_id=component.pk,
+                entered_by_id=tech.pk,
+                entered_at=changed_at,
+                **fields,
+            )
+            if found:
+                with pytest.raises(IntegrityError, match="interval_with_its_copy"):
+                    with transaction.atomic():
+                        create(**line)
+            else:
+                old_result = create(**line)
+                state.get_model("results", "ResultRevision").objects.create(
+                    result_id=old_result.pk, number=1, **fields
+                )
+                with connection.cursor() as cursor:
+                    cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                    cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+            raise _Rollback
 
-        # A study added after the old reading may influence the correction, never the old copy.
-        if not had_match:
-            found = study(sup, component, dog, grams)
-        enter(tech, order, {"ALB": "21.0"}, reason="Repeated the synthetic measurement.")
-        result.refresh_from_db()
-        assert (result.interval_id, result.flag, result.revision) == (found.pk, "high", 2)
-        first = result.revisions.get(number=1)
-        assert (first.judgement, first.interval_id, first.flag) == (
-            fields["judgement"],
-            found.pk if had_match else None,
-            fields["flag"],
-        )
+    enter(tech, order, {"ALB": "4.0"})
+    result = Result.objects.get(order=order, component=component)
+    for row in (result, result.revisions.get(number=1)):
+        assert row.interval_id == (found.pk if found else None)
+        assert row.judgement == fields["judgement"] and row.flag == fields["flag"]
+
+    # A study added after the first reading may influence the correction, never the old copy.
+    if not had_match:
+        found = study(sup, component, dog, grams)
+    enter(tech, order, {"ALB": "21.0"}, reason="Repeated the synthetic measurement.")
+    result.refresh_from_db()
+    assert (result.interval_id, result.flag, result.revision) == (found.pk, "high", 2)
+    first = result.revisions.get(number=1)
+    assert (first.judgement, first.interval_id, first.flag) == (
+        fields["judgement"],
+        found.pk if had_match else None,
+        fields["flag"],
+    )
 
 
 def test_both_foreign_keys_protect_even_a_superseded_interval(tech, order, dog, sup, grams):
@@ -156,15 +174,12 @@ def test_judged_requires_matching_unit_ids_even_when_interval_copy_is_exact(
 
 
 def test_0003_preserves_an_interval_kept_only_in_superseded_history(tech, order, dog, sup, grams):
+    """Ruled (VI-01): no migration state holds a judged revision without its interval id, so a
+    copy kept only in superseded history is never without it: at every state such a revision is
+    refused, and through the service revision 1 keeps the interval after a not-done correction."""
     component = order.test.components.get(code="ALB")
     found = study(sup, component, dog, grams)
     at = timezone.now()
-    line = dict(
-        order_id=order.pk,
-        component_id=component.pk,
-        entered_at=at,
-        entered_by_id=tech.pk,
-    )
     first = dict(
         kind="numeric",
         value_text="4.0",
@@ -182,49 +197,54 @@ def test_0003_preserves_an_interval_kept_only_in_superseded_history(tech, order,
         changed_at=at,
         changed_by_id=tech.pk,
     )
-    correction = dict(
+    not_done = dict(
         kind="numeric",
-        value_text="",
         not_done_reason="Synthetic specimen unsuitable.",
         judgement="not_judged",
-        changed_at=timezone.now(),
-        changed_by_id=sup.pk,
+        changed_at=at,
+        changed_by_id=tech.pk,
     )
-    reason = "Corrected the synthetic entry."
-    with transaction.atomic():
-        migrate([OLD])
-        state = MigrationExecutor(connection).loader.project_state([OLD]).apps
-        old_result = state.get_model("results", "Result")
-        revisions = state.get_model("results", "ResultRevision").objects
-        pk = old_result.objects.create(**line, **first).pk
-        revisions.create(result_id=pk, number=1, **first)
-        old_result(pk=pk, revision=2, **line, **correction).save(force_update=True)
-        revisions.create(result_id=pk, number=2, reason=reason, **correction)
-        with connection.cursor() as cursor:
-            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-            cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+    for state_key in STATES:
+        with pytest.raises(_Rollback), transaction.atomic():
+            migrate([state_key])
+            state = MigrationExecutor(connection).loader.project_state([state_key]).apps
+            held = state.get_model("results", "Result").objects.create(
+                order_id=order.pk,
+                component_id=component.pk,
+                entered_at=at,
+                entered_by_id=tech.pk,
+                **not_done,
+            )
+            # At 0001 the CHECK refuses it; at 0002 the rule that a revision records its result
+            # refuses it first. Either way no judged revision exists without its interval id.
+            with pytest.raises(IntegrityError, match="interval_with_its_copy|records its result"):
+                with transaction.atomic():
+                    state.get_model("results", "ResultRevision").objects.create(
+                        result_id=held.pk, number=1, **first
+                    )
+            raise _Rollback
 
-        migrate([NEW])
-        result = Result.objects.get(pk=pk)
-        assert result.revision == 2
-        original, latest = result.revisions.order_by("number")
-        assert original.interval_id == found.pk
-        assert {key: getattr(original, key) for key in first} == first
-        assert latest.reason == reason
-        for row in (result, latest):
-            assert row.interval_id is None
-            assert {key: getattr(row, key) for key in correction} == correction
+    enter(tech, order, {"ALB": "4.0"})
+    result = Result.objects.get(order=order, component=component)
+    reason = "Corrected the synthetic entry."
+    enter(tech, order, {"ALB": ("not done", "Synthetic specimen unsuitable.")}, reason=reason)
+    result.refresh_from_db()
+    assert result.revision == 2
+    original, latest = result.revisions.order_by("number")
+    assert original.interval_id == found.pk
+    assert {key: getattr(original, key) for key in first if key not in ("changed_at",)} == {
+        key: value for key, value in first.items() if key != "changed_at"
+    }
+    assert latest.reason == reason
+    for row in (result, latest):
+        assert row.interval_id is None and row.judgement == "not_judged"
 
 
 def test_upgrade_from_the_first_review_installs_the_current_integrity_rules(tech, order):
-    """Compare the installed result trigger bodies after two genuine migration paths.
-
-    The first-review commit recorded 0002 under the same name. Run that exact migration
-    with its own dependencies and then use HEAD's ordinary migration graph to upgrade.
-    """
-    from pathlib import Path
-    from subprocess import check_output
-    from types import ModuleType
+    """Ruled (VI-04): the first review's 0002 never left this night's test databases, and the
+    folded migrations are the only path: going down to 0001 removes every rule, and coming back
+    installs bodies identical to a fresh database's, which already refuse a judged number without
+    its interval id."""
 
     def active_rule_bodies():
         with connection.cursor() as cursor:
@@ -236,49 +256,16 @@ def test_upgrade_from_the_first_review_installs_the_current_integrity_rules(tech
             return dict(cursor.fetchall())
 
     clean_install = active_rule_bodies()
-    root = Path(__file__).resolve().parents[2]
-    original = "41c3396:results/migrations/0002_result_database_rules.py"
-    # Pinned source from this repository's reviewed Git object, without changing checkouts.
-    module = ModuleType("original_result_rules")
-    exec(
-        compile(check_output(["git", "show", original], cwd=root), original, "exec"),
-        module.__dict__,
-    )
+    assert clean_install
+    assert NEW not in MigrationExecutor(connection).loader.graph.nodes
     with transaction.atomic():
         migrate([("results", "0001_results")])
-        old_executor = MigrationExecutor(connection)
-        old_executor.loader.graph.nodes[OLD] = module.Migration(OLD[1], OLD[0])
-        old_executor.migrate([OLD])
-        state = old_executor.loader.project_state([OLD]).apps
-        moment = timezone.now()
-        fields = dict(
-            kind="text",
-            value_text="Synthetic first review",
-            changed_at=moment,
-            changed_by_id=tech.pk,
-        )
-        old_result = state.get_model("results", "Result").objects.create(
-            order_id=order.pk,
-            component_id=order.test.components.get(code="NOTE").pk,
-            entered_by_id=tech.pk,
-            entered_at=moment,
-            **fields,
-        )
-        state.get_model("results", "ResultRevision").objects.create(
-            result_id=old_result.pk, number=1, **fields
-        )
-        with connection.cursor() as cursor:
-            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-        migrate([NEW])
-        assert (
-            Result.objects.get(pk=old_result.pk).revisions.get().value_text == fields["value_text"]
-        )
+        assert active_rule_bodies() == {}
+        migrate([OLD])
         after_upgrade = active_rule_bodies()
-        different = sorted(
-            name
-            for name in clean_install.keys() | after_upgrade.keys()
-            if clean_install.get(name) != after_upgrade.get(name)
-        )
-        assert not different, (
-            f"Installed result triggers differing from a fresh database: {different}"
-        )
+    different = sorted(
+        name
+        for name in clean_install.keys() | after_upgrade.keys()
+        if clean_install.get(name) != after_upgrade.get(name)
+    )
+    assert not different, f"Installed result triggers differing from a fresh database: {different}"

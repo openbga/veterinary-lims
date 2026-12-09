@@ -278,7 +278,7 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
     demo_env, monkeypatch
 ):
     # Seeded without the demonstration's reference intervals and results, whose own guards
-    # (catalog 0006, results 0003) would otherwise refuse first: this test is about 0004's guard.
+    # (catalog 0006, results 0002) would otherwise refuse first: this test is about 0004's guard.
     import catalog.demo_intervals
 
     with monkeypatch.context() as patch:
@@ -382,7 +382,7 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    # Rule 26: seeded without results, whose own guard (results 0003, a later item) would refuse
+    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
     # first with its own wording; this rehearsal is about the catalog's.
     with monkeypatch.context() as patch:
         patch.setattr(results_seed, "seed_records", lambda ctx: None)

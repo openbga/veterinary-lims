@@ -30,7 +30,7 @@ REASON = "Synthetic laboratory unit correction before adding demonstration inter
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
     if number == "0006":
-        # Rule 26: below 0006 the results app's 0003 (which names an interval) is unapplied with
+        # Rule 26: below 0006 the results app (whose tables name an interval) is unapplied with
         # it; back at the latest catalog, results is brought to its latest too.
         call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
 

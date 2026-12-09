@@ -5,8 +5,11 @@ never deleted. Its component is one of those the order's test revision lists, of
 revision gives; a number is in the unit that revision gives the component (or in none when it gives
 none), and a choice is a value of the component's list. A value written agrees with what it says
 and copies: a number is the number its text writes (so a binary float, which writes another
-number, never becomes one), and the unit's symbol and the choice's label are those of the record
-when the value is written (a later correction of the record leaves the copy as it was).
+number, never becomes one); the unit's symbol and the choice's label are those of the record when
+the value is written; and the reference interval a number names is of its component, its copy
+(revision, limits as written, demonstration mark, unit symbol) is the interval's when written, and
+a number "judged" is in the interval's unit, one "in another unit" not. A later correction of any
+of these records leaves the copy as it was.
 
 Each change of a result takes its next revision, and a revision records its result as it is when
 the revision is written: its number is the result's revision, its values, who changed it and when
@@ -16,13 +19,14 @@ included, agrees with the write it records, however many commit together. Revisi
 from 1 without a gap and are never changed or deleted. A comment on an order keeps its order,
 takes its next revision with each change and is never deleted.
 
-The checks that read other rows (the order's test revision, the list of a choice, a unit's symbol
-and a value's label, a result and its revisions) decide from reads, so they refuse at an isolation
-stricter than READ COMMITTED, as results.services does. The unit and the choice value are read FOR
-SHARE, the catalog's step 5 after the result's own row (results.services' lock order): a
-correction of either waits for the write, or is seen by it once committed. Which orders take results, who enters them, the reason for a
-change and completing an order are the service's rules; the database keeps identity, history and
-consistency. reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which fires
+The checks that read other rows (the order's test revision, the list of a choice, the units, a
+value's label, an interval, a result and its revisions) decide from reads, so they refuse at an
+isolation stricter than READ COMMITTED, as results.services does. The units (the number's and its
+interval's, ascending id) and then the choice value are read FOR SHARE, the catalog's step 5 after
+the result's own row (results.services' lock order), whichever path writes: a correction of any of
+them waits for the write, or is seen by it once committed. The interval row is read, not locked.
+Which orders take results, who enters them, the reason for a change and completing an order are
+the service's rules; the database keeps identity, history and consistency. reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which fires
 no trigger.
 
 Reversing this migration (dropping the rules) is refused while any record of the results app or
@@ -80,37 +84,75 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- A value written agrees with what it says and copies. A number is the number its text writes:
--- the text is a qualifier (< or >, then a space if any) and a plain decimal, and the number equals
--- it. The unit's symbol and the choice's label are the record's, read FOR SHARE when written.
-CREATE FUNCTION results_value_agrees(
-    p_text text, p_qualifier text, p_number numeric, p_unit bigint, p_symbol text, p_choice bigint
-) RETURNS void AS $$
+-- A value written agrees with what it says and copies, read when it is written. A number is the
+-- number its text writes: the text is a qualifier (< or >, then a space if any) and a plain
+-- decimal, and the number equals it. The interval a number names is of the line's component and
+-- its copy (revision, limits as written, demonstration mark, unit symbol) is the interval's; a
+-- number "judged" is in the interval's unit and one "in another unit" is not. The unit's symbol and
+-- the choice's label are the record's. Locks, whatever path writes (the catalog's step 5): the
+-- units, the number's and the interval's, FOR SHARE in ascending id, then the choice value. The
+-- interval row is read, not locked: what the copy holds of it never changes, and its revision
+-- changes only under its component's lock (catalog step 3), which the service holds FOR SHARE.
+CREATE FUNCTION results_values_agree(r results_result) RETURNS void AS $$
 DECLARE
+    found catalog_referenceinterval%ROWTYPE;
     copied text;
 BEGIN
-    IF p_number IS NOT NULL THEN
-        IF p_text !~ '^([<>] ?)?-?(0|[1-9][0-9]*)([.][0-9]+)?$' THEN
+    IF r.value_decimal IS NOT NULL THEN
+        IF r.value_text !~ '^([<>] ?)?-?(0|[1-9][0-9]*)([.][0-9]+)?$' THEN
             RAISE EXCEPTION 'A number''s text is a plain decimal, after < or > and a space if any.'
                 USING ERRCODE = 'check_violation';
         END IF;
-        IF p_qualifier IS DISTINCT FROM substring(p_text FROM '^[<>]?')
-            OR p_number <> ltrim(p_text, '<> ')::numeric
+        IF r.qualifier IS DISTINCT FROM substring(r.value_text FROM '^[<>]?')
+            OR r.value_decimal <> ltrim(r.value_text, '<> ')::numeric
         THEN
             RAISE EXCEPTION 'A number is the number its text writes, with the qualifier written '
                 'before it.' USING ERRCODE = 'check_violation';
         END IF;
     END IF;
-    IF p_unit IS NOT NULL THEN
-        SELECT symbol INTO copied FROM catalog_unit WHERE id = p_unit FOR SHARE;
-        IF p_symbol IS DISTINCT FROM copied THEN
+    IF r.interval_id IS NOT NULL THEN
+        SELECT * INTO found FROM catalog_referenceinterval WHERE id = r.interval_id;
+    END IF;
+    PERFORM 1 FROM catalog_unit u WHERE u.id IN (r.unit_id, found.unit_id) ORDER BY u.id FOR SHARE;
+    IF r.unit_id IS NOT NULL THEN
+        SELECT symbol INTO copied FROM catalog_unit WHERE id = r.unit_id;
+        IF r.unit_symbol IS DISTINCT FROM copied THEN
             RAISE EXCEPTION 'A number keeps its unit''s symbol as the unit has it when the number '
                 'is written.' USING ERRCODE = 'check_violation';
         END IF;
     END IF;
-    IF p_choice IS NOT NULL THEN
-        SELECT label INTO copied FROM catalog_choicevalue WHERE id = p_choice FOR SHARE;
-        IF p_text IS DISTINCT FROM copied THEN
+    IF r.interval_id IS NOT NULL THEN
+        IF found.component_id IS DISTINCT FROM r.component_id THEN
+            RAISE EXCEPTION 'A number is judged against a reference interval of its own component.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF found.revision IS DISTINCT FROM r.interval_revision
+            OR found.low::text IS DISTINCT FROM r.interval_low::text
+            OR found.high::text IS DISTINCT FROM r.interval_high::text
+            OR found.is_demo IS DISTINCT FROM r.interval_is_demo
+        THEN
+            RAISE EXCEPTION 'A number keeps the reference interval it was judged against as the '
+                'interval is when written: its revision, limits and demonstration mark.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        copied := '';
+        IF found.unit_id IS NOT NULL THEN
+            SELECT symbol INTO copied FROM catalog_unit WHERE id = found.unit_id;
+        END IF;
+        IF r.interval_unit_symbol IS DISTINCT FROM copied THEN
+            RAISE EXCEPTION 'A number keeps its reference interval''s unit symbol as the unit has '
+                'it when the number is written.' USING ERRCODE = 'check_violation';
+        END IF;
+        IF (r.judgement = 'judged' AND found.unit_id IS DISTINCT FROM r.unit_id)
+            OR (r.judgement = 'other_unit' AND found.unit_id IS NOT DISTINCT FROM r.unit_id)
+        THEN
+            RAISE EXCEPTION 'A number is compared only with an interval in its own unit, and one '
+                'in another unit is said to be.' USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+    IF r.choice_id IS NOT NULL THEN
+        SELECT label INTO copied FROM catalog_choicevalue WHERE id = r.choice_id FOR SHARE;
+        IF r.value_text IS DISTINCT FROM copied THEN
             RAISE EXCEPTION 'A choice keeps its value''s label as the value has it when it is '
                 'chosen.' USING ERRCODE = 'check_violation';
         END IF;
@@ -118,8 +160,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Whether revision v records result r as it is: its number, kind and values, who changed it and
--- when. Numbers compare as written (0.50 is not 0.5 here: the revision keeps what was saved).
+-- Whether revision v records result r as it is: its number, kind and values (the interval named
+-- included), who changed it and when. Numbers compare as written (0.50 is not 0.5 here: the revision keeps what was saved).
 CREATE FUNCTION results_revision_records(r results_result, v results_resultrevision)
 RETURNS boolean AS $$
     SELECT v.number IS NOT DISTINCT FROM r.revision
@@ -143,6 +185,7 @@ RETURNS boolean AS $$
         AND v.is_demo IS NOT DISTINCT FROM r.is_demo
         AND v.changed_at IS NOT DISTINCT FROM r.changed_at
         AND v.changed_by_id IS NOT DISTINCT FROM r.changed_by_id
+        AND v.interval_id IS NOT DISTINCT FROM r.interval_id
 $$ LANGUAGE sql STABLE;
 
 CREATE FUNCTION results_result_rules() RETURNS trigger AS $$
@@ -184,10 +227,7 @@ BEGIN
     PERFORM results_line_fits(
         NEW.order_id, NEW.component_id, NEW.kind, NEW.unit_id, NEW.value_decimal, NEW.choice_id
     );
-    PERFORM results_value_agrees(
-        NEW.value_text, NEW.qualifier, NEW.value_decimal, NEW.unit_id, NEW.unit_symbol,
-        NEW.choice_id
-    );
+    PERFORM results_values_agree(NEW);
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -326,7 +366,7 @@ DROP FUNCTION IF EXISTS results_result_is_kept();
 DROP TRIGGER IF EXISTS results_result_rules ON results_result;
 DROP FUNCTION IF EXISTS results_result_rules();
 DROP FUNCTION IF EXISTS results_revision_records(results_result, results_resultrevision);
-DROP FUNCTION IF EXISTS results_value_agrees(text, text, numeric, bigint, text, bigint);
+DROP FUNCTION IF EXISTS results_values_agree(results_result);
 DROP FUNCTION IF EXISTS results_line_fits(bigint, bigint, text, bigint, numeric, bigint);
 """
 

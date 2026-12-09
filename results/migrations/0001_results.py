@@ -1,6 +1,8 @@
 """Results of ordered tests: a line per component of the order's test revision (Result), each
 save of a line kept as a numbered revision (ResultRevision), and the comment on an order
-(OrderComment). The database's own rules are in 0002.
+(OrderComment). A number names the reference interval it was judged against (`interval`,
+catalog.ReferenceInterval, PROTECT) with its copy, or neither, from this first migration on: no
+state of the app holds a judged number without its interval. The database's own rules are in 0002.
 
 Reversing this migration is refused while any record of the results app, or any audit event of
 one, exists (GUARD).
@@ -43,7 +45,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("accessions", "0006_ordered_test_database_rules"),
-        ("catalog", "0004_test_catalog_rules"),
+        ("catalog", "0006_reference_interval_rules"),
         ("core", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
@@ -860,6 +862,58 @@ class Migration(migrations.Migration):
                 condition=models.Q(("kind__in", ["numeric", "choice", "text"])),
                 name="resultrevision_kind_value",
                 violation_error_message="A line is numeric, a choice or text.",
+            ),
+        ),
+        migrations.AddField(
+            model_name="result",
+            name="interval",
+            field=models.ForeignKey(
+                blank=True,
+                editable=False,
+                help_text="The reference interval the number was judged against (its copy follows).",
+                null=True,
+                on_delete=django.db.models.deletion.PROTECT,
+                related_name="+",
+                to="catalog.referenceinterval",
+            ),
+        ),
+        migrations.AddField(
+            model_name="resultrevision",
+            name="interval",
+            field=models.ForeignKey(
+                blank=True,
+                editable=False,
+                help_text="The reference interval the number was judged against (its copy follows).",
+                null=True,
+                on_delete=django.db.models.deletion.PROTECT,
+                related_name="+",
+                to="catalog.referenceinterval",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="result",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(("interval__isnull", True), ("interval_revision__isnull", True)),
+                    models.Q(("interval__isnull", False), ("interval_revision__isnull", False)),
+                    _connector="OR",
+                ),
+                name="result_interval_with_its_copy",
+                violation_error_message="The interval a number was judged against is kept with its "
+                "copy, and a copy only with its interval.",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="resultrevision",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(("interval__isnull", True), ("interval_revision__isnull", True)),
+                    models.Q(("interval__isnull", False), ("interval_revision__isnull", False)),
+                    _connector="OR",
+                ),
+                name="resultrevision_interval_with_its_copy",
+                violation_error_message="The interval a number was judged against is kept with its "
+                "copy, and a copy only with its interval.",
             ),
         ),
         migrations.RunSQL(migrations.RunSQL.noop, GUARD),

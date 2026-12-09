@@ -6,7 +6,7 @@ float); for a choice line the value chosen (`choice`) with its label as it read 
 text line the text. A line not done keeps the reason instead of a value. A numeric value keeps the
 reference interval it was judged against when it was saved (`interval`, the catalog's
 ReferenceInterval, and a copy of its revision, limits, unit and whether its limits are
-demonstration values, which agrees with the interval when written: migration 0003), how it was
+demonstration values, which agrees with the interval when written: migration 0002), how it was
 judged (`judgement`) and the flag (low, high or none), and the collection day and age in days the
 interval was chosen for. The unit printed beside the value is a copy of the unit's symbol when it
 was saved.
