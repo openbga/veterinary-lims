@@ -122,6 +122,7 @@ def test_pages_name_sources_direct_children_and_the_receipt_decision(
         client.get(url)
     with django_assert_max_num_queries(48) as accession_few:
         client.get(accession_url)
+    leaf = corrected
     for _ in range(4):
         leaf = derive(leaf)
     with django_assert_max_num_queries(len(detail_few.captured_queries)):
