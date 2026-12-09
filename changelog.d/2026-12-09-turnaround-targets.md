@@ -14,3 +14,5 @@ of receipt using the laboratory's working week, holidays and business-day target
 Run migrations to install the turnaround calendar, test targets and first-completion records.
 Once any turnaround records or audit history exist, the migration refuses reversal to preserve them.
 Existing finished orders without a recorded completion time appear as unknown in monthly counts.
+The target service accepts the same code spellings as the test catalog and returns a field error
+for invalid or unknown codes. A holiday correction returns a validation error if the holiday is missing.

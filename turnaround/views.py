@@ -83,8 +83,9 @@ def monthly(request):
 @login_required
 def settings(request):
     with one_reading():
-        require_manager(reading_account(request))
-        week = services.working_week(request.user)
+        actor = reading_account(request)
+        require_manager(actor)
+        week = services.working_week(actor)
         tests = Test.objects.select_related("turnaround_target").order_by("code")
         return render(
             request,
@@ -205,8 +206,9 @@ def weekdays(request):
         if _save(form, services.save_weekdays, actor=request.user):
             return _saved(request)
     with one_reading():
-        require_manager(reading_account(request))
-        week = services.working_week(request.user)
+        actor = reading_account(request)
+        require_manager(actor)
+        week = services.working_week(actor)
         if form is None:
             form = WeekdaysForm(
                 initial={"weekdays": week.weekdays, "expected_revision": week.revision + 1}

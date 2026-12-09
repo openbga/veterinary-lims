@@ -13,6 +13,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 
 from accounts.acting import hold_actor
+from animals.services import normalise_code
 from catalog.models import Test
 from core.audit import record_event
 from core.blank_text import is_blank
@@ -127,7 +128,9 @@ def save_holiday(
         holiday = Holiday(is_demo=is_demo, revision=0)
         before = {}
     else:
-        holiday = Holiday.objects.select_for_update().get(pk=holiday_id)
+        holiday = Holiday.objects.select_for_update().filter(pk=holiday_id).first()
+        if holiday is None:
+            raise ValidationError("Choose a holiday from the calendar.")
         before = _holiday_state(holiday)
     _check_revision(holiday.revision, expected_revision)
     reason = _reason(reason, required=holiday_id is not None)
@@ -152,8 +155,12 @@ def save_holiday(
 @transaction.atomic
 def save_target(*, actor, test_code, business_days, expected_revision, reason="", is_demo=False):
     actor = _manager(actor)
-    if not isinstance(test_code, str) or "\x00" in test_code or is_blank(test_code):
+    if not isinstance(test_code, str):
         raise ValidationError({"test_code": "Choose a catalog test."})
+    try:
+        code = Test._meta.get_field("code").clean(normalise_code(test_code), None)
+    except ValidationError as exc:
+        raise ValidationError({"test_code": exc}) from exc
     if business_days is not None and (
         type(business_days) is not int or not 0 <= business_days <= MAX_BUSINESS_DAYS
     ):
@@ -162,7 +169,6 @@ def save_target(*, actor, test_code, business_days, expected_revision, reason=""
         )
     if type(is_demo) is not bool:
         raise ValidationError("Use a true or false value for the demonstration flag.")
-    code = test_code.strip().upper()
     test = (
         Test.objects.select_for_update(no_key=True)
         .filter(code=code)
@@ -173,17 +179,17 @@ def save_target(*, actor, test_code, business_days, expected_revision, reason=""
         raise ValidationError({"test_code": "Choose an existing catalog test."})
     if is_demo and not test.is_active:
         raise ValidationError("A demonstration target needs an active test.")
-    target = Target.objects.select_for_update().filter(test_id=code).first()
+    target = Target.objects.select_for_update().filter(test=test).first()
     current = target.revision if target else 0
     _check_revision(current, expected_revision)
     reason = _reason(reason, required=target is not None)
     if target is None:
-        target = Target(test_id=code, is_demo=is_demo, revision=0)
+        target = Target(test=test, is_demo=is_demo, revision=0)
     if target.business_days == business_days:
         raise ValidationError(NO_CHANGE)
     before = (
         {
-            "test_code": code,
+            "test_code": test.code,
             "business_days": target.business_days,
             "is_demo": target.is_demo,
             "revision": current,
@@ -200,7 +206,7 @@ def save_target(*, actor, test_code, business_days, expected_revision, reason=""
         obj=target,
         before=before,
         after={
-            "test_code": code,
+            "test_code": test.code,
             "business_days": business_days,
             "is_demo": target.is_demo,
             "revision": target.revision,

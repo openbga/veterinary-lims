@@ -111,6 +111,43 @@ def test_correcting_date_rejects_another_active_holiday(supervisor):
     assert AuditEvent.objects.filter(object_type="turnaround.holiday").count() == 2
 
 
+def test_missing_holiday_is_refused_without_writing(supervisor):
+    with pytest.raises(ValidationError, match="Choose a holiday from the calendar"):
+        holiday(supervisor, holiday_id=1, expected_revision=1, reason="Move the closure.")
+    assert not Holiday.objects.exists()
+    assert not AuditEvent.objects.filter(object_type="turnaround.holiday").exists()
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [
+        (None, "Choose a catalog test"),
+        (123, "Choose a catalog test"),
+        (" ", "blank"),
+        ("A\x00B", "Use capital letters"),
+        ("NOT VALID", "Use capital letters"),
+        ("_EXT", "Use capital letters"),
+        ("A" * 21, "at most 20 characters"),
+        ("éxt", "Use capital letters"),
+        ("ABSENT", "Choose an existing catalog test"),
+    ],
+)
+def test_invalid_or_unknown_target_code_has_a_field_error(supervisor, lab_test, code, message):
+    with pytest.raises(ValidationError, match=message) as error:
+        target(supervisor, test_code=code)
+    assert set(error.value.message_dict) == {"test_code"}
+    assert not Target.objects.exists()
+    assert not AuditEvent.objects.filter(object_type="turnaround.target").exists()
+
+
+def test_target_uses_the_catalog_key_after_unicode_uppercasing(supervisor, lab_test):
+    test = Test.objects.create(code="MASS", name="Example mass test", section=lab_test.section)
+    saved = target(supervisor, test_code=" maß ")
+    assert Target.objects.get(test_id=test.code).pk == saved.pk
+    event = AuditEvent.objects.get(action="turnaround.target_saved")
+    assert event.after["test_code"] == test.code
+
+
 def test_target_key_and_removed_value_in_history(supervisor, lab_test):
     original = target(supervisor, test_code=" ext ", business_days=0, is_demo=True)
     assert original.test_id == lab_test.code

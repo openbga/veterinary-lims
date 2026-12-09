@@ -1,6 +1,7 @@
 """Authorization, form submissions, report filters and visible history through the staff URLs."""
 
 from datetime import date
+from unittest.mock import Mock
 
 import pytest
 from django.contrib.auth.models import Group
@@ -10,7 +11,7 @@ from accounts.models import User
 from catalog.models import Section, Test
 from clients.models import Client
 from core.models import AuditEvent
-from turnaround import services
+from turnaround import services, views
 from turnaround.models import Holiday, Target
 
 pytestmark = pytest.mark.django_db
@@ -70,6 +71,21 @@ def test_pages_check_every_audience_on_direct_addresses(client):
             assert client.get(address).status_code == (200 if may_edit else 403), (role, address)
             if not may_edit:
                 assert client.post(address, {}).status_code == 403
+
+
+@pytest.mark.parametrize("page", ["settings", "weekdays"])
+def test_working_week_receives_the_checked_account(client, monkeypatch, page):
+    actor = member("calendar-reader", "supervisor")
+    client.force_login(actor)
+    # Keep the request account separate so object identity tests which reading is used.
+    reading_account = Mock(return_value=actor)
+    working_week = Mock(wraps=services.working_week)
+    monkeypatch.setattr(views, "reading_account", reading_account)
+    monkeypatch.setattr(services, "working_week", working_week)
+    assert client.get(url(page)).status_code == 200
+    reading_account.assert_called_once()
+    working_week.assert_called_once()
+    assert working_week.call_args.args[0] is actor
 
 
 def test_settings_show_default_empty_states_and_audited_changes(client):

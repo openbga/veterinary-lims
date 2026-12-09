@@ -1,4 +1,7 @@
-"""Run turnaround tests at either side of the laboratory's midnight."""
+"""TURNAROUND_TEST_CLOCK sets the time for Django's timezone.now().
+
+The order trigger stamps first completions with PostgreSQL's clock_timestamp().
+"""
 
 import os
 from datetime import time
