@@ -106,8 +106,8 @@ def test_interval_lock_sql_order_with_multiple_rows(setting, operation):
 
 
 # R3-07, ruled not this item's: the test catalog's update_component and update_test at faaf455
-# lock a reference record before the test. Fixed on its branch (219703d); expected to fail here
-# until the coming rebase brings that in. Neither skipped nor marked xfail, on purpose.
+# locked a reference record before the test; the merged test catalog takes the test first, and
+# this reproduction passes unchanged on it.
 @pytest.mark.parametrize("operation", ["component", "test"])
 def test_related_catalog_saves_obey_same_parent_first_order(setting, operation):
     component = setting["wbc"]
@@ -144,8 +144,8 @@ def test_related_catalog_saves_obey_same_parent_first_order(setting, operation):
 
 
 # R3-08, ruled not this item's: the test catalog's component and test edit pages at faaf455
-# answer a retryable database error with a server error. Fixed on its branch (219703d);
-# expected to fail here until the coming rebase. Neither skipped nor marked xfail, on purpose.
+# answered a retryable database error with a server error; the merged test catalog answers with
+# the stale-form message, and this reproduction passes unchanged on it.
 @pytest.mark.parametrize("state", ["40P01", "40001"])
 @pytest.mark.parametrize("page", ["component", "test"])
 def test_catalog_edit_keeps_the_form_on_retryable_database_errors(
