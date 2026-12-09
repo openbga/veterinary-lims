@@ -325,6 +325,7 @@ ACCOUNT_ROUTES = frozenset(
         "whats-new",
         "account-sessions",
         "account-sign-ins",
+        "account-single-sign-on",
         "account-second-factor",
         "account-new-password",
         "account_change_password",

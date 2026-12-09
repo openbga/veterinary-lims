@@ -88,14 +88,14 @@ def test_a_marked_password_is_replaced_before_anything_else(page: Page, view, li
     main = page.get_by_role("main")
     field(main, "New password").fill(PASSWORD)
     field(main, "New password confirmation").fill(PASSWORD)
-    main.get_by_role("button", name="Save new password").click()
+    main.get_by_role("button", name="Save the new password").click()
     expect(main).to_contain_text("This password was marked as compromised for this account.")
     expect(field(main, "New password")).to_have_attribute("aria-invalid", "true")
     assert page.evaluate(OVERFLOW) <= 0
 
     field(main, "New password").fill(NEW_PASSWORD)
     field(main, "New password confirmation").fill(NEW_PASSWORD)
-    main.get_by_role("button", name="Save new password").click()
+    main.get_by_role("button", name="Save the new password").click()
     expect(page.get_by_text("Your new password is saved.")).to_be_visible()
     expect(page).not_to_have_url(re.compile(r"/account/new-password/$"))
     page.goto("/clients/")

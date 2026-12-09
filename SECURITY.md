@@ -112,5 +112,11 @@ updates. Two documented design limits matter when assessing risk:
   owns its tables, so this includes anyone who holds the application's database credentials.
   This is not tamper evidence against database administrators.
 
-See [Operations](docs/operations.md) for both. The [safeguards reference](docs/safeguards.md) lists, for each safeguard
+Single sign-on through the laboratory's own OpenID Connect provider is off unless the operator
+configures it. Once on, the provider vouches for every staff member who linked their account, so
+its security and the client secret matter as much as the accounts' passwords: keep the secret in
+the host's secret settings, and set `OIDC_SECOND_FACTOR_AT_PROVIDER` only if the provider asks for
+a second factor itself. The provider never creates an account or gives a role.
+
+See [Operations](docs/operations.md) for both design limits and for single sign-on. The [safeguards reference](docs/safeguards.md) lists, for each safeguard
 the roadmap cites, what the application records or enforces and what stays with the operator.

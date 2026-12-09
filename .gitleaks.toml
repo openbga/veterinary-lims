@@ -28,4 +28,7 @@ regexes = [
   # (animals/tests/test_review_animal_migrations.py, animals/tests/test_review_fixes.py,
   # animals/tests/test_review_round2_fixes.py, animals/tests/test_round2_animal_seed.py).
   '''^Alpine-violet-river-8231$''',
+  # The client secret of the local OpenID Connect provider the single sign-on tests run
+  # (accounts/tests/oidc_provider.py).
+  '''^synthetic-client-secret-for-tests$''',
 ]

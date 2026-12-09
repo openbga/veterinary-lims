@@ -70,7 +70,7 @@ def test_confirmation_error_is_linked_and_focused(page, view, choose_page):
     main = choose_page
     password = field(main, "New password")
     confirm = field(main, "New password confirmation")
-    submit = main.get_by_role("button", name="Save new password")
+    submit = main.get_by_role("button", name="Save the new password")
     expect(password).to_be_focused()
     expect(password).to_have_accessible_description(re.compile("at least 15 characters"))
     expect(password).to_have_accessible_description(re.compile("marked as compromised"))

@@ -25,3 +25,8 @@ class AccountsConfig(AppConfig):
         from . import password_command
 
         password_command.install()
+
+        # Authlib's exchange logging (the PKCE verifier) never reaches a log (single sign-on).
+        from .single_sign_on import quiet_library_logging
+
+        quiet_library_logging()
