@@ -124,7 +124,9 @@ def test_unit_change_without_intervals_obeys_isolation(setting, path, level):
     )
 
 
-def test_two_days_apart_still_tests_the_conversion_of_a_db_refusal(setting, calendar, monkeypatch):
+def test_two_days_apart_at_one_instant_the_end_saves_without_a_refusal(
+    setting, calendar, monkeypatch
+):
     received = []
     original = boundaries.edit
 
@@ -137,9 +139,12 @@ def test_two_days_apart_still_tests_the_conversion_of_a_db_refusal(setting, cale
 
     monkeypatch.setattr(boundaries, "edit", inspect_refusal)
     boundaries.test_setting_the_first_end_across_the_date_line(setting, calendar, "Etc/GMT+12", 2)
-    # Changed for R3-13: the adopted case is again one instant, at which the laboratory's end
-    # is the UTC yesterday and saves. The service's conversion of a database refusal is tested in
-    # test_interval_review_fixes (the near end, a first end too early) and the UTC matrix above.
+    # Changed for R3-13 and renamed for R4-04: the adopted case is again one instant, at which
+    # the laboratory's end is the UTC yesterday and saves, with no refusal to convert. The
+    # service's conversion of the database's refusal is proved for a moved end in
+    # test_interval_review_fixes (test_the_service_says_why_when_the_database_will_not_move_a_
+    # near_end) and for a first end in test_round4_interval_verify
+    # (test_the_service_turns_the_databases_first_end_refusal_into_a_field_error).
     assert received == []
 
 
