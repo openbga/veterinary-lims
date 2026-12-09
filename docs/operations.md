@@ -109,7 +109,10 @@ with the laboratory and its host.
 
 A superuser marks a password as compromised in the admin console. The mark ends the account's
 sessions and the password no longer signs the account in on its own; the person must choose a new
-password. Server processes of an earlier release neither enforce nor lift a mark: while a
+password. After signing in through single sign-on, the person first gives a code from the account's
+authenticator app again (the marked password cannot prove the account); an account without an
+authenticator app cannot choose one from that session, and the superuser sets a new password on the
+account's password page. Server processes of an earlier release neither enforce nor lift a mark: while a
 deployment is still replacing processes, or after rolling back, mark passwords only once every
 process runs the current release, check open marks after a rollback, and for an urgent case clear
 Active on the account until the deployment has finished. Removing a password hasher from
@@ -212,8 +215,11 @@ a token names a key it has not seen. The document must name `OIDC_ISSUER` as its
 endpoint (authorization, token, keys) must be https, also on loopback and on a host listed in
 `OIDC_ENDPOINT_HOSTS`, on the issuer's host or such a host; only a plain http loopback issuer with
 `DEBUG` on may have plain http loopback endpoints. Each request to the provider (discovery, keys,
-the token) takes at most 10 seconds in all, connecting, waiting for the answer and reading it, reads
-an uncompressed answer of at most 1 MiB and never follows a redirect. No answer in time, no
+the token) is bounded to 10 seconds from the start of its connection through the end of the answer's
+body (connecting, the TLS handshake, waiting for the answer and reading it), reads an uncompressed
+answer of at most 1 MiB and never follows a redirect. Resolving the provider's host name comes
+before that and is the system resolver's, with its own time limit (on Linux, `timeout` and
+`attempts` in `/etc/resolv.conf`). No answer in time, no
 connection, a redirect, a server error (5xx) or a larger answer means the provider is unavailable:
 the person is told single sign-on is not available right now, the sign-in log records
 `signin.sso_unavailable`, and the provider is not asked again for 30 seconds. Restart the

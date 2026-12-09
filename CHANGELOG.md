@@ -268,7 +268,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   The account's authenticator app is still asked for after the provider, and sessions follow the
   laboratory's session limits, Where you are signed in and Sign-in history, which names single
   sign-on. From a session started this way, setting a password, adding or removing an authenticator
-  app and recovery codes first ask for the account's password or an authenticator code again. A person unlinks their account on the same page; a superuser can unlink it, with a
+  app and recovery codes first ask for the account's password or an authenticator code again, and
+  choosing a new password after it was marked as compromised asks for an authenticator code. A person unlinks their account on the same page; a superuser can unlink it, with a
   reason, on the account's page in the admin console. Linking, unlinking and each sign-in this way
   are kept in the audit history. Client portal accounts sign in with their password. Security
   settings shows whether single sign-on is on. The public demonstration has no provider, so it shows
