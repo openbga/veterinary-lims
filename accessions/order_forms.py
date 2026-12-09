@@ -3,19 +3,28 @@ worklist.
 
 The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
-active tests, which need a reason. Tests already ordered on the specimen are not offered again.
+active tests, which need a reason. Tests already ordered on the specimen, and tests of a retired
+section, are not offered.
 
-It carries a signed claim of what it showed (`shown`): the revision number of every test it
-offered. On a post it gives the service the revision shown for each test chosen
-(`revisions_shown`), which accessions.orders compares under lock, and the specimen's revision as
-drawn (`expected_revision`); drawn again, it carries what it shows then. On a post the test fields
-accept any test, so that a test retired or changed since the page was drawn is refused by the
-service with what was typed kept.
+What it shows and what it claims come from one reading (rule 30): the page calls `offer()` inside
+the reading it draws in (core.concurrency.one_reading), with the specimen read in that reading,
+and the claim is worked out from the very tests drawn. The claim (`shown`, signed) holds the
+specimen's revision and the revision number of every test offered. `expected_revision` carries a
+digest of that claim (claim_digest), which is what the form names as its `kept_revision`
+(accounts.kept): typing given back after a session limit keeps the digest of the claim it was
+typed against, while the page drawn again signs the claim of the records as they stand, so a save
+of a copy typed against records that changed since is refused as out of date, with the typing kept
+(rule 29). On a post the form gives the service the specimen's revision and the test revisions
+from the claim, which accessions.orders compares under lock. On a post the test fields accept any
+test, so that a test retired or changed since the page was drawn is refused by the service with
+what was typed kept; drawn again, the page carries the claim of what it shows then.
 """
+
+import json
 
 from django import forms
 from django.core import signing
-from django.db.models import Q
+from django.utils.crypto import salted_hmac
 
 from catalog.models import Test
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StyledForm
@@ -24,38 +33,37 @@ from core.ids import whole_number
 from .models import PERSON_NOTE, Priority
 from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
 from .order_selectors import active_test_ids, offered_tests
-from .specimen_models import Specimen
 
 SHOWN_SALT = "accessions.order-form.shown"
-SHOWN_STALE = "This page is out of date. Reload it, check your choices and save again."
+SHOWN_STALE = (
+    "This page is out of date: the specimen or a test changed since it was drawn. Check your "
+    "choices as they are now and save again; nothing was saved."
+)
 NONE_OFFERED = (
     "The catalog offers no other test for this animal's species that accepts this specimen type. "
     "Choose from the other tests below, with a reason."
 )
+DIGEST_MAX = 2_147_483_647  # what a kept copy stores as a revision (accounts.kept.REVISION_MAX)
 
 
-class ShownInput(forms.HiddenInput):
-    """The signed claim of what the form shows, worked out when it is drawn, whatever was
-    posted."""
+def claim_digest(claim):
+    """A whole number from 1 to DIGEST_MAX that stands for `claim` (keyed: not worked out from the
+    page), carried as the form's revision so that a kept copy keeps it."""
+    text = json.dumps(claim, sort_keys=True, separators=(",", ":"))
+    digest = salted_hmac(SHOWN_SALT, text).digest()
+    return int.from_bytes(digest[:4], "big") % DIGEST_MAX + 1
 
-    def __init__(self, token, attrs=None):
+
+class ClaimInput(forms.HiddenInput):
+    """The signed claim of what the form shows, as `offer()` worked it out from what is drawn,
+    whatever was posted."""
+
+    def __init__(self, form, attrs=None):
         super().__init__(attrs)
-        self.token = token
+        self.form = form
 
     def format_value(self, value):
-        return self.token()
-
-
-class CurrentRevisionInput(forms.HiddenInput):
-    """The specimen's revision as it stands when the form is drawn, whatever was posted: a page
-    drawn again after a refusal carries what it shows then, as its `shown` claim does."""
-
-    def __init__(self, revision, attrs=None):
-        super().__init__(attrs)
-        self.revision = revision
-
-    def format_value(self, value):
-        return self.revision()
+        return self.form.claim_token
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -64,7 +72,10 @@ class TestChoices(forms.ModelMultipleChoiceField):
 
 
 class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
-    """Order tests on `specimen` (with its accession and subject read along)."""
+    """Order tests on `specimen` (with its accession and subject read along). Call offer() with
+    the specimen as read in the page's reading before drawing the form."""
+
+    kept_revision = "expected_revision"
 
     groups = (
         (
@@ -110,67 +121,76 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         initial=RequestedBy.SUBMITTER,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
     )
+    # The digest of the claim drawn (claim_digest), not a record's own revision.
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
 
     def __init__(self, *args, specimen, **kwargs):
         super().__init__(*args, **kwargs)
         self.specimen = specimen
+        self.claim_token = ""
+        self.codes_ordered = []
         self.initial.setdefault("priority", specimen.accession.priority)
-        self.initial.setdefault("expected_revision", specimen.revision)
-        self.fields["expected_revision"].widget = CurrentRevisionInput(self.current_revision)
-        self.fields["shown"] = forms.CharField(required=False, widget=ShownInput(self.shown_token))
-        inside, outside = self._offered()
-        if not inside.exists():
+        self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
+        if self.is_bound:
+            # A post accepts any test: one retired or changed since the page was drawn is the
+            # service's refusal.
+            for name in ("tests", "other_tests"):
+                self.fields[name].queryset = Test.objects.select_related("section")
+
+    def offer(self, specimen):
+        """Work out what the page draws, from `specimen` as read in the page's reading and the
+        tests read in it: the choices, the tests already ordered and the claim, from the very
+        objects drawn. A form drawn again after a refusal also shows the tests chosen that are
+        no longer offered (not claimed, so a save of them is refused as not offered)."""
+        self.specimen = specimen
+        held = active_test_ids(specimen)
+        inside, outside = offered_tests(specimen)
+        inside = [test for test in inside if test.pk not in held]
+        outside = [test for test in outside if test.pk not in held]
+        claim = {
+            "s": specimen.revision,
+            "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
+        }
+        self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
+        digest = claim_digest(claim)
+        self.codes_ordered = sorted(
+            OrderedTest.objects.filter(specimen_id=specimen.pk)
+            .exclude(status=OrderStatus.CANCELLED)
+            .values_list("test__code", flat=True)
+        )
+        if not inside:
             self.fields["tests"].help_text = NONE_OFFERED
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
             if self.is_bound:
-                # A post accepts any test: one retired or changed since the page was drawn is the
-                # service's refusal. Drawn again, it shows what is offered now and what was chosen.
-                field.queryset = Test.objects.select_related("section")
-                chosen = [whole_number(value) for value in self.data.getlist(name)]
-                drawn = (
-                    Test.objects.filter(
-                        Q(pk__in=drawn.values("pk")) | Q(pk__in=[pk for pk in chosen if pk])
-                    )
-                    .select_related("section")
-                    .order_by("name", "pk")
-                )
-                field.widget.choices = TestChoices(queryset=drawn).choices
+                listed = {test.pk for test in drawn}
+                chosen = {whole_number(value) for value in self.data.getlist(name)} - {None}
+                extra = Test.objects.filter(pk__in=chosen - listed).select_related("section")
+                drawn = sorted([*drawn, *extra], key=lambda test: (test.name, test.pk))
             else:
-                field.queryset = drawn
-
-    def current_revision(self):
-        return (
-            Specimen.objects.filter(pk=self.specimen.pk).values_list("revision", flat=True).first()
-        )
+                field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
+            field.widget.choices = [(test.pk, field.label_from_instance(test)) for test in drawn]
+        if self.is_bound:
+            # Drawn again, the page carries the claim of what it shows now.
+            self.data = self.data.copy()
+            self.data[self.add_prefix("expected_revision")] = str(digest)
+            self._bound_fields_cache.clear()
+        else:
+            self.initial["expected_revision"] = digest
 
     def ordered_codes(self):
-        """Codes of the tests ordered on the specimen and not cancelled, which are not offered
-        again."""
-        return sorted(
-            OrderedTest.objects.filter(specimen_id=self.specimen.pk)
-            .exclude(status=OrderStatus.CANCELLED)
-            .values_list("test__code", flat=True)
-        )
-
-    def _offered(self):
-        """The tests offered now, leaving out those already ordered and not cancelled."""
-        held = active_test_ids(self.specimen)
-        inside, outside = offered_tests(self.specimen)
-        return inside.exclude(pk__in=held), outside.exclude(pk__in=held)
-
-    def shown_token(self):
-        inside, outside = self._offered()
-        revisions = {str(test.pk): test.current_revision.number for test in [*inside, *outside]}
-        return signing.dumps(revisions, salt=SHOWN_SALT)
+        """Codes of the tests ordered on the specimen and not cancelled (not offered again), as
+        offer() read them."""
+        return self.codes_ordered
 
     def _posted_claim(self):
         try:
             claim = signing.loads(self.data.get("shown") or "", salt=SHOWN_SALT)
         except signing.BadSignature:
             return None
-        if not isinstance(claim, dict):
+        if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if not isinstance(claim.get("t"), dict):
             return None
         return claim
 
@@ -178,15 +198,19 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         data = super().clean()
         chosen = [*(data.get("tests") or ()), *(data.get("other_tests") or ())]
         self.revisions_shown = {}
+        self.specimen_revision = None
         if not chosen:
             if not self.errors:
                 self.add_error("tests", "Choose at least one test.")
             return data
         claim = self._posted_claim()
-        if claim is None:
+        if claim is None or data.get("expected_revision") != claim_digest(claim):
+            # Not the claim this page was drawn with: a copy given back after a session limit,
+            # typed against records that changed since, or a page that was not drawn here.
             raise forms.ValidationError(SHOWN_STALE)
+        self.specimen_revision = claim["s"]
         for test in chosen:
-            number = claim.get(str(test.pk))
+            number = claim["t"].get(str(test.pk))
             if type(number) is not int:
                 field = "tests" if test in (data.get("tests") or ()) else "other_tests"
                 self.add_error(field, f"{test.name} was not offered on this page. {SHOWN_STALE}")
@@ -199,7 +223,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         data = self.cleaned_data
         chosen = {test.pk for test in [*data["tests"], *data["other_tests"]]}
         return {
-            "expected_revision": data["expected_revision"],
+            "expected_revision": self.specimen_revision,
             "tests": sorted(chosen),
             "revisions_shown": self.revisions_shown,
             "priority": data["priority"],
@@ -209,6 +233,8 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
 
 
 class CancelOrderForm(StyledForm, forms.Form):
+    kept_revision = "expected_revision"  # accounts.kept: a copy is saved against this revision
+
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
         label="Reason for cancelling",

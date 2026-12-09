@@ -139,7 +139,7 @@ TYPED_WIDGETS = (
     SuggestInput,  # free text with suggestions (a code map's code system)
 )
 CHOSEN_WIDGETS = (forms.Select, forms.RadioSelect, forms.CheckboxInput)
-SEVERAL_WIDGETS = (forms.CheckboxSelectMultiple,)  # a list of values
+SEVERAL_WIDGETS = (forms.CheckboxSelectMultiple, forms.SelectMultiple)  # a list of values
 # What a form names to have its own fields read again when a copy is kept (its `kept_recheck`,
 # (name, id) or (name, id, chooser)): (the function, the prefix of the names it decides). The
 # function, given the id and the account, returns the names with that prefix that the form would
@@ -172,6 +172,7 @@ FAMILIES = {
     forms.Select: "choice",
     forms.RadioSelect: "choice",
     forms.CheckboxSelectMultiple: "choices",
+    forms.SelectMultiple: "choices",
     forms.CheckboxInput: "box",
 }
 # Requests a browser makes without the person opening the page.

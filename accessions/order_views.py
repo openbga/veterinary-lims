@@ -46,7 +46,6 @@ from .orders import (
     CONFLICT,
     HAS_RESULTS,
     ORDER_CHANGED,
-    SPECIMEN_CHANGED,
     cancel_order,
     order_tests,
 )
@@ -182,58 +181,69 @@ def _order_history(order):
 # --- Order pages --------------------------------------------------------------------------------
 
 
-@login_required
-def order_add(request, pk):
-    require_orderer(request.user)
-    specimen = get_object_or_404(
+def _order_specimen(pk):
+    return get_object_or_404(
         Specimen.objects.select_related(
             "accession", "subject__animal", "subject__species", "specimen_type"
         ),
         pk=pk,
     )
-    accession = specimen.accession
-    specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
-    if accession.is_cancelled:
-        messages.error(request, CANCELLED_ACCESSION)
-        return redirect(specimen_url)
-    if request.method != "POST" and not specimen.is_testable:
-        messages.error(request, NOT_TESTABLE)
-        return redirect(specimen_url)
-    form = OrderTestsForm(request.POST if request.method == "POST" else None, specimen=specimen)
-    if request.method == "POST" and form.is_valid():
-        orders = _call(
-            form,
-            order_tests,
-            actor=request.user,
-            specimen_id=specimen.pk,
-            **form.values(),
+
+
+@transaction.non_atomic_requests  # the page is drawn in its own reading (one_reading)
+@login_required
+def order_add(request, pk):
+    require_orderer(request.user)
+    form = None
+    if request.method == "POST":
+        specimen = _order_specimen(pk)
+        if specimen.accession.is_cancelled:
+            messages.error(request, CANCELLED_ACCESSION)
+            return redirect("accessions:specimen-detail", pk=specimen.pk)
+        form = OrderTestsForm(request.POST, specimen=specimen)
+        if form.is_valid():
+            orders = _call(
+                form, order_tests, actor=request.user, specimen_id=specimen.pk, **form.values()
+            )
+            if orders is not None:
+                codes = ", ".join(order.test_code for order in orders)
+                messages.success(request, f"Ordered on {specimen.code}: {codes}.")
+                return redirect("accessions:detail", pk=specimen.accession_id)
+    # What the page shows and what its claim vouches for come from this one reading (rule 30),
+    # and recovered typing is taken in it (accounts.kept).
+    with one_reading():
+        specimen = _order_specimen(pk)
+        accession = specimen.accession
+        specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
+        if form is None:
+            if accession.is_cancelled:
+                messages.error(request, CANCELLED_ACCESSION)
+                return redirect(specimen_url)
+            if not specimen.is_testable:
+                messages.error(request, NOT_TESTABLE)
+                return redirect(specimen_url)
+            form = OrderTestsForm(specimen=specimen)
+        form.offer(specimen)
+        return render(
+            request,
+            "accessions/order_form.html",
+            {
+                "page_title": f"Order tests on {specimen.code}",
+                "submit_label": "Order tests",
+                "form": form,
+                "accession": accession,
+                "specimen": specimen,
+                "keep": "order-add",
+                "keep_id": specimen.pk,
+                "crumbs": [
+                    ("Accessions", reverse("accessions:list")),
+                    (accession.number, _accession_url(accession)),
+                    (specimen.code, specimen_url),
+                    ("Order tests", None),
+                ],
+                "cancel_url": specimen_url,
+            },
         )
-        if orders is not None:
-            codes = ", ".join(order.test_code for order in orders)
-            messages.success(request, f"Ordered on {specimen.code}: {codes}.")
-            return redirect("accessions:detail", pk=accession.pk)
-    elif form.is_bound:
-        _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
-    return _render_kept(
-        request,
-        "accessions/order_form.html",
-        {
-            "page_title": f"Order tests on {specimen.code}",
-            "submit_label": "Order tests",
-            "form": form,
-            "accession": accession,
-            "specimen": specimen,
-            "keep": "order-add",
-            "keep_id": specimen.pk,
-            "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (accession.number, _accession_url(accession)),
-                (specimen.code, specimen_url),
-                ("Order tests", None),
-            ],
-            "cancel_url": specimen_url,
-        },
-    )
 
 
 @transaction.non_atomic_requests  # one_reading opens its own transaction
@@ -343,7 +353,7 @@ WORKLIST_COLUMNS = {
     "accession": "accession__number",
     "received": "accession__received_at",
     "specimen": "specimen__code",
-    "test": "test__name",
+    "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }
 
@@ -356,6 +366,8 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(frozen_code__icontains=text)
+            | Q(frozen_name__icontains=text)
             | Q(test__code__icontains=text)
             | Q(test__name__icontains=text)
         )
