@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxLengthValidator
 from django.db import models
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
@@ -10,6 +11,11 @@ from core.widgets import ListOrOtherField, TelInput
 from .models import Client, ClientContact, ClientSite, OrganizationType, Responsibility
 from .premises import clean_location_identifier, clean_premises_number
 from .services import NUMBERS_NEED_PREMISES
+
+PREMISES_FIELDS = ("premises_number", "location_identifier")
+# What the boxes for the premises numbers take: more than the longest number (eight), so that
+# nothing is cut before the server sees it.
+PREMISES_INPUT_LENGTH = 24
 
 # Suggestions only: the role is free text, and "Other" takes any wording the laboratory uses.
 CONTACT_ROLES = (
@@ -258,7 +264,6 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
                     "autocomplete": "off",
                     "spellcheck": "false",
                     "autocapitalize": "characters",
-                    "maxlength": "7",
                 }
             ),
             "location_identifier": forms.TextInput(
@@ -266,7 +271,6 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
                     "autocomplete": "off",
                     "spellcheck": "false",
                     "autocapitalize": "characters",
-                    "maxlength": "8",
                 }
             ),
         }
@@ -281,6 +285,22 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             "its own location numbers.",
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A box that took only as many characters as the longest number would cut a pasted one
+        # with spaces around it short, and the rest could read as another valid number: the box
+        # takes more, the outer spaces are trimmed, and clients.premises refuses whatever is not
+        # one whole number.
+        for name in PREMISES_FIELDS:
+            field = self.fields[name]
+            field.max_length = None
+            field.validators = [
+                validator
+                for validator in field.validators
+                if not isinstance(validator, MaxLengthValidator)
+            ]
+            field.widget.attrs["maxlength"] = str(PREMISES_INPUT_LENGTH)
+
     def clean_premises_number(self):
         return _classified(self.cleaned_data.get("premises_number"), clean_premises_number)
 
@@ -289,8 +309,15 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        for name in PREMISES_FIELDS:
+            # A form drawn by the previous release (during a deployment) does not carry the
+            # numbers: absent is not empty, so the service keeps the stored ones.
+            if self[name].field.widget.value_omitted_from_data(
+                self.data, self.files, self.add_prefix(name)
+            ):
+                data.pop(name, None)
         if data.get("kind") and data["kind"] != ClientSite.Kind.PREMISES:
-            for name in ("premises_number", "location_identifier"):
+            for name in PREMISES_FIELDS:
                 if data.get(name):
                     self.add_error(name, NUMBERS_NEED_PREMISES)
         return data
@@ -306,6 +333,9 @@ def _classified(value, clean):
 
 class SiteEditForm(SiteForm):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    # Typing given back after a session limit is saved against the site as it stood when it was
+    # typed (accounts.kept).
+    kept_revision = "expected_revision"
     reason = forms.CharField(
         label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
     )

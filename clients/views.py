@@ -5,6 +5,7 @@ checks again)."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -402,24 +403,52 @@ def site_edit(request, pk, site_pk=None):
         else:
             messages.success(request, "Site saved.")
             return redirect(record_url)
-    return render(
-        request,
-        "clients/site_form.html",
-        {
-            "page_title": f"Edit {name}" if site else "Add site",
-            "submit_label": "Save changes" if site else "Add site",
-            "form": form,
-            "object": site,
-            "inactive_notice": "This site is inactive. Its records and history are kept.",
-            "crumbs": [
-                ("Client organizations", reverse("clients:client-list")),
-                (client.name, record_url),
-                (f"Edit {name}" if site else "Add site", None),
-            ],
-            "cancel_url": record_url,
-            "history": _history("clients.clientsite", site.pk) if site else [],
-        },
-    )
+    # What was typed in a site's edit form is kept when a session limit signs the person out
+    # (accounts.kept), with the revision it was typed against (SiteEditForm.kept_revision); a
+    # copy given back is taken and the page drawn in one transaction.
+    with transaction.atomic():
+        return render(
+            request,
+            "clients/site_form.html",
+            {
+                "page_title": f"Edit {name}" if site else "Add site",
+                "submit_label": "Save changes" if site else "Add site",
+                "form": form,
+                "object": site,
+                "keep": "site-edit" if site else "",
+                "keep_id": site.pk if site else "",
+                "inactive_notice": "This site is inactive. Its records and history are kept.",
+                "crumbs": [
+                    ("Client organizations", reverse("clients:client-list")),
+                    (client.name, record_url),
+                    (f"Edit {name}" if site else "Add site", None),
+                ],
+                "cancel_url": record_url,
+                "history": _site_history(site) if site else [],
+            },
+        )
+
+
+SITE_NUMBER_LABELS = (
+    ("premises_number", "Premises identification number (PIN)"),
+    ("location_identifier", "Location identifier (LID)"),
+)
+
+
+def _site_history(site):
+    """The site's history with the premises numbers each event changed, as (label, before,
+    after), read from the event (what it recorded, whatever the site holds now)."""
+    events = list(_history("clients.clientsite", site.pk))
+    for event in events:
+        before, after = event.before or {}, event.after or {}
+        event.changes = [
+            (label, before.get(name) or "", after.get(name) or "")
+            for name, label in SITE_NUMBER_LABELS
+            if event.action == "site.updated"
+            and name in after
+            and (before.get(name) or "") != (after.get(name) or "")
+        ]
+    return events
 
 
 @login_required

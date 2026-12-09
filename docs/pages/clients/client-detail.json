@@ -165,7 +165,7 @@
         },
         {
           "label": "Demonstration values",
-          "description": "A warning mark under the numbers when they are the demonstration's invented ones, not the numbers of any real place. Changing either number on the site's form clears the mark."
+          "description": "A warning mark under the numbers while one of them is still the demonstration's invented one, not the number of any real place. It goes once a person has changed every number the demonstration wrote."
         },
         {
           "label": "Add site",
