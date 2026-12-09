@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One reference interval: what it applies to, its limits as typed with the unit, its source, the
+days it is in use and its history. Context (catalog.interval_views.interval_detail, drawn from one
+reading): interval (with its component and test, species, breed, unit and created_by),
+can_keep_catalog, demo_notice (shown when the interval is a demonstration value), history (entries
+oldest first: title, at, actor, reason, changes), list_url. What the interval applies to and its
+limits never change: Edit corrects the source or gives the end.
+{% endcomment %}
+{% block title %}{{ page_title }} · Reference intervals · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Reference intervals" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label=interval.state_label tone=interval.state_tone plain=True %}</li>
+  {% if interval.is_demo %}<li>{% status label="Demonstration values" tone="warning" plain=True %}</li>{% endif %}
+  <li>{{ interval.component.test.name }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'catalog:interval-preview' %}?test={{ interval.component.test_id }}&amp;species={{ interval.species_id }}">Which interval applies</a>{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:interval-edit' interval.pk %}">Edit interval</a>{% endif %}{% endblock %}
+{% block content %}
+{% if interval.is_demo %}
+{% notice tone="warning" label="Demonstration values" %}{{ demo_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Interval" heading_id="interval-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Component" %}{{ interval.component.name }} <span class="vr-id">{{ interval.component.code }}</span>{% endfact %}
+      {% fact label="Test" %}<a href="{% url 'catalog:test-detail' interval.component.test_id %}">{{ interval.component.test.name }}</a>{% endfact %}
+      {% fact label="Species" value=interval.species.common_name %}
+      {% fact label="Sex" value=interval.sex_display %}
+      {% fact label="Age" value=interval.age_display %}
+      {% fact label="Breed" value=interval.breed_display %}
+      {% fact label="Low limit" %}{% if interval.low is not None %}{{ interval.low }}{% else %}None (open){% endif %}{% endfact %}
+      {% fact label="High limit" %}{% if interval.high is not None %}{{ interval.high }}{% else %}None (open){% endif %}{% endfact %}
+      {% fact label="Unit" value=interval.unit.symbol empty="No unit" %}
+      {% fact label="Limits as printed" value=interval.limits_display %}
+      {% fact label="Source" value=interval.source wide=True %}
+      {% fact label="In use from" value=interval.valid_from|date:"Y-m-d" %}
+      {% fact label="Ends on" value=interval.valid_to|date:"Y-m-d" empty="No end given" %}
+      {% fact label="Added" %}{{ interval.created_at|date:"Y-m-d H:i" }} by {{ interval.created_by.get_full_name|default:interval.created_by.username }}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this interval are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

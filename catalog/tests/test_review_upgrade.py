@@ -210,7 +210,14 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
     would show on a reseeded record. The reverse of 0001 therefore refuses while any catalog
     record or any audit event of one exists, and nothing is dropped. Audit events alone are
     enough: here every catalog row is gone (TRUNCATE, as reset_demo erases) but the history is
-    kept, and the reverse still refuses."""
+    kept, and the reverse still refuses.
+
+    Seeded without the demonstration's reference intervals (a later item, whose own guards would
+    refuse first): this test is about the guards of the items before them."""
+    import catalog.demo_intervals
+
+    patch = pytest.MonkeyPatch()
+    patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
     try:
         call_command("seed_demo", verbosity=0)
         # As the hosted demonstration stands after a scheduled reset: every id numbered from 1.
@@ -243,3 +250,4 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
         assert page.count("Section added") == 1
     finally:
         migrate()
+        patch.undo()

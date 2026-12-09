@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's reference intervals. Context (core.lists.list_response): page_obj
+(ReferenceInterval, each with its component and test, species, breed and unit), filter_form
+(catalog.interval_forms.IntervalFilter: test, species, status), q, sort, per_page, active_filters
+and the toolbar context (inline, more, more_open, active, placeholder); can_keep_catalog
+(catalog.permissions). Limits are shown exactly as typed, with the unit; an interval invented for
+the demonstration says "Demonstration values" beside its limits.
+{% endcomment %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'catalog:interval-preview' %}">Which interval applies</a>{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:interval-create' %}">{% icon name="plus-lg" %}New interval</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:interval-create' as create_url %}{% endif %}
+{% panel title="Reference intervals" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter reference intervals" grid="catalog.intervals" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="intervals" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No intervals are hidden by an invalid filter." no_results_title="No intervals match these filters" empty_title="No reference intervals yet" empty_body="Add the laboratory's reference intervals for its numeric components, by species and, where they differ, by sex, age or breed. The product ships none." action_url=create_url action_label="New interval" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.intervals" data-vr-grid-version="1" aria-labelledby="reference-intervals-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Component" asc="component" desc="-component" col="component" locked=True %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Species" asc="species" desc="-species" col="species" %}
+          {% sort_header label="Sex" asc="sex" desc="-sex" col="sex" %}
+          {% sort_header label="Age" asc="age" desc="-age" col="age" %}
+          {% sort_header label="Breed" asc="breed" desc="-breed" col="breed" priority="low" %}
+          {% sort_header label="Limits" asc="low" desc="-low" col="low" %}
+          {% sort_header label="In use from" asc="valid_from" desc="-valid_from" col="valid_from" priority="low" %}
+          {% sort_header label="Ends on" asc="valid_to" desc="-valid_to" col="valid_to" priority="low" %}
+          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for interval in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:interval-detail' interval.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ interval.component.name }}</a></th>
+          <td>{{ interval.component.test.name }}</td>
+          <td>{{ interval.species.common_name }}</td>
+          <td>{{ interval.sex_display }}</td>
+          <td>{{ interval.age_display }}</td>
+          <td>{{ interval.breed_display }}</td>
+          <td><span class="vr-nowrap">{{ interval.limits_display }}</span>{% if interval.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</td>
+          <td class="vr-nowrap">{{ interval.valid_from|date:"Y-m-d" }}</td>
+          <td class="vr-nowrap">{{ interval.valid_to|date:"Y-m-d"|default:"—" }}</td>
+          <td>{% status label=interval.state_label tone=interval.state_tone plain=True %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

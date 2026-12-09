@@ -64,6 +64,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Test catalog | Orderable tests with a code that never changes, a name, a section, the species each is offered for (every species when none is chosen), the specimen types it accepts, a turnaround target as text and a note for submitters; each test's components, the lines a result reports, numeric with a unit and decimal places, a choice from a list the laboratory keeps, or text, in print order; every saved change kept as a numbered revision that never changes, so orders and results keep what they were made against; tests, components, choice lists and their values retired instead of deleted; read by every staff role and filtered by section, species and specimen type |
 | Accessions with their animals | The accession, the laboratory's record of one submission, received by client services or a supervisor and numbered at once (`26-000123`: a two-digit year and a sequence that starts again each year, with an optional prefix of up to four letters an administrator sets) from a counter that never gives a number twice; the submitting organization, site and veterinarian with a licence or accreditation number, the owner or producer (an organization or a name), the bill-to organization, the client's reference, the purpose of testing, the collection date, when, how and by whom it was received, routine or STAT, and the clinical history; its animals chosen from the submitter's or the owner's or recorded on the same page, each with a copy of its species, breed, sex and age at collection; a list with filters and search, an accession page, corrections with a reason, and cancellation with a reason |
 | Code maps | Maps from the laboratory's species, breeds, specimen types, tests, test components, units and result choices (and organisms, by code, until they have a list) to a code in an external code system (LOINC, SNOMED CT, UCUM, a NAHLN value set or any system the laboratory names), each with the display text, the release it comes from and the days it is in use; a map points at the record by its code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), so it can be added before the record exists and stays when the record is retired; at most one map of a record and system in use on any day; maps ended, never deleted, with an end given or moved that is today or later and never removed, and corrections that need a reason and apply to every day the map is in use; import from a CSV file the laboratory prepares, previewed row by row, all rows or none; a list of the records not yet mapped in a system; read by every staff role and kept by supervisors and administrators; no terminology content shipped with the product, and invented demonstration maps marked as such |
+| Reference intervals | Reference intervals for numeric components, kept by a supervisor: a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed; low and high limits kept exactly as typed, either open; the component's unit; the source as the laboratory writes it; the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex); two intervals that would match the same animal equally are refused when saved, also by the database. A preview answers which interval applies to a test's components for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none; the demonstration's are invented and marked as demonstration values |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -89,20 +90,6 @@ export outbox), and the interfaces that wait for a partner.
 
 ## Next
 
-
-### Reference intervals by species, sex and age
-
-- **Delivers:** reference intervals for numeric components, kept by a supervisor: species, and
-  optionally sex, an age range and a breed, with a low and a high limit (either may be open), the
-  unit, the source as the laboratory writes it (its own study, a manufacturer, a publication) and
-  the dates it is in use. The most specific interval that matches a subject applies; two intervals
-  that would match the same subject equally are refused when saved. A preview answers "which
-  interval applies to this species, sex and age". Changes are audited and an interval is ended, not
-  deleted, once a result used it. The demonstration's intervals are invented and marked as
-  demonstration values on every page and report that shows them.
-- **Depends on:** Test catalog with result components.
-- **Leaves out:** critical limits (Critical results and the call log); intervals by method or
-  instrument; interval studies and statistics; intervals for choice and text results.
 
 ### Specimens, condition on receipt and rejection
 

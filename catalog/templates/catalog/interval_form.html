@@ -1,0 +1,18 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Add a reference interval, or correct one's source and give its end: core/record_form.html. Context:
+as core/record_form.html (form is catalog.interval_forms.IntervalForm or IntervalEditForm); editing
+adds interval (with its component, test, species, breed and unit) and demo_notice. What an
+interval applies to and its limits never change once saved, so the edit form shows them and has
+no fields for them.
+{% endcomment %}
+{% block content %}
+{% if interval %}
+{% if interval.is_demo %}{% notice tone="warning" label="Demonstration values" %}{{ demo_notice }}{% endnotice %}{% endif %}
+<p class="vr-muted">{{ interval.component.name }} ({{ interval.component.test.name }}) · {{ interval.subject_display }} · <span class="vr-nowrap">{{ interval.limits_display }}</span> · in use from {{ interval.valid_from|date:"Y-m-d" }}. What an interval applies to, its limits and its first day never change: end it and add another.</p>
+{% else %}
+<p class="vr-muted">The interval is in the component's unit. Leave sex, age and breed empty where the interval applies to every animal of the species. Two intervals that would apply to the same animal on the same day with the same specificity cannot both be kept.</p>
+{% endif %}
+{{ block.super }}
+{% endblock %}

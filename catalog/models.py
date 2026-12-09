@@ -542,3 +542,7 @@ class Component(models.Model):
 
     def __str__(self):
         return self.name
+
+
+# Reference intervals, kept beside the catalog's own records (catalog.interval_models).
+from .interval_models import ReferenceInterval  # noqa: E402, F401

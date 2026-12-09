@@ -71,6 +71,12 @@ STAFF = [
     "/code-maps/{code_map}/edit/",
     "/code-maps/import/",
     "/code-maps/not-yet-mapped/",
+    "/intervals/",
+    "/intervals/{interval}/",
+    "/intervals/new/",
+    "/intervals/{interval}/edit/",
+    "/intervals/preview/",
+    "/intervals/preview/?test={test}&species={species_dog}",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -138,6 +144,7 @@ def check(page: Page, where: str, problems: list):
 def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
     from accessions.models import Accession
     from animals.models import Animal, Species
+    from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
     from clients.models import Client
     from terminology.models import CodeMap
@@ -154,6 +161,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     component = test.components.order_by("order").first().pk
     choice_list = ChoiceList.objects.order_by("name").first().pk
     code_map = CodeMap.objects.order_by("pk").first().pk
+    interval = ReferenceInterval.objects.order_by("pk").first().pk
+    species_dog = Species.objects.get(code="DOG").pk
     page.set_viewport_size(phone)
     problems = []
     for url in ANONYMOUS:
@@ -176,6 +185,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 choice_list=choice_list,
                 accession=accession,
                 code_map=code_map,
+                interval=interval,
+                species_dog=species_dog,
             )
         )
         check(page, url, problems)
@@ -220,6 +231,7 @@ LISTS = [
     "/choice-lists/",
     "/accessions/",
     "/code-maps/",
+    "/intervals/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

@@ -173,6 +173,18 @@ STAFF_NAV = (
             "terminology:unmapped",
         ),
     ),
+    NavItem(
+        "reference-intervals",
+        "Reference intervals",
+        "catalog:interval-list",
+        "arrows-vertical",
+        (
+            "catalog:interval-create",
+            "catalog:interval-detail",
+            "catalog:interval-edit",
+            "catalog:interval-preview",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -220,7 +232,16 @@ STAFF_SECTIONS = (
     (
         "reference",
         "Reference data",
-        ("species", "sections", "specimen-types", "units", "tests", "choice-lists", "code-maps"),
+        (
+            "species",
+            "sections",
+            "specimen-types",
+            "units",
+            "tests",
+            "choice-lists",
+            "code-maps",
+            "reference-intervals",
+        ),
     ),
     (
         "setup",
@@ -248,6 +269,7 @@ STAFF_MENU_ROLES = {
     "tests": ROLES,
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
+    "reference-intervals": ROLES,
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),

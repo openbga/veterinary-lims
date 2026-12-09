@@ -1,0 +1,135 @@
+{
+  "id": "catalog-interval-preview",
+  "routes": [
+    "catalog:interval-preview"
+  ],
+  "title": "Which interval applies",
+  "purpose": "For a test and an animal on a chosen day, see which reference interval applies to each numeric component and which less specific ones it was preferred to.",
+  "summary": "Pick a test and describe an animal to see, for each numeric component, the interval that applies on a day and the less specific ones it was preferred to. Every staff role can use it.",
+  "tasks": [
+    {
+      "title": "See which intervals apply to an animal",
+      "steps": [
+        "Choose the [[Test]] and [[Species]], and set [[Sex]], [[Age]] with its unit and [[Breed]] where you know them.",
+        "Select [[Show intervals]] and read [[Intervals that apply]]."
+      ]
+    },
+    {
+      "title": "See what applied on another day",
+      "steps": [
+        "Set [[On]] to the collection date and select [[Show intervals]]."
+      ]
+    },
+    {
+      "title": "Find why an interval was chosen",
+      "steps": [
+        "Read [[Also matched]]: those intervals also fit the animal but are less specific. Select one to open it."
+      ]
+    },
+    {
+      "title": "Share or repeat a preview",
+      "steps": [
+        "Copy the page's address after [[Show intervals]]: it holds your choices, so opening it shows the same answer."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The answer is the interval a result would be compared with: the most specific match in use that day, by breed, then age range, then sex.",
+    "An unknown sex, age or breed matches only intervals that do not set one, so leaving a detail out can change which interval applies.",
+    "Only intervals in use on the chosen day count. An interval that has ended, or has not started, is not shown.",
+    "No interval applies when none matches. The product ships no reference intervals, and intervals marked Demonstration values are invented and not for interpreting results.",
+    "The preview only reads: it changes nothing and records nothing."
+  ],
+  "sections": [
+    {
+      "title": "Subject",
+      "paragraphs": [
+        "Choose a test and describe the animal. The page reads its choices from the address (a GET form), so a preview is a link. The detail page of an interval opens it with that interval's test and species filled in. Nothing is shown until the form has been submitted with a valid choice."
+      ],
+      "items": [
+        {
+          "label": "Test",
+          "description": "Required. The tests that have at least one numeric component, active ones first; a retired test is offered too, marked (retired), so the preview can answer for a past day."
+        },
+        {
+          "label": "Species",
+          "description": "Required. Every species, active ones first; a retired species is marked (retired)."
+        },
+        {
+          "label": "Sex",
+          "description": "Optional. Unknown, Male, Female, Castrated male or Spayed female. Unknown matches only intervals with no sex. Male matches male and castrated animals, Female matches female and spayed animals. For a species that does not use castrated and spayed, choosing either is refused on the field."
+        },
+        {
+          "label": "Age",
+          "description": "Optional. The animal's age on the collection date, a number of zero or more with up to 2 decimal places. Leave it empty when the age is not known: only intervals with no age range then match."
+        },
+        {
+          "label": "Age unit",
+          "description": "Days, Weeks, Months or Years, Years by default. Needed when an age is typed: Choose the unit of the age. A month counts as 30.4375 days and a year as 365.25. An interval's range includes its lower age and excludes its upper age."
+        },
+        {
+          "label": "Breed",
+          "description": "Optional. Unknown or not listed, or a breed grouped under its species; retired breeds and those of a retired species are offered too, marked (retired). A breed of another species than the one chosen is refused: Choose a breed of the species, or Unknown. An unknown breed matches only intervals with no breed."
+        },
+        {
+          "label": "On",
+          "description": "Optional. The collection date; today when empty. An interval applies from its first day and stops on its end day."
+        },
+        {
+          "label": "Show intervals",
+          "description": "Reads the answer for the subject. Invalid fields show their messages and no answer."
+        }
+      ]
+    },
+    {
+      "title": "Intervals that apply",
+      "paragraphs": [
+        "Under the title the page repeats the test, the species and the day. It lists one row for each numeric component of the test, active ones first in print order, a retired one marked (retired), since a result entered before it was retired still has an interval. Components that are not numeric are not listed. When any interval shown, under Interval that applies or Also matched, is a demonstration value the page shows the Demonstration values notice."
+      ],
+      "items": [
+        {
+          "label": "Component",
+          "description": "The component's name with its unit, or no unit."
+        },
+        {
+          "label": "Interval that applies",
+          "description": "The limits as typed, with the unit, opening the interval's page; Demonstration values marks an invented interval. This is the most specific interval that matches the animal on the day: one with a breed first, then one with an age range, then by sex, where Castrated male or Spayed female is above Male or Female, which is above every sex."
+        },
+        {
+          "label": "For",
+          "description": "Who that interval is for: species, then sex, age range and breed where it sets them."
+        },
+        {
+          "label": "Source",
+          "description": "The source text of the interval that applies."
+        },
+        {
+          "label": "Also matched",
+          "description": "The less specific intervals that also match the animal on the day, most specific first, each opening its page and marked Demonstration values when invented; a dash when there are none. The interval that applies was preferred to them."
+        },
+        {
+          "label": "No interval applies",
+          "description": "Shown when no interval of the component matches the animal on the day. Add one from the Reference intervals list, or check the sex, age, breed and day."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page, including roles that cannot add or change intervals. Client portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/interval_views.py",
+    "catalog/interval_forms.py",
+    "catalog/intervals.py",
+    "catalog/permissions.py",
+    "catalog/demo_intervals.py",
+    "catalog/templates/catalog/interval_preview.html",
+    "animals/vocabulary.py",
+    "catalog/tests/test_intervals.py",
+    "catalog/tests/test_interval_views.py"
+  ]
+}

@@ -178,3 +178,30 @@ def every_choice_value(*, include_retired=False):
     if not _flag(include_retired):
         queryset = queryset.filter(is_active=True, choice_list__is_active=True)
     return queryset.order_by("choice_list__code", "code", "pk")
+
+
+# Reference intervals. A result asks which interval applies to its component for the animal's
+# species, sex, age in days at collection and breed on the collection day; the rule, its order of
+# specificity and what applies when the sex, age or breed is unknown are in catalog.intervals.
+
+
+def interval_for(component, *, species, sex=None, age_days=None, breed=None, on):
+    """The one ReferenceInterval that applies to a result, or None (intervals.interval_for).
+
+    Arguments: `component` and `species` (a record or its id), `sex` (an animals.vocabulary.Sex
+    value; None, "" or unknown when not known), `age_days` (a Decimal or int number of days at
+    collection, from animals.vocabulary.age_in_days; None when not known), `breed` (a Breed, its
+    id or None) and `on` (a datetime.date, the collection day in the laboratory's zone; a
+    string or None is a TypeError, and so is a datetime, raised before any query). Keyword-only
+    after `component`; this signature is stable.
+
+    Returns the one most specific interval in use on `on`, with its `unit`, `species` and `breed`
+    already read. A result copies its `pk`, `revision`, `low` and `high` (Decimals; either may be
+    None, never both), `unit` (the Unit the limits are in, None for a unitless component) and
+    `is_demo`. Returns None, never raises, when nothing matches: no interval for that component
+    and species, none in use that day (not yet started, or ended on or before it), or none whose
+    sex, age range and breed cover the subject. A read without locks: a writer that must decide
+    from it reads again under its own lock."""
+    from .intervals import interval_for as applying
+
+    return applying(component, species=species, sex=sex, age_days=age_days, breed=breed, on=on)

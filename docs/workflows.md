@@ -260,6 +260,30 @@ its own licences for each system, and `setup_lab` loads none.
 
 Each change is recorded on the map's page with the values before and after and the reason.
 
+## Reference intervals
+
+Laboratory supervisors and Administrators keep the laboratory's reference intervals under
+**Reference data**; every staff role reads them and uses **Which interval applies**. The product
+ships none: each is the laboratory's own.
+
+1. In **Reference intervals**, choose **New interval**, or **Reference intervals** on a test's
+   page. Choose a numeric component, the species and, where the laboratory has a separate interval,
+   a sex, an age range (from a lower age, included, to under an upper age, in days, weeks, months
+   or years) and a breed. Give a low limit, a high limit or both, as the laboratory writes them,
+   the source and the first day in use. The interval is in the component's unit.
+2. The most specific interval that matches an animal applies: one for its breed first, then one
+   with an age range, then by sex (Castrated male or Spayed female before Male or Female, which
+   include castrated and spayed animals, before every sex). An animal whose sex, age or breed is
+   not known gets an interval that does not set it. Two intervals that would match the same
+   animal on the same day equally are refused, naming the one already kept.
+3. To replace an interval, open it and choose **Edit interval**: give the day it ends, today or
+   later, with a reason, then add the new interval from that day. Only the source and the end
+   change; what an interval applies to and its limits never do, and nothing is deleted.
+4. **Which interval applies** takes a test, a species and, where known, the sex, age and breed,
+   on a day, and lists for each numeric component the interval that applies and the less specific
+   ones it was preferred to.
+5. A component's unit does not change while one of its intervals has not ended.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -319,6 +343,9 @@ calves sharing a farm tag and one animal deactivated. Nine tests across clinical
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+Invented reference intervals for the blood count and the chemistry profile, for dogs and cats, show
+the intervals: most by species, some by sex, by age and by breed, one ended and replaced and one
+due to be replaced next month, each marked as demonstration values.
 Six accessions have been received over the last days: a practice's dog with its owner named, a
 STAT cat, a mixed clinic's submission for the dairy with a heifer recorded on receipt, an agency's
 surveillance submission, and an owner's horse for export received twice, the second cancelled; one
@@ -338,15 +365,9 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 #### 1. Set up species, sections, tests and reference intervals
 
-**Planned** ([Reference intervals by species, sex and age](roadmap.md#reference-intervals-by-species-sex-and-age)).
-
-1. Species and breeds are built: see [Species and breeds](#species-and-breeds).
-2. Sections, specimen types and units are built: see
-   [Sections, specimen types and units](#sections-specimen-types-and-units).
-3. Tests and their components are built: see [The test catalog](#the-test-catalog).
-4. Open a numeric component and choose **Reference intervals**. Add an interval per species, and
-   where the laboratory has them, per sex, age range or breed, with the source. Use **Which interval
-   applies** to check a species, sex and age.
+Built: see [Species and breeds](#species-and-breeds),
+[Sections, specimen types and units](#sections-specimen-types-and-units),
+[The test catalog](#the-test-catalog) and [Reference intervals](#reference-intervals).
 
 #### 2. Record specimens on an accession
 
