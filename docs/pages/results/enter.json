@@ -36,11 +36,9 @@
     }
   ],
   "good_to_know": [
-    "Numbers are kept exactly as typed: use digits 0 to 9 and a point, no comma, plus sign or exponent, and no more decimal places than the line reports.",
-    "Write a zero before the point: 0.5, not .5. A minus sign on zero is kept as typed and read as 0.",
+    "Type numbers as reported: digits 0 to 9, a zero before the point (0.5, not .5), no comma, plus sign or exponent, and no more decimal places than the line reports.",
     "Lines left empty stay as they are; a saved line cannot be emptied.",
-    "If someone else saves this order, changes its comment, or corrects a unit or list value while you type, nothing is saved and your typing is kept. Each line or the comment that changed says so, and the comment as saved now is shown under its box: read it before you save again, or your text replaces it.",
-    "A < or > may be followed by one space before the number; a tab, a line break or a second space is refused.",
+    "If someone else saves this order or its comment, or corrects a unit or list value, nothing is saved and your typing is kept; the comment as saved now shows under its box.",
     "The age in the line above the form is the animal's age on the collection day, the age each number is judged at.",
     "If your session ends while this page is open, what you typed is not kept: sign in again and enter it again."
   ],
@@ -50,11 +48,11 @@
       "items": [
         {
           "label": "Qualifier",
-          "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed."
+          "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed. One space may follow it; a tab, a line break or a second space is refused."
         },
         {
           "label": "Value of a numeric line",
-          "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused."
+          "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused. A minus sign on zero is kept as typed and read as 0."
         },
         {
           "label": "Value of a choice line",
@@ -74,7 +72,7 @@
         },
         {
           "label": "Comment on the order",
-          "description": "Printed with the order's results, up to 2000 characters. The first comment needs no reason; a change does."
+          "description": "Printed with the order's results, up to 2000 characters. The first comment needs no reason; a change does. If someone else changed it while you typed, the comment as saved now shows under the box: read it before saving again, or your text replaces it."
         },
         {
           "label": "Reason for changing saved values",
