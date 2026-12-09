@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08)
+## December 2026 (2026-12-08 to 2026-12-09)
 
 ### High impact
 
@@ -332,3 +332,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   next reset.
 
   </details>
+
+### Medium impact
+
+- **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
+
+  After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.

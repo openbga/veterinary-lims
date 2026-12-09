@@ -336,9 +336,8 @@ current session's for a shared demonstration account.
 What a person was typing is kept across a sign-out by a limit
 ([accounts/kept.py](../accounts/kept.py)). A full-page form drawn with `{% form_page keep=... %}`
 carries a hidden token signed for its account, its session row, the form's key and the names of the
-fields that may be kept: visible fields a person types in or chooses from, never a file, a hidden
-value such as a revision, a password or a field the form lists in `never_kept_fields`; a form with
-more than 200 such fields gets no token. In this release the new client organization form keeps
+visible fields a person types in or chooses from. Files, passwords and fields listed in
+`never_kept_fields` are excluded. A form with more than 200 eligible fields gets no token. The new client organization form keeps typing
 (key `client-new`, passed as `keep` to `core/record_form.html`); feature forms opt in the same way.
 Once the page learns that its session has ended it sends what is typed with the token to
 `account/session/keep/`, which needs no session and no CSRF token (the signed token is the proof)
@@ -353,8 +352,11 @@ choice no longer offered or a field no longer on the form is left as drawn, and 
 The copies are locked `FOR UPDATE SKIP LOCKED` and emptied in a savepoint of the page's reading, so
 a page that fails rolls the take back and a page that finds the copy held by another gives nothing
 back. A form that posts the revision it was drawn from names that field in `kept_revision`; the
-copy keeps it and the save is checked against the record as it stood when the person typed. Sign
-out discards the copies, and the scheduled job `remove_kept_typing` removes them 24 hours after
+copy keeps it and the save is checked against the record as it stood when the person typed.
+A form can also name its signed offer in `kept_claim`. The recovery token binds the field name
+and the digest of the offer to that drawing. The copy can hold the matching offer within the
+usual size limits. On recovery the form checks the saved choices against its current offer.
+Sign out discards the copies, and the scheduled job `remove_kept_typing` removes them 24 hours after
 their session ended. Copies have no audit event and are never logged. Not covered: in a browser
 that has no cookie yet, answers of two different sign-ins arriving in either order leave one
 sign-in's value; and if the cookie is deleted while two pages of an ended session send their
@@ -765,8 +767,10 @@ step) and the rejection reason FOR SHARE, so retiring or rewording either waits 
 place is the next after the highest given, issued when the transaction commits; with no deletion
 it is never given again. A form carries a signed claim of the type's name and the reason's
 wording it showed, and of the accession's collection date beside a date given, which the service
-compares under those locks; a difference saves nothing and the page keeps what was typed. A
-correction of the accession calls `accessions.specimens.follow_accession_correction` under the
+compares under those locks. Each drawing builds the option labels and signed wording from the
+same rows. A difference at save time keeps the typing on the page. After a session limit, the
+form clears a date or selection whose original meaning it cannot confirm and asks for it again.
+A correction of the accession calls `accessions.specimens.follow_accession_correction` under the
 accession's lock: it refuses a day of receipt before a specimen's own collection date, and clears
 an own date the corrected collection date now equals, taking those specimens FOR UPDATE after the
 accession. A deadlock or serialization failure is answered as a stale form.

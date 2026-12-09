@@ -118,7 +118,7 @@
         },
         {
           "label": "Typing kept at a sign-out",
-          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+          "description": "After a session limit, the form restores your typing. If the accession collection date or the wording of a selected type or rejection reason cannot be confirmed, enter the cleared field again. If the specimen itself changed, saving the recovered correction is refused. Copy what you need and choose Discard to open the current record."
         },
         {
           "label": "Access",
@@ -135,6 +135,8 @@
     "accessions/specimens.py",
     "accessions/specimen_permissions.py",
     "accessions/templates/accessions/specimen_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_verify_recovery.py"
   ]
 }

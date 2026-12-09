@@ -85,7 +85,7 @@
         },
         {
           "label": "Typing kept at a sign-out",
-          "description": "Both forms keep what you typed when a session limit signs you out, and give it back when you sign in again."
+          "description": "Both forms restore your typing after you sign in again following a session limit. If someone changed the reason while you were editing it, saving the recovered edit is refused. Copy what you need and choose Discard to open the current wording and status."
         },
         {
           "label": "Access",
@@ -102,6 +102,8 @@
     "accessions/specimens.py",
     "accessions/specimen_permissions.py",
     "accessions/templates/accessions/rejection_reason_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_verify_recovery.py"
   ]
 }

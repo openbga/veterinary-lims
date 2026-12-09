@@ -394,7 +394,7 @@ class KeptDraft(models.Model):
     in a later session and removed 24 hours after the session ended. Not history and never
     audited: the person's own unsent text, which may hold anything they typed, so it is never
     logged, listed or shown to anyone else. Only the fields the page named when it was drawn
-    are kept (no files, hidden values or fields the form never keeps)."""
+    are kept, including its signed claim when the form needs one to restore choices."""
 
     session = models.ForeignKey(AccountSession, on_delete=models.CASCADE, related_name="drafts")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="kept_drafts")

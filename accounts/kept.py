@@ -4,7 +4,7 @@ A full-page form drawn with {% form_page keep=... %} (core.templatetags.ui.form_
 calls prepare before the fields are drawn; includes/kept_typing.html) carries a signed token
 naming the account, the session row, the form and the fields that may be kept: the visible fields
 a person types in or chooses from (lists of choices and the quantity boxes of an item list
-included), never a file, a hidden value (a revision, a definition token), a password or a field
+included), never a file, an arbitrary hidden value, a password or a field
 the form lists as never kept (`never_kept_fields`: values the laboratory must not hold outside the
 record), and a list fetched as one types only where the form names it in
 `kept_fetched` (its chosen record, by id, given back only while the field still offers it). A
@@ -20,6 +20,10 @@ carries the revision as drawn, the copy keeps it, and a page giving the copy bac
 field instead of the record's revision as read now, so the save is checked against the record as
 it stood when the person typed: refused as changed since, with the typing kept, when the record
 changed after it (prepare's `changed`). A form whose revision cannot be read gets no token.
+
+A form that names a signed hidden field in `kept_claim` keeps that field only when its value
+matches the digest the server put in the recovery token. Its restore_kept_claim method checks
+the claim before drawing recovered choices, including copies kept without a claim.
 
 Kept. Once the page learns that its session has ended, before it goes to the sign-in page
 (static/js/session.js), it sends what is typed in those forms with their tokens to the keep
@@ -416,6 +420,11 @@ def token(request, key, form):
         if revision is None:
             return ""  # what a save would be checked against is not known: nothing is kept
         data["v"] = revision
+    claim_field = getattr(form, "kept_claim", None)
+    if claim_field:
+        claim = form.initial[claim_field]
+        if len(claim) <= MAX_VALUE:
+            data["h"] = [form.add_prefix(claim_field), hashlib.sha256(claim.encode()).hexdigest()]
     return signing.dumps(data, salt=SALT, compress=True)
 
 
@@ -487,11 +496,19 @@ def _read(value):
         return None
     if revision is not None and _revision(revision) != revision:
         return None
+    claim = data.get("h")
+    if claim is not None and not (
+        _strings(claim)
+        and len(claim) == 2
+        and claim[0] not in names
+        and re.fullmatch(r"[0-9a-f]{64}", claim[1])
+    ):
+        return None
     return {"u": account, "s": session, "k": key, "f": names, "t": typed, "m": several,
-            "r": recheck, "w": families, "v": revision}  # fmt: skip
+            "r": recheck, "w": families, "v": revision, "h": claim}  # fmt: skip
 
 
-def _clean(values, names, typed, several, *, sent_typed=None):
+def _clean(values, names, typed, several, *, sent_typed=None, claim=None):
     """The values to keep, by name in the token's order (a string, or a list of strings for a
     field of several values), or None when nothing was typed or the copy is too large. What was
     typed is looked for in `sent_typed` (the names the page drew) when given, so a copy whose only
@@ -523,6 +540,16 @@ def _clean(values, names, typed, several, *, sent_typed=None):
     looked = typed if sent_typed is None else sent_typed
     if not any(isinstance(values.get(name), str) and values[name].strip() for name in looked):
         return None
+    if claim:
+        name, digest = claim
+        value = values.get(name)
+        if (
+            isinstance(value, str)
+            and len(value) <= min(MAX_VALUE, MAX_TOTAL - total)
+            and value.isascii()
+            and hashlib.sha256(value.encode()).hexdigest() == digest
+        ):
+            out[name] = value
     return out
 
 
@@ -591,7 +618,14 @@ def _keep(value, values, browser):
         checked = _rechecked(data, values)
         if checked is None:
             return False, False, False  # the form is gone: nothing of it can be given back
-        cleaned = _clean(values, checked["f"], checked["t"], checked["m"], sent_typed=data["t"])
+        cleaned = _clean(
+            values,
+            checked["f"],
+            checked["t"],
+            checked["m"],
+            sent_typed=data["t"],
+            claim=checked["h"],
+        )
         if cleaned is None:
             # Nothing to keep from this delivery; a copy kept by an earlier one may still stand.
             return held.exists(), False, False
@@ -660,6 +694,9 @@ def keep_posted(request):
             name: request.POST.getlist(name) if name in data["m"] else request.POST.get(name, "")
             for name in data["f"]
         }
+        if data["h"]:
+            name = data["h"][0]
+            values[name] = request.POST.get(name, "")
     except BadRequest, SuspiciousOperation, MultiPartParserError, OSError, ValueError:
         return False
     return keep_for(request, value, values)
@@ -1006,10 +1043,17 @@ def prepare(request, form, key, *, taken=_OFFER, give=True):
     # marked (it has grown past MAX_FIELDS since): the page then keeps nothing more.
     ensure_browser(request)
     names, _typed, several = keepable(form)
+    claim_field = getattr(form, "kept_claim", None)
+    collect_names = list(names)
+    if claim_field:
+        html_name = form.add_prefix(claim_field)
+        names.append(html_name)  # a previous offer may have fit even when today's is too large
+        if len(form.initial[claim_field]) <= MAX_VALUE:
+            collect_names.append(html_name)
     contents = {
         "token": value,
         "field": FIELD,
-        "names": json.dumps(names),
+        "names": json.dumps(collect_names),
         "several": json.dumps(several),
         "key": key,
         "bound": form.is_bound,
@@ -1028,6 +1072,8 @@ def prepare(request, form, key, *, taken=_OFFER, give=True):
         revision = taken.revision
     if offered:
         given, ended_at, dropped = offered
+        if claim_field:
+            form.restore_kept_claim(given.pop(html_name, ""), given)
         parts = getattr(form, "forms", None) or [form]
         starts = [dict(getattr(part, "vr_kept_start", part.initial)) for part in parts]
         drawn, missed, texts = (

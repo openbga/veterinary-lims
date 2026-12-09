@@ -31,6 +31,7 @@ from .specimen_forms import (
     ReasonFilter,
     RejectionReasonEditForm,
     RejectionReasonForm,
+    SpecimenForm,
 )
 from .specimen_models import ContainerProblem, CoolantState, Decision, RejectionReason, Specimen
 from .specimen_permissions import (
@@ -90,6 +91,9 @@ def _render_kept(request, template, context):
     """Render a form page that gives back recovered typing (accounts.kept, `keep`) in one
     transaction with taking the copy."""
     with transaction.atomic():
+        form = context["form"]
+        if isinstance(form, SpecimenForm) and form.is_bound:
+            form.draw_offer()
         return render(request, template, context)
 
 

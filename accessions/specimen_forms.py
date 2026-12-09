@@ -39,16 +39,11 @@ SHOWN_STALE = "This page is out of date. Reload it, check your choices and save 
 REASON_KEPT = f"{REASON_HELP} {PERSON_NOTE}"
 
 
-class ShownInput(forms.HiddenInput):
-    """The signed claim of what the form shows, worked out when it is drawn, whatever was
-    posted."""
+class ShownField(forms.CharField):
+    """Always render the offer drawn for this response, including on an invalid POST."""
 
-    def __init__(self, token, attrs=None):
-        super().__init__(attrs)
-        self.token = token
-
-    def format_value(self, value):
-        return self.token()
+    def bound_data(self, data, initial):
+        return initial
 
 
 class SubjectChoiceField(forms.ModelChoiceField):
@@ -157,7 +152,8 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
         widget=_textarea(),
         help_text=f"What was found, and what the client was told. {PERSON_NOTE}",
     )
-    shown = forms.CharField(required=False, widget=forms.HiddenInput)
+    kept_claim = "shown"
+    shown = ShownField(required=False, widget=forms.HiddenInput)
 
     groups = (
         (
@@ -192,66 +188,79 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
         for name in list(self.fields):
             if name not in self.fields_used and name != "shown":
                 del self.fields[name]
-        stored_type = specimen.specimen_type_id if specimen else None
-        stored_reason = specimen.rejection_reason_id if specimen else None
         if "subject" in self.fields:
             self.fields["subject"].queryset = Subject.objects.filter(
                 accession_id=accession.pk
             ).select_related("animal", "species")
             if self.fields["subject"].queryset.count() == 1 and not self.is_bound:
                 self.initial.setdefault("subject", self.fields["subject"].queryset.first().pk)
-        if "specimen_type" in self.fields:
-            self.fields["specimen_type"].queryset = (
-                SpecimenType.objects.order_by("name", "pk")
-                if self.is_bound
-                else offered_specimen_types(stored_type)
-            )
-        if "rejection_reason" in self.fields:
-            self.fields["rejection_reason"].queryset = (
-                RejectionReason.objects.order_by("label", "pk")
-                if self.is_bound
-                else offered_rejection_reasons(stored_reason)
-            )
-        self.fields["shown"].widget = ShownInput(self.shown_token)
+        if self.is_bound:
+            # A retirement since drawing gets the service's specific refusal under lock.
+            if "specimen_type" in self.fields:
+                self.fields["specimen_type"].queryset = SpecimenType.objects.all()
+            self.fields["rejection_reason"].queryset = RejectionReason.objects.all()
+        else:
+            self.draw_offer()
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
 
     # --- The claim of what the form shows ---
 
-    def _offered(self):
-        types = self.fields.get("specimen_type")
-        reasons = self.fields.get("rejection_reason")
-        stored_type = self.specimen.specimen_type_id if self.specimen else None
+    def draw_offer(self):
+        """Build each list of labels and its signed wording from the very same rows."""
+
+        def choices(name, queryset, wording):
+            field = self.fields[name]
+            if not self.is_bound:
+                field.queryset = queryset
+            rows = list(queryset)
+            field.choices = [
+                ("", field.empty_label),
+                *((row.pk, field.label_from_instance(row)) for row in rows),
+            ]
+            return {str(row.pk): getattr(row, wording) for row in rows}
+
         stored_reason = self.specimen.rejection_reason_id if self.specimen else None
-        return {
+        self.offer = {
             "a": self.accession.pk,
-            # The accession's collection date beside the date field: a date equal to it means
-            # "as the accession", so the service compares it under the accession's lock.
-            "c": (
-                self.accession.collected_on.isoformat() if "collected_on" in self.fields else None
-            ),
-            "t": (
-                {str(row.pk): row.name for row in offered_specimen_types(stored_type)}
-                if types is not None
-                else {}
-            ),
-            "r": (
-                {str(row.pk): row.label for row in offered_rejection_reasons(stored_reason)}
-                if reasons is not None
-                else {}
-            ),
+            "c": self.accession.collected_on.isoformat() if "collected_on" in self.fields else None,
+            "t": {},
+            "r": choices("rejection_reason", offered_rejection_reasons(stored_reason), "label"),
         }
+        if "specimen_type" in self.fields:
+            stored_type = self.specimen.specimen_type_id if self.specimen else None
+            self.offer["t"] = choices("specimen_type", offered_specimen_types(stored_type), "name")
+        self.initial["shown"] = signing.dumps(self.offer, salt=SHOWN_SALT, compress=True)
 
-    def shown_token(self):
-        return signing.dumps(self._offered(), salt=SHOWN_SALT, compress=True)
-
-    def _posted_claim(self):
+    def _read_claim(self, value):
         try:
-            claim = signing.loads(self.data.get("shown") or "", salt=SHOWN_SALT)
+            claim = signing.loads(value or "", salt=SHOWN_SALT)
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or claim.get("a") != self.accession.pk:
             return None
         return claim
+
+    def restore_kept_claim(self, value, given):
+        """Keep a selection only when it still means what it did on the original page."""
+        old = self._read_claim(value) or {}
+        for name, key in (("collected_on", "c"), ("specimen_type", "t"), ("rejection_reason", "r")):
+            selected = given.get(name)
+            if not selected:
+                continue
+            if key == "c":
+                matches = old.get(key) == self.offer[key]
+                message = (
+                    "Enter the date again. The accession collection date you saw before sign-in "
+                    "could not be confirmed."
+                )
+            else:
+                current = self.offer[key].get(selected)
+                matches = current is not None and old.get(key, {}).get(selected) == current
+                message = "Choose again. The original wording could not be confirmed after sign-in."
+            if not matches:
+                given[name] = self.initial[name] = ""
+                bound = self[name]
+                bound.field.help_text = bound.help_text = f"{bound.help_text} {message}".strip()
 
     def clean(self):
         data = super().clean()
@@ -264,7 +273,7 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             if decision != Decision.REJECTED:
                 for name in REJECTION_FIELDS:
                     data.pop(name, None)
-        claim = self._posted_claim()
+        claim = self._read_claim(self.data.get("shown"))
         chosen_type = data.get("specimen_type")
         chosen_reason = data.get("rejection_reason")
         if (chosen_type is not None or chosen_reason is not None) and claim is None:
@@ -331,6 +340,7 @@ class AddSpecimenForm(SpecimenForm):
 
 
 class DecideForm(SpecimenForm):
+    kept_revision = "expected_revision"
     fields_used = (*DECISION_FIELDS, "expected_revision")
 
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
@@ -344,6 +354,7 @@ class DecideForm(SpecimenForm):
 
 
 class CorrectSpecimenForm(SpecimenForm):
+    kept_revision = "expected_revision"
     fields_used = (*ADD_FIELDS, "reason", "expected_revision")
 
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
@@ -397,6 +408,7 @@ class RejectionReasonForm(GroupedForm, StyledForm, forms.ModelForm):
 
 
 class RejectionReasonEditForm(RejectionReasonForm):
+    kept_revision = "expected_revision"
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(label="Reason for change", help_text=REASON_HELP, widget=_textarea())
 
