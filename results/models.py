@@ -85,6 +85,14 @@ class ExactDecimalField(models.DecimalField):
     def db_type(self, connection):
         return "numeric"
 
+    def get_prep_value(self, value):
+        # A binary float writes another number than the one typed (0.1 is 0.1000000000000000055…):
+        # refused on every path through the model, saves and lookups alike. The database also
+        # checks a result's number against its text (results 0002).
+        if isinstance(value, float):
+            raise TypeError("A result's number is a Decimal read from its text, never a float.")
+        return super().get_prep_value(value)
+
 
 def _number(verbose):
     return ExactDecimalField(

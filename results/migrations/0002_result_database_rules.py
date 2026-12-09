@@ -3,16 +3,24 @@
 A result keeps its order, component, kind, and who entered it first and when, for good; it is
 never deleted. Its component is one of those the order's test revision lists, of the kind that
 revision gives; a number is in the unit that revision gives the component (or in none when it gives
-none), and a choice is a value of the component's list. Each change of a result takes its next
-revision, and when the transaction commits, a result's values, who changed it last and when are
-those of its revision with that number: a value is never changed without the revision that keeps
-it. Revisions are numbered from 1 without a gap, each of its result's kind and fitting the line as
-the result does, and are never changed or deleted. A comment on an order keeps its order, takes
-its next revision with each change and is never deleted.
+none), and a choice is a value of the component's list. A value written agrees with what it says
+and copies: a number is the number its text writes (so a binary float, which writes another
+number, never becomes one), and the unit's symbol and the choice's label are those of the record
+when the value is written (a later correction of the record leaves the copy as it was).
 
-The checks that read other rows (the order's test revision, the list of a choice, a result's
-latest revision number) decide from reads, so they refuse at an isolation stricter than READ
-COMMITTED, as results.services does. Which orders take results, who enters them, the reason for a
+Each change of a result takes its next revision, and a revision records its result as it is when
+the revision is written: its number is the result's revision, its values, who changed it and when
+are the result's. A result changes again only once the revision of its last change is kept, and
+when the transaction commits a result's latest revision is kept: so every revision, the first
+included, agrees with the write it records, however many commit together. Revisions are numbered
+from 1 without a gap and are never changed or deleted. A comment on an order keeps its order,
+takes its next revision with each change and is never deleted.
+
+The checks that read other rows (the order's test revision, the list of a choice, a unit's symbol
+and a value's label, a result and its revisions) decide from reads, so they refuse at an isolation
+stricter than READ COMMITTED, as results.services does. The unit and the choice value are read FOR
+SHARE, the catalog's step 5 after the result's own row (results.services' lock order): a
+correction of either waits for the write, or is seen by it once committed. Which orders take results, who enters them, the reason for a
 change and completing an order are the service's rules; the database keeps identity, history and
 consistency. reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which fires
 no trigger.
@@ -72,6 +80,71 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- A value written agrees with what it says and copies. A number is the number its text writes:
+-- the text is a qualifier (< or >, then a space if any) and a plain decimal, and the number equals
+-- it. The unit's symbol and the choice's label are the record's, read FOR SHARE when written.
+CREATE FUNCTION results_value_agrees(
+    p_text text, p_qualifier text, p_number numeric, p_unit bigint, p_symbol text, p_choice bigint
+) RETURNS void AS $$
+DECLARE
+    copied text;
+BEGIN
+    IF p_number IS NOT NULL THEN
+        IF p_text !~ '^([<>] ?)?-?(0|[1-9][0-9]*)([.][0-9]+)?$' THEN
+            RAISE EXCEPTION 'A number''s text is a plain decimal, after < or > and a space if any.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF p_qualifier IS DISTINCT FROM substring(p_text FROM '^[<>]?')
+            OR p_number <> ltrim(p_text, '<> ')::numeric
+        THEN
+            RAISE EXCEPTION 'A number is the number its text writes, with the qualifier written '
+                'before it.' USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+    IF p_unit IS NOT NULL THEN
+        SELECT symbol INTO copied FROM catalog_unit WHERE id = p_unit FOR SHARE;
+        IF p_symbol IS DISTINCT FROM copied THEN
+            RAISE EXCEPTION 'A number keeps its unit''s symbol as the unit has it when the number '
+                'is written.' USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+    IF p_choice IS NOT NULL THEN
+        SELECT label INTO copied FROM catalog_choicevalue WHERE id = p_choice FOR SHARE;
+        IF p_text IS DISTINCT FROM copied THEN
+            RAISE EXCEPTION 'A choice keeps its value''s label as the value has it when it is '
+                'chosen.' USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Whether revision v records result r as it is: its number, kind and values, who changed it and
+-- when. Numbers compare as written (0.50 is not 0.5 here: the revision keeps what was saved).
+CREATE FUNCTION results_revision_records(r results_result, v results_resultrevision)
+RETURNS boolean AS $$
+    SELECT v.number IS NOT DISTINCT FROM r.revision
+        AND v.kind IS NOT DISTINCT FROM r.kind
+        AND v.value_text IS NOT DISTINCT FROM r.value_text
+        AND v.qualifier IS NOT DISTINCT FROM r.qualifier
+        AND v.value_decimal::text IS NOT DISTINCT FROM r.value_decimal::text
+        AND v.choice_id IS NOT DISTINCT FROM r.choice_id
+        AND v.not_done_reason IS NOT DISTINCT FROM r.not_done_reason
+        AND v.unit_id IS NOT DISTINCT FROM r.unit_id
+        AND v.unit_symbol IS NOT DISTINCT FROM r.unit_symbol
+        AND v.collected_on IS NOT DISTINCT FROM r.collected_on
+        AND v.age_days::text IS NOT DISTINCT FROM r.age_days::text
+        AND v.judgement IS NOT DISTINCT FROM r.judgement
+        AND v.interval_revision IS NOT DISTINCT FROM r.interval_revision
+        AND v.interval_low::text IS NOT DISTINCT FROM r.interval_low::text
+        AND v.interval_high::text IS NOT DISTINCT FROM r.interval_high::text
+        AND v.interval_unit_symbol IS NOT DISTINCT FROM r.interval_unit_symbol
+        AND v.interval_is_demo IS NOT DISTINCT FROM r.interval_is_demo
+        AND v.flag IS NOT DISTINCT FROM r.flag
+        AND v.is_demo IS NOT DISTINCT FROM r.is_demo
+        AND v.changed_at IS NOT DISTINCT FROM r.changed_at
+        AND v.changed_by_id IS NOT DISTINCT FROM r.changed_by_id
+$$ LANGUAGE sql STABLE;
+
 CREATE FUNCTION results_result_rules() RETURNS trigger AS $$
 BEGIN
 """
@@ -100,9 +173,20 @@ BEGIN
             RAISE EXCEPTION 'Each change of a result takes its next revision.'
                 USING ERRCODE = 'check_violation';
         END IF;
+        IF NOT EXISTS (
+            SELECT 1 FROM results_resultrevision x
+            WHERE x.result_id = OLD.id AND x.number = OLD.revision
+        ) THEN
+            RAISE EXCEPTION 'A result changes again only once the revision of its last change is '
+                'kept.' USING ERRCODE = 'check_violation';
+        END IF;
     END IF;
     PERFORM results_line_fits(
         NEW.order_id, NEW.component_id, NEW.kind, NEW.unit_id, NEW.value_decimal, NEW.choice_id
+    );
+    PERFORM results_value_agrees(
+        NEW.value_text, NEW.qualifier, NEW.value_decimal, NEW.unit_id, NEW.unit_symbol,
+        NEW.choice_id
     );
     RETURN NEW;
 END;
@@ -120,8 +204,8 @@ CREATE TRIGGER results_result_is_kept
     BEFORE DELETE ON results_result
     FOR EACH ROW EXECUTE FUNCTION results_result_is_kept();
 
--- When the transaction commits: a result's values, and who changed it last and when, are those of
--- its revision with its number, and no revision is numbered beyond it.
+-- When the transaction commits: a result's latest revision is kept and records it as it is (its
+-- values, who changed it last and when), and no revision is numbered beyond it.
 CREATE FUNCTION results_result_has_its_revision() RETURNS trigger AS $$
 DECLARE
     r results_result%ROWTYPE;
@@ -141,26 +225,7 @@ BEGIN
             SELECT 1 FROM results_resultrevision x
             WHERE x.result_id = r.id AND x.number > r.revision
         )
-        OR v.kind IS DISTINCT FROM r.kind
-        OR v.value_text IS DISTINCT FROM r.value_text
-        OR v.qualifier IS DISTINCT FROM r.qualifier
-        OR v.value_decimal::text IS DISTINCT FROM r.value_decimal::text
-        OR v.choice_id IS DISTINCT FROM r.choice_id
-        OR v.not_done_reason IS DISTINCT FROM r.not_done_reason
-        OR v.unit_id IS DISTINCT FROM r.unit_id
-        OR v.unit_symbol IS DISTINCT FROM r.unit_symbol
-        OR v.collected_on IS DISTINCT FROM r.collected_on
-        OR v.age_days IS DISTINCT FROM r.age_days
-        OR v.judgement IS DISTINCT FROM r.judgement
-        OR v.interval_revision IS DISTINCT FROM r.interval_revision
-        OR v.interval_low::text IS DISTINCT FROM r.interval_low::text
-        OR v.interval_high::text IS DISTINCT FROM r.interval_high::text
-        OR v.interval_unit_symbol IS DISTINCT FROM r.interval_unit_symbol
-        OR v.interval_is_demo IS DISTINCT FROM r.interval_is_demo
-        OR v.flag IS DISTINCT FROM r.flag
-        OR v.is_demo IS DISTINCT FROM r.is_demo
-        OR v.changed_at IS DISTINCT FROM r.changed_at
-        OR v.changed_by_id IS DISTINCT FROM r.changed_by_id
+        OR NOT results_revision_records(r, v)
     THEN
         RAISE EXCEPTION 'A result''s values are those of its latest revision: a change of a '
             'result is saved with the revision that keeps it.' USING ERRCODE = 'check_violation';
@@ -194,9 +259,13 @@ BEGIN
     IF NEW.kind IS DISTINCT FROM held.kind THEN
         RAISE EXCEPTION 'A revision is of its result''s kind.' USING ERRCODE = 'check_violation';
     END IF;
-    PERFORM results_line_fits(
-        held.order_id, held.component_id, NEW.kind, NEW.unit_id, NEW.value_decimal, NEW.choice_id
-    );
+    -- The result as it is now (this transaction's write included): the revision records it, so
+    -- each revision agrees with the write it records, the first entry's included.
+    IF NOT results_revision_records(held, NEW) THEN
+        RAISE EXCEPTION 'A revision records its result as it is when written: the result''s '
+            'revision number, values, and who changed it and when.'
+            USING ERRCODE = 'check_violation';
+    END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -256,6 +325,8 @@ DROP TRIGGER IF EXISTS results_result_is_kept ON results_result;
 DROP FUNCTION IF EXISTS results_result_is_kept();
 DROP TRIGGER IF EXISTS results_result_rules ON results_result;
 DROP FUNCTION IF EXISTS results_result_rules();
+DROP FUNCTION IF EXISTS results_revision_records(results_result, results_resultrevision);
+DROP FUNCTION IF EXISTS results_value_agrees(text, text, numeric, bigint, text, bigint);
 DROP FUNCTION IF EXISTS results_line_fits(bigint, bigint, text, bigint, numeric, bigint);
 """
 
