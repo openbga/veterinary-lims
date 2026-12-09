@@ -14,7 +14,8 @@ demonstration keeps its orders as they are).
 - its heartworm antigen, negative, complete;
 - the STAT cat's complete blood count, in progress: white cells high and hematocrit low, the rest
   still to enter;
-- its urinalysis is left ordered, so the worklist has an order still to start.
+- its urinalysis, in progress: specific gravity entered, for which no reference interval matches
+  (the catalog keeps none for urine), the dipstick, pH and sediment lines still to enter.
 
 Every value is invented and saved as a demonstration value (`is_demo`): each page that shows one
 says so. Each number states the unit it is written in, and is saved in that unit or not at all:
@@ -23,9 +24,8 @@ the claim the save is checked against is taken from the very unit rows the symbo
 example (its values, comment, change and completion) is saved in its own savepoint and stands or
 falls whole; one with a line missing, a unit that reads otherwise or anything the laboratory's
 configuration refuses is left out and counted. Flags come from the reference intervals the
-catalog's seed keeps (catalog.demo_intervals): it keeps one for every numeric line of these
-orders, so no seeded number reads "no matching interval"; the urinalysis, whose lines have none,
-stays unstarted for a person to enter.
+catalog's seed keeps (catalog.demo_intervals), which has one for every number of the chemistry
+profile and blood count and none for the urinalysis.
 """
 
 from django.core.exceptions import ValidationError
@@ -71,6 +71,7 @@ EXAMPLES = (
     ),
     ("HW-AG", "SERUM", {"HW-AG": ("choice", "NEG")}, True, None),
     ("CBC", "WB-EDTA", {"WBC": ("21.40", "×10³/µL"), "HCT": ("24.0", "%")}, False, None),
+    ("UA", "URINE", {"USG": ("1.025", None)}, False, None),
 )
 
 

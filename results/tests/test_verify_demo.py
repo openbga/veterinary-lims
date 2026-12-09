@@ -54,6 +54,11 @@ def test_every_seeded_number_and_its_revisions_use_the_seeded_limits(monkeypatch
                 continue
             line = row if isinstance(row, Result) else row.result
             key = line.order.test.code, line.component.code, row.value_text
+            if key == ("UA", "USG", "1.025"):
+                # Ruled (seed): the demonstration shows one result with no matching interval,
+                # the urinalysis's specific gravity (the example catalog keeps none for urine).
+                assert row.interval_id is None and (row.judgement, row.flag) == ("no_interval", "")
+                continue
             seen[key] += 1
             low, high, unit, flag = NUMBERS[key]
             interval = row.interval

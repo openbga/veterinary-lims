@@ -1,10 +1,11 @@
 """The demonstration seed's results (results.seed), entered through results.services as the
 demonstration's staff: a complete chemistry profile with a value changed with a reason, a line not
-done and a comment, a complete heartworm antigen, a STAT blood count in progress, a urinalysis left
-to start; every value marked as a demonstration value; nothing added again by a second run; an
-example with a line whose unit reads otherwise left out whole and counted; and the run works at
-any hour (the accessions' ACCESSIONS_TEST_CLOCK applies). Only the seed's own orders are entered
-(test_review_integrity), in the unit checked (test_review_values)."""
+done and a comment, a complete heartworm antigen, a STAT blood count in progress, a urinalysis with
+one value for which no reference interval matches; every value marked as a demonstration value;
+nothing added again by a second run; an example with a line whose unit reads otherwise left out
+whole and counted; and the run works at any hour (the accessions' ACCESSIONS_TEST_CLOCK applies).
+Only the seed's own orders are entered (test_review_integrity), in the unit checked
+(test_review_values)."""
 
 import io
 
@@ -45,7 +46,10 @@ def test_the_seed_enters_the_example_results(seeded):
     assert chem.status == OrderStatus.COMPLETE
     assert OrderedTest.objects.get(test__code="HW-AG").status == OrderStatus.COMPLETE
     assert OrderedTest.objects.get(test__code="CBC").status == OrderStatus.IN_PROGRESS
-    assert OrderedTest.objects.get(test__code="UA").status == OrderStatus.ORDERED
+    assert OrderedTest.objects.get(test__code="UA").status == OrderStatus.IN_PROGRESS
+    gravity = line("UA", "USG")  # no reference interval for urine: said so, not flagged
+    assert (gravity.value_text, gravity.judgement, gravity.flag) == ("1.025", "no_interval", "")
+    assert gravity.interval_id is None
     assert line("CHEM", "K").not_done_reason == results_seed.NOT_DONE
     assert line("CHEM", "ALT").qualifier == "<"
     # Judged against the catalog seed's demonstration intervals (catalog.demo_intervals).

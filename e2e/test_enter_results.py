@@ -3,7 +3,8 @@ urinalysis order, enters a value on each line and marks it complete; a refused v
 typed; a saved value is changed only with a reason and the history shows the earlier one struck
 through; the qualifier shows before the number; a line is left as not done with a reason; entry
 opens from the accession's page; a pathologist enters and client services only reads. The
-demonstration laboratory supplies the accessions and the urinalysis still ordered. The journeys
+demonstration laboratory supplies the accessions and the urinalysis, its specific gravity (1.025,
+for which no reference interval matches) entered and the rest still to enter. The journeys
 that follow one person's work run at a desktop and a phone width in both themes (the `view`
 fixture)."""
 
@@ -18,6 +19,10 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 NOT_DONE_WHY = "Synthetic reason: too little urine was left for a sediment."
 CHANGE_WHY = "Synthetic reason: the refractometer was read again against the printout."
+
+
+# The urinalysis line the demonstration seed entered (no reference interval matches it).
+SEEDED = {"USG": ("1.025", "")}
 
 
 def fits(page: Page, view: View) -> None:
@@ -91,7 +96,7 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
     page: Page, demo, view: View
 ):
     order = urinalysis()
-    assert order.status == "ordered"
+    assert order.status == "in_progress" and results_of(order) == SEEDED
     code = order.specimen.code
     sign_in(page, "demo_technologist", demo.password)
     open_result_entry(page, view)
@@ -104,7 +109,7 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
     ).to_be_visible()
     row = page.locator("table.vr-table tbody tr").filter(has_text="Urinalysis")
     expect(row).to_have_count(1)
-    expect(row).to_contain_text("0 of 5")
+    expect(row).to_contain_text("1 of 5")
     fits(page, view)
     row.get_by_role("link", name=order.accession.number).click()
     open_results_page(page, order)
@@ -112,13 +117,13 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
     expect(page.get_by_role("main")).to_contain_text("Still to enter before the order is complete")
     fits(page, view)
 
-    # One value on each line: two numbers, two dipstick grades, a text.
+    # One value on each line: two numbers (the seeded one as it is), two dipstick grades, a text.
     dialog = open_entry_form(page, order)
     fits(page, view)
-    expect(field(line(dialog, "Specific gravity"), "Specific gravity")).to_have_attribute(
-        "inputmode", "decimal"
-    )
-    field(line(dialog, "Specific gravity"), "Specific gravity").fill("1.025")
+    usg = field(line(dialog, "Specific gravity"), "Specific gravity")
+    expect(usg).to_have_attribute("inputmode", "decimal")
+    expect(usg).to_have_value("1.025")
+    expect(line(dialog, "Specific gravity")).to_contain_text("No reference interval matches")
     field(line(dialog, "pH"), "pH").fill("6.5")
     pick(field(line(dialog, "Protein (dipstick)"), "Protein (dipstick)"), label="Negative")
     pick(field(line(dialog, "Glucose (dipstick)"), "Glucose (dipstick)"), label="Trace")
@@ -191,9 +196,9 @@ def test_a_value_with_a_comma_is_refused_beside_its_field_and_what_was_typed_is_
     expect(usg).to_have_value("1,025")
     expect(field(line(dialog, "pH"), "pH")).to_have_value("6.5")
     fits(page, view)
-    assert results_of(order) == {}
+    assert results_of(order) == SEEDED
 
-    usg.fill("1.025")
+    usg.fill("1.025")  # as saved: no change, so no reason
     save(dialog)
     expect(dialog).to_be_hidden()
     expect(result_row(page, "Specific gravity")).to_contain_text("1.025")
@@ -219,11 +224,7 @@ def test_a_saved_value_is_changed_only_with_a_reason_and_the_history_keeps_the_e
     order = urinalysis()
     sign_in(page, "demo_technologist", demo.password)
     open_results_page(page, order)
-    dialog = open_entry_form(page, order)
-    field(line(dialog, "Specific gravity"), "Specific gravity").fill("1.025")
-    save(dialog)
-    expect(dialog).to_be_hidden()
-    expect(result_row(page, "Specific gravity")).to_contain_text("1.025")
+    expect(result_row(page, "Specific gravity")).to_contain_text("1.025")  # the seed's
 
     # The saved value is drawn in the form; changing it without a reason is refused.
     dialog = open_entry_form(page, order)
@@ -280,13 +281,13 @@ def test_a_line_is_not_done_with_a_reason(page: Page, demo):
     sign_in(page, "demo_technologist", demo.password)
     open_results_page(page, order)
     dialog = open_entry_form(page, order)
-    field(line(dialog, "Specific gravity"), "Specific gravity").fill("1.020")
+    field(line(dialog, "pH"), "pH").fill("6.0")
     field(line(dialog, "Sediment"), "Not done because").fill(NOT_DONE_WHY)
     save(dialog)
     expect(dialog).to_be_hidden()
     expect(result_row(page, "Sediment")).to_contain_text(f"Not done: {NOT_DONE_WHY}")
-    expect(result_row(page, "Specific gravity")).to_contain_text("1.020")
-    assert results_of(order) == {"USG": ("1.020", ""), "SEDIMENT": ("", NOT_DONE_WHY)}
+    expect(result_row(page, "pH")).to_contain_text("6.0")
+    assert results_of(order) == {**SEEDED, "PH": ("6.0", ""), "SEDIMENT": ("", NOT_DONE_WHY)}
 
     # A value and a reason on the same line is refused: say one or the other.
     dialog = open_entry_form(page, order)
@@ -294,7 +295,7 @@ def test_a_line_is_not_done_with_a_reason(page: Page, demo):
     field(line(dialog, "Specific gravity"), "Not done because").fill("Synthetic: both given.")
     save(dialog)
     expect(dialog.get_by_text("not both")).to_be_visible()
-    assert results_of(order)["USG"] == ("1.020", "")
+    assert results_of(order)["USG"] == ("1.025", "")
     assert page.console_errors == []
 
 
@@ -305,7 +306,7 @@ def test_results_are_entered_from_the_accession_page(page: Page, demo):
     panel = page.get_by_role("region", name=re.compile("^Results"))
     expect(panel).to_be_visible()
     row = panel.locator("tbody tr").filter(has_text="Urinalysis")
-    expect(row).to_contain_text("0 of 5")
+    expect(row).to_contain_text("1 of 5")
     row.get_by_role("link", name="Enter results", exact=True).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
@@ -316,12 +317,12 @@ def test_results_are_entered_from_the_accession_page(page: Page, demo):
     save(dialog)
     expect(dialog).to_be_hidden()
     expect(page.get_by_text("Results saved for UA.")).to_be_visible()
-    assert results_of(order) == {"PH": ("7.0", "")}
+    assert results_of(order) == {**SEEDED, "PH": ("7.0", "")}
 
     # The order's own page carries a Results panel that opens the results page.
     page.goto(f"/accessions/orders/{order.pk}/")
     order_panel = page.get_by_role("region", name=re.compile("^Results"))
-    expect(order_panel).to_contain_text("1 of 5")
+    expect(order_panel).to_contain_text("2 of 5")
     order_panel.get_by_role("link", name="Results and history", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/results/orders/{order.pk}/$"))
     assert page.console_errors == []
@@ -339,7 +340,8 @@ def test_a_pathologist_enters_results(page: Page, demo):
     expect(dialog).to_be_hidden()
     expect(page.get_by_text("Results saved for UA.")).to_be_visible()
     expect(result_row(page, "Protein (dipstick)")).to_contain_text("1+")
-    assert Result.objects.get(order=order).changed_by.username == "demo_pathologist"
+    protein = Result.objects.get(order=order, component__code="PROT")
+    assert protein.changed_by.username == "demo_pathologist"
     assert page.console_errors == []
 
 
@@ -349,7 +351,8 @@ def test_client_services_reads_results_but_does_not_enter_them(page: Page, demo)
     open_results_page(page, order)
     expect(page.get_by_role("link", name="Enter results", exact=True)).to_have_count(0)
     expect(page.get_by_role("link", name="Mark complete", exact=True)).to_have_count(0)
-    expect(result_row(page, "Specific gravity")).to_contain_text("Not entered")
+    expect(result_row(page, "pH")).to_contain_text("Not entered")
+    expect(result_row(page, "Specific gravity")).to_contain_text("No reference interval matches")
     page.goto(f"/accessions/{order.accession_id}/")
     panel = page.get_by_role("region", name=re.compile("^Results"))
     expect(panel).to_be_visible()
@@ -357,4 +360,4 @@ def test_client_services_reads_results_but_does_not_enter_them(page: Page, demo)
     assert page.goto(f"/results/orders/{order.pk}/enter/").status == 403
     expect(page.get_by_role("heading", level=1)).to_have_text("You do not have access to this page")
     assert page.goto(f"/results/orders/{order.pk}/complete/").status == 403
-    assert results_of(order) == {}
+    assert results_of(order) == SEEDED
