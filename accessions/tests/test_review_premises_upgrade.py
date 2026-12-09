@@ -357,7 +357,11 @@ def test_seed_is_idempotent_and_reset_restores_the_demonstration_premises(demo_e
         location_identifier="ZZ123456",
         reason="Visitor updated the demonstration site",
     )
-    assert not ClientSite.objects.get(pk=north.pk).premises_demo
+    # Ruled (P06): the PIN the seed wrote is still stored, so the site keeps its mark; the LID a
+    # person changed loses its own.
+    edited = ClientSite.objects.get(pk=north.pk)
+    assert edited.premises_demo and edited.premises_number_demo
+    assert not edited.location_identifier_demo
     before = rows(ClientSite, Accession, AuditEvent)
 
     run_command("seed_demo")
@@ -420,8 +424,12 @@ def test_rule_installation_accounts_for_rows_committed_after_0020(
     Accession.objects.filter(pk=record.pk).update(collection_premises=elsewhere)
     try:
         migrate(ACCESSIONS_RULE)
-    except DatabaseError:
+    except DatabaseError as refusal:
         assert ACCESSIONS_RULE not in applied_migrations()
+        # Ruled (P14): 0021 stops and names the accession; the test then corrects the link it
+        # planted, so that its fixture can bring the schema to the tip again.
+        assert record.number in str(refusal) and "manage.py migrate" in str(refusal)
+        Accession.objects.filter(pk=record.pk).update(collection_premises=None)
         return
     record.refresh_from_db()
     assert record.collection_premises_id is None or record.collection_premises.client_id in {
