@@ -198,7 +198,7 @@ def test_a_specimen_committed_while_the_guard_waits_refuses_the_reverse(restore,
     outcome = race(add, commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert Specimen.objects.count() == 1
-    assert applied()[-1] == leaf()
+    assert applied()[-1] == "0021_collection_premises_rules"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -206,7 +206,7 @@ def test_a_reason_committed_while_the_guard_waits_refuses_the_reverse(restore, a
     outcome = race(add_reason, commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert RejectionReason.objects.count() == 1
-    assert applied()[-1] == leaf()
+    assert applied()[-1] == "0021_collection_premises_rules"
 
 
 @pytest.mark.django_db(transaction=True)

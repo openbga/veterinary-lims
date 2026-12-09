@@ -63,6 +63,15 @@ def _site(client, code):
     return ClientSite.objects.get(client=client, code=code)
 
 
+def _premises(client, code):
+    """The organization's premises site with this code, or None when the laboratory has none (the
+    accession is then received without a collection premises)."""
+    sites = ClientSite.objects.filter(
+        client=client, code=code, kind=ClientSite.Kind.PREMISES, is_active=True
+    )
+    return sites.first()
+
+
 def _times(now):
     """(received at, collected on) of a receipt `hours` before `now`, collected `days` before the
     laboratory's day of receipt: counted back from the moment the seed runs, so that none is in
@@ -153,6 +162,7 @@ def seed_records(ctx):
         veterinarian_licence="SYN-VET-0412",
         owner=dairy,
         bill_to=dairy,
+        collection_premises=_premises(dairy, "NORTH"),
         client_reference="AMB-2207",
         purpose="diagnostic",
         collected_on=dairy_on,
@@ -168,6 +178,7 @@ def seed_records(ctx):
         submitter_id=agency.pk,
         veterinarian=_contact(agency, "Synthetic Field Veterinarian"),
         owner=dairy,
+        collection_premises=_premises(dairy, "SOUTH"),
         client_reference="SURV-26-031",
         purpose="surveillance",
         collected_on=agency_on,

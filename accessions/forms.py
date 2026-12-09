@@ -14,6 +14,7 @@ from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .selectors import animal_option, offered_animals
+from .services import PREMISES_NOT_OFFERED
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 DATETIME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
@@ -85,6 +86,23 @@ def site_choices(field, client, current=None):
         is_active=True
     ) | ClientSite.objects.filter(pk=getattr(current, "pk", current), client=client)
     field.empty_label = "No site named"
+
+
+def premises_choices(field, clients, current=None):
+    """Sites of kind premises of the submitting and the owner organization offered as the
+    collection premises: the active ones, and the one already chosen whatever has changed since
+    (accessions.services checks the choice again under lock)."""
+    ids = [client.pk for client in clients if client is not None]
+    field.queryset = (
+        ClientSite.objects.filter(client_id__in=ids, kind=ClientSite.Kind.PREMISES, is_active=True)
+        | ClientSite.objects.filter(pk=getattr(current, "pk", current), client_id__in=ids)
+    ).select_related("client")
+    field.empty_label = "No collection premises named"
+    several = len(ids) > 1
+    field.label_from_instance = lambda site: (
+        f"{site.premises_label} — {site.client.name}" if several else site.premises_label
+    )
+    field.error_messages["invalid_choice"] = PREMISES_NOT_OFFERED
 
 
 def contact_choices(field, client, current=None):
@@ -192,7 +210,12 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         ),
         (
             "Owner and billing",
-            (("owner", "col-md-6"), ("owner_name", "col-md-6"), ("bill_to", "col-md-6")),
+            (
+                ("owner", "col-md-6"),
+                ("owner_name", "col-md-6"),
+                ("bill_to", "col-md-6"),
+                ("collection_premises", "col-md-6"),
+            ),
         ),
         (
             "Receipt",
@@ -219,6 +242,7 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             "veterinarian_licence",
             "owner_name",
             "bill_to",
+            "collection_premises",
             "collected_on",
             "received_at",
             "received_by",
@@ -236,12 +260,16 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             "submitter_site": "Site",
             "veterinarian": "Submitting veterinarian",
             "bill_to": "Bill to",
+            "collection_premises": "Collection premises",
             "priority": "Priority",
         }
         help_texts = {
             "submitter_site": "The submitting organization's site it came from, when named.",
             "veterinarian": "A contact of the submitting organization.",
             "bill_to": "The submitting organization unless changed.",
+            "collection_premises": "The farm, ranch or premises where the specimens were "
+            "collected: a site of kind premises of the submitting or the owner organization. The "
+            "report prints its name, premises identification number and location identifier.",
             "collected_on": "The day the specimens were collected.",
             "priority": "STAT asks for the work before routine work.",
         }
@@ -252,6 +280,13 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         self.submitter, self.owner = submitter, owner
         site_choices(self.fields["submitter_site"], submitter, stored and stored.submitter_site_id)
         contact_choices(self.fields["veterinarian"], submitter, stored and stored.veterinarian_id)
+        # The submitter's and the owner organization's premises: on a correction, the owner
+        # stored now (a newly chosen owner's premises are offered once the owner is saved).
+        premises_choices(
+            self.fields["collection_premises"],
+            [submitter, owner if owner is not None else (stored and stored.owner)],
+            stored and stored.collection_premises_id,
+        )
         bill_to = self.fields["bill_to"]
         bill_to.queryset = Client.objects.filter(is_active=True) | Client.objects.filter(
             pk=stored.bill_to_id if stored else None

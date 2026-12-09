@@ -53,7 +53,13 @@ from .permissions import (
     require_numbering_admin,
     require_receiver,
 )
-from .selectors import accession_subjects, search_accessions, with_parties, with_subjects
+from .selectors import (
+    accession_subjects,
+    collection_premises,
+    search_accessions,
+    with_parties,
+    with_subjects,
+)
 from .services import (
     ACCESSION_CHANGED,
     CANCELLED,
@@ -115,6 +121,7 @@ FIELD_LABELS = {
     "veterinarian": "Submitting veterinarian",
     "owner": "Owner or producer organization",
     "bill_to": "Bill to",
+    "collection_premises": "Collection premises",
     "client_reference": "Client's reference",
     "purpose": "Purpose of testing",
     "collected_on": "Collection date",
@@ -138,6 +145,7 @@ def _names(events):
         "owner": "client",
         "bill_to": "client",
         "submitter_site": "site",
+        "collection_premises": "site",
         "veterinarian": "contact",
         "received_by": "user",
     }
@@ -147,12 +155,12 @@ def _names(events):
                 if state.get(name) is not None:
                     ids[kind].add(state[name])
     users = User.objects.filter(pk__in=ids["user"])
+    sites = dict(ClientSite.objects.filter(pk__in=ids["site"]).values_list("pk", "name"))
     return {
         "owner": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
         "bill_to": dict(Client.objects.filter(pk__in=ids["client"]).values_list("pk", "name")),
-        "submitter_site": dict(
-            ClientSite.objects.filter(pk__in=ids["site"]).values_list("pk", "name")
-        ),
+        "submitter_site": sites,
+        "collection_premises": sites,
         "veterinarian": dict(
             ClientContact.objects.filter(pk__in=ids["contact"]).values_list("pk", "name")
         ),
@@ -307,6 +315,7 @@ def accession_detail(request, pk):
             ),
             "accession": accession,
             "subjects": subjects,
+            "premises": collection_premises(accession),
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
             "history": _history(accession),
