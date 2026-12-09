@@ -9,24 +9,26 @@ day before its end (`valid_to`, the first day it no longer applies), and a map w
 first day was withdrawn before it applied and is in use on no day. Adding a map, or moving an end
 later, is refused when another map of the key would then be in use on one of the same days. The
 check reads the key's maps holding the key's lock, a transaction-level advisory lock (KEY_LOCK,
-the key's PostgreSQL hashtext as the second key), because there is no row to lock: a map points
+the key's bucket as the second key), because there is no row to lock: a map points
 at a code, not at a record, and may be added before the record exists. The database repeats the
 check under the same lock (migration 0001), so two people saving overlapping maps at once are
 decided one after the other and the second is refused.
 
-Ends. An end is today or later, by the laboratory's day (`today`), never earlier: what a map
-answered for a day already past stays as it was. An end moves only while it has not been reached
-and is never removed. A map added with both days in the past (loading the laboratory's earlier
-maps) is accepted: it adds an answer, it rewrites none. The database, which has only the UTC date,
-refuses the same conservatively, up to a day earlier (migration 0001); this module is the exact
-rule and turns that refusal into a message.
+Ends. An end given to a saved map, or moved, is today or later, by the laboratory's day
+(`today`), never earlier: a map is not ended on a day already past. An end moves only while it has
+not been reached and is never removed. A new map may have both days in the past (loading the
+laboratory's earlier maps): it adds an answer for those days. A correction of a map's code,
+display text, release or note applies to every day it is in use, days already past included: it
+puts right a mistake. To change the code from a later day only, end the map and add another.
+The database, which has only the UTC date, refuses the same ends conservatively, up to a day
+earlier (migration 0001); this module is the exact rule and turns that refusal into a message.
 
 Lock order, the same in every change of this app: (1) the acting account
-(accounts.acting.hold_actor); (2) the keys' advisory locks, in ascending order of their lock key,
-each once; (3) the map rows changed, FOR UPDATE, ascending id. Nothing of animals or catalog is
-locked: the local record is not read to decide anything. The import (terminology.importing) takes
-(1) and every key of its file at (2) before its first row, so the rows' own changes take nothing
-out of order.
+(accounts.acting.hold_actor); (2) the advisory locks of the keys' buckets (at most KEY_BUCKETS),
+in ascending order, each once; (3) the map rows changed, FOR UPDATE, ascending id. Nothing of
+animals or catalog is locked: the local record is not read to decide anything. The import
+(terminology.importing) takes (1) and the buckets of every key of its file at (2) before its first
+row, so the rows' own changes take nothing out of order.
 
 The checks read under the key's lock, which is sound only when each statement sees what the
 previous holder committed: every change refuses at an isolation stricter than READ COMMITTED (the
@@ -54,11 +56,14 @@ from .models import CODE_MAX, DISPLAY_MAX, NOTE_MAX, RELEASE_MAX, SYSTEM_MAX, Co
 from .permissions import require_map_keeper
 
 # The advisory lock namespace of the map keys (PostgreSQL's two-key form; accounts.acting and the
-# other apps use 19553 to 19561). The second key is hashtext(KEY_SQL) of the map's key, computed by
-# PostgreSQL so the services and the database's trigger agree; two keys that share a hash only wait
-# for each other.
+# other apps use 19553 to 19561). The second key is the key's bucket: the low bits of PostgreSQL's
+# hashtext of (kind, local code, lower-cased system), so the services and the database's trigger
+# compute the same one. A fixed number of buckets bounds the locks one transaction holds whatever
+# a file's size (advisory locks share the server's lock table); keys of one bucket only wait for
+# each other.
 KEY_LOCK = 19580
-KEY_SQL = "hashtext({kind} || '|' || {code} || '|' || lower({system}))"
+KEY_BUCKETS = 16
+KEY_SQL = f"(hashtext({{kind}} || '|' || {{code}} || '|' || lower({{system}})) & {KEY_BUCKETS - 1})"
 
 # Systems the forms suggest. A system typed with other capitals or spacing is saved as written
 # here; any other system is saved as the laboratory writes it.
@@ -75,7 +80,7 @@ OVERLAP = (
     "first, or choose other days."
 )
 ENDS_BEFORE = "The end must be after the first day in use."
-END_PAST = "An end is today or later: what a map answered for a day already past stays as it was."
+END_PAST = "An end is today or later: a map is not ended on a day already past."
 END_BEFORE_START = "The end cannot be before the first day in use ({day})."
 ALREADY_ENDED = "This map has ended. Its end no longer changes."
 END_REMOVED = "An end, once given, is never removed."
@@ -165,9 +170,10 @@ def _held_keeper(actor):
 
 
 def hold_keys(keys):
-    """Step 2: the advisory locks of these map keys, (kind, local code, system) each, in
-    ascending order of their lock key, each once, until the transaction ends. A lock this
-    transaction holds already is taken again without waiting."""
+    """Step 2: the advisory locks of the buckets of these map keys, (kind, local code, system)
+    each, in ascending order, each once, until the transaction ends: never more than KEY_BUCKETS
+    locks, however many keys. A lock this transaction holds already is taken again without
+    waiting."""
     if not connection.in_atomic_block:
         raise RuntimeError("A map key is locked for a transaction; open one first.")
     keys = list(keys)

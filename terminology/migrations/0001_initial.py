@@ -7,21 +7,28 @@ whatever path makes the change (a save, queryset.update, raw SQL):
   demonstration value, and who added it when, never change. Its code, display text, release and
   note can be corrected. Its end, once given, is never removed. No map is ever deleted: ending is
   the only way one stops applying.
-- What a map answered for a day already past is not rewritten. The database has no laboratory
-  clock. It reads the UTC date, (now() AT TIME ZONE 'UTC')::date, which no session's time zone
+- An end is not given or moved to a day already past, and an end reached no longer moves (a
+  correction of the code, display text, release or note applies to every day the map is in use,
+  and is not refused here). The database has no laboratory clock. It reads the UTC date, (now() AT TIME ZONE 'UTC')::date, which no session's time zone
   moves and which is within one day of any laboratory's day, and refuses conservatively: an end
   moved to earlier than the UTC date - 1, and any change to an end on the UTC date + 1 or earlier
   (it may already have been reached in the laboratory's zone). terminology.services is the exact
-  rule. A map added with both days past is accepted: it adds an answer and rewrites none.
+  rule. A new map with both days past is accepted: it adds an answer for those days.
 - At most one map of a record and a code system (capitals ignored) is in use on any day. The check
-  takes the key's advisory lock first (namespace 19580, hashtext of kind, local code and the
-  lower-cased system), as terminology.services does, so two such maps saved at the same time are
-  decided one after the other and the second is refused. It reads under that lock, which is sound
+  takes the advisory lock of the key's bucket first (namespace 19580, the low four bits of the
+  hashtext of kind, local code and the lower-cased system: one of 16, services.KEY_BUCKETS), as
+  terminology.services does, so two such maps saved at the same time are decided one after the
+  other and the second is refused. It reads under that lock, which is sound
   only when each statement sees what the previous holder committed, so it refuses at an isolation
   stricter than READ COMMITTED.
 
 The function is this migration's own (terminology_codemap_*). reset_demo, and the test runner's
 flush, empty the table with TRUNCATE, which fires no trigger.
+
+Raw SQL is not an application path. An UPDATE of a map's end written by hand takes the row's lock
+and then, in this trigger, its bucket's lock: the opposite order to terminology.services, which
+takes the bucket first. Such an UPDATE run while the application changes the same map can
+deadlock; PostgreSQL then cancels one of the two, and nothing is saved by it.
 
 Unapplying this migration drops the table and its rules, so it is refused while any map, or any
 audit event of a map or of a map import, exists (REFUSE_WHILE_KEPT, the last operation, so on the
@@ -74,8 +81,8 @@ BEGIN
                 USING ERRCODE = 'check_violation';
         END IF;
         IF NEW.valid_to < utc_day - 1 THEN
-            RAISE EXCEPTION 'A code map''s end is not set earlier than yesterday: what it '
-                'answered for a day already past is not rewritten.'
+            RAISE EXCEPTION 'A code map''s end is not set earlier than yesterday: a map is '
+                'not ended on a day already past.'
                 USING ERRCODE = 'check_violation';
         END IF;
     END IF;
@@ -87,7 +94,7 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
     PERFORM pg_advisory_xact_lock(
-        19580, hashtext(NEW.local_kind || '|' || NEW.local_code || '|' || lower(NEW.system))
+        19580, hashtext(NEW.local_kind || '|' || NEW.local_code || '|' || lower(NEW.system)) & 15
     );
     IF (NEW.valid_to IS NULL OR NEW.valid_to > NEW.valid_from) AND EXISTS (
         SELECT 1 FROM terminology_codemap AS m

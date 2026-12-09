@@ -53,6 +53,10 @@ LISTED_KINDS = tuple(kind for kind in LocalKind if kind != LocalKind.ORGANISM)
 
 KIND_REFUSED = "Choose a kind of record from the list."
 CODE_REQUIRED = "Give the record's local code."
+NOT_ASCII = (
+    "Codes use the letters A to Z, digits, hyphens and underscores only: this one has another "
+    "character."
+)
 
 
 def _part(text):
@@ -106,10 +110,14 @@ def clean_kind(kind):
 def clean_local_code(kind, text):
     """The local code typed for a record of `kind`, with spaces around it and around the slash
     removed and letters in capitals; a ValidationError on `local_code` saying the expected form
-    when it is not one."""
+    when it is not one. Text with any character outside ASCII is refused before capitals are
+    made: str.upper() turns some of them into ASCII letters (long s to S, sharp s to SS), which
+    would save a code other than the one typed."""
     kind = clean_kind(kind)
     if not isinstance(text, str):
         raise ValidationError({"local_code": CODE_REQUIRED})
+    if not text.isascii():
+        raise ValidationError({"local_code": NOT_ASCII})
     text = text.strip().upper()
     if not text:
         raise ValidationError({"local_code": CODE_REQUIRED})

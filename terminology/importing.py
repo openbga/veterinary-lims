@@ -18,9 +18,10 @@ never a server error. Cells are text: one that looks like a spreadsheet formula 
 stored and shown as the text it is and never evaluated. The file's name and path are not read and
 the file is not kept: the summary event records its SHA-256 and the counts, not the rows.
 
-Locks, in the app's order (terminology.services): the acting account, then the advisory lock of
-every key the file names, in ascending order, before the first row is written. Each row's own
-change then takes nothing new.
+Locks, in the app's order (terminology.services): the acting account, then the advisory locks of
+the buckets of every key the file names (never more than services.KEY_BUCKETS), in ascending
+order, before the first row is written. Each row's own change then takes nothing new. A database
+error (the server busy or out of a resource) rolls the whole file back and is a message.
 """
 
 import base64
@@ -39,6 +40,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, connection, transaction
 
 from accounts.acting import holding
+from catalog.contention import CONTENTION
 from core.models import AuditEvent
 
 from . import services
@@ -53,6 +55,9 @@ SUMMARY_TYPE = "terminology.import"
 TOKEN_SALT = "terminology.import.preview"
 TOKEN_MAX_AGE = 24 * 60 * 60  # seconds: a preview older than a day is read again
 SHOWN_MAX = 40  # characters of a cell repeated in a message
+NAMES_SHOWN = 5  # names a message lists before "and N more"
+MAX_COLUMNS = 30  # cells in a row; a code map file has nine columns
+MAX_CELL = 2000  # characters in a cell; the longest field, the note, takes 1000
 
 logger = logging.getLogger(__name__)
 
@@ -110,11 +115,34 @@ STALE = (
 )
 NOTHING_NEW = "Nothing to import: every row is already in the code maps. Nothing was changed."
 ROW_ERRORS = "The file has {count} refused row(s) or problem(s). Nothing was imported."
+DATABASE_FAILED = (
+    "The database could not take this file just now. Nothing was imported. Try again in a few "
+    "minutes, and report it if it happens again."
+)
 
 
 def shown(text):
     """A cell as a message repeats it: at most SHOWN_MAX characters. Pages escape it."""
     return text if len(text) <= SHOWN_MAX else text[: SHOWN_MAX - 1] + "…"
+
+
+def listed(names):
+    """Names as a message lists them: the first NAMES_SHOWN, each shortened, then "and N more"."""
+    names = list(names)
+    text = ", ".join(shown(name) for name in names[:NAMES_SHOWN])
+    if len(names) > NAMES_SHOWN:
+        text += f" and {len(names) - NAMES_SHOWN} more"
+    return text
+
+
+def _too_wide(cells):
+    """A message when a row has more cells than MAX_COLUMNS or a cell longer than MAX_CELL."""
+    if len(cells) > MAX_COLUMNS:
+        return f"{len(cells)} cells; a code map file has at most {MAX_COLUMNS}."
+    longest = max((len(cell) for cell in cells), default=0)
+    if longest > MAX_CELL:
+        return f"a cell of {longest} characters; a cell has at most {MAX_CELL}."
+    return ""
 
 
 @dataclass
@@ -301,13 +329,17 @@ def parse(data):
     if header is None:
         preview.file_errors.append("The file is empty.")
         return preview
+    if problem := _too_wide(header):
+        preview.file_errors.append(f"Line 1: the header has {problem}")
+        return preview
     names = [name.strip().lower() for name in header]
-    unknown = [shown(name) for name in names if name not in NAMES]
-    duplicate = sorted({name for name in names if names.count(name) > 1 and name in NAMES})
-    missing = [name for name in REQUIRED if name not in names]
+    counted = Counter(names)
+    unknown = [name for name in counted if name not in NAMES]
+    duplicate = sorted(name for name in NAMES if counted[name] > 1)
+    missing = [name for name in REQUIRED if name not in counted]
     if unknown:
         preview.file_errors.append(
-            f"Line 1: unknown column(s) {', '.join(unknown)}. Allowed: {', '.join(NAMES)}."
+            f"Line 1: unknown column(s) {listed(unknown)}. Allowed: {', '.join(NAMES)}."
         )
     if duplicate:
         preview.file_errors.append(f"Line 1: column(s) named twice: {', '.join(duplicate)}.")
@@ -326,7 +358,9 @@ def parse(data):
                 preview.file_errors.append(f"More than {MAX_ROWS} rows. Split the file.")
                 break
             row = Row(start, {})
-            if len(cells) != len(names):
+            if problem := _too_wide(cells):
+                row.errors.append(f"The row has {problem}")
+            elif len(cells) != len(names):
                 row.errors.append(f"Expected {len(names)} cells, found {len(cells)}.")
             else:
                 row.values = {name: cell.strip() for name, cell in zip(names, cells, strict=True)}
@@ -399,6 +433,10 @@ def _apply(actor, preview):
     return state
 
 
+def _contention(exc):
+    return getattr(exc.__cause__, "sqlstate", None) in CONTENTION
+
+
 def _token(actor, preview, state):
     """The preview's claim, signed: the account it was drawn for, the file and what it saw."""
     return signing.dumps(
@@ -412,15 +450,26 @@ def preview_file(*, actor, data):
     require_map_keeper(actor)
     if not isinstance(data, bytes):
         raise TypeError("The file is read as bytes.")
-    with transaction.atomic():
-        with holding(actor) as current:
-            if current is None:
-                raise PermissionDenied("Your role does not permit this action.")
-            require_map_keeper(current)
-            preview = parse(data)
-            if not preview.file_errors:
-                preview.token = _token(current, preview, _apply(current, preview))
-        transaction.set_rollback(True)
+    try:
+        with transaction.atomic():
+            with holding(actor) as current:
+                if current is None:
+                    raise PermissionDenied("Your role does not permit this action.")
+                require_map_keeper(current)
+                preview = parse(data)
+                if not preview.file_errors:
+                    preview.token = _token(current, preview, _apply(current, preview))
+            transaction.set_rollback(True)
+    except DatabaseError as exc:
+        # Rolled back to before the preview: a busy or failing database is a message, not a
+        # server error. A deadlock or serialization failure goes to the page, which answers that
+        # another change was saved at the same moment.
+        if _contention(exc):
+            raise
+        logger.exception("Code map import: the preview failed in the database")
+        return Preview(
+            sha256=hashlib.sha256(data).hexdigest(), size=len(data), file_errors=[DATABASE_FAILED]
+        )
     return preview
 
 
@@ -437,6 +486,17 @@ def commit_file(*, actor, data, token):
         claim = signing.loads(token, salt=TOKEN_SALT, max_age=TOKEN_MAX_AGE)
     except signing.BadSignature, TypeError:
         raise ValidationError(STALE) from None
+    try:
+        return _commit(actor, data, claim)
+    except DatabaseError as exc:
+        # Rolled back: nothing of the file is kept. Contention goes to the page, as above.
+        if _contention(exc):
+            raise
+        logger.exception("Code map import: the import failed in the database")
+        raise ValidationError(DATABASE_FAILED) from None
+
+
+def _commit(actor, data, claim):
     with transaction.atomic():
         with holding(actor) as current:
             if current is None:

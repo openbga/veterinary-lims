@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 from .local_codes import LISTED_KINDS, LocalRecord, local_key, local_records
 from .models import CodeMap, LocalKind
@@ -63,17 +64,21 @@ def code_for_record(record, *, system, on):
 def systems_in_use():
     """The code systems the laboratory's maps name, each once (the first spelling saved), by
     name."""
-    seen = {}
-    for system in CodeMap.objects.order_by("pk").values_list("system", flat=True):
-        seen.setdefault(system.casefold(), system)
-    return sorted(seen.values(), key=str.casefold)
+    first_spellings = (
+        CodeMap.objects.annotate(system_key=Lower("system"))
+        .order_by("system_key", "pk")
+        .distinct("system_key")
+        .values_list("system_key", "system")
+    )
+    return sorted((system for _, system in first_spellings), key=str.casefold)
 
 
 @dataclass(frozen=True)
 class Unmapped:
     record: LocalRecord
     # "no_code": a breed without a code, which cannot be mapped until it has one;
-    # "ended": every map it had has ended; "never": it has had none.
+    # "ended": every map it had in use has ended; "never": none was ever in use (withdrawn ones
+    # before they applied do not count).
     why: str
 
 
@@ -90,9 +95,12 @@ def unmapped(local_kind, *, system, include_retired=False, day=None):
     day = _on(day) if day is not None else today()
     maps = same_system(CodeMap.objects.filter(local_kind=kind), system_name(system))
     rows = list(maps.values_list("local_code", "valid_from", "valid_to"))
-    # In use on the day or starting later, and in use on some day at all (not withdrawn).
-    current = {code for code, start, end in rows if end is None or (end > day and end > start)}
-    earlier = {code for code, _, _ in rows}
+    # A map withdrawn before it applied (its end is its first day) was in use on no day: a record
+    # whose only maps were withdrawn has never been mapped.
+    applied = [(code, end) for code, start, end in rows if end is None or end > start]
+    # In use on the day or starting later.
+    current = {code for code, end in applied if end is None or end > day}
+    earlier = {code for code, _ in applied}
     found = []
     for record in local_records(kind, include_retired=include_retired):
         if not record.local_code:

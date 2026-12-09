@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -85,10 +85,13 @@ def _refine(queryset, cleaned):
             queryset = queryset.filter(
                 Q(valid_to__isnull=True) | Q(valid_to__gt=day), valid_from__lte=day
             )
-        elif status == "scheduled":
-            queryset = queryset.filter(valid_from__gt=day)
+        # As services.status: a map whose end is its first day was withdrawn before it applied
+        # and is ended ("Never in use"), whatever the day.
+        withdrawn = Q(valid_to__lte=F("valid_from"))
+        if status == "scheduled":
+            queryset = queryset.filter(valid_from__gt=day).exclude(withdrawn)
         elif status == "ended":
-            queryset = queryset.filter(valid_to__lte=day)
+            queryset = queryset.filter(Q(valid_to__lte=day) | withdrawn)
     return queryset
 
 
@@ -349,7 +352,14 @@ def _import_page(request, *, form, preview=None, commit_form=None, status=200):
 
 
 def _previewed(request, data, form):
-    preview = importing.preview_file(actor=request.user, data=data)
+    try:
+        preview = importing.preview_file(actor=request.user, data=data)
+    except DatabaseError as exc:
+        # importing turns every other database error into a message; contention arrives here.
+        if getattr(exc.__cause__, "sqlstate", None) not in CONTENTION:
+            raise
+        messages.error(request, CHANGED_MEANWHILE)
+        return _import_page(request, form=form)
     commit_form = None
     if preview.ok and preview.counts["created"]:
         commit_form = CommitForm(
