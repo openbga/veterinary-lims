@@ -115,9 +115,8 @@ def search_identifiers(text, *, system=None, kind=None):
     characters) finds none, whatever is chosen with it. Current ones always first, then ended
     ones, each part by system and value or by whatever order a list asks for
     (ExternalIdentifier.current_first)."""
-    typed = (text or "").strip()
-    key = search_key(typed)
-    if (typed and not key) or (not typed and system is None):
+    key = search_key(text)
+    if not key and (text or system is None):
         return ExternalIdentifier.current_first.none()
     queryset = ExternalIdentifier.current_first.all()
     if key:

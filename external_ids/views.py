@@ -222,15 +222,15 @@ def identifier_panel(record, roles):
 FIND_COLUMNS = {"value": "key", "system": "system__name", "kind": "kind"}
 
 
-def _found(queryset, cleaned):
-    return search_identifiers(
-        cleaned.get("q") or "", system=cleaned.get("system"), kind=cleaned.get("kind") or None
-    )
-
-
 @login_required
 def find(request):
     require_staff(request.user)
+    # The grid trims its search text. Only a genuinely empty input opens a system's inventory.
+    query = request.GET.get("q", "")
+
+    def found(queryset, cleaned):
+        return search_identifiers(query, system=cleaned["system"], kind=cleaned["kind"] or None)
+
     return list_response(
         request,
         queryset=ExternalIdentifier.objects.none(),
@@ -243,7 +243,8 @@ def find(request):
         title="Find by identifier",
         placeholder="Identifier as another system writes it",
         inline=("system", "kind"),
-        refine=_found,
+        refine=found,
+        extra={"q": query, "searched": bool(query or request.GET.get("system"))},
     )
 
 

@@ -116,11 +116,11 @@
       "items": [
         {
           "label": "Type an identifier to search",
-          "description": "Shown before any search. The page lists nothing until the Search box has text with something to compare, or a system is chosen with nothing typed, which lists all of that system's numbers."
+          "description": "Shown when Search is empty and no system is selected, even if you chose a record kind. Type part of an identifier or select a system to see its numbers."
         },
         {
           "label": "No identifiers match",
-          "description": "Nothing carries or carried an identifier containing the text. Check it as the other system writes it, or clear the system and record filters."
+          "description": "No identifier matches your search or the selected filters. Spaces, tabs or invisible characters alone find nothing. To list a system's numbers, clear Search completely and choose the system."
         },
         {
           "label": "Invalid filter",
@@ -145,6 +145,7 @@
     "external_ids/selectors.py",
     "external_ids/templates/external_ids/find.html",
     "external_ids/templates/external_ids/_record_link.html",
-    "templates/includes/grid_toolbar.html"
+    "templates/includes/grid_toolbar.html",
+    "external_ids/tests/test_verify2_external_identifiers.py"
   ]
 }

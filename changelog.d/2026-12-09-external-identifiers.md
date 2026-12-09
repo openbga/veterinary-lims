@@ -17,7 +17,9 @@ earlier value; an ended number stays listed and can then be given to the right r
 accession and its specimens take no new number. Laboratory supervisors keep the systems under
 Reference data, External systems, retired rather than deleted. The Accessions and Animals lists find
 a record by such a number, and the External identifiers page finds accessions, animals and
-specimens. These are separate from an animal's own identifiers such as microchips and ear tags.
+specimens. Choose a system and leave Search empty to list its numbers. A search containing only
+spaces finds nothing. Choosing only a record kind prompts you to enter an identifier.
+These are separate from an animal's own identifiers such as microchips and ear tags.
 Nothing is fetched from the other systems. Every staff role reads them; portal accounts see none.
 
 ## Technical notes
