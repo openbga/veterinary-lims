@@ -191,6 +191,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
         "manages client organizations": True,
@@ -198,6 +199,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": False,
     }
     assert seed_demo.seeded_reach("demo_technologist") == {
         "manages client organizations": False,
@@ -205,6 +207,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": False,
         "records specimens": True,
+        "keeps turnaround settings": False,
     }
     for name in ("demo_pathologist", "demo_billing"):
         assert seed_demo.seeded_reach(name) == {
@@ -213,6 +216,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
             "records animals": False,
             "receives accessions": False,
             "records specimens": False,
+            "keeps turnaround settings": False,
         }
     assert seed_demo.seeded_reach("demo_client_farm") == {
         "organizations": {"EXDAIRY"},
