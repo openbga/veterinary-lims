@@ -40,7 +40,7 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
       {% if specimen.parent_id %}
       {% fact label="Kind" value=specimen.get_kind_display %}
       {% fact label="Date made" %}<time datetime="{{ specimen.made_on|date:'Y-m-d' }}">{{ specimen.made_on|date:"Y-m-d" }}</time>{% endfact %}
-      {% fact label="Receipt decision of source" %}{% include "accessions/_decision.html" with specimen=lineage.received plain=True only %} on <a class="vr-id" href="{% url 'accessions:specimen-detail' lineage.received.pk %}">{{ lineage.received.code }}</a>{% endfact %}
+      {% fact label="Receipt decision of source" %}{% include "accessions/_decision.html" with specimen=lineage.received plain=True only %} on <a class="vr-id" href="{% url 'accessions:specimen-detail' lineage.received.pk %}">{{ lineage.received.display_code }}</a>{% endfact %}
       {% else %}
       {% fact label="Containers" value=specimen.containers %}
       {% fact label="Collection date" %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">(the accession's)</span>{% endif %}{% endfact %}

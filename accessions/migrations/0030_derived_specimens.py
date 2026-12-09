@@ -80,11 +80,15 @@ BEGIN
     ELSE
         -- The parent must already exist. Combined with an immutable parent link this excludes
         -- self-parenting and cycles even in bulk inserts with deferred foreign keys.
-        SELECT accession_id, subject_id, parent_id, decision, code INTO parent_row
+        SELECT accession_id, subject_id, parent_id, decision, code, is_demonstration INTO parent_row
         FROM accessions_specimen WHERE id = NEW.parent_id FOR SHARE;
         IF NOT FOUND OR parent_row.accession_id IS DISTINCT FROM NEW.accession_id
             OR parent_row.subject_id IS DISTINCT FROM NEW.subject_id THEN
             RAISE EXCEPTION 'A derived specimen belongs to its parent''s accession and animal.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.is_demonstration IS DISTINCT FROM parent_row.is_demonstration THEN
+            RAISE EXCEPTION 'A derived specimen inherits its parent''s demonstration mark.'
                 USING ERRCODE = 'check_violation';
         END IF;
         IF parent_row.parent_id IS NULL AND parent_row.decision NOT IN ('accepted', 'deviation') THEN

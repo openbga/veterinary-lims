@@ -111,6 +111,15 @@ def test_parent_and_child_keep_the_same_animal_within_a_multi_animal_accession(
             Specimen.objects.filter(pk=row.pk).update(subject_id=second.pk)
 
 
+@pytest.mark.parametrize("marked", [True, False])
+def test_database_requires_parent_demonstration_mark_at_every_depth(add, marked):
+    parent = add(decision="accepted", is_demonstration=marked)
+    for _ in range(2):
+        with pytest.raises(IntegrityError, match="demonstration mark"), transaction.atomic():
+            child(parent, is_demonstration=not marked)
+        parent = child(parent, is_demonstration=marked)
+
+
 def test_parent_decision_cannot_invalidate_a_child_and_its_descendants(specimen, leaked):
     child(child(specimen))
     with pytest.raises(IntegrityError, match="stay accepted"), transaction.atomic():

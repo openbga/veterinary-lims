@@ -218,7 +218,7 @@ def _specimen_history(specimen, parent):
         detail = None
         if event.action == "specimen.added":
             decision = _value("decision", after.get("decision"))
-            detail = f"{after.get('code')}: {decision}."
+            detail = f"{specimen.display_code}: {decision}."
         elif event.action == "specimen.derived":
             detail = (
                 f"{_value('kind', after.get('kind'))} of {parent.display_code}, made "
@@ -263,7 +263,8 @@ def specimen_add(request, pk):
         )
         if specimen is not None:
             messages.success(
-                request, f"Specimen {specimen.code} recorded: {specimen.get_decision_display()}."
+                request,
+                f"Specimen {specimen.display_code} recorded: {specimen.get_decision_display()}.",
             )
             # The accession's page itself, not its panel's fragment: the dialog opened from that
             # page reloads it only for another address.
@@ -353,7 +354,7 @@ def specimen_decide(request, pk):
     if not specimen.is_pending and request.method != "POST":
         messages.error(request, DECIDED)
         return redirect(record_url)
-    code = specimen.code
+    code = specimen.display_code
     form = DecideForm(
         request.POST if request.method == "POST" else None, accession=accession, specimen=specimen
     )
@@ -402,7 +403,7 @@ def specimen_correct(request, pk):
     if accession.is_cancelled:
         messages.error(request, CANCELLED)
         return redirect(record_url)
-    code = specimen.code
+    code = specimen.display_code
     form = CorrectSpecimenForm(
         request.POST if request.method == "POST" else None, accession=accession, specimen=specimen
     )

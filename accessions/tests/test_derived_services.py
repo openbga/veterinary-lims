@@ -220,6 +220,18 @@ def test_unchanged_or_blank_correction_refused_and_retired_held_type_can_stay(cs
 
 
 @pytest.mark.django_db
+def test_demonstration_flag_is_typed_at_receipt_and_cannot_be_overridden_on_a_child(
+    cs, add, specimen, serum
+):
+    # Ruled (Q2): only the received specimen accepts a demonstration flag.
+    with pytest.raises(ValidationError, match="Give yes or no"):
+        add(is_demonstration="yes")
+    with pytest.raises(TypeError, match="is_demonstration"):
+        derive(cs, specimen, serum, is_demonstration=True)
+    assert not Specimen.objects.filter(parent=specimen).exists()
+
+
+@pytest.mark.django_db
 def test_a_type_rename_refuses_even_a_preselected_held_type(cs, specimen, serum):
     child = derive(cs, specimen, serum)
     serum.name = "Serum portion"
@@ -239,7 +251,6 @@ def test_a_type_rename_refuses_even_a_preselected_held_type(cs, specimen, serum)
         ("kind", "other"),
         ("made_on", None),
         ("made_on", timezone.now()),
-        ("is_demonstration", "yes"),
         ("specimen_type", "1"),
         ("type_shown", None),
     ],

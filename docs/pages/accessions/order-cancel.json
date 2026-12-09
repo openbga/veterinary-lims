@@ -33,7 +33,7 @@
       "items": [
         {
           "label": "Cancel order (legend)",
-          "description": "Check the test code and specimen identifier before cancelling. A derived specimen has its own orders, and cancelling one leaves its parent's orders alone. Seeded derived specimens carry a demonstration label."
+          "description": "Check the test code and specimen identifier before cancelling. A derived specimen has its own orders, and cancelling one leaves its parent's orders alone. Demonstration specimens are labelled beside their identifiers."
         },
         {
           "label": "Reason for cancelling",

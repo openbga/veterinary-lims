@@ -15,10 +15,14 @@ The specimen page links to its ancestors and children. The accession groups each
 Receipt conditions and any deviation stay on the received specimen. Staff can order tests on each
 derived specimen using its own type and the animal's species. Corrections require a reason.
 
+The Orders panel and the worklist’s Specimen sort use numeric specimen identifiers. Specimens
+created by the demonstration seed and preparations made from them carry a demonstration label.
+
 ## Technical notes
 
 Run `manage.py migrate` before starting the updated application. Migration
 `accessions.0030_derived_specimens` extends the specimen table. Existing specimens keep their
-identifiers, decisions, orders and history. Reversal requires an empty accessions app and no
+identifiers, decisions, orders and history. An existing demonstration gets the specimen labels
+at its next reset. Reversal requires an empty accessions app and no
 accession history. Report code can use
 `accessions.specimen_selectors.specimens_with_lineage(accession)` for print order.

@@ -71,11 +71,14 @@ def seed_previous_release(target, monkeypatch):
         subject,
         specimen_type,
         type_shown,
+        is_demonstration,
         reason_shown=None,
         collected_shown=None,
         rejection_reason=None,
         **values,
     ):
+        # Ruled (Q1): the old release had no column for the mark supplied by today’s seed.
+        assert is_demonstration is True
         number = Accession.objects.values_list("number", flat=True).get(pk=accession_id)
         place = historical_specimen.objects.filter(accession_id=accession_id).count() + 1
         decided = values.get("decision", "pending") != "pending"
@@ -200,8 +203,10 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     seed_demo()
     assert rows(*historical_models, TestRevision, AuditEvent) == before
     assert not OrderedTest.objects.exists()
+    assert not Specimen.objects.filter(is_demonstration=True).exists()
 
     reset_demo()
+    assert not Specimen.objects.filter(is_demonstration=False).exists()
     assert demo.is_sealed(Lab.objects.get())
     orders = list(OrderedTest.objects.select_related("specimen", "test", "test_revision"))
     # Ruled (derived-specimens): the fresh seed adds one order on a derived specimen.

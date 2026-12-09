@@ -71,6 +71,17 @@ def test_seed_records_siblings_and_nested_specimen_once_and_marks_them_where_sho
         assert response.status_code == 200
         assert f"{nested.code} (demonstration)" in response.content.decode(), view
 
+    client.force_login(root.created_by)
+    for view, row in (
+        ("specimen-detail", root),
+        ("specimen-correct", root),
+        ("specimen-decide", Specimen.objects.get(decision="pending")),
+    ):
+        page = client.get(reverse(f"accessions:{view}", args=[row.pk]))
+        assert page.status_code == 200
+        assert row.display_code in page.content.decode()
+        assert f">{row.code}<" not in page.content.decode()
+
     snapshot = list(derived.order_by("pk").values())
     counts = (AuditEvent.objects.count(), OrderedTest.objects.count())
     seed()

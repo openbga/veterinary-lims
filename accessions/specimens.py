@@ -547,6 +547,7 @@ def add_specimen(
     containers=1,
     collected_on=None,
     container_problems=(),
+    is_demonstration=False,
     **decision,
 ):
     """Record a specimen of one of the accession's animals (`subject`, a Subject of the accession
@@ -583,6 +584,7 @@ def add_specimen(
         _check_collection_shown(accession, details["collected_on"], collected_shown)
         subject = _subject_of(accession, details["subject"])
         specimen = Specimen(
+            is_demonstration=_flag(is_demonstration, "is_demonstration"),
             accession=accession,
             subject=subject,
             containers=details["containers"],
@@ -604,7 +606,12 @@ def add_specimen(
         specimen.sequence = (last or 0) + 1
         specimen.code = format_specimen_code(accession.number, specimen.sequence)
         save_unique(specimen)
-        record_event(actor=current, action="specimen.added", obj=specimen, after=audited(specimen))
+        record_event(
+            actor=current,
+            action="specimen.added",
+            obj=specimen,
+            after={**audited(specimen), "is_demonstration": specimen.is_demonstration},
+        )
         return specimen
 
 
@@ -752,12 +759,17 @@ def follow_accession_correction(*, actor, accession, before, reason):
     late = (
         Specimen.objects.filter(accession_id=accession.pk, collected_on__gt=received)
         .order_by("sequence")
-        .values_list("code", "collected_on")
+        .only("code", "collected_on", "is_demonstration")
         .first()
     )
     if late is not None:
-        code, day = late
-        raise ValidationError({"received_at": RECEIPT_BEFORE_SPECIMEN.format(code=code, day=day)})
+        raise ValidationError(
+            {
+                "received_at": RECEIPT_BEFORE_SPECIMEN.format(
+                    code=late.display_code, day=late.collected_on
+                )
+            }
+        )
     if received > laboratory_date(before.received_at):
         earlier = (
             Specimen.objects.filter(accession=accession, made_on__lt=received)

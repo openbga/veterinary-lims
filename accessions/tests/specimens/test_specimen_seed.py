@@ -34,6 +34,7 @@ def test_the_seed_records_specimens_of_every_decision(seeded):
     assert Specimen.objects.values("specimen_type").distinct().count() >= 5
     for specimen in received.select_related("accession"):
         assert specimen.code == f"{specimen.accession.number}-{specimen.sequence}"
+        assert specimen.is_demonstration
         assert not specimen.accession.is_cancelled
     rejected = Specimen.objects.get(decision=Decision.REJECTED)
     assert rejected_specimens(rejected.accession_id).get().rejection_reason.code == "LEAKED"

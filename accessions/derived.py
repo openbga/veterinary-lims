@@ -82,7 +82,6 @@ def add_derived_specimen(
     type_shown,
     kind,
     made_on,
-    is_demonstration=False,
 ):
     """Record the next child of a parent at the revision shown, with its own type, kind and day."""
     specimens._held(actor, require_specimen_recorder)
@@ -95,7 +94,7 @@ def add_derived_specimen(
         if not parent.is_testable:
             raise ValidationError(PARENT_INELIGIBLE)
         specimen = Specimen(
-            is_demonstration=specimens._flag(is_demonstration, "is_demonstration"),
+            is_demonstration=parent.is_demonstration,
             accession=accession,
             parent=parent,
             subject=parent.subject,

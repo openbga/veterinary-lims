@@ -24,7 +24,6 @@ def _aliquot(actor, parent, made_on):
                 specimen_type=parent.specimen_type_id,
                 type_shown=parent.specimen_type.name,
                 made_on=made_on,
-                is_demonstration=True,
             )
     except ValidationError:
         return None

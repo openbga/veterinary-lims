@@ -7,7 +7,7 @@ from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen, correct_derived_specimen
 from accessions.order_selectors import accession_orders
 from accessions.specimen_models import DerivedKind
-from accessions.specimen_selectors import specimens_with_lineage
+from accessions.specimen_selectors import deviation_statements, specimens_with_lineage
 
 from .order_fixtures import place
 
@@ -16,7 +16,7 @@ pytest_plugins = ["accessions.tests.order_fixtures"]
 
 @pytest.fixture
 def derive(cs, serum):
-    def make(parent, kind=DerivedKind.ALIQUOT, *, demonstration=False):
+    def make(parent, kind=DerivedKind.ALIQUOT):
         return add_derived_specimen(
             actor=cs,
             parent_id=parent.pk,
@@ -25,7 +25,6 @@ def derive(cs, serum):
             made_on=laboratory_today(),
             specimen_type=serum,
             type_shown=serum.name,
-            is_demonstration=demonstration,
         )
 
     return make
@@ -74,13 +73,16 @@ def test_report_lineage_reads_one_accession_in_numeric_tree_order(
 def test_pages_name_sources_direct_children_and_the_receipt_decision(
     client, cs, accession, add, derive, serum, edta, django_assert_max_num_queries
 ):
+    # Ruled (Q2): the demonstration mark starts at receipt and follows this branch.
     root = add(
+        is_demonstration=True,
         decision="deviation",
         deviation="Small sample.",
         report_statement="Volume may affect repeat measurements.",
     )
-    child = derive(root, DerivedKind.BLOCK, demonstration=True)
+    child = derive(root, DerivedKind.BLOCK)
     leaf = derive(child, DerivedKind.SLIDE)
+    assert child.is_demonstration and leaf.is_demonstration
     corrected = correct_derived_specimen(
         actor=cs,
         specimen_id=leaf.pk,
@@ -101,6 +103,8 @@ def test_pages_name_sources_direct_children_and_the_receipt_decision(
     assert detail.status_code == 200
     page = detail.content.decode()
     assert detail.context["lineage"].ancestors == (root, child)
+    received = detail.context["lineage"].received
+    assert dict(deviation_statements(accession))[received.code] == root.report_statement
     assert f'href="{root_url}"' in page and f'href="{child_url}"' in page
     assert child.display_code in page and "Accepted with a deviation" in page
     assert "Receipt decision of source" in page
