@@ -1,0 +1,182 @@
+{
+  "id": "terminology-map-import",
+  "routes": [
+    "terminology:map-import"
+  ],
+  "title": "Import code maps",
+  "purpose": "Add many code maps at once from a CSV file the laboratory prepares, after a preview that names every refused row.",
+  "summary": "Add many maps from a CSV file. A preview names every refused row with its reasons, and then every row is imported or none. Only Laboratory supervisors and Administrators can import.",
+  "tasks": [
+    {
+      "title": "Import maps from a file",
+      "steps": [
+        "Select [[Download a blank file]] and fill in one row per map, then save it as CSV UTF-8.",
+        "Under [[CSV file]] choose the file and select [[Preview]].",
+        "Read the preview. When it says Ready, select [[Import maps]]."
+      ]
+    },
+    {
+      "title": "Fix a file that was refused",
+      "steps": [
+        "Read the [[Rows refused]] or [[File refused]] notice: each refused row is listed first with its line and reasons.",
+        "Correct the file, choose it again under [[Choose another file]] and select [[Preview]]."
+      ]
+    },
+    {
+      "title": "Check what a file would do without saving",
+      "steps": [
+        "Choose the file and select [[Preview]]. Nothing is saved until you select [[Import maps]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can import; the server refuses other roles. The product ships no codes: the file holds codes the laboratory may use under its own licences.",
+    "All rows or none: one refused row means nothing is imported. A row that matches a map already kept is left as it is.",
+    "The file is read, not kept. The history keeps its SHA-256 checksum and the counts. A cell that looks like a formula is kept as text and never evaluated.",
+    "A file is at most 1024 KiB and 2000 rows. Split a larger one.",
+    "If the maps of the file's records change after the preview, or the preview is a day old, the import is refused: preview the file again."
+  ],
+  "sections": [
+    {
+      "title": "Choosing and previewing the file",
+      "items": [
+        {
+          "label": "CSV file",
+          "description": "A CSV file with a header row, saved as CSV UTF-8 (a byte-order mark is accepted; UTF-16 with its byte-order mark is read too). At most 1024 KiB and 2000 rows. The file's name and path are not read. A file in another encoding, with NUL characters, empty, with a header but no rows, larger than the limit, with more than 2000 rows or not well-formed CSV is refused with a message, and nothing is imported."
+        },
+        {
+          "label": "Download a blank file",
+          "description": "Downloads a CSV file with the header row. Laboratory supervisors and Administrators only, like the page."
+        },
+        {
+          "label": "Preview",
+          "description": "Reads the file and shows what the import would do, row by row, without saving anything. It runs the same checks as adding a map by hand, including the overlap rule."
+        },
+        {
+          "label": "Import maps",
+          "description": "Shown only when the preview has at least one map to add and no refused row. Reads the file again and adds every row in one transaction, or none. It returns to the Code maps list with the message that says how many maps were imported and how many rows were already mapped."
+        },
+        {
+          "label": "Choose another file",
+          "description": "After a preview, the file box is offered again under this heading. Cancel returns to the Code maps list."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "paragraphs": [
+        "The first row names the columns. Names are matched ignoring capitals and spaces around them, and in any order. A column that is not listed, named twice or missing (one of the required ones) refuses the file. Spaces around each cell are removed, and blank lines are skipped. The page's Columns panel lists them; examples here use invented codes, such as EX-0001 in the system Example terms."
+      ],
+      "items": [
+        {
+          "label": "kind",
+          "description": "Required. The kind of record: species, breed, specimen_type, test, component, unit, organism or choice_value. Capitals are ignored."
+        },
+        {
+          "label": "local_code",
+          "description": "Required. The laboratory's code of the record. A breed, a test component and a result choice are written with the code they belong to first and a slash: DOG/BEAGLE, CBC/WBC, POS-NEG/POS. Other kinds take a code alone. Lower-case letters are saved as capitals."
+        },
+        {
+          "label": "system",
+          "description": "Required. The external code system, as on the code map pages: LOINC, SNOMED CT and UCUM are saved as listed whatever the capitals; any other system as written, for example Example terms."
+        },
+        {
+          "label": "code",
+          "description": "Required. The code in that system, exactly as the system writes it, for example EX-0001."
+        },
+        {
+          "label": "display",
+          "description": "Optional. The system's display text for the code."
+        },
+        {
+          "label": "release",
+          "description": "Optional. The release or version of the system the code comes from."
+        },
+        {
+          "label": "valid_from",
+          "description": "Required. The first day the map applies, written YYYY-MM-DD. Another form, or a day that is not in the calendar, refuses the row."
+        },
+        {
+          "label": "valid_to",
+          "description": "Optional. The first day the map no longer applies, written YYYY-MM-DD. Leave empty for no end. It must be after valid_from."
+        },
+        {
+          "label": "note",
+          "description": "Optional. Why this code was chosen, or a reference the laboratory keeps."
+        }
+      ]
+    },
+    {
+      "title": "The preview",
+      "items": [
+        {
+          "label": "File refused",
+          "description": "The file as a whole cannot be read: its size, encoding, header (unknown, repeated or missing columns), emptiness, row count or CSV form. The reasons are listed, and nothing is imported."
+        },
+        {
+          "label": "Rows refused",
+          "description": "Says how many rows cannot be imported, so nothing will be. Refused rows are listed first, each with its line number and every reason: a required cell missing, a kind that is not one of the kinds, a local code not in the form its kind needs, a date that is not YYYY-MM-DD, a wrong number of cells, a row repeating an earlier line's record, system and first day (Duplicate of line N), or any refusal of adding a map by hand such as an overlap with a map in use on the same days."
+        },
+        {
+          "label": "Ready",
+          "description": "Says how many maps will be added and how many rows already in the code maps will be left as they are. Nothing is saved until you import."
+        },
+        {
+          "label": "Nothing new",
+          "description": "Every row is already in the code maps. Nothing would change, and there is no Import maps button."
+        },
+        {
+          "label": "File checksum (SHA-256)",
+          "description": "The file's SHA-256 checksum, shown above the table of rows."
+        },
+        {
+          "label": "Line, Result, Kind, Local code, Code system, Code, In use from",
+          "description": "One row per line of the file, as written in it: shown as text, never evaluated. Result is Refused (with reasons), Already mapped or Will be added."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "items": [
+        {
+          "label": "All rows or none",
+          "description": "Every row is added in one transaction. When any row or the file is refused, nothing is imported, and the refused rows are named with their reasons."
+        },
+        {
+          "label": "Rows already mapped",
+          "description": "A row with the same record, system and first day as a map already kept, and the same code, display text, release, end and note, is left as it is and shown as Already mapped. A row with the same record, system and first day but other details is not the same map: it is refused."
+        },
+        {
+          "label": "Nothing is kept of the file",
+          "description": "The file is read and not kept. Each map added is recorded in its history with the reason Imported from a CSV file and the file's SHA-256 checksum, and one summary records the checksum, the file's size and the counts, not the rows."
+        },
+        {
+          "label": "Formula-looking cells",
+          "description": "A cell that begins with =, +, - or @ is kept and shown as the text it is. It is never evaluated, in the preview, in the code maps or when the map's page is shown."
+        },
+        {
+          "label": "Changed since the preview",
+          "description": "The import is refused with The code maps of these records changed since the preview, or the preview is too old if the maps of any record the file names changed after the preview, or the preview is more than a day old. Preview the file again. If every row has become already mapped, the message is Nothing to import: every row is already in the code maps. Nothing was changed."
+        },
+        {
+          "label": "Same rules as adding by hand",
+          "description": "Each row goes through the same checks as the new map form: the overlap rule (at most one map of a record and system in use on any day), the length limits, the refusal of characters that do not print, and the role check on your account as it is when you import. The product ships no codes; the laboratory answers for the codes in its file."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open this page, preview, import and download the blank file. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "terminology/urls.py",
+    "terminology/views.py",
+    "terminology/forms.py",
+    "terminology/importing.py",
+    "terminology/services.py",
+    "terminology/permissions.py",
+    "terminology/templates/terminology/map_import.html",
+    "changelog.d/2026-12-08-code-maps.md"
+  ]
+}

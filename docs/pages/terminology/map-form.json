@@ -1,0 +1,176 @@
+{
+  "id": "terminology-map-form",
+  "routes": [
+    "terminology:map-create",
+    "terminology:map-edit"
+  ],
+  "title": "Code map form",
+  "purpose": "Add a code map, or correct or end one: its code, display text, release, note and the days it is in use.",
+  "summary": "Add a map from a laboratory record to a code in an external code system, or correct or end one. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a map",
+      "steps": [
+        "Choose the [[Kind of record]], enter its [[Local code]] such as DOG/BEAGLE, then the [[Code system]] and the [[Code]].",
+        "Set [[In use from]], add the [[Display text]], [[Release]] and [[Note]] if you keep them, and select [[Add map]]."
+      ]
+    },
+    {
+      "title": "Correct a code, display text, release or note",
+      "steps": [
+        "On the map's page select [[Correct or end]], change the detail and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "End a map",
+      "steps": [
+        "Enter the first day the map no longer applies in [[Ends on]]: today or later.",
+        "Write the [[Reason for change]] and select [[Save changes]]. The end cannot be removed afterward."
+      ]
+    },
+    {
+      "title": "Map a record the unmapped list showed",
+      "steps": [
+        "On [[Not yet mapped]] select [[Map]] on the record's row: the kind, local code and code system are filled in.",
+        "Enter the [[Code]] and select [[Add map]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can open this form; the server refuses other roles. The product ships no codes: enter the ones the laboratory may use under its own licences.",
+    "Write a breed, a test component or a result choice as PARENT/CHILD: DOG/BEAGLE, CBC/WBC, POS-NEG/POS. The record need not exist yet, and the map stays when it is retired.",
+    "At most one map of a record and system is in use on any day. A map that would overlap another is refused, naming it: end that map first, or choose other days.",
+    "What a map points at and its first day never change. To map a record to another code from a later day, end this map and add another. Maps are ended, never deleted.",
+    "An end is today or later and is never removed. A correction needs a reason, and a stale form is refused with your input kept."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The new map form is grouped as Laboratory record, External code, Days in use and Note. The edit form shows the kind of record, the local code, the code system and the first day as text, because they never change, and groups the rest as External code, Days in use (only Ends on), Note and Change record. Spaces before and after the code, display text, release and note are removed before saving.",
+        "Examples use invented codes: the code EX-0001 in the system Example terms. The product ships no codes of any external code system, and the form checks none: the laboratory answers for each code it enters, under its own licence for that system."
+      ],
+      "items": [
+        {
+          "label": "Kind of record",
+          "description": "New map only; required. Species, Breed, Specimen type, Test, Test component, Unit, Organism or Result choice. Organisms have no list yet: a map of one can be kept by code now."
+        },
+        {
+          "label": "Local code",
+          "description": "New map only; required, up to 41 characters. The laboratory's code of the record: capital letters, digits, hyphens and underscores, for example SERUM. A breed, a test component and a result choice are written with the code they belong to first and one slash: DOG/BEAGLE, CBC/WBC, POS-NEG/POS. Other kinds take a code alone. Letters typed in lower case are saved as capitals and spaces around the slash are removed. A different form is refused with a message that says what is expected. The record need not exist, and may be retired."
+        },
+        {
+          "label": "Code system",
+          "description": "New map only; required, up to 120 characters. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps; any other system the laboratory names is accepted, for example Example terms. Spaces around it are removed and runs of spaces become one. LOINC, SNOMED CT and UCUM are saved as listed whatever capitals were typed; any other system is saved as written. Capitals are ignored when systems are compared."
+        },
+        {
+          "label": "Code",
+          "description": "Required, up to 100 characters. The code in that system, exactly as the system writes it: its case and punctuation are kept, for example EX-0001. Control, formatting and line-separator characters (a tab, a line break, a zero-width space) are refused with Remove the characters that do not print, followed by the characters' codes."
+        },
+        {
+          "label": "Display text",
+          "description": "Optional, up to 255 characters. The system's display text for the code, as its release writes it. The same characters are refused as in Code."
+        },
+        {
+          "label": "Release",
+          "description": "Optional, up to 80 characters. The release or version of the system the code comes from. The same characters are refused as in Code."
+        },
+        {
+          "label": "In use from",
+          "description": "New map only; required date, today by default. The first day the map applies; it may be in the future, and it never changes once saved."
+        },
+        {
+          "label": "Ends on",
+          "description": "Optional date. The first day the map no longer applies; leave empty while it has no end. A new map's end must be after its first day (The end must be after the first day in use.). On an existing map the end is today or later, on or after the first day, is never removed, and no longer moves once it is reached: see Rules."
+        },
+        {
+          "label": "Note",
+          "description": "Optional, up to 1000 characters. Why this code was chosen, or a reference the laboratory keeps. Do not put a person's contact details here."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required, up to 1000 characters. Kept with the change in the map's history. Do not put a person's contact details here. Saving without it is refused with A reason is required."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Add map",
+          "description": "On the new map form. Saves, shows the message with the local code, the code and the system followed by mapped, and opens the map's page. The addition is audited with the person and time."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the map's page with the message Changes recorded with their reason. The change is audited with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Code maps list when adding, or to the map's page when editing, without saving."
+        },
+        {
+          "label": "Starting values from Not yet mapped",
+          "description": "The Map link on the list of unmapped records opens the new map form with the kind, local code and code system filled in, and In use from set to today. They are only starting values: the form checks everything again when you save."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the map changed after you opened the form, saving is refused with This code map changed. Reload and review the current record. If saving meets another change being made at the same moment, it is refused with Another change was saved at the same moment, nothing is saved and what you typed is kept; review and save again."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "Both forms keep what you typed when a session limit signs you out, and give it back when you sign in again."
+        },
+        {
+          "label": "History",
+          "description": "The map's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "items": [
+        {
+          "label": "One map in use per day",
+          "description": "At most one map of a record and a code system is in use on any day. A map is in use from its first day until the day before its end. Adding a map, or moving an end later, is refused when another map of the same record and system would then be in use on one of the same days, with a message that names the record, the system and the other map with its code, display text and days: end that map first, or choose other days. Another map from the same first day is also refused (This record already has a map in this system from that day.). The check holds even when two people save at the same moment: the second is refused."
+        },
+        {
+          "label": "Ends",
+          "description": "An end is today or later, by the laboratory's day, so what a map answered for a day already past stays as it was: An end is today or later. It is on or after the first day (an end equal to the first day withdraws the map before it applied; it is then shown as Never in use). An end moves only while it has not been reached, and is never removed: An end, once given, is never removed. A map whose end has been reached refuses a new end with This map has ended. Its end no longer changes. Its code, display text, release and note can still be corrected."
+        },
+        {
+          "label": "Near midnight",
+          "description": "The database keeps the date in UTC, within a day of the laboratory's. An end within a day of it may be refused as possibly already reached, and an end earlier than the database's yesterday is refused: choose a later day, or leave the end as it is."
+        },
+        {
+          "label": "Fixed details",
+          "description": "What a map points at (the kind of record, the local code and the code system) and its first day never change, and the database refuses a change too. End the map and add another."
+        },
+        {
+          "label": "Corrections",
+          "description": "A correction changes the code, display text, release or note for every day the map applies; to change the code from a later day, end the map and add another. A map is never deleted."
+        },
+        {
+          "label": "Demonstration maps",
+          "description": "A map of the public demonstration is marked Demonstration value and uses an invented code system. Its page says so; the form shows the mark on the line that names the map."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "terminology/urls.py",
+    "terminology/views.py",
+    "terminology/forms.py",
+    "terminology/models.py",
+    "terminology/services.py",
+    "terminology/local_codes.py",
+    "terminology/permissions.py",
+    "terminology/templates/terminology/map_form.html",
+    "templates/core/record_form.html",
+    "changelog.d/2026-12-08-code-maps.md"
+  ]
+}

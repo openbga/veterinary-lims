@@ -1,0 +1,103 @@
+{
+  "id": "terminology-unmapped",
+  "routes": [
+    "terminology:unmapped"
+  ],
+  "title": "Not yet mapped",
+  "purpose": "List the laboratory's records of one kind that have no map in a chosen external code system.",
+  "summary": "The laboratory's records of one kind that have no map in a code system you choose, so you can see what a message in that system still needs. Supervisors and Administrators can start a map from a row.",
+  "tasks": [
+    {
+      "title": "List the records with no map in a system",
+      "steps": [
+        "Choose the [[Kind of record]], enter the [[Code system]] and select [[Show records]]."
+      ]
+    },
+    {
+      "title": "Include retired records",
+      "steps": [
+        "Tick [[Include retired records]] and select [[Show records]]."
+      ]
+    },
+    {
+      "title": "Map a record on the list",
+      "steps": [
+        "Select [[Map]] on the record's row: the new map form opens with the kind, local code and system filled in.",
+        "Enter the code and select [[Add map]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role reads this list. Only Laboratory supervisors and Administrators see [[Map]]; the server refuses other roles to add a map. Client portal accounts are refused.",
+    "A record counts as mapped when it has a map in that system in use today or starting later. A record whose maps have all ended is listed, with Every map has ended.",
+    "A breed with no code of its own cannot be mapped: the row says to give the breed a code first. Organisms have no list yet, so they are not offered.",
+    "The product ships no codes of any external code system. The laboratory enters the codes it uses under its own licences for each system, and maps point at records by code, such as DOG/BEAGLE."
+  ],
+  "sections": [
+    {
+      "title": "Choosing what to list",
+      "items": [
+        {
+          "label": "Kind of record",
+          "description": "Required. Species, Breed, Specimen type, Test, Test component, Unit or Result choice. Organism is not offered, because organisms have no list yet."
+        },
+        {
+          "label": "Code system",
+          "description": "Required. The code system to check, for example the one a message needs. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps; any system can be typed. Compared ignoring capitals."
+        },
+        {
+          "label": "Include retired records",
+          "description": "Off by default: only active records are listed. Tick it to list retired records too."
+        },
+        {
+          "label": "Show records",
+          "description": "Shows the list below. The choice is part of the address, so the list can be bookmarked or shared. A kind or system left out shows the form's error and no list."
+        }
+      ]
+    },
+    {
+      "title": "The list",
+      "paragraphs": [
+        "A line above the table repeats the choice: the kind, whether only active records are listed, and the system. The panel's count is the number of records listed. When every record has a map the panel says Every record is mapped. A record is listed when it has no map in the chosen system in use today or starting later, by the laboratory's day; a map withdrawn before it applied does not count."
+      ],
+      "items": [
+        {
+          "label": "Record",
+          "description": "The record's name, as a link to its page. A breed is named with its species, a test component with its test and a result choice with its choice list, in brackets. A breed's link opens its species."
+        },
+        {
+          "label": "Local code",
+          "description": "The code a map would point at (DOG/BEAGLE, CBC/WBC, POS-NEG/POS for breeds, components and result choices), or a dash for a breed that has none."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired: whether the record is offered for new work. A component or result choice counts as retired when its test or choice list is, and a breed when its species is."
+        },
+        {
+          "label": "Maps",
+          "description": "Why the record is listed: Never mapped (it has had no map in this system), Every map has ended, or Give the breed a code before it can be mapped."
+        },
+        {
+          "label": "Map",
+          "description": "Opens the new map form with the kind, local code and code system filled in and In use from set to today. Shown to Laboratory supervisors and Administrators only, and only on a record that has a code."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. Only Laboratory supervisors and Administrators add maps; the server refuses every other role, whatever the page shows. Maps are ended, never deleted, and at most one map of a record and system is in use on any day."
+      ]
+    }
+  ],
+  "sources": [
+    "terminology/urls.py",
+    "terminology/views.py",
+    "terminology/forms.py",
+    "terminology/selectors.py",
+    "terminology/local_codes.py",
+    "terminology/permissions.py",
+    "terminology/templates/terminology/unmapped_list.html",
+    "changelog.d/2026-12-08-code-maps.md"
+  ]
+}

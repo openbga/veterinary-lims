@@ -1,0 +1,183 @@
+{
+  "id": "terminology-map-list",
+  "routes": [
+    "terminology:map-list"
+  ],
+  "title": "Code maps",
+  "purpose": "Find the maps that link the laboratory's records to codes in external code systems, and open one to see its days in use and its history.",
+  "summary": "The links between the laboratory's records and codes in external code systems, with the days each applies. Open one to see its history. Supervisors and Administrators add, correct, end and import maps.",
+  "tasks": [
+    {
+      "title": "Find a map",
+      "steps": [
+        "Type a local code, code, display text or code system in [[Search]] and select [[Apply]].",
+        "Select the local code to open the map's page."
+      ]
+    },
+    {
+      "title": "Show the maps in use today for one kind of record",
+      "steps": [
+        "Set [[Status]] to In use today and [[Kind of record]] to the kind, then select [[Apply]].",
+        "To narrow to one system, select [[More filters]], enter the [[Code system]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a map",
+      "steps": [
+        "Select [[New map]], fill in the form and select [[Add map]]."
+      ]
+    },
+    {
+      "title": "Find the records that have no map yet",
+      "steps": [
+        "Select [[Not yet mapped]], choose a kind of record and a code system, and select [[Show records]].",
+        "Select [[Map]] on a row to start a map for that record."
+      ]
+    },
+    {
+      "title": "Add many maps from a file",
+      "steps": [
+        "Select [[Import]], choose the CSV file and select [[Preview]], then [[Import maps]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role reads the maps. Only Laboratory supervisors and Administrators see [[New map]] and [[Import]]; the server refuses other roles and client portal accounts.",
+    "The product ships no codes of any external code system. The laboratory enters the codes it uses under its own licences for each system.",
+    "A map points at a record by its code: DOG/BEAGLE for a breed, CBC/WBC for a component, POS-NEG/POS for a result choice. It can be added before the record exists and stays when the record is retired.",
+    "A record has at most one map in a system in use on any day. Maps are ended, never deleted, so the list keeps ended maps.",
+    "A map marked [[Demonstration value]] uses an invented code system and is not a code of any real system."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the local code, the code, the display text, the code system or the release, ignoring case."
+        },
+        {
+          "label": "Kind of record",
+          "description": "Shown next to the search: Any kind, or one of Species, Breed, Specimen type, Test, Test component, Unit, Organism and Result choice."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: Any status; In use today (the first day has come and the end, if any, has not); Not yet in use (the first day is later); Ended (the end has been reached). Read against the laboratory's day, not the viewer's."
+        },
+        {
+          "label": "More filters / Code system",
+          "description": "Opens the filter that is not shown next to the search. The code system is compared ignoring capitals; typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps, but any system can be typed. The panel opens by itself when a filter value is invalid."
+        },
+        {
+          "label": "Not yet mapped",
+          "description": "Opens the list of the laboratory's records of one kind that have no map in a chosen code system. Every staff role can open it."
+        },
+        {
+          "label": "Import",
+          "description": "Opens the CSV import. Laboratory supervisors and Administrators only: the button is not shown to other staff roles, and the server refuses their requests too."
+        },
+        {
+          "label": "New map",
+          "description": "Opens the form that adds a map. Laboratory supervisors and Administrators only: not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Map row link",
+          "description": "The local code opens the map's page. The Code maps link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Local code",
+          "description": "The laboratory's code of the record the map points at: the record's own code, or for a breed, a test component and a result choice the code it belongs to first, a slash and its own, such as DOG/BEAGLE, CBC/WBC and POS-NEG/POS. The default sort is local code, ascending. This column is always shown."
+        },
+        {
+          "label": "Kind",
+          "description": "The kind of record. Sortable."
+        },
+        {
+          "label": "Code system",
+          "description": "The external code system, as written when the map was saved. A map of the demonstration shows Demonstration value beside it. Sortable ignoring capitals."
+        },
+        {
+          "label": "Code",
+          "description": "The code in that system, exactly as the system writes it. Sortable."
+        },
+        {
+          "label": "Display text",
+          "description": "The system's display text for the code, or a dash. Sortable. Hidden by default on narrow screens until you show it in Columns."
+        },
+        {
+          "label": "Release",
+          "description": "The release or version of the system the code comes from, or a dash. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "In use from",
+          "description": "The first day the map applies, as year-month-day. Sortable."
+        },
+        {
+          "label": "Ends on",
+          "description": "The first day the map no longer applies, or a dash while it has no end. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Worked out from the days and today's date, not recorded: In use, Not yet in use, Ended, or Never in use for a map whose end is its first day (withdrawn before it applied). Not sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all maps and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching maps, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Local code column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "A line above the list says the product ships no codes of any external terminology: the laboratory enters the codes it uses under its own licences for each code system. setup_lab loads no maps. The public demonstration seeds maps to an invented code system, each marked Demonstration value.",
+        "A record has at most one map in a system in use on any day. Maps are ended, never deleted: ended maps stay in this list. What a map points at (the kind of record, the local code and the code system) and its first day never change once saved. A map points at the record by its code, so it can be added before the record exists and stays when the record is retired.",
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No maps are hidden by an invalid filter. When nothing matches, the list says No code maps match these filters; when the laboratory has none, it says No code maps yet and offers New map to those who may add one."
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. Only Laboratory supervisors and Administrators add, correct, end and import maps; the server refuses every other role, whatever the page shows."
+      ]
+    }
+  ],
+  "sources": [
+    "terminology/urls.py",
+    "terminology/views.py",
+    "terminology/forms.py",
+    "terminology/models.py",
+    "terminology/services.py",
+    "terminology/selectors.py",
+    "terminology/permissions.py",
+    "terminology/seed.py",
+    "terminology/templates/terminology/map_list.html",
+    "core/templatetags/navigation.py",
+    "changelog.d/2026-12-08-code-maps.md"
+  ]
+}

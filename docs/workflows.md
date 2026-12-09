@@ -3,8 +3,8 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, animals, receiving accessions, announcements, account administration and the public
-demonstration.
+catalog, animals, receiving accessions, code maps to external terminologies, announcements, account
+administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -231,6 +231,34 @@ received. Each change is recorded on the accession's page with the values before
 reason; the licence number and the owner's name are recorded as changed, never shown. An
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
+## Code maps to external terminologies
+
+Laboratory supervisors and Administrators keep **Code maps** under **Reference data**; every staff
+role reads them. A map links one of the laboratory's records to a code in an external code system,
+such as LOINC, SNOMED CT, UCUM, a NAHLN value set or another system the laboratory names. The
+product ships no codes of any external code system: the laboratory enters the codes it uses under
+its own licences for each system, and `setup_lab` loads none.
+
+1. Choose **New map**. Pick the **Kind of record** and write its **Local code**: the record's own
+   code, or for a breed, a test component and a result choice the code it belongs to first and a
+   slash (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`). The record need not exist yet, and the map stays
+   when the record is retired.
+2. Give the **Code system**, the **Code** exactly as the system writes it, optionally the **Display
+   text** and **Release**, and the day it is **In use from**. A record has at most one map in a
+   system in use on any day: a map that would overlap another is refused and names it.
+3. To change what a map says, open it and choose **Correct or end**. The code, display text,
+   release and note can be corrected with a reason. What a map points at and its first day never
+   change: to map the record to another code from a later day, give the map an **Ends on** day,
+   today or later, and add another map from that day. An end is never removed, and maps are never
+   deleted.
+4. To add many maps, choose **Import**, download the blank file, fill in one row per map and choose
+   **Preview**. Refused rows are listed first with their reasons; when none is refused, **Import
+   maps** adds every row or none. Rows already mapped are left as they are. The file is read and not
+   kept: the history keeps its SHA-256 checksum and the counts.
+5. **Not yet mapped** lists the records of a kind with no map in a code system, for example the one
+   a message needs, and its **Map** link starts a map for a row.
+
+Each change is recorded on the map's page with the values before and after and the reason.
 
 ## What a portal account sees
 
@@ -294,7 +322,9 @@ one choice value retired, and one test changed after it was added, so its earlie
 Six accessions have been received over the last days: a practice's dog with its owner named, a
 STAT cat, a mixed clinic's submission for the dairy with a heifer recorded on receipt, an agency's
 surveillance submission, and an owner's horse for export received twice, the second cancelled; one
-has a corrected reference in its history. The sign-in page lists the
+has a corrected reference in its history. Fourteen code maps to invented codes in an invented code
+system, each marked **Demonstration value**, show the code maps, one record with an earlier map that
+has ended. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
