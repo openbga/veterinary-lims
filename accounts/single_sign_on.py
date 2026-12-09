@@ -607,6 +607,8 @@ def link(*, actor, pending, found, session_id):
 
     `pending` is the request the owner started after confirming it is them, in this session;
     `session_id` is the session this request is signed in through."""
+    if not isinstance(found, Identity):
+        raise TypeError("found must be the Identity the provider's answer gave.")
     if (
         not isinstance(pending, dict)
         or pending.get("purpose") != LINK
@@ -645,7 +647,6 @@ def link(*, actor, pending, found, session_id):
     return created
 
 
-@sensitive_variables()
 def unlink_own(*, actor, drawn):
     """The owner ends their own link (after confirming it is them). `drawn` is the id of the link
     the page showed: a link changed since is refused. Returns the ended link."""
@@ -664,6 +665,8 @@ def unlink_by_administrator(*, actor, account_id, drawn, reason):
 
     if not isinstance(reason, str) or not reason.strip():
         raise ValidationError("Give a reason.")
+    if isinstance(account_id, bool) or not isinstance(account_id, int):
+        raise ValueError("account_id must be an account's id.")
     with transaction.atomic():
         _writable()
         held = _held(actor)
@@ -677,7 +680,15 @@ def unlink_by_administrator(*, actor, account_id, drawn, reason):
         return _end_link(actor=held, account=account, drawn=drawn, reason=reason.strip())
 
 
+def _link_id(value):
+    """The id of the link a page showed, as a real integer (never a flag, text or anything else)."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValidationError(CHANGED_MEANWHILE)
+    return value
+
+
 def _end_link(*, actor, account, drawn, reason):
+    drawn = _link_id(drawn)
     found = (
         SingleSignOnLink.objects.select_for_update(no_key=True)
         .filter(user_id=account.pk, unlinked_at__isnull=True)
@@ -685,7 +696,7 @@ def _end_link(*, actor, account, drawn, reason):
     )
     if found is None:
         raise ValidationError(NOT_LINKED)
-    if str(found.pk) != str(drawn):
+    if found.pk != drawn:
         raise ValidationError(CHANGED_MEANWHILE)
     before = _link_state(found)
     SingleSignOnLink.objects.filter(pk=found.pk).update(unlinked_at=Now())

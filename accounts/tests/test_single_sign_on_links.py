@@ -575,3 +575,27 @@ def test_reversing_the_migration_is_refused_while_a_link_or_its_history_exists(p
     refused_sql(
         "DELETE FROM accounts_singlesignonlink WHERE id = %s", [link.pk], "cannot be deleted"
     )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_empty_database_reverses_and_reapplies_the_migration_cleanly():
+    assert not SingleSignOnLink.objects.exists()
+    assert not AuditEvent.objects.filter(action__startswith="account.single_sign_on_").exists()
+    executor = MigrationExecutor(connection)
+    latest = executor.loader.graph.leaf_nodes()
+    try:
+        executor.migrate([("accounts", "0003_database_rules")])
+        assert "accounts_singlesignonlink" not in connection.introspection.table_names()
+    finally:
+        MigrationExecutor(connection).migrate(latest)
+    assert "accounts_singlesignonlink" in connection.introspection.table_names()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("drawn", [True, "1", 1.0, None, 0, -3])
+def test_the_link_shown_must_be_a_real_id(provider, staff, drawn):
+    link = SingleSignOnLink.objects.create(user=staff, issuer=provider.issuer, subject=SUBJECT)
+    with pytest.raises(ValidationError, match="changed while this page was open"):
+        sso.unlink_own(actor=staff, drawn=drawn)
+    link.refresh_from_db()
+    assert link.unlinked_at is None
