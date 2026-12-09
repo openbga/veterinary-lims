@@ -11,7 +11,6 @@ These read; they check no role. The caller has checked the reader (accounts.role
 on staff pages). No portal page reads orders in this item.
 """
 
-import datetime
 from typing import NamedTuple
 
 from django.db.models import (
@@ -24,9 +23,11 @@ from django.db.models import (
     IntegerField,
     OuterRef,
     Q,
+    TextField,
     Value,
     When,
 )
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.db.models.functions import TruncDate
 
 from catalog.models import Component, Section, Test
@@ -37,9 +38,13 @@ from .days import laboratory_date, laboratory_today, laboratory_zone
 from .models import Priority, Status
 from .order_models import OPEN_STATUSES, OrderedTest, OrderStatus
 
-# Sorting the worklist by this puts STAT orders first, then routine ones, each oldest received
-# first: a STAT order's key is its receipt moved back a century.
-STAT_AHEAD = datetime.timedelta(days=36525)
+
+class Row(Func):
+    """A PostgreSQL row value, compared field by field: sorting by it sorts by its first field,
+    then its second."""
+
+    function = "ROW"
+    output_field = TextField()
 
 
 def _id(record):
@@ -83,26 +88,36 @@ class DaysBetween(Func):
     output_field = IntegerField()
 
 
+def with_frozen_test(queryset):
+    """`queryset` of orders with the aliases `frozen_name` and `frozen_code` (the test's name and
+    code in the revision ordered, as the pages show them) and `frozen_test`, a key sorting by that
+    name and then code."""
+    return queryset.alias(
+        frozen_name=KeyTextTransform("name", KeyTransform("test", "test_revision__content")),
+        frozen_code=KeyTextTransform("code", KeyTransform("test", "test_revision__content")),
+    ).alias(frozen_test=Row(F("frozen_name"), F("frozen_code")))
+
+
 def open_orders(today=None):
     """Orders a section still has to work (ordered or in progress) on accessions that are not
-    cancelled, each with `queue`, the key that puts STAT first and then the oldest received, and
-    `days_waiting`, the whole days from the laboratory's day of receipt to `today` (the
-    laboratory's today by default), both in the laboratory's zone (accessions.days)."""
+    cancelled, each with `days_waiting`, the whole days from the laboratory's day of receipt to
+    `today` (the laboratory's today by default), both in the laboratory's zone (accessions.days).
+    The alias `queue` sorts STAT before routine, then by receipt, oldest first, whatever the
+    receipt dates; with_frozen_test's aliases are there too."""
     today = today or laboratory_today()
     received_day = TruncDate("accession__received_at", tzinfo=laboratory_zone())
-    return with_order_details(
+    queryset = with_order_details(
         OrderedTest.objects.filter(status__in=OPEN_STATUSES).exclude(
             accession__status=Status.CANCELLED
         )
-    ).annotate(
-        queue=Case(
-            When(
-                priority=Priority.STAT,
-                then=F("accession__received_at") - Value(STAT_AHEAD),
-            ),
-            default=F("accession__received_at"),
-        ),
-        days_waiting=DaysBetween(Value(today, output_field=DateField()), received_day),
+    )
+    return (
+        with_frozen_test(queryset)
+        .alias(
+            urgency=Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1)),
+        )
+        .alias(queue=Row(F("urgency"), F("accession__received_at")))
+        .annotate(days_waiting=DaysBetween(Value(today, output_field=DateField()), received_day))
     )
 
 
@@ -163,12 +178,20 @@ def offered_tests(specimen):
     """The tests an order form offers for `specimen` (with its subject read along): (those the
     catalog offers for the animal's species as copied on the accession and that accept the
     specimen's type, the other active tests that report something, which are ordered only with a
-    reason). Each queryset is by name, with the section and current revision read along."""
-    inside = orderable_tests(
-        species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
-    ).order_by("name", "pk")
+    reason). A test of a retired section takes no new order and is in neither (it is moved to an
+    active section first). Each queryset is by name, with the section and current revision read
+    along."""
+    inside = (
+        orderable_tests(
+            species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
+        )
+        .filter(section__is_active=True)
+        .order_by("name", "pk")
+    )
     outside = (
-        Test.objects.filter(_reporting(), is_active=True, current_revision__isnull=False)
+        Test.objects.filter(
+            _reporting(), is_active=True, current_revision__isnull=False, section__is_active=True
+        )
         .exclude(pk__in=inside.values("pk"))
         .select_related("section", "current_revision")
         .order_by("name", "pk")

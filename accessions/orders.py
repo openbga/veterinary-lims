@@ -14,9 +14,13 @@ components, intervals, reference records):
 3. the specimen FOR SHARE (ordering), or the order FOR UPDATE (cancelling);
 4. the tests ordered, FOR SHARE, ascending id (the catalog's step 2): a change to a test, its
    species, specimen types or components takes the test FOR UPDATE, so it waits for the order or
-   the order reads it as committed. No component, interval or reference record is locked: what an
-   order decides (whether the test applies, its current revision) changes only under the test's
-   lock, and an order may be placed on a specimen whose type or species was retired since.
+   the order reads it as committed;
+5. their sections, FOR SHARE, ascending id (the catalog's step 5, section first): retiring a
+   section takes it FOR UPDATE, so it waits for the order, or the order reads it retired; a test
+   of a retired section takes no new order (it is moved to an active section first).
+No component, interval or other reference record is locked: what an order decides (whether the
+test applies, its current revision) changes only under the test's lock, and an order may be placed
+on a specimen whose type or species was retired since.
 
 An accession's orders are read under its lock: every service that adds or changes an order takes
 that lock first, so the one-open-order rule, the accession's status and a specimen's open orders
@@ -49,7 +53,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from accounts.acting import holding
-from catalog.models import Component, Test
+from catalog.models import Component, Section, Test
 from catalog.selectors import orderable_tests
 from core.audit import record_event
 from core.constraints import save_unique
@@ -86,6 +90,10 @@ NOT_TESTABLE = (
 )
 NO_TESTS = "Choose at least one test."
 TEST_NOT_OFFERED = "{name} is not offered for ordering: it is retired or reports nothing."
+SECTION_RETIRED = (
+    "{name} belongs to a retired section, which takes no new order. Move the test to an active "
+    "section first."
+)
 TEST_CHANGED = (
     "{name} changed in the catalog since the page was shown. Check the choice and save again; "
     "nothing was saved."
@@ -157,10 +165,15 @@ def _choice(value, choices, name, message):
 
 
 def _test_ids(tests):
-    """The tests given, read once: each a Test or its whole-number id, each once, ascending."""
-    if isinstance(tests, (str, bytes, dict)):
+    """The tests given, read once: a collection (not text or a mapping) of Tests or their
+    whole-number ids, each once, ascending."""
+    if isinstance(tests, (str, bytes, dict)) or tests is None:
         raise ValidationError({"tests": "Choose tests from the list."})
-    ids = {_key(test, "tests", Test) for test in tests}
+    try:
+        items = list(tests)
+    except TypeError:
+        raise ValidationError({"tests": "Choose tests from the list."}) from None
+    ids = {_key(test, "tests", Test) for test in items}
     if not ids:
         raise ValidationError({"tests": NO_TESTS})
     return sorted(ids)
@@ -333,6 +346,18 @@ def _held_tests(test_ids, shown, *, species, specimen_type):
         elif test.current_revision.number != shown[pk]:
             errors.append(TEST_CHANGED.format(name=test.name))
         tests.append(test)
+    if errors:
+        raise ValidationError({"tests": errors})
+    # Their sections FOR SHARE, ascending id (the catalog's step 5, after the tests): retiring a
+    # section takes it FOR UPDATE, so it waits for the order, or the order reads it retired.
+    section_ids = sorted({test.section_id for test in tests})
+    share_lock(Section, section_ids)
+    retired = set(
+        Section.objects.filter(pk__in=section_ids, is_active=False).values_list("pk", flat=True)
+    )
+    errors = [
+        SECTION_RETIRED.format(name=test.name) for test in tests if test.section_id in retired
+    ]
     if errors:
         raise ValidationError({"tests": errors})
     # The catalog's one question (catalog.selectors.orderable_tests), asked under the tests' lock.
