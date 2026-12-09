@@ -238,8 +238,8 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             previous_release.setattr(seed, "seed_records", lambda context: None)
             # Rule 26: that release had no code maps either; their seed reads the test catalog.
             previous_release.setattr(terminology_seed, "seed_records", lambda context: None)
-            # The order seed also reads tests, which do not exist until the upgrade below.
-            previous_release.setattr(accession_seed, "seed_orders", lambda ctx, accessions: None)
+            # Accession records use the collection premises column, absent at catalog 0002.
+            previous_release.setattr(accession_seed, "seed_records", lambda ctx: None)
             call_command("seed_demo", verbosity=0)
         references = stored_rows(REFERENCE_MODELS)
         audit = stored_rows((AuditEvent,))
