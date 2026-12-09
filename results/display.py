@@ -4,6 +4,8 @@ Limits and numbers are written from their Decimals without an exponent, with the
 were typed with. An interval whose limits are demonstration values says so wherever it is shown.
 """
 
+from animals.vocabulary import describe_days
+
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
@@ -68,3 +70,13 @@ def judgement_note(values):
     if values.judgement == Judgement.OTHER_UNIT:
         return "The reference interval is in another unit: not compared."
     return ""
+
+
+def judged_age(values, subject):
+    """The age a number was judged at as a person reads it ("10 days"), from the days saved with
+    it; "about ..." when the animal's age is estimated (`subject`, the animal as the accession
+    copied it, has no date of birth); "" for a line without a number or an age."""
+    if values is None or values.value_decimal is None or values.age_days is None:
+        return ""
+    text = describe_days(values.age_days)
+    return text if subject.birth_date is not None else f"about {text}"

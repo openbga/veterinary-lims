@@ -18,7 +18,15 @@ from results import services
 from results.models import Judgement, OrderComment, Result, ResultRevision
 from results.selectors import order_history, order_results, value_authors
 from results.services import Line, ShownClaim, save_results
-from results.tests.conftest import ENTRANTS, NOT_ENTRANTS, as_lines, claim_now, complete, enter
+from results.tests.conftest import (
+    ENTRANTS,
+    NOT_ENTRANTS,
+    as_lines,
+    claim_now,
+    complete,
+    enter,
+    write_comment,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -192,6 +200,61 @@ def test_the_comment_is_written_then_changed_with_a_reason(tech, order):
     assert event.before["text"] == "Sample slightly lipaemic." and event.reason == "Wording."
 
 
+def test_the_comment_is_stored_with_lf_and_compared_after_the_same_normalization(tech, order):
+    write_comment(tech, order, "Line one.\r\nLine two.\rLine three.")
+    comment = OrderComment.objects.get(order=order)
+    assert comment.text == "Line one.\nLine two.\nLine three."
+    with pytest.raises(ValidationError) as exc:
+        write_comment(tech, order, " Line one.\r\nLine two.\r\nLine three.\r\n", reason="Same.")
+    assert services.COMMENT_UNCHANGED in messages(exc)
+    with pytest.raises(ValidationError) as exc:
+        write_comment(tech, order, "", reason="")
+    assert services.COMMENT_REASON_NEEDED in messages(exc)
+    write_comment(tech, order, "", reason="Cleared: the note belongs to another order.")
+    comment.refresh_from_db()
+    assert (comment.text, comment.revision) == ("", 2)
+
+
+def test_the_comment_is_its_own_record_beside_the_results(tech, sup, order):
+    """Writing the comment changes neither the order's revision nor its status; a save against an
+    earlier revision of the comment is refused; a first comment takes no reason."""
+    with pytest.raises(ValidationError) as exc:
+        write_comment(tech, order, "First.", reason="Why not.")
+    assert services.COMMENT_REASON_UNUSED in messages(exc)
+    write_comment(tech, order, "First.")
+    write_comment(sup, order, "Second.", reason="Wording.")
+    order.refresh_from_db()
+    assert (order.revision, order.status) == (1, OrderStatus.ORDERED)
+    with pytest.raises(ValidationError) as exc:
+        services.save_comment(
+            actor=tech, order_id=order.pk, expected_revision=1, text="Mine.", reason="Mine."
+        )
+    assert services.COMMENT_CHANGED in messages(exc)
+    assert OrderComment.objects.get(order=order).text == "Second."
+    cancel(sup, order)
+    with pytest.raises(ValidationError) as exc:
+        write_comment(tech, order, "Late.", reason="Late.")
+    assert services.CANCELLED_ORDER in messages(exc)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"order_id": "1"},
+        {"expected_revision": "0"},
+        {"expected_revision": None},
+        {"text": 5},
+        {"text": None},
+        {"reason": b"x"},
+    ],
+)
+def test_comment_arguments_are_typed(tech, order, bad):
+    values = {"actor": tech, "order_id": order.pk, "expected_revision": 0, "text": "Seen.", **bad}
+    with pytest.raises(ValidationError):
+        services.save_comment(**values)
+    assert not OrderComment.objects.exists()
+
+
 # --- Completion ---------------------------------------------------------------------------------
 
 
@@ -288,7 +351,6 @@ def test_the_claim_is_required_for_a_number_with_a_unit_and_a_choice(tech, order
         {"lines": {1: ("1", "")}},
         {"shown": {"units": {}, "values": {}}},
         {"shown": ShownClaim({"1": 1}, {})},
-        {"comment": 5},
         {"reason": b"x"},
     ],
 )

@@ -53,6 +53,7 @@ FORM_SURFACES = {
     "accessions:order-add": "lg",
     "accessions:order-cancel": "lg",
     "results:enter": "xl",
+    "results:comment": "lg",
     "results:complete": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",

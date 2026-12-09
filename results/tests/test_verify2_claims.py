@@ -8,6 +8,7 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import connections, transaction
 from django.test import Client
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from catalog.choice_lists import update_choice_value
 from catalog.models import ChoiceValue, Component, Unit
@@ -96,78 +97,98 @@ TYPED = "My draft <aliquot> & note."
 def test_retry_uses_the_visible_comment_and_preserves_what_was_edited(
     tech, sup, order, original, typed, colleague_edits
 ):
+    # Ruled (ER-05): the comment left the entry form for its own page, with its own revision. The
+    # entry form cannot change the comment at all: a numeric correction posted from a page drawn
+    # before the colleague's edits saves, and the colleague's comment stands. The comment page
+    # refuses a stale save with what was typed kept in its box (the current comment shown above
+    # it), or, when the person changed nothing they were shown (after normalizing line endings),
+    # with the current comment in the box; a retry then writes only what the person typed.
     enter(tech, order, {"ALB": "4.0"}, comment=original)
     client = Client(enforce_csrf_checks=True)
     client.force_login(tech)
     url = reverse("results:enter", args=[order.pk])
-    data = EntryControls(client.get(url)).submission()
+    entry = EntryControls(client.get(url))
+    assert "comment" not in entry.inputs
+    data = entry.submission()
     alb = field(order, "ALB")
     data[alb] = "4.5"
     data["reason"] = "Correct the synthetic numeric transcription."
     if typed is not None:
-        data["comment"] = typed
+        data["comment"] = typed  # as a page drawn by the earlier form would post it
+    comment_url = reverse("results:comment", args=[order.pk])
+    page = EntryControls(client.get(comment_url))
+    assert page.inputs["text"] == original
+    edited = page.submission()
+    if typed is not None:
+        edited["text"] = typed
+    edited["reason"] = "Correct the aliquot description."
     for edit in colleague_edits:
         enter(sup, order, {}, comment=edit, reason="Correct the aliquot description.")
 
-    refused = submit(client, url, data)
-    assert refused.status_code == 200
-    drawn = EntryControls(refused)
+    saved = submit(client, url, data)
+    assert saved.status_code == 302, saved.context and saved.context["form"].errors
+    assert Result.objects.get(order=order).value_text == "4.5"
     current = OrderComment.objects.get(order=order)
-    assert current.text == colleague_edits[-1]
-    assert current.text == drawn.inputs["comment"]
-    assert parse_claim(drawn.inputs["shown"]).comment == current.revision
-    assert services.COMMENT_CHANGED in refused.context["form"].errors["comment"]
-    assert Result.objects.get(order=order).value_text == "4.0"
-
-    retry = submit(client, url, drawn.submission())
-    assert retry.status_code == 302, retry.context["form"].errors
-    current.refresh_from_db()
     assert (current.text, current.revision, current.written_by) == (
         colleague_edits[-1],
         len(colleague_edits) + 1,
         sup,
     )
-    assert Result.objects.get(order=order).value_text == "4.5"
+
+    refused = submit(client, comment_url, edited)
+    assert refused.status_code == 200
+    assert services.COMMENT_CHANGED in refused.context["form"].non_field_errors()
+    drawn = EntryControls(refused)
+    now = strip_tags(refused.content.decode().split('id="comment-now"', 1)[1].split("</div>")[0])
+    assert (current.text or "No text: the comment was cleared.") in now
+    assert drawn.inputs["expected_revision"] == str(current.revision)
+    current.refresh_from_db()
+    assert (current.text, current.written_by) == (colleague_edits[-1], sup)
+    assert drawn.inputs["text"] == (current.text if typed is None else typed)
+
+    retry = submit(client, comment_url, drawn.submission())
+    current.refresh_from_db()
     if typed is None:
-        assert drawn.note is None, (
-            f"Unedited comment misidentified as the entrant's own: {drawn.note!r}"
+        assert retry.status_code == 200
+        assert services.COMMENT_UNCHANGED in retry.context["form"].non_field_errors()
+        assert (current.text, current.revision, current.written_by) == (
+            colleague_edits[-1],
+            len(colleague_edits) + 1,
+            sup,
         )
-    elif typed:
-        assert drawn.note is not None and typed in drawn.note
     else:
-        assert drawn.note is not None, (
-            "The redraw omits the entrant's attempt to clear the comment."
+        assert retry.status_code == 302, retry.context["form"].errors
+        assert (current.text, current.revision, current.written_by) == (
+            typed,
+            len(colleague_edits) + 2,
+            tech,
         )
 
 
 def test_a_refusal_for_an_absent_comment_claim_cannot_authorize_unseen_text(tech, sup, order):
+    # Ruled (ER-05): the entry form has no comment and no comment claim; a post that still carries
+    # a comment (as the earlier form did) saves its values and leaves the comment as it is.
     enter(tech, order, {"ALB": "4.0"}, comment=ORIGINAL)
     client = Client(enforce_csrf_checks=True)
     client.force_login(tech)
     url = reverse("results:enter", args=[order.pk])
     data = EntryControls(client.get(url)).submission()
-    # Incomplete first submission, unlike the intact-browser cases above. The subsequent
-    # submission is exactly what the server renders after refusing the incomplete claim.
     data["shown"] = " ".join(t for t in data["shown"].split() if not t.startswith("c"))
     data[field(order, "ALB")] = "4.5"
     data["reason"] = "Correct the synthetic numeric transcription."
+    data["comment"] = ORIGINAL
     enter(sup, order, {}, comment=COLLEAGUE, reason="Correct the aliquot description.")
-    refused = submit(client, url, data)
-    assert refused.status_code == 200
-    assert services.COMMENT_SHOWN_MISSING in refused.context["form"].errors["comment"]
-    assert OrderComment.objects.get(order=order).text == COLLEAGUE
-    redraw = EntryControls(refused)
-    retry = submit(client, url, redraw.submission())
+    saved = submit(client, url, data)
+    assert saved.status_code == 302
+    assert Result.objects.get(order=order).value_text == "4.5"
     after = OrderComment.objects.get(order=order)
-    assert (after.text, after.revision) == (COLLEAGUE, 2), (
-        redraw.inputs["comment"],
-        redraw.inputs["shown"],
-        retry.status_code,
-        after.text,
-    )
+    assert (after.text, after.revision, after.written_by) == (COLLEAGUE, 2, sup)
 
 
 def test_unchanged_retry_preserves_the_author_of_a_multiline_service_comment(tech, sup, order):
+    # Ruled (ER-05): the entry form never writes the comment, whatever its line endings; the
+    # comment page compares what the person posted after normalizing them (a browser posts the
+    # LF the service stored as CR LF), so an untouched multiline comment is nothing changed.
     enter(tech, order, {"ALB": "4.0"}, comment=ORIGINAL)
     client = Client(enforce_csrf_checks=True)
     client.force_login(tech)
@@ -178,14 +199,20 @@ def test_unchanged_retry_preserves_the_author_of_a_multiline_service_comment(tec
     latest = "Synthetic aliquot B.\nStored separately."
     enter(sup, order, {}, comment=latest, reason="Record the revised aliquot description.")
 
-    refused = submit(client, url, data)
-    assert refused.status_code == 200
-    drawn = EntryControls(refused)
-    assert drawn.inputs["comment"] == latest
-    assert parse_claim(drawn.inputs["shown"]).comment == 2
-    assert submit(client, url, drawn.submission()).status_code == 302
+    assert submit(client, url, data).status_code == 302
     assert Result.objects.get(order=order).value_text == "4.5"
     saved = OrderComment.objects.get(order=order)
+    assert (saved.text, saved.revision, saved.written_by_id) == (latest, 2, sup.pk)
+
+    comment_url = reverse("results:comment", args=[order.pk])
+    drawn = EntryControls(client.get(comment_url))
+    assert drawn.inputs["text"] == latest
+    posted = drawn.submission()
+    assert "\r\n" in posted["text"]
+    unchanged = submit(client, comment_url, posted)
+    assert unchanged.status_code == 200
+    assert services.COMMENT_UNCHANGED in unchanged.context["form"].non_field_errors()
+    saved.refresh_from_db()
     assert (saved.text, saved.revision, saved.written_by_id) == (latest, 2, sup.pk)
 
 
@@ -198,6 +225,8 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
     shown = claim_now(order)
     pos = value("POS")
     lines = as_lines(order, {"ALB": "4.5", "HW": pos.pk})
+    # Ruled (ER-05): save_results takes no comment, and a comment change no longer moves the
+    # order's revision; the colleague's change that does is a saved result. The comment stands.
     change_unit(sup, grams)
     update_choice_value(
         actor=sup,
@@ -207,7 +236,13 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
         label="Reactive",
         is_active=other_error != "retired-choice",
     )
-    enter(sup, order, {}, comment=COLLEAGUE, reason="Correct the aliquot description.")
+    enter(
+        sup,
+        order,
+        {"NOTE": "Synthetic colleague note."},
+        comment=COLLEAGUE,
+        reason="Correct the aliquot description.",
+    )
     if other_error == "foreign-component":
         foreign = Component.objects.get(test=chem, code="NA")
         lines[foreign.pk] = services.Line("3")
@@ -218,11 +253,11 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
             expected_revision=order.revision,
             lines=lines,
             shown=shown,
-            comment=ORIGINAL,
             reason="Synthetic numeric recheck.",
         )
     assert OrderComment.objects.get(order=order).text == COLLEAGUE
-    assert list(Result.objects.filter(order=order).values_list("value_text", flat=True)) == ["4.0"]
+    assert Result.objects.get(order=order, component__code="ALB").value_text == "4.0"
+    assert not Result.objects.filter(order=order, component__code="HW").exists()
     errors = getattr(caught.value, "message_dict", {NON_FIELD_ERRORS: caught.value.messages})
     unrelated = (
         services.CHOICE_NOT_OFFERED if other_error == "retired-choice" else services.UNKNOWN_LINE
@@ -230,7 +265,6 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
     assert unrelated in caught.value.messages
     expected = {
         NON_FIELD_ERRORS: services.ORDER_CHANGED,
-        "comment": services.COMMENT_CHANGED,
         field(order, "ALB"): services.UNIT_CHANGED.format(symbol="g/dL"),
         field(order, "HW"): services.CHOICE_CHANGED.format(label="Reactive"),
     }
@@ -239,32 +273,32 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
 
 
 def test_each_additional_comment_change_requires_seeing_the_new_editable_value(tech, sup, order):
+    # Ruled (ER-05): on the comment's own page. Each change by a colleague refuses the save again,
+    # shows the comment as it reads now above the box and keeps what the person typed in it; the
+    # page then carries the current revision, and the save that follows writes the typed text.
     enter(tech, order, {"ALB": "4.0"}, comment=ORIGINAL)
     client = Client(enforce_csrf_checks=True)
     client.force_login(tech)
-    url = reverse("results:enter", args=[order.pk])
+    url = reverse("results:comment", args=[order.pk])
     submitted = EntryControls(client.get(url)).submission()
-    submitted[field(order, "ALB")] = "4.5"
-    submitted["reason"] = "Correct the synthetic numeric transcription."
-    submitted["comment"] = TYPED
+    submitted["text"] = TYPED
+    submitted["reason"] = "Correct the aliquot description."
     for revision, current in enumerate([COLLEAGUE, "Synthetic aliquot C."], start=2):
         enter(sup, order, {}, comment=current, reason="Correct the aliquot description.")
         refused = submit(client, url, submitted)
         assert refused.status_code == 200
         drawn = EntryControls(refused)
-        assert drawn.inputs["comment"] == current
-        assert parse_claim(drawn.inputs["shown"]).comment == revision
+        assert drawn.inputs["text"] == TYPED
+        assert drawn.inputs["expected_revision"] == str(revision)
+        now = refused.content.decode().split('id="comment-now"', 1)[1].split("</div>")[0]
+        assert current in strip_tags(now)
         assert OrderComment.objects.get(order=order).revision == revision
-        assert Result.objects.get(order=order).value_text == "4.0"
-        if revision == 2:
-            assert drawn.note and TYPED in drawn.note
-        else:
-            assert drawn.note is None
+        assert OrderComment.objects.get(order=order).text == current
         submitted = drawn.submission()
     assert submit(client, url, submitted).status_code == 302
     saved = OrderComment.objects.get(order=order)
-    assert (saved.text, saved.revision, saved.written_by) == ("Synthetic aliquot C.", 3, sup)
-    assert Result.objects.get(order=order).value_text == "4.5"
+    assert (saved.text, saved.revision, saved.written_by) == (TYPED, 4, tech)
+    assert Result.objects.get(order=order).value_text == "4.0"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -361,4 +395,6 @@ def test_refused_form_holds_comment_unit_and_choice_together(
     assert response.status_code == 200
     assert field(order, "NOTE") in response.context["form"].errors
     assert not Result.objects.filter(order=order).exists()
-    assert compared == [(set(), {mmol.pk}, {unchosen.pk})]
+    # Ruled (ER-05): results entry never writes the comment, so its comparison no longer holds it.
+    comment = OrderComment.objects.get(order_id=order.pk)
+    assert compared == [({comment.pk}, {mmol.pk}, {unchosen.pk})]

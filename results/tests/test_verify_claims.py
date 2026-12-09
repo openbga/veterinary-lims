@@ -42,7 +42,15 @@ def test_service_compares_each_claim_when_another_input_is_invalid(
     pos = value("POS")
     change_unit(sup, grams)
     relabel(sup, pos, "Reactive")
-    enter(sup, order, {}, comment="Sample B.", reason="Correct the sample description.")
+    # Ruled (ER-05): save_results takes no comment, and a comment change no longer moves the
+    # order's revision; the colleague's change that does is a saved result. The comment stands.
+    enter(
+        sup,
+        order,
+        {"NOTE": "Synthetic colleague note."},
+        comment="Sample B.",
+        reason="Correct the sample description.",
+    )
     codes = lines_of(order)
     other_input = as_lines(order, {"ALB": "3", "HW": pos.pk})
     reason = "Rechecked the panel."
@@ -61,15 +69,14 @@ def test_service_compares_each_claim_when_another_input_is_invalid(
             lines=other_input,
             expected_revision=revision,
             shown=shown,
-            comment="Sample A.",
             reason=reason,
         )
     assert OrderComment.objects.get(order=order).text == "Sample B."
-    assert list(Result.objects.filter(order=order).values_list("value_text", flat=True)) == ["3.0"]
+    assert Result.objects.get(order=order, component__code="ALB").value_text == "3.0"
+    assert not Result.objects.filter(order=order, component__code="HW").exists()
     errors = refusal.value.message_dict
     required = {
         NON_FIELD_ERRORS: services.ORDER_CHANGED,
-        "comment": services.COMMENT_CHANGED,
         field(order, "ALB"): services.UNIT_CHANGED.format(symbol="g/dL"),
         field(order, "HW"): services.CHOICE_CHANGED.format(label="Reactive"),
     }
@@ -107,14 +114,17 @@ def test_stale_claims_on_a_form_field_error_are_checked_under_lock(
     assert response.status_code == 200 and not Result.objects.filter(order=order).exists()
     form = response.context["form"]
     assert note in form.errors
-    assert services.COMMENT_CHANGED in form.errors["comment"]
+    # Ruled (ER-05): the entry form has no comment: the "comment" posted is not read, the
+    # colleague's comment stands, and the page shows it as it reads now.
+    assert "comment" not in form.fields
+    assert OrderComment.objects.get(order=order).text == "Sample B."
     assert services.UNIT_CHANGED.format(symbol="g/dL") in form.errors[alb]
     assert services.CHOICE_CHANGED.format(label="Reactive") in form.errors[hw]
     assert "Sample B." in strip_tags(response.content.decode())
+    # Ruled (ER-05): results entry never writes the comment, so it no longer locks it.
     expected = {
         "catalog_unit": "FOR SHARE",
         "catalog_choicevalue": "FOR SHARE",
-        "results_ordercomment": "FOR UPDATE",
     }
     sql = [q["sql"] for q in queries.captured_queries]
     missing = [
@@ -144,12 +154,15 @@ def test_ordinary_retry_does_not_restore_an_untouched_superseded_comment(tech, s
     given["reason"] = "Correct the numeric transcription."
     newer = "Second synthetic aliquot."
     enter(sup, order, {}, comment=newer, reason="Correct the sample identification.")
-    refused = client.post(url, given)
-    assert refused.status_code == 200
-    assert newer in strip_tags(refused.content.decode())
+    # Ruled (ER-05): the entry form never writes the comment, so a page drawn before the
+    # colleague's comment saves its values and the colleague's comment stands; the page drawn
+    # after it shows the newer comment, and resubmitting it unchanged saves nothing.
+    saved = client.post(url, given)
+    assert saved.status_code == 302
     assert OrderComment.objects.get(order=order).text == newer
-    # Resubmit the entire redrawn form without editing any field.
-    retry = client.post(url, submitted(refused))
+    redrawn = client.get(url)
+    assert newer in strip_tags(redrawn.content.decode())
+    retry = client.post(url, submitted(redrawn))
     assert retry.status_code in (200, 302)
     assert OrderComment.objects.get(order=order).text == newer
 

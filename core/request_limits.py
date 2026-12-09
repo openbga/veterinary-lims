@@ -8,7 +8,8 @@ Django's DATA_UPLOAD_MAX_NUMBER_FIELDS is one number for every form. A form whos
 follows its record (an order's result entry: fields per line of its test revision) names, in
 FIELD_LIMITS, a function of the request and the route's keyword arguments giving the most fields
 that record's form posts for that caller: None unless the caller may use the form (a cheap access
-decision on the signed-in account), and never above FIELDS_CAP. For a URL-encoded POST to such a
+decision on the signed-in account, first) and the record takes that form now (an order open for
+entry), and never above FIELDS_CAP. For a URL-encoded POST to such a
 route this middleware reads the form itself in process_view (after authentication, before CSRF's
 own process_view reads it), with that limit when it is the higher; every other request, every
 other caller, and a multipart body keep the setting.

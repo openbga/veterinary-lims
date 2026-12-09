@@ -6,8 +6,9 @@ line of the order's test revision in print order with its value, flag and the re
 it was judged against (or why none), the comment, and the history of every value saved with the
 reasons for changes. Context (results.views.order_page, drawn from one reading): order (with its
 accession, specimen, test and revision), accession, rows (results.views._rows), comment, missing
-(codes of lines with nothing entered), takes_results, can_enter, can_complete, history, crumbs,
-subject, collected_on, age_days, age_text.
+(codes of lines with nothing entered), takes_results, can_enter, can_complete, comment_label (the
+name of the link to the comment's page, shown with can_enter), history, crumbs, subject,
+collected_on, age_days, age_text.
 {% endcomment %}
 {% block title %}Results of {{ order.test_code }} on {{ order.specimen.code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -63,6 +64,7 @@ subject, collected_on, age_days, age_text.
 {% endpanel %}
 
 {% panel title="Comment" heading_id="comment-heading" class="mb-3" %}
+  {% fill actions %}{% if can_enter %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>{% endif %}{% endfill %}
   {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
 {% endpanel %}
 

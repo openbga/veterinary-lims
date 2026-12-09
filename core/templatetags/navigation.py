@@ -109,7 +109,13 @@ STAFF_NAV = (
         "Result entry",
         "results:worklists",
         "pencil-square",
-        ("results:worklist", "results:order", "results:enter", "results:complete"),
+        (
+            "results:worklist",
+            "results:order",
+            "results:enter",
+            "results:comment",
+            "results:complete",
+        ),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(

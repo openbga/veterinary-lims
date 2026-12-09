@@ -372,8 +372,9 @@ class ResultRevision(ValueFields):
 
 
 class OrderComment(models.Model):
-    """The comment on an order, written while its results are entered. One per order; each change
-    is audited with the text before and after."""
+    """The comment on an order, written on its own page with its own revision
+    (results.services.save_comment), never by results entry; its text is stored with LF line
+    endings. One per order; each change is audited with the text before and after."""
 
     order = models.OneToOneField(
         "accessions.OrderedTest",

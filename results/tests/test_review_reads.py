@@ -61,10 +61,12 @@ def test_authors_history_round_trip_and_not_done(
         (1, "", "First aliquot exhausted.", sup.pk, ""),
         (2, "5.50", "", pathologist.pk, "Second aliquot available."),
     ]
+    # Ruled (ER-05): the comment is written on its own page and is not a result: writing it
+    # leaves the order as it is, and results start with the first value saved.
     assert [(e.title, e.actor.pk, e.detail, e.reason) for e in entries if e.revision is None] == [
         ("Comment written", commenter.pk, "First comment.", ""),
-        ("Results started", commenter.pk, "", ""),
         ("Comment changed", commenter.pk, "Second comment.", "Expanded comment."),
+        ("Results started", tech.pk, "", ""),
         ("Marked complete", finisher.pk, "", ""),
     ]
 
@@ -128,17 +130,24 @@ def test_http_audit_records_identify_revisions_without_logging_the_result(
     next_comment = "Synthetic instrument comment two"
     why = "Synthetic repeat observation reason"
     refs = []
-    for actor, text, comment, reason in [
-        (tech, typed, first_comment, ""),
-        (sup, amended, next_comment, why),
-    ]:
+    # Ruled (ER-05): the comment is posted on its own page, with the comment's own revision.
+    comment_refs = []
+    for revision, (actor, text, comment, reason) in enumerate(
+        [(tech, typed, first_comment, ""), (sup, amended, next_comment, why)]
+    ):
         client.force_login(actor)
         response = client.post(
             reverse("results:enter", args=[order.pk]),
-            post_data(order, {"NOTE": text}, comment=comment, reason=reason),
+            post_data(order, {"NOTE": text}, reason=reason),
         )
         assert response.status_code == 302
         refs.append(response.headers["X-Request-ID"])
+        response = client.post(
+            reverse("results:comment", args=[order.pk]),
+            {"expected_revision": revision, "text": comment, "reason": reason},
+        )
+        assert response.status_code == 302
+        comment_refs.append(response.headers["X-Request-ID"])
     result = Result.objects.get(order=order)
     revisions = list(result.revisions.order_by("number"))
     events = list(AuditEvent.objects.filter(object_type="results.result", object_id=str(result.pk)))
@@ -166,6 +175,7 @@ def test_http_audit_records_identify_revisions_without_logging_the_result(
         (first_comment, None, ""),
         (next_comment, first_comment, why),
     ]
+    assert [e.request_ref for e in events] == comment_refs
     assert events[1].after["written_at"] == comment.written_at.isoformat()
     log = "\n".join(r.getMessage() for r in caplog.records)
     assert "method=POST" in log

@@ -18,6 +18,7 @@ from catalog.services import update_unit
 from results import services
 from results.forms import claim_text, parse_claim
 from results.models import OrderComment, Result
+from results.services import ShownClaim
 from results.tests.conftest import ENTRANTS, claim_now, enter
 
 pytestmark = pytest.mark.django_db
@@ -54,12 +55,10 @@ def post_data(order, values=None, **extra):
     shown = " ".join(
         [f"u{pk}.{rev}" for pk, rev in claim.units.items()]
         + [f"v{pk}.{rev}" for pk, rev in claim.values.items()]
-        + [f"c{claim.comment}"]
     )
     data = {
         "expected_revision": OrderedTest.objects.get(pk=order.pk).revision,
         "shown": shown,
-        "comment": "",
         "reason": "",
     }
     ids = lines_of(order)
@@ -116,7 +115,6 @@ def test_entering_through_the_form(client, tech, order, value):
     data = post_data(
         order,
         {"ALB": "31.5", "GLU": "0.50", "RATIO": "", "HW": str(value("POS").pk), "NOTE": "Seen."},
-        comment="Slightly lipaemic.",
     )
     data[f"line-{ids['GLU']}-qualifier"] = "<"
     data[f"line-{ids['RATIO']}-not-done"] = "Insufficient volume."
@@ -127,7 +125,7 @@ def test_entering_through_the_form(client, tech, order, value):
     ratio = Result.objects.get(order=order, component_id=ids["RATIO"])
     assert ratio.not_done_reason == "Insufficient volume."
     page = client.get(reverse("results:order", args=[order.pk])).content.decode()
-    assert "&lt;0.50 mmol/L" in page and "Slightly lipaemic." in page
+    assert "&lt;0.50 mmol/L" in page
     assert "No reference interval matches this animal." in page
     # The form drawn again shows each saved value in its fields.
     drawn = client.get(reverse("results:enter", args=[order.pk])).content.decode()
@@ -202,7 +200,7 @@ def test_a_value_corrected_while_the_page_was_open_is_refused(client, tech, sup,
         {"expected_revision": ""},
         {"shown": "u.x v1.2.3 zz"},
         {"line-999999": "5"},
-        {"comment": "x" * 3000},
+        {"reason": "x" * 3000},
     ],
 )
 def test_a_malformed_post_is_an_ordinary_refusal(client, tech, order, tamper):
@@ -289,22 +287,20 @@ def test_the_worklist_query_count_does_not_grow_with_rows(
     assert len(many.captured_queries) <= len(few.captured_queries)
 
 
-def test_the_claim_text_is_drawn_from_the_records_shown(tech, order, grams, value):
-    assert claim_text([grams], [value("POS")], None) == f"u{grams.pk}.1 v{value('POS').pk}.1 c0"
-    enter(tech, order, {"NOTE": "Clear"}, comment="Synthetic comment.")
-    comment = OrderComment.objects.get(order=order)
-    text = claim_text([grams], [], comment)
-    assert text.endswith(" c1") and parse_claim(text).comment == 1
-    # No comment token, or two that disagree: the claim does not say which comment it showed.
-    assert parse_claim(f"u{grams.pk}.1").comment is None
-    assert parse_claim("c1 c2").comment is None
+def test_the_claim_text_is_drawn_from_the_records_shown(grams, value):
+    pos = value("POS")
+    assert claim_text([grams], [pos]) == f"u{grams.pk}.1 v{pos.pk}.1"
+    # The entry form claims no comment: a token of any other kind (an earlier page's "c1") is
+    # ignored, and a record given two revisions is left out.
+    claim = parse_claim(f"u{grams.pk}.1 c1 v{pos.pk}.1 v{pos.pk}.2")
+    assert claim == ShownClaim(units={grams.pk: 1}, values={})
 
 
 def test_unbounded_claims_are_read_whole():
     """No token cap below what the catalog accepts: a list of any length is claimed whole."""
-    text = " ".join(f"v{pk}.1" for pk in range(1, 5001)) + " c0"
+    text = " ".join(f"v{pk}.1" for pk in range(1, 5001))
     claim = parse_claim(text)
-    assert len(claim.values) == 5000 and claim.comment == 0
+    assert len(claim.values) == 5000
 
 
 def test_a_value_retired_while_the_page_was_open_stays_chosen_and_is_refused(
@@ -352,3 +348,50 @@ def test_the_entry_form_field_limit_follows_its_order_and_no_other_route_changes
     assert client.post(url, urlencode(over), content_type=form).status_code == 400
     complete = reverse("results:complete", args=[order.pk])
     assert client.post(complete, urlencode(padding), content_type=form).status_code == 400
+
+
+def test_the_comment_is_written_and_changed_on_its_own_page(client, tech, order):
+    client.force_login(tech)
+    url = reverse("results:comment", args=[order.pk])
+    page = client.get(url)
+    assert page.status_code == 200 and "reason" not in page.context["form"].fields
+    order_page = reverse("results:order", args=[order.pk])
+    assert "Write a comment" in client.get(order_page).content.decode()
+    response = client.post(url, {"expected_revision": 0, "text": "Slightly lipaemic.\r\nRepeat."})
+    assert response.status_code == 302
+    comment = OrderComment.objects.get(order=order)
+    assert (comment.text, comment.revision) == ("Slightly lipaemic.\nRepeat.", 1)
+    shown = client.get(order_page).content.decode()
+    assert "Slightly lipaemic.<br>Repeat." in shown and "Change the comment" in shown
+    assert (
+        "Slightly lipaemic."
+        in client.get(reverse("results:enter", args=[order.pk])).content.decode()
+    )
+    refused = client.post(url, {"expected_revision": 1, "text": "Lipaemic."})
+    assert refused.status_code == 200
+    assert services.COMMENT_REASON_NEEDED in refused.context["form"].errors["reason"]
+    saved = client.post(url, {"expected_revision": 1, "text": "Lipaemic.", "reason": "Wording."})
+    assert saved.status_code == 302
+    comment.refresh_from_db()
+    assert (comment.text, comment.revision) == ("Lipaemic.", 2)
+    held = OrderedTest.objects.get(pk=order.pk)
+    assert (held.revision, held.status) == (order.revision, OrderStatus.ORDERED)
+
+
+def test_the_comment_page_is_for_those_who_enter_on_an_open_order(client, cs, tech, order):
+    from accessions.tests.order_fixtures import cancel
+
+    url = reverse("results:comment", args=[order.pk])
+    client.force_login(cs)
+    assert client.get(url).status_code == 403
+    assert client.post(url, {"expected_revision": 0, "text": "Seen."}).status_code == 403
+    page = client.get(reverse("results:order", args=[order.pk])).content.decode()
+    assert f'href="{url}"' not in page  # a reader gets no link to the comment's page
+    client.force_login(tech)
+    assert client.get(reverse("results:comment", args=[999999])).status_code == 404
+    cancel(cs, order, reason="Synthetic duplicate order.")
+    assert client.get(url).status_code == 302
+    refused = client.post(url, {"expected_revision": 0, "text": "Late note."})
+    assert refused.status_code == 200
+    assert services.CANCELLED_ORDER in refused.context["form"].non_field_errors()
+    assert not OrderComment.objects.exists()

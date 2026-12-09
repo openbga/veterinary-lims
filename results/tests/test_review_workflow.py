@@ -232,23 +232,16 @@ def test_stale_entry_redraw_shows_the_current_comment_before_inviting_a_retry(
     }
     current_comment = "Repeat on the second tube."
     enter(sup, order, {}, comment=current_comment, reason="Correct the tube identification.")
-    refused = client.post(url, posted)
-    assert refused.status_code == 200
-    assert services.ORDER_CHANGED in refused.context["form"].non_field_errors()
-    # Ruled (ER-05): after a colleague changed the comment, the box holds the comment as it reads
-    # now (the text posted was the one shown, so nothing typed is given beside it).
-    assert refused.context["form"]["comment"].value() == current_comment
+    # Ruled (ER-05): the entry form has no comment and never writes it; the comment has its own
+    # page. The numeric correction saves, the colleague's comment stands, and every page drawn
+    # after it shows the comment as it reads now.
+    saved = client.post(url, posted)
+    assert saved.status_code == 302
+    assert Result.objects.get(order=order).value_text == "4.5"
     assert OrderComment.objects.get(order=order).text == current_comment
-    # The redraw advances the revision. Show the competing text alongside the retained
-    # draft, just as the form shows the current saved value beside each result field.
-    refreshed = Controls(refused).claim()
-    assert refreshed["expected_revision"] != claim["expected_revision"]
-    if current_comment not in strip_tags(refused.content.decode()):
-        retried = client.post(url, {**posted, **refreshed})
-        assert (
-            retried.status_code != 302
-            or OrderComment.objects.get(order=order).text == current_comment
-        ), "The redraw hid the newer comment and its retry restored the earlier text."
+    for page in (url, reverse("results:order", args=[order.pk])):
+        assert current_comment in strip_tags(client.get(page).content.decode())
+    assert 'name="comment"' not in client.get(url).content.decode()
 
 
 @pytest.mark.parametrize("action", ["save", "complete"])

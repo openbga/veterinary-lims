@@ -4,16 +4,21 @@
 Enter an order's results: one section per line of the order's test revision in print order, with
 a value of the line's kind (a number with < or > when it lies beyond what the method measures, a
 choice from its list, or text) or the reason it was not done, and what is saved for it now; then
-the comment and the reason for changing saved values. Context (results.views.enter, drawn from one
+the reason for changing saved values. The order's comment is shown, not entered here: its link
+opens the comment's own page (results.views.comment). Context (results.views.enter, drawn from one
 reading): form (results.forms.EntryForm), order, accession, rows (pairs of a form row and its
-results.views._rows entry), crumbs, cancel_url, submit_label, subject, collected_on, age_days and
-age_text (the age on the collection day), comment_typed (on a page drawn again after another
-person changed the comment: the box holds the comment as it is now, and this is the text the
-person had typed, when they had changed it).
+results.views._rows entry), comment (the OrderComment or None), comment_label (its link's name),
+crumbs, cancel_url, submit_label, subject, collected_on, age_days and age_text (the age on the
+collection day).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
 <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
+<section class="vr-form-section mb-3" aria-labelledby="entry-comment-heading">
+  <h2 class="h6" id="entry-comment-heading">Comment on the order</h2>
+  {% if comment and comment.text %}<p class="mb-1" id="entry-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-1" id="entry-comment">No comment on this order.</p>{% endif %}
+  <p class="vr-muted small mb-0">The comment is saved on its own page, not with these results: <a href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>.</p>
+</section>
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
   {% for entry, shown in rows %}
   <fieldset class="vr-form-section">
@@ -31,9 +36,7 @@ person had typed, when they had changed it).
   </fieldset>
   {% endfor %}
   <fieldset class="vr-form-section">
-    <legend>Comment and reason</legend>
-    {{ form.comment.as_field_group }}
-    {% if comment_typed %}<p class="small" id="comment-typed"><strong>Your text, not saved:</strong> {{ comment_typed }}</p>{% endif %}
+    <legend>Reason</legend>
     {{ form.reason.as_field_group }}
   </fieldset>
   {{ form.expected_revision }}{{ form.shown }}

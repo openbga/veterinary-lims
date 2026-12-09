@@ -1,13 +1,14 @@
-"""Forms of the results pages: entering an order's results, marking it complete, filtering a
-section's entry worklist.
+"""Forms of the results pages: entering an order's results, writing its comment, marking it
+complete, filtering a section's entry worklist.
 
 The entry form has, for each line of the order's test revision in print order, a value field of
 the line's kind (a number with an optional < or >, a choice from the line's list, or text) and a
-"not done" reason; then the order's comment and the reason for changing saved values. A saved line
-is drawn with its value. It carries the order's revision as drawn (`expected_revision`) and a claim
-of what it showed (`shown`): the revision of each unit printed beside a number, of each value
-offered on a choice line and of the order's comment, written "u<id>.<revision>", "v<id>.<revision>"
-and "c<revision>" (c0: no comment). The claim is not a secret and needs no signature: the server
+"not done" reason; then the reason for changing saved values. A saved line is drawn with its value.
+It carries the order's revision as drawn (`expected_revision`) and a claim of what it showed
+(`shown`): the revision of each unit printed beside a number and of each value offered on a choice
+line, written "u<id>.<revision>" and "v<id>.<revision>" (any other token is ignored). The entry
+form never writes the comment: the comment form does (CommentForm), with the comment's own
+revision. The claim is not a secret and needs no signature: the server
 compares it with the records under lock, so a forged claim only takes away the person's own
 protection. Neither the claim nor the form has a limit of its own below what the catalog accepts
 (any number of lines and of values in a list): the request's size bounds them, and the number of
@@ -27,58 +28,62 @@ from core.ids import whole_number
 
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
-from .services import UNKNOWN_LINE, Line, ShownClaim
+from .services import UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
 
 NOT_DONE_HELP = f"Fill in only when the line was not done, instead of a value. {PERSON_NOTE}"
 REASON_HELP = (
-    "Required when a saved value or the comment changes; kept with the change in the order's "
-    f"history. {PERSON_NOTE}"
+    "Required when a saved value changes; kept with the change in the order's history. "
+    f"{PERSON_NOTE}"
 )
-COMMENT_HELP = f"Printed with the order's results. {PERSON_NOTE}"
+COMMENT_HELP = f"Printed with the order's results. Empty clears the comment. {PERSON_NOTE}"
+COMMENT_REASON_HELP = (
+    f"Required to change a saved comment; kept with the earlier text in the order's history. "
+    f"{PERSON_NOTE}"
+)
 
 
 # The most fields an entry form posts per line (value, qualifier, not-done reason), and besides its
-# lines (the CSRF token, expected_revision, shown, comment, reason, with room to spare).
+# lines (the CSRF token, expected_revision, shown, reason, with room to spare).
 FIELDS_PER_LINE = 3
 FIELDS_BESIDE_LINES = 20
 
 
 def posted_fields(request, pk):
     """The most fields the entry form of order `pk` posts, from its test revision's line count
-    (core.request_limits.FIELD_LIMITS, which caps it), for a caller who may enter results; None
-    for any other caller (anonymous, a portal or roleless account: decided before the order is
-    read) and for an order that does not exist."""
+    (core.request_limits.FIELD_LIMITS, which caps it), only while entry is open to this caller on
+    this order now: the account may enter results (decided first, before the order is read: None
+    for an anonymous, portal or roleless caller) and the order takes results (results.services.
+    closure: None for an order or accession cancelled, an order reviewed, a specimen that takes
+    no tests). None, the default budget, for any other request and an order that does not
+    exist."""
     if not can_enter(request.user):
         return None
-    content = (
-        OrderedTest.objects.filter(pk=pk).values_list("test_revision__content", flat=True).first()
+    order = (
+        OrderedTest.objects.select_related("accession", "specimen", "test_revision")
+        .filter(pk=pk)
+        .first()
     )
-    if content is None:
+    if order is None or closure(order) is not None:
         return None
-    return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(content.get("components") or ())
+    return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(
+        order.test_revision.content.get("components") or ()
+    )
 
 
-def claim_text(units, values, comment):
-    """The `shown` claim of the units and choice values drawn (records with pk and revision) and
-    of the comment drawn (an OrderComment or None)."""
+def claim_text(units, values):
+    """The `shown` claim of the units and choice values drawn (records with pk and revision)."""
     tokens = [f"u{unit.pk}.{unit.revision}" for unit in units]
     tokens += [f"v{value.pk}.{value.revision}" for value in values]
-    tokens.append(f"c{comment.revision if comment is not None else 0}")
     return " ".join(tokens)
 
 
 def parse_claim(text):
     """A ShownClaim from posted text; a malformed token, or a record given two revisions, is left
-    out (the service then refuses the line, or the comment, as not saying what it showed)."""
+    out (the service then refuses the line as not saying what it showed)."""
     found = {"u": {}, "v": {}}
     dropped = {"u": set(), "v": set()}
-    comments = set()
     for token in (text or "").split():
         kind, rest = token[:1], token[1:]
-        if kind == "c":
-            revision = whole_number(rest)
-            comments.add(revision)
-            continue
         pk_text, _, revision_text = rest.partition(".")
         pk, revision = whole_number(pk_text), whole_number(revision_text)
         if kind not in found or pk is None or revision is None:
@@ -89,8 +94,7 @@ def parse_claim(text):
     for kind in found:
         for pk in dropped[kind]:
             found[kind].pop(pk, None)
-    comment = next(iter(comments)) if len(comments) == 1 else None
-    return ShownClaim(units=found["u"], values=found["v"], comment=comment)
+    return ShownClaim(units=found["u"], values=found["v"])
 
 
 def places_help(unit_symbol, places):
@@ -107,13 +111,6 @@ def places_help(unit_symbol, places):
 class EntryForm(StyledForm, forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
-    comment = forms.CharField(
-        label="Comment on the order",
-        required=False,
-        max_length=TEXT_MAX,
-        widget=forms.Textarea(attrs={"rows": 3}),
-        help_text=COMMENT_HELP,
-    )
     reason = forms.CharField(
         label="Reason for changing saved values",
         required=False,
@@ -123,11 +120,10 @@ class EntryForm(StyledForm, forms.Form):
     )
     kept_revision = "expected_revision"
 
-    def __init__(self, *args, lines, offered, comment, **kwargs):
+    def __init__(self, *args, lines, offered, **kwargs):
         """`lines`: results.selectors.ResultLine in print order; `offered`: a choice line's
         component id to the ChoiceValues it offers (catalog.selectors.offered_choice_values, and
-        the value just posted for that line); `comment`: the OrderComment or None. All read in the
-        page's one reading."""
+        the value just posted for that line). Both read in the page's one reading."""
         super().__init__(*args, **kwargs)
         self.lines = lines
         self.rows = []
@@ -192,8 +188,6 @@ class EntryForm(StyledForm, forms.Form):
                     "not_done": self[not_done],
                 }
             )
-        if comment is not None:
-            self.initial.setdefault("comment", comment.text)
         for field in self.fields.values():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css)
@@ -225,7 +219,7 @@ class EntryForm(StyledForm, forms.Form):
 
     def raw_values(self):
         """What was posted, as results.services.compare_claims takes it, for a form that did not
-        validate: each line's value and reason as sent, the claim, the revision and the comment."""
+        validate: each line's value and reason as sent, the claim and the revision."""
         data, lines = self.data, {}
         for line in self.lines:
             component = line.component
@@ -242,7 +236,6 @@ class EntryForm(StyledForm, forms.Form):
             "expected_revision": whole_number(data.get("expected_revision") or ""),
             "lines": lines,
             "shown": parse_claim(data.get("shown")),
-            "comment": data.get("comment") or "",
         }
 
     def values(self):
@@ -250,9 +243,50 @@ class EntryForm(StyledForm, forms.Form):
             "expected_revision": self.cleaned_data["expected_revision"],
             "lines": self.service_lines(),
             "shown": parse_claim(self.cleaned_data.get("shown")),
-            "comment": self.cleaned_data.get("comment") or "",
             "reason": self.cleaned_data.get("reason") or "",
         }
+
+
+class CommentText(forms.CharField):
+    """The comment's box: its line endings read as LF before its length is checked (a browser
+    posts a line break as CR LF and counts it as one character), as the service stores them."""
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        return comment_text(value) if isinstance(value, str) else value
+
+
+class CommentForm(StyledForm, forms.Form):
+    """The order's comment, written or changed with a reason (results.services.save_comment). It
+    carries the comment's own revision as drawn (`expected_revision`; 0 before the first), not the
+    order's; a change of the order's results never refuses it, nor it them. The reason is asked
+    only once a comment is saved."""
+
+    kept_revision = "expected_revision"  # accounts.kept: a copy is saved against this revision
+
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput, min_value=0)
+    text = CommentText(
+        label="Comment",
+        required=False,
+        max_length=TEXT_MAX,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text=COMMENT_HELP,
+    )
+    reason = forms.CharField(
+        label="Reason for change",
+        required=False,
+        max_length=TEXT_MAX,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text=COMMENT_REASON_HELP,
+    )
+
+    def __init__(self, *args, comment, **kwargs):
+        """`comment`: the OrderComment, or None before the first, read in the page's reading."""
+        super().__init__(*args, **kwargs)
+        self.initial.setdefault("expected_revision", comment.revision if comment else 0)
+        self.initial.setdefault("text", comment.text if comment else "")
+        if comment is None:
+            del self.fields["reason"]
 
 
 class CompleteForm(StyledForm, forms.Form):

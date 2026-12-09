@@ -2,8 +2,9 @@
 whose autouse ACCESSIONS_TEST_CLOCK=HH:MM clock applies here too, and order_fixtures.py): units, a
 choice list and a test with a numeric line of each kind of unit, a choice line and a text line,
 made through the catalog's own services; an order of it on the clinic's dog's accepted serum
-specimen; and `enter` and `complete`, which save as a page loaded just now would (the order's
-revision and the claim of what it showed read from the database)."""
+specimen; and `enter`, `write_comment` and `complete`, which save as a page loaded just now would
+(the order's revision and the claim of what it showed, or the comment's revision, read from the
+database)."""
 
 import pytest
 
@@ -15,7 +16,14 @@ from catalog.choice_lists import add_choice_value, create_choice_list
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ChoiceValue, ResultKind, Test, Unit
 from catalog.services import create_unit
-from results.services import Line, ShownClaim, complete_order, save_results
+from results.services import (
+    Line,
+    ShownClaim,
+    comment_text,
+    complete_order,
+    save_comment,
+    save_results,
+)
 
 
 @pytest.fixture
@@ -54,10 +62,9 @@ NOT_ENTRANTS = ("client_services", "billing")
 
 
 def claim_now(order):
-    """What an entry page drawn now claims: every unit of the order's lines, every value of
-    their lists and the order's comment, at the revisions the database holds."""
+    """What an entry page drawn now claims: every unit of the order's lines and every value of
+    their lists, at the revisions the database holds."""
     from catalog.revisions import revision_components
-    from results.models import OrderComment
 
     lines = revision_components(OrderedTest.objects.get(pk=order.pk).test_revision)
     unit_ids = [line.unit_id for line in lines if line.unit_id]
@@ -67,10 +74,6 @@ def claim_now(order):
         values=dict(
             ChoiceValue.objects.filter(choice_list_id__in=list_ids).values_list("pk", "revision")
         ),
-        comment=OrderComment.objects.filter(order_id=order.pk)
-        .values_list("revision", flat=True)
-        .first()
-        or 0,
     )
 
 
@@ -91,8 +94,48 @@ def as_lines(order, values):
     return lines
 
 
-def enter(actor, order, values, **kwargs):
-    """Save `values` ({component code: value}) on `order` as a page loaded just now would."""
+def write_comment(actor, order, text, reason=""):
+    """Save the order's comment as its own page loaded just now would (its revision read now)."""
+    from results.models import OrderComment
+
+    held = OrderComment.objects.filter(order_id=order.pk).first()
+    return save_comment(
+        actor=actor,
+        order_id=order.pk,
+        expected_revision=held.revision if held else 0,
+        text=text,
+        reason=reason,
+    )
+
+
+def enter(actor, order, values, comment=None, **kwargs):
+    """Save `values` ({component code: value}) on `order` as a page loaded just now would. With
+    `comment`, the comment is then written on its own page (write_comment): always when no values
+    are given, else when it reads otherwise than the saved one; both or neither, in one
+    transaction, as tests written for one form saving both expect. Results entry never writes the
+    comment, so `reason` goes to each save that changes what is saved: the values when a line
+    given is saved already, the comment once one is written (as given, for a comment alone)."""
+    if comment is not None:
+        from django.db import transaction
+
+        from results.models import OrderComment, Result
+
+        reason = kwargs.pop("reason", "")
+        saved = None
+        with transaction.atomic():
+            if values:
+                held = Result.objects.filter(order_id=order.pk, component__code__in=list(values))
+                given = reason if held.exists() else ""
+                saved = enter(actor, order, values, reason=given, **kwargs)
+            current = OrderComment.objects.filter(order_id=order.pk).first()
+            if (
+                not values
+                or not isinstance(comment, str)
+                or comment_text(comment) != (current.text if current else "")
+            ):
+                given = reason if not values or current is not None else ""
+                write_comment(actor, order, comment, reason=given)
+        return saved
     kwargs.setdefault("shown", claim_now(order))
     return save_results(
         actor=actor,

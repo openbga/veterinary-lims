@@ -36,8 +36,8 @@ from accounts.models import User
 from catalog.models import ChoiceValue, Unit
 from catalog.revisions import revision_components
 
-from .models import OrderComment, Result
-from .services import Line, ShownClaim, complete_order, save_results
+from .models import Result
+from .services import Line, ShownClaim, complete_order, save_comment, save_results
 
 ENTRANT = "demo_technologist"
 REVIEWER_OF_TYPING = "demo_supervisor"
@@ -109,7 +109,7 @@ def _lines(order, values):
             lines[line.component_id] = Line(value=first)
             if unit is not None:
                 claim_units[unit.pk] = unit.revision
-    return lines, ShownClaim(units=claim_units, values=claim_values, comment=0)
+    return lines, ShownClaim(units=claim_units, values=claim_values)
 
 
 def _orders(ctx):
@@ -149,19 +149,19 @@ def _enter(entrant, supervisor, order, values, complete, change):
                 expected_revision=order.revision,
                 lines=lines,
                 shown=shown,
-                comment=COMMENT if order.test_code == "CHEM" else None,
                 demo=True,
             )
+            if order.test_code == "CHEM":
+                save_comment(actor=entrant, order_id=order.pk, expected_revision=0, text=COMMENT)
             if change is not None:
                 code, value = change
                 lines, shown = _lines(order, {code: value})
-                comment = OrderComment.objects.filter(order=order).first()
                 save_results(
                     actor=supervisor,
                     order_id=order.pk,
                     expected_revision=OrderedTest.objects.get(pk=order.pk).revision,
                     lines=lines,
-                    shown=shown._replace(comment=comment.revision if comment else 0),
+                    shown=shown,
                     reason=CHANGED,
                     demo=True,
                 )
