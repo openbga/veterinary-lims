@@ -22,6 +22,7 @@ from clients.models import ClientContact, ClientSite
 
 from .days import laboratory_date
 from .models import Accession
+from .order_seed import seed_orders
 from .services import cancel_accession, correct_accession, receive_accession
 from .specimen_seed import seed_reasons, seed_specimens
 
@@ -197,9 +198,9 @@ def seed_records(ctx):
             expected_revision=twice.revision,
             reason="Demonstration seed: the same submission was received twice; the first is kept",
         )
-    seed_specimens(
-        ctx, {"first": first, "stat": stat, "herd": herd, "survey": survey, "kept": kept}
-    )  # the specimens item
+    named = {"first": first, "stat": stat, "herd": herd, "survey": survey, "kept": kept}
+    seed_specimens(ctx, named)  # the specimens item
+    seed_orders(ctx, named)  # the order tests item
     left_out = [first, stat, herd, survey, kept, twice].count(None)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(
