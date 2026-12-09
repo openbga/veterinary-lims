@@ -18,6 +18,7 @@ from django.db import DatabaseError, OperationalError, connection, connections, 
 from django.db.migrations.executor import MigrationExecutor
 
 from accessions.models import Accession
+from accessions.order_models import OrderedTest
 from accessions.services import cancel_accession
 from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimen_selectors import accession_specimens
@@ -38,6 +39,7 @@ from labels.services import (
 
 WAIT = 15
 
+pytest_plugins = ["accessions.tests.order_fixtures"]
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
@@ -701,3 +703,27 @@ def test_ordinary_operations_at_once_never_deadlock(make_user, receive, rex, cs,
     if LabelSettings.objects.exists():
         revision = LabelSettings.objects.get().revision
         assert AuditEvent.objects.filter(action="labels.size_set").count() == revision - 1
+
+
+@pytest.mark.parametrize("first", ["order", "print"])
+def test_order_and_print_wait_for_each_other_then_both_commit(
+    first, add, accession, cs, tech, chem
+):
+    from accessions.tests.order_fixtures import place
+    from accessions.tests.test_order_concurrency import race as race_order
+
+    specimen = add(decision="accepted")
+    shown = claim_of(accession)
+
+    def order():
+        return place(cs, specimen, chem)
+
+    def print_specimen():
+        return printing(tech, accession, [specimen], shown)
+
+    if first == "order":
+        race_order(order, print_specimen)
+    else:
+        race_order(print_specimen, order)
+    assert OrderedTest.objects.get(specimen=specimen).test_id == chem.pk
+    assert PrintedSpecimen.objects.get(specimen=specimen).label_print.printed_by_id == tech.pk
