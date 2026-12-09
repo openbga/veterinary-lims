@@ -179,6 +179,10 @@
           "description": "Opens the form to record a specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too. The empty state, No specimens yet, offers the same action to those who may use it."
         },
         {
+          "label": "Label prints",
+          "description": "How many times labels have been printed for the specimen. A print of several copies counts once."
+        },
+        {
           "label": "Print labels",
           "description": "Opens the accession's labels page, where you choose specimens and copies and print their labels as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and has at least one specimen. Not shown to other roles; the server refuses their requests too."
         },

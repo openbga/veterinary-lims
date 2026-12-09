@@ -25,7 +25,8 @@
       "title": "Correct a specimen",
       "steps": [
         "Select [[Correct specimen]], change what was recorded wrongly and write the [[Reason for correction]].",
-        "Select [[Save corrections]]. The change and your reason appear in the history."
+        "Select [[Save corrections]]. The change and your reason appear in the history.",
+        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
       ]
     },
     {
@@ -36,15 +37,9 @@
       ]
     },
     {
-      "title": "See what changed and why",
-      "steps": [
-        "Read the history below the panels. Each entry shows who did it, when, the reason and each changed value."
-      ]
-    },
-    {
       "title": "Print the specimen's label",
       "steps": [
-        "Select [[Print labels]], set the copies and select [[Print labels]] again.",
+        "Select [[Print labels]], tick the marked specimen, set the copies and select [[Print labels]] again.",
         "Print the PDF at actual size on the label printer."
       ]
     }
@@ -66,7 +61,7 @@
         },
         {
           "label": "Print labels",
-          "description": "Opens the accession's labels page with this specimen ticked, to print its label as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and the specimen is not rejected, because a rejected specimen takes no label. Not shown to other roles; the server refuses their requests too."
+          "description": "Opens the accession's labels page with this specimen marked and no boxes ticked, to print its label as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and the specimen is not rejected, because a rejected specimen takes no label. Not shown to other roles; the server refuses their requests too."
         },
         {
           "label": "Correct specimen",
@@ -123,6 +118,10 @@
         {
           "label": "Recorded by",
           "description": "The account that recorded the specimen."
+        },
+        {
+          "label": "Label prints",
+          "description": "How many times labels have been printed for the specimen. A print of several copies counts once."
         }
       ]
     },

@@ -23,6 +23,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 from external_ids.views import identifier_panel
+from labels.selectors import print_counts
 
 from .models import Accession
 from .order_views import specimen_order_panel
@@ -121,6 +122,9 @@ def specimen_panel(accession, roles):
     record one."""
     held = roles["user_roles"]
     specimens = list(accession_specimens(accession))
+    counts = print_counts(specimen.pk for specimen in specimens)
+    for specimen in specimens:
+        specimen.label_prints = counts[specimen.pk][0] if specimen.pk in counts else 0
     return {
         "specimens": specimens,
         "can_record_specimens": bool(held.intersection(RECORD_ROLES))
@@ -284,6 +288,7 @@ def specimen_detail(request, pk):
         open_ = not accession.is_cancelled
         context = {
             "page_title": specimen.code,
+            "label_prints": print_counts([specimen.pk]).get(specimen.pk, (0,))[0],
             "specimen": specimen,
             "accession": accession,
             "accession_url": _accession_url(accession),

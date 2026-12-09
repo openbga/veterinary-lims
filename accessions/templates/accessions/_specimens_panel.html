@@ -14,7 +14,7 @@ Context (accessions.specimen_views.specimen_panel, in the page's reading): acces
       <tbody>
         {% for specimen in specimens %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}</a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}</a><div class="small vr-muted">Label prints: {{ specimen.label_prints }}</div></th>
           <td><div>{{ specimen.subject.animal.label }} <span class="vr-muted">{{ specimen.subject.species.common_name }}</span></div></td>
           <td>{{ specimen.specimen_type.name }}</td>
           <td>{{ specimen.containers }}</td>

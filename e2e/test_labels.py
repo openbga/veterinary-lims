@@ -98,6 +98,10 @@ def test_client_services_prints_chosen_specimens_and_the_print_is_recorded(
     page.goto(f"/accessions/{accession.pk}/")
     expect(page.get_by_role("heading", level=1, name=accession.number)).to_be_visible()
     panel = page.get_by_role("region", name=re.compile("^Specimens"))
+    for specimen in (serum, urine):
+        row = panel.get_by_role("row").filter(has_text=specimen.code)
+        expect(row).to_contain_text(f"Label prints: {before[specimen.pk][0]}")
+    expect(page.get_by_role("link", name="Print labels", exact=True)).to_have_count(1)
     panel.get_by_role("link", name="Print labels", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/labels/accessions/{accession.pk}/$"))
     expect(
@@ -238,11 +242,17 @@ def test_a_specimen_that_takes_no_label_has_an_unchecked_disabled_box(page: Page
 def test_print_labels_from_a_specimen_opens_the_labels_page_with_its_row_marked_nothing_ticked(
     page: Page, demo, view: View
 ):
+    from labels.selectors import print_counts
+
     accession = accession_named("CAH-8821")
     serum, urine = specimens_of(accession)
     sign_in(page, "demo_client_services", demo.password)
     page.goto(f"/accessions/specimens/{urine.pk}/")
     expect(page.get_by_role("heading", level=1, name=urine.code)).to_be_visible()
+
+    expect(page.locator("dt").filter(has_text="Label prints").locator("+ dd")).to_have_text(
+        str(print_counts([urine.pk])[urine.pk][0])
+    )
     page.get_by_role("link", name="Print labels", exact=True).click()
     expect(page).to_have_url(
         re.compile(rf"/labels/accessions/{accession.pk}/\?specimen={urine.pk}$")
