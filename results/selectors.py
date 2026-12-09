@@ -9,6 +9,8 @@
   ResultRevision's author, the first entries included; writing the comment is not a value).
 - result_counts(queryset): orders with `entered_count`, the lines that have a result.
 - accession_results(accession): every order of an accession with its lines, as order_results.
+- with_frozen_test(queryset): orders with the test's name and code as ordered (the order
+  worklist's, accessions.order_selectors, once this branch stands on the order tests' review round).
 
 These read; they check no role. The caller has checked the reader (accounts.roles.require_staff
 on staff pages). No portal page reads results in this item.
@@ -16,7 +18,8 @@ on staff pages). No portal page reads results in this item.
 
 from typing import NamedTuple
 
-from django.db.models import Count, IntegerField, OuterRef, Subquery
+from django.db.models import Count, F, Func, IntegerField, OuterRef, Subquery, TextField
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.db.models.functions import Coalesce
 
 from accessions.order_selectors import accession_orders
@@ -24,6 +27,24 @@ from catalog.revisions import revision_components
 from core.models import AuditEvent
 
 from .models import OrderComment, Result, ResultRevision
+
+try:
+    # The order tests' review round (e8f68d1) adds it; this branch's base does not have it yet.
+    from accessions.order_selectors import with_frozen_test
+except ImportError:  # removed with the rebase onto the order tests' head
+
+    class _Row(Func):
+        function = "ROW"
+        output_field = TextField()
+
+    def with_frozen_test(queryset):
+        """`queryset` of orders with the aliases `frozen_name` and `frozen_code` (the test's name
+        and code in the revision ordered, as the pages show them) and `frozen_test`, a key
+        sorting by that name and then code."""
+        test = KeyTransform("test", "test_revision__content")
+        return queryset.alias(
+            frozen_name=KeyTextTransform("name", test), frozen_code=KeyTextTransform("code", test)
+        ).alias(frozen_test=_Row(F("frozen_name"), F("frozen_code")))
 
 
 def _id(record):
@@ -48,21 +69,21 @@ def _lines(order, results):
 
 def order_results(order):
     """The lines of `order` (an OrderedTest with its test revision read along) in print order,
-    each with its Result (its choice, unit and the accounts read along) or None."""
+    each with its Result (its choice, unit and the accounts read along) or None. One query."""
     results = Result.objects.filter(order_id=order.pk).select_related(
-        "choice", "entered_by", "changed_by"
+        "choice", "unit", "entered_by", "changed_by"
     )
     return _lines(order, results)
 
 
 def accession_results(accession):
     """Every order of `accession` (cancelled ones too, as accessions.order_selectors.
-    accession_orders gives them) as (order, lines), lines as order_results. Two queries
-    whatever the number of orders."""
+    accession_orders gives them) as (order, lines), lines as order_results (their choice, unit
+    and accounts read along). Two queries whatever the number of orders and lines."""
     orders = list(accession_orders(accession))
     results = {}
     for result in Result.objects.filter(order__accession_id=_id(accession)).select_related(
-        "choice"
+        "choice", "unit", "entered_by", "changed_by"
     ):
         results.setdefault(result.order_id, []).append(result)
     return [(order, _lines(order, results.get(order.pk, []))) for order in orders]

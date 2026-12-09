@@ -7,7 +7,7 @@ it was judged against (or why none), the comment, and the history of every value
 reasons for changes. Context (results.views.order_page, drawn from one reading): order (with its
 accession, specimen, test and revision), accession, rows (results.views._rows), comment, missing
 (codes of lines with nothing entered), takes_results, can_enter, can_complete, history, crumbs,
-subject, collected_on, age_days.
+subject, collected_on, age_days, age_text.
 {% endcomment %}
 {% block title %}Results of {{ order.test_code }} on {{ order.specimen.code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -35,7 +35,7 @@ subject, collected_on, age_days.
       {% fact label="Species" value=subject.species.common_name %}
       {% fact label="Sex" value=subject.get_sex_display %}
       {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
-      {% fact label="Age at collection" %}{% if age_days is not None %}{{ subject.age_text|default:age_days }}{% if subject.age_estimated %} <span class="vr-muted">(estimated)</span>{% endif %}{% else %}Not known{% endif %}{% endfact %}
+      {% fact label="Age at collection" %}{% firstof age_text "Not known" %}{% endfact %}
       {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
       {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
       {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% endfact %}

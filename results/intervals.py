@@ -37,15 +37,21 @@ class Judged(NamedTuple):
     flag: str
 
 
-def age_days_on(subject, day):
-    """The subject's age in days on `day` from the basis the accession copied, or None."""
-    age = age_at(
+def age_on(subject, day):
+    """The subject's age on `day` from the basis the accession copied (animals.vocabulary.Age:
+    days and whether estimated), or None."""
+    return age_at(
         day,
         birth_date=subject.birth_date,
         estimated_value=subject.estimated_age_value,
         estimated_unit=subject.estimated_age_unit,
         estimated_on=subject.estimated_age_given_on,
     )
+
+
+def age_days_on(subject, day):
+    """The subject's age in days on `day` from the basis the accession copied, or None."""
+    age = age_on(subject, day)
     return None if age is None else age.days
 
 

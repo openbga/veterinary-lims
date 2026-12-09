@@ -16,8 +16,8 @@ from accessions.tests.order_fixtures import place
 from catalog.choice_lists import update_choice_value
 from catalog.services import update_unit
 from results import services
-from results.forms import claim_text
-from results.models import Result
+from results.forms import claim_text, parse_claim
+from results.models import OrderComment, Result
 from results.tests.conftest import ENTRANTS, claim_now, enter
 
 pytestmark = pytest.mark.django_db
@@ -54,6 +54,7 @@ def post_data(order, values=None, **extra):
     shown = " ".join(
         [f"u{pk}.{rev}" for pk, rev in claim.units.items()]
         + [f"v{pk}.{rev}" for pk, rev in claim.values.items()]
+        + [f"c{claim.comment}"]
     )
     data = {
         "expected_revision": OrderedTest.objects.get(pk=order.pk).revision,
@@ -288,9 +289,22 @@ def test_the_worklist_query_count_does_not_grow_with_rows(
     assert len(many.captured_queries) <= len(few.captured_queries)
 
 
-def test_the_claim_text_is_drawn_from_the_records_shown(order, grams, value):
-    text = claim_text([grams], [value("POS")])
-    assert text == f"u{grams.pk}.1 v{value('POS').pk}.1"
+def test_the_claim_text_is_drawn_from_the_records_shown(tech, order, grams, value):
+    assert claim_text([grams], [value("POS")], None) == f"u{grams.pk}.1 v{value('POS').pk}.1 c0"
+    enter(tech, order, {"NOTE": "Clear"}, comment="Synthetic comment.")
+    comment = OrderComment.objects.get(order=order)
+    text = claim_text([grams], [], comment)
+    assert text.endswith(" c1") and parse_claim(text).comment == 1
+    # No comment token, or two that disagree: the claim does not say which comment it showed.
+    assert parse_claim(f"u{grams.pk}.1").comment is None
+    assert parse_claim("c1 c2").comment is None
+
+
+def test_unbounded_claims_are_read_whole():
+    """No token cap below what the catalog accepts: a list of any length is claimed whole."""
+    text = " ".join(f"v{pk}.1" for pk in range(1, 5001)) + " c0"
+    claim = parse_claim(text)
+    assert len(claim.values) == 5000 and claim.comment == 0
 
 
 def test_a_value_retired_while_the_page_was_open_stays_chosen_and_is_refused(
@@ -305,3 +319,28 @@ def test_a_value_retired_while_the_page_was_open_stays_chosen_and_is_refused(
     assert response.status_code == 200 and services.CHOICE_NOT_OFFERED in page
     assert re.search(rf'<option value="{pos.pk}"[^>]*selected', page)
     assert not Result.objects.exists()
+
+
+def test_the_entry_form_field_limit_follows_its_order_and_no_other_route_changes(
+    client, tech, order, settings
+):
+    """core.request_limits: the entry route reads its form with the order's own limit (above the
+    setting), refusing a form over it as Django does; every other route keeps the setting."""
+    from urllib.parse import urlencode
+
+    from results.forms import posted_fields
+
+    settings.DATA_UPLOAD_MAX_NUMBER_FIELDS = 10
+    client.force_login(tech)
+    limit = posted_fields(order.pk)
+    assert limit == 20 + 3 * len(lines_of(order)) and posted_fields(0) is None
+    data = post_data(order, {"NOTE": "Clear"})
+    padding = {f"x{i}": "" for i in range(limit - len(data))}
+    url = reverse("results:enter", args=[order.pk])
+    form = "application/x-www-form-urlencoded"
+    response = client.post(url, urlencode({**data, **padding}), content_type=form)
+    assert response.status_code == 302 and Result.objects.filter(order=order).exists()
+    over = {**data, **padding, "one_more": ""}
+    assert client.post(url, urlencode(over), content_type=form).status_code == 400
+    complete = reverse("results:complete", args=[order.pk])
+    assert client.post(complete, urlencode(padding), content_type=form).status_code == 400

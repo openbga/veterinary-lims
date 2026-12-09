@@ -5,11 +5,13 @@ order's pages (results.panels).
 Every staff role reads; ENTRY_ROLES enter (results.services checks again, on the account as it
 holds it). A client portal account is refused every page here.
 
-Each page draws from one reading (core.concurrency.one_reading): what it shows, the order's
-revision it carries and the claim of the units and values it shows come from the same snapshot.
-A refused save is drawn again from a new reading with everything typed kept, the current revision
-and claim, and a message on every line whose unit or value changed since the page was drawn
-(whatever else was refused), so an old label is never paired with a new claim silently.
+Each page draws from one reading (core.concurrency.one_reading): the account and its roles, what
+the page shows, the order's revision it carries and the claim of the units, values and comment it
+shows come from the same snapshot. A refused save is drawn again from a new reading with
+everything typed kept, the current revision and claim, the comment as it is now beside the one
+typed, and a message on every line whose unit or value changed since the page was drawn and on the
+comment if it changed (whatever else was refused), so an old label is never paired with a new
+claim silently and a retry cannot restore a comment the person has not seen replaced.
 """
 
 from dataclasses import replace
@@ -36,12 +38,20 @@ from core.lists import list_response
 
 from . import display
 from .forms import CompleteForm, EntryForm, EntryWorklistFilter, claim_text, parse_claim
-from .intervals import age_days_on
+from .intervals import age_on
 from .models import Flag
 from .permissions import ENTRY_ROLES, require_entrant
-from .selectors import ResultLine, comment_of, order_history, order_results, result_counts
+from .selectors import (
+    ResultLine,
+    comment_of,
+    order_history,
+    order_results,
+    result_counts,
+    with_frozen_test,
+)
 from .services import (
     CHOICE_CHANGED,
+    COMMENT_CHANGED,
     CONFLICT,
     ORDER_CHANGED,
     UNIT_CHANGED,
@@ -100,14 +110,16 @@ def _crumbs(order, *last):
 
 
 def _subject_facts(order):
-    """The animal as the accession copied it, and its age on the specimen's collection day."""
+    """The animal as the accession copied it, and its age on the specimen's collection day: the
+    age a number is judged at (results.intervals), not the age on the day of receipt."""
     subject, specimen = order.specimen.subject, order.specimen
     collected_on = specimen.collection_date
-    age_days = age_days_on(subject, collected_on)
+    age = age_on(subject, collected_on)
     return {
         "subject": subject,
         "collected_on": collected_on,
-        "age_days": age_days,
+        "age_days": None if age is None else age.days,
+        "age_text": None if age is None else age.describe(),
     }
 
 
@@ -216,9 +228,10 @@ def order_page(request, pk):
 
 def _entry_reading(order, lines, posted=None):
     """What the entry form draws, read now: each choice line's offered values (active, the value
-    the line holds, and on a post the value chosen if it is of the list, so that a value retired
-    meanwhile stays chosen and the save says why it is refused), the units printed beside numbers,
-    the comment, and the claim of those units and values."""
+    that line holds, and on a post the value chosen for that line if it is of the list, so that a
+    value retired meanwhile stays chosen on its own line, and the save says why it is refused),
+    the units printed beside numbers, the comment, and the claim of those units, values and the
+    comment."""
     offered, values = {}, []
     for line in lines:
         component = line.component
@@ -230,15 +243,16 @@ def _entry_reading(order, lines, posted=None):
                 found += list(
                     ChoiceValue.objects.filter(pk=chosen, choice_list_id=component.choice_list_id)
                 )
-            offered[component.choice_list_id] = found
+            offered[component.component_id] = found
             values.extend(found)
     unit_ids = {line.component.unit_id for line in lines if line.component.unit_id}
     units = list(Unit.objects.filter(pk__in=unit_ids).order_by("pk"))
     symbols = {unit.pk: unit.symbol for unit in units}
+    comment = comment_of(order)
     return {
         "offered": offered,
-        "comment": comment_of(order),
-        "claim": claim_text(units, values),
+        "comment": comment,
+        "claim": claim_text(units, values, comment),
         "symbols": symbols,
         "units": {unit.pk: unit for unit in units},
         "values": {value.pk: value for value in values},
@@ -273,9 +287,17 @@ def _with_current_symbols(lines, symbols):
 
 
 def _claim_changes(form, posted, reading):
-    """Say on each line whose unit or offered value changed since the page was drawn: compared
-    with the posted claim on every post, whatever else was refused."""
+    """Say on each line whose unit or offered value changed since the page was drawn, and on the
+    comment if it changed and the text typed would replace it: compared with the posted claim on
+    every post, whatever else was refused."""
     claim = parse_claim(posted)
+    comment = reading["comment"]
+    typed = (form["comment"].value() or "").strip()
+    if typed != (comment.text if comment else "") and claim.comment != (
+        comment.revision if comment else 0
+    ):
+        if COMMENT_CHANGED not in form.errors.get("comment", []):
+            form.add_error("comment", COMMENT_CHANGED)
     for row in form.rows:
         component = row["line"].component
         name = f"line-{component.component_id}"
@@ -286,7 +308,7 @@ def _claim_changes(form, posted, reading):
                 if message not in form.errors.get(name, []):
                     form.add_error(name, message)
         if component.kind == ResultKind.CHOICE:
-            for value in reading["offered"].get(component.choice_list_id, []):
+            for value in reading["offered"].get(component.component_id, []):
                 if claim.values.get(value.pk) not in (None, value.revision):
                     message = CHOICE_CHANGED.format(label=value.label)
                     if message not in form.errors.get(name, []):
@@ -294,8 +316,11 @@ def _claim_changes(form, posted, reading):
                     break
 
 
-def _entry_context(order, lines, form):
+def _entry_context(order, lines, form, reading):
+    saved = reading["comment"]
+    typed = (form["comment"].value() or "").strip() if form.is_bound else None
     return {
+        "comment_now": saved if form.is_bound and saved and typed != saved.text else None,
         "page_title": f"Enter results: {order.test_name} on {order.specimen.code}",
         "submit_label": "Save results",
         "form": form,
@@ -311,11 +336,11 @@ def _entry_context(order, lines, form):
 @transaction.non_atomic_requests
 @login_required
 def enter(request, pk):
-    require_entrant(request.user)
     order_url = reverse("results:order", kwargs={"pk": pk})
     refusal = None
     if request.method == "POST":
         with one_reading():
+            require_entrant(reading_account(request))
             order, lines = _read(pk)
             if order is None:
                 return render(request, "404.html", status=404)
@@ -335,6 +360,7 @@ def enter(request, pk):
                 messages.success(request, f"Results saved for {order.test_code}.")
                 return redirect(order_url)
     with one_reading():
+        require_entrant(reading_account(request))
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
@@ -360,17 +386,18 @@ def enter(request, pk):
         return render(
             request,
             "results/entry_form.html",
-            _entry_context(order, lines, form),
+            _entry_context(order, lines, form, reading),
         )
 
 
 @transaction.non_atomic_requests
 @login_required
 def complete(request, pk):
-    require_entrant(request.user)
     order_url = reverse("results:order", kwargs={"pk": pk})
     refusal = None
     if request.method == "POST":
+        with one_reading():
+            require_entrant(reading_account(request))
         form = CompleteForm(request.POST)
         if form.is_valid():
             try:
@@ -389,6 +416,7 @@ def complete(request, pk):
                 messages.success(request, f"{done.test_code} on {done.specimen.code} is complete.")
                 return redirect(order_url)
     with one_reading():
+        require_entrant(reading_account(request))
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
@@ -415,6 +443,7 @@ def complete(request, pk):
                 "rows": _rows(lines),
                 "missing": _missing(lines),
                 "crumbs": _crumbs(order, "Mark complete"),
+                **_subject_facts(order),
                 "cancel_url": order_url,
             },
         )
@@ -423,14 +452,16 @@ def complete(request, pk):
 # --- Worklists ----------------------------------------------------------------------------------
 
 
+@transaction.non_atomic_requests
 @login_required
 def worklist_index(request):
-    require_staff(request.user)
-    return render(
-        request,
-        "results/worklist_index.html",
-        {"page_title": "Result entry", "sections": worklist_sections()},
-    )
+    with one_reading():
+        require_staff(reading_account(request))
+        return render(
+            request,
+            "results/worklist_index.html",
+            {"page_title": "Result entry", "sections": worklist_sections()},
+        )
 
 
 WORKLIST_COLUMNS = {
@@ -438,7 +469,7 @@ WORKLIST_COLUMNS = {
     "accession": "accession__number",
     "received": "accession__received_at",
     "specimen": "specimen__code",
-    "test": "test__name",
+    "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }
 
@@ -451,21 +482,29 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
-            | Q(test__code__icontains=text)
-            | Q(test__name__icontains=text)
+            | Q(frozen_code__icontains=text)
+            | Q(frozen_name__icontains=text)
         )
     return queryset
 
 
+@transaction.non_atomic_requests
 @login_required
 def worklist(request, pk):
-    require_staff(request.user)
-    section = Section.objects.filter(pk=pk).first()
-    if section is None:
-        return render(request, "404.html", status=404)
+    """The rows, their count and the account's roles from one reading: an order completed while
+    the page is drawn is on it or not, never counted and missing."""
+    with one_reading():
+        require_staff(reading_account(request))
+        section = Section.objects.filter(pk=pk).first()
+        if section is None:
+            return render(request, "404.html", status=404)
+        return _worklist_page(request, section)
+
+
+def _worklist_page(request, section):
     return list_response(
         request,
-        queryset=result_counts(section_worklist(section)),
+        queryset=result_counts(with_frozen_test(section_worklist(section))),
         columns=WORKLIST_COLUMNS,
         default_sort="queue",
         form_class=EntryWorklistFilter,
