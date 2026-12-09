@@ -27,6 +27,8 @@ from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from core.blank_text import NOT_BLANK_PATTERN
+
 LOCAL_CODE_MAX = 41  # two codes of animals.models.CODE_MAX joined by local_codes.SEPARATOR
 SYSTEM_MAX = 120
 CODE_MAX = 100
@@ -174,7 +176,8 @@ class CodeMap(models.Model):
                 "their code alone.",
             ),
             models.CheckConstraint(
-                condition=~Q(system="") & ~Q(code=""),
+                # Rule 28: blank by core.blank_text, the same on every server, not ''.
+                condition=Q(system__regex=NOT_BLANK_PATTERN) & Q(code__regex=NOT_BLANK_PATTERN),
                 name="codemap_system_and_code_given",
                 violation_error_message="Give the code system and the code.",
             ),

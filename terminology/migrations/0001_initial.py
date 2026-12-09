@@ -14,6 +14,9 @@ whatever path makes the change (a save, queryset.update, raw SQL):
   moved to earlier than the UTC date - 1, and any change to an end on the UTC date + 1 or earlier
   (it may already have been reached in the laboratory's zone). terminology.services is the exact
   rule. A new map with both days past is accepted: it adds an answer for those days.
+- A map's code system and code each hold a character that is not whitespace: NOT_BLANK below,
+  core.blank_text's pattern, which names every whitespace code point and so answers the same on
+  every server whatever its locale (rule 28).
 - At most one map of a record and a code system (capitals ignored) is in use on any day. The check
   takes the advisory lock of the key's bucket first (namespace 19580, the low four bits of the
   hashtext of kind, local code and the lower-cased system: one of 16, services.KEY_BUCKETS), as
@@ -42,6 +45,11 @@ from django.conf import settings
 from django.db import migrations, models
 
 import terminology.models
+
+# core.blank_text.NOT_BLANK_PATTERN as written here (rule 28): every whitespace code point
+# named, so the answer is the same on every server. A literal, not an import, so that a later
+# change there is a new migration.
+NOT_BLANK = "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]"
 
 RULES = r"""
 CREATE FUNCTION terminology_codemap_rules() RETURNS trigger AS $$
@@ -339,8 +347,8 @@ class Migration(migrations.Migration):
                     ),
                     models.CheckConstraint(
                         condition=models.Q(
-                            models.Q(("system", ""), _negated=True),
-                            models.Q(("code", ""), _negated=True),
+                            ("system__regex", NOT_BLANK),
+                            ("code__regex", NOT_BLANK),
                         ),
                         name="codemap_system_and_code_given",
                         violation_error_message="Give the code system and the code.",
