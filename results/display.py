@@ -1,0 +1,56 @@
+"""How a result's values read on pages and in the history: one wording for every page.
+
+Limits and numbers are written from their Decimals without an exponent, with the places they
+were typed with. An interval whose limits are demonstration values says so wherever it is shown.
+"""
+
+from .models import Judgement
+
+DEMO_MARK = "demonstration values"
+
+
+def number_text(value):
+    return "" if value is None else format(value, "f")
+
+
+def value_label(values):
+    """A line's value as it reads: the number with its qualifier as typed and its unit, the label
+    chosen, the text, or "Not done: <reason>"."""
+    if values is None:
+        return ""
+    if values.not_done_reason:
+        return f"Not done: {values.not_done_reason}"
+    if values.unit_symbol:
+        return f"{values.value_text} {values.unit_symbol}"
+    return values.value_text
+
+
+def limits_label(values):
+    """The interval a number was judged against, as kept with it: 3.0 to 10.0 g/L, from 3.0 g/L,
+    up to 10.0 g/L; marked when its limits are demonstration values. "" without one."""
+    if values is None or values.judgement not in (Judgement.JUDGED, Judgement.OTHER_UNIT):
+        return ""
+    low, high = number_text(values.interval_low), number_text(values.interval_high)
+    if low and high:
+        text = f"{low} to {high}"
+    elif low:
+        text = f"from {low}"
+    else:
+        text = f"up to {high}"
+    if values.interval_unit_symbol:
+        text += f" {values.interval_unit_symbol}"
+    if values.interval_is_demo:
+        text += f" ({DEMO_MARK})"
+    return text
+
+
+def judgement_note(values):
+    """What a number's comparison says beyond its flag: that no interval matched, or that the one
+    found is in another unit and was not compared. "" otherwise."""
+    if values is None:
+        return ""
+    if values.judgement == Judgement.NO_INTERVAL:
+        return "No reference interval matches this animal."
+    if values.judgement == Judgement.OTHER_UNIT:
+        return "The reference interval is in another unit: not compared."
+    return ""

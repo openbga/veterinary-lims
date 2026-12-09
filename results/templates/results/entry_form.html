@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Enter an order's results: one section per line of the order's test revision in print order, with
+a value of the line's kind (a number with < or > when it lies beyond what the method measures, a
+choice from its list, or text) or the reason it was not done, and what is saved for it now; then
+the comment and the reason for changing saved values. Context (results.views.enter, drawn from one
+reading): form (results.forms.EntryForm), order, accession, rows (pairs of a form row and its
+results.views._rows entry), crumbs, cancel_url, submit_label, subject, collected_on, age_days.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_days is not None %}, {{ subject.age_text|default:age_days }}{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
+  {% for entry, shown in rows %}
+  <fieldset class="vr-form-section">
+    <legend>{{ entry.line.component.name }} <span class="vr-id vr-muted">{{ entry.line.component.code }}</span></legend>
+    {% if entry.qualifier %}
+    <div class="row g-2">
+      <div class="col-4 col-md-2">{% field field=entry.qualifier %}</div>
+      <div class="col-8 col-md-10">{% field field=entry.value suffix=entry.line.component.unit_symbol %}</div>
+    </div>
+    {% else %}
+    {% field field=entry.value %}
+    {% endif %}
+    {% field field=entry.not_done %}
+    {% if shown.result %}<p class="vr-muted small mb-0">Saved: {% include "results/_value.html" with row=shown %}</p>{% endif %}
+  </fieldset>
+  {% endfor %}
+  <fieldset class="vr-form-section">
+    <legend>Comment and reason</legend>
+    {{ form.comment.as_field_group }}
+    {{ form.reason.as_field_group }}
+  </fieldset>
+  {{ form.expected_revision }}{{ form.shown }}
+{% endform_page %}
+{% endblock %}

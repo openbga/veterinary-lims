@@ -1,0 +1,27 @@
+"""Panels a later app adds to a page of an app above it, without that app importing it.
+
+An app imports only from the apps above it (docs/architecture.md), so an accession's page cannot
+import the results app. As core.seeding runs the apps' seeds by name, a page asks this module for
+the panels registered for it: each entry names a function `panel(record, roles) -> dict` of
+context, which the page calls inside its own reading (core.concurrency.one_reading) so the panel
+agrees with the rest of the page, and the template the page includes for it (`extra_panels`, in
+order).
+"""
+
+from importlib import import_module
+
+PANELS = {
+    "accessions.accession": (("results.panels.accession_panel", "results/_accession_panel.html"),),
+    "accessions.order": (("results.panels.order_panel", "results/_order_panel.html"),),
+}
+
+
+def page_panels(page, record, roles):
+    """The context of every panel registered for `page`, and `extra_panels`, their templates."""
+    context, templates = {}, []
+    for path, template in PANELS.get(page, ()):
+        module, name = path.rsplit(".", 1)
+        context.update(getattr(import_module(module), name)(record, roles))
+        templates.append(template)
+    context["extra_panels"] = templates
+    return context

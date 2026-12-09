@@ -26,6 +26,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.panels import page_panels
 
 from .animal_records import DuplicateIdentifier
 from .days import laboratory_today, laboratory_zone
@@ -311,6 +312,7 @@ def accession_detail(request, pk):
             "history": _history(accession),
             **specimen_panel(accession, roles),  # the specimens item's panel
             **order_panel(accession, roles),  # the order tests item's panel
+            **page_panels("accessions.accession", accession, roles),  # later apps' panels
             **roles,
         }
     return render(request, "accessions/accession_detail.html", context)

@@ -22,6 +22,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response
 from core.models import AuditEvent
+from core.panels import page_panels
 
 from .models import Priority, Status
 from .order_forms import CancelOrderForm, OrderTestsForm, WorklistFilter
@@ -281,6 +282,7 @@ def order_detail(request, pk):
             and bool(held.intersection(CANCEL_ROLES)),
             "cancelled_notice": CANCELLED_ACCESSION,
             "history": _order_history(order),
+            **page_panels("accessions.order", order, roles),  # later apps' panels
             **roles,
         }
     return render(request, "accessions/order_detail.html", context)

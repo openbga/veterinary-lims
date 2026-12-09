@@ -52,6 +52,8 @@ FORM_SURFACES = {
     "accessions:rejection-reason-edit": "lg",
     "accessions:order-add": "lg",
     "accessions:order-cancel": "lg",
+    "results:enter": "xl",
+    "results:complete": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

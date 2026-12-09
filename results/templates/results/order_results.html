@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+An order's results: the animal as the accession copied it with its age on the collection day, each
+line of the order's test revision in print order with its value, flag and the reference interval
+it was judged against (or why none), the comment, and the history of every value saved with the
+reasons for changes. Context (results.views.order_page, drawn from one reading): order (with its
+accession, specimen, test and revision), accession, rows (results.views._rows), comment, missing
+(codes of lines with nothing entered), takes_results, can_enter, can_complete, history, crumbs,
+subject, collected_on, age_days.
+{% endcomment %}
+{% block title %}Results of {{ order.test_code }} on {{ order.specimen.code }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "accessions/_order_status.html" with plain=True %}</li>
+  {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
+  <li>Specimen <span class="vr-id">{{ order.specimen.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}
+{% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
+{% elif order.is_cancelled %}
+{% notice tone="neutral" label="Order cancelled" %}This order is cancelled: it takes no results.{% endnotice %}
+{% elif order.status == "reviewed" %}
+{% notice tone="neutral" label="Reviewed" %}This order is reviewed: its results change only through an amendment.{% endnotice %}
+{% elif order.status == "complete" %}
+{% notice tone="success" label="Complete" %}Every line has a value or the reason it was not done. A change before review needs a reason and keeps the earlier value.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Animal and specimen" heading_id="subject-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.label }}</a>{% else %}—{% endif %}{% endfact %}
+      {% fact label="Species" value=subject.species.common_name %}
+      {% fact label="Sex" value=subject.get_sex_display %}
+      {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
+      {% fact label="Age at collection" %}{% if age_days is not None %}{{ subject.age_text|default:age_days }}{% if subject.age_estimated %} <span class="vr-muted">(estimated)</span>{% endif %}{% else %}Not known{% endif %}{% endfact %}
+      {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
+      {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
+  <p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
+  {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="results-heading">
+      <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Entered</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
+          <td>{% include "results/_value.html" %}</td>
+          <td class="vr-nowrap">{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+  {% if missing and takes_results %}<p class="vr-muted small mb-0">Still to enter before the order is complete: <span class="vr-id">{{ missing|join:", " }}</span>.</p>{% endif %}
+{% endpanel %}
+
+{% panel title="Comment" heading_id="comment-heading" class="mb-3" %}
+  {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=order.specimen.code %}{% endblock %}
