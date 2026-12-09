@@ -55,10 +55,10 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens and keeps the rejection reasons. Planned: cancels orders; opens amendments; places holds |
-| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt. Planned: orders tests, enters results from worklists |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens and keeps the rejection reasons; orders tests and cancels orders. Planned: opens amendments; places holds |
+| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; orders tests; reads section worklists. Planned: enters results from worklists |
 | Pathologist | Planned: enters results and narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects specimens. Planned: orders tests |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects specimens; orders tests and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
 
@@ -110,7 +110,7 @@ requests that client services receive into accessions
 ## Entities and relationships
 
 **Planned**, apart from the client records above, species and breeds, animals with their
-identifiers, and accessions with their animals and specimens.
+identifiers, the test catalog, and accessions with their animals, specimens and ordered tests.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -139,7 +139,7 @@ Accession --< Charge line --> Invoice
 | Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Code map | The laboratory's record by kind and local code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), the external code system, the code, display text, release, first day, an optional end and a note | Built. At most one map of a record and system in use on any day; ended, never deleted; an end given or moved is today or later and never removed, and a new map may have both days past; what it points at and its first day never change; corrections need a reason and apply to every day the map is in use. The product ships no codes of any external system |
-| Ordered test | Specimen, test, priority, who asked, status, entrant, reviewer, cancellation reason | Status: ordered, in progress, complete, reviewed, cancelled |
+| Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built, apart from the entrant and reviewer. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered and cancelling sets cancelled, before any result. One order of a test per specimen that is not cancelled; never deleted |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits, flag | Every change keeps the earlier value with who, when and why |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Never changed once released |
 
@@ -169,12 +169,12 @@ A retired species or breed stays on the records that use it and is not offered f
 `setup_lab` loads a starter list of seventeen common species by name and never changes a species
 that exists. Every staff role reads the Species page.
 
-**Planned.** Species shapes every step:
+Species shapes every step. Built: the first two points below; **Planned:** the rest.
 
 - An animal and each subject on an accession carry a species, and a subject keeps the breed, sex and
   age as they were at collection.
 - A test is offered only for the species it names (all, when it names none) and for the specimen
-  types it accepts. Ordering outside that needs a reason.
+  types it accepts. Ordering outside that needs a reason, which the order keeps.
 - The reference interval applied to a numeric result is the most specific one for the subject's
   species, and where the laboratory has set them, sex, age range and breed. The interval is chosen
   when the value is saved and kept with the result, so a later change to the laboratory's intervals
@@ -191,7 +191,9 @@ The demonstration's intervals are invented and marked as demonstration values wh
 
 ## Life cycle of an accession
 
-**Planned.** The whole section is built by the items of Next in the [roadmap](roadmap.md#next).
+Built for Received, In progress and Cancelled, and for the rule that sets Received and In progress
+from the orders; the other statuses are built by the items of Next in the
+[roadmap](roadmap.md#next).
 
 | Status | Meaning |
 | --- | --- |
@@ -346,7 +348,7 @@ Each requirement below is built by exactly one roadmap item.
 | 5 | Reference intervals by species, sex, age and breed | Reference intervals by species, sex and age ([built](roadmap.md#built)) |
 | 6 | An accession with submitter, owner, bill-to, purpose, receipt details and animals, numbered at once | [Receive an accession with its animals](roadmap.md#receive-an-accession-with-its-animals) |
 | 7 | Specimen condition on receipt, deviations and rejection | Specimens, condition on receipt and rejection ([built](roadmap.md#built)) |
-| 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | [Order tests on specimens](roadmap.md#order-tests-on-specimens) |
+| 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | Order tests on specimens ([built](roadmap.md#built)) |
 | 9 | Numeric, choice and text results with the interval applied and kept | [Enter results with species reference intervals](roadmap.md#enter-results-with-species-reference-intervals) |
 | 10 | Independent review by an authorized person who did not enter the results | [Independent review of results](roadmap.md#independent-review-of-results) |
 | 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | [Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports) |

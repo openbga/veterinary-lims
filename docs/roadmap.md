@@ -66,6 +66,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Code maps | Maps from the laboratory's species, breeds, specimen types, tests, test components, units and result choices (and organisms, by code, until they have a list) to a code in an external code system (LOINC, SNOMED CT, UCUM, a NAHLN value set or any system the laboratory names), each with the display text, the release it comes from and the days it is in use; a map points at the record by its code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), so it can be added before the record exists and stays when the record is retired; at most one map of a record and system in use on any day; maps ended, never deleted, with an end given or moved that is today or later and never removed, and corrections that need a reason and apply to every day the map is in use; import from a CSV file the laboratory prepares, previewed row by row, all rows or none; a list of the records not yet mapped in a system; read by every staff role and kept by supervisors and administrators; no terminology content shipped with the product, and invented demonstration maps marked as such |
 | Reference intervals | Reference intervals for numeric components, kept by a supervisor: a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed; low and high limits kept exactly as typed, either open; the component's unit; the source as the laboratory writes it; the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex); two intervals that would match the same animal equally are refused when saved, also by the database. A preview answers which interval applies to a test's components for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none; the demonstration's are invented and marked as demonstration values |
 | Specimens, condition on receipt and rejection | Specimens of an accession's animals, recorded by client services, technologists or a supervisor, each with its type, number of containers and its own collection date where it differs, identified as the accession number and its place (`26-000123-1`), never given again; the coolant as found and container problems on arrival; the receipt decision: accepted, accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints), rejected with a reason from the laboratory's list (kept by a supervisor) and a note, or not decided yet; corrections with a reason keeping every earlier value; a cancelled accession takes none and keeps its own; the database keeps identifiers and places fixed and refuses deletion; records that support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
+| Order tests on specimens | Tests from the catalog ordered on an accepted specimen of an open accession by client services, technologists or a supervisor, offered where the test applies to the animal's species and accepts the specimen type, and ordered outside that only with a reason kept for a supervisor; routine or STAT; who asked (the submitter on the form, or the laboratory); each order keeps the test revision it was made against, one open order of a test per specimen; cancellation with a reason by client services or a supervisor before results; a specimen with open orders is not rejected or retyped; each section's worklist of open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop; the accession's status follows its orders from one rule (received while tests are ordered; in progress once one has results, set when results are entered) |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -90,23 +91,6 @@ retention, custody), then the internal design for interfaces (code maps, externa
 export outbox), and the interfaces that wait for a partner.
 
 ## Next
-
-
-### Order tests on specimens
-
-- **Delivers:** tests ordered on an accepted specimen from the catalog, offered only where the test
-  applies to the animal's species and accepts the specimen type (ordering outside that needs a
-  reason a supervisor can read later); routine or STAT on each order; who asked (the submitter on the
-  form, or the laboratory); cancellation of an order with a reason, by client services or a
-  supervisor, before it has results. Each section has a worklist of its open orders with the
-  accession, animal, specimen, priority and days since receipt, on a phone as well as a desktop.
-  The accession's status follows its orders: received, in progress, and later preliminary, final or
-  amended.
-- **Depends on:** Test catalog with result components; Specimens, condition on receipt and
-  rejection.
-- **Port from:** OpenBGA Environmental LIMS `receipt/models.py` (`RequestedTest`) and
-  `receipt/work_status.py` (where each requested test stands).
-- **Leaves out:** panels; add-on tests after receipt; prices; tests offered by a referral laboratory.
 
 ### Enter results with species reference intervals
 
