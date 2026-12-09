@@ -11,7 +11,7 @@ revision), submit_label, crumbs, cancel_url, keep, keep_id.
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=True keep=keep keep_id=keep_id %}
   <fieldset class="vr-form-section">
     <legend>Cancel order</legend>
-    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.display_code }}</span> keeps what was ordered and is not changed after. The test can be ordered on the specimen again.</p>
+    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span> keeps what was ordered and is not changed after. The test can be ordered on the specimen again.</p>
     {{ form.reason.as_field_group }}
   </fieldset>
   {{ form.expected_revision }}

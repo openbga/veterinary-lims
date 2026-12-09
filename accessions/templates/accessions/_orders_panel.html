@@ -11,7 +11,7 @@ page specimen. on_specimen is truthy on a specimen's page.
   {% fill actions %}{% if add_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Order tests</a>{% endif %}{% endfill %}
   {% if not on_specimen and can_order and orderable_specimens %}
   <div class="d-flex flex-wrap gap-2" role="group" aria-label="Order tests on a specimen">
-    {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id">{{ candidate.display_code }}</span></a>{% endfor %}
+    {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id vr-id-wrap">{{ candidate.display_code }}</span></a>{% endfor %}
   </div>
   {% endif %}
   <p class="vr-muted small">Tests can be ordered on an accepted specimen and on specimens made from it. An order is cancelled with a reason before its results are entered.</p>
@@ -23,7 +23,7 @@ page specimen. on_specimen is truthy on a specimen's page.
         {% for order in orders %}
         <tr>
           <th scope="row"><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</th>
-          {% if not on_specimen %}<td><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
+          {% if not on_specimen %}<td><span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
           <td>{% if order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>
           <td class="vr-nowrap"><time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i" }}</time></td>

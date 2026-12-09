@@ -13,7 +13,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_order_status.html" with plain=True %}</li>
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
-  <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
+  <li>Specimen <span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_cancel %}<a class="btn btn-outline-danger" href="{% url 'accessions:order-cancel' order.pk %}">Cancel order</a>{% endif %}{% endblock %}
 {% block content %}
@@ -47,7 +47,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
       {% fact label="Status" %}{% include "accessions/_order_status.html" with plain=True %}{% endfact %}
       {% fact label="Priority" %}{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}{% endfact %}
       {% fact label="Asked for by" value=order.get_requested_by_display %}
-      {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
+      {% fact label="Specimen" %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
       {% fact label="Animal" %}<a href="{% url 'animal:detail' order.specimen.subject.animal.pk %}">{{ order.specimen.subject.animal.label }}</a> <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span>{% endfact %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ days_waiting }} day{{ days_waiting|pluralize }} ago)</span>{% endfact %}

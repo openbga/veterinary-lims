@@ -1,6 +1,6 @@
 {% extends "core/record_form.html" %}
 {% load ui %}
 {% block content %}
-<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id">{{ parent.display_code }}</span> · {{ record.subject.animal.label }}.</p>
+<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id vr-id-wrap">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id vr-id-wrap">{{ parent.display_code }}</span> · {{ record.subject.animal.label }}.</p>
 {{ block.super }}
 {% endblock %}

@@ -22,8 +22,9 @@ the customer consulted, and a disclaimer in the report naming the results a devi
 as reproduced in the FDA and Vet-LIRN white paper (2022). It records what the laboratory did; it
 does not make a laboratory conform.
 
-Every change goes through accessions.specimens, which audits it; the database's own rules are in
-migrations 0004, 0006 and 0030.
+Receipt changes go through accessions.specimens and preparations through accessions.derived.
+Both record their audit events in the saving transaction. Migrations 0004, 0006 and 0030
+enforce the database rules.
 """
 
 from django.conf import settings
