@@ -4,8 +4,8 @@ from datetime import timedelta
 from html.parser import HTMLParser
 
 import pytest
+from django.db.models.functions import Now
 from django.urls import reverse
-from django.utils import timezone
 
 from accessions.services import correct_accession
 from accessions.specimen_models import RejectionReason, Specimen
@@ -79,8 +79,9 @@ def recover(client, user, url, edits, intervening_save):
     original = client.get(url)
     assert original.status_code == 200
     draft = RecordForm(original.content.decode()).values | edits
+    # Session limits use the PostgreSQL clock, including when the accession clock is pinned.
     AccountSession.objects.filter(pk=original_session.pk).update(
-        last_active_at=timezone.now() - timedelta(hours=2)
+        last_active_at=Now() - timedelta(hours=2)
     )
     expired = client.post(url, draft)
     assert expired.status_code == 302 and reverse("account_login") in expired.url
