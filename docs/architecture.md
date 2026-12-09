@@ -782,15 +782,14 @@ microsecond.
 
 ### Specimens
 
-A specimen (`accessions.specimen_models.Specimen`) is one specimen of one of its accession's
+A received specimen (`accessions.specimen_models.Specimen`) is one specimen of one of its accession's
 animals: its type (`catalog.SpecimenType`, chosen from `catalog.selectors.offered_specimen_types`;
 a retired type a specimen holds stays), the number of containers, its own collection date only
 where it differs from the accession's, the coolant as found and the container problems on arrival,
 and the receipt decision: pending, accepted, accepted with a deviation (the text, whether the
 client was consulted and asked for testing to go ahead, and the statement the report prints) or
 rejected with a `RejectionReason` and a note. Its identifier is the accession number, a hyphen and
-its place (`accessions.numbering.format_specimen_code`); a derived specimen will extend it with a
-point. The records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3, as reproduced in the FDA and
+its place (`accessions.numbering.format_specimen_code`). The records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3, as reproduced in the FDA and
 Vet-LIRN white paper (2022-08-15); they record what the laboratory did.
 
 `accessions.specimens` holds the acting account, refuses an isolation stricter than READ
@@ -820,6 +819,32 @@ accession's animal, any specimen written on a cancelled accession (read under th
 lock), a rejection reason's code change, and deleting either; they refuse at a stricter isolation
 too. Model constraints keep each decision complete. Reversing migration 0003 or 0004 is refused,
 after it holds both tables, while any specimen, rejection reason or audit event of one exists.
+
+### Derived specimens
+
+A derived specimen is a `Specimen` with a parent in the same table. This keeps one specimen
+identity for lineage, catalog matching and ordered tests. Its subject and accession match the
+parent. Its own catalog type describes the material used for testing. Its kind is one of aliquot,
+tissue cassette, tissue block, slide, culture isolate or nucleic acid extract. It has a date made.
+The received ancestor owns the receipt facts, decision and any deviation statement. Acceptance
+with or without a deviation permits derivation. A specimen with descendants keeps its animal
+and remains testable. Dates made run from the day of receipt through today in the laboratory's
+time zone. A correction must preserve the order of receipt and preparation throughout the family.
+Cancelling the accession freezes the whole family.
+
+`accessions.derived` locks the actor, accession, parent and, for a correction, the child before
+checking the catalog type. Under the accession lock the next child takes the next number under
+that parent. Identifiers can nest within the specimen identifier's 40-character limit. Database
+rules keep the parent, animal relationship, identifier and sibling place consistent. Derived
+specimens take orders through the existing specimen foreign key. The catalog matches the derived
+specimen's type and its accession subject's species. Each specimen has its own orders.
+
+Report callers authorize the reader, then call
+`accessions.specimen_selectors.specimens_with_lineage(accession)` with an accession or its ID.
+It returns one entry per specimen in numeric, depth-first order, with each parent before its
+children. Each entry has the `specimen`, a tuple of `ancestors` from the received specimen to
+the immediate parent, and a tuple of direct `children`. One query reads the family and its
+display fields regardless of depth.
 
 ### Ordered tests
 

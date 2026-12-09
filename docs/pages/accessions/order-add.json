@@ -36,10 +36,10 @@
   ],
   "good_to_know": [
     "Client services staff, Technologists, Supervisors and Administrators can order tests. Other staff roles can read orders but not place them.",
-    "Only an accepted specimen, or one with a deviation, takes tests, not on a cancelled accession. A test already ordered and not cancelled, or of a retired section, is not offered.",
+    "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor.",
     "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
     "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
-    "Each order keeps the test revision that was current when you ordered it, whatever the catalog says later."
+    "Each order keeps the test revision current when ordered. A derived specimen uses its own type and the animal's species. Each specimen keeps its own orders."
   ],
   "sections": [
     {
