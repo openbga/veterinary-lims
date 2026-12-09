@@ -569,6 +569,7 @@ def test_filtered_list_counts_active_children_and_uses_constant_queries(
     assert invalid.context["page_obj"].paginator.count == 0
 
 
+@pytest.mark.usefixtures("before_turnaround_announcement")
 def test_demo_sign_in_announcement_names_the_catalog_maintenance_role(client, monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "example-public-demo-4729")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "example-admin-demo-8327")

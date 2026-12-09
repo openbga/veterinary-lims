@@ -30,3 +30,18 @@ def _migrations_restored(request):
     targets = executor.loader.graph.leaf_nodes()
     if executor.migration_plan(targets):
         executor.migrate(targets)
+
+
+@pytest.fixture
+def before_turnaround_announcement(monkeypatch):
+    """Scope earlier releases' exact wording checks to the responsibilities they published."""
+    from core.management.commands import seed_demo
+
+    accounts = dict(seed_demo.ANNOUNCED_ACCOUNTS)
+    supervisor = accounts["demo_supervisor"]
+    # Ruled (26): verify the precise addition, then restore the earlier list's final conjunction.
+    added = ", working days, holidays and turnaround targets"
+    assert supervisor.endswith(added)
+    earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
+    accounts["demo_supervisor"] = f"{earlier} and {last}"
+    monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))

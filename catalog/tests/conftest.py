@@ -129,3 +129,13 @@ def antibody_test(keeper, serology, serum, dog, mmol, pos_neg):
     add_component(actor=keeper, test_id=test.pk, code="NOTE", name="Comment", kind=ResultKind.TEXT)
     test.refresh_from_db()
     return test
+
+
+@pytest.fixture
+def interval_release_seed(monkeypatch):
+    """Rolling back catalog 0006 also removes the turnaround tables."""
+    from core import seeding
+
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+    )

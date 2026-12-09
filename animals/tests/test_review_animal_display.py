@@ -373,6 +373,7 @@ def test_fractional_estimate_and_leap_day_birth_use_exact_elapsed_days(dog, clin
     assert known_birth.age_at(date(2024, 3, 1)) == Age(Decimal(1), False)
 
 
+@pytest.mark.usefixtures("before_turnaround_announcement")
 def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "synthetic-test-password-only")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "separate-admin-password-only")

@@ -280,9 +280,11 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, mo
     from catalog import demo_intervals
 
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
-    # The order migrations would refuse first on any accession record, even a rejection reason.
+    # An order or turnaround seed record would bring its own rollback guard into this test.
     monkeypatch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+        seeding,
+        "SEED_APPS",
+        tuple(app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround"}),
     )
     call_command("seed_demo", verbosity=0)
     baseline = seed_state()
