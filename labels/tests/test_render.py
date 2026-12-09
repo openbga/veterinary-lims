@@ -2,11 +2,13 @@
 the same bytes for the same labels, and the text exactly as written or the record's own code in
 its place. The PDF is read with pypdfium2 and its codes decoded with zxing-cpp."""
 
+import math
 import re
 import time
 from decimal import Decimal
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_raw
 import pytest
 import zxingcpp
 
@@ -17,9 +19,13 @@ from labels import layout, render
 from labels.content import LabelContent, content
 from labels.layout import MM, LabelTooSmall, Stock
 
-SHORT = "AB26-000001-01"
+# Ruled (Question 1): the codes are drawn in whole dots of a 203 dpi printer, so 2 x 1 inch stock
+# holds a laboratory's identifiers with no prefix (SHORT was AB26-000001-01), and the longest
+# identifier (LONG, a four-letter prefix) needs 58.1 mm: LONG_SIZES are the sizes for it.
+SHORT = "26-000001-1"
 LONG = layout.SAMPLE_IDENTIFIER  # WXYZ26-000123-99
 SIZES = ("50.8x25.4", "57x32", "101.6x50.8")
+LONG_SIZES = ("63.5x25.4", "76.2x31.8", "101.6x50.8")
 DPI = 600
 
 
@@ -49,8 +55,10 @@ def document(labels, size="50.8x25.4", **extra):
 # --- The codes ---------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("code", [SHORT, LONG])
-@pytest.mark.parametrize("size", SIZES)
+@pytest.mark.parametrize(
+    ("code", "size"),
+    [*((SHORT, size) for size in SIZES), *((LONG, size) for size in LONG_SIZES)],
+)
 def test_both_codes_decode_to_the_identifier_and_nothing_else(size, code):
     _data, pdf = document([label(code, animal="Zoë Brontë · AN-000001")], size)
     assert codes(pdf[0]) == {("QRCode", code), ("Code128", code)}
@@ -64,21 +72,23 @@ def test_the_codes_hold_no_name_and_no_address_even_when_the_label_names_the_ani
 
 
 def test_each_page_of_each_label_decodes_to_its_own_identifier():
-    first, second = label("AB26-000001-01"), label("AB26-000002-01")
+    # Ruled (Question 1): identifiers with no prefix on 2 x 1 inch stock (were AB26-00000n-01).
+    first, second = label("26-000001-1"), label("26-000002-1")
     _data, pdf = document([first, second], copies=2)
     assert [codes(pdf[index]) for index in range(4)] == [
-        {("QRCode", "AB26-000001-01"), ("Code128", "AB26-000001-01")},
-        {("QRCode", "AB26-000001-01"), ("Code128", "AB26-000001-01")},
-        {("QRCode", "AB26-000002-01"), ("Code128", "AB26-000002-01")},
-        {("QRCode", "AB26-000002-01"), ("Code128", "AB26-000002-01")},
+        {("QRCode", "26-000001-1"), ("Code128", "26-000001-1")},
+        {("QRCode", "26-000001-1"), ("Code128", "26-000001-1")},
+        {("QRCode", "26-000002-1"), ("Code128", "26-000002-1")},
+        {("QRCode", "26-000002-1"), ("Code128", "26-000002-1")},
     ]
 
 
 def test_the_codes_are_drawn_inside_the_page_with_their_quiet_zones_light():
-    _data, pdf = document([label(LONG)], "50.8x25.4")
+    # Ruled (Question 1): LONG on 63.5 x 25.4 (2.5 x 1 inches; was 50.8 x 25.4).
+    _data, pdf = document([label(LONG)], "63.5x25.4")
     image = pdf[0].render(scale=DPI / 72).to_pil().convert("L")
     width, height = image.size
-    plan = layout.plan(stock("50.8x25.4"), LONG)
+    plan = layout.plan(stock("63.5x25.4"), LONG)
     per_mm = DPI / 25.4
     # The margin where thermal printers may not print is all white.
     margin = int(layout.MARGIN * 0.9 * per_mm)
@@ -110,7 +120,8 @@ def test_the_codes_are_drawn_inside_the_page_with_their_quiet_zones_light():
 @pytest.mark.parametrize("size", [*SIZES, "45x20", "150x100"])
 @pytest.mark.parametrize(("count", "copies"), [(1, 1), (1, 3), (3, 1), (2, 4), (3, 10)])
 def test_one_page_per_label_and_copy_each_exactly_the_stock_size(size, count, copies):
-    labels = [label(f"AB26-{number:06d}-01") for number in range(1, count + 1)]
+    # Ruled (Question 1): identifiers with no prefix (were AB26-00000n-01).
+    labels = [label(f"26-{number:06d}-1") for number in range(1, count + 1)]
     _data, pdf = document(labels, size, copies=copies)
     assert len(pdf) == count * copies
     wanted = (float(stock(size).width) * MM, float(stock(size).height) * MM)
@@ -120,10 +131,11 @@ def test_one_page_per_label_and_copy_each_exactly_the_stock_size(size, count, co
 
 
 def test_copies_of_one_label_are_consecutive_in_the_order_given():
-    labels = [label("AB26-000003-01"), label("AB26-000001-01"), label("AB26-000002-01")]
+    # Ruled (Question 1): identifiers with no prefix (were AB26-00000n-01).
+    labels = [label("26-000003-1"), label("26-000001-1"), label("26-000002-1")]
     _data, pdf = document(labels, copies=3)
     first_lines = [lines(page)[0] for page in pdf]
-    assert first_lines == (["AB26-000003-01"] * 3 + ["AB26-000001-01"] * 3 + ["AB26-000002-01"] * 3)
+    assert first_lines == (["26-000003-1"] * 3 + ["26-000001-1"] * 3 + ["26-000002-1"] * 3)
 
 
 def test_the_page_size_is_the_stock_in_points_for_a_non_metric_looking_size():
@@ -156,11 +168,12 @@ def test_laid_out_gives_each_label_its_plan_and_text():
 
 def test_two_renders_of_the_same_labels_are_byte_identical_whatever_the_clock(monkeypatch):
     labels = [label(SHORT, "Zoë · AN-000001"), label(LONG)]
-    first = render.pdf(labels, stock("57x32"), copies=2, title="Specimen labels ACC-1")
+    # Ruled (Question 1): 63.5 x 31.8 holds LONG (was 57 x 32).
+    first = render.pdf(labels, stock("63.5x31.8"), copies=2, title="Specimen labels ACC-1")
     real = time.time
     monkeypatch.setattr(time, "time", lambda: real() + 400 * 86400)
     monkeypatch.setattr(time, "localtime", lambda *args: time.gmtime(real() + 400 * 86400))
-    second = render.pdf(labels, stock("57x32"), copies=2, title="Specimen labels ACC-1")
+    second = render.pdf(labels, stock("63.5x31.8"), copies=2, title="Specimen labels ACC-1")
     assert first == second
 
 
@@ -361,3 +374,68 @@ def test_an_animal_name_and_a_type_name_both_left_out_still_print_a_complete_lab
     assert (label_content.name_left_out, label_content.type_left_out) == (True, True)
     _data, pdf = document([label_content])
     assert lines(pdf[0]) == [specimen.code, rex.number, "SERUM"]
+
+
+# --- At 203 dpi, on the smallest label size the settings accept (Question 1) -------------------
+
+
+def printed(page, dpi=203):
+    """`page` as a printer of `dpi` prints it: dots of exactly 1/dpi inch from the label's top left
+    corner. (pypdfium2's render(scale) rounds the page up to whole pixels and stretches it to fill
+    them, which no printer does.)"""
+    scale = dpi / 72
+    width, height = math.ceil(page.get_width() * scale), math.ceil(page.get_height() * scale)
+    bitmap = pdfium.PdfBitmap.new_native(width, height, pdfium_raw.FPDFBitmap_BGR)
+    bitmap.fill_rect((255, 255, 255, 255), 0, 0, width, height)
+    matrix = pdfium_raw.FS_MATRIX(scale, 0, 0, -scale, 0, page.get_height() * scale)
+    pdfium_raw.FPDF_RenderPageBitmapWithMatrix(
+        bitmap, page, matrix, pdfium_raw.FS_RECTF(0, 0, width, height), 0
+    )
+    return bitmap.to_pil()
+
+
+def smallest_accepted(prefix):
+    """The narrowest, then the lowest, label size check_stock accepts for `prefix`."""
+    width, height = Decimal("30.0"), Decimal("15.0")
+    while True:
+        try:
+            layout.check_stock(Stock(width, Decimal("100")), prefix)
+            break
+        except LabelTooSmall:
+            width += Decimal("0.1")
+    while True:
+        try:
+            layout.check_stock(Stock(width, height), prefix)
+            return Stock(width, height)
+        except LabelTooSmall:
+            height += Decimal("0.1")
+
+
+@pytest.mark.parametrize("prefix", ["", "N", "AB", "ABC", "WXYZ"])
+def test_both_codes_read_at_203_dpi_on_the_smallest_size_the_settings_accept(prefix):
+    smallest = smallest_accepted(prefix)
+    sample = layout.sample_identifier(prefix)
+    data = render.pdf([label(sample, "Zoë Brontë · AN-000001", "Whole blood, EDTA")], smallest)
+    page = pdfium.PdfDocument(data)[0]
+    wanted = {("QRCode", sample), ("Code128", sample)}
+    for image in (printed(page), page.render(scale=203 / 72).to_pil()):
+        assert {(item.format.name, item.text) for item in zxingcpp.read_barcodes(image)} == wanted
+    plan = layout.plan(smallest, sample)
+    assert round(plan.bar_module / layout.DOT, 9) in (2, 3)
+    assert round(plan.qr_module / layout.DOT, 9) >= 2
+    for edge in (plan.bar_x, plan.qr_x, plan.height - plan.qr_top):
+        assert edge / layout.DOT == pytest.approx(round(edge / layout.DOT), abs=1e-6)
+
+
+@pytest.mark.parametrize(("prefix", "serial", "place"), [("", 1, 1), ("AB", 999_999, 99)])
+@pytest.mark.parametrize("size", ["50.8x25.4", "57.2x31.8", "76.2x25.4", "101.6x50.8"])
+def test_identifiers_that_fit_read_at_203_dpi(prefix, serial, place, size):
+    code = f"{prefix}26-{serial:06d}-{place}"
+    try:
+        data = render.pdf([label(code)], stock(size))
+    except LabelTooSmall:
+        assert (prefix, size) == ("AB", "50.8x25.4")
+        return
+    page = pdfium.PdfDocument(data)[0]
+    found = {(item.format.name, item.text) for item in zxingcpp.read_barcodes(printed(page))}
+    assert found == {("QRCode", code), ("Code128", code)}

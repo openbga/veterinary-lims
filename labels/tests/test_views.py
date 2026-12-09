@@ -750,7 +750,7 @@ def test_a_label_that_does_not_fit_the_size_is_refused_with_the_reason_and_nothi
     update_label_size(
         actor=sup,
         expected_revision=0,
-        width_mm=Decimal("45"),
+        width_mm=Decimal("47.1"),  # Ruled (Question 1): the smallest width accepted (was 45)
         height_mm=Decimal("20"),
         reason="Small",
     )

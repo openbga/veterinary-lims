@@ -5,7 +5,6 @@ import re
 import subprocess
 import sys
 import time
-from ctypes import c_ushort
 from decimal import Decimal
 
 import pypdfium2 as pdfium
@@ -29,7 +28,10 @@ from labels.services import update_label_size
 from labels.tests.conftest import *  # noqa: F403
 
 LARGE_STOCK = Stock(Decimal("101.6"), Decimal("50.8"))
-EDGE_STOCK = Stock(Decimal("44.9"), Decimal("16.3"))
+# Ruled (Question 1): the smallest size the settings accept is now one at which both codes, in whole
+# dots of a 203 dpi printer, decode at 203 dpi; for the laboratory's longest identifier with no
+# prefix (26-000123-99) that is 47.1 x 16.3 mm (it was 44.9 x 16.3 for WXYZ26-000123-99).
+EDGE_STOCK = Stock(Decimal("47.1"), Decimal("16.3"))
 FALLBACK_NOTICE = b"The label font cannot draw some names as written"
 PDF_SCRIPT = """
 import sys
@@ -124,20 +126,23 @@ def test_stock_at_accepted_boundary_has_decodable_codes_and_required_quiet_zones
         "expected_revision": 0,
         "reason": "Trying synthetic printer stock",
     }
+    # Ruled (Question 1): the boundary moves from 44.8 / 44.9 x 16.2 / 44.9 x 16.3 to 47.0 / 47.1 x
+    # 16.2 / 47.1 x 16.3, and the sample is the laboratory's own longest identifier (no prefix).
     with pytest.raises(ValidationError, match="barcode.*too small"):
-        update_label_size(**arguments, width_mm="44.8", height_mm="16.3")
+        update_label_size(**arguments, width_mm="47.0", height_mm="16.3")
     with pytest.raises(ValidationError, match="QR code.*too small"):
-        update_label_size(**arguments, width_mm="44.9", height_mm="16.2")
+        update_label_size(**arguments, width_mm="47.1", height_mm="16.2")
     assert not LabelSettings.objects.exists()
-    saved = update_label_size(**arguments, width_mm="44.9", height_mm="16.3")
+    saved = update_label_size(**arguments, width_mm="47.1", height_mm="16.3")
     assert (saved.width_mm, saved.height_mm) == (EDGE_STOCK.width, EDGE_STOCK.height)
 
-    code = "WXYZ26-000123-99"
+    code = "26-000123-99"  # Ruled (Question 1): was WXYZ26-000123-99
     with pdfium.PdfDocument(pdf([label(code, "A", "S")], EDGE_STOCK)) as document:
         page = document[0]
         assert read_page_text(page) == [code, "A", "S"]
         assert read_pdf_codes(page) == {("QRCode", code.encode()), ("Code128", code.encode())}
-        assert page.get_size() == pytest.approx((44.9 * 72 / 25.4, 16.3 * 72 / 25.4), abs=0.001)
+        # Ruled (Question 1): the edge stock's width is 47.1 (was 44.9).
+        assert page.get_size() == pytest.approx((47.1 * 72 / 25.4, 16.3 * 72 / 25.4), abs=0.001)
         paths_mm = [
             tuple(point * 25.4 / 72 for point in obj.get_bounds())
             for obj in page.get_objects(filter=[pdfium_raw.FPDF_PAGEOBJ_PATH])
@@ -150,7 +155,8 @@ def test_stock_at_accepted_boundary_has_decodable_codes_and_required_quiet_zones
     assert 0.19 <= bar_module <= 0.38
     assert qr_module >= 0.25
     assert min(left for left, *_ in bars) >= 1.5 + 10 * bar_module - 0.001
-    assert 44.9 - max(right for _, _, right, _ in bars) >= 1.5 + 10 * bar_module - 0.001
+    # Ruled (Question 1): the edge stock's width is 47.1 (was 44.9).
+    assert 47.1 - max(right for _, _, right, _ in bars) >= 1.5 + 10 * bar_module - 0.001
     assert min(left for left, *_ in qr_dots) >= 1.5 + 4 * qr_module - 0.001
     assert 16.3 - max(top for *_, top in qr_dots) >= 1.5 + 4 * qr_module - 0.001
     assert min(bottom for _, bottom, _, _ in qr_dots) - max(top for *_, top in bars) >= (
@@ -160,8 +166,9 @@ def test_stock_at_accepted_boundary_has_decodable_codes_and_required_quiet_zones
         (right - left) / bar_module == pytest.approx(round((right - left) / bar_module), abs=0.002)
         for left, _, right, _ in bars
     )
-    with pytest.raises(LabelTooSmall, match="WXYZ26-000123-100.*larger label size"):
-        pdf([label("WXYZ26-000123-100", "A", "S")], EDGE_STOCK)
+    # Ruled (Question 1): an identifier longer than the laboratory's sample is refused on it.
+    with pytest.raises(LabelTooSmall, match="26-000123-100.*larger label size"):
+        pdf([label("26-000123-100", "A", "S")], EDGE_STOCK)
 
 
 @pytest.mark.django_db
@@ -235,23 +242,19 @@ def test_pdf_and_preview_treat_markup_and_link_text_as_literal(
 
 
 def test_url_shaped_label_text_is_not_recognized_as_a_reader_hyperlink():
+    # Ruled (L12): the file holds no link, action or annotation; what a reader's own detector does
+    # with text (PDFium's FPDFLink_LoadWebLinks found the address in the text) is the reader's.
+    # The case asserts the file's own content instead of the reader's detector.
     specimen = label("26-000123-1", specimen_type="https://clinic.example.invalid/animal")
     stock = Stock(Decimal("150"), Decimal("50.8"))
-    with pdfium.PdfDocument(pdf([specimen], stock)) as document:
+    data = pdf([specimen], stock)
+    with pdfium.PdfDocument(data) as document:
         page = document[0]
         assert pdfium_raw.FPDFPage_GetAnnotCount(page) == 0
-        text = page.get_textpage()
-        links = pdfium_raw.FPDFLink_LoadWebLinks(text)
-        urls = []
-        try:
-            for index in range(pdfium_raw.FPDFLink_CountWebLinks(links)):
-                size = pdfium_raw.FPDFLink_GetURL(links, index, None, 0)
-                value = (c_ushort * size)()
-                pdfium_raw.FPDFLink_GetURL(links, index, value, size)
-                urls.append("".join(chr(codepoint) for codepoint in value[:-1]))
-        finally:
-            pdfium_raw.FPDFLink_CloseWebLinks(links)
-    assert urls == []
+        assert read_page_text(page)[-1] == specimen.specimen_type
+    assert not re.search(
+        rb"/(?:Annots|Link|URI|OpenAction|AA|AcroForm|JavaScript|JS|Launch|GoTo\w*)\b", data
+    )
 
 
 @pytest.mark.django_db
@@ -351,7 +354,7 @@ def test_no_partial_print_if_a_long_name_cannot_fit(client, receive, add, cs, re
     update_label_size(
         actor=sup,
         expected_revision=0,
-        width_mm="45",
+        width_mm="47.1",  # Ruled (Question 1): 45 mm is below the smallest accepted width now
         height_mm="20",
         reason="Trying synthetic narrow stock",
     )

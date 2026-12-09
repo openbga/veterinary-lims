@@ -9,8 +9,12 @@ import pytest
 from labels import fonts, layout
 from labels.layout import LabelTooSmall, Stock
 
-SHORT = "AB26-000001-01"
+# Ruled (Question 1): both codes are drawn in whole dots of a 203 dpi printer, so 2 x 1 inch stock
+# holds the identifiers of a laboratory with no prefix (SHORT was AB26-000001-01) and the longest
+# identifier of all (LONG, a four-letter prefix) needs 58.1 mm.
+SHORT = "26-000001-1"
 LONG = layout.SAMPLE_IDENTIFIER  # WXYZ26-000123-99
+NARROW_FOR_LONG = {"50.8x25.4", "57x32", "45x20", "50x25"}
 STOCKS = ("50.8x25.4", "57x32", "101.6x50.8", "45x20", "50x25", "150x100", "80x40")
 
 
@@ -95,12 +99,13 @@ def test_the_codes_print_at_readable_module_sizes_inside_the_page(size, code):
     try:
         label = layout.plan(stock(size), code)
     except LabelTooSmall:
-        assert code == "x" * 40 or size == "45x20"
+        # Ruled (Question 1): LONG is refused on the stocks narrower than 58.1 mm too.
+        assert code == "x" * 40 or size == "45x20" or (code == LONG and size in NARROW_FOR_LONG)
         return
     assert label.width == float(stock(size).width) and label.height == float(stock(size).height)
     # QR code: at least two dots of 203 dpi.
     assert label.qr_module >= layout.QR_MODULE_MIN - 1e-9
-    # Code 128: from 0.19 to 0.38 mm a module.
+    # Code 128: two or three dots of 203 dpi a module (Ruled (Question 1): was 0.19 to 0.38 mm).
     assert layout.BAR_MODULE[0] - 1e-9 <= label.bar_module <= layout.BAR_MODULE[1] + 1e-9
     # Quiet zones: ten modules each side of the bars, four around the QR code, all on the page.
     first = label.bar_x - layout.BAR_QUIET * label.bar_module
@@ -124,9 +129,10 @@ def test_the_codes_print_at_readable_module_sizes_inside_the_page(size, code):
 
 
 def test_the_smallest_sizes_are_set_by_the_stock_not_exceeded():
-    # A wide, tall stock caps the barcode module at 0.38 mm and the QR share at 42 % of the width.
+    # A wide, tall stock caps the barcode module at three dots (0.375 mm; Ruled (Question 1): was
+    # 0.38 mm) and the QR share at 42 % of the width.
     label = layout.plan(stock("150x100"), LONG)
-    assert label.bar_module == pytest.approx(0.38)
+    assert label.bar_module == pytest.approx(3 * layout.DOT)
     assert label.bar_height <= layout.BAR_HEIGHT[1] + 1e-9
     assert (len(label.qr) + 2 * layout.QR_QUIET) * label.qr_module <= (150 - 3) * 0.42 + 1e-9
 
@@ -166,14 +172,15 @@ def test_codes_too_small_to_read_refuse_the_label_and_say_to_choose_a_larger_siz
     # Wide enough for the bars, too short for the QR code.
     with pytest.raises(LabelTooSmall, match="QR code .* too small"):
         layout.plan(stock("150x15"), LONG)
+    # Ruled (Question 1): 45 mm is too narrow for LONG's bars now; 60 x 15 is too short for its QR.
     with pytest.raises(LabelTooSmall, match="QR code .* too small"):
-        layout.plan(stock("45x15"), LONG)
+        layout.plan(stock("60x15"), LONG)
 
 
 def test_a_forty_character_identifier_needs_a_larger_stock_than_a_short_one():
     with pytest.raises(LabelTooSmall):
         layout.plan(stock("50.8x25.4"), "x" * 40)
-    assert layout.plan(stock("101.6x50.8"), "x" * 40)
+    assert layout.plan(stock("150x100"), "x" * 40)  # Ruled (Question 1): was 101.6 x 50.8
 
 
 # --- Wrapping and fitting ----------------------------------------------------------------------
@@ -232,7 +239,7 @@ def test_short_text_grows_to_nine_points_and_the_identifier_two_points_more():
 
 
 def test_long_text_shrinks_until_it_fits_and_no_further():
-    label = layout.plan(stock("50.8x25.4"), LONG)
+    label = layout.plan(stock("63.5x25.4"), LONG)  # Ruled (Question 1): was 50.8 x 25.4
     name = "A very long animal name indeed · AN-000001"
     text = layout.fit(label, LONG, (name, "Whole blood, EDTA"))
     assert layout.FONT_PT[0] <= text.size < 9.0
@@ -301,6 +308,25 @@ def test_check_stock_refuses_40_by_15_and_accepts_50_8_by_25_4():
     layout.check_stock(stock("50.8x25.4"))
     layout.check_stock(stock("57.2x31.8"))
     layout.check_stock(stock("150x100"))
+
+
+@pytest.mark.parametrize(
+    ("prefix", "smallest"),
+    [
+        ("", "47.1x16.3"),
+        ("A", "49.8x16.3"),
+        ("AB", "52.6x16.3"),
+        ("ABC", "55.4x16.3"),
+        ("WXYZ", "58.1x16.3"),
+    ],
+)
+def test_check_stock_holds_the_longest_identifier_of_the_laboratorys_prefix(prefix, smallest):
+    width, height = (Decimal(part) for part in smallest.split("x"))
+    layout.check_stock(Stock(width, height), prefix)
+    with pytest.raises(LabelTooSmall, match="barcode"):
+        layout.check_stock(Stock(width - Decimal("0.1"), height), prefix)
+    with pytest.raises(LabelTooSmall, match="QR code"):
+        layout.check_stock(Stock(width, height - Decimal("0.1")), prefix)
 
 
 @pytest.mark.parametrize("size", ["30x15", "35x15", "40x15", "45x15", "150x15"])

@@ -9,9 +9,12 @@ Georgian, among others.
 character, after Unicode NFC composition, must be in the font and be drawn left to right on its own
 (the PDF is laid out without bidirectional reordering or contextual shaping). A text written in a
 right-to-left script (Hebrew, Arabic), in a script the font lacks (Chinese, Japanese, Korean, the
-Indic scripts, Thai), or holding an invisible formatting or control character is not drawable: the
-label prints the record's own code in its place (labels.content), and the print page says so before
-anything is printed. Nothing is drawn as an empty box or a question mark.
+Indic scripts, Thai), holding an invisible formatting or control character (every default-ignorable
+code point of Unicode included: joiners, variation selectors, the combining grapheme joiner), or a
+combining mark with no letter before it to sit on is not drawable: the label prints the record's
+own code in its place (labels.content), and the print page says so before anything is printed.
+Nothing is drawn as an empty box or a question mark, and nothing invisible is printed as if it
+were not there.
 """
 
 import functools
@@ -32,6 +35,35 @@ NOT_LEFT_TO_RIGHT = frozenset(
     ("R", "AL", "AN", "RLE", "RLO", "LRE", "LRO", "PDF", "RLI", "LRI", "FSI", "PDI")
 )
 NOT_DRAWN = frozenset(("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"))
+# Unicode's Default_Ignorable_Code_Point (DerivedCoreProperties.txt, Unicode 16.0): characters a
+# renderer shows as nothing. Some are not of the categories above (U+034F and the variation
+# selectors are Mn, U+115F, U+1160, U+3164 and U+FFA0 are Lo).
+DEFAULT_IGNORABLE = (
+    (0x00AD, 0x00AD),
+    (0x034F, 0x034F),
+    (0x061C, 0x061C),
+    (0x115F, 0x1160),
+    (0x17B4, 0x17B5),
+    (0x180B, 0x180F),
+    (0x200B, 0x200F),
+    (0x202A, 0x202E),
+    (0x2060, 0x206F),
+    (0x3164, 0x3164),
+    (0xFE00, 0xFE0F),
+    (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0),
+    (0xFFF0, 0xFFF8),
+    (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
+COMBINING = frozenset(("Mn", "Mc", "Me"))
+
+
+def ignorable(character):
+    """Whether `character` is a default-ignorable code point (drawn as nothing)."""
+    code = ord(character)
+    return any(first <= code <= last for first, last in DEFAULT_IGNORABLE)
 
 
 @functools.cache
@@ -56,13 +88,20 @@ def composed(text):
 def drawable(text, *, face=REGULAR):
     """Whether every character of `text` is drawn as written in `face` (see the module)."""
     covered = _covered(face)
+    previous = None
     for character in composed(text):
-        if ord(character) not in covered:
+        if ord(character) not in covered or ignorable(character):
             return False
-        if unicodedata.category(character) in NOT_DRAWN:
+        category = unicodedata.category(character)
+        if category in NOT_DRAWN:
             return False
         if unicodedata.bidirectional(character) in NOT_LEFT_TO_RIGHT:
             return False
+        # A combining mark sits on the letter before it; with none (at the start, or after a
+        # space) it is drawn outside any letter's box.
+        if category in COMBINING and (previous is None or previous.isspace()):
+            return False
+        previous = character
     return True
 
 
