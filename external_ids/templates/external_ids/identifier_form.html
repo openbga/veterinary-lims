@@ -1,0 +1,12 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Add an identifier of another system to a record, correct one or end one: core/record_form.html
+with the record it is on. Context: as core/record_form.html (form is
+external_ids.forms.AddIdentifierForm, CorrectIdentifierForm or EndIdentifierForm), record_label,
+identifier (correcting or ending).
+{% endcomment %}
+{% block content %}
+<p class="vr-muted">{% if identifier %}<span class="vr-id">{{ identifier.value }}</span>, {{ identifier.system }}, on {{ record_label }}. Its system and record never change: to move it, end it and add it to the right record.{% else %}On {{ record_label }}. Type the identifier exactly as the other system writes it; it is never fetched from that system.{% endif %}</p>
+{{ block.super }}
+{% endblock %}

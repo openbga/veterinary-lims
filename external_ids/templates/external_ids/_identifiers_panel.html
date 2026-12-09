@@ -1,0 +1,30 @@
+{% load ui %}{% comment %}
+The "Identifiers from other systems" panel of an accession's, animal's or specimen's page: each
+identifier another system gives the record (its system and scheme, its value as written, when it
+was added), current ones first and ended ones after them, muted; Correct and End for those who may
+change them. Context (external_ids.views.identifier_panel, in the page's reading):
+external_identifiers, external_identifier_kind, external_identifiers_open, can_add_identifiers,
+can_change_identifiers, add_identifier_url, not_animal_own.
+{% endcomment %}
+{% if can_add_identifiers %}{% firstof add_identifier_url as identifier_add_url %}{% endif %}
+{% panel title="Identifiers from other systems" heading_id="external-identifiers-heading" count=external_identifiers|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_add_identifiers %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_identifier_url }}">{% icon name="plus-lg" %}Add identifier</a>{% endif %}{% endfill %}
+  {% if external_identifier_kind == "animal" %}<p class="vr-muted small">{{ not_animal_own }}</p>{% endif %}
+  {% if can_change_identifiers and not external_identifiers_open %}<p class="vr-muted small">{% if external_identifier_kind == "animal" %}Reactivate the animal to add or correct identifiers of other systems; they can still be ended.{% else %}The accession is cancelled: identifiers of other systems can be ended, not added or corrected.{% endif %}</p>{% endif %}
+  {% list_results items=external_identifiers empty_title="No identifiers from other systems" empty_body="Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them." action_url=identifier_add_url action_label="Add identifier" %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="external-identifiers-heading">
+      <thead><tr><th scope="col">Identifier</th><th scope="col">System</th><th scope="col">Added</th><th scope="col">Status</th>{% if can_change_identifiers %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for identifier in external_identifiers %}
+        <tr{% if identifier.ended_at %} class="vr-muted"{% endif %}>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a></th>
+          <td>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></td>
+          <td class="vr-nowrap"><time datetime="{{ identifier.created_at|date:'c' }}">{{ identifier.created_at|date:"Y-m-d" }}</time></td>
+          <td>{% include "external_ids/_identifier_status.html" %}</td>
+          {% if can_change_identifiers %}<td class="text-end vr-nowrap">{% if not identifier.ended_at %}{% more_actions label="Actions" small=True %}{% if external_identifiers_open %}<li><a class="dropdown-item" href="{% url 'external_ids:correct' identifier.pk %}">Correct<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endif %}<li><a class="dropdown-item" href="{% url 'external_ids:end' identifier.pk %}">End<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endmore_actions %}{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Find by identifier: the accessions, animals and specimens that carry, or carried, an identifier
+another system gives them, found by its text (capitals, spaces and full-width characters aside),
+optionally of one system and one kind of record. Current identifiers first. Context
+(core.lists.list_response): page_obj (ExternalIdentifier, read with
+external_ids.selectors.with_records), filter_form (external_ids.forms.IdentifierFilter), q, sort,
+per_page, active_filters and the toolbar context.
+{% endcomment %}
+{% block content %}
+{% panel title="Find by identifier" table=True hidden_title=True %}
+  {% grid_toolbar label="Find by identifier" grid="external_ids.find" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="identifiers" filtered=q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No identifiers are hidden by an invalid filter." no_results_title="No identifiers match" no_results_body="Nothing carries or carried an identifier containing this text. Check it as the other system writes it, or clear the system and record filters." empty_title="Type an identifier to search" empty_body="Finds the accessions, animals and specimens that carry an identifier another system gives them, such as a practice's visit number or a referral laboratory's accession number, and those that carried it before it ended. Capitals and spaces are ignored; part of an identifier is enough." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="external_ids.find" data-vr-grid-version="1" aria-label="Identifiers found">
+      <thead>
+        <tr>
+          {% sort_header label="Identifier" asc="value" desc="-value" col="value" locked=True %}
+          {% sort_header label="System" asc="system" desc="-system" col="system" %}
+          {% sort_header label="Record" asc="kind" desc="-kind" col="kind" %}
+          <th scope="col" data-vr-col="number">Number</th>
+          <th scope="col" data-vr-col="status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for identifier in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a></th>
+          <td>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></td>
+          <td>{{ identifier.get_kind_display }}</td>
+          <td>{% include "external_ids/_record_link.html" %}</td>
+          <td>{% include "external_ids/_identifier_status.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

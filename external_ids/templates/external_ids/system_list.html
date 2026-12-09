@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The other systems whose identifiers the laboratory records, each with the scheme of its numbers.
+Context (core.lists.list_response): page_obj (ExternalSystem), filter_form
+(external_ids.forms.SystemFilter), q, sort, per_page, active_filters and the toolbar context;
+can_keep_systems (external_ids.permissions).
+{% endcomment %}
+{% block page_actions %}{% if can_keep_systems %}<a class="btn btn-primary" href="{% url 'external_ids:system-create' %}">{% icon name="plus-lg" %}New system</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_systems %}{% url 'external_ids:system-create' as create_url %}{% endif %}
+{% panel title="External systems" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter external systems" grid="external_ids.systems" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="systems" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No systems are hidden by an invalid filter." no_results_title="No systems match these filters" empty_title="No external systems yet" empty_body="Add each system whose numbers the laboratory records beside its own, such as a practice's visit numbers or a referral laboratory's accession numbers, one entry per kind of number." action_url=create_url action_label="New system" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="external_ids.systems" data-vr-grid-version="1" aria-label="External systems">
+      <thead>
+        <tr>
+          {% sort_header label="Name" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Scheme" asc="scheme" desc="-scheme" col="scheme" %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for system in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'external_ids:system-detail' system.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ system.name }}</a></th>
+          <td>{{ system.scheme }}</td>
+          <td class="vr-id">{{ system.code }}</td>
+          <td>{% if system.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

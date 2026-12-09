@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One identifier of another system: its system and scheme, the record it is on, its value as
+written, who added it and when, when, by whom and why it ended, and its history (corrections show
+the earlier value and the new one). Context (external_ids.views.identifier_detail, drawn from one
+reading): identifier (with its system, record and accounts), system, record, record_label,
+record_url, crumbs, can_correct, can_end, closed_notice, ended_notice, history (entries oldest
+first: title, at, actor, reason, changes, detail).
+{% endcomment %}
+{% block title %}{{ page_title }} · External identifiers · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "external_ids/_identifier_status.html" %}</li>
+  <li>{{ system }}</li>
+  <li>{{ record_label }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_end %}<a class="btn btn-outline-danger" href="{% url 'external_ids:end' identifier.pk %}">End identifier</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:correct' identifier.pk %}">Correct identifier</a>{% endif %}{% endblock %}
+{% block content %}
+{% if identifier.ended_at %}
+{% notice tone="neutral" label="Ended" %}{{ ended_notice }}{% endnotice %}
+{% elif closed_notice %}
+{% notice tone="neutral" label="Record closed" %}{{ closed_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Identifier" heading_id="identifier-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Identifier" class="vr-id" value=identifier.value %}
+      {% fact label="System" %}<a href="{% url 'external_ids:system-detail' system.pk %}">{{ system.name }}</a>{% if not system.is_active %} <span class="vr-muted">(retired)</span>{% endif %}{% endfact %}
+      {% fact label="Scheme" value=system.scheme %}
+      {% fact label="On" %}{{ identifier.get_kind_display }} {% include "external_ids/_record_link.html" %}{% endfact %}
+      {% fact label="Added" %}<time datetime="{{ identifier.created_at|date:'c' }}">{{ identifier.created_at|date:"Y-m-d H:i" }}</time> by {{ identifier.created_by.get_full_name|default:identifier.created_by.username }}{% endfact %}
+      {% if identifier.ended_at %}
+      {% fact label="Ended" %}<time datetime="{{ identifier.ended_at|date:'c' }}">{{ identifier.ended_at|date:"Y-m-d H:i" }}</time> by {{ identifier.ended_by.get_full_name|default:identifier.ended_by.username }}{% endfact %}
+      {% fact label="Reason for ending" wide=True value=identifier.end_reason|linebreaksbr %}
+      {% endif %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Adding, correcting and ending this identifier are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=record_label %}{% endblock %}

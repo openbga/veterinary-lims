@@ -222,6 +222,8 @@ COMMON_MENU = {
     "code-maps",
     "reference-intervals",
     "rejection-reasons",
+    "external-identifiers",
+    "external-systems",
     "lab-profile",
 }
 ROLE_MENUS = {
