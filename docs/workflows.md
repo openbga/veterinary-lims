@@ -94,7 +94,9 @@ every staff role reads them.
    address. Search matches the name, account code, email, phone and city. **More filters** narrows
    by organization type and state, and finds organizations with no active contact.
 2. On the organization's page add **sites** (a clinic, a farm or premises, a field or collection
-   site) and **contacts**. A contact needs an email address or a phone number, has
+   site) and **contacts**. A site of kind **Farm, ranch or premises** takes the premises
+   identification number and the location identifier the State gave it; a number whose check
+   character does not match is refused. A contact needs an email address or a phone number, has
    responsibilities that route work, and may serve listed sites or, with none listed, the whole
    organization. A contact is a record, not a sign-in account.
 3. A superuser creates the organization's portal accounts with **Add portal account**. Select
@@ -214,7 +216,9 @@ yet.
    the owner or producer organization, then **Continue**.
 2. Give the site, the submitting veterinarian (a contact of the submitting organization) and their
    licence or accreditation number where given, the client's reference, the owner's name when the
-   owner is a person, the bill-to organization (the submitter unless changed), the collection date,
+   owner is a person, the bill-to organization (the submitter unless changed), the collection
+   premises (a farm, ranch or premises site of the submitter or the owner organization, listed with
+   its premises identification number and location identifier), the collection date,
    when it was received and by whom (now and you, unless changed), how it came (courier, mail,
    drop-off, other), routine or STAT, the purpose of testing and the clinical history.
 3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
@@ -229,7 +233,9 @@ yet.
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
    submitting organization and the animals, with a reason. A corrected collection date works each
-   animal's age again from what was copied on receipt. **Cancel accession** cancels it with a reason; it keeps its number, which is
+   animal's age again from what was copied on receipt. The collection premises offered are the
+   submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
+   **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
 Find accessions in the list by number, client's reference or an animal's name, number or

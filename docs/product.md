@@ -86,8 +86,10 @@ contact and a sign-in account are separate records. Organizations, sites and con
 deactivated, never deleted, and each organization has a timeline of its changes.
 
 The submitting veterinarian is a contact of the submitting organization, with a licence or
-accreditation number given on the accession. **Planned:** a site of kind premises carries a premises identification number
-([Premises on client sites](roadmap.md#premises-on-client-sites)).
+accreditation number given on the accession. A site of kind premises can carry a premises
+identification number (seven letters and digits, checked with its check character) and a location
+identifier, and an accession names the premises its specimens were collected at, a premises site of
+the submitting or the owner organization; the report prints both numbers.
 
 ## Client portal rules
 
@@ -374,7 +376,7 @@ Each requirement below is built by exactly one roadmap item.
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
 | 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| 30 | Premises identification on sites and accessions | [Premises on client sites](roadmap.md#premises-on-client-sites) |
+| 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Herds, flocks, pens and tanks as subjects](roadmap.md#herds-flocks-pens-and-tanks-as-subjects) |
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
