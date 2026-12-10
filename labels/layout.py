@@ -66,7 +66,19 @@ SAMPLE_IDENTIFIER = f"WXYZ{SAMPLE_REST}"
 
 
 class LabelTooSmall(Exception):
-    """A label's codes or text do not fit the label size."""
+    """A label's codes or text do not fit the label size. `identifier` is the label's identifier
+    when the message names it (`template` holds `{identifier}` where it does), so that a page may
+    name the specimen as it shows it (labels.services: a demonstration specimen with its label)."""
+
+    def __init__(self, template, identifier=None):
+        self.template, self.identifier = template, identifier
+        super().__init__(self.naming(identifier))
+
+    def naming(self, shown):
+        """The message, naming the identifier as `shown`."""
+        if self.identifier is None:
+            return self.template
+        return self.template.replace("{identifier}", shown)
 
 
 @dataclass(frozen=True)
@@ -153,7 +165,9 @@ def plan(stock, code):
             break
     else:
         raise LabelTooSmall(
-            f"The barcode of {code} would print too small to read on a {stock.text} label. {LARGER}"
+            "The barcode of {identifier} would print too small to read on a "
+            f"{stock.text} label. {LARGER}",
+            code,
         )
     bar_height = min(max(height * BAR_SHARE, BAR_HEIGHT[0]), BAR_HEIGHT[1])
     top = height - 2 * MARGIN - bar_height - GAP  # the QR code's room, quiet zone included
@@ -173,7 +187,9 @@ def plan(stock, code):
             break
     else:
         raise LabelTooSmall(
-            f"The QR code of {code} would print too small to read on a {stock.text} label. {LARGER}"
+            "The QR code of {identifier} would print too small to read on a "
+            f"{stock.text} label. {LARGER}",
+            code,
         )
     text_x = qr_x + (count * qr_module) + quiet + GAP
     return Plan(
@@ -249,8 +265,9 @@ def fit(label_plan, identifier, details):
         if identifier_size * LEADING + len(lines) * size * LEADING <= room:
             return Text(identifier, identifier_size, size, tuple(lines))
     raise LabelTooSmall(
-        f"The text of the label of {identifier} does not fit the label size even in the "
-        f"smallest letters. {LARGER}"
+        "The text of the label of {identifier} does not fit the label size even in the "
+        f"smallest letters. {LARGER}",
+        identifier,
     )
 
 

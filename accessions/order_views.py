@@ -139,12 +139,21 @@ def specimen_order_panel(specimen, roles):
 # --- History ------------------------------------------------------------------------------------
 
 
-def status_followed(before, after):
-    """The accession history's changes and detail for an accession.status_followed event."""
+def status_followed(before, after, marked=()):
+    """The accession history's changes and detail for an accession.status_followed event.
+
+    The stored cause names the specimen by its plain identifier, always as its last words ("... on
+    26-000123-1.2": accessions.orders and results.services write it so). When that identifier is
+    one of `marked`, the accession's demonstration specimens, the page shows it with its label;
+    the stored text is not changed."""
     shown = [
         Status(state["status"]).label if state.get("status") else "" for state in (before, after)
     ]
     detail = after.get("cause") or None
+    if detail:
+        named = next((code for code in marked if detail.endswith(f" on {code}")), None)
+        if named is not None:
+            detail = f"{detail} (demonstration)"
     return [("Status", *shown)], detail
 
 

@@ -95,13 +95,14 @@ def orderable_specimens(accession=None):
     """The specimens that may take tests: accepted, or accepted with a deviation, on an accession
     that is not cancelled; of `accession` (an Accession or its id) when given. A pending or
     rejected specimen takes none. A derived specimen follows its source: a parent with children
-    stays testable, as enforced by the database."""
+    stays testable, as enforced by the database. In print order within each accession
+    (lineage_places)."""
     queryset = Specimen.objects.filter(Q(decision__in=TESTABLE) | Q(parent__isnull=False)).exclude(
         accession__status=Status.CANCELLED
     )
     if accession is not None:
         queryset = queryset.filter(accession_id=_id(accession))
-    return with_details(queryset).order_by("accession_id", "parent_id", "sequence")
+    return with_details(queryset).order_by("accession_id", lineage_places())
 
 
 def rejected_specimens(accession):
