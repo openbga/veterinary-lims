@@ -12,7 +12,11 @@ from conftest import View
 from helpers import described_text, field, native_select, pick, sign_in
 from playwright.sync_api import Page, expect
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# Ruled (26): seeded as before result entry; the mark runs before the demo fixture seeds.
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("seed_before_results"),
+]
 
 DEVIATION = "Tube about half full: the blood to EDTA ratio is low."
 STATEMENT = "The haematocrit and red cell indices may read low."

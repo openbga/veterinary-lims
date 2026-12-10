@@ -65,9 +65,12 @@ def demo_environment(monkeypatch):
 
 @pytest.fixture
 def order_release_seed(monkeypatch):
-    # This upgrade exercises the seed shipped with specimens and ordered tests.
+    # This upgrade exercises the seed shipped with specimens and ordered tests (rule 26: without
+    # the later turnaround and results items).
     monkeypatch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+        seeding,
+        "SEED_APPS",
+        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
     )
 
 
@@ -191,6 +194,7 @@ def test_each_reverse_refuses_isolated_settings_or_history(
 ):
     # Start precisely at the order release, so both sides compare its complete migration set.
     migrate(("turnaround", None))
+    migrate(("results", None))
     migrate(start)
     if record == "settings":
         AccessionSettings.objects.create(pk=1, number_prefix="QA")

@@ -71,9 +71,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     demo_environment, demo_clock, monkeypatch
 ):
     demo_clock(12)
-    # Exercise the seed in the receipt release, before turnaround configuration existed.
+    # Exercise the seed in the receipt release, before turnaround configuration and results
+    # existed (rule 26).
     monkeypatch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+        seeding,
+        "SEED_APPS",
+        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
     )
     original_models = (
         Lab,

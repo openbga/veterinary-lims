@@ -199,12 +199,13 @@ def test_unapply_preserves_guard_order(
     external_removed,
 ):
     # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround")),
+        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
     )
     if external_kept:
         command("seed_demo")
@@ -282,6 +283,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Ruled (381d4ef): removing results restores the exact settings of main with turnaround.
+    results = b'    "results",\n'
+    assert contents.count(results) == 1
+    contents = contents.replace(results, b"")
+    assert sha256(contents).hexdigest() == (
+        "8a4208f7735e706df89afe19ab4ba86d39b45f8ce77aa0f90fb768d4cb3cb3a7"
     )
     # Ruled (b2fe7c9): removing turnaround restores the exact labels-lane settings.
     turnaround = b'    "turnaround",\n'

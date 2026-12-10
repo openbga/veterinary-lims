@@ -39,9 +39,11 @@ def before_turnaround_announcement(monkeypatch):
 
     accounts = dict(seed_demo.ANNOUNCED_ACCOUNTS)
     supervisor = accounts["demo_supervisor"]
-    # Ruled (26): verify the precise addition, then restore the earlier list's final conjunction.
-    added = ", working days, holidays and turnaround targets"
-    assert supervisor.endswith(added)
-    earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
-    accounts["demo_supervisor"] = f"{earlier} and {last}"
+    # Ruled (26): verify each precise addition, latest first (the results item, then turnaround),
+    # and restore the earlier list's final conjunction after each.
+    for added in (" and results", ", working days, holidays and turnaround targets"):
+        assert supervisor.endswith(added)
+        earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
+        supervisor = f"{earlier} and {last}"
+    accounts["demo_supervisor"] = supervisor
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))

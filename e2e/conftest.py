@@ -202,6 +202,14 @@ def demo(transactional_db, monkeypatch):
 
 
 @pytest.fixture
+def seed_before_results(monkeypatch):
+    """Rule 26: journeys written for the seed before result entry open the dog's accession while it
+    is received and its chemistry order while it is ordered. They seed without the example results,
+    which would move both on; the results app and its pages stay installed."""
+    monkeypatch.setattr("results.seed.seed_records", lambda ctx: None)
+
+
+@pytest.fixture
 def sign_in_as(page: Page, demo: Lab):
     def go(role: str):
         sign_in(page, f"demo_{role}", demo.password)

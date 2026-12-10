@@ -12,7 +12,11 @@ from conftest import NARROW, View
 from helpers import field, native_select, pick, sign_in
 from playwright.sync_api import Page, expect
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# Ruled (26): seeded as before result entry; the mark runs before the demo fixture seeds.
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("seed_before_results"),
+]
 
 BILE_ACIDS = "Bile acids, before and after a meal (BILE-ACIDS) · Clinical pathology"
 BVDV = "Bovine viral diarrhea virus PCR (BVDV-PCR) · Molecular diagnostics"
