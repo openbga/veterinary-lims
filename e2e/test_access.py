@@ -762,6 +762,31 @@ def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_tha
     expect(comment).to_have_count(1 if enters else 0)
 
 
+@pytest.mark.parametrize(
+    ("role", "reviews"),
+    [
+        ("admin", False),
+        ("supervisor", True),
+        ("technologist", False),
+        ("pathologist", True),
+        ("client_services", False),
+        ("billing", False),
+    ],
+)
+def test_the_review_pages_open_for_the_holders_of_the_review_capability_only(
+    page: Page, sign_in_as, role, reviews
+):
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.filter(status="complete", test__code="HW-AG").get()
+    sign_in_as(role)
+    for path in ("/results/review/", f"/results/orders/{order.pk}/review/"):
+        assert page.goto(path).status == (200 if reviews else 403), f"{role} {path}"
+    assert page.goto("/results/returned/").status == 200, role
+    nav = page.locator("#vr-nav").get_by_role("link", name="Review results", exact=True)
+    expect(nav).to_have_count(1 if reviews else 0)
+
+
 def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page, demo: Lab):
     from accessions.order_models import OrderedTest
     from catalog.models import Section
@@ -777,8 +802,11 @@ def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page,
         f"/results/orders/{order.pk}/enter/",
         f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
     ):
         assert page.goto(path).status in (403, 404), path
+    assert page.goto("/results/returned/").status in (403, 404)
 
 
 def test_a_portal_account_is_refused_the_results_pages(page: Page, sign_in_as):
@@ -795,6 +823,9 @@ def test_a_portal_account_is_refused_the_results_pages(page: Page, sign_in_as):
         f"/results/orders/{order.pk}/enter/",
         f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
+        "/results/returned/",
     ):
         assert page.goto(path).status == 403, path
 
@@ -812,6 +843,9 @@ def test_anonymous_visitors_are_sent_to_sign_in_from_the_results_pages(page: Pag
         f"/results/orders/{order.pk}/enter/",
         f"/results/orders/{order.pk}/comment/",
         f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
+        "/results/returned/",
     ):
         page.goto(path)
         expect(page).to_have_url(
