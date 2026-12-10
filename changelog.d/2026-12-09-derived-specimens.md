@@ -1,5 +1,5 @@
 ---
-date: 2026-12-09
+date: 2026-12-10
 type: added
 impact: high
 title: Trace derived specimens and order tests on them
@@ -15,8 +15,11 @@ The specimen page links to its ancestors and children. The accession groups each
 Receipt conditions and any deviation stay on the received specimen. Staff can order tests on each
 derived specimen using its own type and the animal's species. Corrections require a reason.
 
-The Orders panel and the worklist’s Specimen sort use numeric specimen identifiers. Specimens
-created by the demonstration seed and preparations made from them carry a demonstration label.
+Labels, result entry, turnaround lists and identifiers from other systems include derived
+specimens; a derived specimen's results are judged for the animal on the day its received
+specimen was collected. The Orders panel and the Specimen sort of the worklists use numeric
+specimen identifiers, and labels print in that order. Specimens created by the demonstration
+seed and preparations made from them carry a demonstration label.
 
 ## Technical notes
 
