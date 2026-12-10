@@ -2,7 +2,7 @@ import os
 from datetime import date
 from pathlib import Path
 
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
@@ -74,7 +74,7 @@ ANNOUNCED_ACCOUNTS = (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
         "units, tests, choice lists, accessions, code maps, working days, holidays, "
-        "turnaround targets and results",
+        "turnaround targets and results, and reviews results",
     ),
     (
         "demo_client_services",
@@ -88,7 +88,8 @@ ANNOUNCED_ACCOUNTS = (
     ),
     (
         "demo_pathologist",
-        "pathologist: results; reads client organizations, reference data and accessions",
+        "pathologist: results and their review; reads client organizations, reference data and "
+        "accessions",
     ),
     ("demo_billing", "billing: reads client organizations, reference data and accessions"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
@@ -97,6 +98,10 @@ ANNOUNCED_ACCOUNTS = (
 
 # Every account the seed's steps act as (see each app's seed).
 SEED_ACTORS = ("demo_admin", *(username for username, _summary in ANNOUNCED_ACCOUNTS))
+# The capabilities (accounts.roles.CAPABILITIES) the seed gives each demonstration staff account it
+# creates, by role: the independent review of results is shown by the supervisor and the
+# pathologist. An account the seed finds already made keeps what it holds.
+DEMO_CAPABILITIES = {"supervisor": ("review_results",), "pathologist": ("review_results",)}
 
 
 def staff_account_fields(role):
@@ -249,6 +254,13 @@ class Command(BaseCommand):
                 user.set_password(admin_password if role == "admin" else password)
                 user.save()
                 user.groups.add(group)
+                granted = DEMO_CAPABILITIES.get(role, ())
+                if granted:
+                    user.user_permissions.add(
+                        *Permission.objects.filter(
+                            content_type__app_label="accounts", codename__in=granted
+                        )
+                    )
                 # Recorded as the account administration records a new account, less its email
                 # address (seed_snapshot), so the history says who gave the role and when: the
                 # demonstration's administrator, created first.
@@ -424,9 +436,9 @@ def seeded_authority(username):
     """Everything that decides what `username` can read or do, as the seed defines it.
 
     Derived from the seed's own definitions, so the announcement can only describe what the seed
-    built: the staff role in the account's name (this command), no capability, and the portal
-    grant (clients.seed). A portal grant is (account code, linked contact's email, site codes or
-    None for the whole organization).
+    built: the staff role in the account's name and the capabilities DEMO_CAPABILITIES gives that
+    role (this command), and the portal grant (clients.seed). A portal grant is (account code,
+    linked contact's email, site codes or None for the whole organization).
     """
     from clients.seed import DEMO_PORTAL_ACCOUNTS
 
@@ -434,9 +446,10 @@ def seeded_authority(username):
     grant = portal.get(username)
     if grant is not None:
         grant = (grant[0], grant[1], None if grant[2] is None else frozenset(grant[2]))
+    roles = {role for role in ROLES if username == f"demo_{role}"}
     return {
-        "roles": {role for role in ROLES if username == f"demo_{role}"},
-        "capabilities": set(),
+        "roles": roles,
+        "capabilities": {code for role in roles for code in DEMO_CAPABILITIES.get(role, ())},
         "portal": grant,
     }
 
@@ -478,7 +491,8 @@ def seeded_reach(username):
     (animals.permissions.ANIMAL_ROLES) and receives accessions
     (accessions.permissions.RECEIVE_ROLES) and records specimens
     (accessions.specimen_permissions.RECORD_ROLES) and enters results
-    (results.permissions.ENTRY_ROLES). Portal: its own organization, and the
+    (results.permissions.ENTRY_ROLES) and reviews them (a staff role and the capability
+    results.permissions.REVIEW_CAPABILITY). Portal: its own organization, and the
     listed sites, or every active site of a whole-organization grant.
     """
     from accessions.permissions import RECEIVE_ROLES
@@ -486,7 +500,7 @@ def seeded_reach(username):
     from animals.permissions import ANIMAL_ROLES, KEEPER_ROLES
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
-    from results.permissions import ENTRY_ROLES
+    from results.permissions import ENTRY_ROLES, REVIEW_CAPABILITY
     from turnaround.permissions import MANAGE_ROLES as TURNAROUND_ROLES
 
     authority = seeded_authority(username)
@@ -502,6 +516,7 @@ def seeded_reach(username):
             "records specimens": bool(roles & set(RECORD_ROLES)),
             "keeps turnaround settings": bool(roles & set(TURNAROUND_ROLES)),
             "enters results": bool(roles & set(ENTRY_ROLES)),
+            "reviews results": bool(roles) and REVIEW_CAPABILITY in authority["capabilities"],
         }
     code, _, sites = authority["portal"]
     if sites is None:
@@ -520,7 +535,7 @@ def held_reach(user):
     from animals.permissions import can_keep_animals, can_keep_species
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
-    from results.permissions import can_enter
+    from results.permissions import can_enter, can_review
     from turnaround.permissions import can_manage as can_manage_turnaround
 
     if user.client_id is None:
@@ -532,6 +547,7 @@ def held_reach(user):
             "records specimens": can_record_specimens(user),
             "keeps turnaround settings": can_manage_turnaround(user),
             "enters results": can_enter(user),
+            "reviews results": can_review(user),
         }
     return {
         "organizations": {user.client.account_number},

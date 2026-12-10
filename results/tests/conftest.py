@@ -331,3 +331,11 @@ def reviewed_through_review(order, entrant):
     account.groups.add(Group.objects.get_or_create(name="pathologist")[0])
     review(grant_review(account), order)
     return OrderedTest.objects.get(pk=order.pk)
+
+
+@pytest.fixture
+def seed_before_review(monkeypatch):
+    """Ruled (26): tests written for the results seed before independent review read its example
+    orders as it left them (the chemistry profile complete, the blood count in progress with two
+    lines). They seed without the review examples, which move both on."""
+    monkeypatch.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
