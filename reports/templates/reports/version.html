@@ -28,7 +28,7 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
     {% fact label="Released by" value=release.released_by %}
     {% fact label="Replaces" %}{% for code in release.replaces %}<span class="vr-id">{{ code }}</span>{% if not forloop.last %}, {% endif %}{% empty %}Nothing{% endfor %}{% endfact %}
     {% fact label="Replaced by" %}{% if replaced_by %}<span class="vr-id">{{ replaced_by }}</span>{% else %}Nothing: this is the current version{% endif %}{% endfact %}
-    {% fact label="PDF" %}{{ version.pdf_size|filesizeformat }} <div class="vr-muted small text-break">SHA-256 <span class="vr-id">{{ version.pdf_sha256 }}</span></div>{% endfact %}
+    {% fact label="PDF" %}{{ version.pdf_size|filesizeformat }} <div class="vr-muted small text-break">SHA-256 <span class="vr-id vr-id-wrap">{{ version.pdf_sha256 }}</span></div>{% endfact %}
   </dl>
 </section>
 <h2 class="h5 mt-4" id="version-content-heading">What the report holds</h2>

@@ -18,7 +18,7 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
 {% notice tone="warning" label="Not released" heading="This report cannot be released now" %}
 <ul class="mb-0">{% for message in refusals %}<li>{{ message }}</li>{% endfor %}</ul>
 {% endnotice %}
-<p><a href="{{ cancel_url }}">Back to the accession <span class="vr-id">{{ accession.number }}</span></a></p>
+<p><a class="btn btn-outline-secondary" href="{{ cancel_url }}">Back to the accession <span class="vr-id">{{ accession.number }}</span></a></p>
 {% else %}
 {% form_page form=form cancel_url=cancel_url submit_label="Release report" no_required_note=True %}
   <fieldset class="vr-form-section">

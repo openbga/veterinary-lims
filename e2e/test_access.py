@@ -851,3 +851,68 @@ def test_anonymous_visitors_are_sent_to_sign_in_from_the_results_pages(page: Pag
         expect(page).to_have_url(
             re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
         )
+
+
+def report_addresses():
+    """The reports pages: the release page of the accession the demonstration leaves reviewed and
+    unreleased, and the version page and PDF of the recheck's current version."""
+    from accessions.models import Accession
+    from reports.models import ReportVersion
+
+    unreleased = Accession.objects.get(client_reference="CAH-8821")
+    version = ReportVersion.objects.filter(accession__client_reference="CAH-8904").latest("number")
+    release = f"/reports/accessions/{unreleased.pk}/release/"
+    read = (f"/reports/versions/{version.pk}/", f"/reports/versions/{version.pk}/pdf/")
+    return unreleased, release, read
+
+
+@pytest.mark.parametrize(
+    ("role", "reads", "releases"),
+    [
+        ("admin", True, False),
+        ("supervisor", True, True),
+        ("technologist", True, False),
+        ("pathologist", True, True),
+        ("client_services", True, False),
+        ("billing", True, False),
+        ("client", False, False),
+        ("client_farm", False, False),
+    ],
+)
+def test_report_pages_are_read_by_every_staff_role_and_released_by_the_capability_holders(
+    page: Page, sign_in_as, role, reads, releases
+):
+    unreleased, release, read = report_addresses()
+    sign_in_as(role)
+    for path in read:
+        # The PDF is fetched with the page's cookies: a browser would turn it into a download.
+        status = page.request.get(path).status
+        assert status == (200 if reads else 403), f"{role} {path}"
+    assert page.goto(read[0]).status == (200 if reads else 403), f"{role} {read[0]}"
+    assert page.goto(release).status == (200 if releases else 403), f"{role} {release}"
+    if not reads:
+        return
+    # The release link of the accession's Reports panel follows the same rule as the page.
+    page.goto(f"/accessions/{unreleased.pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reports"))
+    expect(panel).to_be_visible()
+    link = panel.get_by_role("link", name=f"Release report for {unreleased.number}")
+    expect(link).to_have_count(1 if releases else 0)
+
+
+def test_a_staff_account_without_a_role_is_refused_the_reports_pages(page: Page, demo: Lab):
+    unreleased, release, read = report_addresses()
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    for path in (release, *read):
+        assert page.goto(path).status in (403, 404), path
+    assert page.request.get(read[1]).status in (403, 404)
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_reports_pages(page: Page, demo: Lab):
+    _unreleased, release, read = report_addresses()
+    for path in (release, *read):
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )

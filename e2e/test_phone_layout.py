@@ -96,6 +96,7 @@ STAFF = [
     "/results/orders/{order}/comment/",
     "/results/orders/{order}/complete/",
     "/results/returned/",
+    "/reports/versions/{report_version}/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -165,6 +166,9 @@ STAFF = [
 # The client portal's pages: the portal account's home, and the home of an account narrowed to
 # the sites of its organization.
 PORTAL = {"demo_client": ["/portal/"], "demo_client_farm": ["/portal/"]}
+# Pages of an account that holds the capability to review and release results (the admin role
+# does not): the release page of the accession the demonstration leaves reviewed and unreleased.
+RELEASERS = ["/reports/accessions/{unreleased}/release/"]
 
 # Controls a finger must hit. A link is exempt only when it sits in running text.
 PROBE = """() => {
@@ -239,6 +243,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from reports.models import ReportVersion
+
+    report_version = ReportVersion.objects.order_by("pk").first().pk
+    unreleased = Accession.objects.get(client_reference="CAH-8821").pk
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.get(value="V-20944")
@@ -289,6 +297,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 ext_animal=ext_animal,
                 ext_system=ext_system,
                 ext_retired=ext_retired,
+                report_version=report_version,
             )
         )
         check(page, url, problems)
@@ -319,6 +328,13 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     ).click()
     page.get_by_role("dialog").get_by_role("button", name="Correct external identifier").wait_for()
     check(page, "correct identifier dialog", problems)
+
+    page.context.clear_cookies()
+    sign_in(page, "demo_pathologist", demo.password)
+    for url in RELEASERS:
+        response = page.goto(url.format(unreleased=unreleased))
+        assert response.status == 200, url
+        check(page, f"{url} as demo_pathologist", problems)
 
     for username, urls in PORTAL.items():
         page.context.clear_cookies()
