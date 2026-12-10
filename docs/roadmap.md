@@ -93,6 +93,20 @@ Regulatory and programme work follows (reportable conditions, official tests, st
 retention, custody), then the internal design for interfaces (code maps, external identifiers, an
 export outbox), and the interfaces that wait for a partner.
 
+Assistant access was added on 2026-12-09 ([open decision](#open-decisions) 11). People who use an AI
+assistant for their work want it to look up an accession, a specimen or a result without copying
+text by hand, and the Model Context Protocol is the common way an assistant connects to an
+application. The server is part of the application, is off until the laboratory switches it on, and
+acts as the signed-in person with that person's permissions. Its two items lead Later ([open
+decision](#open-decisions) 12), so that the journey in Next is complete first and a look-up can
+reach results and reports. Connections come first, with nothing from a record leaving, then look-ups
+of what the person may already open. The laboratory decides which assistants connect and what they
+receive, because whoever runs an assistant holds what is sent to it: the list of allowed assistants
+starts empty, and owner and submitter details, premises numbers and text people wrote start off.
+Each call is checked as the person stands at that moment, by the rules of the page that shows the
+same record. Nothing is ordered, entered, reviewed or released through an assistant, and assistant
+access adds no figure of its own.
+
 ## Next
 
 ### Enter results with species reference intervals
@@ -203,6 +217,106 @@ export outbox), and the interfaces that wait for a partner.
   problem (Holds on results and affected reports).
 
 ## Later
+
+### Assistant access (MCP), part 1: connections
+
+- **Delivers:** a Model Context Protocol server inside the application, off until an administrator
+  switches it on, through which a person connects an AI assistant that then acts as that person and
+  as nobody else. An Assistant access page for administrators holds the switch; the staff roles that
+  may connect and whether portal accounts may, none at the start; the assistants allowed, as hosts
+  whose client metadata documents are accepted and as clients registered by hand with their redirect
+  addresses, also none at the start, so nobody connects until the laboratory names a role and an
+  assistant; the longest life of a connection, 1 to 90 days and 30 at the start; the days without
+  use after which a connection ends, 1 to 30 and 7 at the start; and the calls a connection may make
+  in a minute, 60 at the start. Each change asks again who is making it, takes a reason and is
+  recorded. While the switch is off, the server's address and its discovery addresses answer as not
+  found, and switching it off ends every connection. To connect, a person signs in as they always
+  do, through single sign-on where their account uses it and with the second factor their account
+  needs, confirms it is them, and approves a page that names the assistant, the host they will be
+  sent back to, with a warning when that is their own computer, and what the assistant will be able
+  to read. The application is the authorization server for this one address: authorization code with
+  PKCE (S256) only, redirect addresses matched exactly, the issuer returned with the code, tokens
+  issued for this deployment's address and refused when issued for another, kept only as digests, an
+  access token good for at most 15 minutes and a refresh token replaced at each use, where a
+  replaced one presented again ends the connection. A client's metadata document is fetched over
+  HTTPS, from public addresses only, without following redirects, within a size and a time limit.
+  Each person sees their connections on their account pages, with the assistant, the day approved,
+  the last use and the end, and ends any of them; administrators see every connection and end one
+  with a reason. The server speaks the current revision of the protocol over HTTPS with one JSON
+  answer to each request, no session and no stream, checks the request's headers against its body
+  and its origin against the deployment's hosts, and also answers clients of the earlier revisions
+  that open with a handshake. Each call is checked as the person stands at that moment: an account
+  that is deactivated, no longer holds a role allowed to connect, has a password marked as
+  compromised, lacks a second factor its rule requires, or whose portal access has ended gets no
+  answer, and the application's session cookies are never accepted at this address. In this part an
+  assistant can ask one thing, whom it acts for: the person's name and roles, the organization of a
+  portal account, the laboratory's name and which kinds of look-up the connection may use. Nothing
+  from an accession or any other record leaves. Each approval, refusal, renewal, ended connection
+  and call is recorded, append-only, with the account, the connection and its assistant, what was
+  asked for by name, the outcome and the request identifier, never the content of a request or of an
+  answer; an administrators' page lists these records by person, assistant and date and exports
+  them. The Security settings page states whether assistant access is on and who set it, and the
+  safeguards reference says what the application does.
+- **Basis:** the Model Context Protocol specification, revision 2026-07-28: one address that accepts
+  POST and answers in JSON, no session, a discovery call every server answers, request headers that
+  match the body, and authorization as an OAuth 2.1 resource server with protected resource metadata
+  (RFC 9728), authorization server metadata (RFC 8414), resource indicators (RFC 8707), the issuer
+  in the authorization response (RFC 9207) and client ID metadata documents (an Internet-Draft, not
+  yet a standard); the same revision deprecates registration of clients by the clients themselves.
+- **Depends on:** nothing unbuilt. The public demonstration allows no assistant unless its operator
+  names one in a deployment setting, so the tests stand in for a connection.
+- **Port from:** OpenBGA Lab Ops, assistant access, part 1, where it is built. Where it is not,
+  build it here to the behaviour its roadmap states, so that one product can port from the other.
+- **Leaves out:** look-ups of records, which are part 2; registration of clients by the clients
+  themselves; tokens a person copies into a client by hand; the protocol's resources, prompts,
+  subscriptions and streams; assistants approved through the laboratory's identity provider, which
+  is being explored; and a model the application calls itself, which is [not planned](#not-planned).
+
+### Assistant access (MCP), part 2: look-ups
+
+- **Delivers:** look-ups an assistant makes as the person, each with fixed wording, a described
+  input and a described answer. For staff: find accessions by number, client organization, status,
+  purpose and date received, and open one with its animals, its specimens and their receipt
+  decisions, and its ordered tests; find animals by name or identifier and open one; read a
+  section's worklist; find and open the results of an order with their reference intervals and
+  flags, its review, and the report versions of an accession with their status; find a record by an
+  identifier from another system; read the test catalog and its reference intervals; and find client
+  organizations by name or code and open one with its sites. For portal accounts, where the
+  laboratory lets them connect: the accessions the portal lists for them and the released report
+  versions of each, with nothing unreleased. The list of look-ups an assistant is given is the list
+  that person may use at that moment. Every look-up applies the rules of the page that shows the
+  same record: role, capability, and for a portal account its organization and sites. A record the
+  person may not open, another organization's included, answers as not found. Answers come in pages
+  of at most 50 rows in a stated order, and each record carries the address of its page in the
+  application. Every field a look-up can return is declared in one class: record facts (numbers,
+  statuses, species, breeds, sex and age, specimen types, tests, results with their units and flags,
+  dates, and organizations by name and code); owner and submitter details (an owner's name, a
+  veterinarian's licence, the names, addresses, emails and telephone numbers of contacts and sites);
+  premises and location identifiers; and text people wrote (history, deviation and rejection notes,
+  comments and markings). Record facts are returned when a look-up is on. The other three classes
+  are settings on the Assistant access page, each off at the start. A field with no class is never
+  returned, and a test fails the build when a look-up would return one. The administrator also
+  switches each group of look-ups on or off (accessions and specimens, animals, orders and
+  worklists, results and reports, the catalog, client organizations), and the page lists, for every
+  look-up, the fields it returns under the settings as they stand, from the declarations the server
+  itself uses. The wording of a look-up and the server's instructions to an assistant are fixed text
+  in the code and never contain anything from a record. Each look-up is recorded as in part 1, with
+  the record opened or the number of rows returned and the classes included, never the search text
+  or what was returned.
+- **Basis:** the Model Context Protocol specification, revision 2026-07-28, on tools (inputs
+  validated, access controlled and calls limited by the server; the list of tools may differ with
+  the authorization presented; a described answer is checked against its description). Animal
+  records are not human patient records (45 CFR §160.103), and owners, producers and veterinarians
+  are still people, so their details are a class of their own that starts off.
+- **Depends on:** assistant access, part 1; Release preliminary and final reports, for the look-ups
+  of results and reports; Reports in the client portal, for the portal account's look-ups.
+- **Port from:** OpenBGA Lab Ops, assistant access, part 2, where it is built, for the declaration
+  of fields in classes, the settings and the record of each look-up.
+- **Leaves out:** report files, attachments and labels; the history of a record and the records of
+  who opened it; accounts, roles and settings; counts and indicators, which belong to the pages that
+  define them, so assistant access adds no figure of its own; search across all text; and every
+  change, which stays in the application ([open decision](#open-decisions) 13). As later items add
+  record types, each says which look-up and class it adds.
 
 ### Panels
 
@@ -648,6 +762,9 @@ Not ready to build. Each waits for evidence that laboratories want it.
 - Orders from practice software, and a documented API for practice software.
 - Coded pathology diagnoses.
 - Stewardship tiers on susceptibility reports.
+- For assistant access: a submission request that a client's assistant prepares for the client to
+  send from the portal, files sent to an assistant, and assistants approved through the laboratory's
+  identity provider instead of one person at a time.
 
 ## Not planned
 
@@ -659,7 +776,8 @@ Not ready to build. Each waits for evidence that laboratories want it.
 | Payments, ledgers, statements and collections | They belong in the laboratory's accounting system; the LIMS exports invoices |
 | Document control, training records, internal audits and corrective action | OpenBGA Lab Ops keeps quality records for a laboratory |
 | Studies under Good Laboratory Practice and controlled-substance records | Different records with their own rules; not asked for by evidence |
-| AI features | Not asked for by evidence, and they add a data processor |
+| AI features inside the application, where it would call a model to draft, interpret, sort or decide | Not asked for by evidence, and they add a data processor the laboratory did not choose. Assistant access is a different thing: the application calls no model, and the laboratory chooses which assistant, if any, may connect |
+| Reviewing, releasing or signing out through an assistant | Review, release and sign-out are a person's acts in the application. No look-up reaches them |
 | Several laboratories in one installation | One laboratory per installation |
 | Hosting, backups, network controls and physical safeguards | They belong to whoever deploys. See [operations](operations.md) |
 
@@ -679,6 +797,9 @@ Each changes the order or a design. Until the maintainers decide, the default ap
 | 8 | Whether the product ships UCUM codes for its starter units | No. The UCUM code column is filled by the laboratory |
 | 9 | Whether to pursue NAHLN messaging and practice-system messaging | Later, each waiting for a partner willing to test it |
 | 10 | Which OpenBGA product keeps nonconformance, equipment and proficiency records for a veterinary laboratory | OpenBGA Lab Ops keeps nonconformance and corrective action; this product keeps holds and lists of affected reports; equipment and proficiency are exploring |
+| 11 | Whether an AI assistant may connect to the application | Decided 2026-12-09: yes, through a Model Context Protocol server that is off until the laboratory switches it on and acts as the signed-in person. The application still calls no model itself |
+| 12 | Where assistant access sits in the order | Two items at the head of Later, after the journey in Next is complete. The maintainers can move them |
+| 13 | Whether an assistant may change anything | No. Ordering, receipt, results, review and release stay in the application. A request prepared by a client's assistant is being explored |
 
 ## Sources
 
@@ -709,3 +830,4 @@ the rules, accreditation and contracts that apply to it.
 | [28 CFR §35.200](https://www.law.cornell.edu/cfr/text/28/35.200), web and mobile accessibility of state and local governments | 2026-12-08 | WCAG 2.1 Level AA; from April 26, 2027 for public entities of 50,000 people or more and April 26, 2028 for smaller ones and special districts. Cornell LII's copy |
 | [45 CFR §160.103](https://www.law.cornell.edu/cfr/text/45/160.103), definitions (HIPAA) | 2026-12-08 | "Individual means the person who is the subject of protected health information." Cornell LII's copy |
 | Published submission forms, user guides and fee lists of United States veterinary diagnostic laboratories | 2026-12-08 | Read for the fields a submission carries, receipt and rejection practice, report kinds and fees. Not named here, since this page describes no particular laboratory; the maintainers' research notes list them |
+| For assistant access: the [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28), revision 2026-07-28, with its [changes](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), [authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) and [tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) pages and its [security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices); [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html), [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html), [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html), [RFC 9207](https://www.rfc-editor.org/rfc/rfc9207.html) and the Internet-Drafts [draft-ietf-oauth-v2-1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) and [draft-ietf-oauth-client-id-metadata-document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) | 2026-12-09 | A specification that changes: the revision before it, 2025-11-25, opened with a handshake and kept sessions. The RFCs were read as the specification cites them, not in full. Read the current revision again before building |
