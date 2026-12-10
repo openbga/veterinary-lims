@@ -11,6 +11,7 @@ from django.db import DatabaseError, connection
 from django.db.migrations.recorder import MigrationRecorder
 from django.utils import timezone
 
+from accessions.tests.migration_helpers import order_panel_column
 from accounts.grant_ends import database_today
 from accounts.models import User
 from accounts.setup import setup_lab
@@ -47,11 +48,15 @@ def migrate(number):
 
 
 def seed():
-    call_command("seed_demo", verbosity=0, stdout=StringIO())
+    # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
+    # unapplied with it; today's order seed writes that column, added for the seed alone.
+    with order_panel_column():
+        call_command("seed_demo", verbosity=0, stdout=StringIO())
 
 
 def reset():
-    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    with order_panel_column():
+        call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
 
 
 @pytest.fixture

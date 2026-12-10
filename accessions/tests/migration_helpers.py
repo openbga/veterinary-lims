@@ -83,3 +83,27 @@ def specimen_at_specimen_schema(actor, subject, specimen_type):
         code=f"{number}-1",
         coolant_state="cold",
     )
+
+
+@contextmanager
+def order_panel_column():
+    """Let today's order and seed services write into a predecessor database that lacks accessions
+    0031 (an order's panel, the panels item): add the column while the block runs, when it is
+    missing, and drop it again before the caller migrates or tests a guard."""
+    with connection.cursor() as cursor:
+        columns = {
+            column.name
+            for column in connection.introspection.get_table_description(
+                cursor, "accessions_orderedtest"
+            )
+        }
+    if "panel_revision_id" in columns:
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE accessions_orderedtest ADD COLUMN panel_revision_id bigint")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE accessions_orderedtest DROP COLUMN panel_revision_id")

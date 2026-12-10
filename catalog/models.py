@@ -546,3 +546,6 @@ class Component(models.Model):
 
 # Reference intervals, kept beside the catalog's own records (catalog.interval_models).
 from .interval_models import ReferenceInterval  # noqa: E402, F401
+
+# Panels of tests ordered together (catalog.panel_models).
+from .panel_models import Panel, PanelRevision  # noqa: E402, F401

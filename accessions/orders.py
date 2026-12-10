@@ -12,6 +12,9 @@ components, intervals, reference records):
    one of its specimens, take it too, so none runs while an order is placed or cancelled, and the
    orders of one accession change one transaction at a time;
 3. the specimen FOR SHARE (ordering), or the order FOR UPDATE (cancelling);
+3a. the panel ordered, FOR SHARE (order_panel; the catalog's panel step, catalog.panels): a change
+   to a panel takes it FOR UPDATE, so it waits for the order or the order reads it as committed,
+   and the tests it lists are read from its current revision under that lock;
 4. the tests ordered, FOR SHARE, ascending id (the catalog's step 2): a change to a test, its
    species, specimen types or components takes the test FOR UPDATE, so it waits for the order or
    the order reads it as committed;
@@ -55,7 +58,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from accounts.acting import holding
-from catalog.models import Component, Section, Test
+from catalog.models import Component, Panel, Section, Test
 from catalog.selectors import orderable_tests
 from core.audit import record_event
 from core.constraints import save_unique
@@ -109,6 +112,17 @@ OUTSIDE_NEEDS_REASON = (
 ONLY_OUTSIDE = (
     "Only for a test the catalog does not offer for this animal and specimen. Every test chosen "
     "is offered: leave this empty."
+)
+PANEL_NOT_OFFERED = (
+    "{name} is not offered for ordering: it is retired, or not offered for this animal's species."
+)
+PANEL_CHANGED = (
+    "{name} changed in the catalog since the page was shown. Check its tests and save again; "
+    "nothing was saved."
+)
+PANEL_ALREADY_ORDERED = (
+    "Already ordered on this specimen: {names}. A panel orders all its tests or none: cancel the "
+    "open order first, or order the panel's other tests one by one."
 )
 ALREADY_CANCELLED = "This order is already cancelled."
 HAS_RESULTS = "This order has results. An order is cancelled only before its results are entered."
@@ -256,9 +270,16 @@ def _instant(moment):
 def audited(order):
     """What the history keeps of an order: what was ordered (the test and the revision frozen),
     on which specimen, how urgently, who asked, the reason for ordering outside the catalog's rule
-    as written, and its status and cancellation, the instants to the microsecond."""
+    as written, and its status and cancellation, the instants to the microsecond; for an order
+    from a panel, the panel's code and the revision it was ordered from."""
     content = order.test_revision.content["test"]
+    panel = (
+        {"panel": order.panel_revision.code, "panel_revision": order.panel_revision.number}
+        if order.panel_revision_id is not None
+        else {}
+    )
     return {
+        **panel,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
         "test": order.test_id,
@@ -366,6 +387,62 @@ def _held_tests(test_ids, shown, *, species, specimen_type):
     return tests, offered
 
 
+def _place(
+    current,
+    accession,
+    specimen,
+    tests,
+    offered,
+    *,
+    priority,
+    requested_by,
+    outside_reason,
+    panel_revision=None,
+    already=ALREADY_ORDERED,
+):
+    """Under the locks order_tests and order_panel hold: refuse a test already ordered on the
+    specimen and not cancelled, and the outside-the-rule reason given wrongly or missing; then
+    order every test, each audited, and make the accession's status follow. Every test or none."""
+    held = set(
+        OrderedTest.objects.filter(specimen_id=specimen.pk)
+        .exclude(status=OrderStatus.CANCELLED)
+        .values_list("test_id", flat=True)
+    )
+    repeated = [test for test in tests if test.pk in held]
+    if repeated:
+        raise ValidationError({"tests": already.format(names=_names(repeated))})
+    outside = [test for test in tests if test.pk not in offered]
+    if outside and not outside_reason:
+        raise ValidationError(
+            {"outside_reason": OUTSIDE_NEEDS_REASON.format(names=_names(outside))}
+        )
+    if outside_reason and not outside:
+        raise ValidationError({"outside_reason": ONLY_OUTSIDE})
+    orders = []
+    for test in tests:
+        is_outside = test.pk not in offered
+        order = OrderedTest(
+            accession=accession,
+            specimen=specimen,
+            test=test,
+            test_revision=test.current_revision,
+            panel_revision=panel_revision,
+            priority=priority,
+            requested_by=requested_by,
+            outside_rule=is_outside,
+            outside_reason=outside_reason if is_outside else "",
+            ordered_by=current,
+        )
+        save_unique(order)
+        record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
+        orders.append(order)
+    codes = ", ".join(order.test_code for order in orders)
+    if panel_revision is not None:
+        codes = f"panel {panel_revision.code} ({codes})"
+    follow_orders(accession, actor=current, cause=f"Ordered {codes} on {specimen.code}")
+    return orders
+
+
 @transaction.atomic
 def order_tests(
     *,
@@ -410,43 +487,109 @@ def order_tests(
             species=specimen.subject.species_id,
             specimen_type=specimen.specimen_type_id,
         )
-        held = set(
-            OrderedTest.objects.filter(specimen_id=specimen.pk)
-            .exclude(status=OrderStatus.CANCELLED)
-            .values_list("test_id", flat=True)
+        return _place(
+            current,
+            accession,
+            specimen,
+            tests,
+            offered,
+            priority=priority,
+            requested_by=requested_by,
+            outside_reason=outside_reason,
         )
-        repeated = [test for test in tests if test.pk in held]
-        if repeated:
-            raise ValidationError({"tests": ALREADY_ORDERED.format(names=_names(repeated))})
-        outside = [test for test in tests if test.pk not in offered]
-        if outside and not outside_reason:
+
+
+def _claims(shown):
+    """The revision number shown for each test, read once: a mapping of whole-number ids to whole
+    numbers (which tests it must cover is decided under lock)."""
+    if not isinstance(shown, dict):
+        raise ValidationError({"tests": SHOWN_MISSING})
+    claims = {}
+    for key, number in shown.items():
+        if type(key) is not int or type(number) is not int:
+            raise ValidationError({"tests": SHOWN_MISSING})
+        claims[key] = number
+    return claims
+
+
+@transaction.atomic
+def order_panel(
+    *,
+    actor,
+    specimen_id,
+    expected_revision,
+    panel,
+    panel_revision_shown,
+    revisions_shown,
+    priority=Priority.ROUTINE,
+    requested_by=RequestedBy.SUBMITTER,
+    outside_reason="",
+):
+    """Order every test of `panel` (a Panel or its id) on an accepted specimen of an open
+    accession, each order keeping the test's current revision and the panel's current revision
+    (so it shows which panel it came from). `panel_revision_shown` is the panel revision number the
+    form showed and `revisions_shown` maps each of its tests' ids to the revision number shown.
+
+    The panel must be active and offered for the animal's species. Each of its tests is judged as
+    order_tests judges it: a retired test, one that reports nothing or one of a retired section
+    refuses the panel; a test the catalog does not offer for this species or specimen type is
+    ordered only with `outside_reason`; a test already ordered on the specimen and not cancelled
+    refuses the panel. Every test of the panel is ordered, or none. Returns the orders, in the
+    order of the tests' ids."""
+    _held(actor, require_orderer)  # who asks, before anything is locked (None is refused too)
+    specimen_id = _key(specimen_id, "specimen", Specimen)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    panel_id = _key(panel, "panel", Panel)
+    panel_revision_shown = _whole(panel_revision_shown, "panel")
+    shown = _claims(revisions_shown)
+    priority = _choice(priority, Priority, "priority", "Choose routine or STAT.")
+    requested_by = _choice(
+        requested_by, RequestedBy, "requested_by", "Choose who asked for the test."
+    )
+    outside_reason = _text(outside_reason, "outside_reason")
+    with holding(actor) as current:
+        current = _held(current, require_orderer)
+        _require_read_committed()
+        accession, specimen = _locked_specimen(specimen_id, expected_revision)
+        if not orderable_specimens(accession).filter(pk=specimen.pk).exists():
             raise ValidationError(
-                {"outside_reason": OUTSIDE_NEEDS_REASON.format(names=_names(outside))}
+                NOT_TESTABLE.format(decision=specimen.get_decision_display().lower())
             )
-        if outside_reason and not outside:
-            raise ValidationError({"outside_reason": ONLY_OUTSIDE})
-        orders = []
-        for test in tests:
-            is_outside = test.pk not in offered
-            order = OrderedTest(
-                accession=accession,
-                specimen=specimen,
-                test=test,
-                test_revision=test.current_revision,
-                priority=priority,
-                requested_by=requested_by,
-                outside_rule=is_outside,
-                outside_reason=outside_reason if is_outside else "",
-                ordered_by=current,
-            )
-            save_unique(order)
-            record_event(
-                actor=current, action="orderedtest.ordered", obj=order, after=audited(order)
-            )
-            orders.append(order)
-        codes = ", ".join(order.test_code for order in orders)
-        follow_orders(accession, actor=current, cause=f"Ordered {codes} on {specimen.code}")
-        return orders
+        share_lock(Panel, [panel_id])  # step 3a, then read under the lock
+        found = Panel.objects.select_related("current_revision").filter(pk=panel_id).first()
+        if found is None:
+            raise ValidationError({"panel": "Choose a panel from the list."})
+        revision = found.current_revision
+        species = {one["id"] for one in revision.content["species"]} if revision else set()
+        if (
+            not found.is_active
+            or revision is None
+            or (species and specimen.subject.species_id not in species)
+        ):
+            raise ValidationError({"panel": PANEL_NOT_OFFERED.format(name=found.name)})
+        if revision.number != panel_revision_shown:
+            raise ValidationError({"panel": PANEL_CHANGED.format(name=found.name)})
+        test_ids = sorted(set(revision.test_ids))
+        if any(pk not in shown for pk in test_ids):
+            raise ValidationError({"tests": SHOWN_MISSING})
+        tests, offered = _held_tests(
+            test_ids,
+            shown,
+            species=specimen.subject.species_id,
+            specimen_type=specimen.specimen_type_id,
+        )
+        return _place(
+            current,
+            accession,
+            specimen,
+            tests,
+            offered,
+            priority=priority,
+            requested_by=requested_by,
+            outside_reason=outside_reason,
+            panel_revision=revision,
+            already=PANEL_ALREADY_ORDERED,
+        )
 
 
 @transaction.atomic
