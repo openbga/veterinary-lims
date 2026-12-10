@@ -19,6 +19,7 @@ def seeded(db, monkeypatch):
     call_command("seed_demo", verbosity=0)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_the_seed_receives_synthetic_accessions_across_the_clients(seeded):
     accessions = list(Accession.objects.order_by("year", "sequence"))
     assert len(accessions) == 6
@@ -44,11 +45,13 @@ def test_the_seed_receives_synthetic_accessions_across_the_clients(seeded):
     assert AuditEvent.objects.filter(action="accession.cancelled").count() == 1
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_a_second_run_adds_no_accession(seeded):
     call_command("seed_demo", verbosity=0)
     assert Accession.objects.count() == 6
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_an_example_animal_left_out_leaves_out_the_accessions_that_need_it(db, monkeypatch):
     from io import StringIO
 

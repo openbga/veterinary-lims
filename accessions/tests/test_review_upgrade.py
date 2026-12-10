@@ -161,6 +161,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         MigrationExecutor(connection).migrate(latest)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_fresh_seed_and_repeat_and_reset_of_a_used_demo(demo_environment, demo_clock):
     now = demo_clock(12)
@@ -202,6 +203,7 @@ def test_fresh_seed_and_repeat_and_reset_of_a_used_demo(demo_environment, demo_c
     )
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 @pytest.mark.parametrize("command", ["seed_demo", "reset_demo"])
 def test_demo_can_seed_accessions_in_the_early_morning(command, demo_environment, demo_clock):

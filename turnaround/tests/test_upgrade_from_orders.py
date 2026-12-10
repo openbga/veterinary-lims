@@ -25,6 +25,7 @@ def rows(*models):
     return {m._meta.label: list(m.objects.order_by("pk").values()) for m in models}
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_completions(monkeypatch):
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()

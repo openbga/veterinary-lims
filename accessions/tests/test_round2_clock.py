@@ -110,6 +110,7 @@ def test_list_filters_on_laboratory_receipt_day_in_a_worker(client, cs, receive,
     ],
     ids=["utc-plus-14-at-0001", "utc-minus-11-at-2359"],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_demo_seed_and_reset_at_extreme_laboratory_hours(settings, monkeypatch, zone, moment):
     settings.TIME_ZONE = zone
     monkeypatch.setattr(timezone, "now", lambda: moment)

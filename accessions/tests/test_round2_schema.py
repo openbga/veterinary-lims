@@ -240,6 +240,7 @@ def demo_environment(monkeypatch):
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
     transactional_db, demo_environment, monkeypatch
 ):
@@ -252,7 +253,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
     try:
         ContentType.objects.clear_cache()
         # The release before accessions had none of the apps built on them.
-        later = ("accessions", "external_ids", "labels", "turnaround", "results")
+        later = ("accessions", "external_ids", "labels", "turnaround", "results", "reports")
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(
@@ -282,6 +283,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         ContentType.objects.clear_cache()
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_missing_dog_and_tagged_calf_skip_only_the_examples_that_need_them(
     demo_environment, monkeypatch
@@ -304,6 +306,7 @@ def test_missing_dog_and_tagged_calf_skip_only_the_examples_that_need_them(
     assert Subject.objects.count() == 5
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_refused_example_rolls_back_its_number_animals_and_history(demo_environment, monkeypatch):
     original_receive = seed.receive_accession

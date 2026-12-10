@@ -144,6 +144,7 @@ def assert_seeded_intervals(day):
     ("zone", "hour"),
     [("America/New_York", 4), ("Pacific/Kiritimati", 10), ("Pacific/Honolulu", 10)],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgrade_seed_and_reset_preserve_the_expected_records(
     before_intervals, demo_env, settings, monkeypatch, zone, hour
 ):
@@ -217,6 +218,7 @@ def test_setup_lab_ships_no_intervals_and_cannot_be_reset(demo_env):
         reset()
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_env, monkeypatch):
     with monkeypatch.context() as previous:
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
@@ -253,6 +255,7 @@ def test_seed_uses_its_local_day_when_the_database_is_a_day_ahead(
         assert_seeded_intervals(day)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.parametrize("guarded_number", ["0005", "0006"])
 @pytest.mark.parametrize("kept", ["row", "audit"])
 def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(

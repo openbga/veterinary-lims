@@ -197,6 +197,7 @@ def test_reverse_refuses_an_independent_record_or_audit_event(
         "accessions-guard-after-empty-external",
     ],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_unapply_preserves_guard_order(
     restore_migrations,
     demo_environment,
@@ -292,6 +293,14 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
+    # review lane (only an installed app added; no security fact changes).
+    reports = b'    "reports",\n'
+    assert contents.count(reports) == 1
+    contents = contents.replace(reports, b"")
+    assert sha256(contents).hexdigest() == (
+        "a0f81606a24a98952fb0a9ee8ee5f7dfa436d598291cbfe4e72d5ae6e4f4ae4c"
     )
     # Ruled (381d4ef): removing results restores the exact settings of main with turnaround.
     results = b'    "results",\n'

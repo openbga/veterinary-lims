@@ -54,3 +54,12 @@ def before_turnaround_announcement(monkeypatch):
     assert pathologist.endswith("; reviews results")
     accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))
+
+
+@pytest.fixture
+def seed_before_reports(monkeypatch):
+    """Rule 26: tests written for the seed before released reports count the accessions,
+    specimens and orders the earlier seeds make, or seed with the results app unapplied (which
+    takes the reports tables down with it). They seed without the reports example
+    (reports.seed); the reports app and its pages stay installed."""
+    monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)

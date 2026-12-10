@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("core", "0001_initial"),
-        ("accessions", "0021_collection_premises_rules"),
+        ("accessions", "0006_ordered_test_database_rules"),
         ("results", "0004_review_database_rules"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]

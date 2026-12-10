@@ -352,6 +352,7 @@ def test_the_database_refuses_a_blank_cancellation_reason(receive, rex, cs, blan
         ("UTC", utc(2027, 1, 1, 0, 0)),  # New Year's first minute
     ],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_the_demonstration_seeds_at_any_hour_in_any_zone(monkeypatch, settings, zone, moment):
     settings.TIME_ZONE = zone
     monkeypatch.setenv("DEMO_PASSWORD", "synthetic-test-password-only")

@@ -219,6 +219,14 @@ def seed_without_dashboards(monkeypatch):
 
 
 @pytest.fixture
+def seed_before_reports(monkeypatch):
+    """Rule 26: journeys written for the seed before released reports count the demonstration's
+    accessions. They seed without the reports example (reports.seed), whose recheck accession
+    would add one; the reports app and its pages stay installed."""
+    monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)
+
+
+@pytest.fixture
 def sign_in_as(page: Page, demo: Lab):
     def go(role: str):
         sign_in(page, f"demo_{role}", demo.password)
