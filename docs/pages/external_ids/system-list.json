@@ -1,0 +1,130 @@
+{
+  "id": "external-ids-system-list",
+  "routes": [
+    "external_ids:system-list"
+  ],
+  "title": "External systems",
+  "purpose": "Find the other systems whose numbers the laboratory records, such as a practice's visit numbers, and open one.",
+  "summary": "The other systems whose numbers the laboratory records beside its own, one entry per kind of number, such as a practice's visit numbers. Staff choose one when they add an identifier to a record.",
+  "tasks": [
+    {
+      "title": "Find a system",
+      "steps": [
+        "Type some of the name, the scheme or the code in [[Search]] and select [[Apply]].",
+        "Select the system's name to open its page."
+      ]
+    },
+    {
+      "title": "Show only retired systems",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a system",
+      "steps": [
+        "Select [[New system]], fill in the name, the code and the scheme, and select [[Create system]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. The software does not connect to those systems.",
+    "A system with two kinds of number, such as visit numbers and requisition numbers, is two entries, one per scheme.",
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New system]]. Client portal accounts and accounts without a laboratory role are refused.",
+    "A system is retired, never deleted. A retired system stays here and on the records that carry its numbers, and is not offered for new ones."
+  ],
+  "sections": [
+    {
+      "title": "What this list is",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
+        "Each entry is a code that never changes, the system's name and the scheme: which of its numbers these are, for example Visit number. The product ships no systems; the laboratory adds its own, and the public demonstration seeds examples."
+      ]
+    },
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the name, the scheme or the code, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired systems; Active or Retired keeps only those."
+        },
+        {
+          "label": "New system",
+          "description": "Laboratory supervisors and Administrators add a system here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state, No external systems yet, offers the same action to those who may use it."
+        },
+        {
+          "label": "Row link",
+          "description": "The name opens the system's page. The External systems link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The system or organization that gives the numbers. The default sort is name, ascending. Always shown."
+        },
+        {
+          "label": "Scheme",
+          "description": "Which of its numbers these are. Sortable."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, never changed. Sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected status across all systems and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching systems, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Name column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No systems are hidden by an invalid filter. When nothing matches, the list says No systems match these filters; when the laboratory has none, it says No external systems yet.",
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/models.py",
+    "external_ids/seed.py",
+    "external_ids/templates/external_ids/system_list.html"
+  ]
+}

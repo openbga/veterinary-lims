@@ -20,6 +20,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from external_ids.views import identifier_panel
 
 from .forms import AnimalEditForm, AnimalFilter, AnimalForm, IdentifierForm, IdentifierStatusForm
 from .models import Animal, AnimalIdentifier, Breed, IdentifierScheme, Species
@@ -273,6 +274,7 @@ def animal_detail(request, pk):
             "can_keep_animals": bool(roles["user_roles"].intersection(ANIMAL_ROLES)),
             "inactive_notice": INACTIVE_ANIMAL,
             "history": _animal_history(animal, identifiers),
+            **identifier_panel(animal, roles),  # external_ids: identifiers of other systems
             **roles,
         }
     return render(request, "animals/animal_detail.html", context)

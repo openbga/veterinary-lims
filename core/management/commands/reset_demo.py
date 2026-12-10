@@ -182,4 +182,8 @@ class Command(BaseCommand):
             cursor.execute(UNOWNED_SEQUENCES, [project_sequence_patterns()])
             for (sequence,) in cursor.fetchall():
                 cursor.execute(f"ALTER SEQUENCE {quote(sequence)} RESTART")
+        # The rows the migrations create (the label size) are made again as they made them, so
+        # the erased database is the one a fresh migrate gives.
+        for row in demo.migration_starters():
+            row.save(force_insert=True)
         return len(tables)

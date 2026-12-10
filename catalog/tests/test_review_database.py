@@ -8,6 +8,7 @@ from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 
+from accessions import seed as accession_seed
 from accounts.setup import setup_lab
 from catalog import seed
 from catalog.lab_tests import update_test
@@ -21,9 +22,10 @@ from catalog.models import (
     TestRevision,
     Unit,
 )
-from core import demo
+from core import demo, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
+from external_ids import seed as external_ids_seed
 from results import seed as results_seed
 from terminology import seed as terminology_seed
 
@@ -238,6 +240,14 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             previous_release.setattr(seed, "seed_records", lambda context: None)
             # Rule 26: that release had no code maps either; their seed reads the test catalog.
             previous_release.setattr(terminology_seed, "seed_records", lambda context: None)
+            # Both seeds read accession records with the premises column, absent at catalog 0002.
+            previous_release.setattr(accession_seed, "seed_records", lambda ctx: None)
+            previous_release.setattr(external_ids_seed, "seed_records", lambda ctx: None)
+            previous_release.setattr(
+                seeding,
+                "SEED_APPS",
+                tuple(app for app in seeding.SEED_APPS if app != "turnaround"),
+            )
             # Rule 26: nor results, whose seed enters values on the orders.
             previous_release.setattr(results_seed, "seed_records", lambda context: None)
             call_command("seed_demo", verbosity=0)
@@ -283,6 +293,8 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
 
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
+        # Only the catalog release's seed, so an order or turnaround guard cannot refuse first.
+        patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     seeded = stored_rows(TEST_CATALOG_MODELS)

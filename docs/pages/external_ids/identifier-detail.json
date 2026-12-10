@@ -1,0 +1,141 @@
+{
+  "id": "external-ids-identifier-detail",
+  "routes": [
+    "external_ids:detail"
+  ],
+  "title": "Identifier from another system",
+  "purpose": "See one number another system gives a record: its system, its record, who added and ended it, and its history.",
+  "summary": "One number another system gave an accession, animal or specimen: which system, which record, who added it, whether it has ended and every correction with its reason.",
+  "tasks": [
+    {
+      "title": "Check where a number is and what happened to it",
+      "steps": [
+        "Read the [[Identifier]] panel: the number, its system and scheme, the record it is on and when it was added.",
+        "Read the history below for corrections, with the earlier value, and for when and why it ended."
+      ]
+    },
+    {
+      "title": "Correct how a number is written",
+      "steps": [
+        "Select [[Correct external identifier]], change the [[Identifier]] and write the [[Reason for correction]].",
+        "Select [[Correct external identifier]] again. The history keeps the earlier value."
+      ]
+    },
+    {
+      "title": "End a number on the wrong record",
+      "steps": [
+        "Select [[End external identifier]] and write the [[Reason for ending]].",
+        "Select [[End external identifier]] again. Then add the number to the right record from its page."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. Nothing here is fetched from the other system.",
+    "A number's system and record never change. To move it, end it and add it to the right record; the history keeps both.",
+    "Ending frees the number: another record of that kind may then carry it. An ended number is never changed again.",
+    "Client services staff, Supervisors and Administrators see the actions on accessions and specimens; Technologists also on animals. A cancelled accession or inactive animal can end but not correct.",
+    "Every staff role can read this page. Client portal accounts and accounts without a laboratory role are refused."
+  ],
+  "sections": [
+    {
+      "title": "What this page shows",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in.",
+        "A value is kept as written, apart from surrounding spaces, and is never read as a number. When values are compared, for the one-holder rule and in search, capitals and spaces are ignored and punctuation counts: V-1023, v-1023 and V - 1023 are one identifier, while 12-3 and 1-23 are not.",
+        "Among identifiers that have not ended, a system gives one value to at most one record of each kind at a time: one accession, one animal and one specimen. A save naming a value another record of that kind carries is refused, and the message names that record. The same number can sit on an accession and on a specimen at once."
+      ]
+    },
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows the scheme and the record in the title, the status as a pill (Current or Ended), the system and the record. The breadcrumb runs from the record's list through the record to this identifier. The value is kept out of the page title and browser tab."
+        },
+        {
+          "label": "End external identifier",
+          "description": "Opens the form to end the number. Shown to the roles that may change identifiers on this kind of record, while the number is current, including on a cancelled accession or inactive animal. Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Correct external identifier",
+          "description": "Opens the form to correct the number. Shown to the same roles while the number is current and the record is open (an accession that is not cancelled, a specimen of one, an animal that is active). Not shown to other roles; the server refuses their requests too."
+        },
+        {
+          "label": "Ended / Record closed notices",
+          "description": "Ended says the identifier stays on the record as it was and its value may be given to another record. Record closed says a cancelled accession or inactive animal can end but not correct this number."
+        }
+      ]
+    },
+    {
+      "title": "Identifier panel",
+      "items": [
+        {
+          "label": "Identifier",
+          "description": "The number as the other system writes it."
+        },
+        {
+          "label": "System",
+          "description": "The system's name, linked to its page, with (retired) after it for a retired system."
+        },
+        {
+          "label": "Scheme",
+          "description": "Which of the system's numbers this is, for example Visit number."
+        },
+        {
+          "label": "On",
+          "description": "The kind of record and its own number, linked to the record's page."
+        },
+        {
+          "label": "Added",
+          "description": "When the number was added and by whom."
+        },
+        {
+          "label": "Ended",
+          "description": "When it was ended and by whom. Shown only for an ended number."
+        },
+        {
+          "label": "Reason for ending",
+          "description": "The reason written when it was ended. Shown only for an ended number."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "Identifier added",
+          "description": "Who added the number and when, with the number and the record."
+        },
+        {
+          "label": "Identifier corrected",
+          "description": "The earlier value and the new one, who corrected it, when and the reason. The earlier value stays in the history."
+        },
+        {
+          "label": "Identifier ended",
+          "description": "Who ended it, when and the reason. Entries are listed oldest first and are never changed."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "paragraphs": [
+        "Correcting changes how the number is written, with a reason. The history keeps the earlier value, the new one, who changed it and when.",
+        "Ending takes the number off the record with a reason. It stays listed as ended and is never changed again, and the number is then free to be given to another record of that kind.",
+        "A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal takes none until it is reactivated. An identifier on any of them can still be ended.",
+        "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/selectors.py",
+    "external_ids/templates/external_ids/identifier_detail.html",
+    "external_ids/templates/external_ids/_record_link.html",
+    "external_ids/templates/external_ids/_identifier_status.html"
+  ]
+}

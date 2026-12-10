@@ -1,0 +1,6 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% block content %}
+{% if detail %}<p>{{ detail }}{% if is_demo %} · Demonstration value{% endif %}</p>{% endif %}
+{{ block.super }}
+{% endblock %}

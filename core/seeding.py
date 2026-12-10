@@ -13,7 +13,17 @@ from importlib import import_module
 from typing import Any
 
 # In dependency order: feature apps add themselves after the apps their seed reads.
-SEED_APPS = ("clients", "animals", "catalog", "accessions", "terminology", "results")
+SEED_APPS = (
+    "clients",
+    "animals",
+    "catalog",
+    "accessions",
+    "terminology",
+    "external_ids",
+    "labels",
+    "turnaround",
+    "results",
+)
 PHASES = ("seed_setup", "seed_records")
 
 

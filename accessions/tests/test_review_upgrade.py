@@ -28,7 +28,20 @@ ACCESSION_MODELS = (Accession, Subject, AccessionCounter, AccessionSettings)
 
 
 def stored_rows(*models):
-    return {model._meta.label: list(model.objects.order_by("pk").values()) for model in models}
+    """Each model's rows, read through the columns its table has at the schema the test stands
+    at: a column a later migration adds (accessions 0020's collection premises) is not there on
+    the way down, and is not this test's."""
+
+    def present(model):
+        with connection.cursor() as cursor:
+            columns = connection.introspection.get_table_description(cursor, model._meta.db_table)
+        names = {column.name for column in columns}
+        return [field.attname for field in model._meta.concrete_fields if field.column in names]
+
+    return {
+        model._meta.label: list(model.objects.order_by("pk").values(*present(model)))
+        for model in models
+    }
 
 
 @pytest.fixture
@@ -58,6 +71,10 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     demo_environment, demo_clock, monkeypatch
 ):
     demo_clock(12)
+    # Exercise the seed in the receipt release, before turnaround configuration existed.
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+    )
     original_models = (
         Lab,
         User,
@@ -80,8 +97,15 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
 
         with monkeypatch.context() as previous_release:
             # The release before accessions (catalog reached main first).
+            # External identifiers and labels both came after accessions.
             previous_release.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+                seeding,
+                "SEED_APPS",
+                tuple(
+                    app
+                    for app in seeding.SEED_APPS
+                    if app not in ("accessions", "external_ids", "labels")
+                ),
             )
             call_command("seed_demo", verbosity=0)
         before = stored_rows(*original_models)
@@ -95,9 +119,26 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
         specimen_tables.add("accessions_orderedtest")  # the order tests item
+        external_tables = {  # external identifiers item
+            "external_ids_externalsystem",
+            "external_ids_externalidentifier",
+        }
+        label_tables = {  # the specimen labels item, built on accessions
+            "labels_labelsettings",
+            "labels_labelprint",
+            "labels_printedspecimen",
+        }
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         added = set(connection.introspection.table_names()) - tables_before
-        assert added == accession_tables | specimen_tables
+        turnaround_tables = {
+            "turnaround_completion",
+            "turnaround_holiday",
+            "turnaround_target",
+            "turnaround_workingweek",
+        }
+        assert added == (
+            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+        )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 

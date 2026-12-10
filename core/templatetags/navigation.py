@@ -99,6 +99,7 @@ STAFF_NAV = (
             "accessions:order-add",
             "accessions:order-detail",
             "accessions:order-cancel",
+            "labels:accession",
         ),
     ),
     NavItem(
@@ -115,6 +116,33 @@ STAFF_NAV = (
             "results:enter",
             "results:comment",
             "results:complete",
+        ),
+    ),
+    NavItem(
+        "external-identifiers",
+        "Find by identifier",
+        "external_ids:find",
+        "search",
+        (
+            "external_ids:add",
+            "external_ids:detail",
+            "external_ids:correct",
+            "external_ids:end",
+        ),
+    ),
+    NavItem("scan", "Scan a specimen", "labels:scan", "upc-scan"),
+    NavItem(
+        "turnaround",
+        "Turnaround",
+        "turnaround:worklist",
+        "calendar3",
+        (
+            "turnaround:monthly",
+            "turnaround:settings",
+            "turnaround:weekdays",
+            "turnaround:holiday-create",
+            "turnaround:holiday-edit",
+            "turnaround:target-edit",
         ),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
@@ -219,6 +247,17 @@ STAFF_NAV = (
             "accessions:rejection-reason-edit",
         ),
     ),
+    NavItem(
+        "external-systems",
+        "External systems",
+        "external_ids:system-list",
+        "list-check",
+        (
+            "external_ids:system-create",
+            "external_ids:system-detail",
+            "external_ids:system-edit",
+        ),
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -241,6 +280,7 @@ STAFF_NAV = (
         ("session-limits-edit", "second-factor-edit"),
     ),
     NavItem("record-retention", "Record retention", "record-retention", "archive"),
+    NavItem("label-size", "Label size", "labels:size", "printer"),
     NavItem("scheduled-jobs", "Scheduled jobs", "jobs:overview", "arrow-counterclockwise"),
     NavItem(
         "announcements",
@@ -262,7 +302,11 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists", "result-entry")),
+    (
+        "desk",
+        "Accessioning",
+        ("accessions", "worklists", "result-entry", "external-identifiers", "scan", "turnaround"),
+    ),
     (
         "reference",
         "Reference data",
@@ -276,6 +320,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "rejection-reasons",
+            "external-systems",
         ),
     ),
     (
@@ -285,6 +330,7 @@ STAFF_SECTIONS = (
             "lab-profile",
             "security-settings",
             "record-retention",
+            "label-size",
             "scheduled-jobs",
             "announcements",
             "accounts-roles",
@@ -297,6 +343,7 @@ STAFF_MENU_ROLES = {
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
+    "turnaround": ROLES,
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
@@ -308,9 +355,13 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
+    "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
+    "scan": ROLES,  # every staff role scans a label and opens the specimen
+    "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles

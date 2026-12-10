@@ -69,13 +69,14 @@ panels for the organization's records (submissions, reports) after the lead pane
   {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:site-create' client.pk %}">Add site</a>{% endif %}{% endfill %}
   {% list_results items=sites empty_title="No sites" empty_body="Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Site</th><th scope="col">Code</th><th scope="col">Kind</th><th scope="col">Phone</th><th scope="col">Address</th></tr></thead>
+      <thead><tr><th scope="col">Site</th><th scope="col">Code</th><th scope="col">Kind</th><th scope="col">Premises numbers</th><th scope="col">Phone</th><th scope="col">Address</th></tr></thead>
       <tbody>
         {% for site in sites %}
         <tr>
           <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:site-edit' client.pk site.pk %}">{{ site.name }}</a>{% else %}{{ site.name }}{% endif %}{% if not site.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
           <td class="vr-id">{{ site.code|default:"—" }}</td>
           <td>{{ site.get_kind_display }}</td>
+          <td>{% if site.premises_number or site.location_identifier %}<ul class="list-unstyled mb-0">{% if site.premises_number %}<li>PIN <span class="vr-id">{{ site.premises_number }}</span></li>{% endif %}{% if site.location_identifier %}<li>LID <span class="vr-id">{{ site.location_identifier }}</span></li>{% endif %}</ul>{% if site.premises_demo %}{% status label="Demonstration values" tone="warning" plain=True %}{% endif %}{% else %}—{% endif %}</td>
           <td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td>
           <td>{{ site.address_line1|default:"—" }}{% if site.city %}, {{ site.city }}{% endif %}</td>
         </tr>

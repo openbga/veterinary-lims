@@ -159,6 +159,17 @@ class Accession(models.Model):
         related_name="billed_accessions",
         verbose_name="bill to",
     )
+    # A site of kind premises of the submitter or the owner organization (accessions.services;
+    # the database's rule is in migration 0021). What the report prints of it is
+    # accessions.selectors.collection_premises.
+    collection_premises = models.ForeignKey(
+        "clients.ClientSite",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="collected_accessions",
+        verbose_name="collection premises",
+    )
     client_reference = models.CharField(
         "Client's reference",
         max_length=60,

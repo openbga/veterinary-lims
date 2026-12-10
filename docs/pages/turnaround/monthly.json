@@ -1,0 +1,69 @@
+{
+  "id": "turnaround-monthly",
+  "routes": [
+    "turnaround:monthly"
+  ],
+  "title": "Monthly turnaround",
+  "purpose": "Count orders by the month the laboratory received the accession and the code of the test ordered.",
+  "summary": "Count orders by the month the laboratory received the accession and the code of the test ordered.",
+  "tasks": [
+    {
+      "title": "Read the current month",
+      "steps": [
+        "Read [[Total]] for the order count in each test row.",
+        "Read [[On time]] and [[Late]] for finished orders with a known completion day and target."
+      ]
+    },
+    {
+      "title": "Look back at an earlier month",
+      "steps": [
+        "Enter the year and month in [[Receipt month]], for example 2026-11.",
+        "Select [[Show counts]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The receipt date and completion date are both read in the laboratory's time zone. Completion on the due day counts as on time.",
+    "The current calendar and target are used each time. Changing them can change earlier months' counts.",
+    "Cancelled orders and orders on cancelled accessions are excluded. Every staff role can read these counts."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Receipt month and Show counts",
+          "description": "Defaults to the current laboratory month. Enter the year and month and select Show counts. Correct an invalid month before reading counts. A valid month with no orders has an empty state."
+        },
+        {
+          "label": "Test and Total",
+          "description": "Each row is one frozen test code and its number of orders. A note identifies demonstration targets and calendars with demonstration holidays."
+        },
+        {
+          "label": "Open with target",
+          "description": "Ordered and In progress orders that have a numeric business-day target."
+        },
+        {
+          "label": "On time and Late",
+          "description": "Finished orders (Complete or Reviewed) with a target and a known completion day. Completion on or before the calculated due date counts as on time, later counts as late."
+        },
+        {
+          "label": "No target",
+          "description": "All orders without a numeric target are counted here, including completed orders."
+        },
+        {
+          "label": "Completion unknown",
+          "description": "Finished orders with a target whose completion time was not recorded. The count keeps them out of the on-time and late columns."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/monthly.html"
+  ]
+}

@@ -857,9 +857,16 @@ def test_every_way_down_with_one_list_reaches_0004s_guard_first_and_changes_noth
         # The test catalog's own migrations: every one of these ways down first unapplies the
         # reference intervals' 0006 and 0005 (empty here, so they unapply, and their trigger on
         # catalog_component goes); take them down first so the plan and the state compared are
-        # this item's. migrate() below applies them again. Rule 26: the results app's migrations
-        # (empty here) depend on the test catalog and the intervals, so they go down first too.
-        migrate([("results", None), ("catalog", "0004_test_catalog_rules")])
+        # this item's. migrate() below applies them again. Orders also depend on catalog 0004.
+        # Rule 26: the results app's migrations (empty here) depend on the test catalog and the
+        # intervals, so they go down first too.
+        migrate(
+            [
+                ("results", None),
+                ("accessions", "0004_specimen_database_rules"),
+                ("catalog", "0004_test_catalog_rules"),
+            ]
+        )
         executor = MigrationExecutor(connection)
         plan = [(m.app_label, m.name) for m, _ in executor.migration_plan([target])]
         assert plan[0] == ("catalog", "0004_test_catalog_rules"), plan

@@ -63,6 +63,62 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Find overdue orders by section (2026-12-09, Turnaround)
+
+  Follow dashboard counts to orders due today or overdue. Compare completions by test and month
+  of receipt using the laboratory's working week, holidays and business-day targets.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations to install the turnaround calendar, test targets and first-completion records.
+  Once any turnaround records or audit history exist, the migration refuses reversal to preserve them.
+  Existing finished orders without a recorded completion time appear as unknown in monthly counts.
+  The target service accepts the same code spellings as the test catalog and returns a field error
+  for invalid or unknown codes. A holiday correction returns a validation error if the holiday is missing.
+
+  </details>
+
+- **Added:** Specimen labels and scanning (2026-12-09, Accessions)
+
+  An accession's Specimens panel has Print labels. Client services, technologists, laboratory
+  supervisors and administrators tick the specimens (none is ticked when the page opens; Select all
+  ticks every one that takes a label) and the copies of each, and the labels open as a PDF, one label to a page at the laboratory's label size, ready for the label printer. Each label
+  carries the specimen identifier as text, as a Code 128 barcode and as a QR code, with the animal's
+  name and number and the specimen type; the codes hold the identifier only. Every print and reprint
+  is recorded with who, when, the specimens and the copies, and the page shows how many times each
+  specimen's labels were printed. A rejected specimen, and the specimens of a cancelled accession,
+  take no label. A name the label font cannot draw as written prints the animal's number or the
+  type's code instead, and the page says so first.
+
+  Scan a specimen, under Accessioning, opens a specimen from its label: scan it with a scanner that
+  types like a keyboard, type the identifier and press Enter, or, where the browser can read codes,
+  use the phone's camera. Every staff role may scan. A laboratory supervisor sets the label size under
+  Setup; until then labels are 2 × 1 inches (50.8 × 25.4 mm). Both codes are drawn in whole dots of a
+  203 dpi printer, so a size is accepted only when, at that resolution, the codes fit an identifier of
+  the usual shape: the laboratory's prefix, the year, a six-digit sequence and a specimen place up to
+  99 (47.1 × 16.3 mm at least with no prefix, wider with a prefix). A longer identifier whose codes do
+  not fit is refused when printed, with "Choose a larger label size". Print and scan test labels on
+  the laboratory's own printer and scanners before using a size.
+
+  <details><summary>Technical notes</summary>
+
+  Migrations `labels.0001_label_size_and_prints` and `labels.0002_label_database_rules` add the new
+  `labels` app's tables and triggers, and the label size row at the default size (revision 1, no
+  audit event; `reset_demo` makes it again after its erase): a print is never changed or deleted, each printed specimen must
+  belong to the print's accession and carry its identifier, and the label size row is never deleted.
+  A print holds the accession, its chosen specimens, their animals and types FOR SHARE while it
+  decides, draws and records, so a rejection, cancellation or rename committed first means no label,
+  and one committed later waits for it; a print's specimens are fixed in the database when it commits.
+  Unapplying either migration is refused while a saved label size, any other label record or its
+  recorded history exists; an empty database reverses cleanly. New dependencies: ReportLab (the PDF), segno (the QR code) and
+  python-barcode (the Code 128 symbol), all pure Python; the label font, DejaVu Sans Condensed, is
+  vendored in `labels/fonts`. The PDF is drawn on request and not stored, and the same labels give the
+  same bytes. The Scan page alone sends `Permissions-Policy: camera=(self)`; the content security
+  policy is unchanged. The demonstration seed prints labels for two accessions and one reprint, at the
+  default size.
+
+  </details>
+
 - **Security:** Django security release and tooling updates (2026-12-08)
 
   The bundled Django is now 5.2.20, a security release. Deployers should update to this version.
@@ -434,6 +490,63 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
+
+  The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's
+  visit or requisition number, a referral laboratory's accession number, a state record number. Each
+  is recorded with its system and scheme from the laboratory's list, as written, without surrounding
+  spaces. Capitals and spaces are ignored when numbers are compared, and among numbers that have not
+  ended one system gives a number to one accession, one animal and one specimen at a time. Client
+  services, laboratory supervisors and administrators add, correct and end them on accessions and
+  specimens; on animals, so do technologists. A correction needs a reason and the history keeps the
+  earlier value; an ended number stays listed and can then be given to the right record. A cancelled
+  accession and its specimens take no new number. Laboratory supervisors keep the systems under
+  Reference data, External systems, retired rather than deleted. The Accessions and Animals lists find
+  a record by such a number, and the External identifiers page finds accessions, animals and
+  specimens. Choose a system and leave Search empty to list its numbers. A search containing only
+  spaces finds nothing. Choosing only a record kind prompts you to enter an identifier.
+  These are separate from an animal's own identifiers such as microchips and ear tags.
+  Nothing is fetched from the other systems. Every staff role reads them; portal accounts see none.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `external_ids.0001_external_identifiers` adds the new `external_ids` app's two tables, a
+  check that an identifier is on exactly one record, a partial unique index on system, kind of record
+  and matching key among identifiers that have not ended, and triggers that keep an identifier's
+  system, record and creator, freeze an ended identifier, refuse a new or corrected identifier on a
+  cancelled accession, keep a system's code, refuse any deletion and refuse saving at an isolation
+  stricter than READ COMMITTED. Database checks reject whitespace-only system names, schemes,
+  identifier values, matching keys and reasons for ending an identifier in every database locale.
+  Reversing it is refused while any system, identifier or their history
+  exists. No migration is added to the accessions, animals or catalog apps. A new app is added to
+  the settings, so the release settings digest changes. The demonstration seed adds five systems,
+  one retired, and seven identifiers; an existing demonstration shows them after its next reset.
+
+  </details>
+
+- **Added:** Premises numbers on client sites and the collection premises on accessions (2026-12-09, Accessions)
+
+  A client site of kind Farm, ranch or premises can carry its premises identification number and its
+  location identifier. The premises identification number is seven letters and digits, and its last
+  character must be the check character of the first six (ISO 7064 MOD 37,36, as the APHIS
+  identification standards describe it); letters are saved as capitals, and the letters O and I are
+  refused outside a leading State or Tribal code. The location identifier is six or eight letters and
+  digits starting with the State or Tribal code. Each is unique among the organization's active
+  sites. Numbers are checked for their form only, not looked up with an animal health authority. The
+  organization's Sites panel lists them.
+
+  When receiving an accession, or correcting its details with a reason, staff can choose the
+  collection premises: a premises site of the submitting or the owner organization. The accession's
+  page shows it with both numbers, and the change history keeps every earlier choice under its site and
+  organization names and its account code at the time. A site an accession names stays with its
+  organization, and a site's history shows its earlier and new numbers with each invented value
+  marked. A cancelled accession keeps its premises. The report, a later item, prints the premises
+  and its numbers. The demonstration's example dairy farm has invented numbers, marked as
+  demonstration values. After a session limit, Correct details restores the available owner,
+  billing and receiver choices and asks staff to choose the collection premises again.
+  After a session limit, the New client organization form and the site edit form also restore the
+  telephone number you typed.
 
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 

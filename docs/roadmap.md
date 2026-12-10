@@ -67,7 +67,11 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Reference intervals | Reference intervals for numeric components, kept by a supervisor: a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed; low and high limits kept exactly as typed, either open; the component's unit; the source as the laboratory writes it; the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex); two intervals that would match the same animal equally are refused when saved, also by the database. A preview answers which interval applies to a test's components for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none; the demonstration's are invented and marked as demonstration values |
 | Specimens, condition on receipt and rejection | Specimens of an accession's animals, recorded by client services, technologists or a supervisor, each with its type, number of containers and its own collection date where it differs, identified as the accession number and its place (`26-000123-1`), never given again; the coolant as found and container problems on arrival; the receipt decision: accepted, accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints), rejected with a reason from the laboratory's list (kept by a supervisor) and a note, or not decided yet; corrections with a reason keeping every earlier value; a cancelled accession takes none and keeps its own; the database keeps identifiers and places fixed and refuses deletion; records that support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
 | Order tests on specimens | Tests from the catalog ordered on an accepted specimen of an open accession by client services, technologists or a supervisor, offered where the test applies to the animal's species and accepts the specimen type, and ordered outside that only with a reason kept for a supervisor; routine or STAT; who asked (the submitter on the form, or the laboratory); each order keeps the test revision it was made against, one open order of a test per specimen; cancellation with a reason by client services or a supervisor before results; a specimen with open orders is not rejected or retyped; each section's worklist of open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop; the accession's status follows its orders from one rule (received while tests are ordered; in progress once one has results, set when results are entered) |
-| Results with species reference intervals | Result entry from each section's list of open orders or the accession's page, by technologists, pathologists and supervisors: a line for each component of the test as it was ordered, a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, or text; "not done" with a reason; a comment on the order. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day as the accession copied them, and keeps that interval's limits and unit with a low or high flag; a result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
+| External identifiers on accessions, animals and specimens | Identifiers that other systems give the laboratory's records (a practice's visit or requisition number, a referral laboratory's accession number, a state record number) on accessions, animals and specimens, each with its system and scheme from the laboratory's list (kept by a supervisor, retired rather than deleted), stored as written, without surrounding spaces, and compared ignoring capitals and spaces; one system gives a value to one record of each kind at a time, held by the database; added, corrected with a reason (the history keeps the earlier value) and ended by the roles that change the record; a cancelled accession takes none; found from the Accessions and Animals lists and a Find by identifier page; nothing is fetched from the other system |
+| Premises on client sites | On a client site of kind premises, a premises identification number checked as seven letters and digits with its check character (ISO 7064 MOD 37,36, as the APHIS technical reference works it) and a location identifier of six or eight characters starting with a State or Tribal code, each unique among the organization's active sites; the collection premises chosen on an accession at receipt and through corrections with a reason, a premises site of the submitting or the owner organization, fixed once the accession is cancelled; `accessions.selectors.collection_premises`, what the report prints (the site's name and both numbers), which Release preliminary and final reports prints; the demonstration's invented numbers marked wherever they are shown |
+| Specimen labels and scanning | Labels for an accession's specimens as a PDF at the laboratory's label size (2 × 1 inches until a supervisor sets another), one label to a page, each with the specimen identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type, printed and reprinted with a number of copies by the staff who record specimens; every print recorded with who, when, which specimens and how many copies; no label for a rejected specimen or a cancelled accession; a Scan page where a keyboard-wedge scanner, typing or, where the browser can read codes, a phone's camera opens the specimen by its exact identifier |
+| Turnaround targets and overdue work | A working week and named holidays for the laboratory, business-day targets by test code, overdue and due-today queues by section with dashboard counts, and turnaround counts by test for each month of receipt. Supervisors and administrators maintain the calendar and targets. All staff can follow a dashboard count to its orders. |
+| Enter results with species reference intervals | Result entry from each section's list of open orders or the accession's page, by technologists, pathologists and supervisors: a line for each component of the test as it was ordered, a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, or text; "not done" with a reason; a comment on the order, on its own page with its own revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day as the accession copied them, and keeps that interval's limits and unit with a low or high flag; a result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -81,6 +85,14 @@ in the portal, an email notice that it is there, and an amendment when a release
 Each item adds one step of that journey, so the demonstration shows a working laboratory after the
 last of them.
 
+Every person who signs in lands on the dashboard, so the dashboards by role come straight after
+result entry rather than after the journey: the frame with the client services dashboard, then the
+bench, supervisor and administrator dashboards, each built from what the laboratory already records.
+From then on, an item that records a new kind of work adds its figures to the dashboards of the roles
+that act on it, so each dashboard grows as the work is built. The client portal home follows the
+portal's reports, the laboratory indicators follow amended reports, and the pathologist and billing
+dashboards follow the items whose work they count.
+
 Later widens the journey in the order the research found laboratories need it. First the ordering
 and specimen work every section shares (panels, add-ons, labels, derived specimens), then the result
 kinds of the sections (titres, calculated values, critical results, microbiology, pathology,
@@ -93,17 +105,137 @@ export outbox), and the interfaces that wait for a partner.
 
 ## Next
 
+### Dashboards by role, starting with client services
+
+- **Delivers:** the dashboard becomes one page per role, answering in this order what needs the
+  person now, what is at risk and, for the roles that manage it, how the laboratory is doing. It
+  shows one role's dashboard at a time. A person whose roles have more than one dashboard chooses
+  which under the title, each choice a link with its own address (`?view=supervisor`), and the last
+  choice is kept in the person's saved preferences; without one, the page shows the dashboard of the
+  first role the person holds of Administrator, Laboratory supervisor, Pathologist, Technologist,
+  Client services and Billing. Each figure is declared once, by the app that owns its list, with its
+  label, a one-sentence definition shown in Queue definitions, the roles whose dashboard shows it,
+  its group, the queryset the linked list builds for the same filters, its parts (a subset with its
+  own count and link, such as STAT or received before today) and the date of its oldest record. The
+  count is a link to that list with the filters applied, and the list shows the same number at the
+  moment of reading; one test checks this for every declared figure on the demonstration seed. A
+  figure is counted only for a person who may open its list, through the list's own scope rules; a
+  figure of an app that is switched off is absent; a figure whose query fails reads "Could not be
+  counted" while the rest of the page shows, each figure in its own savepoint; a group whose figures
+  are all zero says "Nothing waiting" or "Nothing at risk"; the dateline gives the time the figures
+  were counted. A figure's count, parts and oldest date come from one aggregate query, figures are
+  counted on each request and not cached, and a test holds each role's page to a fixed number of
+  queries whatever the number of records. Status is given as text and an icon, never by colour
+  alone. A Specimens list under Accessioning, read by every staff role, with the specimen
+  identifier (the link), accession, animal number and name, specimen type, received, decision,
+  decided and rejection reason; filters for the decision (with "may take tests" for accepted and
+  accepted with a deviation), whether the accession is cancelled, received and decided dates, client
+  consulted and rejection reason; and search by specimen identifier, accession number or animal. The
+  Accessions list gains a filter for accessions with no specimen. The Client services dashboard
+  shows, as needing the person now: Specimens not decided yet (specimens whose receipt decision is
+  "not decided yet" on accessions that are not cancelled, with the part received before the
+  laboratory's today and the oldest time of receipt); Accessions with no specimen (accessions with
+  status Received and no specimen recorded, with the oldest time of receipt); and the built Active
+  organizations without an active contact. As at risk: Deviations without client consultation
+  (specimens accepted with a deviation, on accessions that are not cancelled, where the client is not
+  recorded as consulted). And Received today: accessions received on the laboratory's today that are
+  not cancelled, with the STAT part. Recently added organizations stays on the client services
+  dashboard only. Until a role's own dashboard item is built, its dashboard shows the announcements
+  and Recently added organizations, and a panel another item has put on the dashboard stays on every
+  staff role's page until a role's item moves it. Page help, the interface standards (groups and
+  parts) and the demonstration seed are updated so that each figure shows a count.
+- **Basis:** AAVLD Requirements, version 2018-07, §5.8.3 and §5.8.4 (departures from specified
+  conditions recorded at receipt; the client consulted before proceeding and the discussion
+  recorded); ISO/IEC 17025:2017 §7.4.3, as reproduced in the FDA and Vet-LIRN white paper (2022).
+- **Depends on:** Specimens, condition on receipt and rejection; Order tests on specimens.
+- **Port from:** the built dashboard (`core/views.py` `_queue`, a count and the oldest date in one
+  aggregate; `tests/test_dashboard.py`, the count equal to the list's); OpenBGA Biorepository
+  `specimens/dashboard.py` (queues declared by the app that owns the list).
+- **Leaves out:** a dashboard builder; per-person arrangement of figures; real-time updates; export
+  to business-intelligence tools; comparison between laboratories; forecasts; accepted specimens
+  with nothing ordered, since no step closes such a specimen and the count would only grow; telling
+  clients about rejected specimens.
+
+### Bench dashboard for technologists
+
+- **Delivers:** the Technologist dashboard, which a Pathologist also sees until the Pathologist
+  dashboard is built. It answers what to pick up next and where work is piling up. As needing the
+  person now: one row per active section with open orders (orders ordered or in progress on
+  accessions that are not cancelled, the orders its worklist shows), each with its STAT part and its
+  oldest order as days since receipt, counted as the worklist counts them; the count opens the
+  section's worklist and the STAT part the worklist filtered to STAT; rows with STAT orders first,
+  then by the oldest; sections with no open orders folded into one line that opens Worklists. Then
+  Specimens not decided yet, as the client services dashboard defines it. No performance figures.
+  When Turnaround targets and overdue work is built, each section row also carries its overdue and
+  due-today parts, opening the orders that item lists, in place of the panel that item puts on the
+  dashboard; whichever of the two items is built second makes the move. The demonstration seed gives
+  open orders to at least two sections, one of them STAT.
+- **Depends on:** Dashboards by role, starting with client services.
+- **Leaves out:** assigning technologists to sections (Staff authorization by section and test
+  orders the rows by a person's authorizations); counts per person.
+
+### Laboratory supervisor dashboard
+
+- **Delivers:** the Laboratory supervisor dashboard. It answers where work is piling up in the
+  sections the person leads, what is stuck at receipt and how receipt is going. As needing the person
+  now: one row per section whose lead supervisor is the person, as on the bench dashboard, with one
+  more part, ordered outside the catalog's rule, opening the worklist filtered to those orders; a
+  person who leads no section sees every section and the page says so. As at risk: Specimens not
+  decided since before today (the received-before-today part of Specimens not decided yet); and
+  Deviations without client consultation, as the client services dashboard defines it. As how the
+  laboratory is doing: Receipt outcomes for the current month to date beside the previous whole
+  month, each the laboratory's calendar month in its time zone: specimens decided (the workload),
+  and rejected and accepted with a deviation, each as a count and as a share of specimens decided to
+  one decimal place, with the five rejection reasons most used in the month and their counts. A
+  specimen counts in the month of its current decision, so a decision corrected later counts once,
+  in the month of the correction; specimens of cancelled accessions count; a month with no decided
+  specimens shows no share. Under it, the last twelve whole months as a table, with the rejected
+  share drawn as a line from the same table. Every count opens the Specimens list filtered to that
+  decision, those dates and, for a reason, that reason. Counted on request from the stored decision
+  times, which are indexed. When Turnaround targets and overdue work is built, the section rows carry
+  the overdue and due-today parts as on the bench dashboard. The demonstration seed has decided
+  specimens in this month and the last, at least one rejected and one deviation without consultation.
+- **Basis:** ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary
+  Clinical Pathology, version 3.0 (2019), Section 2, Table 2 (workload and suboptimal samples
+  counted at least monthly); AAVLD Requirements, version 2018-07, §4.12.2 g (changes in the volume
+  and type of work as an input to management review); ISO/IEC 17025:2017 §8.9.2 h, as reproduced in
+  the FDA and Vet-LIRN white paper (2022).
+- **Depends on:** Bench dashboard for technologists.
+- **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
+  since specimens are decided before a section takes them; complaints and client feedback (a
+  complaint log is being explored).
+
+### Administrator dashboard
+
+- **Delivers:** the Administrator dashboard. It answers whether the scheduled jobs and email the
+  laboratory relies on are running. As needing the person now: Scheduled jobs that failed (jobs
+  whose last run failed, with the oldest last success) and Email notices that failed (notices with
+  status Failed, with the part waiting to be retried), both opening the Scheduled jobs page, whose
+  own counts are the same; and Announcements showing now, opening the Announcements list filtered to
+  Showing. As at risk: the scheduler's state as the Scheduled jobs page works it out (running, not
+  started since a given time, or never run), in words with its time. No performance figures. An
+  administrator chooses the other roles' dashboards as any person with several roles does. The
+  demonstration seed has one failed notice.
+- **Depends on:** Dashboards by role, starting with client services.
+- **Leaves out:** account figures, which stay in Accounts & roles with its own filters; server
+  health, which belongs to whoever deploys.
+
 ### Independent review of results
 
 - **Delivers:** a review queue of complete orders for holders of the capability Can review and
   release results. The reviewer sees the values, flags, intervals, comments and history, and accepts
   the order or returns it to the entrant with a reason. Someone who entered or changed any value of an
   order cannot review it, and the server refuses it. A reviewed order is locked: its values change
-  only through an amendment. Each review records who and when.
+  only through an amendment. Each review records who and when. It adds to the dashboards: Waiting
+  for your review (complete orders whose values the person neither entered nor changed, with the
+  STAT part and the oldest time marked complete), opening the review queue, as needing the person now
+  on the dashboard of each holder of the capability, whatever the role; and Returned to you (orders
+  returned to the person who entered them and not yet complete again, with the oldest return) on the
+  Technologist dashboard.
 - **Basis:** ISO/IEC 17025:2017 §6.2.6 (personnel authorized for reviewing and authorizing results),
   as reproduced in the FDA and Vet-LIRN white paper (2022); NAHLN Quick User Guide (results are
   messaged when "final and verified").
-- **Depends on:** Enter results with species reference intervals.
+- **Depends on:** Enter results with species reference intervals; Bench dashboard for technologists.
 - **Port from:** the rule that a reviewer is not the entrant in OpenBGA QM LIMS
   `analytical/services.py` (the idea, not the code, which rests on manufacturing roles and PIN
   signatures).
@@ -122,8 +254,13 @@ export outbox), and the interfaces that wait for a partner.
   number and page numbers on every page, the submitter, owner, animals with species, breed, sex and
   age, specimens with collection and receipt dates, rejected specimens and deviation statements,
   each test with its values, units, intervals and flags, comments, who reviewed and released, the
-  version and what it replaces, and a clear end of report. Staff read and download every version from
-  the accession.
+  version and what it replaces, the collection premises with its premises identification number
+  and location identifier as `accessions.selectors.collection_premises` gives them, and a clear
+  end of report. Staff read and download every version from
+  the accession. It adds Reviewed, not yet released (accessions with a reviewed order that no
+  released version reports, with the oldest review, opening the Accessions list with a filter for
+  them) to the dashboards that show Waiting for your review, and from then on Deviations without
+  client consultation counts only accessions with no final version.
 - **Basis:** AAVLD Requirements, version 2018-07, §5.10.8 (interim reports uniquely identified,
   listing tests completed and pending; the final report references the interim reports it replaces);
   ISO/IEC 17025:2017 §7.8.2.1 (report content) and AAVLD Requirements 2021 §5.10.2.3 (unique
@@ -149,6 +286,27 @@ export outbox), and the interfaces that wait for a partner.
   signed-in client).
 - **Leaves out:** recipients other than the submitter; invoices; submitting requests; results shown
   as data on the page rather than in the report.
+
+### Client portal home with work and reports
+
+- **Delivers:** the portal home answers what is new from the laboratory and what is still there,
+  above the organization's details, sites and contacts. New reports: accessions with a report
+  version released in the last 30 days that this portal account has not downloaded, by its access
+  records. At the laboratory: accessions that are not cancelled and have no final version, with the
+  part that has a preliminary version and the oldest date received. Each count opens the portal's
+  accession list with a filter the list gains for it. Both count only the accessions the account may
+  see under the portal's rules ([open decision](#open-decisions) 4), narrowed to its sites when its
+  access is; an account with no access in force sees neither count and reads that the laboratory has
+  not given it access to any work. Zero reads "No new reports" or "Nothing at the laboratory". No
+  animal name, owner name or result is shown on the home page. Phone first: each count is one row
+  and one tap. The counts come from two aggregate queries, held by a query-count test. Each of the
+  demonstration's two portal accounts shows both counts.
+- **Depends on:** Reports in the client portal.
+- **Port from:** the built portal scope (`clients/portal.py` `current_access` and `portal_sites`).
+- **Leaves out:** specimens the laboratory rejected, until the maintainers decide whether the portal
+  shows receipt decisions before a report is released ([open decision](#open-decisions) 11);
+  invoices (Invoices in the client portal adds them); requests (Submission requests from the portal
+  adds them); turnaround figures for the client.
 
 ### Report-ready email notices
 
@@ -180,6 +338,36 @@ export outbox), and the interfaces that wait for a partner.
 - **Leaves out:** telling recipients other than the submitter; lists of reports affected by a
   problem (Holds on results and affected reports).
 
+### Monthly laboratory indicators
+
+- **Delivers:** a Laboratory indicators page for Laboratory supervisors and Administrators, opened
+  from the supervisor dashboard, that gathers the figures a laboratory brings to management review.
+  Each indicator is a table with a column for each of the last twelve whole months and one for the
+  current month to date, months being the laboratory's calendar months in its time zone, with a line
+  drawn from the table. Workload: accessions received, specimens decided and orders reviewed, by
+  section where an order has one. Receipt outcomes, as the supervisor dashboard defines them; the
+  dashboard then shows only the current month's rejected and deviation shares, each a link to this
+  page. Turnaround: orders finished by their due day as a share of finished orders with a known
+  completion and a target, by section and by month of receipt, as Turnaround targets and overdue
+  work counts them. Amended reports: amended versions as a share of the report versions released in
+  the month, by month of release. Cancelled orders, orders of cancelled accessions and cancelled
+  accessions are left out of workload and turnaround. The page help defines each numerator,
+  denominator and clock. A whole month's figures are stored when the scheduled jobs close the month,
+  using the calendar and targets in force then, so a later change to a target does not rewrite it; a
+  supervisor can count a closed month again with a reason, and the earlier figures are kept. The
+  current month is counted on request. Every number opens the records behind it. The demonstration
+  seed gives each indicator at least two months.
+- **Basis:** ASVCP Guidelines, version 3.0 (2019), Section 2, Table 2 (workload, suboptimal
+  samples and turnaround monitored at least monthly) and Section 12, Table 2 (reports delivered
+  outside the turnaround time and amended reports as quality indicators); AAVLD Requirements,
+  version 2018-07, §4.12.2; ISO/IEC 17025:2017 §8.9.2, as reproduced in the FDA and Vet-LIRN white
+  paper (2022).
+- **Depends on:** Amended reports; Turnaround targets and overdue work; Laboratory supervisor
+  dashboard.
+- **Leaves out:** targets for the indicators, which the laboratory keeps in its quality records;
+  complaints, proficiency results and quality control; comparison with other laboratories; a
+  statement that any figure meets a requirement.
+
 ## Later
 
 ### Panels
@@ -201,17 +389,6 @@ export outbox), and the interfaces that wait for a partner.
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Specimen labels and scanning
-
-- **Delivers:** labels for an accession's specimens as a PDF at the laboratory's label size, each
-  with the specimen identifier as text, as a Code 128 barcode and as a QR code, the animal's name or
-  identifier and the specimen type; reprint with a count; and a Scan page where a scanner or a
-  phone's camera opens the specimen.
-- **Depends on:** Specimens, condition on receipt and rejection.
-- **Port from:** OpenBGA Environmental LIMS `receipt/labels.py` (Code 128 SVG); OpenBGA QM LIMS
-  `labels/render.py` and `labels/layout.py` (a one-page PDF at label size with a QR code).
-- **Leaves out:** printer languages and direct printing; client-printed labels.
 
 ### Aliquots, blocks, slides and other derived specimens
 
@@ -250,8 +427,11 @@ export outbox), and the interfaces that wait for a partner.
 
 - **Delivers:** critical limits on reference intervals; a result past one marked critical at entry
   and listed until a call is recorded; and a call log on the accession for any result given by
-  telephone or in person: to whom, by whom, when, what was given and whether it was read back.
-- **Depends on:** Enter results with species reference intervals.
+  telephone or in person: to whom, by whom, when, what was given and whether it was read back. It
+  adds Critical results without a call (results marked critical with no call recorded, with the
+  oldest time marked) as at risk on the Technologist and Laboratory supervisor dashboards, opening
+  the list of critical results.
+- **Depends on:** Enter results with species reference intervals; Laboratory supervisor dashboard.
 - **Leaves out:** paging or text alerts; deadlines for calls, which are the laboratory's procedure.
 
 ### Cultures and isolates
@@ -309,6 +489,26 @@ export outbox), and the interfaces that wait for a partner.
 - **Depends on:** Narrative pathology reports and pathologist sign-out.
 - **Leaves out:** weight-based disposal fees; forensic procedures (Legal cases and chain of custody).
 
+### Pathologist dashboard
+
+- **Delivers:** the Pathologist dashboard, replacing the bench dashboard a pathologist sees until
+  then. It answers which case to sign out next, which cases nobody has taken and which cases wait on
+  other sections. Narrative and necropsy orders gain an assigned pathologist, set by a supervisor or
+  by a pathologist taking the case, recorded with who and when. As needing the person now: Your
+  cases (open narrative and necropsy orders assigned to the person, not signed out, with the STAT
+  part and the oldest receipt); Cases nobody has taken (open narrative and necropsy orders with no
+  assigned pathologist); and Waiting for your review where the person holds the capability. As at
+  risk: Your cases waiting on other sections (the person's cases whose accession has open orders in
+  another section, with the part where only one such order is open); and Necropsies without a
+  preliminary report (necropsy orders with gross findings recorded and no released version on the
+  accession after the hours the laboratory sets; the row is absent until a supervisor sets them).
+  When Turnaround targets and overdue work is built, Your cases carries the overdue and due-today
+  parts. Each count opens the Accessions list or a worklist with a filter it gains for it. No
+  performance figures; turnaround by pathologist is left out. The demonstration seed has an assigned
+  case, an unassigned one and a necropsy waiting on another section.
+- **Depends on:** Necropsy cases; Bench dashboard for technologists.
+- **Leaves out:** counts or turnaround per pathologist; case distribution rules; workload units.
+
 ### Runs and plate layouts
 
 - **Delivers:** a run that gathers open orders of one test for a set-up day, with the instrument used
@@ -324,7 +524,9 @@ export outbox), and the interfaces that wait for a partner.
 
 - **Delivers:** controls on a run with the ranges the laboratory sets for each control material; the
   run accepted or rejected by someone other than its operator, with a reason when rejected; results
-  from a rejected run cannot be reviewed and are entered again on a new run.
+  from a rejected run cannot be reviewed and are entered again on a new run. It adds Runs waiting
+  for acceptance (runs with results whose operator is not the person, with the oldest) to the
+  Technologist dashboard, opening the list of runs filtered to them.
 - **Depends on:** Runs and plate layouts; Independent review of results.
 - **Port from:** OpenBGA Environmental LIMS `analytical/qc.py` (the evaluation pattern only).
 - **Leaves out:** multi-rule control statistics and charts; reagent lots.
@@ -342,17 +544,6 @@ export outbox), and the interfaces that wait for a partner.
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Premises on client sites
-
-- **Delivers:** a premises identification number on a client site of kind premises, checked as seven
-  characters with its check character, and a location identifier; the collection premises chosen on
-  an accession; both printed on the report.
-- **Basis:** APHIS Official Animal Identification Device Standards, v3.1 (2024) (premises
-  identification number format); NAHLN HL7 Implementation Guide v5.0 (the premises of collection
-  in a results message).
-- **Depends on:** Receive an accession with its animals.
-- **Leaves out:** looking numbers up with an authority; county and geographic coordinates.
 
 ### Herds, flocks, pens and tanks as subjects
 
@@ -389,8 +580,13 @@ export outbox), and the interfaces that wait for a partner.
 - **Delivers:** a register of referral laboratories; an order marked as referred with the laboratory,
   shipping date and tracking number; a send-out list; the referral laboratory's accession number and
   report attached when it comes back; its results entered against the order and printed with the
-  name of the laboratory that performed them.
-- **Depends on:** Order tests on specimens; Release preliminary and final reports.
+  name of the laboratory that performed them. It adds to the Client services dashboard Referred,
+  not shipped (referred orders with no shipping date, with the oldest) as needing the person now,
+  and Referrals without results (shipped referred orders with no results after the days the
+  laboratory sets for the referral laboratory, absent until one is set) as at risk, both opening
+  the send-out list filtered to them.
+- **Depends on:** Order tests on specimens; Release preliminary and final reports; Dashboards by
+  role, starting with client services.
 - **Port from:** OpenBGA Environmental LIMS `receipt/subcontracts.py` and
   `receipt/subcontract_models.py`.
 - **Leaves out:** electronic exchange with the referral laboratory; referral fees.
@@ -416,6 +612,24 @@ export outbox), and the interfaces that wait for a partner.
 - **Leaves out:** payments, balances and statements, late fees and credit holds, which stay in the
   laboratory's accounting system.
 
+### Billing dashboard
+
+- **Delivers:** the Billing dashboard, replacing the announcements and organizations a billing
+  account sees until then. It answers what is ready to invoice, what was missed and what will stop
+  an invoice. As needing the person now: Ready to invoice (charge lines that are ready and on no
+  issued invoice, with the number of bill-to organizations, the total amount and the oldest day
+  ready); and Final with no charges (accessions with a final version and no charge line other than
+  credits, with the oldest release). As at risk: Ready charges without a billing contact (ready
+  charges whose bill-to organization is inactive or has no active contact with the Billing
+  responsibility). As how billing is doing: invoices and credit notes issued in the current month to
+  date and in the previous whole month, as counts and amounts. Amounts are exact decimals in the
+  laboratory's currency. Each count opens the list of charges, the Accessions list or the Client
+  organizations list with a filter it gains for it. The demonstration seed has ready charges, one
+  final accession without charges and one bill-to organization without a billing contact.
+- **Depends on:** Invoices; Dashboards by role, starting with client services.
+- **Leaves out:** balances, ageing and payments, which stay in the laboratory's accounting system;
+  revenue by client or test; forecasts.
+
 ### Accounting export of issued invoices
 
 - **Delivers:** a CSV of issued invoices and credit notes for a period, one line per charge, for the
@@ -427,8 +641,10 @@ export outbox), and the interfaces that wait for a partner.
 ### Invoices in the client portal
 
 - **Delivers:** a portal list of the organization's issued invoices with their PDFs, for portal
-  accounts the laboratory marks as billing contacts.
-- **Depends on:** Invoices; Reports in the client portal.
+  accounts the laboratory marks as billing contacts. It adds New invoices (issued invoices and credit
+  notes that this account has not downloaded, by its access records) to the portal home of those
+  accounts, opening the invoice list filtered to them.
+- **Depends on:** Invoices; Client portal home with work and reports.
 - **Leaves out:** paying online.
 
 ### Report recipients and the delivery record
@@ -437,19 +653,12 @@ export outbox), and the interfaces that wait for a partner.
   party, another practice), each an organization or contact with a delivery method (portal, mail,
   fax); recipients with portal delivery see the accession in their portal and get the notice; and a
   delivery record per version and recipient, where staff record mail and fax sent by hand with who
-  and when.
-- **Depends on:** Amended reports.
+  and when. It adds Mail and fax not recorded (released versions with a mail or fax recipient and
+  no delivery recorded, with the oldest release) to the Client services dashboard, opening the list
+  of deliveries filtered to them.
+- **Depends on:** Amended reports; Dashboards by role, starting with client services.
 - **Leaves out:** sending fax or mail from the application; reports by email
   ([open decision](#open-decisions) 5).
-
-### Turnaround targets and overdue work
-
-- **Delivers:** the laboratory's working days and holidays; a due date for each order worked from
-  the test's target in business days from receipt; overdue and due-today lists per section and on the
-  dashboard; and turnaround counts by test and month.
-- **Depends on:** Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `receipt/scheduling.py`.
-- **Leaves out:** notices to clients about delays.
 
 ### Machine-readable copy of each report version
 
@@ -477,9 +686,12 @@ export outbox), and the interfaces that wait for a partner.
   from the catalog offered for their species, and the history; a printable requisition with a QR
   code; and receipt of a request by client services, which opens an accession from it with the
   values checked and changed where the specimens differ. A request is a client's statement of intent
-  and never records receipt.
+  and never records receipt. It adds Requests waiting for receipt (submitted requests not yet
+  received into an accession, with the oldest submission) to the Client services dashboard, and
+  Requests not yet received (the same, for the requests the account may see) to the portal home,
+  each opening its list of requests filtered to them.
 - **Depends on:** Reports in the client portal; Panels; Specimens, condition on receipt and
-  rejection.
+  rejection; Client portal home with work and reports.
 - **Port from:** OpenBGA Environmental LIMS `commercial/submissions.py` (a client-submitted request
   frozen at each submit, accepted into intake).
 - **Leaves out:** requests from practice software; payment at submission. This item completes the
@@ -491,12 +703,15 @@ export outbox), and the interfaces that wait for a partner.
   category and target time the laboratory enters, the source it cites and a list version; rules that
   mark a reviewed result of a named test and value as matching a condition; a queue of matches with
   the time elapsed since review; and a notification record per match: authority, person, channel,
-  time, case class and follow-up.
+  time, case class and follow-up. It adds Matches without a notification (matches with no
+  notification record, with the part past the condition's target time and the oldest review) as at
+  risk on the Laboratory supervisor dashboard and on the dashboard of every role that may record a
+  notification, opening the queue of matches filtered to them.
 - **Basis:** read the cited text again before building. The National List of Reportable Animal
   Diseases is a proposed rule (APHIS page, last modified 2026-11-16); 9 CFR §147.52(f)(2) (infected
   flocks reported to the Official State Agency within 48 hours); 9 CFR §71.22(f) (reporting by
   timelines set at approval); each State's own list and timing.
-- **Depends on:** Independent review of results.
+- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
 - **Leaves out:** a shipped list ([open decision](#open-decisions) 6); sending notices to
   authorities, which stay by the laboratory's channel.
 
@@ -517,21 +732,26 @@ export outbox), and the interfaces that wait for a partner.
 - **Delivers:** authorizations per person for a section or a test, to enter results, to review them,
   or both, with a start date, an optional end and, for official tests, the proficiency certification
   and its expiry; entry and review refused without a current authorization; and a list of who is
-  authorized for what.
+  authorized for what. On the Technologist dashboard, the sections a person is authorized for come
+  first; and it adds Authorizations ending (authorizations and proficiency certifications that end
+  within the notice period a supervisor sets, 30 days until changed, with the soonest end) as at risk
+  on the Laboratory supervisor dashboard, opening the list of authorizations filtered to them.
 - **Basis:** ISO/IEC 17025:2017 §6.2.5 and §6.2.6, as reproduced in the FDA and Vet-LIRN white paper
   (2022); 9 CFR §71.22(e) and (h) (training and proficiency certification for official testing).
-- **Depends on:** Independent review of results.
+- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
 - **Leaves out:** training records and competency assessments.
 
 ### Specimen storage, retention and disposal
 
 - **Delivers:** storage locations; a retention class per test, with a longer period for positive
   results where the laboratory sets one; a list of specimens due for disposal; and disposal recorded
-  with who and when, the record kept.
+  with who and when, the record kept. It adds Specimens due for disposal (with the oldest day due)
+  to the Technologist dashboard, opening that list.
 - **Basis:** 9 CFR §54.11(a)(6) and §55.8(d)(6) (records and specimens kept 1 year, positives 5
   years, for approved scrapie and chronic wasting disease laboratories), as examples of periods a
   laboratory enters.
-- **Depends on:** Aliquots, blocks, slides and other derived specimens.
+- **Depends on:** Aliquots, blocks, slides and other derived specimens; Bench dashboard for
+  technologists.
 - **Port from:** OpenBGA Environmental LIMS `receipt/storage.py` and `receipt/storage_models.py`.
 - **Leaves out:** shipped periods; disposal of records.
 
@@ -549,10 +769,12 @@ export outbox), and the interfaces that wait for a partner.
 - **Delivers:** a hold placed by a supervisor on orders, a run or a test for a period, with a reason
   and an optional reference to a nonconformance kept elsewhere; held results cannot be reviewed or
   released; and a list of released reports and their recipients that contain results of a chosen test
-  or run between dates.
+  or run between dates. It adds Holds in force (holds whose period includes today, with the number
+  of orders they hold) as at risk on the Laboratory supervisor dashboard, opening the list of holds
+  filtered to them.
 - **Basis:** ISO/IEC 17025:2017 §7.10 (nonconforming work), as reproduced in the FDA and Vet-LIRN
   white paper (2022).
-- **Depends on:** Amended reports.
+- **Depends on:** Amended reports; Laboratory supervisor dashboard.
 - **Leaves out:** nonconformance and corrective action records ([open decision](#open-decisions) 10).
 
 ### Method register with approval status
@@ -572,15 +794,6 @@ export outbox), and the interfaces that wait for a partner.
   review and on the animal's page, and optionally the last values printed in the report.
 - **Depends on:** Release preliminary and final reports.
 - **Leaves out:** charts; results from other laboratories.
-
-### External identifiers on accessions, animals and specimens
-
-- **Delivers:** identifiers from other systems (a practice's visit or requisition number, a referral
-  laboratory's accession, a state record number) on accessions, animals and specimens, each with its
-  system and scheme and stored exactly as written, unique per system, and searchable.
-- **Depends on:** Receive an accession with its animals.
-- **Port from:** OpenBGA Lab Ops `links/models.py`, `links/identifiers.py` and `links/services.py`.
-- **Leaves out:** fetching anything from the other system.
 
 ### Export outbox and resend
 
@@ -688,6 +901,7 @@ Each changes the order or a design. Until the maintainers decide, the default ap
 | 8 | Whether the product ships UCUM codes for its starter units | No. The UCUM code column is filled by the laboratory |
 | 9 | Whether to pursue NAHLN messaging and practice-system messaging | Later, each waiting for a partner willing to test it |
 | 10 | Which OpenBGA product keeps nonconformance, equipment and proficiency records for a veterinary laboratory | OpenBGA Lab Ops keeps nonconformance and corrective action; this product keeps holds and lists of affected reports; equipment and proficiency are exploring |
+| 11 | Whether the portal shows a specimen's receipt decision (rejected, accepted with a deviation) before a report is released | No: the released report lists rejected specimens and deviation statements, and the laboratory tells the client by its own channel |
 
 ## Sources
 
@@ -698,14 +912,17 @@ the rules, accreditation and contracts that apply to it.
 | Source | Read | Note |
 | --- | --- | --- |
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
-| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports). A later version exists and was not readable |
+| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
+| [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
 | [9 CFR §71.22](https://www.law.cornell.edu/cfr/text/9/71.22), approval of laboratories for official testing | 2026-12-08 | Read in Cornell LII's copy because the eCFR did not answer. (c) quality system, (e) training and proficiency, (f) reporting timelines, (h) approval renewal and certified staff |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
 | [9 CFR §147.52](https://www.law.cornell.edu/cfr/text/9/147.52), NPIP authorized laboratories | 2026-12-08 | As amended 2025-09-30 (90 FR 46748). (f)(2): infected flocks confirmed by testing reported to the Official State Agency within 48 hours. Cornell LII's copy |
 | [APHIS, National List of Reportable Animal Diseases](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) | 2026-12-08 | Page last modified 2026-11-16; its material is supplementary to the proposed rule. A proposal, not in force |
 | [NAHLN HL7 Implementation Guide, Results, v5.0](https://vtsl.vetmed.vt.edu/vs/Documents/NAHLN_Results%20IG_v5.pdf) (2020-05-13) | 2026-12-08 | HL7 v2.6 with XML encoding; a patient may be one animal or a group; species coded with SNOMED CT in PID-35 |
 | [APHIS, Quick User Guide to NAHLN HL7 Messaging](https://www.aphis.usda.gov/sites/default/files/MessagingQuickGuide.pdf) | 2026-12-08 | Results are sent when "final and verified"; mapping local terms is the most demanding step. No date in the document |
-| [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08 | Animal identification number (15 digits, country or manufacturer code first) and premises identification number (seven characters, the last a check character under ISO/IEC 7064) |
+| [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08, read again 2026-12-09 | Animal identification number (15 digits, country or manufacturer code first); premises identification number (seven characters, the last a check character "based on ISO/IEC 7064:2003", which system not named) and location identifier (six or eight characters, the State or Tribal code first), neither with O or I outside that code (Location Numbering Systems, Table 3). The sample numbers in its table illustrate the format and do not pass a check |
+| [9 CFR §81.1](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-B/part-81/section-81.1), definitions (chronic wasting disease) | 2026-12-09 | eCFR current to 2026-12-07: a seven-character premises identification number's check digit "is based upon the ISO 7064 Mod 36/37 check digit algorithm" |
+| [APHIS, NAIS Program Standards and Technical Reference, v2.1](https://www.cdfa.ca.gov/ahfss/animal_health/pdfs/nais/program_standard_and_technical_reference10-07.pdf) (October 2007) | 2026-12-09 | Section III gives the ISO 7064 MOD 37,36 check character for premises identification numbers: character values (Table A-2), steps and the worked number 104G7M3 (Table A-4). A copy kept by the California Department of Food and Agriculture; the program it served has ended, the algorithm is the one the CFR names |
 | [CLSI VET01S, 7th edition](https://clsi.org/shop/standards/vet01s/) (2024-01-09) | 2026-12-08 | Publisher page only. The standard and its tables are licensed |
 | [UCUM licence, version 1.1](https://ucum.org/license) (June 2024) | 2026-12-08 | No charge, royalty-free and revocable; distribution with the notices; no changes to the content |
 | [Vertebrate Breed Ontology](https://obofoundry.org/ontology/vbo.html) | 2026-12-08 | CC BY 4.0 |

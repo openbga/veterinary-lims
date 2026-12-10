@@ -213,6 +213,7 @@ COMMON_MENU = {
     "animals",
     "accessions",
     "worklists",
+    "turnaround",
     "result-entry",
     "species",
     "sections",
@@ -223,10 +224,13 @@ COMMON_MENU = {
     "code-maps",
     "reference-intervals",
     "rejection-reasons",
+    "external-identifiers",
+    "external-systems",
     "lab-profile",
+    "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU,
+    "supervisor": COMMON_MENU | {"label-size"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU,

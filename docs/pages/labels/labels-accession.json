@@ -1,0 +1,197 @@
+{
+  "id": "labels-accession",
+  "routes": [
+    "labels:accession"
+  ],
+  "title": "Labels for an accession",
+  "purpose": "Choose an accession's specimens and copies, print their labels as a PDF at the laboratory's label size, and see the earlier prints.",
+  "summary": "Print the labels of an accession's specimens as a PDF, one label to a page at the laboratory's label size. Client services staff, Technologists, Supervisors and Administrators can print.",
+  "tasks": [
+    {
+      "title": "Print labels for specimens",
+      "steps": [
+        "Tick the specimens to print and set [[Copies of each label]] from 1 to 10.",
+        "Select [[Print labels]]. The labels open as a PDF, one label to a page.",
+        "Print the PDF at actual size, with no scaling, on the label printer."
+      ]
+    },
+    {
+      "title": "Print one specimen's label",
+      "steps": [
+        "Open the specimen and select [[Print labels]]. Its row is marked on the labels page.",
+        "Tick it, set [[Copies of each label]] and select [[Print labels]]."
+      ]
+    },
+    {
+      "title": "Reprint labels",
+      "steps": [
+        "Tick the specimens, set the copies and select [[Print labels]] again. A reprint is the same as a first print and is recorded."
+      ]
+    },
+    {
+      "title": "See what was printed before",
+      "steps": [
+        "Read [[Printed]] in the [[Specimens]] table for how many times a specimen's labels were printed and when last.",
+        "Read [[Earlier prints]] for each print: who, when, which specimens, how many copies and the size."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A rejected specimen, and every specimen of a cancelled accession, takes no label, first print or reprint. A label puts a specimen into the laboratory's work, and these take no tests.",
+    "The scan page still opens a specimen that takes no label, so a label printed earlier still leads to its page.",
+    "A name the label font cannot draw is replaced by the animal's number or the type's code, never a blank box. [[Printed differently]] lists those labels before you print.",
+    "If a specimen, a name or the label size changed since the page was drawn, nothing is printed. Ticks are not kept when a session ends: after signing in, tick the specimens again.",
+    "The PDF is not stored. The print record is: who printed, when, which specimens, the copies and the size."
+  ],
+  "sections": [
+    {
+      "title": "Page header and notices",
+      "items": [
+        {
+          "label": "Page header",
+          "description": "Shows Labels for and the accession number, the accession's status, and the label size in force, with (the default) until a supervisor has saved a size. The breadcrumb runs Accessions, the accession number, then Labels; the accession number links back to the accession's Specimens panel."
+        },
+        {
+          "label": "Cancelled notice",
+          "description": "Shown when the accession is cancelled: This accession is cancelled: no label is printed for its specimens. The scan page still opens them. Every row then says No label: the accession is cancelled and the print controls are not shown."
+        },
+        {
+          "label": "Printed differently notice",
+          "description": "Shown when the label of at least one specimen cannot carry a name as written. It lists each such specimen's identifier and what the label prints in the name's place: the animal's number instead of its name, or the specimen type's code instead of its name. See Names the label font cannot draw."
+        }
+      ]
+    },
+    {
+      "title": "Specimens table",
+      "paragraphs": [
+        "The table lists every specimen of the accession in its order. Each specimen is a row with a checkbox, so you choose which labels to print. A row that takes no label has a disabled checkbox and says why."
+      ],
+      "items": [
+        {
+          "label": "Print (checkbox)",
+          "description": "Tick a specimen to print its label. Nothing is ticked when the page opens, from the accession or from a specimen (its row is marked); Select all ticks every specimen that takes a label. After a refused print your ticks are kept; after a session limit they are not."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen identifier, for example 26-000123-1. Selecting it ticks or clears the row's checkbox."
+        },
+        {
+          "label": "On the label",
+          "description": "What the label says besides the identifier: the animal as its name and its number, for example Bella · AN-000123, or its number alone when it has no name, and below it the specimen type's name. For a specimen that takes no label this says No label: rejected or No label: the accession is cancelled."
+        },
+        {
+          "label": "Decision",
+          "description": "The receipt decision as a pill: Not decided yet, Accepted, Accepted with a deviation or Rejected. A specimen not decided yet and an accepted one both take a label; only a rejected specimen does not."
+        },
+        {
+          "label": "Printed",
+          "description": "How many times labels were printed for the specimen and how many labels in all, for example 2 times, 4 labels, with the time of the last print. Not yet when none were. Every print counts, first or reprint."
+        },
+        {
+          "label": "No specimens yet",
+          "description": "Shown when the accession has no specimens. Record them first; use Back to the accession."
+        }
+      ]
+    },
+    {
+      "title": "Printing",
+      "items": [
+        {
+          "label": "Copies of each label",
+          "description": "A whole number from 1 to 10: one label for each container, or spares. Each chosen specimen's label is printed this many times. At most 200 labels are printed at a time (specimens times copies); more is refused with Print at most 200 labels at a time: choose fewer specimens or copies."
+        },
+        {
+          "label": "Print labels",
+          "description": "Records the print and opens a PDF. The PDF has one label to a page, each page exactly the label size, landscape, in the order of the specimens, with each specimen's copies together. Print it at actual size (100%), not fit to the page, so the codes keep their size. Shown only while at least one specimen takes a label. Printing again is a reprint and is recorded the same way."
+        },
+        {
+          "label": "Choose at least one specimen",
+          "description": "Shown when you select Print labels with nothing ticked. Copies outside 1 to 10 or not a number are refused with Give a number of copies from 1 to 10."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession's Specimens panel without printing."
+        }
+      ]
+    },
+    {
+      "title": "What a label holds",
+      "paragraphs": [
+        "Each label is one page at the label size, with a margin of 1.5 mm where thermal printers may not print. The specimen identifier is printed three ways: as bold text, as a QR code at the left and as a Code 128 barcode along the bottom. Beside the QR code, below the identifier, are the animal and the specimen type, in the largest letters from 4.5 to 9 points at which every line fits; long lines wrap.",
+        "Both codes hold the specimen identifier only: no animal name, no owner, no person's details and no web address. A scanned label means nothing to someone without an account; a scanner or the Scan a specimen page looks the identifier up.",
+        "Nothing is cut or shrunk below what can be read. A label whose barcode or QR code would print too small, or whose text does not fit in the smallest letters, is refused and nothing is recorded. The message names the identifier and says Choose a larger label size. A supervisor sets the size on Label size."
+      ]
+    },
+    {
+      "title": "Names the label font cannot draw",
+      "paragraphs": [
+        "Labels use DejaVu Sans Condensed. It draws Latin letters with their accents, Greek, Cyrillic, Armenian and Georgian. A name it cannot draw as written is not printed. The Printed differently notice lists the label before you print, and the label carries the animal's number instead of the animal's name, or the specimen type's code instead of its name. A label never shows a blank box or a question mark. Invisible formatting characters (joiners, variation selectors) and an accent with no letter before it are treated the same way. Spaces other than the ordinary space, such as an em space, are printed as typed.",
+        "Not drawn as written: names in a right-to-left script such as Hebrew or Arabic; names in a script the font lacks, such as Chinese, Japanese, Korean, the Indic scripts or Thai; and names that contain an invisible formatting or control character. The identifier, the animal's number and the type's code are letters, digits and hyphens, which the font always draws."
+      ]
+    },
+    {
+      "title": "Rejected specimens and cancelled accessions",
+      "paragraphs": [
+        "The product decided that a rejected specimen takes no label, and that no specimen of a cancelled accession does, whether for a first print or a reprint. A label puts a specimen into the laboratory's work, and these take no tests. A label printed before the rejection or cancellation is not recalled, and the print record keeps when it was made.",
+        "The scan page still opens these specimens, and their own pages say why they took no tests. On the specimen's own page Print labels is not shown for a rejected specimen, and on the accession's page it is not shown when the accession is cancelled."
+      ]
+    },
+    {
+      "title": "Earlier prints",
+      "items": [
+        {
+          "label": "Earlier prints",
+          "description": "The accession's most recent prints, newest first, up to 20: when, who printed (the full name, or the username when there is none), the specimens' identifiers, the copies of each and the size the labels were printed at. Each print keeps the size it was printed at, even after the label size changes. With none it says No labels printed yet."
+        },
+        {
+          "label": "What a print record keeps",
+          "description": "The accession, the identifiers printed, the copies of each, the number of labels, the size and the time, with who printed. It keeps no animal name and no person's details beyond the account that printed. A print record is never changed or deleted. The PDF itself is drawn when you print and is not stored."
+        }
+      ]
+    },
+    {
+      "title": "Refusals",
+      "items": [
+        {
+          "label": "The page changed since it was drawn",
+          "description": "Each page carries what it showed: the label size and each specimen as they stood. If the size changed, the message says The label size changed to the new size since this page was drawn. Review the labels and print again; nothing was printed. If a specimen was decided or corrected, it says A specimen changed since this page was drawn, naming its identifier, with the same advice. If an animal or a specimen type was renamed, so that a label would say something other than the page showed, it says What a label says changed since this page was drawn, naming the identifiers. A rejection, a cancellation or a rename that someone saves while a print is under way waits for the print and comes after it in the history. The page then reloads as it stands now, with your ticks and copies kept, and nothing is printed or recorded."
+        },
+        {
+          "label": "A specimen that no longer takes a label",
+          "description": "A specimen rejected, or an accession cancelled, since the page was drawn is refused with a message naming it (rejected, so no label is printed; or This accession is cancelled: no label is printed for its specimens). Nothing is printed."
+        },
+        {
+          "label": "A label that does not fit",
+          "description": "Refused with the identifier and Choose a larger label size. Ask a supervisor to set a larger size on Label size."
+        },
+        {
+          "label": "Busy or an expired page",
+          "description": "If the page's record of what it showed is missing or invalid, the message says Reload the page: it did not say what it showed. Nothing was printed. A print that meets a conflicting change at the same moment asks you to try again; nothing is printed."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Client services staff, Technologists, Supervisors and Administrators can open this page and print. Other staff roles, client portal accounts and accounts without a laboratory role are refused, and so is a print they send. Print labels appears on the accession's Specimens panel while the accession is not cancelled and has specimens, and on a specimen's page while the accession is not cancelled and the specimen is not rejected."
+      ]
+    }
+  ],
+  "sources": [
+    "labels/urls.py",
+    "labels/views.py",
+    "labels/forms.py",
+    "labels/services.py",
+    "labels/permissions.py",
+    "labels/content.py",
+    "labels/fonts.py",
+    "labels/layout.py",
+    "labels/render.py",
+    "labels/models.py",
+    "labels/selectors.py",
+    "labels/templates/labels/accession_labels.html",
+    "accessions/templates/accessions/_specimens_panel.html",
+    "accessions/templates/accessions/specimen_detail.html",
+    "accessions/templates/accessions/_decision.html"
+  ]
+}

@@ -1,0 +1,67 @@
+"""Acceptance of the adopted evidence and the notices shipped with the PDF library."""
+
+import difflib
+import hashlib
+import re
+from importlib.metadata import distribution
+from pathlib import Path
+
+import pytest
+
+from labels.tests.review_evidence import ROOT, verified_original
+
+# Ruled (CI review evidence): verify the adoption bytes in shallow and squashed checkouts.
+FILES = ("access", "camera", "history", "packaging", "pdf", "upgrade")
+
+
+@pytest.mark.parametrize("part", FILES)
+def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
+    filename = f"test_independent_labels_{part}.py"
+    original = verified_original("122df77", filename)
+    new = (ROOT / "tests" / filename).read_bytes()
+    hunks = []
+    for line in difflib.unified_diff(original.decode().splitlines(), new.decode().splitlines()):
+        if line.startswith("@@"):
+            hunks.append([line])
+        elif hunks:
+            hunks[-1].append(line)
+    # Ruled (26): only the exact deployment test with its scoped predecessor schemas may
+    # carry this additional ruling. The assertions and archived originals are retained.
+    scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
+        "badbc0a147be4a547a219adae08c500af37116394e1618e18f6e14c1676391a8"
+    )
+    unmarked = [
+        "\n".join(hunk)
+        for hunk in hunks
+        # Ruled (revision 0): the adopted cases that posted 0 for the default carry this marker too.
+        if not any(
+            re.search(r"Ruled \((?:L12|Question 1|revision 0)\)", line)
+            or (scoped_upgrade and line.startswith("+") and "Ruled (26)" in line)
+            for line in hunk
+        )
+    ]
+    assert not unmarked, "\n".join(unmarked)
+
+
+def test_reportlab_font_families_have_project_notices():
+    package = distribution("reportlab")
+    fonts = Path(package.locate_file("reportlab/fonts"))
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text().casefold()
+    for filename in (
+        "bitstream-vera-license.txt",
+        "DarkGarden-copying.txt",
+        "DarkGarden-copying-gpl.txt",
+    ):
+        assert (fonts / filename).stat().st_size and filename.casefold() in notices
+    assert "bitstream vera" in notices and "darkgarden" in notices
+    missing = []
+    for afm in sorted(fonts.glob("*.afm")):
+        metrics = afm.read_text(encoding="latin-1")
+        family = re.search(r"^FamilyName (.+)$", metrics, re.MULTILINE)[1].strip()
+        assert re.search(r"^Notice .+", metrics, re.MULTILINE), afm.name
+        if not any(
+            re.search(r"\b" + re.escape(name) + r"\b", notices)
+            for name in (family.casefold(), family.replace(" ", "").casefold(), afm.name.casefold())
+        ):
+            missing.append(family)
+    assert not missing, f"Wheel families unnamed in notices: {sorted(set(missing))}"

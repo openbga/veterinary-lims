@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+An accession's labels: each specimen with what its label says (identifier, animal, type) or why it
+takes none, how often its labels were printed, the specimens to print and the copies of each, and
+the accession's earlier prints. Printing answers with the PDF itself. Context
+(labels.views.accession_labels, drawn from one reading): accession, accession_url, form
+(labels.forms.PrintForm), rows (specimen, label: labels.content.LabelContent or None, problem,
+printed: (times, labels, last) or None, checked), printable, left_out, type_left_out, stock,
+size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare); a row's from_link marks the specimen a link came from.
+{% endcomment %}
+{% block title %}Labels · {{ accession.number }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "accessions/_status.html" with plain=True %}</li>
+  <li>Label size {{ stock.text }}{% if not size_saved %} <span class="vr-muted">(the default)</span>{% endif %}</li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}
+{% notice tone="neutral" label="Cancelled" %}This accession is cancelled: no label is printed for its specimens. The scan page still opens them.{% endnotice %}
+{% endif %}
+{% if left_out or type_left_out %}
+{% notice tone="warning" label="Printed differently" %}
+  <p class="mb-1">The label font cannot draw some names as written (a right-to-left script, a script it lacks, or an invisible character). Those labels print a code in their place:</p>
+  <ul class="mb-0">
+    {% for row in left_out %}<li><span class="vr-id">{{ row.specimen.code }}</span>: the animal's number instead of its name.</li>{% endfor %}
+    {% for row in type_left_out %}<li><span class="vr-id">{{ row.specimen.code }}</span>: the specimen type's code instead of its name.</li>{% endfor %}
+  </ul>
+{% endnotice %}
+{% endif %}
+{# form: bulk-selection — tick specimens, then print their labels #}
+<form class="vr-form" method="post" novalidate id="label-print-form">
+  {% csrf_token %}
+  {% if kept %}{% include "includes/kept_typing.html" with kept=kept only %}{% endif %}
+  {% form_errors form=form %}
+  {{ form.shown }}
+  {% panel title="Specimens" heading_id="label-specimens-heading" count=rows|length table=True class="mb-3" %}
+    <p class="small" id="label-ticks-note">No specimen is ticked when this page opens: tick the ones to print, or Select all to choose every one that takes a label. Ticks are not kept when a session ends: after signing in again, review the labels and tick the specimens again.</p>
+    {% if printable %}<div class="form-check mb-2"><label class="form-check-label">{% select_all name="specimens" label="Select all specimens that take a label" %} Select all</label></div>{% endif %}
+    <p class="vr-muted small">Each label holds the specimen identifier as text, as a Code 128 barcode and as a QR code, with the animal and the specimen type. The codes hold the identifier only. A rejected specimen, or any specimen of a cancelled accession, takes no label.</p>
+    {% if form.specimens.errors %}<ul class="vr-field-errors px-3" id="id_specimens_error">{% for error in form.specimens.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    {% list_results items=rows empty_title="No specimens yet" empty_body="Record the accession's specimens first; their labels are printed here." action_url=accession_url action_label="Back to the accession" %}
+      <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="label-specimens-heading">
+        <thead><tr><th scope="col"><span class="visually-hidden">Print</span></th><th scope="col">Specimen</th><th scope="col">On the label</th><th scope="col">Decision</th><th scope="col">Printed</th></tr></thead>
+        <tbody>
+          {% for row in rows %}{% with specimen=row.specimen %}
+          <tr{% if row.from_link %} aria-current="true"{% endif %}>
+            <td>{% if row.problem %}{% row_select name="specimens" label="No label for "|add:specimen.code checked=False selected_values=None disabled=True describedby="label-problem-"|add:specimen.code %}{% else %}{% row_select name="specimens" value=specimen.pk label="Print "|add:specimen.code checked=row.checked id="label-pick-"|add:specimen.code %}{% endif %}</td>
+            <th scope="row">{% if row.problem %}<span class="vr-id">{{ specimen.code }}</span>{% else %}<label class="vr-id" for="label-pick-{{ specimen.code }}">{{ specimen.code }}</label>{% endif %}{% if row.from_link %}<div class="small vr-muted">The specimen you came from</div>{% endif %}</th>
+            <td>{% if row.label %}<div>{{ row.label.animal }}</div><div class="vr-muted">{{ row.label.specimen_type }}</div>{% else %}<span class="vr-muted" id="label-problem-{{ specimen.code }}">No label: {% if accession.is_cancelled %}the accession is cancelled{% else %}rejected{% endif %}</span>{% endif %}</td>
+            <td>{% include "accessions/_decision.html" with plain=True %}</td>
+            <td>{% if row.printed %}{{ row.printed.0 }} time{{ row.printed.0|pluralize }}, {{ row.printed.1 }} label{{ row.printed.1|pluralize }}<div class="small vr-muted">Last <time datetime="{{ row.printed.2|date:'c' }}">{{ row.printed.2|date:"Y-m-d H:i" }}</time></div>{% else %}<span class="vr-muted">Not yet</span>{% endif %}</td>
+          </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% if printable %}
+  <fieldset class="vr-form-section">
+    <legend class="visually-hidden">Print</legend>
+    <div class="row g-3">
+      <div class="col-sm-6 col-md-4">{{ form.copies.as_field_group }}</div>
+    </div>
+    <p class="vr-muted small mb-0">At most {{ max_labels }} labels at a time. The labels open as a PDF of {{ stock.text }} pages, one label to a page, ready for the label printer; print it at actual size. Printing again is a reprint: it is recorded the same way.</p>
+  </fieldset>
+  {% form_actions cancel_url=accession_url submit_label="Print labels" %}{% endform_actions %}
+  {% endif %}
+</form>
+
+{% panel title="Earlier prints" heading_id="label-prints-heading" count=prints|length table=True class="mb-3" %}
+  {% list_results items=prints empty_title="No labels printed yet" empty_body="Each print is listed here with who printed it, when, the specimens and the copies of each." %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="label-prints-heading">
+      <thead><tr><th scope="col">Printed</th><th scope="col">By</th><th scope="col">Specimens</th><th scope="col">Copies of each</th><th scope="col">Size</th></tr></thead>
+      <tbody>
+        {% for label_print in prints %}
+        <tr>
+          <th scope="row"><time datetime="{{ label_print.printed_at|date:'c' }}">{{ label_print.printed_at|date:"Y-m-d H:i" }}</time></th>
+          <td>{{ label_print.printed_by.get_full_name|default:label_print.printed_by.username }}</td>
+          <td><ul class="list-unstyled mb-0">{% for item in label_print.items.all %}<li class="vr-id">{{ item.code }}</li>{% endfor %}</ul></td>
+          <td>{{ label_print.copies }}</td>
+          <td>{{ label_print.size_text }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

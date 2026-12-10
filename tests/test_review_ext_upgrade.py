@@ -1,0 +1,335 @@
+"""Independent PostgreSQL checks for the external identifiers deployment and demo."""
+
+import re
+from hashlib import sha256
+from io import StringIO
+from pathlib import Path
+
+import pytest
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.db import DatabaseError, connection
+from django.db.migrations.executor import MigrationExecutor
+from django.urls import reverse
+from django.utils.html import strip_tags
+
+from accessions.models import Accession, AccessionCounter, AccessionSettings, Status, Subject
+from accessions.specimen_models import RejectionReason, Specimen
+from accounts.models import User
+from animals.models import Animal, AnimalIdentifier, AnimalNumberCounter
+from clients.models import Client
+from core import demo, security_settings, seeding
+from core.management.commands.seed_demo import DEMO_LAB_NAME
+from core.models import AuditEvent, Lab
+from external_ids.models import ExternalIdentifier, ExternalSystem, RecordKind
+from external_ids.services import add_identifier, create_system, update_system
+
+APP = "external_ids"
+MIGRATION = (APP, "0001_external_identifiers")
+EXTERNAL_MODELS = (ExternalSystem, ExternalIdentifier)
+EXTERNAL_TABLES = {model._meta.db_table for model in EXTERNAL_MODELS}
+EARLIER_MODELS = (
+    Lab,
+    User,
+    Client,
+    Animal,
+    AnimalIdentifier,
+    AnimalNumberCounter,
+    Accession,
+    Subject,
+    AccessionSettings,
+    AccessionCounter,
+    Specimen,
+    RejectionReason,
+    AuditEvent,
+)
+
+
+def command(name, *args, **options):
+    call_command(name, *args, verbosity=0, stdout=StringIO(), **options)
+
+
+def migrate(*args):
+    command("migrate", *args, interactive=False)
+
+
+def schema():
+    executor = MigrationExecutor(connection)
+    return set(executor.loader.applied_migrations), set(connection.introspection.table_names())
+
+
+def stored_rows(*models):
+    return {model._meta.label: list(model.objects.order_by("pk").values()) for model in models}
+
+
+@pytest.fixture
+def restore_migrations(transactional_db):
+    yield
+    executor = MigrationExecutor(connection)
+    targets = executor.loader.graph.leaf_nodes()
+    if executor.migration_plan(targets):
+        migrate()
+
+
+@pytest.fixture
+def demo_environment(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-private-fixture-7713")
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
+
+
+@pytest.fixture
+def seeded(demo_environment):
+    command("seed_demo")
+
+
+@pytest.mark.django_db(transaction=True)
+def test_populated_specimens_release_upgrades_then_resets(
+    restore_migrations, demo_environment, monkeypatch
+):
+    full_applied, full_tables = schema()
+    migrate(APP, "zero")
+    previous_schema = (full_applied - {MIGRATION}, full_tables - EXTERNAL_TABLES)
+    assert schema() == previous_schema
+
+    with monkeypatch.context() as earlier:
+        earlier.setattr(seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != APP))
+        command("seed_demo")
+    before = stored_rows(*EARLIER_MODELS)
+    assert all(before.values())
+    assert demo.is_sealed(Lab.objects.get())
+
+    with pytest.raises(CommandError, match="migrations the database lacks"):
+        command("reset_demo", interactive=False)
+    assert schema() == previous_schema
+    assert stored_rows(*EARLIER_MODELS) == before
+
+    migrate()
+    assert schema() == (full_applied, full_tables)
+    assert stored_rows(*EARLIER_MODELS) == before
+    command("seed_demo")
+    assert stored_rows(*EARLIER_MODELS) == before
+    assert not ExternalSystem.objects.exists() and not ExternalIdentifier.objects.exists()
+
+    client_services = User.objects.get(username="demo_client_services")
+    supervisor = User.objects.get(username="demo_supervisor")
+    system = create_system(
+        actor=supervisor, code="EX-UPGRADE", name="Example Upgrade Lab", scheme="Sample number"
+    )
+    specimen = Specimen.objects.exclude(accession__status=Status.CANCELLED).order_by("pk").first()
+    assert specimen is not None
+    for kind, carrier in (
+        (RecordKind.ACCESSION, specimen.accession),
+        (RecordKind.ANIMAL, specimen.subject.animal),
+        (RecordKind.SPECIMEN, specimen),
+    ):
+        row = add_identifier(
+            actor=client_services,
+            kind=kind,
+            record_id=carrier.pk,
+            system=system.pk,
+            value="EX-101",
+            system_shown=str(system),
+        )
+        assert row.record == carrier
+        assert AuditEvent.objects.filter(
+            object_type="external_ids.externalidentifier",
+            object_id=str(row.pk),
+            action="external_identifier.added",
+        ).exists()
+
+    command("reset_demo", interactive=False)
+    assert demo.is_sealed(Lab.objects.get())
+    assert not ExternalSystem.objects.filter(code="EX-UPGRADE").exists()
+    assert ExternalSystem.objects.count() == 5
+    assert ExternalIdentifier.objects.count() == 7
+    assert set(ExternalIdentifier.objects.values_list("kind", flat=True)) == set(RecordKind.values)
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("record_kept", [True, False], ids=["system-only", "audit-only"])
+def test_reverse_refuses_an_independent_record_or_audit_event(
+    restore_migrations, staff, record_kept
+):
+    if record_kept:
+        ExternalSystem.objects.create(code="EX-KEPT", name="Example Kept", scheme="Test number")
+        assert not AuditEvent.objects.exists()
+    else:
+        supervisor = staff("example-review-supervisor", "supervisor")
+        AuditEvent.objects.create(
+            actor=supervisor,
+            action="external_identifier.ended",
+            object_type="external_ids.externalidentifier",
+            object_id="81",
+            reason="Example audit history",
+        )
+        assert not ExternalSystem.objects.exists() and not ExternalIdentifier.objects.exists()
+
+    before_schema = schema()
+    before_rows = stored_rows(*EXTERNAL_MODELS, AuditEvent)
+    assert MIGRATION in before_schema[0] and EXTERNAL_TABLES <= before_schema[1]
+    with pytest.raises(DatabaseError, match=r"manage\.py migrate"):
+        migrate(APP, "zero")
+    assert schema() == before_schema
+    assert stored_rows(*EXTERNAL_MODELS, AuditEvent) == before_rows
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    ("app", "target", "external_kept", "message", "external_removed"),
+    [
+        ("animals", "0002", True, r"Refusing to unapply animals\.0005", False),
+        ("accessions", "0002", True, "Systems or identifiers of other systems", False),
+        ("accessions", "0002", False, "Accession records or their history exist", True),
+    ],
+    ids=[
+        "animals-guard-first",
+        "external-guard-before-accessions",
+        "accessions-guard-after-empty-external",
+    ],
+)
+def test_unapply_preserves_guard_order(
+    restore_migrations,
+    demo_environment,
+    monkeypatch,
+    app,
+    target,
+    external_kept,
+    message,
+    external_removed,
+):
+    # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("turnaround", "zero")
+    migrate("labels", "zero")
+    monkeypatch.setattr(
+        seeding,
+        "SEED_APPS",
+        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround")),
+    )
+    if external_kept:
+        command("seed_demo")
+    else:
+        with monkeypatch.context() as earlier:
+            earlier.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != APP))
+            command("seed_demo")
+    before_applied, before_tables = schema()
+    before_rows = stored_rows(*EARLIER_MODELS)
+    assert all(before_rows.values())
+    before_external = stored_rows(*EXTERNAL_MODELS)
+    assert all(bool(rows) == external_kept for rows in before_external.values())
+    with pytest.raises(DatabaseError, match=message):
+        migrate(app, target)
+    if external_removed:
+        assert schema() == (before_applied - {MIGRATION}, before_tables - EXTERNAL_TABLES)
+    else:
+        assert schema() == (before_applied, before_tables)
+        assert stored_rows(*EXTERNAL_MODELS) == before_external
+    assert stored_rows(*EARLIER_MODELS) == before_rows
+    migrate(APP)
+    assert schema() == (before_applied, before_tables)
+    assert stored_rows(*EARLIER_MODELS) == before_rows
+
+
+@pytest.mark.django_db
+def test_second_seed_preserves_external_configuration_and_history(seeded):
+    supervisor = User.objects.get(username="demo_supervisor")
+    system = ExternalSystem.objects.get(code="CAH-VISIT")
+    update_system(
+        actor=supervisor,
+        system_id=system.pk,
+        expected_revision=system.revision,
+        name="Example Hospital Visit Registry",
+        reason="Example visitor change",
+    )
+    before = stored_rows(*EXTERNAL_MODELS, AuditEvent)
+    assert ExternalSystem.objects.count() == 5 and ExternalIdentifier.objects.count() == 7
+    command("seed_demo")
+    assert stored_rows(*EXTERNAL_MODELS, AuditEvent) == before
+
+
+@pytest.mark.django_db
+def test_reset_identifies_a_database_with_only_external_configuration(demo_environment):
+    ExternalSystem.objects.create(code="EX-PRIVATE", name="Example Local Lab", scheme="Batch")
+    before = stored_rows(*EXTERNAL_MODELS, Lab, User, AuditEvent)
+    with pytest.raises(CommandError, match=r"not empty.*external_ids_externalsystem"):
+        command("reset_demo", interactive=False)
+    assert stored_rows(*EXTERNAL_MODELS, Lab, User, AuditEvent) == before
+
+
+@pytest.mark.django_db
+def test_setup_lab_loads_no_external_systems_and_never_seals_the_database(
+    demo_environment, monkeypatch
+):
+    monkeypatch.setenv("SETUP_ADMIN_PASSWORD", "a-long-unique-passphrase-93")
+    command(
+        "setup_lab",
+        lab_name=DEMO_LAB_NAME,
+        admin_username="example-owner",
+        admin_email="owner@example.invalid",
+    )
+    assert User.objects.filter(username="example-owner").exists()
+    assert not ExternalSystem.objects.exists() and not ExternalIdentifier.objects.exists()
+    assert not demo.is_sealed(Lab.objects.get())
+    before = stored_rows(*EXTERNAL_MODELS, Lab, User, AuditEvent)
+    with pytest.raises(CommandError, match="no valid demonstration seal"):
+        command("reset_demo", interactive=False)
+    assert stored_rows(*EXTERNAL_MODELS, Lab, User, AuditEvent) == before
+
+
+def test_release_settings_are_pinned_with_only_the_app_added(settings):
+    contents = Path(settings.BASE_DIR, "config", "settings.py").read_bytes()
+    assert (
+        security_settings.module_digest("config.settings")
+        == (sha256(contents).hexdigest())
+        == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Ruled (b2fe7c9): removing turnaround restores the exact labels-lane settings.
+    turnaround = b'    "turnaround",\n'
+    assert contents.count(turnaround) == 1
+    contents = contents.replace(turnaround, b"")
+    assert sha256(contents).hexdigest() == (
+        "186fa20a65a82f73ce118b672ac8f17c131e62d252639f4c4bbaba03b6f64cbd"
+    )
+    # Ruled (6acc60d): removing labels restores the exact premises-lane settings.
+    labels = b'    "labels",\n'
+    assert contents.count(labels) == 1
+    before_labels = contents.replace(labels, b"")
+    assert sha256(before_labels).hexdigest() == (
+        "921270e925ef2ddac3a0fc3905dab99e09b0910298c594faf589fabc41c5839b"
+    )
+    registration = b'    "external_ids",\n'
+    assert contents.count(registration) == 1
+    earlier_release = before_labels.replace(registration, b"")
+    assert sha256(earlier_release).hexdigest() == (
+        "38f9e305d66b897c5749677870721469a01ef31d1606b453c503bd3b27ab5273"
+    )  # Ruled (46f4550): config/settings.py on main before adding external_ids.
+    assert security_settings.changed_settings(*security_settings.FILES) == []
+
+
+@pytest.mark.django_db
+def test_seeded_identifier_stays_marked_as_demo_in_lookup_after_a_system_rename(
+    seeded, client, settings
+):
+    settings.SECURE_SSL_REDIRECT = False
+    supervisor = User.objects.get(username="demo_supervisor")
+    identifier = ExternalIdentifier.objects.select_related("system").get(value="V-20944")
+    system = identifier.system
+    update_system(
+        actor=supervisor,
+        system_id=system.pk,
+        expected_revision=system.revision,
+        name="Northwood Practice",
+        reason="Test a system rename",
+    )
+    client.force_login(supervisor)
+    detail_url = reverse("external_ids:detail", args=[identifier.pk])
+
+    response = client.get(reverse("external_ids:find"), {"q": identifier.value})
+    assert response.status_code == 200
+    rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", response.content.decode(), flags=re.DOTALL)
+    row = next(row for row in rows if f'href="{detail_url}"' in row)
+    rendered = " ".join(strip_tags(row).split())
+    assert identifier.value in rendered and "Northwood Practice" in rendered
+    assert re.search(r"\b(demo(?:nstration)?|example|synthetic)\b", rendered, re.IGNORECASE), (
+        rendered
+    )

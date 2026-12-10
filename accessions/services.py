@@ -7,16 +7,21 @@ the account named as receiver, both held as an actor is (accounts.acting.hold_ac
 order of their gates, and scope, so animals.services.create_animal reuses the reading); each
 organization's identifier lock (animals.services.hold_identifiers) of the new animals, with or
 without identifiers (create_animal takes it for every new animal), by organization id; the
-submitting, owner and bill-to organizations FOR SHARE; the submitting site and veterinarian FOR
-SHARE; the chosen animals FOR SHARE; the numbering settings
+submitting, owner and bill-to organizations FOR SHARE; the submitting site and the collection
+premises FOR SHARE, together, by ascending id; the veterinarian FOR SHARE; the chosen animals FOR
+SHARE; the numbering settings
 FOR SHARE; the accession counter (accessions.numbering.take_number); then each new animal through
 create_animal (its species and breed FOR SHARE, its row, its identifiers, the animal counter).
 The two counters are taken in the order of their tables' names (core.numbering): the accession
 counter, then the animal counter.
 
 A correction takes the acting account (and a newly named receiver, held the same way), the
-organizations, site and veterinarian it decides from FOR SHARE, then the accession FOR UPDATE,
-then its subjects. A cancellation takes the acting account, then the accession FOR UPDATE.
+organizations, the sites (submitting site and collection premises, by ascending id) and the
+veterinarian it decides from FOR SHARE, then the accession FOR UPDATE, then its subjects. A site's
+change (clients.services.update_site) takes the acting account and then the site FOR UPDATE, so a
+receipt or correction naming it as collection premises and a change of its kind or status wait
+for each other, and whichever comes second decides from what the first left. A cancellation
+takes the acting account, then the accession FOR UPDATE.
 
 Arguments are typed at this boundary: a flag is a bool, a revision a whole number, an id a whole
 number or the record, and an iterable is read once.
@@ -66,6 +71,7 @@ DETAIL_FIELDS = (
     "owner",
     "owner_name",
     "bill_to",
+    "collection_premises",
     "client_reference",
     "purpose",
     "collected_on",
@@ -89,6 +95,22 @@ SUBMITTER_INACTIVE = (
 )
 INACTIVE_ORGANIZATION = "Choose an active organization."
 SITE_NOT_OFFERED = "Choose an active site of the submitting organization."
+PREMISES_NOT_OFFERED = (
+    "Choose an active site of kind Farm, ranch or premises of the submitting or the owner "
+    "organization."
+)
+PREMISES_SHOWN_MISSING = (
+    "This page did not say which premises it showed. Reload the page and choose the collection "
+    "premises again."
+)
+PREMISES_CHANGED = (
+    "This premises changed after the page was drawn: it now reads {label}. Check it against the "
+    "submission and save again."
+)
+PREMISES_KEEPS_OWNER = (
+    "The collection premises is a site of the owner organization. Choose another collection "
+    "premises, or keep the owner."
+)
 VETERINARIAN_NOT_OFFERED = "Choose an active contact of the submitting organization."
 LICENCE_NEEDS_VETERINARIAN = (
     "A licence or accreditation number is the submitting veterinarian's: choose the "
@@ -161,6 +183,7 @@ def _key(value, name, model):
 # The details that name a record, and the kind of record each names.
 RECORD_FIELDS = {
     "submitter_site": ("clients", "ClientSite"),
+    "collection_premises": ("clients", "ClientSite"),
     "veterinarian": ("clients", "ClientContact"),
     "owner": ("clients", "Client"),
     "bill_to": ("clients", "Client"),
@@ -244,9 +267,24 @@ def _audited(accession, *, subjects=None):
     state["received_at"] = _instant(accession.received_at)
     state["number"] = accession.number
     state["status"] = accession.status
+    state["collection_premises_named"] = _premises_named(accession)
     if subjects is not None:
         state["animals"] = [subject.animal.number for subject in subjects]
     return state
+
+
+def _premises_named(accession):
+    """The collection premises as it is named when the event is written: the site's name and its
+    organization's name and account code (or record ID), as they stood before any rename,
+    and tells two same-named sites of different organizations apart. The caller holds the site
+    FOR SHARE (_check_details)."""
+    from clients.models import ClientSite
+
+    if accession.collection_premises_id is None:
+        return None
+    site = ClientSite.objects.select_related("client").get(pk=accession.collection_premises_id)
+    account = site.client.account_number or f"organization #{site.client_id}"
+    return [site.name, site.client.name, account]
 
 
 def _compared(accession):
@@ -280,11 +318,12 @@ def _held_clients(accession, *, stored=None):
     return errors
 
 
-def _check_details(accession, *, stored=None, receiver=None):
+def _check_details(accession, *, stored=None, receiver=None, premises_shown=None):
     """Check the details of `accession` (new, or changed from `stored`, its snapshot), after
     stripping what people typed. Holds the organizations, site and veterinarian FOR SHARE.
-    `receiver` is the held reading of a newly named receiver. Dates are the laboratory's
-    (accessions.days). Raises ValidationError with every problem found."""
+    `receiver` is the held reading of a newly named receiver; `premises_shown` the claim of what
+    the form showed of a newly chosen collection premises (_premises_claim). Dates are the
+    laboratory's (accessions.days). Raises ValidationError with every problem found."""
     from clients.models import ClientContact, ClientSite
 
     for name in TEXT_FIELDS:
@@ -299,7 +338,15 @@ def _check_details(accession, *, stored=None, receiver=None):
     if accession.owner_id == accession.submitter_id:
         accession.owner = None  # the submitter owns its animals: no owner organization to name
     errors = _held_clients(accession, stored=stored)
-    share_lock(ClientSite, [accession.submitter_site_id])
+    # The stored collection premises as well: the history names it as it reads under this lock.
+    share_lock(
+        ClientSite,
+        [
+            accession.submitter_site_id,
+            accession.collection_premises_id,
+            (stored or {}).get("collection_premises"),
+        ],
+    )
     share_lock(ClientContact, [accession.veterinarian_id])
     if accession.submitter_site_id is not None:
         site = ClientSite.objects.filter(pk=accession.submitter_site_id).first()
@@ -308,6 +355,7 @@ def _check_details(accession, *, stored=None, receiver=None):
             offered = site.is_active
         if not offered:
             errors["submitter_site"] = SITE_NOT_OFFERED
+    _check_premises(accession, stored, errors, premises_shown)
     if accession.veterinarian_id is not None:
         contact = ClientContact.objects.filter(pk=accession.veterinarian_id).first()
         offered = contact is not None and contact.client_id == accession.submitter_id
@@ -338,7 +386,15 @@ def _check_details(accession, *, stored=None, receiver=None):
         errors["history"] = f"Keep the history to {limit} characters."
     try:
         accession.full_clean(
-            exclude=["submitter", "owner", "bill_to", "submitter_site", "veterinarian", *errors],
+            exclude=[
+                "submitter",
+                "owner",
+                "bill_to",
+                "submitter_site",
+                "collection_premises",
+                "veterinarian",
+                *errors,
+            ],
             validate_constraints=False,
         )
     except ValidationError as exc:
@@ -346,6 +402,47 @@ def _check_details(accession, *, stored=None, receiver=None):
             errors.setdefault(name, messages)
     if errors:
         raise ValidationError(errors)
+
+
+def _premises_claim(value):
+    """The claim of what the form showed of the chosen collection premises: its name, premises
+    identification number and location identifier, as three strings (a list or tuple), or None
+    when none is given. Anything else is refused before anything is locked."""
+    if value is None:
+        return None
+    if (
+        not isinstance(value, (list, tuple))
+        or len(value) != 3
+        or not all(isinstance(part, str) for part in value)
+    ):
+        raise ValidationError({"collection_premises": PREMISES_SHOWN_MISSING})
+    return tuple(value)
+
+
+def _check_premises(accession, stored, errors, shown=None):
+    """The collection premises, read under the FOR SHARE lock _check_details holds: a newly chosen
+    one is an active site of kind premises of the submitting or the owner organization, and reads
+    as the form showed it (`shown`: name, premises number, location identifier), since the report
+    prints them; one the
+    accession already names may have been deactivated or taken out of kind premises since, and
+    stays, while it is still the submitter's or the owner's (an owner correction that would leave
+    it outside both is refused, as the database refuses it, migration 0021)."""
+    from clients.models import ClientSite
+
+    if accession.collection_premises_id is None:
+        return
+    site = ClientSite.objects.filter(pk=accession.collection_premises_id).first()
+    owners = {accession.submitter_id, accession.owner_id}
+    if site is not None and site.pk == stored.get("collection_premises"):
+        if site.client_id not in owners:
+            errors["collection_premises"] = PREMISES_KEEPS_OWNER
+        return
+    if site is None or site.client_id not in owners or not site.is_premises or not site.is_active:
+        errors["collection_premises"] = PREMISES_NOT_OFFERED
+    elif shown is None:
+        errors["collection_premises"] = PREMISES_SHOWN_MISSING
+    elif shown != (site.name, site.premises_number, site.location_identifier):
+        errors["collection_premises"] = PREMISES_CHANGED.format(label=site.premises_label)
 
 
 def _born_after(label, number, birth_date):
@@ -438,6 +535,7 @@ def receive_accession(
     animals=(),
     new_animals=(),
     confirm_duplicates=False,
+    premises_shown=None,
     **details,
 ):
     """Receive a submission from organization `submitter_id`: number it, record `details`
@@ -451,9 +549,12 @@ def receive_accession(
     refusal raises NewAnimalError naming it. An identifier another animal of its organization
     holds raises animals.services.DuplicateIdentifier, with `index` (the new animal, from 0) and
     `confirmation` (the signed token of what its notice shows), unless the person confirmed:
-    `confirm_duplicates` (a bool) and that row's `confirmation` token."""
+    `confirm_duplicates` (a bool) and that row's `confirmation` token. A collection premises
+    chosen needs `premises_shown`, the name, premises number and location identifier the form
+    showed for it, which must still be the site's under lock."""
     require_receiver(actor)  # who asks, before anything is locked
     confirm_duplicates = _flag(confirm_duplicates, "confirm_duplicates")
+    premises_shown = _premises_claim(premises_shown)
     _read_committed()
     submitter_id = _key(submitter_id, "submitter", Client)
     chosen = list(dict.fromkeys(_key(animal, "animals", Animal) for animal in animals))
@@ -473,7 +574,7 @@ def receive_accession(
         )
         if not accession.bill_to_id:
             accession.bill_to_id = submitter_id
-        _check_details(accession, receiver=receiver)
+        _check_details(accession, receiver=receiver, premises_shown=premises_shown)
         owners = {accession.submitter_id, accession.owner_id}
         for index, row in enumerate(rows):
             if row["client_id"] not in owners:
@@ -526,14 +627,18 @@ def receive_accession(
 
 
 @transaction.atomic
-def correct_accession(*, actor, accession_id, expected_revision, reason, **changes):
+def correct_accession(
+    *, actor, accession_id, expected_revision, reason, premises_shown=None, **changes
+):
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
     organization and the animals never change; a corrected collection date works each animal's
-    age again from the basis copied at receipt. The history keeps every earlier value, except
+    age again from the basis copied at receipt. A newly chosen collection premises needs
+    `premises_shown`, as on receipt. The history keeps every earlier value, except
     the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
     expected_revision = _whole(expected_revision, "expected_revision")
+    premises_shown = _premises_claim(premises_shown)
     _read_committed()
     accession_id = _key(accession_id, "accession", Accession)
     receiver_id = None
@@ -555,7 +660,7 @@ def correct_accession(*, actor, accession_id, expected_revision, reason, **chang
                 accession.received_by_id = receiver_id
             else:
                 setattr(accession, name, value)
-        _check_details(accession, stored=stored, receiver=receiver)
+        _check_details(accession, stored=stored, receiver=receiver, premises_shown=premises_shown)
         locked = Accession.objects.select_for_update().get(pk=accession_id)
         if locked.revision != expected_revision:
             raise ValidationError(ACCESSION_CHANGED)

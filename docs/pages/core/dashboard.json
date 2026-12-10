@@ -5,8 +5,15 @@
   ],
   "title": "Dashboard",
   "purpose": "Start page for laboratory staff: the work waiting for your role and the most recently added client organizations.",
-  "summary": "Your start page. It shows what is waiting for you, if your role has any such work, and the organizations added most recently. Announcements from the laboratory appear at the top.",
+  "summary": "See orders due today or overdue in each section, work waiting for your role and recently added organizations. Laboratory announcements appear at the top.",
   "tasks": [
+    {
+      "title": "Find orders that need attention",
+      "steps": [
+        "In [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section. The list opens with both filters set.",
+        "Use the [[All sections]] row to open the same list across the laboratory."
+      ]
+    },
     {
       "title": "Open the organizations that need a contact",
       "steps": [
@@ -34,10 +41,10 @@
     }
   ],
   "good_to_know": [
-    "The dashboard shows only work your role does. Today that is one queue for Laboratory supervisors, Client services staff and Administrators; other staff roles see the recent organizations only.",
+    "Every staff role can see turnaround counts. Laboratory supervisors, Client services staff and Administrators also see the queue of organizations waiting for a contact.",
     "The queue count is the same number you get when you open its list, so what you see on the dashboard is what you find there.",
     "Client portal accounts do not see this page. They are taken to the portal home page.",
-    "Accessioning, specimens, tests and reports are not part of the application yet, so they have no queues here."
+    "Turnaround counts reflect the current calendar and the numeric target for the test ordered. An open order without a target has no due date and contributes to neither count."
   ],
   "sections": [
     {
@@ -60,7 +67,7 @@
     {
       "title": "Your work queues",
       "paragraphs": [
-        "The panel appears only when your role has at least one queue. Each queue is a link to the list that holds its records, filtered the same way, with the number of records. A queue at zero is shown in a neutral tone and listed after queues that carry work. When every queue is at zero the panel says Nothing is waiting for you right now."
+        "The panel appears only when your role has at least one queue. Each queue is a link to the list that holds its records, filtered the same way, with the number of records. A queue at zero is shown in a neutral tone and listed after queues that carry work. When every queue and turnaround count is at zero the panel says Nothing is waiting for you right now."
       ],
       "items": [
         {
@@ -97,6 +104,23 @@
           "description": "The empty state. It offers New organization to roles that may add one."
         }
       ]
+    },
+    {
+      "title": "Turnaround by section",
+      "items": [
+        {
+          "label": "Section",
+          "description": "All sections gives the laboratory totals. Each active section has a row, as does a retired section with open orders. Orders are grouped by the test’s current section. Screen readers announce the section code with each count. A note identifies demonstration targets and holidays in use."
+        },
+        {
+          "label": "Overdue",
+          "description": "Number of ordered or in-progress tests due before today in the laboratory. Select the count to open those orders, STAT first."
+        },
+        {
+          "label": "Due today",
+          "description": "Number of ordered or in-progress tests due on the laboratory’s current date. Select the count to open those orders. Both lists exclude cancelled accessions and cancelled orders."
+        }
+      ]
     }
   ],
   "sources": [
@@ -107,6 +131,8 @@
     "templates/core/dashboard.html",
     "templates/includes/dateline.html",
     "templates/includes/announcements.html",
-    "templates/includes/list_results.html"
+    "templates/includes/list_results.html",
+    "turnaround/selectors.py",
+    "turnaround/templates/turnaround/_dashboard.html"
   ]
 }

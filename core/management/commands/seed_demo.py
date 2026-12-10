@@ -73,7 +73,8 @@ ANNOUNCED_ACCOUNTS = (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
-        "units, tests, choice lists, accessions, code maps and results",
+        "units, tests, choice lists, accessions, code maps, working days, holidays, "
+        "turnaround targets and results",
     ),
     (
         "demo_client_services",
@@ -486,6 +487,7 @@ def seeded_reach(username):
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
     from results.permissions import ENTRY_ROLES
+    from turnaround.permissions import MANAGE_ROLES as TURNAROUND_ROLES
 
     authority = seeded_authority(username)
     if authority["portal"] is None:
@@ -498,6 +500,7 @@ def seeded_reach(username):
             "records animals": bool(roles & set(ANIMAL_ROLES)),
             "receives accessions": bool(roles & set(RECEIVE_ROLES)),
             "records specimens": bool(roles & set(RECORD_ROLES)),
+            "keeps turnaround settings": bool(roles & set(TURNAROUND_ROLES)),
             "enters results": bool(roles & set(ENTRY_ROLES)),
         }
     code, _, sites = authority["portal"]
@@ -518,6 +521,7 @@ def held_reach(user):
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
     from results.permissions import can_enter
+    from turnaround.permissions import can_manage as can_manage_turnaround
 
     if user.client_id is None:
         return {
@@ -526,6 +530,7 @@ def held_reach(user):
             "records animals": can_keep_animals(user),
             "receives accessions": can_receive(user),
             "records specimens": can_record_specimens(user),
+            "keeps turnaround settings": can_manage_turnaround(user),
             "enters results": can_enter(user),
         }
     return {

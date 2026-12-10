@@ -61,6 +61,8 @@ those who may change it, and its changes are in this page's history.
   {% endlist_results %}
 {% endpanel %}
 
+{% include "external_ids/_identifiers_panel.html" %}
+
 {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this animal and its identifiers are listed here with their reasons." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}

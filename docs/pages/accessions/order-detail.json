@@ -75,6 +75,10 @@
           "description": "The test's name as the revision ordered froze it, linked to the test's page, with its code."
         },
         {
+          "label": "Due date",
+          "description": "For an order on an active accession, shows its due day using the current business-day target for the frozen test code and the current laboratory calendar, or No target. A demonstration value is labelled. Cancelled work has no deadline."
+        },
+        {
           "label": "Test revision ordered",
           "description": "The number of the test revision that was current when the test was ordered, linked to that revision. The order keeps it, whatever the catalog says later."
         },
@@ -161,6 +165,7 @@
     "accessions/orders.py",
     "accessions/order_permissions.py",
     "accessions/order_selectors.py",
+    "turnaround/selectors.py",
     "accessions/templates/accessions/order_detail.html",
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",

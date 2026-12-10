@@ -2,11 +2,11 @@
 The Specimens panel of an accession's page: each specimen with its identifier, animal, type,
 containers, collection date, coolant and container problems on arrival, and the receipt decision.
 Context (accessions.specimen_views.specimen_panel, in the page's reading): accession, specimens
-(in their order), can_record_specimens.
+(in their order), can_record_specimens, can_print_labels (the labels item).
 {% endcomment %}
 {% if can_record_specimens %}{% url 'accessions:specimen-add' accession.pk as add_url %}{% endif %}
 {% panel title="Specimens" heading_id="specimens-heading" count=specimens|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_record_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Add specimen</a>{% endif %}{% endfill %}
+  {% fill actions %}{% if can_print_labels %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'labels:accession' accession.pk %}">{% icon name="printer" %}Print labels</a>{% endif %}{% if can_record_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Add specimen</a>{% endif %}{% endfill %}
   <p class="vr-muted small">A rejected or undecided specimen takes no tests. A collection date is shown where it differs from the accession's.</p>
   {% list_results items=specimens empty_title="No specimens yet" empty_body="Record each specimen that came with the accession, with its condition on arrival and the receipt decision." action_url=add_url action_label="Add specimen" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="specimens-heading">

@@ -62,7 +62,7 @@ def demo_env(monkeypatch):
 
 
 @pytest.fixture
-def before_intervals():
+def before_intervals(interval_release_seed):
     try:
         migrate("0004")
         assert TABLE not in connection.introspection.table_names()
@@ -176,6 +176,8 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
         )
         visitor_audit = AuditEvent.objects.get(after__source="Synthetic visitor edit")
         stamp += timedelta(days=1)
+        # reset_demo requires the whole installed schema, including dependents of catalog 0006.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
         reset()
         white_cells = assert_seeded_intervals(day + timedelta(days=1))
         assert white_cells.pk == after_intervals[0]["id"]

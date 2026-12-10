@@ -113,6 +113,10 @@
           "description": "The owner or producer organization, linked, or the owner's name when the owner is a person the laboratory keeps no organization for. When neither is given it reads The submitting organization."
         },
         {
+          "label": "Collection premises",
+          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports are meant to print them, but no report does yet."
+        },
+        {
           "label": "Bill to",
           "description": "The organization that pays, linked. It is the submitting organization unless another was chosen."
         },
@@ -173,6 +177,10 @@
         {
           "label": "Add specimen",
           "description": "Opens the form to record a specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too. The empty state, No specimens yet, offers the same action to those who may use it."
+        },
+        {
+          "label": "Print labels",
+          "description": "Opens the accession's labels page, where you choose specimens and copies and print their labels as a PDF. Shown to Client services staff, Technologists, Supervisors and Administrators while the accession is not cancelled and has at least one specimen. Not shown to other roles; the server refuses their requests too."
         },
         {
           "label": "Specimen",
@@ -271,7 +279,16 @@
         },
         {
           "label": "History",
-          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and says how many days each animal's age moved when the collection date changed. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "External identifiers",
+      "items": [
+        {
+          "label": "External identifiers",
+          "description": "Every staff role can read the numbers that other systems give this accession, such as a practice's visit number. The accession number and client reference appear in the Accession panel. Select a number to see its system and history. Client services staff, Laboratory supervisors and Administrators can choose Add external identifier to enter a number as written. Nothing is fetched from the other system. For a current number, the External identifier actions menu offers Correct external identifier and End external identifier. After the accession is cancelled, only End external identifier is available."
         }
       ]
     },
@@ -297,6 +314,8 @@
     "accessions/templates/accessions/_specimens_panel.html",
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
+    "external_ids/templates/external_ids/_identifiers_panel.html",
+    "labels/views.py",
     "results/panels.py",
     "results/templates/results/_accession_panel.html"
   ]

@@ -5,6 +5,8 @@ These read; they check no role. The caller has checked the reader (accounts.role
 on staff pages) before it shows what they return. No portal page reads accessions in this item.
 """
 
+from dataclasses import dataclass
+
 from django.db.models import Prefetch, Q
 
 from animals.models import Animal, AnimalIdentifier
@@ -17,7 +19,13 @@ def with_parties(queryset):
     """`queryset` of accessions with the organizations, site, veterinarian and receiver read
     along."""
     return queryset.select_related(
-        "submitter", "submitter_site", "veterinarian", "owner", "bill_to", "received_by"
+        "submitter",
+        "submitter_site",
+        "collection_premises",
+        "veterinarian",
+        "owner",
+        "bill_to",
+        "received_by",
     )
 
 
@@ -52,10 +60,17 @@ def with_subjects(queryset):
     )
 
 
+# Further ways the Accessions list finds an accession, registered by apps below this one (an
+# identifier of another system: external_ids.selectors.register_searches). Each takes the typed
+# text and returns a subquery of accession ids, or None when it has nothing to compare.
+ACCESSION_SEARCHES = []
+
+
 def search_accessions(queryset, text):
     """Accessions of `queryset` whose number or client's reference contains `text`, ignoring
     capitals, or with an animal whose name or number contains it or that holds an identifier
-    containing it, however its spaces and hyphens are written. Each accession once."""
+    containing it, however its spaces and hyphens are written, or that a registered search
+    (ACCESSION_SEARCHES) finds. Each accession once."""
     text = (text or "").strip()
     if not text:
         return queryset
@@ -64,6 +79,10 @@ def search_accessions(queryset, text):
     animals = search_animals(Animal.objects.all(), text).values("pk")
     condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
     condition |= Q(subjects__animal__in=animals)
+    for search in ACCESSION_SEARCHES:
+        found = search(text)
+        if found is not None:
+            condition |= Q(pk__in=found)
     return queryset.filter(condition).distinct()
 
 
@@ -89,3 +108,35 @@ def client_accessions(client):
     """Accessions an organization sent, or whose animals it owns, newest first."""
     client_id = getattr(client, "pk", client)
     return Accession.objects.filter(Q(submitter_id=client_id) | Q(owner_id=client_id))
+
+
+@dataclass(frozen=True)
+class PrintedPremises:
+    """What a report prints of an accession's collection premises."""
+
+    site_name: str
+    premises_number: str  # "" when the site has none
+    location_identifier: str  # "" when the site has none
+    demonstration: bool  # the numbers are the demonstration's invented ones: print the mark
+
+
+def collection_premises(accession):
+    """What the report prints of `accession`'s collection premises (an Accession, read with
+    with_parties or not): a PrintedPremises with the site's name, its premises identification
+    number and its location identifier as the site holds them now, and whether they are the
+    demonstration's; None when the accession names no collection premises.
+
+    The site's current values, not a copy taken at receipt: a number corrected on the site is
+    corrected here, and the site's history keeps every earlier value. The report item prints this
+    and keeps exactly what it printed with each released version. A site taken out of kind
+    premises since holds no numbers; its name is still printed. Checks no role: the caller has
+    checked the reader."""
+    site = accession.collection_premises if accession.collection_premises_id else None
+    if site is None:
+        return None
+    return PrintedPremises(
+        site_name=site.name,
+        premises_number=site.premises_number,
+        location_identifier=site.location_identifier,
+        demonstration=site.premises_demo,
+    )

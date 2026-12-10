@@ -152,7 +152,10 @@ urlpatterns = [
     path("animals/", include("animals.record_urls")),
     path("accessions/", include("accessions.urls")),
     path("code-maps/", include("terminology.urls")),
+    path("external-identifiers/", include("external_ids.urls")),
+    path("turnaround/", include("turnaround.urls")),
     path("results/", include("results.urls")),
     path("portal/", include("clients.portal_urls")),
     path("attachments/", include("attachments.urls")),
+    path("labels/", include("labels.urls")),
 ]

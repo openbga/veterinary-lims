@@ -1,0 +1,56 @@
+{
+  "id": "turnaround-weekdays",
+  "routes": [
+    "turnaround:weekdays"
+  ],
+  "title": "Edit working days",
+  "purpose": "Choose the weekdays used to calculate test due dates for the whole laboratory.",
+  "summary": "Choose the weekdays used to calculate test due dates for the whole laboratory.",
+  "tasks": [
+    {
+      "title": "Change the working week",
+      "steps": [
+        "Select every working weekday under [[Working days]].",
+        "Enter a [[Reason for change]] and choose [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Keep the current week",
+      "steps": [
+        "Choose [[Cancel]] to return to settings."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can save these settings.",
+    "The change and its reason are recorded together in History.",
+    "If someone saves a change first, review their change before trying again. Typing restored after a session limit is still checked against the version you opened."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Working days",
+          "description": "Choose at least one weekday from Monday to Sunday. More than one can be selected. The week starts as Monday to Friday and active holidays are skipped even when they fall on a chosen weekday."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Explain the correction without personal or contact details. The explanation stays in History with your account and the time."
+        },
+        {
+          "label": "Save changes and Cancel",
+          "description": "Save changes records the update and returns to Turnaround settings. Cancel returns without saving. If validation fails, correct the highlighted fields. An unchanged or stale submission leaves the setting as it was."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/form.html"
+  ]
+}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url 'turnaround:worklist' as list_url %}{% breadcrumbs section="Turnaround" section_url=list_url current=page_title %}{% endblock %}
+{% block content %}
+{% panel title="Working days" class="mb-3" %}
+{% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'turnaround:weekdays' %}">Edit working days</a>{% endfill %}
+<p>{{ weekdays }}</p><p class="vr-muted">The current calendar and target determine due dates each time staff open a list or monthly counts.</p>
+{% endpanel %}
+{% panel title="Holidays" table=True class="mb-3" %}
+{% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'turnaround:holiday-create' %}">Add holiday</a>{% endfill %}
+{% list_results items=holidays empty_title="No holidays recorded" empty_body="Only the weekly working days are used." %}
+<div class="vr-table-wrap"><table class="table table-hover vr-table" aria-label="Holidays"><thead><tr><th scope="col">Holiday</th><th scope="col">Date</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for holiday in holidays %}<tr><th scope="row"><a class="vr-row-link" href="{% url 'turnaround:holiday-edit' holiday.pk %}"><span>{{ holiday.name }}{% if holiday.is_demo %} · Demonstration value{% endif %}</span></a></th><td>{{ holiday.day|date:"Y-m-d" }}</td><td>{% if holiday.active %}Active{% else %}Retired{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endlist_results %}
+{% endpanel %}
+{% panel title="Test targets" table=True class="mb-3" %}
+{% list_results items=tests empty_title="No catalog tests" empty_body="Create a test in the catalog before setting its target." %}
+<div class="vr-table-wrap"><table class="table table-hover vr-table" aria-label="Test targets"><thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Target</th></tr></thead>
+<tbody>{% for test in tests %}<tr><th scope="row"><a class="vr-row-link" href="{% url 'turnaround:target-edit' test.pk %}"><span>{{ test.name }}{% if not test.is_active %} (retired){% endif %}</span></a></th><td>{{ test.code }}</td><td>{% if test.turnaround_target.business_days is not None %}{{ test.turnaround_target.business_days }} business day{{ test.turnaround_target.business_days|pluralize }}{% else %}No target{% endif %}{% if test.turnaround_target.is_demo %} · Demonstration value{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endlist_results %}
+{% endpanel %}
+{% history_panel events=history %}
+  {% for event in history %}{% history_item title=event.title at=event.at actor=event.actor reason=event.reason changes=event.changes %}{% endfor %}
+{% endhistory_panel %}
+{% endblock %}

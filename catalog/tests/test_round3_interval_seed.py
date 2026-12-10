@@ -42,7 +42,7 @@ def run_demo():
 
 
 @pytest.fixture
-def upgraded_demo(monkeypatch):
+def upgraded_demo(monkeypatch, interval_release_seed):
     monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-shared-fixture-4821")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     stamp = timezone.now()

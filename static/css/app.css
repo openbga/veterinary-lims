@@ -5095,6 +5095,11 @@ details.card:not([open]) > summary.card-header {
   .vr-dashboard-panels {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
+
+  .vr-dashboard-recent {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 .vr-dashboard-panels > .card {
@@ -6314,4 +6319,15 @@ p.vr-entry-contact {
   .vr-session-warning .modal-footer .btn {
     width: 100%;
   }
+}
+
+/* Specimen labels: the Scan page's camera view (labels/templates/labels/scan.html). */
+.vr-scan-video {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-secondary-bg);
 }

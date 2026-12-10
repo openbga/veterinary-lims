@@ -1,0 +1,117 @@
+{
+  "id": "external-ids-system-form",
+  "routes": [
+    "external_ids:system-create",
+    "external_ids:system-edit"
+  ],
+  "title": "External system",
+  "purpose": "Add one of the other systems whose numbers the laboratory records, or change its name or scheme, or retire it, with a reason.",
+  "summary": "Add a system whose numbers the laboratory records, or change one: rename it, reword its scheme, or retire it. Editing needs a reason. Its code never changes.",
+  "tasks": [
+    {
+      "title": "Add a system",
+      "steps": [
+        "On External systems select [[New system]].",
+        "Fill in the [[Name]], the [[Code]] and the [[Scheme]], and select [[Create system]]."
+      ]
+    },
+    {
+      "title": "Rename a system or reword its scheme",
+      "steps": [
+        "Open the system and select [[Edit system]].",
+        "Change the [[Name]] or [[Scheme]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a system",
+      "steps": [
+        "Open the system and select [[Edit system]].",
+        "Clear [[Active]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These are other systems' numbers for the laboratory's records, not the animal's own microchips or ear tags. Nothing is fetched from the other system.",
+    "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme.",
+    "The code never changes. A new name or scheme applies to what is shown from now on; the history keeps the earlier one.",
+    "Retiring keeps the identifiers the system gave on their records, and the system is no longer offered for new ones. Select [[Active]] again to bring it back.",
+    "Only Laboratory supervisors and Administrators can open this form."
+  ],
+  "sections": [
+    {
+      "title": "What a system is",
+      "paragraphs": [
+        "These are numbers other systems give a record, such as a practice's visit or requisition number, a referral laboratory's accession number or a state record number, kept for the laboratory's records beside its own number. They are not the animal's own identifiers (microchips, ear tags, tattoos), which stay under the animal's Identifiers. Nothing is fetched from, or sent to, the other system: the laboratory types each number in."
+      ]
+    },
+    {
+      "title": "Page and who can use it",
+      "paragraphs": [
+        "A new system is added from New system on External systems; an existing one is changed from Edit system on its page. The form opens as a dialog and Cancel returns to the list or to the system's page.",
+        "Only Laboratory supervisors and Administrators can open or save it. Other staff roles can read systems, but not change them; client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+      ]
+    },
+    {
+      "title": "System",
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required. The system or organization that gives the numbers, for example a clinic's name. Up to 120 characters."
+        },
+        {
+          "label": "Code",
+          "description": "Required when adding; not on the edit form. The laboratory's short code. Up to 20 characters: capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters are saved as capitals and spaces are removed. A code another system already uses is refused with Another system already uses this code. It never changes once saved."
+        },
+        {
+          "label": "Scheme",
+          "description": "Required. Which of the system's numbers these are, for example Visit number, Requisition number or Accession number. Up to 80 characters."
+        },
+        {
+          "label": "Active",
+          "description": "Edit form only. Clear it to retire the system: identifiers it gave stay on their records and it is no longer offered for new ones. A system is never deleted. Reactivating is refused while another active system has the same name and scheme."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit form only; required. Why the system changes. Kept with the change in the history. Do not repeat a person's name or contact details in a reason; it is kept in the record's history."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Create system",
+          "description": "Saves the system as Active and opens its page with the message that it was added."
+        },
+        {
+          "label": "Save changes",
+          "description": "Saves the changes and returns to the system's page with the message Changes recorded with their reason. Nothing is saved when nothing changed (Change at least one detail before saving.)."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the list, or to the system's page when editing, without saving."
+        },
+        {
+          "label": "Refused save",
+          "description": "A refusal appears beside the field it concerns, or above the form, and the form keeps what you typed. Another active system with the same name and scheme is refused with Another active system has this name and scheme. A system changed since the page was drawn is refused with This system changed. Reload and review the current record."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "external_ids/urls.py",
+    "external_ids/views.py",
+    "external_ids/forms.py",
+    "external_ids/services.py",
+    "external_ids/permissions.py",
+    "external_ids/identifiers.py",
+    "external_ids/models.py",
+    "external_ids/templates/external_ids/system_form.html",
+    "templates/core/record_form.html",
+    "animals/forms.py"
+  ]
+}

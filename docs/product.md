@@ -86,8 +86,10 @@ contact and a sign-in account are separate records. Organizations, sites and con
 deactivated, never deleted, and each organization has a timeline of its changes.
 
 The submitting veterinarian is a contact of the submitting organization, with a licence or
-accreditation number given on the accession. **Planned:** a site of kind premises carries a premises identification number
-([Premises on client sites](roadmap.md#premises-on-client-sites)).
+accreditation number given on the accession. A site of kind premises can carry a premises
+identification number (seven letters and digits, checked with its check character) and a location
+identifier, and an accession names the premises its specimens were collected at, a premises site of
+the submitting or the owner organization; the report prints both numbers.
 
 ## Client portal rules
 
@@ -110,7 +112,8 @@ requests that client services receive into accessions
 ## Entities and relationships
 
 **Planned**, apart from the client records above, species and breeds, animals with their
-identifiers, the test catalog, and accessions with their animals, specimens and ordered tests.
+identifiers, the test catalog, accessions with their animals, specimens and ordered tests, and
+identifiers from other systems on accessions, animals and specimens.
 
 ```
 Client organization --< Site, --< Contact, --< Portal account
@@ -124,6 +127,7 @@ Ordered test --< Result (one per component) --< Result revision
 Component --< Reference interval (species, sex, age range, breed)
 Accession --< Report --< Report version (preliminary, final, amended)
 Accession --< Charge line --> Invoice
+Accession, Animal or Specimen --< External identifier (system and scheme, value) >-- External system
 ```
 
 | Entity | Fields that matter | Rules |
@@ -140,8 +144,10 @@ Accession --< Charge line --> Invoice
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Code map | The laboratory's record by kind and local code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), the external code system, the code, display text, release, first day, an optional end and a note | Built. At most one map of a record and system in use on any day; ended, never deleted; an end given or moved is today or later and never removed, and a new map may have both days past; what it points at and its first day never change; corrections need a reason and apply to every day the map is in use. The product ships no codes of any external system |
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built, apart from the reviewer. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, and cancelling cancelled, before any result. One order of a test per specimen that is not cancelled; never deleted |
+| Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Never changed once released |
+| External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
 
@@ -150,9 +156,10 @@ Accession, animal and specimen numbers are built; the others are **Planned** wit
 | Identifier | Form | Rule |
 | --- | --- | --- |
 | Accession number | `26-000123`: two-digit year, six-digit sequence starting again each year, optional prefix set by the administrator | Built. Given when the accession is received; never reused, a cancelled accession keeps it; the year is the year of receipt in the laboratory's time zone |
-| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation. Planned: derived specimens, and printing on labels as text, Code 128 and QR |
+| Specimen identifier | `26-000123-1`; a derived specimen extends its parent, `26-000123-1.2` | Built for specimens: the next place on the accession, never reused, also after a rejection or a cancellation, and printed on labels as text, Code 128 and QR code. Planned: derived specimens |
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
+| Identifier from another system | As the other system writes it, without surrounding spaces, with that system and scheme | Built. Never parsed or reformatted; one record of each kind per system and value at a time; the laboratory's own numbers stay the records' identifiers |
 | Invoice number | `INV-000123` | Given at issue |
 
 The format is an [open decision](roadmap.md#open-decisions) with this default.
@@ -357,7 +364,7 @@ Each requirement below is built by exactly one roadmap item.
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
 | 15 | Panels | [Panels](roadmap.md#panels) |
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
-| 17 | Specimen labels with barcodes and a scan page | [Specimen labels and scanning](roadmap.md#specimen-labels-and-scanning) |
+| 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | [Aliquots, blocks, slides and other derived specimens](roadmap.md#aliquots-blocks-slides-and-other-derived-specimens) |
 | 19 | Titre results | [Titre results](roadmap.md#titre-results) |
 | 20 | Calculated results with formula and inputs shown | [Calculated results](roadmap.md#calculated-results) |
@@ -370,7 +377,7 @@ Each requirement below is built by exactly one roadmap item.
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
 | 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| 30 | Premises identification on sites and accessions | [Premises on client sites](roadmap.md#premises-on-client-sites) |
+| 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Herds, flocks, pens and tanks as subjects](roadmap.md#herds-flocks-pens-and-tanks-as-subjects) |
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
@@ -380,7 +387,7 @@ Each requirement below is built by exactly one roadmap item.
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
-| 40 | Turnaround targets and overdue lists | [Turnaround targets and overdue work](roadmap.md#turnaround-targets-and-overdue-work) |
+| 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | [Machine-readable copy of each report version](roadmap.md#machine-readable-copy-of-each-report-version) |
 | 42 | Catalog and reference data import and export | [Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv) |
 | 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |

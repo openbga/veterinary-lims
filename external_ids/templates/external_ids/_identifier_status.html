@@ -1,0 +1,3 @@
+{% load ui %}{% comment %}
+Current or Ended, for an identifier of another system. Parameter: identifier.
+{% endcomment %}{% if identifier.ended_at %}{% status label="Ended" tone="neutral" plain=True %}{% else %}{% status label="Current" tone="success" plain=True %}{% endif %}

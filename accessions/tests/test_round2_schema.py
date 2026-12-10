@@ -248,10 +248,12 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         cursor.execute(f"SET search_path TO {schema}")
     try:
         ContentType.objects.clear_cache()
-        previous_apps = [app for app in settings.INSTALLED_APPS if app != "accessions"]
+        # The release before accessions had none of the apps built on them.
+        later = ("accessions", "external_ids", "labels", "turnaround")
+        previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app not in later)
             )
             assert not applied_migrations()
             call_command("migrate", interactive=False, verbosity=0)

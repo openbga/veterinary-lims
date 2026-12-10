@@ -1,4 +1,6 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxLengthValidator
 from django.db import models
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
@@ -7,6 +9,10 @@ from core.vocabulary import US_STATES
 from core.widgets import ListOrOtherField, TelInput
 
 from .models import Client, ClientContact, ClientSite, OrganizationType, Responsibility
+from .premises import clean_location_identifier, clean_premises_number
+from .services import NUMBERS_NEED_PREMISES
+
+PREMISES_FIELDS = ("premises_number", "location_identifier")
 
 # Suggestions only: the role is free text, and "Other" takes any wording the laboratory uses.
 CONTACT_ROLES = (
@@ -220,6 +226,10 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("phone", "col-md-5"),
             ),
         ),
+        (
+            "Premises numbers",
+            (("premises_number", "col-md-6"), ("location_identifier", "col-md-6")),
+        ),
         ("Instructions", (("instructions", "col-12"),)),
         ("Status", (("is_active", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
@@ -237,6 +247,8 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             "state",
             "postal_code",
             "phone",
+            "premises_number",
+            "location_identifier",
             "instructions",
         ]
         labels = {"name": "Site name", "instructions": "Internal instructions"}
@@ -244,15 +256,81 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             "phone": TelInput(),
             "instructions": forms.Textarea(attrs={"rows": 3}),
             "code": forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
+            "premises_number": forms.TextInput(
+                attrs={
+                    "autocomplete": "off",
+                    "spellcheck": "false",
+                    "autocapitalize": "characters",
+                }
+            ),
+            "location_identifier": forms.TextInput(
+                attrs={
+                    "autocomplete": "off",
+                    "spellcheck": "false",
+                    "autocapitalize": "characters",
+                }
+            ),
         }
         help_texts = {
             "instructions": "For laboratory staff: access, opening hours, where to leave kits. "
             "Not shown to the client.",
+            "premises_number": "For a site of kind Farm, ranch or premises: seven letters and "
+            "digits, the last a check character, as the animal health authority assigned it. "
+            "Checked for its form and check character, not looked up.",
+            "location_identifier": "For a site of kind Farm, ranch or premises: six or eight "
+            "letters and digits starting with the State or Tribal code, where the State issues "
+            "its own location numbers.",
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Send the whole paste to the domain classifier, including its surrounding whitespace.
+        for name in PREMISES_FIELDS:
+            field = self.fields[name]
+            field.strip = False
+            field.max_length = None
+            field.validators = [
+                validator
+                for validator in field.validators
+                if not isinstance(validator, MaxLengthValidator)
+            ]
+            field.widget.attrs.pop("maxlength", None)
+
+    def clean_premises_number(self):
+        return _classified(self.cleaned_data.get("premises_number"), clean_premises_number)
+
+    def clean_location_identifier(self):
+        return _classified(self.cleaned_data.get("location_identifier"), clean_location_identifier)
+
+    def clean(self):
+        data = super().clean()
+        for name in PREMISES_FIELDS:
+            # A form drawn by the previous release (during a deployment) does not carry the
+            # numbers: absent is not empty, so the service keeps the stored ones.
+            if self[name].field.widget.value_omitted_from_data(
+                self.data, self.files, self.add_prefix(name)
+            ):
+                data.pop(name, None)
+        if data.get("kind") and data["kind"] != ClientSite.Kind.PREMISES:
+            for name in PREMISES_FIELDS:
+                if data.get(name):
+                    self.add_error(name, NUMBERS_NEED_PREMISES)
+        return data
+
+
+def _classified(value, clean):
+    """A premises number as clients.premises stores it, or the form's error."""
+    try:
+        return clean(value)
+    except ValidationError as exc:
+        raise forms.ValidationError(exc.messages) from exc
 
 
 class SiteEditForm(SiteForm):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    # Typing given back after a session limit is saved against the site as it stood when it was
+    # typed (accounts.kept).
+    kept_revision = "expected_revision"
     reason = forms.CharField(
         label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
     )

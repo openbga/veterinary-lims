@@ -69,8 +69,9 @@ def test_seed_on_an_empty_database_is_sealed_and_says_nothing(demo_env, capsys):
 # starter rows count only as the migration made them
 
 
-def test_this_release_has_no_migration_starter_rows():
-    assert demo.migration_starters() == ()
+def test_this_release_has_one_migration_starter_row_the_label_size():
+    (size,) = demo.migration_starters()
+    assert (size._meta.label, size.pk, size.revision) == ("labels.LabelSettings", 1, 1)
     assert demo.nonempty_tables() == []
 
 
@@ -78,10 +79,11 @@ def test_this_release_has_no_migration_starter_rows():
 def starter(monkeypatch):
     """A starter row, as a migration that created one would have left it."""
     row = Client(name="Synthetic starter", account_number="STARTER")
+    release = demo.migration_starters()  # the label size row stays a starter
     monkeypatch.setattr(
         demo,
         "migration_starters",
-        lambda: (Client(name="Synthetic starter", account_number="STARTER"),),
+        lambda: (*release, Client(name="Synthetic starter", account_number="STARTER")),
     )
     row.save()
     return row
@@ -189,6 +191,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": True,
         "enters results": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
@@ -197,6 +200,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": False,
         "enters results": False,
     }
     assert seed_demo.seeded_reach("demo_technologist") == {
@@ -205,6 +209,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": False,
         "records specimens": True,
+        "keeps turnaround settings": False,
         "enters results": True,
     }
     for name, enters in (("demo_pathologist", True), ("demo_billing", False)):
@@ -214,6 +219,7 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
             "records animals": False,
             "receives accessions": False,
             "records specimens": False,
+            "keeps turnaround settings": False,
             "enters results": enters,
         }
     assert seed_demo.seeded_reach("demo_client_farm") == {

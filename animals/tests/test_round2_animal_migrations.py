@@ -14,7 +14,7 @@ from animals.services import create_animal
 from animals.tests.test_review_animal_migrations import demo_env as demo_env
 from animals.tests.test_review_animal_migrations import seed_state
 from animals.tests.test_review_animal_rules import execute, refused
-from core import demo
+from core import demo, seeding
 from core.models import AuditEvent, Lab
 
 PREVIOUS = "0002_database_rules"
@@ -282,6 +282,12 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, mo
     from results import seed as results_seed
 
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
+    # An order or turnaround seed record would bring its own rollback guard into this test.
+    monkeypatch.setattr(
+        seeding,
+        "SEED_APPS",
+        tuple(app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround"}),
+    )
     monkeypatch.setattr(results_seed, "seed_records", lambda ctx: None)
     call_command("seed_demo", verbosity=0)
     baseline = seed_state()

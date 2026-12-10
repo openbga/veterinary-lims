@@ -305,6 +305,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
     from terminology.models import CodeMap
+    from turnaround.models import Holiday
 
     sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
@@ -331,6 +332,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.order_models import OrderedTest
 
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    from external_ids.models import ExternalIdentifier, ExternalSystem
+
+    ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    ext_system = ExternalSystem.objects.first()
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -375,6 +380,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
+        "turnaround:weekdays": reverse("turnaround:weekdays"),
+        "turnaround:holiday-create": reverse("turnaround:holiday-create"),
+        "turnaround:holiday-edit": reverse(
+            "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
+        ),
+        "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),
@@ -393,6 +404,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
         ),
+        "external_ids:add": reverse("external_ids:add", args=["accession", accession.pk]),
+        "external_ids:correct": reverse("external_ids:correct", args=[ext_identifier.pk]),
+        "external_ids:end": reverse("external_ids:end", args=[ext_identifier.pk]),
+        "external_ids:system-create": reverse("external_ids:system-create"),
+        "external_ids:system-edit": reverse("external_ids:system-edit", args=[ext_system.pk]),
+        "labels:size": reverse("labels:size"),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),

@@ -1,0 +1,83 @@
+{
+  "id": "turnaround-worklist",
+  "routes": [
+    "turnaround:worklist"
+  ],
+  "title": "Turnaround",
+  "purpose": "Find open orders by their due date and section. Select an accession number to open the order.",
+  "summary": "Find open orders by their due date and section. Select an accession number to open the order.",
+  "tasks": [
+    {
+      "title": "Find work due now",
+      "steps": [
+        "Choose a [[Section]].",
+        "In [[Deadline]], select Due today or Overdue, then select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find an unscheduled order",
+      "steps": [
+        "Choose No target in [[Deadline]] and select [[Apply]].",
+        "Select an accession number to open its order."
+      ]
+    },
+    {
+      "title": "Check a month's counts",
+      "steps": [
+        "Select [[Monthly turnaround]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can see the list. It starts with STAT orders, then the oldest receipt. Selecting a column heading changes the sort.",
+    "Receipt and due dates use the laboratory's time zone. A calendar or numeric target change can move the due date of an open order.",
+    "An order with no numeric target has no due date and cannot be overdue. The catalog's wording is kept separately."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the accession number, specimen code or frozen test code or name. Select Apply to use the filters. Invalid filters return no rows. Clear filters to return to all open orders."
+        },
+        {
+          "label": "Section and Deadline",
+          "description": "Limit to one current catalog section or all sections. Overdue means due before today. Due today means due on today's laboratory date. No target shows orders without a numeric target."
+        },
+        {
+          "label": "Accession and Specimen",
+          "description": "The number opens the particular order. The specimen code identifies the specimen tested."
+        },
+        {
+          "label": "Due date and Target",
+          "description": "The target is measured in business days. For a positive target count working days after receipt. For zero use the first working day on or after receipt. Skip active holidays. Calculations using demonstration settings are labelled."
+        },
+        {
+          "label": "Test, Section and Priority",
+          "description": "The test name and code are the ones ordered. Section is the current catalog section. STAT and routine use the same target."
+        },
+        {
+          "label": "Layout and sorting",
+          "description": "Choose a sortable column heading to reorder all matching orders. Use Columns for column visibility and Rows per page for page size. On a phone use Filter and sort."
+        },
+        {
+          "label": "Monthly turnaround and Turnaround settings",
+          "description": "Every staff role can open monthly counts. Supervisors and administrators can also open the laboratory's settings."
+        },
+        {
+          "label": "Orders in the queue",
+          "description": "Ordered and In progress orders appear on open accessions. Complete, Reviewed and Cancelled orders and orders on cancelled accessions are omitted."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "turnaround/views.py",
+    "turnaround/forms.py",
+    "turnaround/permissions.py",
+    "turnaround/selectors.py",
+    "turnaround/services.py",
+    "turnaround/templates/turnaround/worklist.html"
+  ]
+}

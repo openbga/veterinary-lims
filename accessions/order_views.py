@@ -23,6 +23,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response
 from core.models import AuditEvent
 from core.panels import page_panels
+from turnaround.selectors import order_deadline
 
 from .models import Priority, Status
 from .order_forms import CancelOrderForm, OrderTestsForm, WorklistFilter
@@ -268,6 +269,7 @@ def order_detail(request, pk):
             "accession": accession,
             "accession_url": _accession_url(accession),
             "days_waiting": days_since_receipt(accession),
+            "deadline": order_deadline(reader, order),
             "crumbs": [
                 ("Accessions", reverse("accessions:list")),
                 (accession.number, _accession_url(accession)),

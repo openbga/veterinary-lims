@@ -157,6 +157,15 @@
       ]
     },
     {
+      "title": "External identifiers",
+      "items": [
+        {
+          "label": "External identifiers",
+          "description": "Every staff role can read the numbers that other systems give this animal, such as a practice's visit number. The animal's ear tags, microchips and tattoos appear in the Identifiers panel. Select a number to see its system and history. Client services staff, Technologists, Laboratory supervisors and Administrators can choose Add external identifier to enter a number as written. Nothing is fetched from the other system. For a current number, the External identifier actions menu offers Correct external identifier and End external identifier. An inactive animal can only have a number ended until the animal is reactivated."
+        }
+      ]
+    },
+    {
       "title": "Access and consistency",
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, identifiers and history are read together, so they agree with each other. The page footer gives the animal's number, when the page was produced and who viewed it."
@@ -170,6 +179,7 @@
     "animals/services.py",
     "animals/vocabulary.py",
     "animals/permissions.py",
-    "animals/templates/animals/animal_detail.html"
+    "animals/templates/animals/animal_detail.html",
+    "external_ids/templates/external_ids/_identifiers_panel.html"
   ]
 }

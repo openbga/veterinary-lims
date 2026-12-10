@@ -9,7 +9,7 @@ served locally. [Browser dependency versions and licenses](../static/vendor/READ
 This repository holds the frame, what every laboratory workflow needs before it has records of its
 own, and the first of the domain: the laboratory's species and breeds, sections, specimen types and
 units, animals with their identifiers, accessions received with their animals, and their specimens
-decided on receipt, with tests ordered on them. The rest of the domain (results, review, reports) is
+decided on receipt, with tests ordered on them, labels and scanning. The rest of the domain (results, review, reports) is
 planned work that registers its pieces with the frame ([roadmap](roadmap.md)); this page describes
 what exists.
 
@@ -24,7 +24,10 @@ what exists.
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
+| `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
+| `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -66,7 +69,9 @@ services, technologist and supervisor roles, corrected by the client services an
 roles, and the rejection reasons kept by the supervisor role (`accessions/specimen_permissions.py`);
 tests are ordered by the client services, technologist and supervisor roles and orders cancelled
 by the client services and supervisor roles (`accessions/order_permissions.py`); every staff role
-reads them all, the section worklists included. No portal page shows accessions yet.
+reads them all, the section worklists included.
+Labels are printed by the roles that record specimens and the label size set by the supervisor
+role (`labels/permissions.py`); every staff role reads them all and scans. No portal page shows accessions yet.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -738,6 +743,31 @@ down across two apps (through animals or clients) can already have unapplied a m
 other app: nothing of this app is dropped, and the refusal tells the operator to run
 `manage.py migrate`, which applies the rest again.
 
+An accession's collection premises (`collection_premises`) is a client site of kind premises of the
+submitting or the owner organization. A site of kind premises can carry a premises identification
+number and a location identifier; `clients/premises.py` is the one place their text is classified
+(ASCII letters and digits in capitals, no O or I outside a leading State or Tribal code, and the
+PIN's check character, ISO 7064 MOD 37,36 as the APHIS technical reference works it), and the
+database checks only their shape, that only a premises site has them, and that each is unique among
+one organization's active sites (two organizations may record the same premises, as a farm and the
+producer who leases it). The receipt and a correction hold the submitting site and the collection
+premises FOR SHARE together, by ascending id, after the organizations; a site's change takes the
+site FOR UPDATE, so a change of its kind or status and a receipt naming it wait for each other. The
+trigger of `accessions/migrations/0021_collection_premises_rules.py` checks the premises, read FOR
+SHARE, when it is chosen or changed and when the owner changes; a site taken out of kind premises
+or deactivated later stays on the accessions that name it. The receipt and correction forms carry a
+signed claim of the name and numbers each premises option showed, and the service compares the
+chosen one under its lock (as specimens do for a type's name), since the report prints them.
+`accessions.selectors.collection_premises`
+is what a report prints: the site's name and its numbers as the site holds them, and whether they
+are the demonstration's invented ones (`ClientSite.premises_demo`, set only by the seed; a number a
+person changes is marked as replaced, and the site's mark goes once no number the seed wrote is
+stored). The options and their claim come from one reading of the sites (`accessions.forms.DrawnOnce`).
+A correction's history keeps the premises' name and organization as they read then. A site an
+accession names, as its submitting site or collection premises, is never moved to another
+organization (trigger `accessions_named_site_stays`, migration 0021, which also refuses to install
+over stored accessions that break the rule).
+
 Every accession service that writes refuses to run at an isolation stricter than READ COMMITTED
 (the frame's rule, `core.preferences.WRITABLE_ISOLATION`): its decisions rest on rows read under
 lock, which only READ COMMITTED reads as they stand once the lock is held. The database's subject
@@ -834,6 +864,105 @@ cancelled accession or on a specimen that is not accepted (reading each under a 
 rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
 migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
 
+### Identifiers from other systems
+
+`external_ids.ExternalIdentifier` holds a number another system gives one of the laboratory's
+records, with its `ExternalSystem` (the laboratory's list: a code that never changes, a name, the
+scheme, active). It points at its record through one of three foreign keys (`accession`, `animal`,
+`specimen`), the one its `kind` names; a check holds that exactly that one is set, and the records
+are never deleted, so no cascade reaches an identifier. The value is kept as written without
+surrounding spaces (a control, formatting, line or paragraph separator character anywhere, at an
+edge too, is refused before anything is trimmed), at most 200 characters, beside a key computed in
+Python (`external_ids.identifiers.identifier_key`: NFKC, case folding, spaces removed, punctuation
+kept) of at most 600, since folding and NFKC can spell one character out as several. Among identifiers that have not ended, a partial unique index on (system, kind,
+key) holds that one system gives a key to one record of each kind. These are separate from the
+animal's own identifiers (`animals.AnimalIdentifier`), which have their own matching rules.
+
+`external_ids.services` holds the acting account, refuses an isolation stricter than READ
+COMMITTED, then locks the record in its own app's order (an accession FOR UPDATE; a specimen's
+accession FOR UPDATE, then the specimen FOR SHARE; an animal FOR SHARE), then the system FOR
+UPDATE, under which every change that can alter who holds a value of that system (add, correct,
+end) reads the holders, then the identifier FOR UPDATE. A change to a system takes only that
+system. The roles that change the record change its identifiers: the receipt roles for accessions
+and specimens, the animal keepers for animals. A cancelled accession and its specimens, and an
+inactive animal, take no new or corrected identifier; one may still be ended, which frees its
+value for the right record. The add form carries a signed claim of the system's name and scheme it
+showed, worked out from the same reading as the list it draws, compared under the system's lock.
+Correcting and ending post the identifier's shown revision (`ExternalIdentifier.shown_revision`:
+its own revision plus its system's, less one), so a system renamed or reworded since the page was
+drawn refuses the change as changed; the forms name it in `kept_revision`, so typing given back
+after a session limit is checked against what the person saw, as the system's edit form is.
+Seeded values carry a fixed `demonstration` flag and are marked as such wherever they are shown. The history keeps the value as written, as it keeps an
+accession's client reference; the value is never written to a log or a title.
+
+The accession and animal lists find a record by such a value through search hooks this app
+registers (`accessions.selectors.ACCESSION_SEARCHES`, `animals.selectors.ANIMAL_SEARCHES`): each
+adds one `IN (subquery)` to the list's query. `external_ids.selectors.identifier_carriers` answers
+which record carries a value of a system, `record_identifiers` which identifiers a record carries,
+and `search_specimens` finds specimens. Find lists current identifiers before ended ones under
+any column sort (`ExternalIdentifier.current_first`), and with a system chosen and nothing typed
+lists every identifier of that system. Their times are shown in the laboratory's zone whatever
+zone is active on the thread (the `lab_zone` filter). Triggers in
+`external_ids/migrations/0001_external_identifiers.py` keep an identifier's system, kind, record and
+creator, freeze an ended identifier, refuse a new or corrected identifier on a cancelled accession
+or its specimens (read under the accession's row lock), keep a system's code, refuse deleting
+either and refuse at a stricter isolation. Reversing the migration is refused, after it holds both
+tables, while any system, identifier or audit event of one exists.
+
+### Specimen labels
+
+`labels.services.print_labels` prints an accession's specimens at the laboratory's label size
+(`LabelSettings`, one row that `labels.0001` makes at 2 × 1 inches, revision 1, and `reset_demo`
+makes again; a form posts the stored revision; the page calls the size the default until the
+history holds a save) and records a `LabelPrint`
+with its `PrintedSpecimen` rows and an audit event (who, when, the identifiers, the copies, the
+number of labels and the size; no animal name and nothing of a person). The PDF is drawn on request
+and not stored: one page per label, laid out by `labels.layout` (the Code 128 barcode across the
+bottom, the QR code beside the text, both holding the identifier only, each refused when its modules
+would print too small) and drawn by `labels.render` with ReportLab in its invariant mode, so the same
+labels give the same bytes. Text a font cannot draw as written is decided by one function
+(`labels.fonts.drawable`); the label prints the animal's number or the type's code in its place. A
+rejected specimen and the specimens of a cancelled accession take no label.
+
+A print takes its locks after the accessions app's order: the acting account; the label size's
+advisory lock shared, then its row FOR SHARE when one was saved (setting the size takes the lock
+exclusive, so a save, the first included, waits for a print under way; then the row FOR UPDATE and
+the accession numbering's settings FOR SHARE for the prefix the size must hold); the accession FOR SHARE (a cancellation, a correction and every
+specimen change take it FOR UPDATE first, so none runs while a print decides, and two prints go
+ahead together); the chosen specimens, their animals and their specimen types FOR SHARE. Under those
+locks it reads the accession and the specimens with their animals and types again in one statement,
+decides (on the accession, not rejected, accession not cancelled, the text the page showed), draws
+the PDF from that reading and records the print and its audit event in the same transaction: a
+rejection, cancellation, rename or size committed first means no label and no record, and one that
+commits later comes after the print in the history. The print page carries a signed claim of the
+size's revision, each specimen's revision and a digest of each label's text, computed from the
+objects the page draws; on a difference no label is printed and nothing is recorded. A print names
+how many specimens it has; in `labels/migrations/0002_label_database_rules.py` each printed
+specimen must take the next place of its print up to that number, and a print refers to its item in
+the last place through a foreign key checked at commit, so a print commits only complete and
+nothing can be added to it afterwards. They also keep prints as recorded (no update, no
+deletion), check by reading that each printed specimen belongs to the print's accession and carries
+its identifier, keep the size row, and refuse at a stricter isolation. Reversing either labels
+migration is refused while any label record or audit event of one exists.
+
+Both codes are drawn in whole dots of a 203 dpi printer on its dot grid (`labels.layout.DOT`): a
+barcode module of two or three dots, a QR code module of two or more. A size is saved only when the
+codes and identifier line of an identifier of the usual shape fit (`labels.layout.SAMPLE_REST`: the
+current prefix, the year, a six-digit sequence and a place up to 99); a longer identifier whose
+codes do not fit is refused when printed. The tests read both codes back at 203 dpi at the smallest
+such size. The PDF's bytes depend on nothing of the host: ReportLab's invariant date is set
+whatever `SOURCE_DATE_EPOCH` says, and every ReportLab setting that changes the bytes
+(`labels.pdf_settings.PINNED`) is pinned when `labels.fonts` is first imported, before a font is
+registered or a label laid out, and again for each drawing; `std14Embed`, which ReportLab reads
+when its font data is imported, is set through the object that keeps it. The text is clipped to its
+box beside the QR code's quiet zone.
+
+The Scan page (`labels.views.scan`) treats scanned text as untrusted: it trims the spaces around it,
+looks the identifier up exactly, opens the specimen's page by its id, and gives one answer for
+anything else. It sends `Permissions-Policy: camera=(self)` (every other page keeps the camera off)
+and loads only `static/js/scan.js`, which uses the browser's own `BarcodeDetector` and says so where
+the browser has none; the content security policy is unchanged.
+
 ### Results
 
 A result (`results.models.Result`) is one line of an order: one per component of the order's
@@ -873,7 +1002,8 @@ parses the body, only for an entrant on an order that takes results, and up to a
 first save of results moves the
 order to in progress and calls
 `accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
-result. A reviewed order is refused (the review item sets it).
+result, and the turnaround trigger records that first completion's instant in the same
+transaction. A reviewed order is refused (the review item sets it).
 
 `results.selectors` gives the next items an order's lines in print order with their results
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
@@ -894,6 +1024,21 @@ value are read FOR SHARE whatever path writes; the interval row is read, not loc
 holds never changes; its revision changes under the component's lock, which the service holds FOR
 SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
 history exists.
+
+## Turnaround
+
+Each order uses the code in its frozen test revision to find the laboratory's numeric target.
+The catalog's free-text target remains the wording for submitters. A missing numeric target
+leaves the order unscheduled. The initial working week is Monday through Friday, with no
+holidays. The receipt day and month boundaries use the configured laboratory time zone.
+Targets count working days after receipt. Zero means the first working day on or after receipt.
+
+Open queues and monthly counts both calculate the deadline using the rules in effect when
+read. This lets a supervisor correct a holiday and see its effect immediately, including on
+earlier months. The month is the accession's receipt month. A completion on or before the due
+day counts as on time. The first transition into Complete or Reviewed records the instant in
+the order's transaction. Orders already finished at installation have an unknown completion
+time. A review after completion preserves the original instant.
 
 ## Stored records and files
 

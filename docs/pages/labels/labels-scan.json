@@ -1,0 +1,90 @@
+{
+  "id": "labels-scan",
+  "routes": [
+    "labels:scan"
+  ],
+  "title": "Scan a specimen",
+  "purpose": "Open a specimen's page by scanning or typing its identifier.",
+  "summary": "Scan a specimen's label, or type its identifier, to open the specimen's page. Every staff role can use it. A scanner that types like a keyboard works, and so does the camera in some browsers.",
+  "tasks": [
+    {
+      "title": "Open a specimen with a scanner",
+      "steps": [
+        "Click in [[Specimen identifier]] if it is not already active, and scan the label's barcode or QR code.",
+        "The scanner types the identifier and Enter, and the specimen's page opens."
+      ]
+    },
+    {
+      "title": "Open a specimen by typing",
+      "steps": [
+        "Type the identifier, for example 26-000123-1, in [[Specimen identifier]].",
+        "Press Enter or select [[Open]]."
+      ]
+    },
+    {
+      "title": "Scan with the camera",
+      "steps": [
+        "Select [[Use the camera]] and allow the browser to use it.",
+        "Point the camera at the label's barcode or QR code. The page opens the specimen when it reads the code."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The identifier must match exactly. Spaces around it are ignored, but letters must match case. Anything else gives one answer: No specimen has this identifier.",
+    "The camera needs a browser with its own barcode detection (Chrome on Android, Chrome or Edge on a computer with a camera) and a secure https connection. The page says plainly when it cannot.",
+    "A label's codes hold the identifier only. Nothing in a code is followed as a web address, and a scan opens only a specimen of this laboratory.",
+    "A rejected specimen, and a specimen of a cancelled accession, open too. Their pages say why they took no tests."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Specimen identifier",
+          "description": "The identifier to look up, for example 26-000123-1. The box is active when the page opens, so a scanner can type straight into it. Spaces before and after the text are removed. The identifier is matched exactly, and letters must match case. Text longer than 40 characters is not an identifier."
+        },
+        {
+          "label": "Open",
+          "description": "Looks the identifier up. When a specimen has it, its page opens. Pressing Enter does the same. An empty box shows the page again with no message."
+        },
+        {
+          "label": "No specimen has this identifier",
+          "description": "The one answer to anything that is not a specimen's identifier: an unknown identifier, a mistyped one, a text that is too long, or an address. The message reads No specimen has this identifier. Check the label and scan or type it again. The text you entered stays in the box."
+        }
+      ]
+    },
+    {
+      "title": "Camera",
+      "items": [
+        {
+          "label": "Use the camera",
+          "description": "Starts the camera, preferring the one facing away from you, after the browser asks for permission. It reads Code 128 and QR codes. A code read is put in the identifier box and looked up the same way as typing. Shown only where the browser can read codes."
+        },
+        {
+          "label": "Stop the camera",
+          "description": "Turns the camera off and returns to the identifier box. The camera also stops when the specimen opens or the page is left."
+        },
+        {
+          "label": "When the camera cannot be used",
+          "description": "The page checks the browser's own barcode detection. Where there is none, it says This browser cannot read codes with the camera and offers no camera button; use a scanner or type. Chrome on Android, and Chrome or Edge on a computer with a camera, can read them. The camera is also refused on a connection that is not secure (https), and the page says so. If the browser or you refuse the camera, the page says The camera could not be used here and you can type or scan instead."
+        }
+      ]
+    },
+    {
+      "title": "Rules and access",
+      "paragraphs": [
+        "Every active staff role can use this page. Client portal accounts and accounts without a laboratory role are refused. It is reached from Scan a specimen in the Accessioning section of the menu.",
+        "The identifier is looked up exactly and opens the specimen's own page. Nothing scanned or typed is followed as a web address: an address, a code for another system or any other text finds no specimen. A scan opens a specimen whatever its decision or its accession's status, so rejected specimens and specimens of cancelled accessions open too, and the specimen's page shows its decision and why it took no tests.",
+        "The page lets the browser use the camera for this page only. The camera's pictures are not sent to the application or kept: the browser reads the codes itself and only the identifier text is sent."
+      ]
+    }
+  ],
+  "sources": [
+    "labels/urls.py",
+    "labels/views.py",
+    "labels/forms.py",
+    "labels/permissions.py",
+    "labels/templates/labels/scan.html",
+    "static/js/scan.js"
+  ]
+}

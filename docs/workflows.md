@@ -94,7 +94,9 @@ every staff role reads them.
    address. Search matches the name, account code, email, phone and city. **More filters** narrows
    by organization type and state, and finds organizations with no active contact.
 2. On the organization's page add **sites** (a clinic, a farm or premises, a field or collection
-   site) and **contacts**. A contact needs an email address or a phone number, has
+   site) and **contacts**. A site of kind **Farm, ranch or premises** takes the premises
+   identification number and the location identifier the State gave it; a number whose check
+   character does not match is refused. A contact needs an email address or a phone number, has
    responsibilities that route work, and may serve listed sites or, with none listed, the whole
    organization. A contact is a record, not a sign-in account.
 3. A superuser creates the organization's portal accounts with **Add portal account**. Select
@@ -214,7 +216,9 @@ yet.
    the owner or producer organization, then **Continue**.
 2. Give the site, the submitting veterinarian (a contact of the submitting organization) and their
    licence or accreditation number where given, the client's reference, the owner's name when the
-   owner is a person, the bill-to organization (the submitter unless changed), the collection date,
+   owner is a person, the bill-to organization (the submitter unless changed), the collection
+   premises (a farm, ranch or premises site of the submitter or the owner organization, listed with
+   its premises identification number and location identifier), the collection date,
    when it was received and by whom (now and you, unless changed), how it came (courier, mail,
    drop-off, other), routine or STAT, the purpose of testing and the clinical history.
 3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
@@ -229,7 +233,9 @@ yet.
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
    submitting organization and the animals, with a reason. A corrected collection date works each
-   animal's age again from what was copied on receipt. **Cancel accession** cancels it with a reason; it keeps its number, which is
+   animal's age again from what was copied on receipt. The collection premises offered are the
+   submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
+   **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
 Find accessions in the list by number, client's reference or an animal's name, number or
@@ -350,6 +356,82 @@ received, with the accession, animal, specimen, test, priority and the days sinc
 received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
 phone.
 
+## Identifiers from other systems
+
+Client services, Laboratory supervisors and Administrators record on an accession or a specimen
+the numbers other systems give it; on an animal, so do Technologists (the roles that keep
+animals). Every staff role sees them. These are other systems' numbers for the laboratory's records
+(a practice's visit or requisition number, a referral laboratory's accession number, a state record
+number), not the animal's own identifiers such as a microchip or an ear tag, which stay under the
+animal's **Identifiers**. Nothing is fetched from the other system.
+
+1. A Laboratory supervisor keeps the list under **Reference data**, **External systems**: a code
+   that never changes, the system's name and the scheme (which of its numbers, for example
+   **Visit number**). A system with two kinds of number is two entries. A system is retired rather
+   than deleted; a retired one takes no new identifiers and keeps those it gave.
+2. On the accession's, animal's or specimen's page, under **External identifiers**,
+   choose **Add external identifier**. Choose the system and type the number exactly as it
+   appears there. It is kept as written; capitals and spaces are ignored when numbers are compared, and
+   punctuation is not. Among identifiers that have not ended, one system gives a number to one
+   accession, one animal and one specimen at a time: a number another record of that kind already
+   carries is refused, naming that record.
+3. Open **External identifier actions** beside the number. Choose **Correct external identifier**
+   to fix how it was written and give a reason. The history keeps the earlier value. Choose
+   **End external identifier** when the number was recorded on the wrong record or is no longer
+   used. Give the reason for ending it. The ended number stays in the list and can be given to
+   the right record.
+4. Find a record by another system's number from the **Accessions** or **Animals** list search,
+   or under **External identifiers**, which also finds specimens and lists numbers that have
+   ended.
+
+A cancelled accession and its specimens take no new or corrected identifier, and an inactive animal
+takes none until it is reactivated; an identifier on them can still be ended.
+
+## Specimen labels and scanning
+
+Client services, Technologists, Laboratory supervisors and Administrators print labels; every staff
+role scans.
+
+1. On the accession's page, under **Specimens**, choose **Print labels** (or **Print labels** on a
+   specimen's page for that one). Each specimen is listed with what its label says: the identifier,
+   the animal's name and number, and the specimen type. Tick the specimens to print, give the copies
+   of each (one for each container, or spares) and choose **Print labels**.
+2. The labels open as a PDF, one label to a page at the laboratory's label size. Print it at actual
+   size on the label printer. Each label carries the identifier as text, as a Code 128 barcode and
+   as a QR code; the codes hold the identifier only.
+3. Printing again is a reprint and is recorded the same way: the page shows how many times each
+   specimen's labels were printed and lists every print with who, when, the specimens and the
+   copies.
+4. To open a specimen from its label, choose **Scan a specimen** and scan the barcode or QR code with
+   a scanner that types like a keyboard, type the identifier and press Enter, or, where the browser
+   can read codes (Chrome on Android, for example), choose **Use the camera**. The identifier is
+   looked up exactly and the specimen's page opens.
+
+A rejected specimen, and every specimen of a cancelled accession, takes no label; the scan page still
+opens them. A name the label font cannot draw as written (a right-to-left script, a script it lacks,
+or an invisible character) prints the animal's number or the type's code instead, and the page says
+so before printing. A Laboratory supervisor sets the label size under **Setup**, **Label size**; until
+then labels are 2 × 1 inches.
+
+## Turnaround targets and overdue work
+
+From the dashboard, follow a section's overdue or due-today count to its open orders.
+Open **Turnaround** under **Accessioning** to include other deadlines or sections. STAT
+orders come first and use the same business-day target as routine orders.
+
+A supervisor or administrator can set the laboratory's working weekdays, add a named holiday,
+and set a whole number of business days for a test. A new laboratory starts with Monday through
+Friday as working days. A one-day target counts the first working day after the local date of
+receipt. A zero-day target falls on the receipt day if it is worked, or the next working day.
+An order without a numeric target has no due date. The catalog's text for submitters stays
+independent of this calculation.
+
+For monthly counts, choose the month in which the laboratory received the accession. Completion
+on the due day counts as on time. The report identifies orders missing a target or a completion
+time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
+Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
+change an earlier month's figures.
+
 ## Enter results
 
 Technologists, pathologists and laboratory supervisors (and administrators) enter results.
@@ -360,12 +442,14 @@ Technologists, pathologists and laboratory supervisors (and administrators) ente
 2. Open the order and choose **Enter results**. There is one line for each component of the test as
    it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
    what the method measures), choose a value from the list, or write text. Write **Not done
-   because** instead of a value for a line that was not done, and add a comment if needed.
+   because** instead of a value for a line that was not done. A comment on the order has its own
+   page: choose **Write a comment** (or **Change the comment**, with a reason) on the order's page.
 3. Choose **Save results**. Each number is compared with the reference interval for the animal's
    species, sex, breed and age on the collection day, as the accession copied them; the result
    keeps that interval and shows low or high, or says that no interval matches. The order and the
    accession move to **In progress**.
-4. When every line has a value or a reason it was not done, choose **Mark complete**.
+4. When every line has a value or a reason it was not done, choose **Mark complete**. The time of
+   the first completion is what **Turnaround** counts against the order's due date.
 5. To change a saved value, type the new one and give the reason. The earlier value stays in the
    order's history, which the order's results page shows with who changed it, when and why.
 
@@ -446,11 +530,14 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. The dog's chemistry profile and heartworm antigen have
-results and are complete: one value low, one high, one with no matching interval, one below what is
-measured, one line not done, a comment, and one value changed with its reason; the STAT cat's blood
-count is in progress and the dog's urinalysis is still to enter. Every value is invented and marked
-as a demonstration value. The sign-in page lists the
+submission, and a citrate plasma not decided yet. Identifiers from other systems show the
+hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
+its animals, the agency's record number on its survey, and a referral laboratory's number ended on
+the accession and added to its specimen, with one system retired. The dog's chemistry profile and
+heartworm antigen have results and are complete: one value low, one high, one with no matching
+interval, one below what is measured, one line not done, a comment, and one value changed with its
+reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
+value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -517,7 +604,6 @@ Built: see [Enter results](#enter-results).
 
 | Journey | Roadmap item |
 | --- | --- |
-| Print specimen labels and open a specimen by scanning | [Specimen labels and scanning](roadmap.md#specimen-labels-and-scanning) |
 | Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
