@@ -20,7 +20,9 @@ from core.models import AuditEvent
 from results import seed as results_seed
 from results.models import Flag, Judgement, OrderComment, Result, ResultRevision
 
-pytestmark = pytest.mark.django_db
+# Ruled (26): the results seed's examples as it left them, before independent review moved the
+# chemistry profile to reviewed and the blood count on (results.review_seed).
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("seed_before_review")]
 
 
 def run_seed(monkeypatch):

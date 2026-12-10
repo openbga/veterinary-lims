@@ -386,12 +386,13 @@ class ReviewForm(StyledForm, forms.Form):
 
 
 class ReviewQueueFilter(SearchFilter):
-    """The review queue: search by accession, specimen, animal or test; whose review; STAT only."""
+    """The review queue: search by accession, specimen, animal or test; whose review (yours, the
+    default: orders whose values you neither entered nor changed; or any reviewer's); STAT only."""
 
     reviewer = forms.ChoiceField(
         label="Waiting for",
         required=False,
-        choices=[("", "Any reviewer"), ("me", "Your review")],
+        choices=[("", "Your review"), ("any", "Any reviewer")],
         widget=forms.Select,
     )
     priority = forms.ChoiceField(

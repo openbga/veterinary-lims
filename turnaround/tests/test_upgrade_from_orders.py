@@ -52,7 +52,13 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
         original = (Lab, Accession, Specimen, TestRevision, OrderedTest, AuditEvent)
         before = rows(*original)
 
-        MigrationExecutor(connection).migrate(latest)
+        # Ruled (26): up to every app's latest but the independent review item's migrations, whose
+        # rules make an order reviewed only through its review; the direct status writes below are
+        # this test's walk through turnaround's completion record.
+        without_review = [node for node in latest if node[0] != "results"] + [
+            ("results", "0002_result_database_rules")
+        ]
+        MigrationExecutor(connection).migrate(without_review)
 
         assert rows(*original) == before
         assert not any(rows(Completion, Holiday, Target, WorkingWeek).values())

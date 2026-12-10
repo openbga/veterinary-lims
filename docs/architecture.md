@@ -1051,7 +1051,8 @@ first save of results moves the
 order to in progress and calls
 `accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
 result, and the turnaround trigger records that first completion's instant in the same
-transaction. A reviewed order is refused (the review item sets it).
+transaction; each completion is also recorded (`OrderCompletion`: who and when), so the review
+queue knows since when an order has waited. A reviewed order is refused.
 
 `results.selectors` gives the next items an order's lines in print order with their results
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
@@ -1072,6 +1073,38 @@ value are read FOR SHARE whatever path writes; the interval row is read, not loc
 holds never changes; its revision changes under the component's lock, which the service holds FOR
 SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
 history exists.
+
+#### Independent review
+
+`results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to
+the entrant with a reason, which puts it back in progress; each takes the order's next revision,
+writes a `Review` (decision, reason, the order's revision decided on, who and when) and an audit
+event on the order (`orderedtest.reviewed`, `orderedtest.returned`), and makes the accession's
+status follow its orders. The reviewer has a staff role and the capability Can review and release
+results (`results.permissions.require_reviewer`; `accounts.roles.CAPABILITIES`, permission
+`accounts.review_results`), decided on the acting account as the change holds it, and is never an
+author of any revision of the order's results (`value_authors`), read under the order's lock. The
+service takes the results lock order (account, accession FOR UPDATE, specimen FOR SHARE, order FOR
+UPDATE, then the comment FOR SHARE); the results are read, not locked, because every writer of
+one holds the order. The review page carries the order's revision and a claim of the accession's,
+the specimen's and the comment's revisions it showed, compared under those locks; a page drawn
+again after a refusal says what changed from its own reading only (`review_views.from_reading`).
+Its form keeps the revision and the claim with what is typed when a session ends by a limit
+(`kept_revision`, `kept_claim`).
+
+`results.review_selectors` gives the review queue (`review_queue`, complete orders with the time
+of their latest completion and whether the reader entered a value), the returned orders
+(`returned_orders`), the dashboard figures from one aggregate query each (`review_figures`,
+`returned_figures`) with the addresses of the lists that show exactly their rows, and the review
+state a report reads (`review_state`, `accession_review_states`, `reviewed_by`). Triggers in
+`results/migrations/0004_review_database_rules.py` keep reviews and completions append-only and
+numbered without a gap, refuse a review of an order that is not complete, at another revision, or
+by an author of a value (holding the order FOR NO KEY UPDATE first, so a value saved meanwhile is
+seen), check at commit (deferred) that an order is reviewed exactly when its latest review accepts
+it and that the review moved it to a later revision, refuse an order becoming reviewed except
+through such a review, and lock a reviewed order: neither its row nor its results, their revisions
+or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
+while a review, a completion or their history exists.
 
 ## Turnaround
 

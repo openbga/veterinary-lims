@@ -234,15 +234,16 @@ def _search(queryset, cleaned):
 @transaction.non_atomic_requests
 @login_required
 def review_queue_page(request):
-    """Complete orders waiting for review; `reviewer=me` keeps those the reader may review,
-    exactly the dashboard's Waiting for your review (results.review_selectors.review_figures).
+    """Complete orders waiting for review: by default those the reader may review, exactly the
+    dashboard's Waiting for your review (results.review_selectors.review_figures); `reviewer=any`
+    every one, those whose values the reader entered or changed marked.
     The rows, their count and the reader's roles come from one reading."""
     with one_reading():
         reader = reading_account(request)
         require_reviewer(reader)
 
         def refine(queryset, cleaned):
-            if cleaned.get("reviewer") == "me":  # review_queue(reader, mine=True)
+            if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
                 queryset = queryset.filter(authored=False)
             return _search(queryset, cleaned)
 

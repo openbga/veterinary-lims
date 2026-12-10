@@ -17,7 +17,9 @@ from results.models import OrderComment, Result, ResultRevision
 from results.tests.conftest import enter
 from results.tests.test_seed import run_seed
 
-pytestmark = pytest.mark.django_db
+# Ruled (26): the results seed's examples as it left them, before independent review moved the
+# chemistry profile to reviewed and the blood count on (results.review_seed).
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("seed_before_review")]
 
 
 # All numeric entries in the dog chemistry and cat blood count examples, including the

@@ -5,7 +5,7 @@
   ],
   "title": "Mark complete",
   "purpose": "Mark an order complete once every line has a value or the reason it was not done.",
-  "summary": "Confirm that the order's results are entered: every line has a value or the reason it was not done. Complete orders go to review; their values can still change before it, with a reason.",
+  "summary": "Confirm that the order's results are entered: every line has a value or the reason it was not done. Complete orders wait for review; their values can still change before it, with a reason.",
   "tasks": [
     {
       "title": "Complete the order",
@@ -24,7 +24,8 @@
   "good_to_know": [
     "The order is refused while a line has neither a value nor a reason it was not done.",
     "If someone saves a value while this page is open, the completion is refused: open it again.",
-    "A complete order leaves the section's result entry list.",
+    "A complete order leaves the section's result entry list and waits for review.",
+    "A returned order is marked complete again the same way, and waits for review again.",
     "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
@@ -33,7 +34,7 @@
       "items": [
         {
           "label": "Mark complete",
-          "description": "Sets the order complete and records who and when in its history."
+          "description": "Sets the order complete and records who and when in its history. Each completion is recorded, so a returned order marked complete again adds a new one."
         },
         {
           "label": "Cancel",

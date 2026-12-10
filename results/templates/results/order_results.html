@@ -19,7 +19,7 @@ button).
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
   <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_review %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% endif %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}

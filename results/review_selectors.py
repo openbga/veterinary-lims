@@ -167,8 +167,8 @@ def review_queue_url(*, mine=False, stat=False):
     """The review queue's address showing exactly review_queue(reader, mine=mine) (narrowed to
     STAT orders with `stat`): what a dashboard figure opens."""
     params = {}
-    if mine:
-        params["reviewer"] = "me"
+    if not mine:
+        params["reviewer"] = "any"
     if stat:
         params["priority"] = Priority.STAT
     url = reverse("results:review-queue")

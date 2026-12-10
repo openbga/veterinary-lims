@@ -5,7 +5,7 @@
   ],
   "title": "Result entry",
   "purpose": "Choose a section to see the orders whose results are still to enter or complete.",
-  "summary": "Each section with how many orders it still has to enter or complete, and how many are STAT. Open a section to see its orders.",
+  "summary": "Each section with how many orders it still has to enter or complete, and how many are STAT. Open a section to see its orders, or the orders returned to an entrant.",
   "tasks": [
     {
       "title": "Open a section's list",
@@ -18,12 +18,19 @@
       "steps": [
         "Read the STAT column: it counts the open STAT orders of each section."
       ]
+    },
+    {
+      "title": "Find results returned for changes",
+      "steps": [
+        "Select [[Returned results]] under the heading. If some were returned to you, select the line that says so."
+      ]
     }
   ],
   "good_to_know": [
     "Every staff role can read this page; technologists, pathologists and supervisors enter results.",
     "A section counts open orders (ordered or in progress) on accessions that are not cancelled.",
-    "A retired section is listed while it still has open orders."
+    "A retired section is listed while it still has open orders.",
+    "A line above the table counts the orders a reviewer returned to the entrant, and how many were returned to you."
   ],
   "sections": [
     {
@@ -44,6 +51,19 @@
       ]
     },
     {
+      "title": "Returned results",
+      "items": [
+        {
+          "label": "Returned results",
+          "description": "A link to the list of orders a reviewer returned to the entrant, with how many there are. When there are none, the page says so and the link stays."
+        },
+        {
+          "label": "returned to you",
+          "description": "Shown when some of the returned orders have values you entered or changed. It opens that list."
+        }
+      ]
+    },
+    {
       "title": "Who may use it",
       "paragraphs": [
         "Every staff role reads this page. Portal accounts and accounts without a laboratory role are refused."
@@ -53,6 +73,7 @@
   "sources": [
     "results/views.py",
     "results/templates/results/worklist_index.html",
-    "accessions/order_selectors.py"
+    "accessions/order_selectors.py",
+    "results/review_selectors.py"
   ]
 }

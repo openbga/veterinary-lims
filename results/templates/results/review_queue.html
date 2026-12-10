@@ -5,8 +5,9 @@ The review queue: complete orders on accessions that are not cancelled, STAT fir
 longest waiting since they were marked complete, with the accession, animal and species, specimen,
 test, priority, when and by whom the order was marked complete and how many lines are flagged.
 Each row opens the order's review page, or, for an order whose values the reader entered or
-changed, its results page with a note that someone else reviews it. Filter Waiting for: Your review
-keeps the orders the reader may review (the dashboard's Waiting for your review). Context
+changed, its results page with a note that someone else reviews it. Waiting for: Your review, the
+default, keeps the orders the reader may review (the dashboard's Waiting for your review); Any
+reviewer shows every complete order. Context
 (core.lists.list_response): page_obj (OrderedTest, results.review_selectors.review_queue),
 filter_form (results.forms.ReviewQueueFilter), q, sort, per_page, active_filters and the toolbar
 context.
