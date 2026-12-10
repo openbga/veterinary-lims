@@ -50,6 +50,8 @@ NON_PAGE_ROUTES = {
     "lab-certificate-remove": "POST action on the laboratory profile",
     "terminology:map-import-template": "CSV download of a blank import file; the import page "
     "explains it",
+    "reports:version-pdf": "PDF download of a released report version; the version's page and "
+    "the accession's Reports panel explain it",
 }
 
 

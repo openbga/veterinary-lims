@@ -103,6 +103,8 @@ STAFF_NAV = (
             "accessions:order-detail",
             "accessions:order-cancel",
             "labels:accession",
+            "reports:release",
+            "reports:version",
         ),
     ),
     NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),

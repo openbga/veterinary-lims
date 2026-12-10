@@ -26,7 +26,6 @@ settings pinned (labels.pdf_settings, labels.render's fixed moment), so nothing 
 was drawn, the account or the host is written into the file.
 """
 
-import datetime
 import io
 import unicodedata
 from xml.sax.saxutils import escape
@@ -49,13 +48,19 @@ from reportlab.platypus import (
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 
+from .display import (
+    KIND_TITLES,
+    NUMBERS_DEMO,
+    VALUE_DEMO,
+    animal_name,
+    moment,
+    replaces_text,
+    tests_in,
+)
 from .models import MAX_PDF_BYTES, Kind
 
 PAGE = letter
 MARGIN = 0.75 * inch
-DEMO_VALUE = "demonstration value"
-DEMO_NUMBERS = "demonstration values"
-KIND_TITLES = {Kind.PRELIMINARY: "Preliminary report", Kind.FINAL: "Final report"}
 STATE_TEXT = {"pending": "Pending: not reviewed yet", "cancelled": "Cancelled: not tested"}
 
 
@@ -90,20 +95,6 @@ def printable(text):
 def markup(text):
     """`text` as Paragraph markup: printable, escaped, its line breaks kept."""
     return escape(printable(text)).replace("\n", "<br/>")
-
-
-def moment(value):
-    """An ISO instant of the copy as the report prints it: the laboratory's date and time with
-    the offset it was kept with (`2026-12-05 09:12 -05:00`)."""
-    if not value:
-        return ""
-    parsed = datetime.datetime.fromisoformat(value)
-    offset = parsed.strftime("%z")
-    return f"{parsed:%Y-%m-%d %H:%M} {offset[:3]}:{offset[3:]}"
-
-
-def day(value):
-    return value or ""
 
 
 # --- Styles -------------------------------------------------------------------------------------
@@ -181,29 +172,6 @@ def _facts(pairs, styles, width):
 # --- The document -------------------------------------------------------------------------------
 
 
-def _replaces_text(release):
-    replaced = release.get("replaces") or []
-    if not replaced:
-        return "This is the first version of this report."
-    names = ", ".join(replaced)
-    if release["kind"] == Kind.FINAL:
-        return f"This final report replaces the preliminary {_versions(replaced)} {names}."
-    return f"This version replaces {names}."
-
-
-def _versions(replaced):
-    return "versions" if len(replaced) > 1 else "version"
-
-
-def _tests(content, state):
-    return [
-        (specimen["code"], test)
-        for specimen in content["specimens"]
-        for test in specimen["tests"]
-        if test["state"] == state
-    ]
-
-
 def _story(content, release, styles, width):
     story = []
     lab = content["laboratory"]
@@ -218,9 +186,13 @@ def _story(content, release, styles, width):
     story.append(
         Paragraph(markup(f"{KIND_TITLES[release['kind']]} {release['code']}"), styles["title"])
     )
-    story.append(Paragraph(markup(_replaces_text(release)), styles["body"]))
-    pending = _tests(content, "pending")
-    reviewed = _tests(content, "reviewed")
+    story.append(
+        Paragraph(
+            markup(replaces_text(release["kind"], release.get("replaces") or [])), styles["body"]
+        )
+    )
+    pending = tests_in(content, "pending")
+    reviewed = tests_in(content, "reviewed")
     if release["kind"] == Kind.PRELIMINARY:
         story.append(
             Paragraph(
@@ -262,7 +234,7 @@ def _story(content, release, styles, width):
                 ("Owner", content["owner"]),
                 ("Purpose of testing", accession["purpose"]),
                 ("Priority", accession["priority"]),
-                ("Collected", day(accession["collected_on"])),
+                ("Collected", accession["collected_on"]),
                 ("Received", moment(accession["received_at"])),
             ],
             styles,
@@ -273,7 +245,7 @@ def _story(content, release, styles, width):
     premises = content.get("premises")
     if premises:
         story.append(Paragraph("Collection premises", styles["h2"]))
-        mark = f" ({DEMO_NUMBERS})" if premises["demonstration"] else ""
+        mark = f" ({NUMBERS_DEMO})" if premises["demonstration"] else ""
         story.append(
             _facts(
                 [
@@ -325,9 +297,9 @@ def _story(content, release, styles, width):
             + [
                 (
                     specimen["code"],
-                    _animal_name(animals.get(specimen["animal"])),
+                    animal_name(animals.get(specimen["animal"])),
                     specimen["type"],
-                    day(specimen["collected_on"]),
+                    specimen["collected_on"],
                     moment(specimen["received_at"]),
                     specimen["decision_label"],
                 )
@@ -366,7 +338,7 @@ def _story(content, release, styles, width):
     for specimen in content["specimens"]:
         if not specimen["tests"]:
             continue
-        animal = _animal_name(animals.get(specimen["animal"]))
+        animal = animal_name(animals.get(specimen["animal"]))
         story.append(
             Paragraph(
                 markup(f"Specimen {specimen['code']} · {specimen['type']} · {animal}"),
@@ -398,7 +370,7 @@ def _story(content, release, styles, width):
         Paragraph(
             markup(
                 f"Tests reported as reviewed: {len(reviewed)}. Tests pending: {len(pending)}. "
-                f"Tests cancelled: {len(_tests(content, 'cancelled'))}."
+                f"Tests cancelled: {len(tests_in(content, 'cancelled'))}."
             ),
             styles["small"],
         )
@@ -413,12 +385,6 @@ def _story(content, release, styles, width):
     return story
 
 
-def _animal_name(animal):
-    if animal is None:
-        return ""
-    return " ".join(part for part in (animal["number"], animal["name"]) if part)
-
-
 def _test(test, styles, width):
     title = Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])
     if test["state"] != "reviewed":
@@ -428,7 +394,7 @@ def _test(test, styles, width):
     for line in test["lines"]:
         value = line["value"]
         if line.get("demo"):
-            value = f"{value} ({DEMO_VALUE})"
+            value = f"{value} ({VALUE_DEMO})"
         rows.append(
             (
                 f"{line['name']} ({line['code']})",

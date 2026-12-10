@@ -1,0 +1,105 @@
+{% load ui %}{% comment %}
+A version's frozen copy as it reads on a page, in the PDF's order: the laboratory, the accession,
+the submitter and the owner, the collection premises, the animals, the specimens, the rejected
+specimens, the deviation statements, each specimen's tests (a reviewed one with each line's value,
+unit, reference interval, flag and note, its comment and who reviewed it; a pending or cancelled
+one named) and the tests pending. Context: report (reports.display.shown of the copy), id_prefix
+(heading ids, unique on the page). Values, limits and numbers from the demonstration seed are
+marked.
+{% endcomment %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-lab-heading">
+  <h2 class="h6" id="{{ id_prefix }}-lab-heading">Laboratory</h2>
+  <p class="mb-0"><strong>{{ report.laboratory.name }}</strong></p>
+  {% for line in report.laboratory.address %}<p class="mb-0">{{ line }}</p>{% endfor %}
+  {% if report.laboratory.phone or report.laboratory.email %}<p class="mb-0 vr-muted">{{ report.laboratory.phone }}{% if report.laboratory.phone and report.laboratory.email %} · {% endif %}{{ report.laboratory.email }}</p>{% endif %}
+</section>
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-accession-heading">
+  <h2 class="h6" id="{{ id_prefix }}-accession-heading">Accession</h2>
+  <dl class="vr-facts mb-0">
+    {% fact label="Accession number" %}<span class="vr-id">{{ report.accession.number }}</span>{% endfact %}
+    {% fact label="Client's reference" value=report.accession.client_reference %}
+    {% fact label="Submitter" value=report.submitter.organization %}
+    {% fact label="Submitting site" value=report.submitter.site %}
+    {% fact label="Submitting veterinarian" %}{% if report.submitter.veterinarian %}{{ report.submitter.veterinarian }}{% if report.submitter.licence %} <span class="vr-muted">(licence or accreditation {{ report.submitter.licence }})</span>{% endif %}{% endif %}{% endfact %}
+    {% fact label="Owner" value=report.owner %}
+    {% fact label="Purpose of testing" value=report.accession.purpose %}
+    {% fact label="Priority" value=report.accession.priority %}
+    {% fact label="Collected" value=report.accession.collected_on %}
+    {% fact label="Received" value=report.accession.received %}
+  </dl>
+</section>
+{% if report.premises %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-premises-heading">
+  <h2 class="h6" id="{{ id_prefix }}-premises-heading">Collection premises</h2>
+  <dl class="vr-facts mb-0">
+    {% fact label="Premises" value=report.premises.site_name %}
+    {% fact label="Premises identification number" %}{% if report.premises.premises_number %}<span class="vr-id">{{ report.premises.premises_number }}</span>{% if report.premises.demonstration %} <span class="vr-muted">(demonstration values)</span>{% endif %}{% endif %}{% endfact %}
+    {% fact label="Location identifier" %}{% if report.premises.location_identifier %}<span class="vr-id">{{ report.premises.location_identifier }}</span>{% if report.premises.demonstration %} <span class="vr-muted">(demonstration values)</span>{% endif %}{% endif %}{% endfact %}
+  </dl>
+</section>
+{% endif %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-animals-heading">
+  <h2 class="h6" id="{{ id_prefix }}-animals-heading">Animals</h2>
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-animals-heading">
+    <thead><tr><th scope="col">Animal</th><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th></tr></thead>
+    <tbody>
+      {% for animal in report.animals %}
+      <tr><th scope="row"><span class="vr-id">{{ animal.number }}</span></th><td>{{ animal.name|default:"—" }}</td><td>{{ animal.species }}</td><td>{{ animal.breed|default:"Not given" }}</td><td>{{ animal.sex }}</td><td>{{ animal.age|default:"Not known" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-specimens-heading">
+  <h2 class="h6" id="{{ id_prefix }}-specimens-heading">Specimens</h2>
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-specimens-heading">
+    <thead><tr><th scope="col">Specimen</th><th scope="col">Animal</th><th scope="col">Type</th><th scope="col">Collected</th><th scope="col">Received</th><th scope="col">Decision on receipt</th></tr></thead>
+    <tbody>
+      {% for specimen in report.specimens %}
+      <tr><th scope="row"><span class="vr-id">{{ specimen.code }}</span></th><td>{{ specimen.animal_name }}</td><td>{{ specimen.type }}</td><td class="vr-nowrap">{{ specimen.collected_on }}</td><td class="vr-nowrap">{{ specimen.received }}</td><td>{{ specimen.decision_label }}{% if specimen.rejection_reason %}: {{ specimen.rejection_reason }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% if report.rejected %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-rejected-heading">
+  <h2 class="h6" id="{{ id_prefix }}-rejected-heading">Rejected specimens: not tested</h2>
+  <ul class="mb-0">{% for specimen in report.rejected %}<li><span class="vr-id">{{ specimen.code }}</span>: {{ specimen.rejection_reason }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if report.deviations %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-deviations-heading">
+  <h2 class="h6" id="{{ id_prefix }}-deviations-heading">Deviations on receipt</h2>
+  <ul class="mb-0">{% for specimen in report.deviations %}<li><span class="vr-id">{{ specimen.code }}</span>: {{ specimen.statement|linebreaksbr }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-results-heading">
+  <h2 class="h6" id="{{ id_prefix }}-results-heading">Results</h2>
+  {% if not report.has_tests %}<p class="vr-muted mb-0">No tests were ordered.</p>{% endif %}
+  {% for specimen in report.specimens %}{% if specimen.tests %}
+  <h3 class="h6 mt-3">Specimen <span class="vr-id">{{ specimen.code }}</span> <span class="vr-muted">· {{ specimen.type }} · {{ specimen.animal_name }}</span></h3>
+  {% for test in specimen.tests %}
+  <div class="mb-3">
+    <p class="mb-1"><strong>{{ test.name }}</strong> <span class="vr-id vr-muted">{{ test.code }}</span>
+      {% if test.state == "reviewed" %}{% status label="Reviewed" tone="success" plain=True %}{% elif test.state == "pending" %}{% status label="Pending" tone="hold" plain=True %}{% else %}{% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</p>
+    {% if test.state == "reviewed" %}
+    <div class="vr-table-wrap"><table class="table vr-table mb-1" aria-label="{{ test.name }} ({{ test.code }}) on {{ specimen.code }}">
+      <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Unit</th><th scope="col">Reference interval</th><th scope="col">Flag</th></tr></thead>
+      <tbody>
+        {% for line in test.lines %}
+        <tr><th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th><td>{{ line.shown }}{% if line.note %}<div class="vr-muted small">{{ line.note }}</div>{% endif %}</td><td>{{ line.unit }}</td><td>{{ line.interval|default:"—" }}</td><td>{% if line.flag %}{% status label=line.flag tone="warning" plain=True %}{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
+    <p class="vr-muted small mb-0">Reviewed by {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}{% endfor %}
+</section>
+{% if report.pending %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-pending-heading">
+  <h2 class="h6" id="{{ id_prefix }}-pending-heading">Tests pending</h2>
+  <ul class="mb-0">{% for code, test in report.pending %}<li>{{ test.name }} <span class="vr-id vr-muted">{{ test.code }}</span> on <span class="vr-id">{{ code }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
