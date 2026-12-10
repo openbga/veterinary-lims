@@ -3,7 +3,7 @@
   "routes": [
     "results:review"
   ],
-  "title": "Review results",
+  "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
   "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
   "tasks": [
