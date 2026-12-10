@@ -20,6 +20,7 @@ from accounts.models import User
 from animals.models import Animal, AnimalIdentifier, Breed, Species
 from clients.models import ClientContact, ClientSite
 
+from .dashboard_seed import seed_dashboard
 from .days import laboratory_date
 from .derived_seed import seed_derived_specimens
 from .models import Accession
@@ -223,6 +224,8 @@ def seed_records(ctx):
     named = {"first": first, "stat": stat, "herd": herd, "survey": survey, "kept": kept}
     seed_specimens(ctx, named)  # the specimens item
     seed_orders(ctx, named)  # the order tests item
+    # The dashboards item: what its client services figures count.
+    seed_dashboard(ctx, receive=_receipt, animal=_animal, site=_site, hospital=hospital)
     # What later seeds (labels) use by identity, not by looking it up again.
     ctx.created["accessions"] = {"first": first, "stat": stat, "herd": herd, "kept": kept}
     seed_derived_specimens(ctx, survey)

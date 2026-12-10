@@ -105,6 +105,7 @@ STAFF_NAV = (
             "labels:accession",
         ),
     ),
+    NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),
     NavItem(
         "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
     ),
@@ -320,7 +321,15 @@ STAFF_SECTIONS = (
     (
         "desk",
         "Accessioning",
-        ("accessions", "worklists", "result-entry", "external-identifiers", "scan", "turnaround"),
+        (
+            "accessions",
+            "specimens",
+            "worklists",
+            "result-entry",
+            "external-identifiers",
+            "scan",
+            "turnaround",
+        ),
     ),
     (
         "reference",

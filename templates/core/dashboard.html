@@ -8,7 +8,7 @@ counted_at, turnaround (turnaround.selectors.section_deadlines) and recent_clien
 dashboard does not show Recently added organizations).
 {% endcomment %}
 {% block page_dateline %}{% include "includes/dateline.html" %}{% endblock %}
-{% block page_meta %}<p class="vr-dateline vr-dashboard-counted">{% icon name="clock" %}<span>Counted at <time datetime="{{ counted_at|date:'c' }}">{{ counted_at|date:"H:i" }}</time></span></p>{% endblock %}
+{% block page_meta %}<p class="vr-dateline vr-dashboard-counted">{% icon name="clock-history" %}<span>Counted at <time datetime="{{ counted_at|date:'c' }}">{{ counted_at|date:"H:i" }}</time></span></p>{% endblock %}
 {% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
 {% block content %}
 {% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
@@ -19,7 +19,7 @@ dashboard does not show Recently added organizations).
     {% panel title=group.title heading_id="group-"|add:group.key flush=True %}
       {% fill actions %}{% if forloop.first %}<button type="button" class="btn btn-link vr-btn-icon" data-bs-toggle="offcanvas" data-bs-target="#queue-definitions" aria-controls="queue-definitions" aria-expanded="false" title="Queue definitions" aria-label="Queue definitions">{% icon name="info-circle" %}</button>{% endif %}{% endfill %}
       <div class="vr-dashboard-queues">
-        {% if group.clear %}<p class="vr-form-note vr-dashboard-clear" role="status">{% icon name="check-circle" %}{{ group.empty }}</p>{% endif %}
+        {% if group.clear %}<p class="vr-form-note vr-dashboard-clear" role="status">{% icon name="check-circle-fill" %}{{ group.empty }}</p>{% endif %}
         <ul class="vr-queue-list" aria-label="{{ group.title }} figures">
           {% for figure in group.figures %}
           <li class="vr-figure" data-figure="{{ figure.key }}">

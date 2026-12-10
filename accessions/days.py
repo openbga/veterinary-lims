@@ -2,6 +2,7 @@
 after the day of receipt, a day that has not come yet) is read in the laboratory's time zone
 (settings.TIME_ZONE), named explicitly, never in whatever zone the thread has active."""
 
+import datetime
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -19,3 +20,18 @@ def laboratory_date(moment):
 
 def laboratory_today():
     return laboratory_date(timezone.now())
+
+
+def day_start(day):
+    """The instant the laboratory's day `day` (a date) begins."""
+    return datetime.datetime.combine(day, datetime.time(), tzinfo=laboratory_zone())
+
+
+def within_days(queryset, path, first=None, last=None):
+    """`queryset` narrowed to rows whose instant at `path` falls on the laboratory's days from
+    `first` to `last` (dates, either None), whatever zone the request has active."""
+    if first:
+        queryset = queryset.filter(**{f"{path}__gte": day_start(first)})
+    if last:
+        queryset = queryset.filter(**{f"{path}__lt": day_start(last + datetime.timedelta(days=1))})
+    return queryset

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Received specimens with their receipt decisions, newest received first (accessions.specimen_list).
+Context (core.lists.list_response): page_obj (Specimen, with its accession, animal, type and
+rejection reason), filter_form (SpecimenFilter), q, sort, per_page, active_filters and the
+toolbar context (inline, more, more_open, active, placeholder).
+{% endcomment %}
+{% block content %}
+{% panel title="Specimens" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter specimens" grid="accessions.specimen" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="specimens" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No specimens are hidden by an invalid filter." no_results_title="No specimens match these filters" empty_title="No specimens yet" empty_body="Specimens are recorded on an accession's page when it is received." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="accessions.specimen" data-vr-grid-version="1" aria-label="Specimens">
+      <thead>
+        <tr>
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" locked=True %}
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" %}
+          {% sort_header label="Animal" asc="animal" desc="-animal" col="animal" %}
+          {% sort_header label="Specimen type" asc="type" desc="-type" col="type" priority="low" %}
+          {% sort_header label="Received" asc="received" desc="-received" col="received" %}
+          {% sort_header label="Decision" asc="decision" desc="-decision" col="decision" %}
+          {% sort_header label="Decided" asc="decided" desc="-decided" col="decided" priority="low" %}
+          {% sort_header label="Reason for rejecting" asc="reason" desc="-reason" col="reason" priority="low" %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for specimen in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}</a></th>
+          <td><a class="vr-id" href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% if specimen.accession.status == "cancelled" %} {% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</td>
+          <td><span class="vr-id">{{ specimen.subject.animal.number }}</span> {{ specimen.subject.animal.name }}</td>
+          <td>{{ specimen.specimen_type.name }}</td>
+          <td class="vr-nowrap"><time datetime="{{ specimen.accession.received_at|date:'c' }}">{{ specimen.accession.received_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{% include "accessions/_decision.html" with plain=True %}{% if specimen.decision == "deviation" and not specimen.client_consulted %}<small class="d-block vr-muted">Client not consulted</small>{% endif %}</td>
+          <td class="vr-nowrap">{% if specimen.decided_at %}<time datetime="{{ specimen.decided_at|date:'c' }}">{{ specimen.decided_at|date:"Y-m-d H:i" }}</time>{% else %}—{% endif %}</td>
+          <td>{{ specimen.rejection_reason.label|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
