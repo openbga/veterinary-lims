@@ -20,7 +20,12 @@ from accessions.specimen_models import RejectionReason, Specimen
 from accessions.specimens import add_specimen, create_rejection_reason
 from core.audit import record_event
 
-from ..migration_helpers import BEFORE_FIELDS, current_receipt_columns, subject_at_specimen_schema
+from ..migration_helpers import (
+    BEFORE_FIELDS,
+    current_receipt_columns,
+    specimen_at_specimen_schema,
+    subject_at_specimen_schema,
+)
 
 WAIT = 15
 BEFORE = ("accessions", "0002_accession_database_rules")
@@ -213,14 +218,7 @@ def specimen_schema():
 def prepare_specimen_writer(rex, cs, serum):
     def prepare():
         subject = subject_at_specimen_schema(cs, rex)
-        return lambda: add_specimen(
-            actor=cs,
-            accession_id=subject.accession_id,
-            subject=subject.pk,
-            specimen_type=serum.pk,
-            type_shown=serum.name,
-            coolant_state="cold",
-        )
+        return lambda: specimen_at_specimen_schema(cs, subject, serum)
 
     return prepare
 

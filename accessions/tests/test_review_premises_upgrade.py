@@ -13,7 +13,7 @@ from django.utils import timezone
 from accessions.models import Accession, AccessionCounter
 from accessions.selectors import collection_premises
 from accessions.specimen_models import RejectionReason, Specimen
-from accessions.specimens import add_specimen, create_rejection_reason
+from accessions.specimens import create_rejection_reason
 from accounts.models import User
 from catalog.models import SpecimenType
 from clients.models import Client, ClientSite
@@ -23,6 +23,7 @@ from core.audit import record_event
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+from .migration_helpers import specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
@@ -30,6 +31,7 @@ CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
 ACCESSIONS_BEFORE = ("accessions", "0006_ordered_test_database_rules")
 ACCESSIONS_FIELD = ("accessions", "0020_accession_collection_premises")
 ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
+ACCESSIONS_DERIVED = ("accessions", "0030_derived_specimens")  # the derived specimens item
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -248,7 +250,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     stored_sites = rows(ClientSite, AuditEvent)
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
-    assert applied_migrations() == before - {ACCESSIONS_RULE, ACCESSIONS_FIELD}
+    assert applied_migrations() == before - {ACCESSIONS_DERIVED, ACCESSIONS_RULE, ACCESSIONS_FIELD}
     assert CLIENTS_PREMISES in applied_migrations()
     assert accession_schema() == (False, False)
     assert rows(ClientSite, AuditEvent) == stored_sites
@@ -283,14 +285,8 @@ def test_predecessor_threaded_refusal_still_reaches_the_specimen_guard(
             serum = SpecimenType.objects.create(code="SERUM", name="Serum", coolant="cold_packs")
 
             def writer():
-                return add_specimen(
-                    actor=cs,
-                    accession_id=subject.accession_id,
-                    subject=subject.pk,
-                    specimen_type=serum.pk,
-                    type_shown=serum.name,
-                    coolant_state="cold",
-                )
+                # Written with 0004's columns: today's service writes the derived item's too.
+                return specimen_at_specimen_schema(cs, subject, serum)
 
             return writer
 
@@ -317,10 +313,15 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     start = applied_migrations()
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
-    assert start - applied_migrations() == {ACCESSIONS_RULE}
+    assert start - applied_migrations() == {ACCESSIONS_DERIVED, ACCESSIONS_RULE}
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
-    assert start - applied_migrations() == {ACCESSIONS_RULE, ACCESSIONS_FIELD, CLIENTS_PREMISES}
+    assert start - applied_migrations() == {
+        ACCESSIONS_DERIVED,
+        ACCESSIONS_RULE,
+        ACCESSIONS_FIELD,
+        CLIENTS_PREMISES,
+    }
     migrate()
     assert accession_schema() == (True, True)
     assert applied_migrations() == start

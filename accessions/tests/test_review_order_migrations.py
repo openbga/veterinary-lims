@@ -154,11 +154,13 @@ def demo_environment(monkeypatch):
 @pytest.fixture
 def order_release_seed(monkeypatch):
     # This upgrade exercises the seed shipped with specimens and ordered tests (rule 26: without
-    # the later turnaround and results items).
+    # the later turnaround and results items, nor the external identifiers and labels items,
+    # whose seeds read specimens with the derived specimens item's columns).
+    later = ("external_ids", "labels", "turnaround", "results")
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
+        tuple(app for app in seeding.SEED_APPS if app not in later),
     )
 
 

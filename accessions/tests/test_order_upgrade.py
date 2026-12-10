@@ -7,7 +7,6 @@ an empty database reverses cleanly and upgrades again."""
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from unittest.mock import patch
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
@@ -18,7 +17,6 @@ from django.utils import timezone
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import RejectionReason, Specimen
-from accessions.specimens import add_specimen
 from core.models import AuditEvent
 
 from .migration_helpers import BEFORE_FIELDS, subject_at_specimen_schema
@@ -96,7 +94,7 @@ def historical_specimen(rex, cs, serum):
             specimen_type_id=serum.pk,
             created_by_id=cs.pk,
             sequence=1,
-            code=f"{accession.number}-1",
+            code=f"{subject.accession.number}-1",
             coolant_state="cold",
             decision="accepted",
             decided_at=timezone.now(),
@@ -107,33 +105,19 @@ def historical_specimen(rex, cs, serum):
 
 
 @pytest.fixture
-def record_specimen(rex, cs, serum):
-    """Receive an accession and record an accepted specimen on it, in the caller's transaction;
-    needs no accession fixture, so the database starts empty."""
+def record_an_order(historical_specimen, cs, chem):
+    """The same, and an order of a test on the specimen, written with that release's columns
+    in the caller's transaction (today's services read the columns of later releases)."""
 
     def record():
-        subject = subject_at_specimen_schema(cs, rex)
-        return add_specimen(
-            actor=cs,
-            accession_id=subject.accession_id,
-            subject=subject.pk,
-            specimen_type=serum.pk,
-            type_shown=serum.name,
-            coolant_state="cold",
-            decision="accepted",
+        specimen = historical_specimen()
+        OrderedTest.objects.create(
+            accession_id=specimen.accession_id,
+            specimen_id=specimen.pk,
+            test=chem,
+            test_revision=chem.current_revision,
+            ordered_by=cs,
         )
-
-    with patch.object(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS)):
-        yield record
-
-
-@pytest.fixture
-def record_an_order(record_specimen, cs, chem):
-    """The same, and an order of a test on the specimen."""
-
-    def record():
-        specimen = record_specimen()
-        place(cs, specimen, chem)
         return specimen
 
     return record

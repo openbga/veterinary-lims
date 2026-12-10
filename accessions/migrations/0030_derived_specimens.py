@@ -147,7 +147,7 @@ $$;
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("accessions", "0006_ordered_test_database_rules"),
+        ("accessions", "0021_collection_premises_rules"),
     ]
 
     operations = [

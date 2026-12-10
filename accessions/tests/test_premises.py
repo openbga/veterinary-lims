@@ -1298,7 +1298,7 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
-    assert applied()[-1] == "0021_collection_premises_rules"
+    assert applied()[-1] == "0030_derived_specimens"  # the derived specimens item's leaf
     assert has_trigger() and has_column()
 
 
