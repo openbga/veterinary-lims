@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One panel: its details, the tests it orders, its revisions and its history. Context
+(catalog.panel_views.panel_detail, drawn from one reading): panel (with its current revision),
+species (a list; no species means every species), tests (by name, each with its section and
+held_back: why it takes no new order, or ""), refused (what follows for the panel's orders),
+revisions (newest first, each with created_by), can_keep_catalog, retired_notice, history (entries
+of the panel's changes, oldest first: title, at, actor, reason, changes), list_url.
+{% endcomment %}
+{% block title %}{{ panel.name }} · Panels · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Panels" section_url=list_url current=panel.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if panel.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ panel.code }}</span></li>
+  {% if panel.current_revision %}<li>Revision {{ panel.current_revision.number }} in force</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:panel-edit' panel.pk %}">Edit panel</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not panel.is_active %}
+{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Panel" heading_id="panel-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=panel.name %}
+      {% fact label="Code" class="vr-id" value=panel.code %}
+      {% fact label="Status" %}{% if panel.is_active %}Active{% else %}Retired{% endif %}{% endfact %}
+      {% fact label="Offered for species" wide=True %}{% for item in species %}{{ item.common_name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Tests it orders" heading_id="tests-heading" count=tests|length table=True class="mb-3" %}
+  <p class="vr-muted small">Ordering the panel on a specimen orders each of these tests at once, every one or none.</p>
+  {% list_results items=tests empty_title="No tests" empty_body="A panel orders at least one test." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="tests-heading">
+      <thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Section</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for test in tests %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>{% if test.held_back %}<div class="small">{% status label="Takes no new order" tone="warning" plain=True %} {{ test.held_back }}: {{ refused }}.</div>{% endif %}</th>
+          <td class="vr-id">{{ test.code }}</td>
+          <td>{{ test.section.name }}</td>
+          <td>{% if test.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% panel title="Revisions" heading_id="revisions-heading" count=revisions|length table=True class="mb-3" %}
+  <p class="vr-muted small">Each saved change to the panel's name, tests or species is kept as a revision. An order placed from the panel keeps the revision in force then.</p>
+  {% list_results items=revisions empty_title="No revisions" empty_body="A revision is kept each time the panel's name, tests or species are saved." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="revisions-heading">
+      <thead><tr><th scope="col">Revision</th><th scope="col">Made</th><th scope="col">By</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+        {% for revision in revisions %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:panel-revision' panel.pk revision.number %}">Revision {{ revision.number }}</a>{% if revision.pk == panel.current_revision_id %} {% status label="In force" tone="success" plain=True %}{% endif %}</th>
+          <td class="vr-nowrap">{{ revision.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ revision.created_by.get_full_name|default:revision.created_by.username }}</td>
+          <td>{{ revision.reason|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this panel are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=panel.name %}{% endblock %}

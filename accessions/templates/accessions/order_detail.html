@@ -5,7 +5,7 @@ One order: the test as its frozen revision describes it, with the result lines (
 revision lists in print order, the specimen and animal it is on, priority, who asked, the reason
 for ordering outside the catalog's rule, its status and cancellation, and its history. Context
 (accessions.order_views.order_detail, drawn from one reading): order (with its accession,
-specimen, test, revision and accounts), components (catalog.revisions.RevisionComponent),
+specimen, test, revision, panel revision and accounts), components (catalog.revisions.RevisionComponent),
 accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_notice, history.
 {% endcomment %}
 {% block title %}{{ order.test_code }} on {{ order.specimen.display_code }} · Accessions · OpenBGA Veterinary LIMS{% endblock %}
@@ -42,6 +42,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
         {% else %}No target{% endif %}
       {% endfact %}
       {% endif %}
+      {% fact label="Panel" %}{% if order.panel_revision_id %}<a href="{% url 'catalog:panel-revision' order.panel_revision.panel_id order.panel_revision.number %}">{{ order.panel_name }}</a> <span class="vr-id vr-muted">{{ order.panel_code }}</span>{% else %}Ordered on its own{% endif %}{% endfact %}
       {% fact label="Test revision ordered" %}<a href="{% url 'catalog:test-revision' order.test_id order.test_revision.number %}">Revision {{ order.test_revision.number }}</a>{% endfact %}
       {% fact label="Section" value=order.test.section.name %}
       {% fact label="Status" %}{% include "accessions/_order_status.html" with plain=True %}{% endfact %}

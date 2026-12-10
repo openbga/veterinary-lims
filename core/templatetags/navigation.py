@@ -99,6 +99,7 @@ STAFF_NAV = (
             "accessions:derived-add",
             "accessions:derived-correct",
             "accessions:order-add",
+            "accessions:order-panel",
             "accessions:order-detail",
             "accessions:order-cancel",
             "labels:accession",
@@ -198,6 +199,18 @@ STAFF_NAV = (
             "catalog:test-revision",
             "catalog:component-create",
             "catalog:component-edit",
+        ),
+    ),
+    NavItem(
+        "panels",
+        "Panels",
+        "catalog:panel-list",
+        "collection",
+        (
+            "catalog:panel-create",
+            "catalog:panel-detail",
+            "catalog:panel-edit",
+            "catalog:panel-revision",
         ),
     ),
     NavItem(
@@ -318,6 +331,7 @@ STAFF_SECTIONS = (
             "specimen-types",
             "units",
             "tests",
+            "panels",
             "choice-lists",
             "code-maps",
             "reference-intervals",
@@ -353,6 +367,7 @@ STAFF_MENU_ROLES = {
     "specimen-types": ROLES,
     "units": ROLES,
     "tests": ROLES,
+    "panels": ROLES,
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,

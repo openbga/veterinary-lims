@@ -1,0 +1,2 @@
+{% comment %}One choice of a radio or checkbox list with lines shown under it: input_option.html, then the label's `lines` (core.forms.Described: each with text and an optional note). Set as a widget's option_template_name on the instance, so that the widget keeps its own type.{% endcomment %}{% include "django/forms/widgets/input_option.html" %}{% if widget.label.lines %}
+<ul class="small mb-2">{% for line in widget.label.lines %}<li>{{ line.text }}{% if line.note %} <span class="vr-muted">{{ line.note }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}

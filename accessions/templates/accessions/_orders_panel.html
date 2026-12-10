@@ -4,11 +4,12 @@ accession's page), test, priority, who asked, whether it was ordered outside the
 and its status. Context (accessions.order_views.order_panel or specimen_order_panel, in the page's
 reading): orders, can_order, can_cancel_orders; on the accession's page accession and
 orderable_specimens (each specimen that may take tests gets an Order tests link); on a specimen's
-page specimen. on_specimen is truthy on a specimen's page.
+page specimen, with Order tests and Order a panel links. on_specimen is truthy on a specimen's
+page. An order placed from a panel shows the panel's code as its revision froze it.
 {% endcomment %}
-{% if can_order and on_specimen %}{% url 'accessions:order-add' specimen.pk as add_url %}{% endif %}
+{% if can_order and on_specimen %}{% url 'accessions:order-add' specimen.pk as add_url %}{% url 'accessions:order-panel' specimen.pk as panel_url %}{% endif %}
 {% panel title="Orders" heading_id="orders-heading" count=orders|length table=True class="mb-3" %}
-  {% fill actions %}{% if add_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Order tests</a>{% endif %}{% endfill %}
+  {% fill actions %}{% if add_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Order tests</a>{% endif %}{% if panel_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ panel_url }}">{% icon name="plus-lg" %}Order a panel</a>{% endif %}{% endfill %}
   {% if not on_specimen and can_order and orderable_specimens %}
   <div class="d-flex flex-wrap gap-2" role="group" aria-label="Order tests on a specimen">
     {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id vr-id-wrap">{{ candidate.display_code }}</span></a>{% endfor %}
@@ -22,7 +23,7 @@ page specimen. on_specimen is truthy on a specimen's page.
       <tbody>
         {% for order in orders %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</th>
           {% if not on_specimen %}<td><span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
           <td>{% if order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>

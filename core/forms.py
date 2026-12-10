@@ -38,6 +38,18 @@ class GroupedForm:
         return out
 
 
+class Described(str):
+    """A choice's label with lines shown under it (`lines`: dicts of text and an optional note),
+    drawn by templates/django/forms/widgets/described_option.html: set that as the widget's
+    option_template_name on the instance, so the widget keeps its own type (accounts.kept reads
+    it)."""
+
+    def __new__(cls, text, lines=()):
+        label = super().__new__(cls, text)
+        label.lines = list(lines)
+        return label
+
+
 class StaffChoiceField(forms.ModelChoiceField):
     """Active laboratory accounts; a client portal account is never offered."""
 
