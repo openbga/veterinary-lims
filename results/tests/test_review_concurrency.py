@@ -273,9 +273,9 @@ def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
         grant_review(make_user("r1", "pathologist")),
         grant_review(make_user("r2", "supervisor")),
     ]
-    for _ in range(2):
+    for _ in range(4):
         accession = receive(animals=[rex])
-        for _ in range(3):
+        for _ in range(4):
             specimen = add_specimen(
                 actor=cs,
                 accession_id=accession.pk,
@@ -296,6 +296,7 @@ def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
         return rng.choice(rows) if rows else None
 
     def one(kind, rng):
+        """One operation of `kind`; False when there was nothing to do it on."""
         if kind == "enter":
             found = pick(("ordered", "in_progress", "complete"), rng)
             if found is not None:
@@ -333,13 +334,14 @@ def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
                     decision,
                     RETURN_WHY if decision == "returned" else "",
                 )()
+        return found is not None
 
     def worker(seed, kinds):
         rng = random.Random(seed)
         while time.monotonic() < stop:
             kind = rng.choice(kinds)
             try:
-                one(kind, rng)
+                ran = one(kind, rng)
             except ValidationError, PermissionDenied:
                 outcome = "refused"
             except OperationalError as error:
@@ -353,9 +355,9 @@ def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
                     counts["errors"].append(repr(error))
                 continue
             else:
-                outcome = "done"
+                outcome = "done" if ran else "idle"
             with lock:
-                counts[outcome] += 1
+                counts[outcome] = counts.get(outcome, 0) + 1
                 if outcome == "done":
                     counts["by_kind"][kind] = counts["by_kind"].get(kind, 0) + 1
 
@@ -374,6 +376,7 @@ def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
     print(f"review stress {seconds:g}s: {counts}")  # shown with -rP, for the handoff's counts
     assert counts["deadlocks"] == 0, counts
     assert counts["errors"] == [], counts
+    assert all(counts["by_kind"].get(kind, 0) > 0 for kind in ("accept", "return")), counts
     # Every reviewed order is reviewed by a review that accepts it, by nobody who entered a value.
     from results.selectors import value_authors
 

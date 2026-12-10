@@ -11,8 +11,8 @@ import json
 from datetime import timedelta
 
 import pytest
+from django.db.models.functions import Now
 from django.urls import reverse
-from django.utils import timezone
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.test_premises_kept_typing import kept_token
@@ -34,11 +34,13 @@ def done(order, complete_order_of):
 
 
 def end_session_and_keep(client, user, token, values):
-    """The session passes its inactivity limit (its last activity moved well before it, by the
-    clock the server reads, since the fixtures before take a few seconds); the page sends what was
-    typed to the keep address, as static/js/session.js does once it learns that."""
+    """The session passes its inactivity limit (its last activity moved well before it: the
+    fixtures before take a few seconds); the page sends what was typed to the keep address, as
+    static/js/session.js does once it learns that."""
     open_rows = AccountSession.objects.filter(user=user, ended_at__isnull=True)
-    assert open_rows.update(last_active_at=timezone.now() - INACTIVITY - timedelta(minutes=5)) == 1
+    # By the database's clock, which the limit is measured by (the test clock may be patched).
+    moved = open_rows.update(last_active_at=Now() - INACTIVITY - timedelta(minutes=5))
+    assert moved == 1
     assert client.get(reverse("dashboard")).status_code == 302  # the limit ends it: to sign in
     assert AccountSession.objects.filter(user=user).latest("pk").ended_at is not None
     answer = client.post(
