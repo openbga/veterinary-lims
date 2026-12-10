@@ -9,6 +9,8 @@
 - value_authors(order): the accounts that entered or changed any value of an order (every
   ResultRevision's author, the first entries included; writing the comment is not a value).
 - result_counts(queryset): orders with `entered_count`, the lines that have a result.
+- entry_progress(queryset): result_counts plus `line_count` and `is_ready` (Ready to complete);
+  filter_progress(queryset, progress) narrows it to not started, partly entered or ready.
 - accession_results(accession): every order of an accession with its lines, as order_results.
 
 These read; they check no role. The caller has checked the reader (accounts.roles.require_staff
@@ -17,9 +19,21 @@ on staff pages). No portal page reads results in this item.
 
 from typing import NamedTuple
 
-from django.db.models import Count, IntegerField, OuterRef, Subquery
+from django.db.models import (
+    BooleanField,
+    Count,
+    ExpressionWrapper,
+    F,
+    Func,
+    IntegerField,
+    OuterRef,
+    Q,
+    Subquery,
+)
+from django.db.models.fields.json import KeyTransform
 from django.db.models.functions import Coalesce
 
+from accessions.order_models import OrderStatus
 from accessions.order_selectors import accession_orders
 from catalog.revisions import revision_components
 from core.models import AuditEvent
@@ -118,6 +132,41 @@ def result_counts(queryset):
     return queryset.annotate(
         entered_count=Coalesce(Subquery(entered, output_field=IntegerField()), 0)
     )
+
+
+# An order is ready to complete when it is in progress and every line its test revision froze has a
+# result: the worklist's pill, its Mark complete button, its filter and its count chip.
+READY = Q(status=OrderStatus.IN_PROGRESS, entered_count__gte=F("line_count"))
+
+
+def entry_progress(queryset):
+    """result_counts(queryset) with `line_count`, the lines the order's test revision froze (the
+    length of its components, as revision_components reads them), and `is_ready`."""
+    return (
+        result_counts(queryset)
+        .annotate(
+            line_count=Func(
+                KeyTransform("components", "test_revision__content"),
+                function="jsonb_array_length",
+                output_field=IntegerField(),
+            )
+        )
+        .annotate(is_ready=ExpressionWrapper(READY, output_field=BooleanField()))
+    )
+
+
+def filter_progress(queryset, progress):
+    """Narrow an entry_progress queryset: "none" (no line has a result), "some" (some have, not yet
+    ready to complete), "ready" (ready to complete) or "" (all)."""
+    if progress == "none":
+        return queryset.filter(entered_count=0)
+    if progress == "some":
+        return queryset.filter(entered_count__gt=0).exclude(READY)
+    if progress == "ready":
+        return queryset.filter(READY)
+    if not progress:
+        return queryset
+    raise ValueError("Choose how many lines are entered from the list.")
 
 
 class HistoryEntry(NamedTuple):

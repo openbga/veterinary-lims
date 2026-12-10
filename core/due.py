@@ -32,3 +32,10 @@ def due_state(due, today=None, soon_days=30, now=None):
     if due <= today + timedelta(days=soon_days):
         return "soon", "Due today" if due == today else f"Due in {(due - today).days} d"
     return "ok", "Scheduled"
+
+
+def urgency(due, today=None, now=None):
+    """'overdue', 'today' or '': the urgency edge of a queue row (docs/ui-standards.md section 5,
+    rule 11), by the same rule as the row's due pill ({% due_pill soon_days=0 %})."""
+    kind, _label = due_state(due, today=today, soon_days=0, now=now)
+    return {"overdue": "overdue", "soon": "today"}.get(kind, "")
