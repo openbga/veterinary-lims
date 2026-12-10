@@ -16,7 +16,7 @@ from accessions.tests.order_fixtures import cancel, place
 from core.models import AuditEvent
 from results import services
 from results.models import OrderComment, Result, ResultRevision
-from results.tests.conftest import complete, enter
+from results.tests.conftest import complete, enter, reviewed_through_review
 
 pytestmark = pytest.mark.django_db
 
@@ -121,7 +121,7 @@ def test_closed_workflows_refuse_entry_and_completion_and_keep_history(
         error = services.CANCELLED_ACCESSION
     else:
         enter(tech, order, {"ALB": "1.0"})
-        type(order).objects.filter(pk=order.pk).update(status=OrderStatus.REVIEWED)
+        reviewed_through_review(order, tech)  # Ruled (26): reviewed as the review item reviews
         error = services.REVIEWED
     order.refresh_from_db()
     before = (order.revision, ResultRevision.objects.count(), AuditEvent.objects.count())

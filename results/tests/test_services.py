@@ -25,6 +25,7 @@ from results.tests.conftest import (
     claim_now,
     complete,
     enter,
+    reviewed_through_review,
     write_comment,
 )
 
@@ -298,7 +299,7 @@ def test_a_cancelled_order_takes_no_results(tech, cs, order):
 
 
 def test_a_reviewed_order_takes_no_results(tech, order):
-    OrderedTest.objects.filter(pk=order.pk).update(status=OrderStatus.REVIEWED)
+    reviewed_through_review(order, tech)  # Ruled (26): reviewed as the review item reviews
     with pytest.raises(ValidationError) as exc:
         enter(tech, order, {"NOTE": "Seen."})
     assert services.REVIEWED in messages(exc)

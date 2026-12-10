@@ -255,6 +255,9 @@ def test_upgrade_from_the_first_review_installs_the_current_integrity_rules(tech
             )
             return dict(cursor.fetchall())
 
+    # Ruled (26): the rules of 0002 as a fresh database has them; the independent review item's
+    # later migrations add their own and are taken down first (the root conftest restores them).
+    migrate([OLD])
     clean_install = active_rule_bodies()
     assert clean_install
     assert NEW not in MigrationExecutor(connection).loader.graph.nodes

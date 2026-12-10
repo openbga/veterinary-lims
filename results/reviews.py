@@ -1,0 +1,233 @@
+"""Independent review of a complete order's results: accept it, which locks its results, or return
+it to the entrant with a reason.
+
+Who reviews. A person with a staff role who holds the capability Can review and release results
+(results.permissions.require_reviewer), decided on the acting account as this change holds it
+(accounts.acting.holding: its roles and grants are held until the change commits, so a removal
+waits for it). Never someone who entered or changed any value of the order: the authors of every
+revision of its results, the first entries included (results.selectors.value_authors), read under
+the order's lock, so a value saved by the reviewer while the page was open is seen. The comment is
+not a value: writing it does not stop its writer reviewing.
+
+What the page showed. The review form carries the order's revision as drawn (every save of
+results, the completion, a review and a return take a new one) and a claim of the other records it
+showed whose meaning the decision depends on: the accession's revision (the animal's species, sex,
+breed and age as copied, and the collection day), the specimen's (its own collection day and
+type) and the comment's (0 before the first). Each is compared under its lock: a decision taken on
+anything that changed since is refused and nothing is saved. Every error is gathered and said
+together.
+
+Lock order, the same as results.services' (steps 1 to 5), so a review never waits in a cycle with
+an entry, a comment, a completion, a cancellation or a correction:
+
+1. the acting account (accounts.acting.holding);
+2. the order's accession FOR UPDATE;
+3. the order's specimen FOR SHARE;
+4. the order FOR UPDATE;
+5. the order's comment FOR SHARE. Its results are read, not locked: every writer of a result
+   holds the order's row (the service FOR UPDATE, any other path FOR SHARE through the database's
+   rule, results migration 0004), so none runs beside this.
+
+Accepting moves the order from complete to reviewed and returning it back to in progress, each
+with its next revision and an audit event; the accession's status follows its orders
+(accessions.orders.follow_orders). The Review row (results.review_models) keeps who, when, the
+decision, the reason and the order's revision decided on; the database checks it again
+(migration 0004). A returned order is entered and marked complete again by an entrant, and then
+waits for review again.
+
+Arguments are typed at this boundary: the actor an account, the order its whole-number id or the
+record, the revision a whole number, `shown` a ReviewClaim, the decision one of Decision's values
+and the reason a string PostgreSQL can store. The reason is narrative: the history keeps it as
+written, and its help asks staff not to repeat a person's details there.
+"""
+
+from typing import NamedTuple
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from accessions.order_models import OrderedTest, OrderStatus
+from accounts.acting import holding
+from jobs.locks import share_lock
+
+from .models import OrderComment
+from .permissions import require_reviewer
+from .review_models import Decision, Review
+from .selectors import value_authors
+from .services import (
+    REVIEWED,
+    _add,
+    _key,
+    _locked_order,
+    _move_status,
+    _optional_text,
+    _require_read_committed,
+    _whole,
+)
+
+ALREADY_REVIEWED = "This order is reviewed already: its results change only through an amendment."
+NOT_COMPLETE = (
+    "This order is not complete: it is reviewed once every line has a value or the reason it was "
+    "not done and an entrant has marked it complete."
+)
+AUTHOR = (
+    "You entered or changed a value of this order, so someone else reviews it. Nothing was saved."
+)
+ORDER_CHANGED = (
+    "This order changed since the page was shown: its results, its status or its review. Check "
+    "it and review it again; nothing was saved."
+)
+ACCESSION_CHANGED = (
+    "The accession was corrected since the page was shown: the animal or the collection day may "
+    "read otherwise. Check them and review again; nothing was saved."
+)
+SPECIMEN_CHANGED = (
+    "The specimen was corrected since the page was shown. Check it and review again; nothing was "
+    "saved."
+)
+COMMENT_CHANGED = (
+    "The comment was changed since the page was shown; it now reads as shown. Check it and review "
+    "again; nothing was saved."
+)
+SHOWN_MISSING = "Reload the page: it did not say what it showed."
+DECISION_NEEDED = "Choose whether to accept the results or return them to the entrant."
+RETURN_REASON_NEEDED = "Say why the order is returned to the entrant."
+ACCEPT_REASON_UNUSED = (
+    "A reason is only for returning the order: leave it empty to accept the results."
+)
+
+
+class ReviewClaim(NamedTuple):
+    """What a review page showed besides the order's revision: the revisions of the accession,
+    the specimen and the comment (0: no comment)."""
+
+    accession: int
+    specimen: int
+    comment: int
+
+
+class Reviewed(NamedTuple):
+    order: object  # the OrderedTest as the decision left it
+    review: Review
+
+
+def _held(actor):
+    if not isinstance(actor, get_user_model()):
+        raise PermissionDenied("Your role does not permit this action.")
+    require_reviewer(actor)
+    return actor
+
+
+def _claim(shown):
+    if not isinstance(shown, ReviewClaim) or any(type(value) is not int for value in shown):
+        raise ValidationError(SHOWN_MISSING)
+    return shown
+
+
+def _decision(decision):
+    if not isinstance(decision, str):
+        raise ValidationError({"decision": DECISION_NEEDED})
+    if decision not in Decision.values:
+        raise ValidationError({"decision": DECISION_NEEDED})
+    return decision
+
+
+def refusal_of(order, *, reviewer_id, authors):
+    """Why `order` (with its accession and specimen read along) cannot be reviewed by the account
+    `reviewer_id` now, or None: decided the same way under the service's locks and in a page's
+    reading. `authors`: the ids of the accounts that entered or changed a value of it."""
+    from .services import closure
+
+    closed = closure(order)
+    if closed == REVIEWED:
+        return ALREADY_REVIEWED
+    if closed is not None:
+        return closed
+    if order.status != OrderStatus.COMPLETE:
+        return NOT_COMPLETE
+    if reviewer_id in authors:
+        return AUTHOR
+    return None
+
+
+def claim_changes(order, comment, shown):
+    """What a review page's claim (`shown`, a ReviewClaim) says that the order's accession,
+    specimen and comment, as read now, contradict: a list of messages."""
+    changed = []
+    if shown.accession != order.accession.revision:
+        changed.append(ACCESSION_CHANGED)
+    if shown.specimen != order.specimen.revision:
+        changed.append(SPECIMEN_CHANGED)
+    if shown.comment != (comment.revision if comment is not None else 0):
+        changed.append(COMMENT_CHANGED)
+    return changed
+
+
+@transaction.atomic
+def review_order(*, actor, order_id, expected_revision, shown, decision, reason=""):
+    """Accept the results of a complete order (`decision` "accepted"), which makes it reviewed and
+    locks them, or return it to the entrant ("returned") with `reason`, which puts it back in
+    progress. Refused, with nothing saved, when the actor may not review, entered or changed a
+    value of the order, or the order, its accession, specimen or comment changed since the page
+    (`expected_revision`, `shown`) was drawn. Returns Reviewed."""
+    _held(actor)  # who asks, before anything is locked
+    order_id = _key(order_id, "order", OrderedTest)
+    expected_revision = _whole(expected_revision, "expected_revision")
+    shown = _claim(shown)
+    decision = _decision(decision)
+    errors = {}  # every error is gathered and said together
+    reason = _optional_text(reason, "reason", errors)
+    with holding(actor) as current:
+        current = _held(current)
+        _require_read_committed()
+        order = _locked_order(order_id, errors=errors)  # steps 2 to 4
+        found = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True)
+        share_lock(OrderComment, list(found))  # step 5
+        comment = OrderComment.objects.filter(order_id=order.pk).first()
+        if NON_FIELD_ERRORS in errors and REVIEWED in errors[NON_FIELD_ERRORS]:
+            errors[NON_FIELD_ERRORS] = [
+                ALREADY_REVIEWED if message == REVIEWED else message
+                for message in errors[NON_FIELD_ERRORS]
+            ]
+        if order.revision != expected_revision:
+            _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
+        for message in claim_changes(order, comment, shown):
+            _add(errors, NON_FIELD_ERRORS, message)
+        if order.status not in (OrderStatus.COMPLETE, OrderStatus.REVIEWED, OrderStatus.CANCELLED):
+            _add(errors, NON_FIELD_ERRORS, NOT_COMPLETE)
+        if current.pk in value_authors(order):
+            _add(errors, NON_FIELD_ERRORS, AUTHOR)
+        if decision == Decision.RETURNED and not reason:
+            _add(errors, "reason", RETURN_REASON_NEEDED)
+        if decision == Decision.ACCEPTED and reason:
+            _add(errors, "reason", ACCEPT_REASON_UNUSED)
+        if errors:
+            raise ValidationError(errors)
+
+        now = timezone.now()
+        last = order.reviews.order_by("-number").values_list("number", flat=True).first()
+        review = Review.objects.create(
+            order=order,
+            number=1 + (last or 0),
+            decision=decision,
+            reason=reason,
+            order_revision=order.revision,
+            reviewed_at=now,
+            reviewed_by=current,
+        )
+        accepted = decision == Decision.ACCEPTED
+        _move_status(
+            order,
+            OrderStatus.REVIEWED if accepted else OrderStatus.IN_PROGRESS,
+            actor=current,
+            action="orderedtest.reviewed" if accepted else "orderedtest.returned",
+            cause=(
+                f"{order.test_code} on {order.specimen.code} "
+                f"{'reviewed' if accepted else 'returned to the entrant'}"
+            ),
+            reason=reason,
+            more={"review": review.number, "reviewed_at": now.isoformat()},
+        )
+        return Reviewed(order, review)

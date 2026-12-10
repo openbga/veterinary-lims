@@ -6,13 +6,12 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.tests.order_fixtures import cancel
 from core import request_limits
 from results import forms
 from results.tests import test_verify_request_limits
-from results.tests.conftest import enter
+from results.tests.conftest import enter, reviewed_through_review
 
 pytestmark = pytest.mark.django_db
 parser_budgets = test_verify_request_limits.parser_budgets
@@ -115,7 +114,7 @@ def test_a_closed_order_uses_the_default_even_for_its_technologist(
         # Review belongs to the following feature. Use its reserved state, as the
         # candidate's workflow regressions do, to verify the entry gate at this head.
         enter(tech, order, {"NOTE": "Synthetic result."})
-        OrderedTest.objects.filter(pk=order.pk).update(status=OrderStatus.REVIEWED)
+        reviewed_through_review(order, tech)  # Ruled (26): reviewed as the review item reviews
     assert client.get(url).status_code == 302
     budgets.clear()
     post_without_token(client, url, body)

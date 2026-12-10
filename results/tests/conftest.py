@@ -231,3 +231,103 @@ def value(posneg):
         return ChoiceValue.objects.get(choice_list=posneg, code=code)
 
     return find
+
+
+def grant_review(user):
+    """`user` holding the capability Can review and release results, given to the account
+    directly (as the account administration gives it). Returns the account read again."""
+    from django.contrib.auth.models import Permission
+
+    from accounts.models import User
+    from results.permissions import REVIEW_CAPABILITY
+
+    user.user_permissions.add(
+        Permission.objects.get(content_type__app_label="accounts", codename=REVIEW_CAPABILITY)
+    )
+    return User.objects.get(pk=user.pk)
+
+
+@pytest.fixture
+def reviewer(pathologist):
+    """A pathologist who holds the capability to review results and entered no value."""
+    return grant_review(pathologist)
+
+
+def review_claim(order):
+    """What a review page drawn now claims (results.reviews.ReviewClaim): the revisions of the
+    order's accession, specimen and comment (0 without one), read from the database."""
+    from results.models import OrderComment
+    from results.reviews import ReviewClaim
+
+    found = OrderedTest.objects.select_related("accession", "specimen").get(pk=order.pk)
+    comment = OrderComment.objects.filter(order_id=order.pk).first()
+    return ReviewClaim(
+        accession=found.accession.revision,
+        specimen=found.specimen.revision,
+        comment=comment.revision if comment else 0,
+    )
+
+
+def review(actor, order, decision="accepted", reason="", **kwargs):
+    """Review `order` as a review page loaded just now would (its revisions read now)."""
+    from results.reviews import review_order
+
+    return review_order(
+        actor=actor,
+        order_id=order.pk,
+        expected_revision=kwargs.pop(
+            "expected_revision", OrderedTest.objects.get(pk=order.pk).revision
+        ),
+        shown=kwargs.pop("shown", None) or review_claim(order),
+        decision=decision,
+        reason=reason,
+        **kwargs,
+    )
+
+
+FULL_PANEL = {"ALB": "31.5", "GLU": "5.20", "RATIO": "3", "HW": None, "NOTE": "Clear."}
+
+
+@pytest.fixture
+def complete_order_of(tech, value):
+    """`order` entered whole by `actor` (the technologist by default) and marked complete."""
+
+    def run(order, actor=None):
+        actor = actor or tech
+        values = dict(FULL_PANEL, HW=value("NEG").pk)
+        enter(actor, order, values)
+        complete(actor, order)
+        return OrderedTest.objects.get(pk=order.pk)
+
+    return run
+
+
+def reviewed_through_review(order, entrant):
+    """Ruled (26): `order` (the panel) made reviewed the only way the database now allows, the
+    independent review item's: its lines not yet entered entered by `entrant`, marked complete,
+    and accepted by a reviewer who entered nothing. Tests written before that item set the status
+    directly; their assertions stand unchanged."""
+    from django.contrib.auth.models import Group
+
+    from accounts.models import User
+    from results.models import Result
+
+    held = set(Result.objects.filter(order_id=order.pk).values_list("component__code", flat=True))
+    values = {
+        code: value
+        for code, value in dict(
+            FULL_PANEL, HW=ChoiceValue.objects.get(choice_list__code="POSNEG", code="NEG").pk
+        ).items()
+        if code not in held
+    }
+    if values:
+        enter(entrant, order, values)
+    complete(entrant, order)
+    from accessions.tests.conftest import PASSWORD
+
+    account = User.objects.create_user(
+        "independent-reviewer", "independent-reviewer@example.invalid", PASSWORD
+    )
+    account.groups.add(Group.objects.get_or_create(name="pathologist")[0])
+    review(grant_review(account), order)
+    return OrderedTest.objects.get(pk=order.pk)
