@@ -1,0 +1,284 @@
+"""Dashboards by role, and the figures the apps declare on them.
+
+The dashboard is one page per role (DASHBOARDS), answering in this order what needs the person
+now, what is at risk and, for the roles that manage it, how the laboratory is doing (GROUPS). A
+person sees one role's dashboard at a time: the one chosen under the title (`?view=<key>`, kept in
+the person's saved preferences as DASHBOARD_PREFERENCE), else the first of their roles in
+DASHBOARDS' order.
+
+Each figure is declared once, by the app that owns its list, in that app's `dashboard.py`:
+
+    from core.dashboards import Figure, Part, register
+
+    register(Figure(
+        key="accessions.undecided",            # unique; app label first
+        label="Specimens not decided yet",
+        definition="One sentence, shown in Queue definitions.",
+        group="now",                           # a key of GROUPS
+        roles=("client_services",),            # the dashboards (DASHBOARDS keys) that show it
+        url="accessions:specimen-list",        # the list the count opens
+        query=SPECIMEN_LIST,                   # that list's core.lists.ListQuery
+        params={"decision": "pending"},        # its filters; or a callable(today) -> dict
+        parts=(Part("before_today", "Received before today",
+                    lambda today: {"received_to": today - timedelta(days=1)}),),
+        oldest="accession__received_at",       # the field whose earliest value is shown
+    ))
+
+The count, each part and the oldest date come from one aggregate query over the rows the list
+builds for those filters (`query.filtered(user, params)`); a part is counted as the rows the list
+builds for the figure's filters and the part's together. So each number is the number of rows its
+link shows. A figure is counted only for a person who may open its list (`query.readable`), and
+is absent when its app is not installed. A figure with `capability` set and no `roles` is shown on
+every dashboard of a holder of that capability, whatever the role (with `roles` as well, on those
+dashboards of its holders).
+
+Figures are counted on each request, never cached, each in its own savepoint: one whose query
+fails reads "Could not be counted" and the rest of the page shows.
+"""
+
+import logging
+from collections.abc import Callable
+from contextlib import nullcontext
+from dataclasses import dataclass, field
+from urllib.parse import urlencode
+
+from django.apps import apps
+from django.db import connection, transaction
+from django.db.models import Count, Min, Q
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.module_loading import autodiscover_modules
+
+from accounts.roles import ROLE_LABELS
+
+from .lists import ListQuery
+
+logger = logging.getLogger(__name__)
+
+DASHBOARD_PREFERENCE = "dashboard.view"  # core.preferences.DASHBOARD_KEY
+
+
+@dataclass(frozen=True)
+class Dashboard:
+    key: str  # the role it belongs to, and its `?view=` value
+    title: str
+    # Recently added organizations: on the client services dashboard, and on every role's
+    # dashboard until that role's own dashboard item is built (docs/roadmap.md).
+    recent_organizations: bool = True
+
+
+# In the order that picks a person's dashboard when they have not chosen one.
+DASHBOARDS = tuple(
+    Dashboard(role, ROLE_LABELS[role])
+    for role in ("admin", "supervisor", "pathologist", "technologist", "client_services", "billing")
+)
+DASHBOARD_KEYS = tuple(dashboard.key for dashboard in DASHBOARDS)
+
+
+@dataclass(frozen=True)
+class Group:
+    key: str
+    title: str
+    empty: str  # said when every figure of the group is zero
+
+
+GROUPS = (
+    Group("now", "Needs you now", "Nothing waiting"),
+    Group("risk", "At risk", "Nothing at risk"),
+    Group("today", "Received today", "Nothing received yet today"),
+    Group("doing", "How the laboratory is doing", "Nothing counted yet"),
+)
+GROUP_KEYS = tuple(group.key for group in GROUPS)
+
+# How a figure with work in it reads, beside its icon (never by colour alone).
+STATUS = {
+    "hold": "Needs a decision",
+    "info": "Waiting",
+    "progress": "In progress",
+    "warning": "Needs attention",
+    "danger": "Overdue",
+}
+
+
+def _fixed(value):
+    return value if callable(value) else (lambda today: value)
+
+
+@dataclass(frozen=True)
+class Part:
+    """A subset of a figure with its own count and link: the list's rows for the figure's
+    filters together with `params` (a dict, or a callable(today) -> dict)."""
+
+    key: str
+    label: str
+    params: dict | Callable
+
+
+@dataclass(frozen=True)
+class Figure:
+    key: str
+    label: str
+    definition: str
+    group: str
+    url: str
+    query: ListQuery
+    params: dict | Callable = field(default_factory=dict)
+    roles: tuple = ()
+    capability: str = ""
+    parts: tuple = ()
+    oldest: str = ""
+    icon: str = "inbox"
+    unit: str = "record"  # what is counted, for screen readers
+    tone: str = "info"
+    status: str = ""
+    order: int = 100  # place within its group; lower first
+
+    @property
+    def app(self):
+        return self.key.split(".", 1)[0]
+
+    def filters(self, today):
+        return dict(_fixed(self.params)(today))
+
+    def part_filters(self, part, today):
+        return {**self.filters(today), **_fixed(part.params)(today)}
+
+    def link(self, params):
+        path = reverse(self.url)
+        return f"{path}?{urlencode(params)}" if params else path
+
+
+_FIGURES = {}
+_discovered = False
+
+
+def register(figure):
+    """Declare `figure`; its key must be new. Returns it."""
+    if figure.group not in GROUP_KEYS:
+        raise ValueError(f"Unknown dashboard group {figure.group!r}.")
+    unknown = set(figure.roles) - set(DASHBOARD_KEYS)
+    if unknown:
+        raise ValueError(f"Unknown dashboards {sorted(unknown)!r}.")
+    if not figure.roles and not figure.capability:
+        raise ValueError("A figure is shown on some role's dashboard or to a capability's holders.")
+    if figure.key in _FIGURES and _FIGURES[figure.key] != figure:
+        raise ValueError(f"Dashboard figure {figure.key!r} is declared twice.")
+    if len({part.key for part in figure.parts}) != len(figure.parts):
+        raise ValueError(f"Dashboard figure {figure.key!r} repeats a part.")
+    _FIGURES[figure.key] = figure
+    return figure
+
+
+def figures():
+    """Every declared figure of an installed app, in group and declared order."""
+    global _discovered
+    if not _discovered:
+        autodiscover_modules("dashboard")
+        _discovered = True
+    return sorted(
+        (figure for figure in _FIGURES.values() if figure.app in apps.app_configs),
+        key=lambda figure: (GROUP_KEYS.index(figure.group), figure.order, figure.key),
+    )
+
+
+def available(roles):
+    """The dashboards a person holding `roles` (accounts.roles.effective_roles) may open, in
+    DASHBOARDS' order."""
+    return [dashboard for dashboard in DASHBOARDS if dashboard.key in roles]
+
+
+def chosen(requested, saved, roles):
+    """The dashboard to show: `requested` (the address's `?view=`) or else `saved` (the saved
+    preference) when it is one of the person's, else their first. None for a person with no
+    staff role."""
+    mine = available(roles)
+    by_key = {dashboard.key: dashboard for dashboard in mine}
+    return by_key.get(requested) or by_key.get(saved) or (mine[0] if mine else None)
+
+
+def shown_on(dashboard, roles, capabilities):
+    """The figures `dashboard` shows a person holding `roles` and `capabilities`, each only when
+    the person may open its list. A figure names the dashboards that show it (`roles`), needs
+    the capability it names, or both: with a capability and no roles it is on every dashboard of
+    the capability's holders."""
+    return [
+        figure
+        for figure in figures()
+        if (not figure.roles or dashboard.key in figure.roles)
+        and (not figure.capability or figure.capability in capabilities)
+        and figure.query.readable(roles, capabilities)
+    ]
+
+
+def _savepoint():
+    return transaction.atomic() if connection.in_atomic_block else nullcontext()
+
+
+def count(figure, user, today):
+    """The figure as the page shows it: its count, each part's, and its oldest date from one
+    aggregate query, with the links; or with `failed` set when the query fails."""
+    params = figure.filters(today)
+    shown = {
+        "key": figure.key,
+        "label": figure.label,
+        "definition": figure.definition,
+        "group": figure.group,
+        "url": figure.link(params),
+        "icon": figure.icon,
+        "unit": figure.unit,
+        "tone": figure.tone,
+        "status": figure.status or STATUS[figure.tone],
+        "count": None,
+        "oldest_at": None,
+        "parts": [],
+        "failed": False,
+    }
+    try:
+        with _savepoint():
+            rows = figure.query.filtered(user, params)
+            totals = {"count": Count("pk", distinct=True)}
+            for index, part in enumerate(figure.parts):
+                subset = figure.query.filtered(user, figure.part_filters(part, today))
+                totals[f"part_{index}"] = Count(
+                    "pk", distinct=True, filter=Q(pk__in=subset.order_by().values("pk"))
+                )
+            if figure.oldest:
+                totals["oldest"] = Min(figure.oldest)
+            totals = rows.order_by().aggregate(**totals)
+    except Exception as error:  # one figure's failure must not take the page down
+        logger.error("Dashboard figure %s could not be counted (%s)", figure.key, error)
+        shown["failed"] = True
+        return shown
+    shown["count"] = totals["count"]
+    shown["oldest_at"] = totals.get("oldest")
+    for index, part in enumerate(figure.parts):
+        shown["parts"].append(
+            {
+                "key": part.key,
+                "label": part.label,
+                "count": totals[f"part_{index}"],
+                "url": figure.link(figure.part_filters(part, today)),
+            }
+        )
+    return shown
+
+
+def counted(dashboard, user, roles, capabilities, today):
+    """The groups of `dashboard` for this person, each with its counted figures and whether all
+    are zero, in GROUPS' order; groups with no figure are left out. With the time counted."""
+    at = timezone.now()
+    rows = [count(figure, user, today) for figure in shown_on(dashboard, roles, capabilities)]
+    groups = []
+    for group in GROUPS:
+        members = [row for row in rows if row["group"] == group.key]
+        if members:
+            groups.append(
+                {
+                    "key": group.key,
+                    "title": group.title,
+                    "empty": group.empty,
+                    "figures": members,
+                    "clear": all(row["count"] == 0 for row in members),
+                }
+            )
+    return {"counted_at": at, "groups": groups, "figures": rows}
