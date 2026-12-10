@@ -4,11 +4,11 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-09)
+## December 2026 (2026-12-08 to 2026-12-10)
 
 ### High impact
 
-- **Added:** Enter results with species reference intervals (2026-12-09, Results)
+- **Added:** Enter results with species reference intervals (2026-12-10, Results)
 
   Technologists, pathologists, laboratory supervisors and administrators enter results on an ordered
   test, from Result entry (each section's list of open orders, STAT first and then the oldest
@@ -27,7 +27,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   another unit is not compared. Entry refuses a number it would have to round, a decimal comma, an
   exponent, a plus sign and other scripts' digits, and says what to change.
 
-  The entrant marks the order complete once every line has a value or the reason it was not done.
+  The entrant marks the order complete once every line has a value or the reason it was not done;
+  that first completion is the time Turnaround counts against the order's due date.
   Changing a saved value, before or after completion, needs a reason; the earlier value is kept and
   the order's results page shows the history of every value with who changed it, when and why. An
   entry page left open while someone else saves the order's results, or while a unit or a list value

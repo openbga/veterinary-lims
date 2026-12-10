@@ -1,5 +1,5 @@
 ---
-date: 2026-12-09
+date: 2026-12-10
 type: added
 impact: high
 title: Enter results with species reference intervals
@@ -23,7 +23,8 @@ lies outside the interval. A result for which no interval matches says so, and a
 another unit is not compared. Entry refuses a number it would have to round, a decimal comma, an
 exponent, a plus sign and other scripts' digits, and says what to change.
 
-The entrant marks the order complete once every line has a value or the reason it was not done.
+The entrant marks the order complete once every line has a value or the reason it was not done;
+that first completion is the time Turnaround counts against the order's due date.
 Changing a saved value, before or after completion, needs a reason; the earlier value is kept and
 the order's results page shows the history of every value with who changed it, when and why. An
 entry page left open while someone else saves the order's results, or while a unit or a list value
