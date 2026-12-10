@@ -1,0 +1,200 @@
+"""Reads of released reports that pages, the dashboards and later items (the client portal) share.
+
+- accession_versions(accession): an accession's versions, oldest first, each with `is_current`
+  (the latest: what the accession's report reads now) and `replaced_by` (the code of the version
+  that replaced it, or ""). current_version(accession): the latest, or None.
+- version_reading(pk): one version with its frozen copy and release details read and parsed.
+- version_file(pk): (filename, PDF bytes, its SHA-256) of one version.
+- unreleased_accessions(): accessions that are not cancelled with a reviewed order that no
+  released version reports as reviewed, each with `oldest_unreleased_review`, the time of the
+  earliest accepting review among those orders. unreleased_figures(): their count and that
+  oldest time from one aggregate query: the dashboard's Reviewed, not yet released, equal to the
+  Accessions list filtered with report=unreleased (unreleased_url).
+- with_final(queryset) / without_final(queryset): accessions with or without a final version.
+
+These read; they check no role. The caller has checked the reader (reports.permissions).
+"""
+
+import json
+from typing import NamedTuple
+from urllib.parse import urlencode
+
+from django import forms
+from django.db.models import Count, Exists, Min, OuterRef, Subquery
+from django.urls import reverse
+
+from accessions.models import Accession, Status
+from accessions.order_models import OrderedTest, OrderStatus
+from results.review_models import Decision, Review
+
+from .models import Kind, ReportedOrder, ReportedState, ReportVersion
+
+LIST_FILTER = "report"
+UNRELEASED = "unreleased"
+
+
+def _id(record):
+    return getattr(record, "pk", record)
+
+
+def accession_versions(accession):
+    """The versions of `accession` (an Accession or its id), oldest first, with who released them,
+    each with `is_current` and `replaced_by` (see the module). One query."""
+    versions = list(
+        ReportVersion.objects.filter(accession_id=_id(accession))
+        .select_related("released_by")
+        .order_by("number")
+    )
+    for index, version in enumerate(versions):
+        later = versions[index + 1] if index + 1 < len(versions) else None
+        version.is_current = later is None
+        version.replaced_by = later.code if later is not None else ""
+    return versions
+
+
+def current_version(accession):
+    """The latest version of `accession`, or None."""
+    return (
+        ReportVersion.objects.filter(accession_id=_id(accession))
+        .select_related("released_by")
+        .order_by("-number")
+        .first()
+    )
+
+
+class VersionReading(NamedTuple):
+    version: ReportVersion  # with its accession and who released it read along
+    content: dict  # the frozen copy (reports.content)
+    release: dict  # the release's details: code, number, kind, released_at, released_by, replaces
+    replaced_by: str  # the code of the version that replaced it, or "" for the current one
+
+
+def version_reading(pk):
+    """The version with this id, its copy and release details parsed, and the version that
+    replaced it; None when there is none. Two queries."""
+    version = (
+        ReportVersion.objects.filter(pk=_id(pk))
+        .defer("pdf")
+        .select_related("accession", "released_by")
+        .first()
+    )
+    if version is None:
+        return None
+    later = (
+        ReportVersion.objects.filter(accession_id=version.accession_id, number=version.number + 1)
+        .values_list("code", flat=True)
+        .first()
+    )
+    return VersionReading(
+        version, json.loads(version.content), json.loads(version.release), later or ""
+    )
+
+
+def version_file(pk):
+    """(filename, PDF bytes, SHA-256) of the version with this id, or None."""
+    found = (
+        ReportVersion.objects.filter(pk=_id(pk)).values_list("code", "pdf", "pdf_sha256").first()
+    )
+    if found is None:
+        return None
+    code, data, digest = found
+    return f"{code}.pdf", bytes(data), digest
+
+
+# --- Reviewed, not yet released -----------------------------------------------------------------
+
+
+def _reported_as_reviewed():
+    return Exists(
+        ReportedOrder.objects.filter(order_id=OuterRef("pk"), state=ReportedState.REVIEWED)
+    )
+
+
+def unreported_orders():
+    """Reviewed orders that no released version reports as reviewed."""
+    return OrderedTest.objects.filter(status=OrderStatus.REVIEWED).exclude(_reported_as_reviewed())
+
+
+def _oldest_unreleased_review():
+    return Subquery(
+        Review.objects.filter(
+            order__in=unreported_orders(),
+            order__accession_id=OuterRef("pk"),
+            decision=Decision.ACCEPTED,
+        )
+        .order_by()
+        .values("order__accession_id")
+        .annotate(oldest=Min("reviewed_at"))
+        .values("oldest")
+    )
+
+
+def only_unreleased(queryset):
+    """`queryset` of accessions narrowed to those of unreleased_accessions, each with
+    `oldest_unreleased_review`."""
+    return (
+        queryset.exclude(status=Status.CANCELLED)
+        .filter(Exists(unreported_orders().filter(accession_id=OuterRef("pk"))))
+        .annotate(oldest_unreleased_review=_oldest_unreleased_review())
+    )
+
+
+def unreleased_accessions():
+    """Accessions that are not cancelled with a reviewed order no released version reports, each
+    with `oldest_unreleased_review`."""
+    return only_unreleased(Accession.objects.all())
+
+
+class Figure(NamedTuple):
+    count: int
+    oldest: object  # the earliest accepting review among their unreported orders, or None
+
+
+def unreleased_figures():
+    """Reviewed, not yet released: how many accessions unreleased_accessions gives and the
+    earliest of their unreported reviews, from one aggregate query."""
+    totals = unreleased_accessions().aggregate(
+        count=Count("pk"), oldest=Min("oldest_unreleased_review")
+    )
+    return Figure(totals["count"], totals["oldest"])
+
+
+def unreleased_url():
+    """The Accessions list's address showing exactly unreleased_accessions()."""
+    return f"{reverse('accessions:list')}?{urlencode({LIST_FILTER: UNRELEASED})}"
+
+
+def _final():
+    return Exists(ReportVersion.objects.filter(accession_id=OuterRef("pk"), kind=Kind.FINAL))
+
+
+def with_final(queryset):
+    """`queryset` of accessions narrowed to those with a final version."""
+    return queryset.filter(_final())
+
+
+def without_final(queryset):
+    """`queryset` of accessions narrowed to those with no final version."""
+    return queryset.exclude(_final())
+
+
+def _apply(queryset, value):
+    if value == UNRELEASED:
+        return only_unreleased(queryset)
+    return queryset
+
+
+def register_list_filter():
+    """Add the filter Report to the Accessions list (accessions.forms.register_list_filter)."""
+    from accessions.forms import register_list_filter as register
+
+    register(
+        LIST_FILTER,
+        forms.ChoiceField(
+            required=False,
+            choices=[("", "Any report"), (UNRELEASED, "Reviewed, not yet released")],
+            label="Report",
+            help_text="Reviewed, not yet released: a reviewed test no released version reports.",
+        ),
+        _apply,
+    )

@@ -737,3 +737,15 @@ class AccessionFilter(SearchFilter):
     )
     received_from = forms.DateField(required=False, label="Received from", widget=DATE)
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)
+
+
+# Filters of the Accessions list that apps below this one add (reports: Reviewed, not yet
+# released), by name: (form field, apply). The field joins AccessionFilter; the list runs
+# apply(queryset, value) for a value given (accessions.views._refine), after its own filters.
+LIST_FILTERS = {}
+
+
+def register_list_filter(name, field, apply):
+    """Add the filter `name` to the Accessions list (once; registering it again replaces it)."""
+    LIST_FILTERS[name] = (field, apply)
+    AccessionFilter.base_fields[name] = field

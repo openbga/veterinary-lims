@@ -32,6 +32,7 @@ from external_ids.views import identifier_panel
 from .animal_records import DuplicateIdentifier
 from .days import laboratory_today, laboratory_zone, within_days
 from .forms import (
+    LIST_FILTERS,
     NEW_ANIMALS_PREFIX,
     AccessionFilter,
     CancelForm,
@@ -297,6 +298,9 @@ def _refine(queryset, cleaned):
     queryset = within_days(
         queryset, "received_at", cleaned.get("received_from"), cleaned.get("received_to")
     )
+    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add
+        if cleaned.get(name):
+            queryset = apply(queryset, cleaned[name])
     return search_accessions(queryset, cleaned.get("q"))
 
 
@@ -325,7 +329,7 @@ def accession_list(request):
         title="Accessions",
         placeholder="Number, client's reference or animal",
         inline=("status", "priority"),
-        more=("client", "cancelled", "specimens", "received_from", "received_to"),
+        more=("client", "cancelled", "specimens", "received_from", "received_to", *LIST_FILTERS),
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),
