@@ -11,8 +11,6 @@ fills the overview's list of the items built next from the roadmap's Next sectio
 roadmap is therefore the one on the branch that was built, and docs/roadmap.md stays the only list
 of planned work. Every local link and fragment in the result is then checked.
 
-The site carries no analytics. A visit counter can be added once this site is registered with one.
-
 To look at the result: python3 -m http.server --bind 127.0.0.1 --directory build/website
 """
 
