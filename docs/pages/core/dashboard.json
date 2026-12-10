@@ -56,11 +56,11 @@
       "items": [
         {
           "label": "Date line",
-          "description": "Today's date and ISO week number, in the laboratory's time zone, not the browser's."
+          "description": "Today's date and ISO week number, in the laboratory's time zone, not the browser's, and on the dashboard the time the figures were counted."
         },
         {
           "label": "Counted at",
-          "description": "The time of day the figures on this page were counted. Figures are counted each time the page opens and are never kept from an earlier visit, so reloading gives fresh counts."
+          "description": "In the date line: the time of day the figures on this page were counted. Figures are counted each time the page opens and are never kept from an earlier visit, so reloading gives fresh counts."
         },
         {
           "label": "New organization",
@@ -206,7 +206,7 @@
     "core/preferences.py",
     "core/announcements.py",
     "core/lists.py",
-    "accessions/dashboard.py",
+    "accessions/dashboard/__init__.py",
     "clients/dashboard.py",
     "clients/permissions.py",
     "accounts/roles.py",

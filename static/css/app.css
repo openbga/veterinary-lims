@@ -5265,8 +5265,7 @@ details.card:not([open]) > summary.card-header {
   color: var(--vr-pen);
 }
 
-.vr-dashboard-clear,
-.vr-dashboard-counted {
+.vr-dashboard-clear {
   display: flex;
   align-items: center;
   gap: var(--vr-space-2);

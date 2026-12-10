@@ -7,8 +7,7 @@ figure_groups (each with key, title, empty, clear and its counted figures), figu
 counted_at, turnaround (turnaround.selectors.section_deadlines) and recent_clients (None when this
 dashboard does not show Recently added organizations).
 {% endcomment %}
-{% block page_dateline %}{% include "includes/dateline.html" %}{% endblock %}
-{% block page_meta %}<p class="vr-dateline vr-dashboard-counted">{% icon name="clock-history" %}<span>Counted at <time datetime="{{ counted_at|date:'c' }}">{{ counted_at|date:"H:i" }}</time></span></p>{% endblock %}
+{% block page_dateline %}{% include "includes/dateline.html" with counted_at=counted_at %}{% endblock %}
 {% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
 {% block content %}
 {% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
