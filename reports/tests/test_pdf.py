@@ -89,7 +89,7 @@ def test_the_pdf_prints_what_the_roadmap_lists(
     assert _ends(_text(final)[-1], final)
 
 
-def test_rejected_specimens_deviation_statements_and_premises_are_printed(
+def test_rejected_specimens_and_deviation_statements_are_printed(
     accession, reviewed_order, releaser, add, leaked, tech, edta
 ):
     rejected = add(decision="rejected", rejection_reason=leaked.pk, rejection_note="Leaked.")
@@ -131,3 +131,45 @@ def test_write_a_sample(accession, reviewed_order, second, releaser):
     with open(os.environ["REPORTS_PDF_SAMPLE"], "wb") as handle:
         handle.write(bytes(version.pdf))
     assert re.match(rb"%PDF-", bytes(version.pdf))
+
+
+def test_the_collection_premises_is_printed_as_the_accession_gives_it(
+    receive, rex, cs, clinic, add, tech, panel, value, releaser
+):
+    from accessions.tests.order_fixtures import place
+    from clients.premises import demonstration_number
+    from clients.services import create_site
+    from reports.tests.conftest import FULL_PANEL
+    from results.tests.conftest import complete, enter, review
+
+    number = demonstration_number("ZZ1268")
+    site = create_site(
+        actor=cs,
+        client_id=clinic.pk,
+        kind="premises",
+        name="North gate",
+        premises_number=number,
+        location_identifier="ZZ3421",
+    )
+    accession = receive(
+        animals=[rex.pk],
+        collection_premises=site.pk,
+        premises_shown=[site.name, site.premises_number, site.location_identifier],
+    )
+    specimen = add(
+        accession_id=accession.pk, subject=accession.subjects.get().pk, decision="accepted"
+    )
+    order = place(tech, specimen, panel)[0]
+    enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
+    complete(tech, order)
+    review(releaser, order)
+    version = release(releaser, accession).version
+    text = "\n".join(_text(version))
+    assert "Collection premises" in text
+    assert "North gate" in text
+    assert number in text
+    assert "ZZ3421" in text
+    content = json.loads(ReportVersion.objects.get(pk=version.pk).content)
+    assert content["premises"]["premises_number"] == number
+    if content["premises"]["demonstration"]:
+        assert "(demonstration values)" in text
