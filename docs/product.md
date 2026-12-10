@@ -55,10 +55,10 @@ role. Superuser status alone grants no role.
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
-| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and cancels orders |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
 
@@ -362,7 +362,7 @@ Each requirement below is built by exactly one roadmap item.
 | 12 | Released reports in the client portal, scoped to the organization | [Reports in the client portal](roadmap.md#reports-in-the-client-portal) |
 | 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
-| 15 | Panels | [Panels](roadmap.md#panels) |
+| 15 | Panels | Panels ([built](roadmap.md#built)) |
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
 | 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |

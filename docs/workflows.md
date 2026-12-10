@@ -205,6 +205,26 @@ choice list each have a code that never changes once saved, and each is retired 
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
+## Panels
+
+Laboratory supervisors and Administrators keep panels under **Reference data**, **Panels**. Every
+staff role reads them. A panel orders several tests at once.
+
+1. Choose **New panel**. Give its name, a code that never changes, the tests it orders and the
+   species it is offered for (none ticked means every species).
+2. A change to its name, tests or species needs a reason and is kept as a numbered revision. Open
+   an earlier revision to read the panel as it was. Retiring or reactivating it makes no revision.
+3. The panel's page warns when one of its tests is retired, reports nothing or belongs to a retired
+   section. The panel cannot be ordered until that test is removed or reactivated.
+
+To order one, open an accepted specimen and choose **Order a panel**. The page lists the panels
+offered for the animal's species with their tests. A test outside the catalog's rule for this
+animal and specimen type needs the reason, as when it is ordered on its own. A test already ordered
+on the specimen and not cancelled stops the whole panel: cancel that order first, or order the
+panel's other tests one by one. Every test of the panel is ordered, or none. Each order shows the
+panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
+with a reason; the panel's other orders stay.
+
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
@@ -535,6 +555,8 @@ calves sharing a farm tag and one animal deactivated. Nine tests across clinical
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+Three panels show panels: a canine wellness screen, a liver profile with bile acids added in its
+second revision, and a retired feline screen.
 Invented reference intervals for the blood count and the chemistry profile, for dogs and cats, show
 the intervals: most by species, some by sex, by age and by breed, one ended and replaced and one
 due to be replaced next month, each marked as demonstration values.
@@ -552,8 +574,8 @@ and waiting for its results. Identifiers from other systems show the
 hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
 its animals, the agency's record number on its survey, and a referral laboratory's number ended on
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and
-heartworm antigen have results and are complete: one value low, one high, one with no matching
-interval, one below what is measured, one line not done, a comment, and one value changed with its
+heartworm antigen, ordered together as the wellness screen, have results and are complete: one
+value low, one high, one with no matching interval, one below what is measured, one line not done, a comment, and one value changed with its
 reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
 value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the

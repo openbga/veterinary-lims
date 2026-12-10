@@ -8,6 +8,32 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Order a panel of tests at once (2026-12-11, Catalog)
+
+  Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that
+  never changes, a name, the tests it orders and the species it is offered for. Each change needs a
+  reason and keeps the earlier version. A panel is retired, never deleted.
+
+  On a specimen's page, choose **Order a panel** to order all of its tests at once. Each test is
+  judged as it is when ordered on its own. A test outside the catalog's rule for this animal and
+  specimen needs a reason. A test already ordered on the specimen stops the whole panel, so nothing is
+  ordered twice. Each order shows the panel it came from, as the panel stood then. A test of a panel
+  is cancelled on its own with a reason; the panel's other orders stay.
+
+  The demonstration has three panels. The practice dog's chemistry profile and heartworm antigen are
+  ordered together as the canine wellness screen.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migrations
+  `catalog.0007_panels` and `catalog.0008_panel_rules` add panels and their revisions.
+  `accessions.0031_order_panel` and `accessions.0032_order_panel_rules` record on each order the
+  panel revision it came from; existing orders name none. Reversing the catalog migrations requires
+  no panel and no panel history. Reversing the accessions migrations requires that no order came from
+  a panel.
+
+  </details>
+
 - **Added:** Trace derived specimens and order tests on them (2026-12-11, Accessions)
 
   Open a specimen and choose **Add derived specimen** to record an aliquot, tissue cassette, block,
