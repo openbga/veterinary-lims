@@ -71,6 +71,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Specimen labels and scanning | A PDF of labels for an accession's specimens at the laboratory's label size (2 × 1 inches until a supervisor sets another), one label to a page. Each label has the specimen identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type. The staff who record specimens print and reprint labels with a number of copies. Every print is recorded with who, when, which specimens and how many copies. A rejected specimen or a cancelled accession gets no label. A Scan page opens the specimen by its exact identifier from a keyboard-wedge scanner, from typing or, where the browser can read codes, from a phone's camera |
 | Turnaround targets and overdue work | A working week and named holidays for the laboratory, and business-day targets by test code. Overdue and due-today queues by section, with dashboard counts. Turnaround counts by test for each month of receipt. Supervisors and administrators maintain the calendar and targets. All staff can follow a dashboard count to its orders |
 | Enter results with species reference intervals | Technologists, pathologists and supervisors enter results from each section's list of open orders or the accession's page. An order has a line for each component of the test as ordered: a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, text, or "not done" with a reason. A comment on the order has its own page and revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, and keeps that interval's limits and unit with a low or high flag. A result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
+| Aliquots, blocks, slides and other derived specimens | Staff record an aliquot, tissue cassette, tissue block, slide, culture isolate or nucleic acid extract under the specimen it was made from. Each has its own specimen type, date made and permanent identifier that extends its parent's (`26-000123-1.2`). Each can take its own tests and have specimens made from it. The accession and specimen pages show the lineage, and reports can read it in print order |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -394,17 +395,6 @@ Later widens the journey in the order the research found laboratories need it:
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Aliquots, blocks, slides and other derived specimens
-
-- **Delivers:** specimens made from a specimen (an aliquot, a tissue cassette or block, a slide, a
-  culture isolate, a nucleic acid extract). Each has an identifier that extends its parent's
-  (`26-000123-1.2`), its kind and the date made. Tests can be ordered on a derived specimen. The
-  lineage shows on each specimen and prints where the report lists specimens.
-- **Basis:** ISO/IEC 17025:2017 §7.4.2 (identification kept when items are subdivided), as
-  reproduced in the FDA and Vet-LIRN white paper (2022).
-- **Depends on:** Specimens, condition on receipt and rejection.
-- **Leaves out:** storage locations; how much of a specimen is left.
 
 ### Titre results
 
