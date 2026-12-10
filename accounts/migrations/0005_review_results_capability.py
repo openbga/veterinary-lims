@@ -7,14 +7,17 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0004_single_sign_on'),
+        ("accounts", "0004_single_sign_on"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='user',
-            options={'permissions': [('review_results', 'Can review and release results')], 'verbose_name': 'user', 'verbose_name_plural': 'users'},
+            name="user",
+            options={
+                "permissions": [("review_results", "Can review and release results")],
+                "verbose_name": "user",
+                "verbose_name_plural": "users",
+            },
         ),
     ]
