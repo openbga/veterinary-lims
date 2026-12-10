@@ -29,7 +29,9 @@ def record_aliquot(page, parent, made_on):
     dialog.get_by_role("button", name="Record derived specimen", exact=True).click()
     expect(dialog).to_be_hidden()
     child = Specimen.objects.get(parent=parent, sequence=1)
-    expect(page.get_by_role("heading", level=1, name=child.code, exact=True)).to_be_visible()
+    expect(
+        page.get_by_role("heading", level=1, name=child.display_code, exact=True)
+    ).to_be_visible()
     assert child.code == f"{parent.code}.1"
     assert child.made_on == made_on
     assert child.subject_id == parent.subject_id
@@ -46,7 +48,7 @@ def test_follow_the_aliquot_from_its_received_specimen_to_its_order(
     corrected_day = first_day + timedelta(days=1)
     sign_in_as("client_services")
     page.goto(f"/accessions/specimens/{root.pk}/")
-    expect(page.get_by_role("heading", level=1, name=root.code, exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", level=1, name=root.display_code, exact=True)).to_be_visible()
     aliquot = record_aliquot(page, root, first_day)
 
     # Closing a clean dialog returns keyboard focus to the action that opened it.
@@ -77,11 +79,15 @@ def test_follow_the_aliquot_from_its_received_specimen_to_its_order(
 
     portion = record_aliquot(page, aliquot, laboratory_today())
     lineage = page.get_by_role("region", name="Lineage", exact=True)
-    expect(lineage.get_by_role("link", name=root.code, exact=True)).to_be_visible()
-    lineage.get_by_role("link", name=aliquot.code, exact=True).click()
-    expect(page.get_by_role("heading", level=1, name=aliquot.code, exact=True)).to_be_visible()
-    lineage.get_by_role("link", name=portion.code, exact=True).click()
-    expect(page.get_by_role("heading", level=1, name=portion.code, exact=True)).to_be_visible()
+    expect(lineage.get_by_role("link", name=root.display_code, exact=True)).to_be_visible()
+    lineage.get_by_role("link", name=aliquot.display_code, exact=True).click()
+    expect(
+        page.get_by_role("heading", level=1, name=aliquot.display_code, exact=True)
+    ).to_be_visible()
+    lineage.get_by_role("link", name=portion.display_code, exact=True).click()
+    expect(
+        page.get_by_role("heading", level=1, name=portion.display_code, exact=True)
+    ).to_be_visible()
 
     # Chemistry is already ordered on the received serum. The new aliquot has its own orders.
     orders = page.get_by_role("region", name=re.compile("^Orders"))
@@ -97,12 +103,16 @@ def test_follow_the_aliquot_from_its_received_specimen_to_its_order(
 
     specimens = page.get_by_role("region", name=re.compile("^Specimens"))
     ordered_codes = specimens.locator("tbody tr th[scope=row] a.vr-row-link").all_text_contents()
-    start = ordered_codes.index(root.code)
-    assert ordered_codes[start : start + 3] == [root.code, aliquot.code, portion.code]
+    start = ordered_codes.index(root.display_code)
+    assert ordered_codes[start : start + 3] == [
+        root.display_code,
+        aliquot.display_code,
+        portion.display_code,
+    ]
     row = specimens.locator("tbody tr").filter(
-        has=page.get_by_role("link", name=portion.code, exact=True)
+        has=page.get_by_role("link", name=portion.display_code, exact=True)
     )
-    expect(row).to_contain_text(aliquot.code)
+    expect(row).to_contain_text(aliquot.display_code)
     expect(row).to_contain_text("Aliquot")
     assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
     assert page.console_errors == []
@@ -132,9 +142,9 @@ def test_long_lineage_stays_readable_on_a_narrow_phone(page: Page, sign_in_as):
     page.set_viewport_size({"width": 360, "height": 780})
     sign_in_as("client_services")
     page.goto(f"/accessions/specimens/{parent.pk}/")
-    expect(page.get_by_role("heading", name=parent.code, exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name=parent.display_code, exact=True)).to_be_visible()
     lineage = page.get_by_role("region", name="Lineage", exact=True)
-    expect(lineage.get_by_role("link", name=root.code, exact=True)).to_be_visible()
+    expect(lineage.get_by_role("link", name=root.display_code, exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 360, page.url
 
     for action in ("correct-derived", "orders/new"):
