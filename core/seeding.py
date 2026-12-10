@@ -22,6 +22,7 @@ SEED_APPS = (
     "external_ids",
     "labels",
     "turnaround",
+    "results",
 )
 PHASES = ("seed_setup", "seed_records")
 

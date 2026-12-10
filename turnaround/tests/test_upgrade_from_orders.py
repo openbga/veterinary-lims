@@ -31,10 +31,13 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
     monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     try:
-        MigrationExecutor(connection).migrate([("turnaround", None)])
+        # Ruled (26): an order release has neither turnaround nor results (a later item).
+        MigrationExecutor(connection).migrate([("turnaround", None), ("results", None)])
         with monkeypatch.context() as previous:
             previous.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+                seeding,
+                "SEED_APPS",
+                tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
             )
             call_command("seed_demo", verbosity=0, stdout=StringIO())
         assert demo.is_sealed(Lab.objects.get())

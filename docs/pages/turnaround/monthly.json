@@ -23,6 +23,7 @@
     }
   ],
   "good_to_know": [
+    "An order's completion time is when its entrant first chose Mark complete on its results. Later changes to its values do not move it.",
     "The receipt date and completion date are both read in the laboratory's time zone. Completion on the due day counts as on time.",
     "The current calendar and target are used each time. Changing them can change earlier months' counts.",
     "Cancelled orders and orders on cancelled accessions are excluded. Every staff role can read these counts."

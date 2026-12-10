@@ -71,6 +71,7 @@ product's vocabulary or rules. When an item ships, move it to Built in the same 
 | Premises on client sites | On a client site of kind premises, a premises identification number checked as seven letters and digits with its check character (ISO 7064 MOD 37,36, as the APHIS technical reference works it) and a location identifier of six or eight characters starting with a State or Tribal code, each unique among the organization's active sites; the collection premises chosen on an accession at receipt and through corrections with a reason, a premises site of the submitting or the owner organization, fixed once the accession is cancelled; `accessions.selectors.collection_premises`, what the report prints (the site's name and both numbers), which Release preliminary and final reports prints; the demonstration's invented numbers marked wherever they are shown |
 | Specimen labels and scanning | Labels for an accession's specimens as a PDF at the laboratory's label size (2 × 1 inches until a supervisor sets another), one label to a page, each with the specimen identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type, printed and reprinted with a number of copies by the staff who record specimens; every print recorded with who, when, which specimens and how many copies; no label for a rejected specimen or a cancelled accession; a Scan page where a keyboard-wedge scanner, typing or, where the browser can read codes, a phone's camera opens the specimen by its exact identifier |
 | Turnaround targets and overdue work | A working week and named holidays for the laboratory, business-day targets by test code, overdue and due-today queues by section with dashboard counts, and turnaround counts by test for each month of receipt. Supervisors and administrators maintain the calendar and targets. All staff can follow a dashboard count to its orders. |
+| Enter results with species reference intervals | Result entry from each section's list of open orders or the accession's page, by technologists, pathologists and supervisors: a line for each component of the test as it was ordered, a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, or text; "not done" with a reason; a comment on the order, on its own page with its own revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day as the accession copied them, and keeps that interval's limits and unit with a low or high flag; a result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
 | Audit and access records | An attributed, append-only change history with request identifiers; access records of what a person opened; sign-offs that keep exactly what was signed with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog, attachments inspected and given a checksum, scheduled jobs run by one command with an email outbox that retries, and a synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -103,24 +104,6 @@ retention, custody), then the internal design for interfaces (code maps, externa
 export outbox), and the interfaces that wait for a partner.
 
 ## Next
-
-### Enter results with species reference intervals
-
-- **Delivers:** result entry from a section's worklist or the accession page, by technologists,
-  pathologists and supervisors: one line per component, a numeric value kept exactly as typed with
-  an optional qualifier (`<`, `>`), a choice from the component's list, or text; "not done" with a
-  reason; and a comment on the order. For numeric values the interval for the animal's species, sex
-  and age at collection is chosen when the value is saved, kept with the result (its limits, unit and
-  which interval it was), and the value flagged low or high against it; a result with no matching
-  interval says so. The entrant marks the order complete when every line has a value or "not done".
-  A value changed before review needs a reason and keeps the earlier one, shown in the order's
-  history.
-- **Depends on:** Reference intervals by species, sex and age; Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `analytical/models.py` and `analytical/services.py`
-  (results with revisions kept), and `analytical/parsing.py` (values kept as text, read without
-  binary floats).
-- **Leaves out:** titres, calculated values, organisms and narrative reports; critical limits;
-  instrument files; runs and controls.
 
 ### Dashboards by role, starting with client services
 

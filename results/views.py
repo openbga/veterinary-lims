@@ -1,0 +1,678 @@
+"""Staff pages for results: an order's results with their history, entering them, writing the
+order's comment, marking the order complete, the sections' entry worklists, and the Results
+panels on the accession's and the order's pages (results.panels).
+
+Every staff role reads; ENTRY_ROLES enter (results.services checks again, on the account as it
+holds it). A client portal account is refused every page here.
+
+Each page draws from one reading (core.concurrency.one_reading): the account and its roles, what
+the page shows, the revision it carries and the claim of the units and values it shows come from
+the same snapshot. A refused save is drawn again from a new reading with everything typed kept and
+the current revision and claim. What changed since the page was drawn (the order closed or saved
+by another person, a unit or a value corrected or retired, the comment changed) is said from that
+final reading only, whatever else was refused: the refusal's own account of other records, read a
+moment earlier, is left out (results.services.from_reading), so an old label is never paired with
+a new claim. The entry page shows the comment and links to the comment's own page; only that page
+writes it (results.services.save_comment).
+"""
+
+from dataclasses import replace
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError, transaction
+from django.db.models import Q
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
+from accessions.order_models import OrderStatus
+from accessions.order_selectors import order_for_entry, section_worklist, worklist_sections
+from accessions.specimens import is_conflict
+from accounts.roles import require_staff
+from catalog.models import ChoiceValue, ResultKind, Section, Unit
+from catalog.selectors import offered_choice_values
+from core.concurrency import one_reading, reading_account
+from core.ids import whole_number
+from core.lab_profile_views import menu_reading
+from core.lists import list_response
+
+from . import display
+from .forms import (
+    CommentForm,
+    CompleteForm,
+    EntryForm,
+    EntryWorklistFilter,
+    claim_text,
+    parse_claim,
+)
+from .intervals import age_on
+from .models import Flag
+from .permissions import ENTRY_ROLES, require_entrant
+from .selectors import (
+    ResultLine,
+    comment_of,
+    comment_text_at,
+    order_history,
+    order_results,
+    result_counts,
+)
+from .services import (
+    CHOICE_CHANGED,
+    CHOICE_NOT_OFFERED,
+    COMMENT_CHANGED,
+    CONFLICT,
+    ORDER_CHANGED,
+    UNIT_CHANGED,
+    closure,
+    comment_text,
+    compare_claims,
+    complete_order,
+    from_reading,
+    from_saved,
+    save_comment,
+    save_results,
+)
+
+
+class Drawn(forms.HiddenInput):
+    """A hidden value as the page's reading gives it, whatever was posted: a page drawn again
+    after a refusal carries what it shows then."""
+
+    def __init__(self, value, attrs=None):
+        super().__init__(attrs)
+        self.drawn = value
+
+    def format_value(self, value):
+        return str(self.drawn)
+
+
+def _errors(form, exc, *, read_again=False, moved=()):
+    """Put a refusal on `form`. `read_again`: leave out what the refusal says from reading other
+    records (results.services.from_reading); the page says that from its own reading. `moved`:
+    the saved states ("order", "comment") the page's own reading finds at another revision than
+    the page posted; what the refusal decided from them (results.services.from_saved) is left
+    out too, since it may not hold for what the page now shows."""
+    found = exc.message_dict if hasattr(exc, "message_dict") else {None: exc.messages}
+    for name, errors in found.items():
+        kept = [
+            error
+            for error in errors
+            if not (read_again and (from_reading(error) or from_saved(error) in moved))
+        ]
+        if kept:
+            form.add_error(name if name in form.fields else None, kept)
+
+
+def _order_moved(data, order):
+    """("order",) when the order read now is at another revision than the page posted."""
+    posted = whole_number((data or {}).get("expected_revision") or "")
+    return ("order",) if posted is not None and posted != order.revision else ()
+
+
+def _add_once(form, name, message):
+    if message not in (form.errors.get(name or "__all__", [])):
+        form.add_error(name, message)
+
+
+def takes_results(order):
+    """Whether `order` (with its accession and specimen read along) takes results now: neither
+    it nor its accession cancelled, not reviewed, on a specimen that may take tests
+    (results.services.closure). The service decides again under lock."""
+    return closure(order) is None
+
+
+def _crumbs(order, *last):
+    accession = order.accession
+    crumbs = [
+        ("Accessions", reverse("accessions:list")),
+        (
+            accession.number,
+            reverse("accessions:detail", kwargs={"pk": accession.pk}) + "#results-heading",
+        ),
+        (order.test_code, reverse("accessions:order-detail", kwargs={"pk": order.pk})),
+    ]
+    if last:
+        crumbs.append(("Results", reverse("results:order", kwargs={"pk": order.pk})))
+        crumbs.append((last[0], None))
+    else:
+        crumbs.append(("Results", None))
+    return crumbs
+
+
+def _subject_facts(order):
+    """The animal as the accession copied it, and its age on the specimen's collection day: the
+    age a number is judged at (results.intervals), not the age on the day of receipt."""
+    subject, specimen = order.specimen.subject, order.specimen
+    collected_on = specimen.collection_date
+    age = age_on(subject, collected_on)
+    return {
+        "subject": subject,
+        "collected_on": collected_on,
+        "age_days": None if age is None else age.days,
+        "age_text": None if age is None else age.describe(),
+    }
+
+
+def _rows(lines, subject=None):
+    """Each line with what pages show of its result: value, flag, interval, note; with `subject`
+    (the animal as the accession copied it) also the age its number was judged at, which a
+    correction of the collection day after it was saved does not change."""
+    rows = []
+    for line in lines:
+        result = line.result
+        rows.append(
+            {
+                "line": line.component,
+                "result": result,
+                "value": display.value_label(result),
+                "limits": display.limits_label(result),
+                "note": display.judgement_note(result),
+                "flag": display.flag_label(result),
+                "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
+                "age": display.judged_age(result, subject) if subject is not None else "",
+            }
+        )
+    return rows
+
+
+def _history(order):
+    """The order's results history for the history panel: a change shows the line's value before
+    and after; the first entry shows the value."""
+    previous, entries = {}, []
+    for entry in order_history(order):
+        changes, detail = [], entry.detail
+        if entry.revision is not None:
+            now = display.value_label(entry.revision)
+            before = previous.get(entry.revision.result_id)
+            if before is None:
+                detail = f"{entry.line}: {now}"
+            else:
+                changes = [(entry.line, before, now)]
+            previous[entry.revision.result_id] = now
+            limits = display.limits_label(entry.revision)
+            note = display.judgement_note(entry.revision)
+            if entry.revision.flag:
+                detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
+            if limits:
+                detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
+            if note:  # no interval matched, or one in another unit, not compared: every revision
+                detail = f"{detail + ' · ' if detail else ''}{note}"
+        entries.append(
+            {
+                "title": entry.title,
+                "at": entry.at,
+                "actor": entry.actor,
+                "reason": entry.reason,
+                "changes": changes,
+                "detail": detail or None,
+            }
+        )
+    return entries
+
+
+def _missing(lines):
+    return [line.component.code for line in lines if line.result is None]
+
+
+def _read(pk):
+    """The order with its details and lines, or None."""
+    entry = order_for_entry(pk)
+    if entry is None:
+        return None, []
+    return entry.order, order_results(entry.order)
+
+
+def _order(pk):
+    """The order with its details, or None."""
+    entry = order_for_entry(pk)
+    return None if entry is None else entry.order
+
+
+# --- An order's results -------------------------------------------------------------------------
+
+
+@transaction.non_atomic_requests  # one_reading opens its own transaction
+@login_required
+def order_page(request, pk):
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
+        order, lines = _read(pk)
+        if order is None:
+            return render(request, "404.html", status=404)
+        open_ = takes_results(order)
+        enters = open_ and bool(roles["user_roles"].intersection(ENTRY_ROLES))
+        missing = _missing(lines)
+        comment = comment_of(order)
+        context = {
+            "page_title": f"Results: {order.test_name} on {order.specimen.code}",
+            "order": order,
+            "accession": order.accession,
+            "rows": _rows(lines),
+            "comment": comment,
+            "comment_label": _comment_label(comment),
+            "missing": missing,
+            "takes_results": open_,
+            "can_enter": enters,
+            "can_complete": enters and order.status == OrderStatus.IN_PROGRESS and not missing,
+            "history": _history(order),
+            "crumbs": _crumbs(order),
+            **_subject_facts(order),
+            **roles,
+        }
+        return render(request, "results/order_results.html", context)
+
+
+# --- Entering -----------------------------------------------------------------------------------
+
+
+def _comment_label(comment):
+    """The link to the comment's page: a name nothing else on the order's pages has."""
+    return "Change the comment" if comment is not None else "Write a comment"
+
+
+def _entry_reading(order, lines, posted=None):
+    """What the entry form draws, read now: each choice line's offered values (active, the value
+    that line holds, and on a post the value chosen for that line if it is of the list, so that a
+    value retired meanwhile stays chosen on its own line, and the page says why it is refused),
+    the units printed beside numbers, the claim of those units and values, and the comment the
+    page shows (not part of the form)."""
+    offered, values = {}, []
+    for line in lines:
+        component = line.component
+        if component.kind == ResultKind.CHOICE:
+            current = line.result.choice_id if line.result else None
+            found = list(offered_choice_values(component.choice_list_id, current))
+            chosen = whole_number((posted or {}).get(f"line-{component.component_id}") or "")
+            if chosen is not None and chosen not in {value.pk for value in found}:
+                found += list(
+                    ChoiceValue.objects.filter(pk=chosen, choice_list_id=component.choice_list_id)
+                )
+            offered[component.component_id] = found
+            values.extend(found)
+    unit_ids = {line.component.unit_id for line in lines if line.component.unit_id}
+    units = list(Unit.objects.filter(pk__in=unit_ids).order_by("pk"))
+    symbols = {unit.pk: unit.symbol for unit in units}
+    return {
+        "offered": offered,
+        "comment": comment_of(order),
+        "claim": claim_text(units, values),
+        "symbols": symbols,
+        "units": {unit.pk: unit for unit in units},
+        "values": {value.pk: value for value in values},
+    }
+
+
+def _entry_form(data, order, lines, reading):
+    form = EntryForm(
+        data,
+        lines=_with_current_symbols(lines, reading["symbols"]),
+        offered=reading["offered"],
+        initial={"expected_revision": order.revision},
+    )
+    form.fields["expected_revision"].widget = Drawn(order.revision)
+    form.fields["shown"].widget = Drawn(reading["claim"])
+    return form
+
+
+def _with_current_symbols(lines, symbols):
+    """The lines with the unit symbol as it reads now (a correction applies to results entered
+    after it), not the label frozen in the revision."""
+    return [
+        ResultLine(
+            replace(line.component, unit_symbol=symbols[line.component.unit_id])
+            if line.component.unit_id in symbols
+            else line.component,
+            line.result,
+        )
+        for line in lines
+    ]
+
+
+def _read_now(form, order, reading):
+    """What changed since a refused entry page was drawn, said from this page's final reading
+    only: the order closed, or saved by another person (its revision), and on each line the unit
+    or offered value corrected, or the value chosen retired, since. The refusal's own account of
+    these, read a moment earlier, is left out (_errors with read_again)."""
+    closed = closure(order)
+    if closed is not None:
+        _add_once(form, None, closed)
+    posted = whole_number(form.data.get("expected_revision"))
+    if posted is not None and posted != order.revision:
+        _add_once(form, None, ORDER_CHANGED)
+    claim = parse_claim(form.data.get("shown"))
+    for row in form.rows:
+        line = row["line"]
+        component = line.component
+        name = f"line-{component.component_id}"
+        if component.unit_id and component.unit_id in reading["units"]:
+            unit = reading["units"][component.unit_id]
+            if claim.units.get(unit.pk) not in (None, unit.revision):
+                _add_once(form, name, UNIT_CHANGED.format(symbol=unit.symbol))
+        if component.kind != ResultKind.CHOICE:
+            continue
+        chosen = reading["values"].get(whole_number(form.data.get(name) or ""))
+        saved = line.result.choice_id if line.result else None
+        if chosen is not None and not chosen.is_active and chosen.pk != saved:
+            _add_once(form, name, CHOICE_NOT_OFFERED)
+        for value in reading["offered"].get(component.component_id, []):
+            if claim.values.get(value.pk) not in (None, value.revision):
+                _add_once(form, name, CHOICE_CHANGED.format(label=value.label))
+                break
+
+
+def _stale_claims(request, order, form):
+    """For a form that did not validate: what changed since the page was drawn, compared under
+    the locks a save takes (results.services.compare_claims), as a ValidationError, or None."""
+    try:
+        errors = compare_claims(actor=request.user, order_id=order.pk, **form.raw_values())
+    except ValidationError as exc:
+        return exc
+    except OperationalError as exc:
+        if not is_conflict(exc):
+            raise
+        return ValidationError(CONFLICT)
+    return ValidationError(errors) if errors else None
+
+
+def _entry_context(order, lines, form, reading):
+    comment = reading["comment"]
+    return {
+        "comment": comment,
+        "comment_label": _comment_label(comment),
+        "page_title": f"Enter results: {order.test_name} on {order.specimen.code}",
+        "submit_label": "Save results",
+        "form": form,
+        "order": order,
+        "accession": order.accession,
+        "rows": list(zip(form.rows, _rows(lines), strict=True)),
+        "crumbs": _crumbs(order, "Enter"),
+        "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
+        **_subject_facts(order),
+    }
+
+
+@transaction.non_atomic_requests
+@login_required
+def enter(request, pk):
+    order_url = reverse("results:order", kwargs={"pk": pk})
+    refusal = None
+    if request.method == "POST":
+        with one_reading():
+            require_entrant(reading_account(request))
+            order, lines = _read(pk)
+            if order is None:
+                return render(request, "404.html", status=404)
+            reading = _entry_reading(order, lines, request.POST)
+            form = _entry_form(request.POST, order, lines, reading)
+            valid = form.is_valid()
+        if not valid:
+            refusal = _stale_claims(request, order, form)
+        else:
+            try:
+                save_results(actor=request.user, order_id=order.pk, **form.values())
+            except ValidationError as exc:
+                refusal = exc
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                refusal = ValidationError(CONFLICT)
+            else:
+                messages.success(request, f"Results saved for {order.test_code}.")
+                return redirect(order_url)
+    with one_reading():
+        require_entrant(reading_account(request))
+        order, lines = _read(pk)
+        if order is None:
+            return render(request, "404.html", status=404)
+        if request.method != "POST" and not takes_results(order):
+            messages.error(request, "This order does not take results now.")
+            return redirect(order_url)
+        data = request.POST if request.method == "POST" else None
+        reading = _entry_reading(order, lines, data)
+        form = _entry_form(data, order, lines, reading)
+        if form.is_bound:
+            form.is_valid()
+            if refusal is not None:
+                _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
+            _read_now(form, order, reading)
+        return render(
+            request, "results/entry_form.html", _entry_context(order, lines, form, reading)
+        )
+
+
+# --- The order's comment ------------------------------------------------------------------------
+
+
+def _comment_as_typed(data, current):
+    """A comment page posted against another revision of the comment than the one it reads now:
+    refused as changed (said from this reading). The box keeps what the person typed when they
+    changed the text they were shown; when they had not (compared after the service's
+    normalization, results.services.comment_text: a line break posted as CR LF is the LF shown)
+    nothing of theirs is lost and it holds the comment as it reads now. Either way the page now
+    carries the current revision, as it shows the current comment above the box. Returns the data
+    to draw from and whether the comment changed since it was shown."""
+    now = current.revision if current is not None else 0
+    posted = whole_number(data.get("expected_revision") or "")
+    if posted is None or posted == now:
+        return data, False
+    shown = comment_text_at(current, posted) if current is not None else None
+    data = data.copy()
+    if shown is not None and comment_text(data.get("text") or "") == comment_text(shown):
+        data["text"] = current.text
+    data["expected_revision"] = str(now)
+    return data, True
+
+
+@transaction.non_atomic_requests
+@login_required
+def comment(request, pk):
+    """Write the order's comment, or change it with a reason (results.services.save_comment)."""
+    order_url = reverse("results:order", kwargs={"pk": pk})
+    refusal = None
+    if request.method == "POST":
+        with one_reading():
+            require_entrant(reading_account(request))
+            order = _order(pk)
+            if order is None:
+                return render(request, "404.html", status=404)
+            form = CommentForm(request.POST, comment=comment_of(order))
+            valid = form.is_valid()
+        if valid:
+            try:
+                save_comment(
+                    actor=request.user,
+                    order_id=order.pk,
+                    expected_revision=form.cleaned_data["expected_revision"],
+                    text=form.cleaned_data["text"],
+                    reason=form.cleaned_data.get("reason") or "",
+                )
+            except ValidationError as exc:
+                refusal = exc
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                refusal = ValidationError(CONFLICT)
+            else:
+                messages.success(request, f"Comment saved for {order.test_code}.")
+                return redirect(order_url)  # no fragment: a dialog over the page reloads it
+    with one_reading():
+        require_entrant(reading_account(request))
+        order = _order(pk)
+        if order is None:
+            return render(request, "404.html", status=404)
+        if request.method != "POST" and not takes_results(order):
+            messages.error(request, "This order does not take results now.")
+            return redirect(order_url)
+        current = comment_of(order)
+        data, changed = None, False
+        if request.method == "POST":
+            data, changed = _comment_as_typed(request.POST, current)
+        form = CommentForm(data, comment=current)
+        if form.is_bound:
+            form.is_valid()
+            if refusal is not None:
+                _errors(form, refusal, read_again=True, moved=("comment",) if changed else ())
+            closed = closure(order)
+            if closed is not None:
+                _add_once(form, None, closed)
+            if changed:
+                _add_once(form, None, COMMENT_CHANGED)
+        label = _comment_label(current)
+        return render(
+            request,
+            "results/comment_form.html",
+            {
+                "page_title": f"{label}: {order.test_name} on {order.specimen.code}",
+                "submit_label": "Save comment",
+                "form": form,
+                "order": order,
+                "comment": current,
+                "changed": changed,
+                "crumbs": _crumbs(order, "Comment"),
+                "cancel_url": order_url,
+                "keep": "results-comment",
+                "keep_id": order.pk,
+            },
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+def complete(request, pk):
+    order_url = reverse("results:order", kwargs={"pk": pk})
+    refusal = None
+    if request.method == "POST":
+        with one_reading():
+            require_entrant(reading_account(request))
+        form = CompleteForm(request.POST)
+        if form.is_valid():
+            try:
+                done = complete_order(
+                    actor=request.user,
+                    order_id=pk,
+                    expected_revision=form.cleaned_data["expected_revision"],
+                )
+            except ValidationError as exc:
+                refusal = exc
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                refusal = ValidationError(CONFLICT)
+            else:
+                messages.success(request, f"{done.test_code} on {done.specimen.code} is complete.")
+                return redirect(order_url)
+    with one_reading():
+        require_entrant(reading_account(request))
+        order, lines = _read(pk)
+        if order is None:
+            return render(request, "404.html", status=404)
+        if request.method != "POST" and not takes_results(order):
+            messages.error(request, "This order does not take results now.")
+            return redirect(order_url)
+        form = CompleteForm(
+            request.POST if request.method == "POST" else None,
+            initial={"expected_revision": order.revision},
+        )
+        form.fields["expected_revision"].widget = Drawn(order.revision)
+        if form.is_bound:
+            form.is_valid()
+            moved = _order_moved(request.POST, order)
+            if refusal is not None:
+                _errors(form, refusal, read_again=True, moved=moved)
+            # Said from this reading only (rule 30): the order closed, or changed since drawn.
+            closed = closure(order)
+            if closed is not None:
+                _add_once(form, None, closed)
+            if moved:
+                _add_once(form, None, ORDER_CHANGED)
+        return render(
+            request,
+            "results/complete_form.html",
+            {
+                "page_title": f"Mark {order.test_code} on {order.specimen.code} complete",
+                "submit_label": "Mark complete",
+                "form": form,
+                "order": order,
+                "rows": _rows(lines, order.specimen.subject),
+                "missing": _missing(lines),
+                "crumbs": _crumbs(order, "Mark complete"),
+                **_subject_facts(order),
+                "cancel_url": order_url,
+            },
+        )
+
+
+# --- Worklists ----------------------------------------------------------------------------------
+
+
+@transaction.non_atomic_requests
+@login_required
+def worklist_index(request):
+    with one_reading():
+        require_staff(reading_account(request))
+        return render(
+            request,
+            "results/worklist_index.html",
+            {"page_title": "Result entry", "sections": worklist_sections()},
+        )
+
+
+WORKLIST_COLUMNS = {
+    "queue": "queue",
+    "accession": "accession__number",
+    "received": "accession__received_at",
+    "specimen": "specimen__code",
+    "test": "frozen_test",  # the name and code ordered, as the column shows them
+    "priority": "priority",
+}
+
+
+def _refine_worklist(queryset, cleaned):
+    text = (cleaned.get("q") or "").strip()
+    if text:
+        queryset = queryset.filter(
+            Q(accession__number__icontains=text)
+            | Q(specimen__code__icontains=text)
+            | Q(specimen__subject__animal__number__icontains=text)
+            | Q(specimen__subject__animal__name__icontains=text)
+            | Q(frozen_code__icontains=text)
+            | Q(frozen_name__icontains=text)
+        )
+    return queryset
+
+
+@transaction.non_atomic_requests
+@login_required
+def worklist(request, pk):
+    """The rows, their count and the account's roles from one reading: an order completed while
+    the page is drawn is on it or not, never counted and missing."""
+    with one_reading():
+        require_staff(reading_account(request))
+        section = Section.objects.filter(pk=pk).first()
+        if section is None:
+            return render(request, "404.html", status=404)
+        return _worklist_page(request, section)
+
+
+def _worklist_page(request, section):
+    return list_response(
+        request,
+        # section_worklist carries the frozen name and code (accessions.order_selectors.
+        # with_frozen_test) that the Test column, its sort and the search use.
+        queryset=result_counts(section_worklist(section)),
+        columns=WORKLIST_COLUMNS,
+        default_sort="queue",
+        form_class=EntryWorklistFilter,
+        search_fields=(),  # _refine_worklist: accession, specimen, animal and test
+        filter_fields={"priority": "priority"},
+        template="results/worklist.html",
+        title=f"{section.name}: result entry",
+        placeholder="Accession, specimen, animal or test",
+        inline=("priority",),
+        extra={"section": section},
+        refine=_refine_worklist,
+    )

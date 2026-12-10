@@ -47,7 +47,11 @@ def migrate_while_write_is_pending(target, table, write):
             write()
             migration = pool.submit(migrate_in_background)
             pid = migrating_pid.get(timeout=5)
-            deadline = monotonic() + 5
+            # Ruled (26): the wait for the migrator to reach the table. Before its first statement
+            # Django renders the whole project's migration state, which grows with every app:
+            # measured 3.2 s on main and 4.5 s beside results on a loaded machine, over 5 s on CI.
+            # The assertion below is unchanged: the lock must be requested while the write waits.
+            deadline = monotonic() + 30
             while monotonic() < deadline:
                 cursor.execute(
                     """

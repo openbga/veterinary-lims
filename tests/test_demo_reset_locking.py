@@ -134,6 +134,7 @@ def test_a_staff_account_that_gained_a_role_reaches_beyond_its_announcement(demo
         "receives accessions": False,
         "records specimens": False,
         "keeps turnaround settings": False,
+        "enters results": True,
     }
     pathologist.groups.add(Group.objects.get(name="client_services"))
     assert seed_demo.held_reach(pathologist) == {
@@ -143,6 +144,7 @@ def test_a_staff_account_that_gained_a_role_reaches_beyond_its_announcement(demo
         "receives accessions": True,
         "records specimens": True,
         "keeps turnaround settings": False,
+        "enters results": True,
     }
     refused("demo_pathologist can read manages client organizations")
     pathologist.groups.remove(Group.objects.get(name="client_services"))
@@ -165,6 +167,7 @@ def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
         "receives accessions": True,
         "records specimens": True,
         "keeps turnaround settings": True,
+        "enters results": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
         "manages client organizations": True,
@@ -173,6 +176,7 @@ def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
         "receives accessions": True,
         "records specimens": True,
         "keeps turnaround settings": False,
+        "enters results": False,
     }
     assert seed_demo.seeded_reach("demo_technologist") == {
         "manages client organizations": False,
@@ -181,6 +185,7 @@ def test_the_clean_seed_reads_exactly_what_it_announces(demo_env):
         "receives accessions": False,
         "records specimens": True,
         "keeps turnaround settings": False,
+        "enters results": True,
     }
     assert seed_demo.seeded_reach("demo_client_farm")["sites"] == {"NORTH"}
     whole = seed_demo.seeded_reach("demo_client")

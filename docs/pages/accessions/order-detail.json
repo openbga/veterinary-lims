@@ -130,6 +130,19 @@
       ]
     },
     {
+      "title": "Results",
+      "items": [
+        {
+          "label": "Results panel",
+          "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
+        },
+        {
+          "label": "Results and history",
+          "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
+        }
+      ]
+    },
+    {
       "title": "History",
       "items": [
         {
@@ -154,6 +167,8 @@
     "accessions/order_selectors.py",
     "turnaround/selectors.py",
     "accessions/templates/accessions/order_detail.html",
-    "accessions/templates/accessions/_order_status.html"
+    "accessions/templates/accessions/_order_status.html",
+    "results/panels.py",
+    "results/templates/results/_order_panel.html"
   ]
 }

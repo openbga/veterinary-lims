@@ -74,6 +74,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
     </table></div>
   {% endlist_results %}
 {% endpanel %}
+{% for panel in extra_panels %}{% include panel %}{% endfor %}
 
 {% history_panel events=history empty_title="No recorded changes" empty_body="The order and its cancellation are listed here with their reasons." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}

@@ -73,8 +73,8 @@ ANNOUNCED_ACCOUNTS = (
         "demo_supervisor",
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
-        "units, tests, choice lists, accessions, code maps, working days, holidays and "
-        "turnaround targets",
+        "units, tests, choice lists, accessions, code maps, working days, holidays, "
+        "turnaround targets and results",
     ),
     (
         "demo_client_services",
@@ -83,10 +83,13 @@ ANNOUNCED_ACCOUNTS = (
     ),
     (
         "demo_technologist",
-        "technologist: animals; specimens and their receipt decision; reads client "
+        "technologist: animals; specimens and their receipt decision; results; reads client "
         "organizations, reference data and accessions",
     ),
-    ("demo_pathologist", "pathologist: reads client organizations, reference data and accessions"),
+    (
+        "demo_pathologist",
+        "pathologist: results; reads client organizations, reference data and accessions",
+    ),
     ("demo_billing", "billing: reads client organizations, reference data and accessions"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
     ("demo_client_farm", "client portal of a dairy farm, one premises only"),
@@ -474,7 +477,8 @@ def seeded_reach(username):
     species and breeds (animals.permissions.KEEPER_ROLES) and records animals
     (animals.permissions.ANIMAL_ROLES) and receives accessions
     (accessions.permissions.RECEIVE_ROLES) and records specimens
-    (accessions.specimen_permissions.RECORD_ROLES). Portal: its own organization, and the
+    (accessions.specimen_permissions.RECORD_ROLES) and enters results
+    (results.permissions.ENTRY_ROLES). Portal: its own organization, and the
     listed sites, or every active site of a whole-organization grant.
     """
     from accessions.permissions import RECEIVE_ROLES
@@ -482,6 +486,7 @@ def seeded_reach(username):
     from animals.permissions import ANIMAL_ROLES, KEEPER_ROLES
     from clients.models import ClientSite
     from clients.permissions import MANAGE_ROLES
+    from results.permissions import ENTRY_ROLES
     from turnaround.permissions import MANAGE_ROLES as TURNAROUND_ROLES
 
     authority = seeded_authority(username)
@@ -496,6 +501,7 @@ def seeded_reach(username):
             "receives accessions": bool(roles & set(RECEIVE_ROLES)),
             "records specimens": bool(roles & set(RECORD_ROLES)),
             "keeps turnaround settings": bool(roles & set(TURNAROUND_ROLES)),
+            "enters results": bool(roles & set(ENTRY_ROLES)),
         }
     code, _, sites = authority["portal"]
     if sites is None:
@@ -514,6 +520,7 @@ def held_reach(user):
     from animals.permissions import can_keep_animals, can_keep_species
     from clients.permissions import can_manage_clients
     from clients.portal import portal_sites
+    from results.permissions import can_enter
     from turnaround.permissions import can_manage as can_manage_turnaround
 
     if user.client_id is None:
@@ -524,6 +531,7 @@ def held_reach(user):
             "receives accessions": can_receive(user),
             "records specimens": can_record_specimens(user),
             "keeps turnaround settings": can_manage_turnaround(user),
+            "enters results": can_enter(user),
         }
     return {
         "organizations": {user.client.account_number},

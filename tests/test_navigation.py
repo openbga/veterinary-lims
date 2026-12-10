@@ -214,6 +214,7 @@ COMMON_MENU = {
     "accessions",
     "worklists",
     "turnaround",
+    "result-entry",
     "species",
     "sections",
     "specimen-types",

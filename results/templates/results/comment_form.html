@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The order's comment: written, or changed with a reason; the earlier text stays in the order's
+history. The page carries the comment's own revision (expected_revision; 0 before the first), not
+the order's: a save after another person changed the comment is refused with what was typed kept,
+and the comment as it reads now is shown above the box. Context (results.views.comment, drawn from
+one reading): form (results.forms.CommentForm), order, comment (the OrderComment or None), changed
+(the comment changed since the page was shown), submit_label, crumbs, cancel_url, keep, keep_id.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id no_required_note=True %}
+  <fieldset class="vr-form-section">
+    <legend>Comment on the order</legend>
+    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span>. The comment is printed with the order's results; a change keeps the earlier text in the order's history.</p>
+    {% if changed %}
+    <div class="vr-form-section mb-3" id="comment-now">
+      <p class="mb-1"><strong>The comment now reads</strong> (saved by {{ comment.written_by.get_full_name|default:comment.written_by.username }}, <time datetime="{{ comment.written_at|date:'c' }}">{{ comment.written_at|date:"Y-m-d H:i" }}</time>):</p>
+      {% if comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No text: the comment was cleared.</p>{% endif %}
+    </div>
+    {% endif %}
+    {{ form.text.as_field_group }}
+    {% if comment %}{{ form.reason.as_field_group }}{% endif %}
+  </fieldset>
+  {{ form.expected_revision }}
+{% endform_page %}
+{% endblock %}

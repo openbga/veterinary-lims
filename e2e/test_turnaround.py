@@ -10,7 +10,11 @@ from helpers import field, pick, sign_in
 from playwright.sync_api import Page, expect
 from test_kept_typing import INACTIVITY, open_session
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# Ruled (26): seeded as before result entry; the mark runs before the demo fixture seeds.
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("seed_before_results"),
+]
 
 
 def test_due_today_work_follows_the_calendar_and_target(page: Page, demo, view: View, monkeypatch):

@@ -81,6 +81,12 @@ STAFF = [
     "/turnaround/settings/holidays/new/",
     "/turnaround/settings/holidays/{holiday}/",
     "/turnaround/settings/targets/{test}/",
+    "/results/worklists/",
+    "/results/worklists/{worklist_section}/",
+    "/results/orders/{order}/",
+    "/results/orders/{order}/enter/",
+    "/results/orders/{order}/comment/",
+    "/results/orders/{order}/complete/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -323,6 +329,7 @@ LISTS = [
     "/accessions/worklists/{worklist_section}/",
     "/external-identifiers/systems/",
     "/turnaround/",
+    "/results/worklists/{worklist_section}/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

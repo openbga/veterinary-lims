@@ -70,6 +70,7 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
 {% include "accessions/_specimens_panel.html" %}
 
 {% include "accessions/_orders_panel.html" %}
+{% for panel in extra_panels %}{% include panel %}{% endfor %}
 
 {% include "external_ids/_identifiers_panel.html" %}
 

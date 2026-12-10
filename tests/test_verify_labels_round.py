@@ -27,8 +27,9 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
             hunks[-1].append(line)
     # Ruled (26): only the exact deployment test with its scoped predecessor schemas may
     # carry this additional ruling. The assertions and archived originals are retained.
+    # Ruled (26, enter results): the same test, also scoped away from the results app.
     scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
-        "badbc0a147be4a547a219adae08c500af37116394e1618e18f6e14c1676391a8"
+        "f09cc6f7243fcd88ceeb22f670386c81057393436750eba103c9403bb952eba2"
     )
     unmarked = [
         "\n".join(hunk)

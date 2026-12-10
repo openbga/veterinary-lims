@@ -1,0 +1,56 @@
+{
+  "id": "results-complete",
+  "routes": [
+    "results:complete"
+  ],
+  "title": "Mark complete",
+  "purpose": "Mark an order complete once every line has a value or the reason it was not done.",
+  "summary": "Confirm that the order's results are entered: every line has a value or the reason it was not done. Complete orders go to review; their values can still change before it, with a reason.",
+  "tasks": [
+    {
+      "title": "Complete the order",
+      "steps": [
+        "Check the values listed.",
+        "Select [[Mark complete]]."
+      ]
+    },
+    {
+      "title": "Finish missing lines first",
+      "steps": [
+        "Read [[Still to enter]], select [[Cancel]] and enter those lines."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The order is refused while a line has neither a value nor a reason it was not done.",
+    "If someone saves a value while this page is open, the completion is refused: open it again.",
+    "A complete order leaves the section's result entry list.",
+    "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
+  ],
+  "sections": [
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Mark complete",
+          "description": "Sets the order complete and records who and when in its history."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the order's results without changing anything."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Technologists, pathologists and supervisors (and administrators)."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/services.py",
+    "results/templates/results/complete_form.html"
+  ]
+}

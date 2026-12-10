@@ -28,6 +28,7 @@ what exists.
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
+| `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -961,6 +962,68 @@ looks the identifier up exactly, opens the specimen's page by its id, and gives 
 anything else. It sends `Permissions-Policy: camera=(self)` (every other page keeps the camera off)
 and loads only `static/js/scan.js`, which uses the browser's own `BarcodeDetector` and says so where
 the browser has none; the content security policy is unchanged.
+
+### Results
+
+A result (`results.models.Result`) is one line of an order: one per component of the order's
+frozen test revision (`catalog.revisions.revision_components`), never the test as it is today. It
+holds the value as typed, the qualifier (`<` or `>`), the number read from it exactly as a Decimal
+(`results.values.read_number`, the one reading of typed numbers: ASCII digits, no rounding, no
+decimal comma, exponent or plus sign, at most the component's decimal places), the choice and its
+label as chosen, or the text; or the reason the line was not done. A number keeps what it was
+judged against: the collection day and age in days, the reference interval found by
+`results.intervals` (the one call to `catalog.selectors.interval_for`, with the subject as the
+accession copied it on the specimen's collection day), its revision, limits, unit and
+demonstration mark, the judgement (compared, no interval, or another unit: not compared) and the
+flag. A qualified value is flagged only by what it says for certain. Every save of a line writes a
+`ResultRevision` with the next number, holding every value field as it then was, who and when,
+and from the second on the reason; the comment on an order (`OrderComment`) is audited with its
+text before and after.
+
+`results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
+then locks after `accessions.orders` and into the catalog's order, never going back up either: the
+order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results
+FOR UPDATE, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
+or ended for one waits), reference intervals read without locks, then units and choice values FOR
+SHARE (step 5). Every save of results and the completion take a new order revision, which the
+entry form carries; the form also claims the revision of each unit and choice value it showed,
+compared under those locks for every line given (changed or not), first and whatever else is
+wrong (the order closed, a line of another test, a form the page itself refuses, compared by
+`compare_claims` under the same locks), with every refusal reported together. A page drawn again
+after a refusal says what changed (the order closed or saved, a unit or value corrected or
+retired, the comment changed) from its own final reading only (`services.from_reading`). The
+comment has its own page and service (`save_comment`): it carries the comment's own revision,
+locks the order as above and then the comment, stores the text with LF line endings and compares
+after the same normalization; it changes neither the order's revision nor its status, and results
+entry never writes it. The entry page's role check, data and claim
+come from one reading; its form may post as many fields as the order's lines need
+(`core.request_limits.FIELD_LIMITS`, read in process_view after authentication and before CSRF
+parses the body, only for an entrant on an order that takes results, and up to a fixed cap). The
+first save of results moves the
+order to in progress and calls
+`accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
+result, and the turnaround trigger records that first completion's instant in the same
+transaction. A reviewed order is refused (the review item sets it).
+
+`results.selectors` gives the next items an order's lines in print order with their results
+(`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
+who entered or changed any value (`value_authors`). Triggers in
+`results/migrations/0002_result_database_rules.py` keep a result's order, component, kind and first
+entry, refuse deletion, keep revisions append-only and numbered without a gap, require each
+revision to record its result as it is when written (so the first revision is the first entry's
+even when later changes commit with it) and a result to change again only once that revision is
+kept, check at commit (deferred) that a result's latest revision is kept, check that a number
+equals the number its text writes and that a copied unit symbol or choice label is the record's
+when written (read FOR SHARE), check that a line belongs to the order's test revision with its
+kind, unit and list, and refuse a stricter isolation. The tables name, from migration 0001, the
+reference interval a number was judged against (`interval`, PROTECT, with a CHECK that it and its
+copy go together), and 0002 holds the copy true when written: revision, limits as written,
+demonstration mark, the unit's symbol, the interval's component the line's, "judged" only in the
+interval's unit. The units (the number's and the interval's, ascending id) and then the choice
+value are read FOR SHARE whatever path writes; the interval row is read, not locked (what the copy
+holds never changes; its revision changes under the component's lock, which the service holds FOR
+SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
+history exists.
 
 ## Turnaround
 

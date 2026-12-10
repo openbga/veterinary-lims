@@ -254,6 +254,23 @@
       ]
     },
     {
+      "title": "Results",
+      "items": [
+        {
+          "label": "Results panel",
+          "description": "Each order that is not cancelled, with how many of its lines have a value or a reason they were not done, its low and high flags, and its status. Values invented by the demonstration say so."
+        },
+        {
+          "label": "Test",
+          "description": "Opens the order's results, with their reference intervals and history."
+        },
+        {
+          "label": "Enter results",
+          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        }
+      ]
+    },
+    {
       "title": "Clinical history and change history",
       "items": [
         {
@@ -298,6 +315,8 @@
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
     "external_ids/templates/external_ids/_identifiers_panel.html",
-    "labels/views.py"
+    "labels/views.py",
+    "results/panels.py",
+    "results/templates/results/_accession_panel.html"
   ]
 }

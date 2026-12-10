@@ -27,6 +27,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.panels import page_panels
 from external_ids.views import identifier_panel
 
 from .animal_records import DuplicateIdentifier
@@ -341,6 +342,7 @@ def accession_detail(request, pk):
             **specimen_panel(accession, roles),  # the specimens item's panel
             **order_panel(accession, roles),  # the order tests item's panel
             **identifier_panel(accession, roles),  # external_ids: identifiers of other systems
+            **page_panels("accessions.accession", accession, roles),  # later apps' panels
             **roles,
         }
     return render(request, "accessions/accession_detail.html", context)

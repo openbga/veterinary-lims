@@ -10,6 +10,7 @@
 !CHANGELOG.md
 !README.md
 !accessions/**/*.py
+!results/**/*.py
 !accounts/**/*.py
 !animals/**/*.py
 !catalog/**/*.py

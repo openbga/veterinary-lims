@@ -1,0 +1,146 @@
+{
+  "id": "results-order",
+  "routes": [
+    "results:order"
+  ],
+  "title": "Order results",
+  "purpose": "Read an order's results with their flags and reference intervals, its comment and the history of every value.",
+  "summary": "An order's lines with their values, flags and the reference interval each number was judged against, the comment, and the history of every value saved, with the reason for each change.",
+  "tasks": [
+    {
+      "title": "Enter or change results",
+      "steps": [
+        "Select [[Enter results]].",
+        "Type the values, then select [[Save results]]. A change to a saved value needs a reason."
+      ]
+    },
+    {
+      "title": "Mark the order complete",
+      "steps": [
+        "When every line has a value or a reason it was not done, select [[Mark complete]] and confirm."
+      ]
+    },
+    {
+      "title": "Write or change the comment",
+      "steps": [
+        "In the Comment panel, select [[Write a comment]] or [[Change the comment]]: the comment is saved on its own page, apart from the results."
+      ]
+    },
+    {
+      "title": "See what a value was before",
+      "steps": [
+        "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A number is judged against the interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, when it is saved.",
+    "A value after < or > is flagged only when every value it allows lies outside the interval: <5 against 3 to 10 is not flagged.",
+    "An interval in another unit than the line is found but not compared, and the page says so.",
+    "Values invented by the demonstration are marked demonstration value; limits invented for it are marked demonstration values.",
+    "A flag worked out from demonstration limits is marked so, here and on the accession's page, even when the value was measured."
+  ],
+  "sections": [
+    {
+      "title": "Animal and specimen",
+      "items": [
+        {
+          "label": "Animal, species, sex, breed",
+          "description": "As the accession copied them at receipt, not as the animal's record reads today."
+        },
+        {
+          "label": "Age at collection",
+          "description": "Worked from the copied date of birth or estimate on the specimen's collection day (about when estimated): the age each number is judged at, not the age on the day of receipt. Not known when neither was given."
+        },
+        {
+          "label": "Collected",
+          "description": "The specimen's own collection date, or the accession's."
+        }
+      ]
+    },
+    {
+      "title": "Results",
+      "items": [
+        {
+          "label": "Line",
+          "description": "Each component of the test revision ordered, in print order."
+        },
+        {
+          "label": "Result",
+          "description": "The value as typed with its unit, the value chosen, the text, or Not done with its reason. Below a number: the interval it was judged against (limits and unit as kept when saved) or that no interval matches."
+        },
+        {
+          "label": "Low, High",
+          "description": "The number lies below the low limit or above the high limit. A value equal to a limit lies within."
+        },
+        {
+          "label": "Entered",
+          "description": "When the line was last saved and by whom; changed when it has been changed since its first entry."
+        }
+      ]
+    },
+    {
+      "title": "Statuses",
+      "items": [
+        {
+          "label": "Ordered",
+          "description": "No result is entered yet."
+        },
+        {
+          "label": "In progress",
+          "description": "Some results are entered; the accession is in progress too."
+        },
+        {
+          "label": "Complete",
+          "description": "Every line has a value or a reason it was not done. Values can still change before review, with a reason."
+        },
+        {
+          "label": "Reviewed",
+          "description": "Its results change only through an amendment."
+        },
+        {
+          "label": "Cancelled",
+          "description": "The order takes no results."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Enter results",
+          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors while the order, its accession and its specimen take results."
+        },
+        {
+          "label": "Write a comment, Change the comment",
+          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason."
+        },
+        {
+          "label": "Mark complete",
+          "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "paragraphs": [
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and the completion are listed too. Nothing is deleted: a value is changed, never removed."
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Every staff role reads this page. Technologists, pathologists and supervisors (and administrators) enter results. Portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/templates/results/order_results.html",
+    "results/templates/results/_value.html",
+    "results/display.py",
+    "results/selectors.py",
+    "results/values.py",
+    "results/intervals.py"
+  ]
+}

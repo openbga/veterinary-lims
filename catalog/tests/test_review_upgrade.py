@@ -225,14 +225,16 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
     enough: here every catalog row is gone (TRUNCATE, as reset_demo erases) but the history is
     kept, and the reverse still refuses.
 
-    Seeded without the demonstration's reference intervals (a later item, whose own guards would
-    refuse first): this test is about the guards of the items before them."""
+    Seeded without the demonstration's reference intervals and results (later items, whose own
+    guards would refuse first): this test is about the guards of the items before them."""
     import catalog.demo_intervals
+    import results.seed
 
     patch = pytest.MonkeyPatch()
     patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
     # The catalog's guard must receive the reversal; later, populated apps refuse their own.
     patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))
+    patch.setattr(results.seed, "seed_records", lambda ctx: None)
     try:
         call_command("seed_demo", verbosity=0)
         # As the hosted demonstration stands after a scheduled reset: every id numbered from 1.

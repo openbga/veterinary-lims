@@ -408,8 +408,8 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
         "accessions, specimens"
     )
     assert published["demo_technologist"] == (
-        "technologist: animals; specimens and their receipt decision; reads client "
+        "technologist: animals; specimens and their receipt decision; results; reads client "
         "organizations, reference data and accessions"
     )
-    assert published["demo_pathologist"].startswith("pathologist: reads ")
+    assert published["demo_pathologist"].startswith("pathologist: results; reads ")
     assert published["demo_billing"].startswith("billing: reads ")

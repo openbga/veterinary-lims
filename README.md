@@ -12,8 +12,9 @@ The project is at its first milestone: the frame that this work builds on, the l
 species and breeds, sections, specimen types and units, animals with their identifiers, the test
 catalog and its reference intervals, accessions received with their animals, code maps to external terminologies,
 specimens decided on receipt, tests ordered on them with each section's worklist, identifiers
-from other systems on accessions, animals and specimens, and the specimens' labels and scanning.
-Results, review and reports are planned and not in the repository yet. See the
+from other systems on accessions, animals and specimens, the specimens' labels and scanning, and
+results entered against species reference intervals. Review and reports are planned and not in
+the repository yet. See the
 [product scope](docs/product.md) and the [roadmap](docs/roadmap.md).
 
 [Project site](https://openbga.github.io/veterinary-lims/) · [Try the public demo](https://openbga-veterinary-lims.onrender.com/) · [Deployment guide](#deploy-to-render) · [Roadmap](docs/roadmap.md)
@@ -35,6 +36,7 @@ Results, review and reports are planned and not in the repository yet. See the
 | Identifiers from other systems | Record the numbers other systems give an accession, animal or specimen (a practice's visit or requisition number, a referral laboratory's accession number, a state record number), each with its system and scheme from the laboratory's list, as written without surrounding spaces, and held by one record of each kind per system at a time. Correct or end one with a reason; find records by them from the Accessions and Animals lists or the External identifiers page. |
 | Specimen labels | Print an accession's specimen labels as a PDF at the laboratory's label size, each with the identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type; reprint with a number of copies, with every print recorded. Open a specimen from the Scan page with a keyboard-wedge scanner, by typing, or with a phone's camera where the browser can read codes. |
 | Turnaround | Find orders due today or overdue in each section from the dashboard. Supervisors set working days, holidays and business-day targets by test. Staff can see completion counts by test and receipt month. |
+| Results | Enter results on an order from a section's list or the accession's page: a number kept exactly as typed with an optional `<` or `>`, a value from a list, or text, and "not done" with a reason; a comment on the order. Numbers are flagged low or high against the reference interval for the animal's species, sex, breed and age on the collection day, which the result keeps; changes need a reason and keep the earlier value; the entrant marks the order complete. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, optional single sign-on for staff through the laboratory's OpenID Connect provider, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |

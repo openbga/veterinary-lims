@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Mark an order complete once every line has a value or the reason it was not done. Context
+(results.views.complete): form (results.forms.CompleteForm), order, rows (results.views._rows),
+missing, crumbs, cancel_url, submit_label, subject, collected_on, age_days and age_text (the age on
+the collection day as it reads now). Each number shows the age it was judged at (row.age), saved
+with it: a collection day corrected after it was saved changes the age of later numbers only.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_required_note=True %}
+  <fieldset class="vr-form-section">
+    <legend>Mark complete</legend>
+    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span> goes to review once it is complete. A value can still be changed before review, with a reason.</p>
+    <p class="vr-muted">Collected {{ collected_on|date:"Y-m-d" }}{% if age_text %}; {{ age_text }} old on the collection day{% endif %}. Each number shows the age it was judged at.</p>
+    {% if missing %}<p>Still to enter: <span class="vr-id">{{ missing|join:", " }}</span>.</p>{% endif %}
+    <ul class="list-unstyled mb-0">
+      {% for row in rows %}<li><strong>{{ row.line.name }}</strong> {% include "results/_value.html" %}{% if row.age %} <span class="vr-muted">· judged at {{ row.age }} old</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </fieldset>
+  {{ form.expected_revision }}
+{% endform_page %}
+{% endblock %}

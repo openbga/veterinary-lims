@@ -106,6 +106,19 @@ STAFF_NAV = (
         "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
     ),
     NavItem(
+        "result-entry",
+        "Result entry",
+        "results:worklists",
+        "pencil-square",
+        (
+            "results:worklist",
+            "results:order",
+            "results:enter",
+            "results:comment",
+            "results:complete",
+        ),
+    ),
+    NavItem(
         "external-identifiers",
         "Find by identifier",
         "external_ids:find",
@@ -292,7 +305,7 @@ STAFF_SECTIONS = (
     (
         "desk",
         "Accessioning",
-        ("accessions", "worklists", "external-identifiers", "scan", "turnaround"),
+        ("accessions", "worklists", "result-entry", "external-identifiers", "scan", "turnaround"),
     ),
     (
         "reference",
@@ -331,6 +344,7 @@ STAFF_MENU_ROLES = {
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
+    "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,

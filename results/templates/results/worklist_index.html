@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Result entry by section: each active section (and a retired one that still has open orders) with
+how many orders it has open and how many of them are STAT. Context (results.views.worklist_index):
+sections (accessions.order_selectors.worklist_sections, each with open_count and stat_count).
+{% endcomment %}
+{% block content %}
+{% panel title="Sections" heading_id="entry-sections-heading" count=sections|length table=True %}
+  <p class="vr-muted small">Each section's list holds the orders whose results are still to enter or complete, STAT first and then the oldest received.</p>
+  {% list_results items=sections empty_title="No sections yet" empty_body="A supervisor adds the laboratory's sections in the catalog; each section gets a list here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="entry-sections-heading">
+      <thead><tr><th scope="col">Section</th><th scope="col">Open orders</th><th scope="col">STAT</th></tr></thead>
+      <tbody>
+        {% for section in sections %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'results:worklist' section.pk %}">{{ section.name }}</a>{% if not section.is_active %} <span class="vr-muted">(retired)</span>{% endif %}</th>
+          <td>{{ section.open_count }}</td>
+          <td>{% if section.stat_count %}{% status label=section.stat_count|stringformat:"d" tone="warning" plain=True %}{% else %}0{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
