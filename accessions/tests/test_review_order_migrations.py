@@ -16,7 +16,7 @@ from accessions.order_models import OrderedTest
 from accessions.orders import cancel_order
 from accessions.specimen_models import RejectionReason, Specimen
 from catalog.models import TestRevision
-from core import demo
+from core import demo, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
@@ -64,6 +64,14 @@ def demo_environment(monkeypatch):
 
 
 @pytest.fixture
+def order_release_seed(monkeypatch):
+    # This upgrade exercises the seed shipped with specimens and ordered tests.
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+    )
+
+
+@pytest.fixture
 def restore_schema(transactional_db):
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     yield
@@ -72,7 +80,7 @@ def restore_schema(transactional_db):
 
 @pytest.mark.django_db(transaction=True)
 def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
-    restore_schema, demo_environment, monkeypatch
+    restore_schema, demo_environment, monkeypatch, order_release_seed
 ):
     old_apps = migrate(SPECIMENS).apps
     previous_models = [
@@ -129,7 +137,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
 
 @pytest.mark.django_db(transaction=True)
 def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_table(
-    restore_schema, demo_environment, monkeypatch
+    restore_schema, demo_environment, monkeypatch, order_release_seed
 ):
     migrate(ORDER_TABLE)
     with current_receipt_columns(), monkeypatch.context() as previous_release:
@@ -181,6 +189,8 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
 def test_each_reverse_refuses_isolated_settings_or_history(
     restore_schema, cs, start, target, record
 ):
+    # Start precisely at the order release, so both sides compare its complete migration set.
+    migrate(("turnaround", None))
     migrate(start)
     if record == "settings":
         AccessionSettings.objects.create(pk=1, number_prefix="QA")

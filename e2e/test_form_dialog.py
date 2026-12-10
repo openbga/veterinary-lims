@@ -305,6 +305,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
     from terminology.models import CodeMap
+    from turnaround.models import Holiday
 
     sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
@@ -379,6 +380,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
+        "turnaround:weekdays": reverse("turnaround:weekdays"),
+        "turnaround:holiday-create": reverse("turnaround:holiday-create"),
+        "turnaround:holiday-edit": reverse(
+            "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
+        ),
+        "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),

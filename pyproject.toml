@@ -50,6 +50,7 @@ testpaths = [
     "accessions/tests",
     "terminology/tests",
     "external_ids/tests",
+    "turnaround/tests",
     "attachments/tests",
     "jobs/tests",
     "labels/tests",

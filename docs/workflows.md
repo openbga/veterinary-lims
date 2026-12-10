@@ -413,6 +413,25 @@ or an invisible character) prints the animal's number or the type's code instead
 so before printing. A Laboratory supervisor sets the label size under **Setup**, **Label size**; until
 then labels are 2 × 1 inches.
 
+## Turnaround targets and overdue work
+
+From the dashboard, follow a section's overdue or due-today count to its open orders.
+Open **Turnaround** under **Accessioning** to include other deadlines or sections. STAT
+orders come first and use the same business-day target as routine orders.
+
+A supervisor or administrator can set the laboratory's working weekdays, add a named holiday,
+and set a whole number of business days for a test. A new laboratory starts with Monday through
+Friday as working days. A one-day target counts the first working day after the local date of
+receipt. A zero-day target falls on the receipt day if it is worked, or the next working day.
+An order without a numeric target has no due date. The catalog's text for submitters stays
+independent of this calculation.
+
+For monthly counts, choose the month in which the laboratory received the accession. Completion
+on the due day counts as on time. The report identifies orders missing a target or a completion
+time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
+Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
+change an earlier month's figures.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the

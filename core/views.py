@@ -12,6 +12,7 @@ from django.utils.cache import add_never_cache_headers
 from accounts.roles import effective_roles, has_role, require_staff
 from clients.models import Client
 from clients.permissions import MANAGE_ROLES as CLIENT_ROLES
+from turnaround.selectors import section_deadlines
 
 from . import changelog, preferences
 from .models import AuditEvent, Lab
@@ -95,6 +96,7 @@ def dashboard(request):
         return redirect("portal:home")
     require_staff(request.user)
     queues = _work_queues(request.user)
+    turnaround = section_deadlines(request.user)
     return render(
         request,
         "core/dashboard.html",
@@ -102,7 +104,12 @@ def dashboard(request):
             "page_title": "Dashboard",
             "queues": queues,
             "queue_groups": _queue_groups(queues),
-            "queues_clear": not any(queue["count"] for queue in queues),
+            "turnaround": turnaround,
+            "queues_clear": not (
+                turnaround["overdue"]
+                or turnaround["due_today"]
+                or any(queue["count"] for queue in queues)
+            ),
             "recent_clients": Client.objects.order_by("-pk")[:RECENT_CLIENTS],
         },
     )

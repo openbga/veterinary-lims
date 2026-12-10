@@ -65,6 +65,7 @@ STAFF_ITEMS = [
     "Client organizations",
     "Animals",
     "Accessions",
+    "Turnaround",
     "Species",
     "Sections",
     "Specimen types",
@@ -609,3 +610,36 @@ def test_a_cancelled_accession_takes_no_new_or_corrected_identifier_but_one_can_
             1
         )
         assert page.goto(f"/external-identifiers/{identifier.pk}/end/").status == 200
+
+
+@pytest.mark.parametrize(
+    ("role", "can_edit"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("technologist", False),
+        ("pathologist", False),
+        ("client_services", False),
+        ("billing", False),
+        ("client", False),
+        ("client_farm", False),
+    ],
+)
+def test_turnaround_routes_enforce_the_read_and_write_roles(page: Page, sign_in_as, role, can_edit):
+    from catalog.models import Test
+    from turnaround.models import Holiday
+
+    test = Test.objects.get(code="CBC")
+    holiday = Holiday.objects.first()
+    sign_in_as(role)
+    staff = role not in {"client", "client_farm"}
+    for path in ("/turnaround/", "/turnaround/monthly/"):
+        assert page.goto(path).status == (200 if staff else 403), (role, path)
+    for path in (
+        "/turnaround/settings/",
+        "/turnaround/settings/weekdays/",
+        "/turnaround/settings/holidays/new/",
+        f"/turnaround/settings/holidays/{holiday.pk}/",
+        f"/turnaround/settings/targets/{test.pk}/",
+    ):
+        assert page.goto(path).status == (200 if can_edit else 403), (role, path)

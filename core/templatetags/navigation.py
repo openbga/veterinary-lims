@@ -118,6 +118,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem("scan", "Scan a specimen", "labels:scan", "upc-scan"),
+    NavItem(
+        "turnaround",
+        "Turnaround",
+        "turnaround:worklist",
+        "calendar3",
+        (
+            "turnaround:monthly",
+            "turnaround:settings",
+            "turnaround:weekdays",
+            "turnaround:holiday-create",
+            "turnaround:holiday-edit",
+            "turnaround:target-edit",
+        ),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -275,7 +289,11 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers", "scan")),
+    (
+        "desk",
+        "Accessioning",
+        ("accessions", "worklists", "external-identifiers", "scan", "turnaround"),
+    ),
     (
         "reference",
         "Reference data",
@@ -312,6 +330,7 @@ STAFF_MENU_ROLES = {
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
+    "turnaround": ROLES,
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,

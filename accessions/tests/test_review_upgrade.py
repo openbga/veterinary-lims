@@ -71,6 +71,10 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     demo_environment, demo_clock, monkeypatch
 ):
     demo_clock(12)
+    # Exercise the seed in the receipt release, before turnaround configuration existed.
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
+    )
     original_models = (
         Lab,
         User,
@@ -125,7 +129,15 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "labels_printedspecimen",
         }
         added = set(connection.introspection.table_names()) - tables_before
-        assert added == accession_tables | specimen_tables | external_tables | label_tables
+        turnaround_tables = {
+            "turnaround_completion",
+            "turnaround_holiday",
+            "turnaround_target",
+            "turnaround_workingweek",
+        }
+        assert added == (
+            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+        )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 

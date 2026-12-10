@@ -242,6 +242,11 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             # Both seeds read accession records with the premises column, absent at catalog 0002.
             previous_release.setattr(accession_seed, "seed_records", lambda ctx: None)
             previous_release.setattr(external_ids_seed, "seed_records", lambda ctx: None)
+            previous_release.setattr(
+                seeding,
+                "SEED_APPS",
+                tuple(app for app in seeding.SEED_APPS if app != "turnaround"),
+            )
             call_command("seed_demo", verbosity=0)
         references = stored_rows(REFERENCE_MODELS)
         audit = stored_rows((AuditEvent,))
@@ -285,10 +290,8 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
 
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
-        # The order migrations guard every accession record, including specimens and setup rows.
-        patch.setattr(
-            seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
-        )
+        # Only the catalog release's seed, so an order or turnaround guard cannot refuse first.
+        patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))
         call_command("seed_demo", verbosity=0)
     seeded = stored_rows(TEST_CATALOG_MODELS)
     assert all(seeded.values())

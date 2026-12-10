@@ -8,6 +8,21 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Find overdue orders by section (2026-12-09, Turnaround)
+
+  Follow dashboard counts to orders due today or overdue. Compare completions by test and month
+  of receipt using the laboratory's working week, holidays and business-day targets.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations to install the turnaround calendar, test targets and first-completion records.
+  Once any turnaround records or audit history exist, the migration refuses reversal to preserve them.
+  Existing finished orders without a recorded completion time appear as unknown in monthly counts.
+  The target service accepts the same code spellings as the test catalog and returns a field error
+  for invalid or unknown codes. A holiday correction returns a validation error if the holiday is missing.
+
+  </details>
+
 - **Added:** Specimen labels and scanning (2026-12-09, Accessions)
 
   An accession's Specimens panel has Print labels. Client services, technologists, laboratory
