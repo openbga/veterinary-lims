@@ -206,7 +206,7 @@ def test_parts_come_with_the_count_and_open_their_own_rows(client, staff, organi
 
 
 def test_a_figure_that_fails_reads_could_not_be_counted_and_the_rest_shows(
-    client, staff, organizations, declare
+    client, staff, organizations, declare, caplog
 ):
     broken = ListQuery(
         rows=lambda user: Client.objects.annotate(boom=RawSQL("1 / 0", ())).filter(boom=1),
@@ -230,6 +230,8 @@ def test_a_figure_that_fails_reads_could_not_be_counted_and_the_rest_shows(
     assert figure(response, "Example broken figure")["failed"] is True
     assert b"Could not be counted" in response.content
     assert figure(response)["count"] == 3  # counted after the failed one, in its own savepoint
+    logged = [r.getMessage() for r in caplog.records if "clients.test_broken" in r.getMessage()]
+    assert logged and all("division" not in line.lower() for line in logged)  # the type only
 
 
 def test_a_figure_of_an_app_that_is_not_installed_is_absent(client, staff, db, declare):

@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from accessions.models import Accession, Status
 from accessions.specimen_models import Specimen
@@ -36,8 +37,21 @@ def plain_static_storage(settings):
     }
 
 
+@pytest.fixture(params=[None, "01:30", "23:30"], ids=["now", "utc-0130", "utc-2330"])
+def clock(request, monkeypatch):
+    """Run with the clock as it is, and pinned to 01:30 and 23:30 UTC today and running on, so
+    that no figure depends on the hour (the laboratory's day differs from UTC's at both)."""
+    if request.param is None:
+        return
+    hour, minute = (int(part) for part in request.param.split(":"))
+    real = timezone.now
+    started = real()
+    base = started.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    monkeypatch.setattr(timezone, "now", lambda: base + (real() - started))
+
+
 @pytest.fixture
-def seeded(db, monkeypatch):
+def seeded(db, monkeypatch, clock):
     monkeypatch.setenv("DEMO_PASSWORD", "synthetic-test-password-only")
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     call_command("seed_demo", verbosity=0)

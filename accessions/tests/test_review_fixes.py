@@ -30,6 +30,9 @@ from core.models import AuditEvent
 from .test_database import insert, other_thread
 from .test_views import correct_data
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 UTC = dt.UTC
 
 

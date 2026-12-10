@@ -23,6 +23,7 @@ SEED_APPS = (
     "labels",
     "turnaround",
     "results",
+    "accessions.dashboard",  # the dashboards item's examples (accessions/dashboard/seed.py)
 )
 PHASES = ("seed_setup", "seed_records")
 

@@ -7,14 +7,17 @@ derived specimen has no receipt decision and is never "not decided yet". What th
 support: AAVLD Requirements (2018-07) §5.8.3 and §5.8.4, departures from specified conditions
 recorded at receipt and the client consulted before proceeding; ISO/IEC 17025:2017 §7.4.3. The
 figures show what is recorded; they do not make a laboratory meet either text.
+
+The demonstration records that give each figure a count are this package's seed
+(accessions.dashboard.seed, in core.seeding.SEED_APPS).
 """
 
 from datetime import timedelta
 
 from core.dashboards import Figure, Part, register
 
-from .specimen_list import SPECIMEN_LIST
-from .views import ACCESSION_LIST
+from ..specimen_list import SPECIMEN_LIST
+from ..views import ACCESSION_LIST
 
 NOT_CANCELLED = {"cancelled": "no"}
 

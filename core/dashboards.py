@@ -246,7 +246,10 @@ def count(figure, user, today):
                 totals["oldest"] = Min(figure.oldest)
             totals = rows.order_by().aggregate(**totals)
     except Exception as error:  # one figure's failure must not take the page down
-        logger.error("Dashboard figure %s could not be counted (%s)", figure.key, error)
+        # The type only: a database error's text can carry the values of the query.
+        logger.error(
+            "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
+        )
         shown["failed"] = True
         return shown
     shown["count"] = totals["count"]

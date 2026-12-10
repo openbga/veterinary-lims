@@ -5,9 +5,11 @@ one corrected, and none added again by a second run."""
 import pytest
 from django.core.management import call_command
 
-from accessions.dashboard_seed import REFERENCES as DASHBOARD_EXAMPLES
 from accessions.models import Accession
 from core.models import AuditEvent
+
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
 
 
 @pytest.fixture
@@ -18,9 +20,7 @@ def seeded(db, monkeypatch):
 
 
 def test_the_seed_receives_synthetic_accessions_across_the_clients(seeded):
-    # The accessions seed's own (the dashboards item adds its examples after them).
-    own = Accession.objects.exclude(client_reference__in=DASHBOARD_EXAMPLES)
-    accessions = list(own.order_by("year", "sequence"))
+    accessions = list(Accession.objects.order_by("year", "sequence"))
     assert len(accessions) == 6
     assert {a.submitter.account_number for a in accessions} == {
         "EXCAH",
@@ -46,7 +46,7 @@ def test_the_seed_receives_synthetic_accessions_across_the_clients(seeded):
 
 def test_a_second_run_adds_no_accession(seeded):
     call_command("seed_demo", verbosity=0)
-    assert Accession.objects.exclude(client_reference__in=DASHBOARD_EXAMPLES).count() == 6
+    assert Accession.objects.count() == 6
 
 
 def test_an_example_animal_left_out_leaves_out_the_accessions_that_need_it(db, monkeypatch):
@@ -64,6 +64,6 @@ def test_an_example_animal_left_out_leaves_out_the_accessions_that_need_it(db, m
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     out = StringIO()
     call_command("seed_demo", verbosity=1, stdout=out)
-    assert Accession.objects.exclude(client_reference__in=DASHBOARD_EXAMPLES).count() == 4
+    assert Accession.objects.count() == 4
     assert not Accession.objects.filter(submitter__account_number="EXOWNER").exists()
     assert "Left out 2 example accessions" in out.getvalue()

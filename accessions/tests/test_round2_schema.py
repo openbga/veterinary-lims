@@ -25,6 +25,9 @@ from core.models import AuditEvent, Lab
 from .test_database import other_thread
 from .test_review_upgrade import stored_rows
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 INITIAL = ("accessions", "0001_accessions_and_subjects")
 RULES = ("accessions", "0002_accession_database_rules")
 PREVIOUS = ("accessions", None)

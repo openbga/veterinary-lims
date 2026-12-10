@@ -23,6 +23,9 @@ from core.models import AuditEvent, Lab
 
 from .test_views import correct_data, receive_data, receive_url
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 
 def utc(year, month, day, hour, minute=0, second=0, microsecond=0):
     return dt.datetime(year, month, day, hour, minute, second, microsecond, dt.UTC)
