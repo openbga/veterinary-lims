@@ -546,16 +546,16 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. Identifiers from other systems show the
+submission, and a citrate plasma not decided yet. The surveillance calf's serum has two
+demonstration aliquots, and a portion taken from the first has its own BVDV-PCR order, still open
+and waiting for its results. Identifiers from other systems show the
 hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
 its animals, the agency's record number on its survey, and a referral laboratory's number ended on
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and
 heartworm antigen have results and are complete: one value low, one high, one with no matching
 interval, one below what is measured, one line not done, a comment, and one value changed with its
 reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
-value is invented and marked as a demonstration value. The surveillance calf's serum has two
-demonstration aliquots. A portion taken from the first aliquot has its own BVDV-PCR order. The
-sign-in page lists the
+value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.

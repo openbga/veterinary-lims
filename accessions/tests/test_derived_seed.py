@@ -111,3 +111,37 @@ def test_a_refused_preparation_discards_its_own_work_and_reports_its_dependants(
     assert list(
         AuditEvent.objects.filter(action="specimen.derived").values_list("object_id", flat=True)
     ) == [str(sibling.pk)]
+
+
+def test_combined_seed_keeps_the_later_items_on_received_specimens_and_the_portion_open(seed):
+    """The derived seed runs inside the accessions seed, before the later items' seeds. The
+    referral laboratory's number goes on the survey's received serum, never on an aliquot that
+    also holds place 1; the portion's BVDV-PCR is open work of its section with no results; and the
+    results seed moves on only its own examples."""
+    from accessions.order_selectors import section_worklist
+    from accounts.models import User
+    from external_ids.models import ExternalIdentifier
+    from results.models import Result
+    from turnaround.selectors import scheduled_orders
+
+    seed()
+    (portion_order,) = OrderedTest.objects.filter(specimen__parent__isnull=False)
+    survey = portion_order.accession
+    # The serum and both aliquots of its first branch hold place 1: the place alone picks none.
+    assert Specimen.objects.filter(accession=survey, sequence=1).count() == 3
+    referral = ExternalIdentifier.objects.get(kind="specimen", value="RL-778120", ended_at=None)
+    assert referral.specimen.accession_id == survey.pk
+    assert referral.specimen.parent_id is None and referral.specimen.code == f"{survey.number}-1"
+    assert not ExternalIdentifier.objects.filter(specimen__parent__isnull=False).exists()
+
+    assert portion_order.status == "ordered" and survey.status == "received"
+    assert not Result.objects.filter(order=portion_order).exists()
+    assert portion_order in section_worklist(portion_order.test.section_id)
+    supervisor = User.objects.get(username="demo_supervisor")
+    (scheduled,) = scheduled_orders(supervisor).filter(pk=portion_order.pk)
+    assert scheduled.due_day >= laboratory_today()  # received hours ago: not overdue
+    # The results seed's examples are its own orders on received specimens.
+    assert not Result.objects.filter(order__specimen__parent__isnull=False).exists()
+    assert set(
+        OrderedTest.objects.filter(status="complete").values_list("specimen__parent", flat=True)
+    ) == {None}
