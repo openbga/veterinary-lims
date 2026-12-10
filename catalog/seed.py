@@ -105,10 +105,12 @@ def seed_setup(ctx):
 
 
 def seed_records(ctx):
-    """The demonstration's test catalog (catalog.demo_catalog) and its invented reference
-    intervals (catalog.demo_intervals), each once."""
+    """The demonstration's test catalog (catalog.demo_catalog), its invented reference intervals
+    (catalog.demo_intervals) and its panels (catalog.demo_panels), each once."""
     from .demo_catalog import seed_test_catalog
     from .demo_intervals import seed_reference_intervals
+    from .demo_panels import seed_demo_panels
 
     seed_test_catalog(ctx)
     seed_reference_intervals(ctx)
+    seed_demo_panels(ctx)

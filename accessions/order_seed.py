@@ -2,22 +2,25 @@
 accessions.orders.
 
 Records: tests ordered on the accepted specimens the specimens seed recorded in the same run, across
-three sections. The practice's dog: a chemistry profile and a heartworm antigen on its serum and a
-urinalysis on its urine, asked for by the submitter. The STAT cat: a STAT complete blood count on
-its whole blood (accepted with a deviation). The dairy cow: a BVDV PCR on its serum, and one on its
-milk, which the catalog does not offer for milk, ordered by the laboratory with its reason. The
-agency's calf: a BVDV PCR cancelled with a reason. Nothing is ordered on the rejected feces, the
-undecided plasma or the cancelled duplicate. Each example stands or falls whole in its own
-savepoint, the withdrawn one with its cancellation. Every wording is invented.
+three sections. The practice's dog: a chemistry profile and a heartworm antigen on its serum,
+ordered together as the demonstration's canine wellness screen (catalog.demo_panels; each on its
+own when the panel is missing or refused), and a urinalysis on its urine, asked for by the
+submitter. The STAT cat: a STAT complete blood count on its whole blood (accepted with a
+deviation). The dairy cow: a BVDV PCR on its serum, and one on its milk, which the catalog does not
+offer for milk, ordered by the laboratory with its reason. The agency's calf: a BVDV PCR cancelled
+with a reason. Nothing is ordered on the rejected feces, the undecided plasma or the cancelled
+duplicate. Each example stands or falls whole in its own savepoint, the withdrawn one with its
+cancellation. Every wording is invented.
 """
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from accounts.models import User
-from catalog.models import Test
+from catalog.demo_panels import WELLNESS
+from catalog.models import Panel, Test
 
-from .orders import cancel_order, order_tests
+from .orders import cancel_order, order_panel, order_tests
 from .specimen_models import Specimen
 
 OUTSIDE_REASON = (
@@ -64,6 +67,32 @@ def seed_order(actor, specimen, test_code, then=None, **values):
     return order
 
 
+def seed_panel_order(actor, specimen, panel_code, **values):
+    """Order every test of one example panel in its own savepoint: the orders, or None when the
+    specimen, the panel or one of its tests is missing or the laboratory's configuration refuses
+    the panel, which leaves nothing of it behind."""
+    panel = Panel.objects.filter(code=panel_code).select_related("current_revision").first()
+    if specimen is None or panel is None or panel.current_revision is None:
+        return None
+    tests = Test.objects.filter(pk__in=panel.current_revision.test_ids).select_related(
+        "current_revision"
+    )
+    shown = {test.pk: test.current_revision.number for test in tests if test.current_revision}
+    try:
+        with transaction.atomic():
+            return order_panel(
+                actor=actor,
+                specimen_id=specimen.pk,
+                expected_revision=specimen.revision,
+                panel=panel.pk,
+                panel_revision_shown=panel.current_revision.number,
+                revisions_shown=shown,
+                **values,
+            )
+    except ValidationError:
+        return None
+
+
 def seed_orders(ctx, accessions):
     """Order the example tests on the specimens of `accessions` (the accessions seed's, by name;
     None for one it left out)."""
@@ -79,9 +108,16 @@ def seed_orders(ctx, accessions):
 
     first, stat = accessions.get("first"), accessions.get("stat")
     herd, survey = accessions.get("herd"), accessions.get("survey")
+    serum = _specimen(first, "SERUM")
+    wellness = seed_panel_order(desk, serum, WELLNESS)
+    # The panel's two tests on their own when the panel is missing or refused.
+    singly = (
+        []
+        if wellness
+        else [(desk, first, "SERUM", "CHEM", {}), (desk, first, "SERUM", "HW-AG", {})]
+    )
     examples = [
-        (desk, first, "SERUM", "CHEM", {}),
-        (desk, first, "SERUM", "HW-AG", {}),
+        *singly,
         (desk, first, "URINE", "UA", {}),
         (desk, stat, "WB-EDTA", "CBC", {"priority": "stat"}),
         (technologist, herd, "SERUM", "BVDV-PCR", {}),
