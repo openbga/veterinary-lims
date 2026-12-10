@@ -41,7 +41,7 @@ def test_audit_log_and_titles_hold_no_names_or_values(
 ):
     order = detailed
     caplog.set_level(logging.INFO)
-    start = AuditEvent.objects.order_by("-pk").values_list("pk", flat=True).first() or 0
+    before = set(AuditEvent.objects.values_list("pk", flat=True))  # Ruled (ids are UUIDs)
     client.force_login(tech)
     pages = [
         reverse("results:worklists"),
@@ -69,7 +69,7 @@ def test_audit_log_and_titles_hold_no_names_or_values(
     for title in titles:
         assert not [name for name in names if name in title], title
 
-    events = AuditEvent.objects.filter(pk__gt=start)
+    events = AuditEvent.objects.exclude(pk__in=before)
     assert events.exists()
     for event in events:
         payload = json.dumps([event.before, event.after], default=str)
