@@ -366,6 +366,7 @@ STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
+    "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,

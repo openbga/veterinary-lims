@@ -1,0 +1,173 @@
+{
+  "id": "accessions-specimen-list",
+  "routes": [
+    "accessions:specimen-list"
+  ],
+  "title": "Specimens",
+  "purpose": "Find the specimens the laboratory has received by identifier, accession number or animal, filter them by receipt decision and date, and open one.",
+  "summary": "Every specimen the laboratory has received, newest first, with its receipt decision. Search by identifier, accession number or animal, filter by decision, then open one.",
+  "tasks": [
+    {
+      "title": "Find a specimen",
+      "steps": [
+        "Type a specimen identifier, an accession number, or an animal's name, number or identifier in [[Search]] and select [[Apply]].",
+        "Select the specimen's identifier to open it."
+      ]
+    },
+    {
+      "title": "See specimens waiting for a decision",
+      "steps": [
+        "Set [[Decision]] to Not decided yet and select [[Apply]].",
+        "Set [[Accession]] to Not cancelled to leave out specimens of cancelled accessions."
+      ]
+    },
+    {
+      "title": "Find deviations where the client was not consulted",
+      "steps": [
+        "Set [[Decision]] to Accepted with a deviation.",
+        "Select [[More filters]], set [[Client consulted]] to No and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find specimens received or decided in a period",
+      "steps": [
+        "Select [[More filters]] and enter [[Received from]] and [[Received to]], or [[Decided from]] and [[Decided to]].",
+        "Select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find rejected specimens and why",
+      "steps": [
+        "Set [[Decision]] to Rejected. Open [[More filters]] and choose a [[Reason for rejecting]] to narrow further.",
+        "Select [[Apply]]. The reason is shown in its own column."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Portal accounts and accounts without a laboratory role are refused.",
+    "Only received specimens are listed. A specimen made from another, such as an aliquot, block or slide, has no receipt decision and is not a row here.",
+    "[[Received from]] and [[Received to]] use the accession's time of receipt. [[Decided from]] and [[Decided to]] use when the current decision was made. Both count the laboratory's days.",
+    "Dashboard counts open this list with their filters set, and the list shows the same number at the moment you read it.",
+    "A specimen of a cancelled accession stays in the list, marked Cancelled beside its accession number."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the specimen identifier or of the accession number, ignoring capitals, or an animal the Animals search finds: part of the animal's name or number, or an identifier of the animal (active or inactive) however it was spaced or punctuated. A specimen is listed once."
+        },
+        {
+          "label": "Decision",
+          "description": "Any decision, Not decided yet, Accepted, Accepted with a deviation, Rejected, or May take tests. May take tests keeps specimens that are Accepted or Accepted with a deviation, the decisions on which tests may be ordered."
+        },
+        {
+          "label": "Accession",
+          "description": "Open or cancelled (both), Not cancelled, or Cancelled. Filters on the status of the specimen's accession."
+        },
+        {
+          "label": "More filters",
+          "description": "Opens Client consulted, Reason for rejecting, Received from, Received to, Decided from and Decided to. The panel opens by itself when one of them is set or is invalid."
+        },
+        {
+          "label": "Client consulted",
+          "description": "Consulted or not, Yes or No, from the receipt record. Consultation is recorded only with a deviation, so No also keeps specimens that were not accepted with a deviation. Combine it with Decision set to Accepted with a deviation."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "Any reason, or one of the rejection reasons, retired reasons included, so an old rejection can still be found. Only rejected specimens carry a reason."
+        },
+        {
+          "label": "Received from / Received to",
+          "description": "Keep specimens whose accession was received on or after, and on or before, the day given, in the laboratory's time zone. All specimens of an accession share its time of receipt. Received to before Received from is refused with End date must be on or after the start date."
+        },
+        {
+          "label": "Decided from / Decided to",
+          "description": "Keep specimens whose current decision was made on or after, and on or before, the day given, in the laboratory's days. A specimen not decided yet has no decision time and is left out when either date is set. Decided to before Decided from is refused with End date must be on or after the start date."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Specimen",
+          "description": "The specimen's identifier. It opens the specimen's page. Always shown. Sortable."
+        },
+        {
+          "label": "Accession",
+          "description": "The accession number, which opens the accession. A Cancelled mark follows it when the accession is cancelled. Sortable."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal's number and name. Sortable by number."
+        },
+        {
+          "label": "Specimen type",
+          "description": "The name of the specimen's type. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Received",
+          "description": "The date and time the accession arrived, in the laboratory's time zone. The default sort is Received, newest first."
+        },
+        {
+          "label": "Decision",
+          "description": "The receipt decision as text with a coloured mark, never colour alone: Not decided yet, Accepted, Accepted with a deviation or Rejected. Under a deviation the note Client not consulted shows when the client is not recorded as consulted. Sortable."
+        },
+        {
+          "label": "Decided",
+          "description": "When the current decision was made, or a dash when none has been. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Reason for rejecting",
+          "description": "The rejection reason of a rejected specimen, or a dash. Sortable. Hidden by default on narrow screens."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all specimens and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching specimens, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Specimen column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No specimens are hidden by an invalid filter. When nothing matches, the list says No specimens match these filters; when none has been received, it says No specimens yet, and that specimens are recorded on an accession's page when it is received.",
+        "Rows are received specimens only. A derived specimen, such as an aliquot, block or slide recorded by a later item, has no receipt decision and is reached from the specimen it was made from. This list changes nothing: record or correct a decision on the specimen's own page.",
+        "Every staff role can open this page. Client portal accounts and accounts without a laboratory role are refused. The receipt figures on the dashboard count this list, so a figure's number is the number of rows its link shows."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_list.py",
+    "accessions/specimen_selectors.py",
+    "accessions/specimen_models.py",
+    "accessions/days.py",
+    "accessions/templates/accessions/specimen_list.html",
+    "accessions/templates/accessions/_decision.html",
+    "animals/selectors.py",
+    "core/lists.py"
+  ]
+}
