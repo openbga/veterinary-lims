@@ -32,7 +32,7 @@ section.
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a></th>
           <td><div>{{ order.specimen.subject.animal.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span></div></td>
-          <td><div><span class="vr-id">{{ order.specimen.code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
+          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
           <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
           <td class="vr-nowrap"><time datetime="{{ order.accession.received_at|date:'c' }}">{{ order.accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ order.days_waiting }} d)</span></td>

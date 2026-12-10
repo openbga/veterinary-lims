@@ -22,7 +22,7 @@ from .permissions import can_manage, require_manager, require_reader
 COLUMNS = {
     "queue": "queue",
     "accession": "accession__number",
-    "specimen": "specimen__code",
+    "specimen": "specimen_order",  # print order (accessions.order_selectors.open_orders)
     "test": "frozen_test",
     "section": "test__section__name",
     "due": "due_day",

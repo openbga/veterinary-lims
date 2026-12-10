@@ -248,7 +248,7 @@ def order_page(request, pk):
         missing = _missing(lines)
         comment = comment_of(order)
         context = {
-            "page_title": f"Results: {order.test_name} on {order.specimen.code}",
+            "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
             "rows": _rows(lines),
@@ -383,7 +383,7 @@ def _entry_context(order, lines, form, reading):
     return {
         "comment": comment,
         "comment_label": _comment_label(comment),
-        "page_title": f"Enter results: {order.test_name} on {order.specimen.code}",
+        "page_title": f"Enter results: {order.test_name} on {order.specimen.display_code}",
         "submit_label": "Save results",
         "form": form,
         "order": order,
@@ -526,7 +526,7 @@ def comment(request, pk):
             request,
             "results/comment_form.html",
             {
-                "page_title": f"{label}: {order.test_name} on {order.specimen.code}",
+                "page_title": f"{label}: {order.test_name} on {order.specimen.display_code}",
                 "submit_label": "Save comment",
                 "form": form,
                 "order": order,
@@ -563,7 +563,9 @@ def complete(request, pk):
                     raise
                 refusal = ValidationError(CONFLICT)
             else:
-                messages.success(request, f"{done.test_code} on {done.specimen.code} is complete.")
+                messages.success(
+                    request, f"{done.test_code} on {done.specimen.display_code} is complete."
+                )
                 return redirect(order_url)
     with one_reading():
         require_entrant(reading_account(request))
@@ -593,7 +595,7 @@ def complete(request, pk):
             request,
             "results/complete_form.html",
             {
-                "page_title": f"Mark {order.test_code} on {order.specimen.code} complete",
+                "page_title": f"Mark {order.test_code} on {order.specimen.display_code} complete",
                 "submit_label": "Mark complete",
                 "form": form,
                 "order": order,
@@ -625,7 +627,7 @@ WORKLIST_COLUMNS = {
     "queue": "queue",
     "accession": "accession__number",
     "received": "accession__received_at",
-    "specimen": "specimen__code",
+    "specimen": "specimen_order",  # print order (accessions.order_selectors.open_orders)
     "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }

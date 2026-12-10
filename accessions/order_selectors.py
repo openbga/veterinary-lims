@@ -13,7 +13,6 @@ on staff pages). No portal page reads orders in this item.
 
 from typing import NamedTuple
 
-from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     Case,
     Count,
@@ -29,7 +28,7 @@ from django.db.models import (
     When,
 )
 from django.db.models.fields.json import KeyTextTransform, KeyTransform
-from django.db.models.functions import Cast, TruncDate
+from django.db.models.functions import TruncDate
 
 from catalog.models import Component, Section, Test
 from catalog.revisions import revision_components
@@ -38,6 +37,7 @@ from catalog.selectors import orderable_tests
 from .days import laboratory_date, laboratory_today, laboratory_zone
 from .models import Priority, Status
 from .order_models import OPEN_STATUSES, OrderedTest, OrderStatus
+from .specimen_selectors import lineage_places
 
 
 class Row(Func):
@@ -70,11 +70,8 @@ def with_order_details(queryset):
 
 def specimen_print_order():
     """Sort orders by printed prefix and year, accession sequence, then numeric lineage path."""
-    code = F("specimen__code")
-    series = Func(code, Value("-"), Value(1), function="split_part")
-    lineage = Func(code, Value("-"), Value(3), function="split_part")
-    places = Func(lineage, Value("."), function="string_to_array")
-    return Row(series, F("accession__sequence"), Cast(places, ArrayField(IntegerField())))
+    series = Func(F("specimen__code"), Value("-"), Value(1), function="split_part")
+    return Row(series, F("accession__sequence"), lineage_places("specimen__code"))
 
 
 def accession_orders(accession):

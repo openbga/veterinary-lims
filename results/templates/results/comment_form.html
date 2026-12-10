@@ -13,7 +13,7 @@ one reading): form (results.forms.CommentForm), order, comment (the OrderComment
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id no_required_note=True %}
   <fieldset class="vr-form-section">
     <legend>Comment on the order</legend>
-    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.code }}</span>. The comment is printed with the order's results; a change keeps the earlier text in the order's history.</p>
+    <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.display_code }}</span>. The comment is printed with the order's results; a change keeps the earlier text in the order's history.</p>
     {% if changed %}
     <div class="vr-form-section mb-3" id="comment-now">
       <p class="mb-1"><strong>The comment now reads</strong> (saved by {{ comment.written_by.get_full_name|default:comment.written_by.username }}, <time datetime="{{ comment.written_at|date:'c' }}">{{ comment.written_at|date:"Y-m-d H:i" }}</time>):</p>

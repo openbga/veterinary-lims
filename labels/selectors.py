@@ -25,11 +25,11 @@ def print_counts(specimen_ids):
 
 def accession_prints(accession_id, limit=None):
     """The prints of an accession, newest first, each with who printed it and its items in
-    order."""
+    order, with their specimens."""
     prints = (
         LabelPrint.objects.filter(accession_id=accession_id)
         .select_related("printed_by")
-        .prefetch_related("items")
+        .prefetch_related("items__specimen")  # its identifier as shown (display_code)
         .order_by("-printed_at", "-pk")
     )
     return list(prints[:limit] if limit else prints)

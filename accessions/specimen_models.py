@@ -365,10 +365,13 @@ class Specimen(models.Model):
 
     @property
     def collection_date(self):
-        """For a received specimen, its own collection date or the accession's date."""
-        if self.parent_id is not None:
-            return None
-        return self.collected_on or self.accession.collected_on
+        """The day it was collected: its own date or the accession's. A derived specimen holds no
+        collection date: it was collected when its received specimen was (results judge its
+        numbers on that day), read through its parents, which never change."""
+        received = self
+        while received.parent_id is not None:
+            received = received.parent
+        return received.collected_on or received.accession.collected_on
 
     @property
     def is_testable(self):

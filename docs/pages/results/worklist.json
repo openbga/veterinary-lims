@@ -64,7 +64,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The specimen identifier and its type."
+          "description": "The specimen identifier, with (demonstration) after a demonstration specimen's, and its type. Sorting by Specimen follows the identifiers' numbers, so 26-000123-1.10 comes after 26-000123-1.9."
         },
         {
           "label": "Test",

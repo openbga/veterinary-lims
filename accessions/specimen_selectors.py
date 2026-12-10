@@ -10,7 +10,9 @@ page reads specimens in this item.
 from collections import defaultdict
 from typing import NamedTuple
 
-from django.db.models import Q
+from django.contrib.postgres.fields import ArrayField
+from django.db.models import F, Func, IntegerField, Q, Value
+from django.db.models.functions import Cast
 
 from .models import Status
 from .specimen_models import TESTABLE, Decision, RejectionReason, Specimen
@@ -34,10 +36,19 @@ def with_details(queryset):
     )
 
 
+def lineage_places(code="code"):
+    """The places of a specimen identifier after the accession number, as whole numbers
+    (`26-000123-1.10` gives [1, 10]): sorting by them puts each received specimen before its
+    whole branch, in numeric order, `-1.10` after `-1.9` (the print order)."""
+    lineage = Func(F(code), Value("-"), Value(3), function="split_part")
+    places = Func(lineage, Value("."), function="string_to_array")
+    return Cast(places, ArrayField(IntegerField()))
+
+
 def accession_specimens(accession):
-    """All specimens of this accession, in sibling sequence within each parent."""
+    """All specimens of this accession in print order (lineage_places)."""
     return with_details(Specimen.objects.filter(accession_id=_id(accession))).order_by(
-        "parent_id", "sequence"
+        lineage_places()
     )
 
 

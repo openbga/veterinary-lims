@@ -47,7 +47,7 @@
         },
         {
           "label": "Accession and Specimen",
-          "description": "The number opens the particular order. The specimen code identifies the specimen tested."
+          "description": "The number opens the particular order. The specimen code identifies the specimen tested, with (demonstration) after a demonstration specimen's. Sorting by Specimen follows the identifiers' numbers, so 26-000123-1.10 comes after 26-000123-1.9."
         },
         {
           "label": "Due date and Target",
