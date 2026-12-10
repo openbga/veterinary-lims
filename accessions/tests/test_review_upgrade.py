@@ -135,6 +135,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "labels_printedspecimen",
         }
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
+        # The independent review item's results tables.
+        specimen_tables |= {"results_review", "results_ordercompletion"}
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

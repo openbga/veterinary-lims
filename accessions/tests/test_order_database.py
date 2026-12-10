@@ -388,6 +388,7 @@ def test_raw_sql_refuses_whitespace_only_order_reasons(cs, specimen, titre, orde
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("without_review_rules")
 def test_the_database_holds_consistency_not_workflow(cs, specimen, chem, sup):
     """A raw write naming a retired test or a status out of sequence is accepted (by design):
     whether a test may be ordered is the service's rule."""

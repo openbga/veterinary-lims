@@ -743,6 +743,7 @@ def test_an_order_changed_since_the_form_was_shown_is_refused(cs, specimen, chem
 @pytest.mark.parametrize(
     "status", [OrderStatus.IN_PROGRESS, OrderStatus.COMPLETE, OrderStatus.REVIEWED]
 )
+@pytest.mark.usefixtures("without_review_rules")
 def test_an_order_with_results_is_not_cancelled(cs, specimen, chem, status):
     (order,) = place(cs, specimen, chem)
     OrderedTest.objects.filter(pk=order.pk).update(status=status)
