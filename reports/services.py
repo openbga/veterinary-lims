@@ -26,11 +26,15 @@ versions the accession had. Both are compared with the copy read under the lock;
 (a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
 release) refuses the release and saves nothing.
 
-What may be released. A version of an accession that is not cancelled and has no final version,
-with at least one specimen; a preliminary one only when at least one order is reviewed (it would
-report nothing otherwise); never one whose copy reads exactly as the latest version's (nothing new
-since). Its kind is decided from the copy alone (reports.content.kind_of), and the database checks
-the same against the accession's rows (migration 0002).
+What may be released. A version of an accession that is not cancelled, with at least one specimen;
+a preliminary one only when at least one order is reviewed (it would report nothing otherwise);
+never one whose copy reads exactly as the latest version's (nothing new since). A version may
+follow a final one: a test ordered after the final version reopens the accession, and the next
+version reports it (preliminary while it is pending, final once it is reviewed or cancelled),
+replacing the final one. A reviewed result changes only through an amendment (a later item), so a
+version after a final one never reports a changed value. Its kind is decided from the copy alone
+(reports.content.kind_of), and the database checks the same against the accession's rows (migration
+0002).
 
 The version holds the copy, the release's details and the PDF made from both (reports.pdf), with
 their SHA-256 checksums, and a ReportedOrder for each order of the accession. Its number is the
@@ -68,9 +72,6 @@ ISOLATION = (
 )
 NO_ACCESSION = "This accession is not available."
 CANCELLED = "This accession is cancelled: no report is released for it."
-FINAL_RELEASED = (
-    "The final report of this accession is released: it changes only through an amendment."
-)
 NO_SPECIMEN = "This accession has no specimen yet: there is nothing to report."
 NOTHING_REVIEWED = (
     "No test of this accession is reviewed yet: a preliminary report is released once at least "
@@ -159,8 +160,6 @@ def refusals(reading, versions):
     accession, content = reading.accession, reading.content
     if accession.status == Status.CANCELLED:
         found.append(CANCELLED)
-    if any(version.kind == Kind.FINAL for version in versions):
-        found.append(FINAL_RELEASED)
     if reading.kind is None:
         found.append(NO_SPECIMEN)
     elif reading.kind == Kind.PRELIMINARY and not reading.reviewed:
@@ -181,10 +180,10 @@ def accession_versions(accession_id):
 @transaction.atomic
 def release_report(*, actor, accession_id, shown):
     """Release the accession's next report version: preliminary while a test ordered is not
-    reviewed or a specimen not decided, final once every order is reviewed or cancelled and every
-    specimen decided. Refused, with nothing saved, when the actor may not release, the accession
-    takes no release now (refusals), or it reads otherwise than the page showed (`shown`).
-    Returns Released."""
+    reviewed or a specimen not decided, final once every order is reviewed or cancelled and
+    every specimen decided. It replaces every earlier version. Refused, with nothing saved, when
+    the actor may not release, the accession takes no release now (refusals), or it reads
+    otherwise than the page showed (`shown`). Returns Released."""
     _held(actor)  # who asks, before anything is locked
     accession_id = _key(accession_id)
     shown = _claim(shown)
@@ -219,6 +218,7 @@ def release_report(*, actor, accession_id, shown):
             "released_at": now.astimezone(laboratory_zone()).isoformat(),
             "released_by": person(current),
             "replaces": replaced,
+            "replaced_kinds": [version.kind for version in versions],
         }
         try:
             document = pdf.render(reading.content, release)

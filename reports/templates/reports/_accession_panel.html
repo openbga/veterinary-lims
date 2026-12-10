@@ -3,8 +3,9 @@ The Reports panel of an accession's page: the accession's released versions, the
 first, each with its kind, when and by whom it was released, whether it is current or replaced and
 by which version, a link to read it and one to download its PDF, each named with its report number
 so that no name repeats; and for a holder of Can review and release results, while the accession
-takes a release, a link to release the next version. Context (reports.panels.accession_panel, in
-the page's reading): report_versions, report_release_url, report_final.
+is not cancelled (after a final version, once a test ordered since is reviewed), a link to release
+the next version. Context (reports.panels.accession_panel, in
+the page's reading): report_versions, report_release_url.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
   {% fill actions %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}

@@ -8,8 +8,8 @@ order reviewed or cancelled and every specimen accepted or rejected), who releas
 the frozen copy of what it reports (`content`, canonical JSON, reports.content) with its SHA-256,
 what the release adds to it (`release`: its number, kind, time, who released it and the versions
 it replaces, canonical JSON) and the PDF made from both (reports.pdf) with its SHA-256 and size.
-Each version replaces every earlier version of its accession; a final version is the last one
-(amendments are a later item).
+Each version replaces every earlier version of its accession. A version may follow a final one
+when a test was ordered since; reviewed results change only through amendments (a later item).
 
 A ReportedOrder says, for each order of the accession when the version was released, how the
 version reports it: reviewed (with the accepting review), pending or cancelled. The figure

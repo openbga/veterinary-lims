@@ -156,7 +156,7 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
-| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Never changed once released |
+| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
@@ -302,7 +302,7 @@ note what a person opened, never what was shown. Sign-offs keep exactly what was
 checksum. The laboratory states its retention policy on its profile; nothing is deleted by the
 application.
 
-Results keep each earlier value with its reason. **Planned.** Released report versions never change.
+Results keep each earlier value with its reason. Released report versions never change.
 Original import files are kept with their checksum. Retention periods for specimens are the
 laboratory's settings ([Specimen storage, retention and disposal](roadmap.md#specimen-storage-retention-and-disposal)).
 
@@ -368,7 +368,7 @@ Each requirement below is built by exactly one roadmap item.
 | 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | Order tests on specimens ([built](roadmap.md#built)) |
 | 9 | Numeric, choice and text results with the interval applied and kept | Enter results with species reference intervals ([built](roadmap.md#built)) |
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
-| 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | [Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports) |
+| 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
 | 12 | Released reports in the client portal, scoped to the organization | [Reports in the client portal](roadmap.md#reports-in-the-client-portal) |
 | 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |

@@ -52,8 +52,15 @@ def next_row(version, **changes):
     code = row["code"].rsplit("-R", 1)[0] + f"-R{number}"
     release_details = json.loads(row["release"])
     replaces = release_details["replaces"] + [row["code"]]
+    kinds = release_details["replaced_kinds"] + [row["kind"]]
     now = timezone.now()
-    release_details.update(code=code, number=number, released_at=now.isoformat(), replaces=replaces)
+    release_details.update(
+        code=code,
+        number=number,
+        released_at=now.isoformat(),
+        replaces=replaces,
+        replaced_kinds=kinds,
+    )
     pdf = b"%PDF-1.4 synthetic"
     row.update(
         number=number,
@@ -146,12 +153,6 @@ def test_the_kind_agrees_with_the_accessions_orders_and_specimens(
     refused(next_row(preliminary, kind="preliminary"), match="final exactly when")
 
 
-def test_no_version_follows_a_final_one(accession, reviewed_order, releaser):
-    final = release(releaser, accession).version
-    assert final.kind == "final"
-    refused(next_row(final, kind="final"), match="is its last")
-
-
 def test_checksums_agree_with_what_they_sum(preliminary):
     refused(next_row(preliminary, pdf_sha256="0" * 64), match="PDF's SHA-256")
     refused(next_row(preliminary, pdf_size=3), match="PDF's SHA-256")
@@ -169,6 +170,8 @@ def test_the_release_details_name_the_versions_replaced(preliminary):
     row = next_row(preliminary)
     details = json.loads(row["release"])
     for wrong in (
+        {"replaced_kinds": ["final"]},
+        {"replaced_kinds": []},
         {"replaces": []},
         {"replaces": [preliminary.code, preliminary.code]},
         {"number": "2"},

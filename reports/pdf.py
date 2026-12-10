@@ -188,7 +188,12 @@ def _story(content, release, styles, width):
     )
     story.append(
         Paragraph(
-            markup(replaces_text(release["kind"], release.get("replaces") or [])), styles["body"]
+            markup(
+                replaces_text(
+                    release["kind"], release.get("replaces") or [], release.get("replaced_kinds")
+                )
+            ),
+            styles["body"],
         )
     )
     pending = tests_in(content, "pending")

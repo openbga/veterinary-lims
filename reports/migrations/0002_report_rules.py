@@ -4,14 +4,14 @@ A report version is kept as it was released, never changed or deleted, and so is
 reports and each download of it. When a version is written:
 
 - its number is its accession's next, from 1 without a gap, and its code the accession's number,
-  "-R" and that number (`26-000123-R2`); no version follows a final one;
+  "-R" and that number (`26-000123-R2`);
 - its kind agrees with the accession's rows as they stand: final exactly when the accession has a
   specimen, none of its specimens waits for a decision and every one of its orders is reviewed or
   cancelled; preliminary otherwise; an accession with no specimen takes none;
 - it keeps its PDF with the PDF's SHA-256 and size (the bytes begin as a PDF), and its frozen copy
   (canonical JSON) with the copy's SHA-256; its release details (JSON) name its code, number,
-  kind and time, and the codes of every earlier version of its accession, in order, as the
-  versions it replaces;
+  kind and time, and the codes and kinds of every earlier version of its accession, in order, as
+  the versions it replaces;
 - it says how many orders its accession has, and when its transaction commits it reports each of
   them exactly once (ReportedOrder): an order of its own accession, reviewed exactly when the
   order is reviewed (with the review that accepted it, the order's latest), cancelled exactly when
@@ -50,6 +50,7 @@ DECLARE
     orders integer;
     unfinished integer;
     earlier jsonb;
+    earlier_kinds jsonb;
     release jsonb;
 BEGIN
     IF TG_OP <> 'INSERT' THEN
@@ -68,13 +69,6 @@ BEGIN
         (SELECT max(number) FROM reports_reportversion WHERE accession_id = NEW.accession_id), 0
     ) THEN
         RAISE EXCEPTION 'An accession''s report versions are numbered from 1 without a gap.'
-            USING ERRCODE = 'check_violation';
-    END IF;
-    IF EXISTS (
-        SELECT 1 FROM reports_reportversion
-        WHERE accession_id = NEW.accession_id AND kind = 'final'
-    ) THEN
-        RAISE EXCEPTION 'The final version of an accession''s report is its last.'
             USING ERRCODE = 'check_violation';
     END IF;
     SELECT count(*), count(*) FILTER (WHERE decision = 'pending') INTO specimens, undecided
@@ -113,7 +107,9 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
     release := NEW.release::jsonb;
-    SELECT COALESCE(jsonb_agg(code ORDER BY number), '[]'::jsonb) INTO earlier
+    SELECT COALESCE(jsonb_agg(code ORDER BY number), '[]'::jsonb),
+        COALESCE(jsonb_agg(kind ORDER BY number), '[]'::jsonb)
+    INTO earlier, earlier_kinds
     FROM reports_reportversion WHERE accession_id = NEW.accession_id;
     IF release->>'code' IS DISTINCT FROM NEW.code
         OR release->'number' IS DISTINCT FROM to_jsonb(NEW.number)
@@ -121,9 +117,11 @@ BEGIN
         OR jsonb_typeof(release->'released_at') IS DISTINCT FROM 'string'
         OR (release->>'released_at')::timestamptz IS DISTINCT FROM NEW.released_at
         OR release->'replaces' IS DISTINCT FROM earlier
+        OR release->'replaced_kinds' IS DISTINCT FROM earlier_kinds
     THEN
         RAISE EXCEPTION 'A report version''s release details name its code, number, kind and '
-            'time, and every earlier version of its accession as the versions it replaces.'
+            'time, and every earlier version of its accession, with its kind, as the versions it '
+            'replaces.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;

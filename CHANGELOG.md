@@ -213,6 +213,44 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Release preliminary and final reports (2026-12-10, Accessions)
+
+  A holder of Can review and release results releases an accession's report from the Reports panel
+  on the accession's page, in numbered versions: the accession number, R and the version's number
+  (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered
+  is not reviewed yet or a specimen is not decided, and lists those tests as pending without their
+  values; it is final once every test is reviewed or cancelled and every specimen accepted or
+  rejected, and names the preliminary versions it replaces. The release page shows exactly what the
+  version will hold; a release is refused, with nothing saved, when a test is reviewed or returned, a
+  detail changes or another version is released while the page is open, when nothing changed since
+  the last version, when no test is reviewed yet, and for a cancelled accession. A reviewed result
+  changes only through an amendment (a later item); a test ordered after the final version is
+  reported by a next version, which replaces the final one.
+
+  A released version is a frozen copy of what it reports and a PDF made from that copy, each with
+  its SHA-256 checksum, and it never changes. The PDF prints the laboratory's name and address; the
+  report number, the kind and the page number on every page; the submitter and the owner; the
+  animals with species, breed, sex and age at collection; the collection premises with its premises
+  identification number and location identifier; the specimens with their collection and receipt
+  dates; rejected specimens with their reasons and deviation statements; each test with its values,
+  units, reference intervals, flags and comment and who reviewed it; who released the version; and
+  a clear end of report. Every staff role reads each version on its own page and downloads its PDF,
+  and each download is recorded.
+
+  The Accessions list gains the filter Report: Reviewed, not yet released, for accessions with a
+  reviewed test that no released version reports. The demonstration has a recheck accession with a
+  preliminary and a final version, and its first accession waits to be released.
+
+  <details><summary>Technical notes</summary>
+
+  New app `reports` with migrations `reports.0001_reports` (tables) and `reports.0002_report_rules`
+  (database rules: versions, the orders they report and downloads are kept as written; numbers
+  without a gap; checksums, kinds and the versions replaced agree with the accession when written).
+  Reversing either refuses while a version, its rows or its history exist. The PDF is drawn with
+  ReportLab, already a dependency; no package is added.
+
+  </details>
+
 - **Added:** Find overdue orders by section (2026-12-09, Turnaround)
 
   Follow dashboard counts to orders due today or overdue. Compare completions by test and month

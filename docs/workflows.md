@@ -520,6 +520,31 @@ interval. If someone else saves the order, or a unit or list value is corrected 
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
 
+## Release a report
+
+A holder of **Can review and release results** releases an accession's report once at least one
+of its tests is reviewed.
+
+1. On the accession, the **Reports** panel lists the versions released so far. Choose **Release
+   report**.
+2. The page shows what the next version will hold and whether it is **preliminary** (some tests are
+   not reviewed yet, or a specimen is not decided; they are listed as pending, without values) or
+   **final** (every test reviewed or cancelled and every specimen accepted or rejected), with the
+   versions it replaces. When it cannot be released (nothing reviewed yet, nothing new since the
+   last version, a cancelled accession, the laboratory's address missing) it says why.
+3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
+   made from what the page showed and kept with its checksum. It never changes. If a test is
+   reviewed or returned, or a detail changes, while the page is open, nothing is released and the
+   page shows the report as it reads now.
+4. Each version's page shows what it reports, what it replaces and what replaced it; choose
+   **Download PDF**. Every staff role reads and downloads every version, and each download is
+   recorded.
+
+The PDF carries the laboratory's name and address, the report number and the page number on every
+page, and ends with **End of report** and the number. A test ordered after the final version is
+reported by a next version, which replaces the final one. The **Accessions** list's filter **Report:
+Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. It shows the
@@ -647,13 +672,7 @@ Built: see [Enter results](#enter-results).
 
 #### 6. Release a report
 
-**Planned** ([Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports)).
-
-1. On the accession, choose **Report**. The preview shows what the next version will contain and
-   whether it is preliminary (tests pending, listed) or final.
-2. Choose **Release**. The version takes its number, such as `26-000123-R1`, and its PDF is made and
-   kept. It never changes.
-3. **Versions** lists every version with what it replaces. Download any of them.
+Built: see [Release a report](#release-a-report).
 
 #### 7. Amend a released report
 

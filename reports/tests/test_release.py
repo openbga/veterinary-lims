@@ -80,12 +80,28 @@ def test_the_final_version_names_the_preliminary_one_it_replaces(
     assert f"This final report replaces the preliminary version {first.code}." in text
 
 
-def test_a_final_version_is_the_last(accession, reviewed_order, releaser):
-    release(releaser, accession)
+def test_a_test_ordered_after_the_final_version_is_reported_by_a_next_version(
+    accession, reviewed_order, releaser, tech, specimen, titre
+):
+    from accessions.tests.order_fixtures import place
+
+    final = release(releaser, accession).version
+    assert final.kind == Kind.FINAL
     with pytest.raises(ValidationError) as refused:
         release(releaser, accession)
-    assert services.FINAL_RELEASED in refused.value.messages
-    assert ReportVersion.objects.count() == 1
+    assert services.NOTHING_NEW.format(code=final.code) in refused.value.messages
+    added = place(tech, specimen, titre)[0]
+    reopened = release(releaser, accession).version
+    assert (reopened.number, reopened.kind) == (2, Kind.PRELIMINARY)
+    assert json.loads(ReportVersion.objects.get(pk=reopened.pk).release)["replaced_kinds"] == [
+        "final"
+    ]
+    finish(added, tech, releaser)
+    last = ReportVersion.objects.get(pk=release(releaser, accession).version.pk)
+    assert (last.number, last.kind) == (3, Kind.FINAL)
+    text = "\n".join(pdf_text(last.pdf))
+    replaced = f"{final.code} (final), {reopened.code} (preliminary)"
+    assert f"This final report replaces {replaced}." in text
 
 
 def test_nothing_new_since_the_latest_version_is_refused(

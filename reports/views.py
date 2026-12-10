@@ -111,7 +111,9 @@ def release(request, pk):
                 "is_final": reading.kind == Kind.FINAL,
                 "code": f"{accession.number}{CODE_SEPARATOR}{number}",
                 "replaced": replaced,
-                "replaces_text": display.replaces_text(reading.kind, replaced),
+                "replaces_text": display.replaces_text(
+                    reading.kind, replaced, [version.kind for version in versions]
+                ),
                 "report": display.shown(reading.content),
                 "crumbs": _crumbs(accession, "Release"),
                 "cancel_url": _accession_url(pk),
@@ -143,7 +145,9 @@ def version(request, pk):
                 "accession": found.accession,
                 "release": {**release, "released": display.moment(release["released_at"])},
                 "kind_title": display.KIND_TITLES[found.kind],
-                "replaces_text": display.replaces_text(found.kind, release["replaces"]),
+                "replaces_text": display.replaces_text(
+                    found.kind, release["replaces"], release.get("replaced_kinds")
+                ),
                 "replaced_by": reading.replaced_by,
                 "report": display.shown(reading.content),
                 "versions": list(reversed(accession_versions(found.accession_id))),

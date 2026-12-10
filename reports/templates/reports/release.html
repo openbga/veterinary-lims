@@ -24,7 +24,7 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
   <fieldset class="vr-form-section">
     <legend>Release {{ kind_title|lower }} <span class="vr-id">{{ code }}</span></legend>
     <p>{% if is_final %}Every test is reviewed or cancelled and every specimen accepted or rejected: this is the final report.{% else %}Some tests are not reviewed yet, or a specimen is not decided yet: this is a preliminary report, which lists them as pending.{% endif %} {{ replaces_text }}</p>
-    <p class="vr-muted mb-0">The version keeps exactly what is shown below and the PDF made from it, with its checksum. It never changes{% if is_final %}, and no version follows the final one{% endif %}. Released by you, now.</p>
+    <p class="vr-muted mb-0">The version keeps exactly what is shown below and the PDF made from it, with its checksum. It never changes. Released by you, now.</p>
   </fieldset>
   {{ form.shown }}
 {% endform_page %}

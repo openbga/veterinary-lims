@@ -1,0 +1,85 @@
+{
+  "id": "reports-version",
+  "routes": [
+    "reports:version"
+  ],
+  "title": "Report version",
+  "purpose": "Read a released report version as it was released and download its PDF.",
+  "summary": "One released version of an accession's report: what it reports, when and by whom it was released, what it replaces and what replaced it, and its PDF with the PDF's checksum.",
+  "tasks": [
+    {
+      "title": "Download the PDF",
+      "steps": [
+        "Select [[Download PDF]]. The file is the one released, byte for byte."
+      ]
+    },
+    {
+      "title": "Find the current version",
+      "steps": [
+        "Read Replaced by, or open the version marked Current under Versions of this report."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A version never changes. A replaced one is kept as it was released and says which version replaced it.",
+    "Each download is recorded with who and when.",
+    "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version."
+  ],
+  "sections": [
+    {
+      "title": "What the page shows",
+      "items": [
+        {
+          "label": "Preliminary or Final, Current or Replaced",
+          "description": "The version's kind and whether a later version replaced it."
+        },
+        {
+          "label": "Report number",
+          "description": "The accession number, R and the version's number."
+        },
+        {
+          "label": "Released / Released by",
+          "description": "When the version was released, in the laboratory's time zone with its offset, and who released it."
+        },
+        {
+          "label": "Replaces / Replaced by",
+          "description": "The earlier versions this one replaces, and the version that replaced it, if any."
+        },
+        {
+          "label": "PDF",
+          "description": "The PDF's size and SHA-256 checksum."
+        },
+        {
+          "label": "What the report holds",
+          "description": "The frozen copy the version keeps, as the PDF prints it."
+        },
+        {
+          "label": "Versions of this report",
+          "description": "Every version of the accession's report, the current one first."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Download PDF",
+          "description": "Downloads the PDF exactly as released and records the download."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Every staff role. Portal accounts and staff with no role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/views.py",
+    "reports/selectors.py",
+    "reports/services.py",
+    "reports/templates/reports/version.html",
+    "reports/templates/reports/_content.html"
+  ]
+}

@@ -37,15 +37,20 @@ def tests_in(content, state):
     ]
 
 
-def replaces_text(kind, replaced):
-    """What a version says of the versions it replaces."""
+def replaces_text(kind, replaced, kinds=None):
+    """What a version of `kind` says of the versions it replaces (`replaced`, their codes oldest
+    first, and `kinds`, theirs)."""
     if not replaced:
         return "This is the first version of this report."
-    names = ", ".join(replaced)
-    if kind == Kind.FINAL:
-        noun = "versions" if len(replaced) > 1 else "version"
-        return f"This final report replaces the preliminary {noun} {names}."
-    return f"This version replaces {names}."
+    kinds = list(kinds or [])
+    title = "This final report" if kind == Kind.FINAL else "This version"
+    if len(kinds) == len(replaced) and len(set(kinds)) == 1:
+        noun = "version" if len(replaced) == 1 else "versions"
+        return f"{title} replaces the {kinds[0]} {noun} {', '.join(replaced)}."
+    if len(kinds) == len(replaced):
+        named = ", ".join(f"{code} ({found})" for code, found in zip(replaced, kinds, strict=True))
+        return f"{title} replaces {named}."
+    return f"{title} replaces {', '.join(replaced)}."
 
 
 def shown(content):

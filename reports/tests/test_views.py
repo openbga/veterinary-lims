@@ -178,7 +178,7 @@ def test_the_accession_page_lists_the_versions_current_first(
 
 
 def test_the_release_link_is_for_a_releaser_while_the_accession_takes_one(
-    client, accession, reviewed_order, releaser, tech
+    client, accession, reviewed_order, releaser, tech, specimen, titre
 ):
     url = reverse("accessions:detail", kwargs={"pk": accession.pk})
     release_url = reverse("reports:release", kwargs={"pk": accession.pk})
@@ -186,8 +186,14 @@ def test_the_release_link_is_for_a_releaser_while_the_accession_takes_one(
     assert client.get(url).context["report_release_url"] == ""
     client.force_login(releaser)
     assert client.get(url).context["report_release_url"] == release_url
-    release(releaser, accession)  # final: no version follows it
+    release(releaser, accession)  # final: offered again only once a test added since is reviewed
     assert client.get(url).context["report_release_url"] == ""
+    from accessions.tests.order_fixtures import place
+
+    added = place(tech, specimen, titre)[0]
+    assert client.get(url).context["report_release_url"] == ""  # pending: nothing to report yet
+    finish(added, tech, releaser)
+    assert client.get(url).context["report_release_url"] == release_url
 
 
 def test_the_version_page_reads_a_fixed_number_of_queries(
