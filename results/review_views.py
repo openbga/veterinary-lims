@@ -118,7 +118,7 @@ def _said_now(form, order, reading):
     if reading["refusal"] is not None:
         _add_once(form, None, reading["refusal"])
     posted = whole_number(form.data.get("expected_revision") or "")
-    if posted is not None and posted != order.revision:
+    if posted != order.revision:  # an unreadable revision is not the one the page now carries
         _add_once(form, None, reviews.ORDER_CHANGED)
     claim = parse_review_claim(form.data.get("shown"))
     if claim is not None:

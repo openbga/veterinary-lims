@@ -178,3 +178,35 @@ def test_the_returned_list_shows_what_returned_to_you_counts(client, done, revie
     response = client.get(returned_url(mine=True))
     assert response.context["page_obj"].paginator.count == returned_figures(reviewer).count == 0
     assert client.get(returned_url()).context["page_obj"].paginator.count == 1
+
+
+@pytest.mark.parametrize(
+    "garbage",
+    [
+        {"expected_revision": "x"},
+        {"expected_revision": "99999999999999999999"},
+        {"shown": "a1 s1"},
+        {"shown": "a1 s1 c1 c2"},
+        {"shown": "zz"},
+        {"decision": "maybe"},
+        {"decision": ""},
+        {"reason": "\x00"},
+    ],
+)
+def test_a_malformed_review_post_is_refused_on_the_page(client, done, reviewer, garbage):
+    """Rule 9: no malformed input is a server error; nothing is saved."""
+    client.force_login(reviewer)
+    data = {**drawn(done), "decision": "accepted", **garbage}
+    response = client.post(reverse("results:review", args=[done.pk]), data)
+    assert response.status_code == 200
+    assert response.context["form"].errors
+    assert not Review.objects.exists()
+
+
+def test_a_malformed_queue_filter_shows_no_rows(client, done, reviewer):
+    client.force_login(reviewer)
+    for query in ("?reviewer=someone", "?priority=urgent"):
+        response = client.get(reverse("results:review-queue") + query)
+        assert response.status_code in (200, 400), query
+        if response.status_code == 200:
+            assert response.context["page_obj"].paginator.count == 0, query
