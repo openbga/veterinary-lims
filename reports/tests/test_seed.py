@@ -53,9 +53,9 @@ def test_the_seed_releases_a_preliminary_and_a_final_version(monkeypatch):
         ReportedOrder.objects.filter(version=first).values_list("order__test__code", "state")
     )
     assert states == {"BILE-ACIDS": "reviewed", "FEC-FLOT": "pending"}
-    assert set(
-        OrderedTest.objects.filter(accession=recheck).values_list("status", flat=True)
-    ) == {OrderStatus.REVIEWED}
+    assert set(OrderedTest.objects.filter(accession=recheck).values_list("status", flat=True)) == {
+        OrderStatus.REVIEWED
+    }
     text = "\n".join(pdf_text(final.pdf))
     assert "41.5 (demonstration value)" in text
     assert "µmol/L" in text

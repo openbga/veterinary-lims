@@ -58,7 +58,8 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
                 seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
             )
             call_command("seed_demo", verbosity=0, stdout=io.StringIO())
-        earlier = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, Review, AuditEvent)
+        earlier = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, Review)
+        earlier += (AuditEvent,)
         before = rows(*earlier)
 
         MigrationExecutor(connection).migrate(latest)
