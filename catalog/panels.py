@@ -44,6 +44,15 @@ CHOOSE_FROM_LIST = "Choose from the list."
 RETIRED_CHOICE = "{name} is retired. Choose an active one."
 
 
+def _text(value, field, message):
+    """`value` as a string (None as ""), refusing anything else as a field error."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValidationError({field: message})
+    return value
+
+
 def _ids(records, field):
     """Distinct ids, ascending, of a list, tuple or set of records or whole-number ids (read
     once)."""
@@ -133,8 +142,11 @@ def _event_after(state, panel):
 def create_panel(*, actor, code, name, tests, species=(), reason=""):
     """Add a panel ordering `tests` (at least one, each active), offered for `species` (none:
     every species, each chosen active). It is saved with revision 1."""
+    require_catalog_keeper(actor)  # who asks, before the arguments and before anything is locked
+    code = _text(code, "code", "Write the code as text.")
     if not isinstance(name, str):
         raise ValidationError({"name": "Write the name as text."})
+    reason = _text(reason, "reason", "Write the reason as text.").strip()
     test_ids = _ids(tests, "tests")
     species_ids = _ids(species or [], "species")
     if not test_ids:
@@ -150,7 +162,6 @@ def create_panel(*, actor, code, name, tests, species=(), reason=""):
     save_unique(panel)
     panel.tests.set(chosen_tests)
     panel.species.set(chosen_species)
-    reason = (reason or "").strip()
     _freeze(
         panel,
         panel_content(panel, chosen_tests, chosen_species),
@@ -173,7 +184,7 @@ def update_panel(*, actor, panel_id, expected_revision, reason, **data):
     in `data`). Its code never changes. A change to what the panel is freezes its next revision;
     retiring or reactivating it alone does not."""
     require_catalog_keeper(actor)  # who asks, before the reason and before anything is locked
-    reason = _reason(reason)
+    reason = _reason(_text(reason, "reason", "Write the reason as text."))
     if type(panel_id) is not int or type(expected_revision) is not int:
         raise ValidationError(PANEL_CHANGED)
     unknown = set(data) - {"code", "name", "tests", "species", "is_active"}
@@ -181,6 +192,8 @@ def update_panel(*, actor, panel_id, expected_revision, reason, **data):
         raise TypeError(f"update_panel() got unexpected arguments: {', '.join(sorted(unknown))}")
     if "is_active" in data and type(data["is_active"]) is not bool:
         raise ValidationError({"is_active": "Choose active or retired."})
+    if "code" in data:
+        data["code"] = _text(data["code"], "code", "Write the code as text.")
     if "name" in data and not isinstance(data["name"], str):
         raise ValidationError({"name": "Write the name as text."})
     new_tests = _ids(data["tests"], "tests") if "tests" in data else None
