@@ -70,6 +70,7 @@ from .services import (
     compare_claims,
     complete_order,
     from_reading,
+    from_saved,
     save_comment,
     save_results,
 )
@@ -87,14 +88,27 @@ class Drawn(forms.HiddenInput):
         return str(self.drawn)
 
 
-def _errors(form, exc, *, read_again=False):
+def _errors(form, exc, *, read_again=False, moved=()):
     """Put a refusal on `form`. `read_again`: leave out what the refusal says from reading other
-    records (results.services.from_reading); the page says that from its own reading."""
+    records (results.services.from_reading); the page says that from its own reading. `moved`:
+    the saved states ("order", "comment") the page's own reading finds at another revision than
+    the page posted; what the refusal decided from them (results.services.from_saved) is left
+    out too, since it may not hold for what the page now shows."""
     found = exc.message_dict if hasattr(exc, "message_dict") else {None: exc.messages}
     for name, errors in found.items():
-        kept = [error for error in errors if not (read_again and from_reading(error))]
+        kept = [
+            error
+            for error in errors
+            if not (read_again and (from_reading(error) or from_saved(error) in moved))
+        ]
         if kept:
             form.add_error(name if name in form.fields else None, kept)
+
+
+def _order_moved(data, order):
+    """("order",) when the order read now is at another revision than the page posted."""
+    posted = whole_number((data or {}).get("expected_revision") or "")
+    return ("order",) if posted is not None and posted != order.revision else ()
 
 
 def _add_once(form, name, message):
@@ -423,7 +437,7 @@ def enter(request, pk):
         if form.is_bound:
             form.is_valid()
             if refusal is not None:
-                _errors(form, refusal, read_again=True)
+                _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
         return render(
             request, "results/entry_form.html", _entry_context(order, lines, form, reading)
@@ -501,7 +515,7 @@ def comment(request, pk):
         if form.is_bound:
             form.is_valid()
             if refusal is not None:
-                _errors(form, refusal, read_again=True)
+                _errors(form, refusal, read_again=True, moved=("comment",) if changed else ())
             closed = closure(order)
             if closed is not None:
                 _add_once(form, None, closed)
@@ -566,8 +580,15 @@ def complete(request, pk):
         form.fields["expected_revision"].widget = Drawn(order.revision)
         if form.is_bound:
             form.is_valid()
+            moved = _order_moved(request.POST, order)
             if refusal is not None:
-                _errors(form, refusal)
+                _errors(form, refusal, read_again=True, moved=moved)
+            # Said from this reading only (rule 30): the order closed, or changed since drawn.
+            closed = closure(order)
+            if closed is not None:
+                _add_once(form, None, closed)
+            if moved:
+                _add_once(form, None, ORDER_CHANGED)
         return render(
             request,
             "results/complete_form.html",

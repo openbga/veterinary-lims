@@ -142,6 +142,25 @@ def from_reading(message):
     return message in _READ or any(shape.fullmatch(message) for shape in _READ_SHAPES)
 
 
+# What a refusal says from the saved state of the order (its results, which lines have one, its
+# status) or of its comment. That state changes only with the order's revision (every save of
+# results and the completion take one) or the comment's own revision, so a page drawn again after
+# a refusal keeps these only while its own reading is at the revision the page posted, and leaves
+# them out otherwise; it then says the record changed (results.views).
+_ORDER_STATE = frozenset({NOTHING_CHANGED, REASON_NEEDED, REASON_UNUSED, ALREADY_COMPLETE})
+_ORDER_STATE_SHAPES = (_shape(INCOMPLETE),)
+_COMMENT_STATE = frozenset({COMMENT_UNCHANGED, COMMENT_REASON_NEEDED, COMMENT_REASON_UNUSED})
+
+
+def from_saved(message):
+    """Which saved state `message`, of a refusal, was decided from: "order", "comment" or None."""
+    if message in _ORDER_STATE or any(shape.fullmatch(message) for shape in _ORDER_STATE_SHAPES):
+        return "order"
+    if message in _COMMENT_STATE:
+        return "comment"
+    return None
+
+
 def comment_text(text):
     """The comment as it is stored and compared: its line endings as LF (a browser posts a text
     box's as CR LF; an old Mac's lone CR too), without whitespace around it."""
