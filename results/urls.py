@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import review_views, views
 
 app_name = "results"
 
@@ -11,4 +11,7 @@ urlpatterns = [
     path("orders/<int:pk>/enter/", views.enter, name="enter"),
     path("orders/<int:pk>/comment/", views.comment, name="comment"),
     path("orders/<int:pk>/complete/", views.complete, name="complete"),
+    path("orders/<int:pk>/review/", review_views.review, name="review"),
+    path("review/", review_views.review_queue_page, name="review-queue"),
+    path("returned/", review_views.returned_page, name="returned"),
 ]

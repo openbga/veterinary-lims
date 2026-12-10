@@ -3,9 +3,12 @@
 {% comment %}
 Result entry by section: each active section (and a retired one that still has open orders) with
 how many orders it has open and how many of them are STAT. Context (results.views.worklist_index):
-sections (accessions.order_selectors.worklist_sections, each with open_count and stat_count).
+sections (accessions.order_selectors.worklist_sections, each with open_count and stat_count);
+returned_count, returned_to_you, returned_url and returned_mine_url (the orders a reviewer returned
+to the entrant, results.review_selectors, and those returned to the reader).
 {% endcomment %}
 {% block content %}
+<p class="mb-3">{% if returned_count %}<a href="{{ returned_url }}">Returned results: {{ returned_count }} order{{ returned_count|pluralize }}</a> a reviewer returned to the entrant{% if returned_to_you %}, <a href="{{ returned_mine_url }}">{{ returned_to_you }} returned to you</a>{% endif %}.{% else %}No results are returned to an entrant: <a href="{{ returned_url }}">Returned results</a>.{% endif %}</p>
 {% panel title="Sections" heading_id="entry-sections-heading" count=sections|length table=True %}
   <p class="vr-muted small">Each section's list holds the orders whose results are still to enter or complete, STAT first and then the oldest received.</p>
   {% list_results items=sections empty_title="No sections yet" empty_body="A supervisor adds the laboratory's sections in the catalog; each section gets a list here." %}

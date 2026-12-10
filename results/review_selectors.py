@@ -74,7 +74,8 @@ def _live(queryset):
     return queryset.exclude(accession__status=Status.CANCELLED)
 
 
-def _urgency():
+def urgency():
+    """0 for a STAT order, 1 for a routine one: sorts STAT first."""
     return Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1))
 
 
@@ -97,7 +98,7 @@ def review_queue(reader, *, mine=False):
     )
     if mine:
         queryset = queryset.filter(authored=False)
-    return queryset.order_by(_urgency(), F("completed_at").asc(nulls_first=True), "pk")
+    return queryset.order_by(urgency(), F("completed_at").asc(nulls_first=True), "pk")
 
 
 class Figure(NamedTuple):
@@ -120,11 +121,13 @@ def review_figures(reader):
     return Figure(totals["count"], totals["part"], totals["oldest"])
 
 
-def returned_orders(*, entrant=None):
+def returned_orders(*, entrant=None, reader=None):
     """Orders returned to the entrant and not complete again (in progress, with a review, which
     can only be a return: an accepted order stays reviewed) on accessions that are not cancelled,
     each with `returned_at`, `returned_by_id` and `return_reason` (its latest return) and
-    `flagged`. `entrant`: only those whose values that account entered or changed. Sorted STAT
+    `flagged`. `entrant`: only those whose values that account entered or changed. `reader`:
+    each with `authored`, whether that account entered or changed a value of it (the list's
+    filter Returned to you keeps those, which is returned_orders(entrant=reader)). Sorted STAT
     first, then the oldest return."""
     queryset = with_frozen_test(
         with_order_details(
@@ -142,9 +145,11 @@ def returned_orders(*, entrant=None):
         return_reason=_latest_review("reason"),
         flagged=_flagged(),
     )
+    if reader is not None:
+        queryset = queryset.annotate(authored=_authored_by(reader))
     if entrant is not None:
         queryset = queryset.filter(_authored_by(entrant))
-    return queryset.order_by(_urgency(), "returned_at", "pk")
+    return queryset.order_by(urgency(), "returned_at", "pk")
 
 
 def returned_figures(entrant):

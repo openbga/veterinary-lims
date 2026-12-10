@@ -120,7 +120,15 @@ STAFF_NAV = (
             "results:enter",
             "results:comment",
             "results:complete",
+            "results:returned",
         ),
+    ),
+    NavItem(
+        "result-review",
+        "Review results",
+        "results:review-queue",
+        "check2",
+        ("results:review",),
     ),
     NavItem(
         "external-identifiers",
@@ -326,6 +334,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "result-review",
             "external-identifiers",
             "scan",
             "turnaround",
@@ -371,6 +380,7 @@ STAFF_MENU_ROLES = {
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
+    "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,
@@ -395,8 +405,8 @@ STAFF_MENU_ROLES = {
 }
 
 # Items that also need an explicit capability (accounts.roles.CAPABILITIES): shown only to an
-# account that holds it, directly or through a group. None in the frame.
-CAPABILITY_ITEMS = {}
+# account that holds it, directly or through a group.
+CAPABILITY_ITEMS = {"result-review": "review_results"}
 
 
 def visible_staff_items(user, roles=None, request=None, capabilities=None):

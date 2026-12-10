@@ -1,0 +1,295 @@
+"""Staff pages of independent review: the review queue, an order's review page, and the orders
+returned to their entrants.
+
+The queue and the review page are for holders of the capability Can review and release results
+with a staff role (results.permissions.require_reviewer); every staff role reads the returned
+orders, which entrants work from. results.reviews decides again, under lock, on the account as it
+holds it.
+
+Each page draws from one reading (core.concurrency.one_reading): the account and its roles, what
+the page shows, the order's revision it carries and the claim of the accession, specimen and
+comment it shows come from the same snapshot (rule 30). A refused decision is drawn again from a
+new reading with the decision and reason kept and the current revision and claim; what changed
+since the page was drawn (the order changed or reviewed by another person, the accession, specimen
+or comment corrected, the reader now an author of a value) is said from that final reading only:
+the refusal's own account of these, read a moment earlier, is left out (from_reading).
+"""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError, transaction
+from django.db.models import F, Q
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
+from accessions.order_selectors import Row
+from accessions.specimens import is_conflict
+from accounts.roles import require_staff
+from core.concurrency import one_reading, reading_account
+from core.ids import whole_number
+from core.lab_profile_views import menu_reading
+from core.lists import list_response
+
+from . import reviews
+from . import services as entry
+from .forms import (
+    ReturnedFilter,
+    ReviewForm,
+    ReviewQueueFilter,
+    parse_review_claim,
+    review_claim_text,
+)
+from .permissions import require_reviewer
+from .review_selectors import (
+    latest_completion,
+    order_reviews,
+    returned_orders,
+    review_queue,
+    urgency,
+)
+from .selectors import comment_of, value_authors
+from .views import Drawn, _add_once, _crumbs, _history, _read, _rows, _subject_facts
+
+# What a refusal of a review says from reading other records: each can read otherwise a moment
+# later, so a page drawn again leaves these out and says them from its own reading.
+_READ = frozenset(
+    {
+        reviews.ALREADY_REVIEWED,
+        reviews.NOT_COMPLETE,
+        reviews.AUTHOR,
+        reviews.ORDER_CHANGED,
+        reviews.ACCESSION_CHANGED,
+        reviews.SPECIMEN_CHANGED,
+        reviews.COMMENT_CHANGED,
+    }
+)
+
+
+def from_reading(message):
+    """Whether `message`, of a refused review, says what a reading of the records found."""
+    return message in _READ or entry.from_reading(message)
+
+
+def _put(form, exc):
+    """Put a refusal on `form`, leaving out what it says from reading the records."""
+    found = exc.message_dict if hasattr(exc, "message_dict") else {None: exc.messages}
+    for name, errors in found.items():
+        kept = [error for error in errors if not from_reading(error)]
+        if kept:
+            form.add_error(name if name in form.fields else None, kept)
+
+
+def _names(accounts):
+    return [account.get_full_name() or account.username for account in accounts]
+
+
+# --- An order's review --------------------------------------------------------------------------
+
+
+def _review_reading(reader, order, lines):
+    """What the review page shows and decides from, read now: the comment, the value authors and
+    whether the reader is one, why the reader may not review it now (or None), its completions
+    and earlier reviews."""
+    from accounts.models import User
+
+    authors = value_authors(order)
+    return {
+        "comment": comment_of(order),
+        "authors": _names(User.objects.filter(pk__in=authors).order_by("last_name", "username")),
+        "refusal": reviews.refusal_of(order, reviewer_id=reader.pk, authors=authors),
+        "completion": latest_completion(order),
+        "earlier": order_reviews(order),
+    }
+
+
+def _review_form(data, order, reading):
+    shown = review_claim_text(order, reading["comment"])
+    form = ReviewForm(data, initial={"expected_revision": order.revision, "shown": shown})
+    if form.is_bound:
+        # A page drawn again carries what it shows now, whatever was posted.
+        form.fields["expected_revision"].widget = Drawn(order.revision)
+        form.fields["shown"].widget = Drawn(shown)
+    return form
+
+
+def _said_now(form, order, reading):
+    """What changed since a refused review page was drawn, from this page's reading only."""
+    if reading["refusal"] is not None:
+        _add_once(form, None, reading["refusal"])
+    posted = whole_number(form.data.get("expected_revision") or "")
+    if posted is not None and posted != order.revision:
+        _add_once(form, None, reviews.ORDER_CHANGED)
+    claim = parse_review_claim(form.data.get("shown"))
+    if claim is not None:
+        for message in reviews.claim_changes(order, reading["comment"], claim):
+            _add_once(form, None, message)
+
+
+@transaction.non_atomic_requests  # one_reading opens its own transaction
+@login_required
+def review(request, pk):
+    """Accept an order's results or return them to the entrant (results.reviews.review_order)."""
+    order_url = reverse("results:order", kwargs={"pk": pk})
+    refusal = None
+    if request.method == "POST":
+        with one_reading():
+            require_reviewer(reading_account(request))
+            order, _lines = _read(pk)
+            if order is None:
+                return render(request, "404.html", status=404)
+            form = ReviewForm(request.POST)
+            valid = form.is_valid()
+        if valid:
+            try:
+                done = reviews.review_order(actor=request.user, order_id=order.pk, **form.values())
+            except ValidationError as exc:
+                refusal = exc
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                refusal = ValidationError(entry.CONFLICT)
+            else:
+                accepted = done.review.is_accepted
+                messages.success(
+                    request,
+                    f"{done.order.test_code} on {done.order.specimen.code} "
+                    + ("is reviewed." if accepted else "is returned to the entrant."),
+                )
+                return redirect(reverse("results:review-queue"))
+    with one_reading():
+        reader = reading_account(request)
+        require_reviewer(reader)
+        roles = menu_reading(request, reader)
+        order, lines = _read(pk)
+        if order is None:
+            return render(request, "404.html", status=404)
+        reading = _review_reading(reader, order, lines)
+        if request.method != "POST" and reading["refusal"] is not None:
+            messages.error(request, reading["refusal"])
+            return redirect(order_url)
+        form = _review_form(request.POST if request.method == "POST" else None, order, reading)
+        if form.is_bound:
+            form.is_valid()
+            if refusal is not None:
+                _put(form, refusal)
+            _said_now(form, order, reading)
+        return render(
+            request,
+            "results/review_form.html",
+            {
+                "page_title": f"Review: {order.test_name} on {order.specimen.code}",
+                "submit_label": "Save review",
+                "form": form,
+                "order": order,
+                "accession": order.accession,
+                "rows": _rows(lines, order.specimen.subject),
+                "history": _history(order),
+                "crumbs": _crumbs(order, "Review"),
+                "cancel_url": reverse("results:review-queue"),
+                "keep": "results-review",
+                "keep_id": order.pk,
+                **reading,
+                **_subject_facts(order),
+                **roles,
+            },
+        )
+
+
+# --- Lists --------------------------------------------------------------------------------------
+
+
+QUEUE_COLUMNS = {
+    "queue": "queue",
+    "accession": "accession__number",
+    "specimen": "specimen__code",
+    "test": "frozen_test",
+    "priority": "priority",
+    "completed": "completed_at",
+}
+RETURNED_COLUMNS = {
+    "queue": "queue",
+    "accession": "accession__number",
+    "specimen": "specimen__code",
+    "test": "frozen_test",
+    "priority": "priority",
+    "returned": "returned_at",
+}
+
+
+def _search(queryset, cleaned):
+    text = (cleaned.get("q") or "").strip()
+    if text:
+        queryset = queryset.filter(
+            Q(accession__number__icontains=text)
+            | Q(specimen__code__icontains=text)
+            | Q(specimen__subject__animal__number__icontains=text)
+            | Q(specimen__subject__animal__name__icontains=text)
+            | Q(frozen_code__icontains=text)
+            | Q(frozen_name__icontains=text)
+        )
+    return queryset
+
+
+@transaction.non_atomic_requests
+@login_required
+def review_queue_page(request):
+    """Complete orders waiting for review; `reviewer=me` keeps those the reader may review,
+    exactly the dashboard's Waiting for your review (results.review_selectors.review_figures).
+    The rows, their count and the reader's roles come from one reading."""
+    with one_reading():
+        reader = reading_account(request)
+        require_reviewer(reader)
+
+        def refine(queryset, cleaned):
+            if cleaned.get("reviewer") == "me":  # review_queue(reader, mine=True)
+                queryset = queryset.filter(authored=False)
+            return _search(queryset, cleaned)
+
+        rows = review_queue(reader).alias(queue=Row(urgency(), F("completed_at")))
+        return list_response(
+            request,
+            queryset=rows,
+            columns=QUEUE_COLUMNS,
+            default_sort="queue",
+            form_class=ReviewQueueFilter,
+            search_fields=(),  # _search: accession, specimen, animal and test
+            filter_fields={"priority": "priority"},
+            template="results/review_queue.html",
+            title="Review results",
+            placeholder="Accession, specimen, animal or test",
+            inline=("reviewer", "priority"),
+            refine=refine,
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+def returned_page(request):
+    """Orders returned to their entrants and not complete again; `entrant=me` keeps those whose
+    values the reader entered or changed, exactly the dashboard's Returned to you
+    (results.review_selectors.returned_figures)."""
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+
+        def refine(queryset, cleaned):
+            if cleaned.get("entrant") == "me":  # returned_orders(entrant=reader)
+                queryset = queryset.filter(authored=True)
+            return _search(queryset, cleaned)
+
+        rows = returned_orders(reader=reader).alias(queue=Row(urgency(), F("returned_at")))
+        return list_response(
+            request,
+            queryset=rows,
+            columns=RETURNED_COLUMNS,
+            default_sort="queue",
+            form_class=ReturnedFilter,
+            search_fields=(),
+            filter_fields={"priority": "priority"},
+            template="results/returned.html",
+            title="Returned results",
+            placeholder="Accession, specimen, animal or test",
+            inline=("entrant", "priority"),
+            refine=refine,
+        )
