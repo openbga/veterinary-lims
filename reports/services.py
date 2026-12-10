@@ -59,6 +59,7 @@ from accessions.days import laboratory_zone
 from accessions.models import Accession, Status
 from accounts.acting import holding
 from core.audit import record_event
+from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
 from . import pdf
@@ -167,12 +168,12 @@ def refusals(reading, versions):
     if versions and versions[-1].content_sha256 == content_sha256(content):
         found.append(NOTHING_NEW.format(code=versions[-1].code))
     laboratory = content["laboratory"]
-    if not laboratory["name"].strip() or not laboratory["address"]:
+    if is_blank(laboratory["name"]) or not laboratory["address"]:
         found.append(NO_LABORATORY)
     return found
 
 
-def accession_versions(accession_id):
+def _versions(accession_id):
     """The versions of the accession with this id, oldest first (without their copy or PDF)."""
     return list(ReportVersion.objects.filter(accession_id=accession_id).order_by("number"))
 
@@ -194,7 +195,7 @@ def release_report(*, actor, accession_id, shown):
         if locked is None:
             raise ValidationError(NO_ACCESSION)
         reading = read_accession(accession_id)
-        versions = accession_versions(accession_id)
+        versions = _versions(accession_id)
         errors = {}
         for message in refusals(reading, versions):
             _add(errors, message)
