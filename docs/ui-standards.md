@@ -146,6 +146,8 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    - Where a record has no page of its own (a client contact), the identifier links to the edit
      form for users who may edit, and is plain text for everyone else.
    - A dashboard queue row is one link to its filtered list, including its count. Each count belongs to that queue alone.
+   - A figure's part (STAT, received before today) is its own link under the row, with an
+     accessible name that names the figure, the part and the count.
 4. Row actions. Only for something done to the row that is not opening it. At most one inline
    button (`btn btn-sm btn-outline-secondary`), the next step for that row's state. Two or more
    go in an `Actions` dropdown. A destructive row action is a button that asks for confirmation,
@@ -455,8 +457,13 @@ fields, panels, menus and dialogs.
   quiet at rest and fades in on hover or focus (no fade under reduced motion). Tables and panels
   keep a visible scrollbar, so overflow is never silent.
 
-**Dashboard and area colours.** Dashboard queues are grouped by area in short, linked rows. Each
-row shows its own count. Queue definitions give the role-specific descriptions. The recent
+**Dashboard and area colours.** A dashboard is one role's page. Its figures are grouped in this
+order: Needs you now, At risk, Received today, and How the laboratory is doing for the roles
+that manage it. Each group is a panel of short, linked rows; a group whose figures are all zero
+says so in words ("Nothing waiting", "Nothing at risk") above them. Each row shows its own count,
+its status as text beside its icon, and its parts as links beneath. A figure that cannot be
+counted says "Could not be counted" in place of the count. Queue definitions give each figure's
+definition. The recent
 organization list shares the row with the queue panel when the available content width permits.
 In a narrow panel each organization keeps its name, code, status and location together in a
 compact row. The dashboard's group stubs use the same area colours as the sidebar (the
