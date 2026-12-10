@@ -221,3 +221,106 @@ def test_the_database_refuses_a_version_at_snapshot_isolation(
 def test_the_claim_is_the_copy_read_now(accession, reviewed_order, releaser):
     reading = read_accession(accession.pk)
     assert claim_now(accession) == ReleaseClaim(content_sha256(reading.content), 0)
+
+
+def test_the_release_page_draws_and_claims_one_reading(
+    client, accession, reviewed_order, second, releaser, tech, monkeypatch
+):
+    """Rule 30: a review committed on another connection while the page is drawn changes neither
+    what the page shows nor what its claim vouches for; posting it is refused as changed."""
+    from django.urls import reverse
+
+    from reports import views
+    from reports.forms import parse_claim
+
+    enter(tech, second, {"RESULT": "1:32"})
+    complete(tech, second)
+    before = claim_now(accession)
+    original = views.accession_versions
+
+    def commit_between(*args, **kwargs):
+        def other_connection():
+            try:
+                review(releaser, OrderedTest.objects.get(pk=second.pk))
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(other_connection).result(30)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(views, "accession_versions", commit_between)
+    client.force_login(releaser)
+    url = reverse("reports:release", kwargs={"pk": accession.pk})
+    page = client.get(url)
+    monkeypatch.setattr(views, "accession_versions", original)
+    assert OrderedTest.objects.get(pk=second.pk).status == OrderStatus.REVIEWED
+    shown = parse_claim(page.context["form"]["shown"].value(), accession.pk)
+    assert shown == before  # the claim is of the copy drawn, from before the review
+    assert not page.context["is_final"]  # and the page shows that same copy
+    titre = next(
+        test
+        for specimen in page.context["report"]["specimens"]
+        for test in specimen["tests"]
+        if test["code"] == "TITRE"
+    )
+    assert titre["state"] == "pending"
+    response = client.post(url, {"shown": page.context["form"]["shown"].value()})
+    assert services.CHANGED in response.context["form"].non_field_errors()
+    assert not ReportVersion.objects.exists()
+
+
+def test_releases_beside_reviews_comments_and_downloads_never_deadlock(
+    accession, reviewed_order, second, releaser, tech
+):
+    """Rule 5: ordinary operations at once, several rounds; none waits in a cycle."""
+    from django.db import OperationalError
+
+    from reports.services import record_download
+    from results.tests.conftest import write_comment
+
+    first = release(releaser, accession).version
+    enter(tech, second, {"RESULT": "1:32"})
+    complete(tech, second)
+    failures = []
+
+    def run(work):
+        try:
+            for _ in range(4):
+                try:
+                    work()
+                except ValidationError:
+                    pass  # refused as changed or as nothing new: an ordinary outcome
+        except OperationalError as exc:
+            failures.append(exc)
+        finally:
+            connections.close_all()
+
+    def releases():
+        drawn_release(releaser, accession)()
+
+    def comments():
+        from results.models import OrderComment
+
+        held = OrderComment.objects.filter(order_id=second.pk).first()
+        text = f"Synthetic comment {held.revision + 1 if held else 1}."
+        write_comment(tech, second, text, reason="Synthetic change." if held else "")
+
+    def downloads():
+        record_download(actor=tech, version_id=first.pk)
+
+    def reviews():
+        order = OrderedTest.objects.get(pk=second.pk)
+        if order.status == OrderStatus.COMPLETE:
+            review(releaser, order)
+
+    with ThreadPoolExecutor(4) as pool:
+        for future in [pool.submit(run, work) for work in (releases, comments, downloads, reviews)]:
+            future.result(60)
+    assert not failures, failures
+    numbers = list(
+        ReportVersion.objects.filter(accession=accession)
+        .order_by("number")
+        .values_list("number", flat=True)
+    )
+    assert numbers == list(range(1, len(numbers) + 1))

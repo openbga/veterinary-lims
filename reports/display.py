@@ -12,13 +12,14 @@ NUMBERS_DEMO = "demonstration values"
 
 
 def moment(value):
-    """An ISO instant of the copy as a report prints it: the laboratory's date and time with the
-    offset it was kept with (`2026-12-05 09:12 -05:00`); "" for none."""
+    """An ISO instant of the copy as a report prints it: the laboratory's date and time to the
+    second with the offset it was kept with (`2026-12-05 09:12:05 -05:00`), so that two instants
+    of a repeated daylight-saving hour never read the same; "" for none."""
     if not value:
         return ""
     parsed = datetime.datetime.fromisoformat(value)
     offset = parsed.strftime("%z")
-    return f"{parsed:%Y-%m-%d %H:%M} {offset[:3]}:{offset[3:]}"
+    return f"{parsed:%Y-%m-%d %H:%M:%S} {offset[:3]}:{offset[3:]}"
 
 
 def animal_name(animal):

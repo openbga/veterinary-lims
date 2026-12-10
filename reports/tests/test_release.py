@@ -197,3 +197,15 @@ def test_arguments_are_typed(accession, reviewed_order, releaser):
         release_report(actor=None, accession_id=accession.pk, shown=shown)
     assert not ReportVersion.objects.exists()
     assert OrderedTest.objects.get(pk=reviewed_order.pk).status == "reviewed"
+
+
+def test_a_rolled_back_release_issues_no_number(accession, reviewed_order, second, releaser):
+    from django.db import transaction
+
+    with transaction.atomic():
+        rolled = release(releaser, accession).version
+        assert rolled.code == f"{accession.number}-R1"
+        transaction.set_rollback(True)
+    assert not ReportVersion.objects.exists()
+    assert not AuditEvent.objects.filter(action="reportversion.released").exists()
+    assert release(releaser, accession).version.code == f"{accession.number}-R1"

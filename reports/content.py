@@ -18,9 +18,9 @@ the PDF and every page drawn from it read the same whatever the settings say lat
 writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF-8.
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
-specimen is decided (accepted, accepted with a deviation, or rejected) and every order is reviewed
-or cancelled; preliminary otherwise (the database checks the same against the accession's rows
-when a version is written, reports migration 0002).
+specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
+rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
+same against the accession's rows when a version is written, reports migration 0002).
 """
 
 import hashlib
@@ -162,7 +162,9 @@ def kind_of(content):
     specimens = content["specimens"]
     if not specimens:
         return None
-    decided = all(specimen["decision"] in DECIDED for specimen in specimens)
+    # A specimen without a receipt decision of its own (a derived one follows its source) is not
+    # waiting for one.
+    decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
         for specimen in specimens
@@ -216,8 +218,9 @@ def read_accession(accession_id):
             "type": specimen.specimen_type.name,
             "collected_on": specimen.collection_date.isoformat(),
             "received_at": instant(accession.received_at),
-            "decision": specimen.decision,
-            "decision_label": specimen.get_decision_display(),
+            # A derived specimen (a later item) has no receipt decision of its own: "".
+            "decision": specimen.decision or "",
+            "decision_label": specimen.get_decision_display() if specimen.decision else "",
             "statement": specimen.report_statement
             if specimen.decision == Decision.DEVIATION
             else "",
