@@ -1,5 +1,5 @@
 ---
-date: 2026-12-10
+date: 2026-12-11
 type: added
 impact: high
 title: Trace derived specimens and order tests on them
