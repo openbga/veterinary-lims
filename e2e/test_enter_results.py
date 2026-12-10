@@ -362,7 +362,7 @@ def test_results_are_entered_from_the_accession_page(page: Page, demo):
     expect(row).to_contain_text("1 of 5")
     # Named with the test and specimen: nothing else on the accession's page has the name.
     row.get_by_role(
-        "link", name=f"Enter results for Urinalysis on {order.specimen.code}", exact=True
+        "link", name=f"Enter results for Urinalysis (UA) on {order.specimen.code}", exact=True
     ).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
