@@ -93,6 +93,7 @@ def catalog_state():
         pytest.param(False, "new-record", 0, id="same-printed-symbol-on-new-unit-record"),
     ],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgraded_demo_uses_the_printed_unit_for_each_interval(
     upgraded_demo, reassign_glucose, potassium_correction, skipped
 ):

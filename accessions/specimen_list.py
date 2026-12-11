@@ -6,7 +6,9 @@ parent. The list's rows and filters are SPECIMEN_LIST, which the receipt figures
 count (accessions.dashboard), so a figure's count is the number of rows its link shows.
 
 Dates are the laboratory's days (accessions.days): received is the accession's time of receipt,
-which every specimen on it shares; decided is when the current decision was made.
+which every specimen on it shares; decided is when the current decision was made. Later apps add
+filters of their own (register_list_filter), as on the Accessions list (accessions.forms), so this
+app imports none of them.
 """
 
 from django import forms
@@ -20,6 +22,7 @@ from core.lists import ListQuery, list_response
 
 from .days import within_days
 from .models import Status
+from .registry import Registry
 from .specimen_models import TESTABLE, Decision, RejectionReason
 from .specimen_selectors import received_specimens, with_details
 
@@ -73,6 +76,24 @@ class SpecimenFilter(SearchFilter):
     decided_from = forms.DateField(required=False, label="Decided from", widget=DATE)
     decided_to = forms.DateField(required=False, label="Decided to", widget=DATE)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in LIST_FILTERS.switched_off():  # a later app's filter, while it is off
+            self.fields.pop(name, None)
+
+
+# Filters later apps add to the list (register_list_filter): {name: (form field, apply)}, each
+# with its app (accessions.registry: used only while that app is installed).
+LIST_FILTERS = Registry()
+
+
+def register_list_filter(name, field, apply, *, app):
+    """Add the filter `name` to the Specimens list for the app named `app` (once; registering it
+    again replaces it): `field` is its form field and `apply(queryset, value)` narrows the
+    specimens to a value. A form leaves the field out while its app is off."""
+    LIST_FILTERS.register(name, (field, apply), app=app)
+    SpecimenFilter.base_fields[name] = field
+
 
 def search_specimens(queryset, text):
     """Specimens of `queryset` whose identifier or accession number contains `text`, ignoring
@@ -108,6 +129,9 @@ def _refine(queryset, cleaned):
     queryset = within_days(
         queryset, "decided_at", cleaned.get("decided_from"), cleaned.get("decided_to")
     )
+    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add, while installed
+        if cleaned.get(name):
+            queryset = apply(queryset, cleaned[name])
     return search_specimens(queryset, cleaned.get("q"))
 
 
@@ -137,5 +161,6 @@ def specimen_list(request):
             "received_to",
             "decided_from",
             "decided_to",
+            *LIST_FILTERS.keys(),
         ),
     )

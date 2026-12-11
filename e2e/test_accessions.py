@@ -292,7 +292,7 @@ def test_cancel_with_a_reason_keeps_the_number_and_removes_the_actions(
     assert page.console_errors == []
 
 
-@pytest.mark.usefixtures("seed_without_dashboards")
+@pytest.mark.usefixtures("seed_without_dashboards", "seed_before_reports")  # Ruled (26): reports
 def test_the_list_finds_accessions_by_number_reference_and_animal_and_filters_stat(
     page: Page, demo, view: View
 ):
@@ -350,7 +350,7 @@ def test_the_list_finds_accessions_by_number_reference_and_animal_and_filters_st
     assert page.console_errors == []
 
 
-@pytest.mark.usefixtures("seed_without_dashboards")
+@pytest.mark.usefixtures("seed_without_dashboards", "seed_before_reports")  # Ruled (26): reports
 def test_an_administrator_sets_the_number_prefix_and_the_next_receipt_uses_it(page: Page, demo):
     sign_in(page, "demo_admin", demo.password)
     page.goto("/accessions/")

@@ -79,7 +79,7 @@ implies one, and nobody holds one until it is given. A grant to a person can hav
 
 | Capability | Status | What it permits |
 | --- | --- | --- |
-| Can review and release results | Built for review; release is planned ([Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports)) | Accept or return complete orders of results others entered, and release report versions |
+| Can review and release results | Built | Accept or return complete orders of results others entered, and release report versions |
 
 Authorization by section or test, with dates and, for official tests, proficiency certification, is
 planned in [Staff authorization by section and test](roadmap.md#staff-authorization-by-section-and-test).
@@ -156,7 +156,7 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
-| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Never changed once released |
+| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
@@ -208,16 +208,16 @@ The demonstration's intervals are invented and marked as demonstration values wh
 
 ## Life cycle of an accession
 
-Built for Received, In progress and Cancelled, and for the rule that sets Received and In progress
-from the orders; the other statuses are built by the items of Next in the
-[roadmap](roadmap.md#next).
+Built for Received, In progress, Preliminary, Final and Cancelled, with the one rule that sets them
+from the orders and the released report versions; Amended is built by
+[Amended reports](roadmap.md#amended-reports).
 
 | Status | Meaning |
 | --- | --- |
 | Received | The accession is open; specimens are being decided and tests ordered |
 | In progress | At least one test has results |
-| Preliminary | A preliminary report version is released and some tests are pending |
-| Final | A final version is released: every order reviewed or cancelled, every specimen decided |
+| Preliminary | A report version is released and no final one covers the accession: the latest is preliminary, or a test was ordered after the final version and no version reports it yet |
+| Final | The latest version is final (every order reviewed or cancelled, every specimen decided) and no test has been ordered since, or only ones cancelled since |
 | Amended | An amended version replaces an earlier one |
 | Cancelled | Cancelled with a reason before any version was released |
 
@@ -302,7 +302,7 @@ note what a person opened, never what was shown. Sign-offs keep exactly what was
 checksum. The laboratory states its retention policy on its profile; nothing is deleted by the
 application.
 
-Results keep each earlier value with its reason. **Planned.** Released report versions never change.
+Results keep each earlier value with its reason. Released report versions never change.
 Original import files are kept with their checksum. Retention periods for specimens are the
 laboratory's settings ([Specimen storage, retention and disposal](roadmap.md#specimen-storage-retention-and-disposal)).
 
@@ -368,7 +368,7 @@ Each requirement below is built by exactly one roadmap item.
 | 8 | Ordering by species and specimen type, STAT, cancellation and section worklists | Order tests on specimens ([built](roadmap.md#built)) |
 | 9 | Numeric, choice and text results with the interval applied and kept | Enter results with species reference intervals ([built](roadmap.md#built)) |
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
-| 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | [Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports) |
+| 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
 | 12 | Released reports in the client portal, scoped to the organization | [Reports in the client portal](roadmap.md#reports-in-the-client-portal) |
 | 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |

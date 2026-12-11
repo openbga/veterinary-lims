@@ -32,6 +32,7 @@ from external_ids.views import identifier_panel
 from .animal_records import DuplicateIdentifier
 from .days import laboratory_today, laboratory_zone, within_days
 from .forms import (
+    LIST_FILTERS,
     NEW_ANIMALS_PREFIX,
     AccessionFilter,
     CancelForm,
@@ -64,6 +65,7 @@ from .selectors import (
 from .services import (
     ACCESSION_CHANGED,
     CANCELLED,
+    REPORT_RELEASED,
     NewAnimalError,
     cancel_accession,
     correct_accession,
@@ -297,6 +299,9 @@ def _refine(queryset, cleaned):
     queryset = within_days(
         queryset, "received_at", cleaned.get("received_from"), cleaned.get("received_to")
     )
+    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add, while installed
+        if cleaned.get(name):
+            queryset = apply(queryset, cleaned[name])
     return search_accessions(queryset, cleaned.get("q"))
 
 
@@ -325,7 +330,8 @@ def accession_list(request):
         title="Accessions",
         placeholder="Number, client's reference or animal",
         inline=("status", "priority"),
-        more=("client", "cancelled", "specimens", "received_from", "received_to"),
+        more=("client", "cancelled", "specimens", "received_from", "received_to")
+        + tuple(LIST_FILTERS.keys()),
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),
@@ -597,6 +603,9 @@ def accession_cancel(request, pk):
     record_url = reverse("accessions:detail", kwargs={"pk": accession.pk})
     if accession.is_cancelled:
         messages.error(request, CANCELLED)
+        return redirect(record_url)
+    if accession.is_reported and request.method != "POST":
+        messages.error(request, REPORT_RELEASED)
         return redirect(record_url)
     data = request.POST if request.method == "POST" else None
     form = CancelForm(data, initial={"expected_revision": accession.revision})

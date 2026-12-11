@@ -1,0 +1,101 @@
+{
+  "id": "reports-release",
+  "routes": [
+    "reports:release"
+  ],
+  "title": "Release report",
+  "purpose": "Release the accession's next report version, preliminary or final, exactly as the page shows it.",
+  "summary": "Check what the next version of the accession's report holds and release it. It is preliminary while a test is not reviewed or a specimen not decided, and final once everything is reviewed, cancelled or decided.",
+  "tasks": [
+    {
+      "title": "Release a preliminary report",
+      "steps": [
+        "Open the accession and select [[Release report]] in its Reports panel.",
+        "Check the tests listed as reviewed and as pending under What the report holds.",
+        "Select [[Release report]]. The version's page opens."
+      ]
+    },
+    {
+      "title": "Release the final report",
+      "steps": [
+        "Once every test is reviewed or cancelled and every specimen accepted or rejected, open the release page again.",
+        "Check that it reads Release final report and names the preliminary versions it replaces, then select [[Release report]]."
+      ]
+    },
+    {
+      "title": "When the page says it cannot be released",
+      "steps": [
+        "Read the reasons in the warning, fix what they name (a review, the laboratory's address), and open the page again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A released version never changes. A next version needs new work since the last one: a test reviewed, an order cancelled or a specimen decided. A changed detail alone waits for amended reports.",
+    "If a test is reviewed or returned, or a detail changes, while this page is open, the release is refused and the page shows the report as it reads now.",
+    "A version reports something: a reviewed test, a cancelled order or a rejected specimen. The first, if preliminary, needs a reviewed test.",
+    "Every report prints the laboratory's name and address: record them in the laboratory profile first.",
+    "There is nothing to type here, so nothing is kept if your session ends: open the page again and release."
+  ],
+  "sections": [
+    {
+      "title": "What is released",
+      "paragraphs": [
+        "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
+        "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. A version after the first needs new laboratory work since the last: a test reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a specimen it lists as not decided now decided so that the report can be final.",
+        "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number."
+      ]
+    },
+    {
+      "title": "What the page shows",
+      "items": [
+        {
+          "label": "Release preliminary report / Release final report",
+          "description": "The kind and number the version will have, and the versions it replaces."
+        },
+        {
+          "label": "What the report holds",
+          "description": "The copy the version will keep, drawn at the same moment as the form: laboratory, accession, collection premises, animals, specimens, rejected specimens, deviations, results by specimen and tests pending. Values, limits and numbers invented by the demonstration say so."
+        },
+        {
+          "label": "This report cannot be released now",
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new laboratory work since the latest version (a changed detail alone waits for amended reports), or the laboratory's name or address is missing."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Release report",
+          "description": "Releases the version shown, with an audit event, and opens its page; the accession's status follows (Preliminary or Final). Refused, with nothing saved and no number taken, when anything it shows changed since the page was drawn, another version was released meanwhile, or the PDF cannot be made."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession without releasing."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Staff with a role who hold the capability Can review and release results, given by an administrator to the person or a group. No role includes it. Other staff, portal accounts and staff with no role are refused."
+      ]
+    },
+    {
+      "title": "What it supports",
+      "paragraphs": [
+        "The versions support AAVLD Requirements (2018-07) §5.10.8 (interim reports uniquely identified, listing tests completed and pending; the final report referencing the interim reports it replaces), ISO/IEC 17025:2017 §7.8.2.1 (report content) and AAVLD Requirements (2021) §5.10.2.3 (identification on each page and a clear end of report). They record what the laboratory released; they do not make a laboratory meet those texts."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/views.py",
+    "reports/services.py",
+    "reports/content.py",
+    "reports/pdf.py",
+    "reports/forms.py",
+    "reports/permissions.py",
+    "reports/templates/reports/release.html",
+    "reports/templates/reports/_content.html"
+  ]
+}

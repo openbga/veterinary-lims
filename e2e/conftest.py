@@ -219,6 +219,27 @@ def seed_without_dashboards(monkeypatch):
 
 
 @pytest.fixture
+def seed_before_reports(monkeypatch):
+    """Rule 26: journeys written for the seed before released reports count the demonstration's
+    accessions. They seed without the reports example (reports.seed), whose recheck accession
+    would add one; the reports app and its pages stay installed."""
+    monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)
+
+
+@pytest.fixture
+def deviations_before_reports(monkeypatch):
+    """Rule 26: journeys written before released reports open Deviations without client
+    consultation at the address it had then, without the Final report filter the release reports
+    item narrows it with (accessions.dashboard.narrow_deviations). On the seed, whose deviation
+    accession has no final version, the figure counts the same either way."""
+    from accessions.registry import Registry
+    from core.dashboards import figures
+
+    figures()  # every app's figures declared first, the reports narrowing among them
+    monkeypatch.setattr("accessions.dashboard.DEVIATION_FILTERS", Registry())
+
+
+@pytest.fixture
 def sign_in_as(page: Page, demo: Lab):
     def go(role: str):
         sign_in(page, f"demo_{role}", demo.password)

@@ -57,7 +57,7 @@
         },
         {
           "label": "Status",
-          "description": "Shown next to the search: Any status, Received, In progress or Cancelled."
+          "description": "Shown next to the search: Any status, Received, In progress, Preliminary, Final or Cancelled."
         },
         {
           "label": "Priority",
@@ -65,7 +65,7 @@
         },
         {
           "label": "More filters",
-          "description": "Opens Client organization, Cancelled, Specimens, Received from and Received to."
+          "description": "Opens Client organization, Cancelled, Specimens, Received from, Received to and Report."
         },
         {
           "label": "Client organization",
@@ -82,6 +82,10 @@
         {
           "label": "Received from / Received to",
           "description": "Keep accessions received on or after, and on or before, the day given, by the date of receipt in the laboratory's time zone. Received to before Received from is refused with End date must be on or after the start date."
+        },
+        {
+          "label": "Report",
+          "description": "Any report, or Reviewed, not yet released: accessions that are not cancelled with a reviewed test that no released report version reports as reviewed, such as a test reviewed after the last preliminary version. The dashboards count the same accessions."
         },
         {
           "label": "Receive accession",
@@ -130,7 +134,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress or Cancelled. An accession stays Received while tests are ordered and shows In progress once one of its orders has results. Sortable."
+          "description": "Received, In progress, Preliminary, Final or Cancelled. An accession stays Received while tests are ordered, shows In progress once one of its orders has results, Preliminary once a report version is released while the accession is not covered by a final one, and Final once a final version is released (a test ordered after it makes it Preliminary again until a version reports it). Sortable."
         }
       ]
     },
@@ -176,6 +180,7 @@
     "accessions/models.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
-    "accessions/templates/accessions/_status.html"
+    "accessions/templates/accessions/_status.html",
+    "reports/selectors.py"
   ]
 }

@@ -1,0 +1,28 @@
+"""The Reports panel of an accession's page (core.panels names it): the accession's released
+versions, the current one marked and the others marked as replaced, each to read and to download,
+and for a holder of Can review and release results a link to release the next version whenever
+one can be released (reports.services.refusals). Called
+inside the page's one reading, so the panel agrees with the rest of the page."""
+
+from django.urls import reverse
+
+from .content import read_accession
+from .permissions import can_release
+from .selectors import accession_versions
+from .services import refusals
+
+
+def accession_panel(accession, roles):
+    versions = accession_versions(accession)
+    may = can_release(None, roles=roles["user_roles"], capabilities=roles["user_capabilities"])
+    url = ""
+    if may and not accession.is_cancelled:
+        # Offered exactly when a version can be released now (reports.services.refusals, the one
+        # rule the release page and the release ask too).
+        reading = read_accession(accession.pk)
+        if reading is not None and not refusals(reading, versions):
+            url = reverse("reports:release", kwargs={"pk": accession.pk})
+    return {
+        "report_versions": list(reversed(versions)),  # the current one first
+        "report_release_url": url,
+    }

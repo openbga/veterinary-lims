@@ -129,6 +129,7 @@ def test_a_second_run_adds_nothing_and_changes_no_configuration(seeded):
     )
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     """Each order stands or falls alone (its own savepoint), and the run says how many it left."""

@@ -1,0 +1,306 @@
+"""Exercise the exact train predecessor's seed, upgrade guards and newly released examples."""
+
+import json
+import subprocess
+import tarfile
+from datetime import UTC, datetime
+from io import BytesIO, StringIO
+from pathlib import Path
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.db import IntegrityError, connection
+from django.db.migrations.executor import MigrationExecutor
+from django.urls import reverse
+from django.utils import timezone
+
+from accessions.models import Accession, Status
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.services import cancel_accession
+from accessions.specimen_models import Specimen
+from accessions.tests.order_fixtures import cancel
+from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
+from accounts.models import User
+from catalog.revisions import revision_components
+from core.models import AuditEvent, Lab
+from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
+from reports.tests.conftest import pdf_text, release
+from reports.tests.test_upgrade import rows
+from results.models import OrderCompletion, Result, ResultRevision, Review
+from results.tests.conftest import complete, enter, grant_review, review
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+BASE = "5b08fdb"
+BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
+BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
+BASE_RESULTS = ("results", "0002_result_database_rules")
+ACCESSIONS = ("accessions", "0050_report_statuses")
+ACCOUNTS = ("accounts", "0005_review_results_capability")
+RESULTS = ("results", "0004_review_database_rules")
+REPORT_TABLES = ("reports", "0001_reports")
+REPORT_RULES = ("reports", "0002_report_rules")
+NO_REPORTS = ("reports", None)
+SEED_REFERENCE = "CAH-8904"
+
+
+@pytest.fixture(autouse=True)
+def laboratory():  # the real commands create a new demonstration laboratory
+    return None
+
+
+@pytest.fixture(autouse=True)
+def demo_env(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
+
+
+@pytest.fixture
+def base_tree(tmp_path):
+    repo = Path(__file__).resolve().parents[2]
+    available = subprocess.run(
+        ["git", "cat-file", "-e", f"{BASE}^{{commit}}"], cwd=repo, capture_output=True
+    )
+    if available.returncode:
+        pytest.skip(f"needs baseline commit {BASE}, absent from a shallow clone")
+    archive = subprocess.check_output(["git", "archive", BASE], cwd=repo)
+    with tarfile.open(fileobj=BytesIO(archive)) as source:
+        source.extractall(path=tmp_path, filter="data")
+    return tmp_path
+
+
+def _migrate(target):
+    MigrationExecutor(connection).migrate([target])
+
+
+def _applied():
+    return set(MigrationExecutor(connection).loader.applied_migrations)
+
+
+def _status_check():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+            "WHERE conrelid = 'accessions_accession'::regclass "
+            "AND conname = 'accession_status_value'"
+        )
+        return cursor.fetchone()[0]
+
+
+def _seed():
+    output = StringIO()
+    call_command("seed_demo", verbosity=0, stdout=output)
+    assert "Left out 1 example report" not in output.getvalue()
+
+
+def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
+    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
+        _migrate(target)
+    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
+    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
+    assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
+
+    assert connection.settings_dict["NAME"].startswith("test_")
+    run_main(base_tree, "migrate", "--check")
+    run_main(base_tree, "seed_demo", "--verbosity=0")
+    before = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, AuditEvent)
+    saved = rows(*before)
+    assert OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
+
+    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    graph = MigrationExecutor(connection).loader.graph
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
+        assert graph.leaf_nodes(target[0]) == [target]
+        assert target in _applied()
+    assert {"preliminary", "final"} <= set(_status_check().split("'"))
+    assert rows(*before) == saved
+    assert not ReportVersion.objects.exists()
+    assert not Review.objects.exists()
+    assert not Accession.objects.filter(client_reference=SEED_REFERENCE).exists()
+    completed = list(OrderCompletion.objects.all())
+    assert len(completed) == OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count()
+    for completion in completed:
+        event = AuditEvent.objects.filter(
+            action="orderedtest.completed", object_id=str(completion.order_id)
+        ).latest("occurred_at", "pk")
+        assert (completion.number, completion.completed_at, completion.completed_by_id) == (
+            1,
+            event.occurred_at,
+            event.actor_id,
+        )
+    _seed()
+    assert rows(*before) == saved and not ReportVersion.objects.exists()
+
+    accession = Accession.objects.get(client_reference="CAH-8821")
+    reviewer = grant_review(User.objects.get(username="demo_pathologist"))
+    desk = User.objects.get(username="demo_client_services")
+    review(reviewer, accession.orders.get(test__code="CHEM"))
+    preliminary = release(reviewer, accession).version
+    accession.refresh_from_db()
+    assert (preliminary.kind, accession.status) == (Kind.PRELIMINARY, Status.PRELIMINARY)
+    client.force_login(reviewer)
+    listed = client.get(reverse("accessions:list"), {"status": "preliminary"})
+    assert listed.status_code == 200
+    assert [row.pk for row in listed.context["page_obj"]] == [accession.pk]
+    with pytest.raises(ValidationError, match="report version"):
+        cancel_accession(
+            actor=desk,
+            accession_id=accession.pk,
+            expected_revision=accession.revision,
+            reason="Synthetic cancellation attempted after release.",
+        )
+
+    for order in accession.orders.filter(status=OrderStatus.COMPLETE):
+        review(reviewer, order)
+    entrant = User.objects.get(username="demo_technologist")
+    for order in accession.orders.filter(status=OrderStatus.IN_PROGRESS).select_related(
+        "test_revision"
+    ):
+        present = set(Result.objects.filter(order=order).values_list("component_id", flat=True))
+        missing = {
+            component.code: ("not done", "Synthetic example: no specimen material remains.")
+            for component in revision_components(order.test_revision)
+            if component.component_id not in present
+        }
+        if missing:
+            enter(entrant, order, missing)
+        complete(entrant, order)
+        review(reviewer, order)
+    for order in accession.orders.filter(status=OrderStatus.ORDERED):
+        cancel(desk, order, reason="Synthetic example: the clinic withdrew the pending test.")
+    final = release(reviewer, accession).version
+    accession.refresh_from_db()
+    assert (final.kind, accession.status) == (Kind.FINAL, Status.FINAL)
+    assert json.loads(final.release)["replaces"] == [preliminary.code]
+    listed = client.get(reverse("accessions:list"), {"status": "final"})
+    assert listed.status_code == 200
+    assert [row.pk for row in listed.context["page_obj"]] == [accession.pk]
+
+    saved = rows(*before, ReportVersion, ReportedOrder)
+    for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
+        with pytest.raises(IntegrityError, match="manage.py migrate"):
+            _migrate(target)
+        assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+    assert rows(*before, ReportVersion, ReportedOrder) == saved
+
+    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    _release_examples(client)
+
+
+def test_empty_reverse_and_history_only_guards(make_user):
+    _migrate(BASE_ACCESSIONS)
+    assert ACCESSIONS not in _applied()
+    _migrate(NO_REPORTS)
+    assert {REPORT_TABLES, REPORT_RULES}.isdisjoint(_applied())
+    assert not {"reports_reportversion", "reports_reportedorder"} & set(
+        connection.introspection.table_names()
+    )
+    _migrate(ACCESSIONS)
+    _migrate(REPORT_TABLES)
+
+    actor = make_user("migration-report-history", "pathologist")
+    for object_type in ("accessions.accession", "reports.reportversion"):
+        AuditEvent.objects.create(
+            actor=actor,
+            object_type=object_type,
+            object_id="999999",
+            action="synthetic.history",
+            reason="Synthetic migration guard history.",
+        )
+
+    assert not Accession.objects.exists() and not ReportVersion.objects.exists()
+    for target in (BASE_ACCESSIONS, NO_REPORTS):
+        with pytest.raises(IntegrityError, match="manage.py migrate"):
+            _migrate(target)
+        assert {ACCESSIONS, REPORT_TABLES} <= _applied()
+    _migrate(REPORT_RULES)
+    with pytest.raises(IntegrityError, match="manage.py migrate"):
+        _migrate(REPORT_TABLES)
+    assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+
+
+def _release_examples(client):
+    specimen_accession = Accession.objects.get(client_reference=SEED_REFERENCE)
+    versions = list(ReportVersion.objects.all())
+    assert [version.accession_id for version in versions] == [specimen_accession.pk] * 2
+    first, final = versions
+    assert [(version.number, version.kind) for version in versions] == [
+        (1, Kind.PRELIMINARY),
+        (2, Kind.FINAL),
+    ]
+    assert specimen_accession.status == Status.FINAL
+    assert json.loads(final.release)["replaces"] == [first.code]
+    assert set(first.reported_orders.values_list("state", flat=True)) == {
+        ReportedState.PENDING,
+        ReportedState.REVIEWED,
+    }
+    assert (
+        list(final.reported_orders.values_list("state", flat=True)) == [ReportedState.REVIEWED] * 2
+    )
+
+    specimens = list(specimen_accession.specimens.all())
+    assert len(specimens) == 2 and all(specimen.is_demonstration for specimen in specimens)
+    marks = {specimen.display_code for specimen in specimens}
+    assert all(code.endswith(" (demonstration)") for code in marks)
+    client.force_login(User.objects.get(username="demo_pathologist"))
+    for version in versions:
+        content = json.loads(version.content)
+        assert {specimen["code"] for specimen in content["specimens"]} == marks
+        page = client.get(reverse("reports:version", args=[version.pk]))
+        assert page.status_code == 200
+        pdf = client.get(reverse("reports:version-pdf", args=[version.pk]))
+        assert pdf.status_code == 200
+        text = "".join("\n".join(pdf_text(pdf.content)).split())
+        for code in marks:
+            assert code in page.content.decode()
+            assert "".join(code.split()) in text
+        results = [
+            line
+            for specimen in content["specimens"]
+            for test in specimen["tests"]
+            for line in test.get("lines", [])
+        ]
+        assert results and all(line["demo"] for line in results)
+
+    now = datetime.now(UTC)
+    for model, field in (
+        (Accession, "received_at"),
+        (Specimen, "decided_at"),
+        (OrderedTest, "ordered_at"),
+        (ResultRevision, "changed_at"),
+        (OrderCompletion, "completed_at"),
+        (Review, "reviewed_at"),
+        (ReportVersion, "released_at"),
+        (AuditEvent, "occurred_at"),
+    ):
+        assert not model.objects.filter(**{f"{field}__gt": now}).exists(), field
+    assert specimen_accession.received_at <= first.released_at <= final.released_at <= now
+
+
+def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_past(client, settings):
+    # Pick a zone that is on a different calendar date from UTC for this run.
+    settings.TIME_ZONE = "Pacific/Kiritimati" if timezone.now().hour >= 10 else "Pacific/Pago_Pago"
+    with timezone.override(UTC):
+        _seed()
+        _release_examples(client)
+        models = (
+            Accession,
+            Specimen,
+            OrderedTest,
+            Result,
+            Review,
+            ReportVersion,
+            ReportedOrder,
+            AuditEvent,
+        )
+        original = rows(*models)
+        _seed()
+        assert rows(*models) == original
+
+        call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+        _release_examples(client)
+        assert not AuditEvent.objects.filter(
+            pk__in=[event["id"] for event in original["core.AuditEvent"]]
+        ).exists()

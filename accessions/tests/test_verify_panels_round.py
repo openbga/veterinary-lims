@@ -173,6 +173,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0008_panel_rules",
-            "0032_order_panel_rules",
+            "0050_report_statuses",  # Ruled (26): the release reports item's leaf
         )
     )

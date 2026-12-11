@@ -134,7 +134,7 @@
         },
         {
           "label": "Deviations without client consultation",
-          "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No and Accession set to Not cancelled."
+          "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled and have no final report released, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No, Accession set to Not cancelled and Final report set to No final report."
         },
         {
           "label": "Accessions received today",
@@ -188,6 +188,10 @@
         {
           "label": "STAT",
           "description": "The part of Waiting for your review that is STAT. Opens Review results filtered to STAT."
+        },
+        {
+          "label": "Reviewed, not yet released",
+          "description": "Needs you now, on the same dashboards as Waiting for your review. Status Ready to release. Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those tests' reviews. Opens the Accessions list with Report set to Reviewed, not yet released; release each from its accession."
         }
       ]
     },
@@ -285,6 +289,7 @@
     "core/lists.py",
     "accessions/dashboard/__init__.py",
     "clients/dashboard.py",
+    "reports/dashboard.py",
     "clients/permissions.py",
     "accounts/roles.py",
     "templates/core/dashboard.html",

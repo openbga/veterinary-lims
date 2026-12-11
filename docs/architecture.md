@@ -29,6 +29,7 @@ what exists.
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
+| `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -1111,6 +1112,61 @@ it and that the review moved it to a later revision, refuse an order becoming re
 through such a review, and lock a reviewed order: neither its row nor its results, their revisions
 or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
 while a review, a completion or their history exists.
+
+## Reports
+
+A report version (`reports.models.ReportVersion`) is one release of an accession's report by a
+holder of Can review and release results, numbered `<accession number>-R<n>` from 1 without a gap.
+It keeps the frozen copy of what it reports as canonical JSON (`content`, built by
+`reports.content.read_accession`: the laboratory's name and address, the accession, submitter and
+owner, the collection premises as `accessions.selectors.collection_premises` gives them, the
+animals as the accession copied them, the specimens as
+`accessions.specimen_selectors.specimens_with_lineage` lists them with their decisions (a derived
+specimen under its parent, with what it is, what it was made from, the day it was made and its
+received specimen's deviation statement), and each order reviewed (its lines, comment and
+reviewer), pending or cancelled, with the panel it was ordered from as the order shows it; values
+of an order not reviewed are never copied), the release's details (`release`: number, kind, time, releaser's name and the versions it
+replaces with their kinds), the PDF drawn from both (`reports.pdf`, nothing fetched from outside;
+the report number and page number on every page and an end of report) and the SHA-256 of the copy
+and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
+(reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
+(`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
+counts against. Each download of a version's PDF is served by
+`attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
+record), never for a HEAD or a refusal.
+
+`reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
+and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
+review is; counted over the Accessions list's rows (`accessions.views.ACCESSION_LIST`) at
+`?report=unreleased`, its oldest the earliest unreported accepting review
+(`oldest_unreleased_review`). It narrows the accessions app's Deviations without client
+consultation to accessions with no final version by a registered refinement, not the frame: the
+reports app registers the Specimens list's filter Final report
+(`accessions.specimen_list.register_list_filter`, applied in that list's refine, as
+`accessions.forms.register_list_filter` is on the Accessions list) and adds `final_report=no` to
+the figure's filters through `accessions.dashboard.narrow_deviations`, so the figure's link,
+count and definition carry it and the accessions app imports nothing of reports. Everything a later
+app registers with accessions (those filters, that narrowing, the reported status rule and the
+results app's judgement readers) goes through `accessions.registry.Registry`, which keeps each
+entry with its app and uses it only while that app is installed, decided when it is read.
+
+`reports.services.release_report` holds the acting account, refuses an isolation stricter than
+READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
+reviews and its cancellation takes that row first), reads the copy under that lock, decides the
+kind from it (final when every specimen is decided and every order reviewed or cancelled) and
+compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
+refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
+and a copy equal to the latest version's. A version may follow a final one when a test was
+ordered since. In the same transaction the accession's status follows through its one status rule,
+`accessions.orders.follow_orders`, which asks the rule the reports app registers
+(`reports.selectors.reported_status`, Preliminary or Final; used only while reports is installed,
+decided when it would be asked, as the judgement readers are) once a version exists; an accession with
+a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
+orders append-only, number versions without a gap, check the code, the checksums,
+the PDF header, the release details and the versions replaced, that the kind agrees with the
+accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
+reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
+migration is refused while a version, its rows or its history exist.
 
 ## Turnaround
 

@@ -31,12 +31,13 @@ are decided from a reading no other change can alter before the transaction ends
 specimen (accessions.specimens.correct_specimen) holds the same lock and asks
 refuse_change_with_orders before it rejects the specimen or changes its type or animal.
 
-The accession's status follows its orders (follow_orders, the one function that sets it from them),
-in the transaction of every order change: received while none of its orders has results (tests are
-being ordered), in progress once one has (docs/product.md, Life cycle of an accession). Ordering and
+The accession's status follows its orders and its released reports (follow_orders, the one
+function that sets it), in the transaction of every order change, specimen change and release:
+received while none of its orders has results (tests are being ordered), in progress once one has;
+once a report version is released, preliminary or final as the released versions say (the rule the
+reports app registers, REPORTED_STATUS) (docs/product.md, Life cycle of an accession). Ordering and
 cancelling here never enter results, so they leave a received accession received; entering results
-calls follow_orders in its own transaction to move it on. Releasing reports will add preliminary,
-final and amended, which this function then leaves to them. A status change is a change to the
+calls follow_orders in its own transaction to move it on. A status change is a change to the
 accession: it takes a new revision (an open correction form becomes stale and is refused) and its
 own audit event.
 
@@ -53,7 +54,6 @@ keeps them as written, and their help asks staff not to repeat a person's detail
 
 from collections.abc import Mapping
 
-from django.apps import apps as django_apps
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -76,6 +76,7 @@ from .order_models import (
     RequestedBy,
 )
 from .order_permissions import require_order_canceller, require_orderer
+from .registry import Registry
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
 
@@ -313,10 +314,34 @@ def audited(order):
 
 # --- The accession's status ---------------------------------------------------------------------
 
-# The statuses the accession's orders decide between. A later status (preliminary, final and
-# amended, set when reports are released) is left as it is here, and a cancelled accession is
+# The statuses the accession's orders decide between while no report version is released. Once one
+# is, the released versions decide (Preliminary or Final, REPORTED_STATUS); a cancelled accession is
 # never changed.
 FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
+
+# What released report versions make of an accession's status, given by the app that releases them
+# (reports registers reports.selectors.reported_status when it is ready: this app cannot import it,
+# docs/architecture.md), each with that app. Each takes the accession's id and returns
+# Status.PRELIMINARY or Status.FINAL, or None while no version of it is released. Called under the
+# accession's lock. A rule is used only while its app is installed, decided each time it would be
+# used (accessions.registry), as the judgement readers are.
+REPORTED_STATUS = Registry()
+
+
+def register_reported_status(rule, *, app):
+    """Let `rule` say what released reports make of an accession's status, for the installed app
+    `app` (its name), once."""
+    REPORTED_STATUS.register(rule, rule, app=app)
+
+
+def reported_status(accession_id):
+    """The status released report versions give the accession with this id, or None: asked of the
+    rules whose app is installed now (none: the orders decide)."""
+    for rule in REPORTED_STATUS.values():
+        found = rule(accession_id)
+        if found is not None:
+            return found
+    return None
 
 
 def status_from_orders(statuses):
@@ -328,17 +353,31 @@ def status_from_orders(statuses):
     return Status.RECEIVED
 
 
-def follow_orders(accession, *, actor, cause):
-    """Make `accession`'s status follow its orders, in the transaction of the order change that
-    `cause` describes (text for the history). `accession` is the reading taken under its
-    FOR UPDATE lock, which every order change holds; its orders are read now, under that lock.
-    Returns the status."""
-    if accession.status not in FOLLOWS_ORDERS:
+# The statuses an accession has once a report version of it is released, and only then: the release
+# sets one in its own transaction (follow_orders with released=True).
+REPORTED = (Status.PRELIMINARY, Status.FINAL)
+
+
+def follow_orders(accession, *, actor, cause, released=False):
+    """The accession's one status rule: make `accession`'s status follow its orders and its
+    released report versions, in the transaction of the change that `cause` describes (text for
+    the history): an order change, a specimen added, decided or corrected, or a release
+    (`released`: a report version of it was released in this transaction). `accession` is the
+    reading taken under its FOR UPDATE lock, which each of those holds; its orders and versions
+    are read now, under that lock. A cancelled accession is left as it is; once a version is
+    released (the accession is then Preliminary or Final, or `released`) the versions decide
+    (REPORTED_STATUS); before, its orders (received or in progress, status_from_orders), and the
+    reports app is not asked. Returns the status."""
+    if accession.status == Status.CANCELLED:
         return accession.status
-    statuses = OrderedTest.objects.filter(accession_id=accession.pk).values_list(
-        "status", flat=True
-    )
-    status = status_from_orders(statuses)
+    status = None
+    if released or accession.status in REPORTED:
+        status = reported_status(accession.pk)
+    if status is None:
+        statuses = OrderedTest.objects.filter(accession_id=accession.pk).values_list(
+            "status", flat=True
+        )
+        status = status_from_orders(statuses)
     if status != accession.status:
         before = {"status": accession.status, "number": accession.number}
         accession.status = status
@@ -695,20 +734,20 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
 # Readers of what an order's results are judged from, each with the app that registered it
 # (results.apps registers results.intervals.order_judgement_inputs): one source, the function
 # result entry itself uses, so the rule below refuses exactly what would change a judgement. A
-# reader is used only while its app is installed, decided each time it would be used.
-_JUDGEMENT_INPUTS = []
+# reader is used only while its app is installed, decided each time it would be used
+# (accessions.registry).
+_JUDGEMENT_INPUTS = Registry()
 
 
 def register_judgement_inputs(reader, *, app):
     """Add `reader(order) -> what its results are judged from` (an order with its specimen, its
     subject and its accession read along) for the installed app `app` (its name), once."""
-    if (app, reader) not in _JUDGEMENT_INPUTS:
-        _JUDGEMENT_INPUTS.append((app, reader))
+    _JUDGEMENT_INPUTS.register(reader, reader, app=app)
 
 
 def _readers():
     """The registered readers whose app is installed now."""
-    return [reader for app, reader in _JUDGEMENT_INPUTS if django_apps.is_installed(app)]
+    return _JUDGEMENT_INPUTS.values()
 
 
 def reviewed_facts(accession_id):

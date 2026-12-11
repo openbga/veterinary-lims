@@ -200,6 +200,7 @@ def restore_schema(transactional_db):
     MigrationExecutor(connection).migrate(latest)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     restore_schema, demo_environment, monkeypatch, order_release_seed
@@ -264,6 +265,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     assert rows(*OLD_MODELS, OrderedTest, TestRevision, AuditEvent) == seeded
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_table(
     restore_schema, demo_environment, monkeypatch, order_release_seed
@@ -391,6 +393,7 @@ def test_setup_lab_with_example_name_stays_ineligible_even_after_orders_are_seed
     assert rows(*OLD_MODELS, OrderedTest, TestRevision, AuditEvent) == before
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refused(
     demo_environment, monkeypatch

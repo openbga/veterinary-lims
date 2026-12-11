@@ -61,6 +61,7 @@ def list_count(page: Page) -> int:
     return number(re.search(r"of ([\d,]+)", footer.inner_text()).group(1))
 
 
+@pytest.mark.usefixtures("deviations_before_reports")  # Ruled (26): reports
 def test_client_services_dashboard_figures_open_the_lists_they_count(page: Page, demo, view: View):
     sign_in(page, "demo_client_services", demo.password)
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()

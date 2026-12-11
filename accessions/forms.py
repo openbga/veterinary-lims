@@ -15,6 +15,7 @@ from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField,
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
+from .registry import Registry
 from .selectors import animal_option, offered_animals
 from .services import PREMISES_NOT_OFFERED, PREMISES_SHOWN_MISSING
 
@@ -737,3 +738,23 @@ class AccessionFilter(SearchFilter):
     )
     received_from = forms.DateField(required=False, label="Received from", widget=DATE)
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in LIST_FILTERS.switched_off():  # a later app's filter, while it is off
+            self.fields.pop(name, None)
+
+
+# Filters of the Accessions list that apps below this one add (reports: Reviewed, not yet
+# released), by name: (form field, apply), each with its app (accessions.registry: used only
+# while that app is installed). The field joins AccessionFilter (so a record's link back to the
+# list keeps it, core.lists.return_list_params) and a form leaves it out while its app is off;
+# the list runs apply(queryset, value) for a value given (accessions.views._refine).
+LIST_FILTERS = Registry()
+
+
+def register_list_filter(name, field, apply, *, app):
+    """Add the filter `name` to the Accessions list for the app named `app` (once; registering
+    it again replaces it)."""
+    LIST_FILTERS.register(name, (field, apply), app=app)
+    AccessionFilter.base_fields[name] = field

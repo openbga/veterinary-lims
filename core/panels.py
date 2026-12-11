@@ -11,7 +11,10 @@ order).
 from importlib import import_module
 
 PANELS = {
-    "accessions.accession": (("results.panels.accession_panel", "results/_accession_panel.html"),),
+    "accessions.accession": (
+        ("results.panels.accession_panel", "results/_accession_panel.html"),
+        ("reports.panels.accession_panel", "reports/_accession_panel.html"),
+    ),
     "accessions.order": (("results.panels.order_panel", "results/_order_panel.html"),),
 }
 

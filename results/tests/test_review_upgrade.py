@@ -63,6 +63,7 @@ def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(res
     assert len(review_triggers()) == 4
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     restore, demo_env, monkeypatch
 ):
@@ -113,6 +114,9 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_REVIEW])
     assert applied() == kept and len(review_triggers()) == 4
+    # Ruled (26): the release reports item's migrations, which stand on these and hold nothing
+    # here, were unapplied first; as the refusal says, "manage.py migrate" applies them again.
+    migrate()
 
     # The next reset gives the review examples.
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
