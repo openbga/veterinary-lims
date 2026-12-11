@@ -31,6 +31,8 @@ MAIN = "dca456e"
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
+# Rule 26: the panels item adds accessions 0031 and 0032 after 0030; the upgrade ends there.
+LEAF = "0032_order_panel_rules"
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
@@ -125,7 +127,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
-    assert applied()[-1] == DERIVED
+    assert applied()[-1] == LEAF
     assert table_counts() == before_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
@@ -190,6 +192,9 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         migrate([MAIN_LEAF])
     assert applied()[-1] == DERIVED
     assert table_counts() == before_counts
+    # Rule 26: the panels item's 0032 and 0031 (no order came from a panel) were unapplied before
+    # 0030 refused; "manage.py migrate", as the refusal says, applies them again.
+    migrate()
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
@@ -220,5 +225,5 @@ def test_an_empty_database_reverses_0030_to_main_and_upgrades_again():
         assert columns().isdisjoint(NEW_COLUMNS)
     finally:
         migrate()
-    assert applied()[-1] == DERIVED
+    assert applied()[-1] == LEAF
     assert NEW_COLUMNS <= columns()
