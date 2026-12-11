@@ -24,8 +24,8 @@
     {
       "title": "Find orders that need attention",
       "steps": [
-        "On the Technologist and Pathologist dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
-        "On the Client services, Laboratory supervisor, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row."
+        "On the Technologist, Pathologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row."
       ]
     },
     {
