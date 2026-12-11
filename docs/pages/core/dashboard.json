@@ -24,8 +24,8 @@
     {
       "title": "Find orders that need attention",
       "steps": [
-        "On the Technologist dashboard, under [[Open orders by section]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
-        "On the other dashboards, in [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section, or use the [[All sections]] row."
+        "On the Technologist, Pathologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row."
       ]
     },
     {
@@ -47,7 +47,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Client services, Technologist and Administrator have their own figures; a Pathologist sees the Technologist ones. Other roles see announcements and the two panels.",
+    "Client services, Technologist, Laboratory supervisor and Administrator have their own figures; a Pathologist sees the Technologist ones. Billing sees announcements and two panels.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -196,6 +196,42 @@
       ]
     },
     {
+      "title": "Laboratory supervisor dashboard",
+      "paragraphs": [
+        "Where work is piling up in the sections you lead, what is stuck at receipt and how receipt is going."
+      ],
+      "items": [
+        {
+          "label": "Open orders in the sections you lead",
+          "description": "One row for each section whose lead supervisor you are, as on the Technologist dashboard, with STAT, Overdue, Due today and one more part. If you lead no section, every section is shown and the page says so."
+        },
+        {
+          "label": "Ordered outside the rule",
+          "description": "The part of a section's open orders placed outside the catalog's rule. Opens the section's worklist filtered to them."
+        },
+        {
+          "label": "Specimens not decided since before today",
+          "description": "Under At risk: specimens not decided yet, on accessions that are not cancelled, received before today. Opens the Specimens list filtered the same way."
+        },
+        {
+          "label": "Deviations without client consultation",
+          "description": "Under At risk, as on the Client services dashboard."
+        },
+        {
+          "label": "Receipt outcomes",
+          "description": "Under How the laboratory is doing: this month to date beside last month, each a calendar month in the laboratory's time zone. Specimens decided (the workload), and those rejected and accepted with a deviation, each with its share of the specimens decided to one decimal place. A month with none decided shows no share. The five most used rejection reasons follow, each with its code."
+        },
+        {
+          "label": "The last twelve whole months",
+          "description": "The same counts for each of the last twelve whole months, with the rejected share drawn as a line from the table. A gap in the line is a month with none decided."
+        },
+        {
+          "label": "Counting by month",
+          "description": "A specimen counts in the month of its current decision: a corrected decision counts once, in the month of the correction. Specimens of cancelled accessions count. Every count opens the Specimens list filtered to those decision dates, that decision and, for a reason, that reason."
+        }
+      ]
+    },
+    {
       "title": "Administrator dashboard",
       "paragraphs": [
         "Whether the scheduled jobs and the email the laboratory relies on are running. No performance figures. Each count is the Scheduled jobs page's own; only administrators see these figures."
@@ -226,7 +262,7 @@
     {
       "title": "Dashboards not yet built",
       "paragraphs": [
-        "Laboratory supervisor and Billing dashboards show the announcements, Recently added organizations and Turnaround by section until their own items are built."
+        "The Billing dashboard shows the announcements, Recently added organizations and Turnaround by section until its own item is built."
       ]
     },
     {
@@ -257,7 +293,7 @@
     {
       "title": "Turnaround by section",
       "paragraphs": [
-        "On every dashboard except the Technologist and Pathologist ones, whose section rows carry the same overdue and due-today counts."
+        "On the dashboards whose section rows do not carry the same counts: Client services, Administrator and Billing."
       ],
       "items": [
         {
@@ -277,7 +313,8 @@
     {
       "title": "Basis for the receipt figures",
       "paragraphs": [
-        "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text."
+        "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text.",
+        "Receipt outcomes count workload and suboptimal samples (rejected, accepted with a deviation) monthly, which supports ASVCP Guidelines version 3.0 (2019) Section 2, Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h. They do not make a laboratory meet them, and the targets for the shares are the laboratory's."
       ]
     }
   ],
@@ -307,6 +344,8 @@
     "core/announcement_views.py",
     "results/dashboard.py",
     "results/review_views.py",
-    "results/review_selectors.py"
+    "results/review_selectors.py",
+    "accessions/dashboard/outcomes.py",
+    "accessions/templates/accessions/_receipt_outcomes.html"
   ]
 }

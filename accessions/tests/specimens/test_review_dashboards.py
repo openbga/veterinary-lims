@@ -161,6 +161,10 @@ def test_a_role_without_the_client_services_dashboard_sees_no_receipt_count(
     # Bench dashboard item (rule 26): the Technologist dashboard, which a Pathologist also sees,
     # shows Specimens not decided yet, as the client services dashboard defines it.
     expected = {"accessions.undecided"} if role in ("technologist", "pathologist") else set()
+    # Laboratory supervisor dashboard item (rule 26): Deviations without client consultation, as
+    # the client services dashboard defines it, is at risk on the supervisor's dashboard.
+    if role == "supervisor":
+        expected = {"accessions.deviation_unconsulted"}
     for view in (None, "client_services"):
         response = client.get(DASHBOARD, {"view": view} if view else {})
         assert response.status_code == 200

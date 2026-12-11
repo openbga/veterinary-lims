@@ -46,6 +46,8 @@ Three kinds of declaration share those rules (key, label, definition, group, rol
   "folded": {"count", "label", "url"} or None}; members with nothing fold into one line.
 - Statement: a state in words with its time (the scheduler's), from `measure(user, today)` ->
   {"text", "at", "alert", "url"}; it is "at risk" only when `alert`.
+- Panel: the app's own `template` drawn from `measure(user, today)` -> {"count", ...} (the
+  supervisor's receipt outcomes); every number in it links to its list.
 
 `listed(response, part=None)`, when given, reads the number the linked page shows (a page with no
 list of its own); otherwise that number is the list's row count.
@@ -60,6 +62,7 @@ from urllib.parse import urlencode
 from django.apps import apps
 from django.db import connection, transaction
 from django.db.models import Count, Min, Q
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.module_loading import autodiscover_modules
@@ -89,6 +92,7 @@ class Dashboard:
 # sees the Technologist dashboard until the Pathologist dashboard is built.
 _BUILT = {
     "admin": {"recent_organizations": False},
+    "supervisor": {"recent_organizations": False, "turnaround_panel": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
 }
@@ -240,6 +244,34 @@ class Statement:
         return self.key.split(".", 1)[0]
 
 
+@dataclass(frozen=True)
+class Panel:
+    """A block of the laboratory's own figures drawn by its app's `template` from
+    `measure(user, today)` -> a dict with at least "count" (zero when there is nothing to show);
+    every number in it links to the list that shows those rows (the supervisor's receipt
+    outcomes)."""
+
+    key: str
+    label: str
+    definition: str
+    group: str
+    query: object  # who may open the lists it links to: a ListQuery or Readers
+    measure: Callable
+    template: str
+    roles: tuple = ()
+    capability: str = ""
+    icon: str = "list-check"
+    tone: str = "info"
+    order: int = 100
+    listed: Callable | None = None
+    links: Callable | None = None  # (data) -> [(url, count)]: every number it shows, with its link
+    kind = "panel"
+
+    @property
+    def app(self):
+        return self.key.split(".", 1)[0]
+
+
 _FIGURES = {}
 _discovered = False
 
@@ -338,6 +370,10 @@ def count(figure, user, today):
     try:
         with _savepoint():
             measured = _resolved(figure.kind, figure.measure(user, today))
+            if figure.kind == "panel":
+                # Drawn here, inside the guard: a template or a link that fails while it is
+                # drawn fails this panel alone (review round 3, S4).
+                shown["html"] = render_to_string(figure.template, {"data": measured})
     except Exception as error:  # one declaration's failure must not take the page down
         logger.error(
             "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
@@ -352,9 +388,16 @@ def count(figure, user, today):
         shown["rows"] = measured["rows"]
         shown["folded"] = measured.get("folded")
         shown["notes"] = measured.get("notes", [])
+        shown["notice"] = measured.get("notice", "")
         shown["count"] = sum(row["count"] for row in measured["rows"])
         # The largest row, which each row's bar is drawn against (the bar repeats the count).
         shown["max_count"] = max((row["count"] for row in measured["rows"]), default=0)
+    elif figure.kind == "panel":
+        shown["template"] = figure.template
+        shown["data"] = measured
+        shown["count"] = measured["count"]
+        # Everything it shows (a table of earlier months too): the group's empty line reads it.
+        shown["shows"] = measured.get("shows", measured["count"])
     else:
         shown.update(
             text=measured["text"],
@@ -373,22 +416,36 @@ def _address(url):
 
 
 def _resolved(kind, measured):
-    """`measured` with every address in it resolved to text."""
+    """A copy of `measured` for this request with every address in it resolved to text: what the
+    declaration keeps (a dictionary it reuses, a lazy address) is never changed, so the next
+    request resolves it again (another script prefix, another reader)."""
     if kind == "rows":
-        for row in measured["rows"]:
-            row["url"] = _address(row["url"])
-            for part in row.get("parts", ()):
-                part["url"] = _address(part["url"])
-        if measured.get("folded"):
-            measured["folded"]["url"] = _address(measured["folded"]["url"])
-    elif kind == "statement":
-        measured["url"] = _address(measured.get("url"))
+        return {
+            **measured,
+            "rows": [
+                {
+                    **row,
+                    "url": _address(row["url"]),
+                    "parts": [
+                        {**part, "url": _address(part["url"])} for part in row.get("parts", ())
+                    ],
+                }
+                for row in measured["rows"]
+            ],
+            "folded": (
+                {**measured["folded"], "url": _address(measured["folded"]["url"])}
+                if measured.get("folded")
+                else None
+            ),
+        }
+    if kind == "statement":
+        return {**measured, "url": _address(measured.get("url"))}
     return measured
 
 
 def _all_zero(shown):
     """Whether everything `shown` counts is zero: its count, every part beside it, every row."""
-    if shown["count"] != 0:
+    if shown["count"] != 0 or shown.get("shows"):
         return False
     if any(part["count"] for part in shown.get("parts", ())):
         return False
@@ -466,10 +523,11 @@ def _count_figure(figure, user, today):
 
 def _blocks(members):
     """A group's figures as the page draws them, in their order: each RowSet as a table of its
-    members ("rows"), and each run of the other figures as one set of tiles ("tiles")."""
+    members ("rows"), each Panel full width on its own ("panel"), and each run of the other
+    figures as one set of tiles ("tiles")."""
     blocks = []
     for row in members:
-        kind = "rows" if row["kind"] == "rows" else "tiles"
+        kind = row["kind"] if row["kind"] in ("rows", "panel") else "tiles"
         if kind == "tiles" and blocks and blocks[-1]["kind"] == "tiles":
             blocks[-1]["figures"].append(row)
         else:

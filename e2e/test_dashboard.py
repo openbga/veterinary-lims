@@ -295,3 +295,43 @@ def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, d
     assert list_count(page) == showing
     fits(page, view)
     assert page.console_errors == []
+
+
+def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page, demo, view: View):
+    """The demo supervisor leads Clinical pathology and Serology: only their rows, with the part
+    ordered outside the rule; the outcomes compare this month and last, and each count opens the
+    Specimens list with it."""
+    sign_in(page, "demo_supervisor", demo.password)
+    now = panel_of(page, "Needs you now")
+    expect(now).not_to_contain_text("You lead no section")
+    rows = now.locator('.vr-figure[data-figure^="section-"]')
+    expect(rows.first).to_be_visible()
+    shown = rows.count()
+    folded = now.locator('.vr-figure[data-figure="accessions.led_sections.folded"]')
+    hidden = number(folded.inner_text()) if folded.count() else 0
+    assert shown + hidden == 2, "the two sections the demo supervisor leads, with work or folded"
+    for other in ("Microbiology", "Molecular diagnostics", "Histopathology"):
+        expect(rows.filter(has_text=other)).to_have_count(0)
+    expect(
+        page.get_by_role("link", name=re.compile(r", Ordered outside the rule: \d+$")).first
+    ).to_be_visible()
+    expect(panel_of(page, "At risk")).to_contain_text("Specimens not decided since before today")
+    expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")
+    expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
+    doing = panel_of(page, "How the laboratory is doing")
+    expect(doing.get_by_role("table", name="Receipt outcomes, this month and last")).to_be_visible()
+    expect(doing.get_by_role("img", name=re.compile("Rejected share"))).to_have_count(1)
+    fits(page, view)
+
+    for name in (
+        r"^Specimens decided this month: (\d+)$",
+        r"^Rejected in [A-Z][a-z]+ \d{4}: (\d+)$",
+    ):
+        page.goto("/")
+        link = page.get_by_role("link", name=re.compile(name)).first
+        expected = number(link.get_attribute("aria-label").rsplit(":", 1)[1])
+        link.click()
+        expect(page.get_by_role("heading", level=1, name="Specimens")).to_be_visible()
+        assert list_count(page) == expected, name
+        fits(page, view)
+    assert page.console_errors == []

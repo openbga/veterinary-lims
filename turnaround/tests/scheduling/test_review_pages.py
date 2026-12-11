@@ -51,13 +51,16 @@ def test_page_queries_do_not_grow_with_rows(client, sup, cs, add, chem, titre):
     assert many == few
 
 
-def test_worklist_puts_stat_first_and_shows_empty_sections(client, sup, cs, add, chem):
+def test_worklist_puts_stat_first_and_shows_empty_sections(client, sup, cs, add, chem, make_user):
     client.force_login(sup)
     routine = place(cs, add(decision="accepted"), chem)[0]
     stat = place(cs, add(decision="accepted"), chem, priority="stat")[0]
     Section.objects.create(code="EMPTY", name="Empty section")
     page = client.get(reverse("turnaround:worklist"))
     assert [row.pk for row in page.context["page_obj"]] == [stat.pk, routine.pk]
+    # Laboratory supervisor dashboard item (rule 26): its section rows fold empty sections and
+    # moved turnaround's panel off the supervisor's page; client services keeps the panel.
+    client.force_login(make_user("panel-reader", "client_services"))
     dashboard = client.get(reverse("dashboard"))
     assert b"Empty section" in dashboard.content
 

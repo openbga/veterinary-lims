@@ -236,7 +236,9 @@ def test_a_supervisor_does_not_get_admin_figures_or_their_destinations(
     ("role", "recent", "turnaround"),
     [
         ("admin", False, True),  # Ruled (Q2): no Administrator item moves turnaround's panel
-        ("supervisor", True, True),
+        # Laboratory supervisor dashboard item (rule 26): its section rows and receipt outcomes
+        # move Recently added organizations and turnaround's panel off the supervisor's page.
+        ("supervisor", False, False),
         ("pathologist", False, False),
         ("technologist", False, False),
         ("client_services", True, True),

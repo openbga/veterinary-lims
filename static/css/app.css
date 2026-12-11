@@ -5456,6 +5456,74 @@ details.card:not([open]) > summary.card-header {
   background: var(--vr-queue-ink);
 }
 
+
+/* Receipt outcomes on the supervisor dashboard: a comparison, the reasons, a twelve-month table
+   and the rejected share drawn as one line from that table (one series: no legend). */
+.vr-figure-panel {
+  padding: var(--vr-space-2) var(--vr-space-3);
+}
+
+.vr-outcomes-title {
+  margin: 0 0 var(--vr-space-2);
+  font-size: var(--vr-font-size-3);
+}
+
+.vr-outcomes h4 {
+  margin: var(--vr-space-3) 0 var(--vr-space-1);
+  font-size: var(--vr-font-size-2);
+}
+
+.vr-outcomes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--vr-touch-target);
+  min-width: var(--vr-touch-target);
+  justify-content: flex-end;
+}
+
+.vr-outcomes-reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--vr-space-3);
+}
+
+.vr-outcomes-reasons ol {
+  margin: 0;
+  padding-left: var(--vr-space-4);
+}
+
+.vr-outcomes-chart {
+  margin: 0 0 var(--vr-space-2);
+}
+
+.vr-outcomes-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 12rem;
+}
+
+.vr-outcomes-axis {
+  stroke: var(--vr-text-muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-outcomes-line {
+  fill: none;
+  stroke: var(--vr-info-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-outcomes-point {
+  fill: var(--vr-info-text);
+  stroke: var(--vr-surface, transparent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
 .vr-dashboard-clear {
   display: flex;
   align-items: center;
