@@ -116,7 +116,13 @@ def test_a_pathologist_sees_the_bench_and_the_panel_has_moved(client, make_user,
         response = client.get(reverse("dashboard"))
         assert response.context["dashboard"].key == role
         keys = [f["key"] for f in response.context["figures"]]
-        assert keys == ["accessions.sections", "accessions.undecided"], role
+        # Ruled (rule 26: independent review): that item declares Returned to you for the two
+        # bench roles; Waiting for your review needs the capability, which these accounts lack.
+        assert keys == [
+            "accessions.sections",
+            "accessions.undecided",
+            "results.returned_to_you",
+        ], role
         assert response.context["turnaround"] is None
         assert response.context["recent_clients"] is None
         html = response.content.decode()
