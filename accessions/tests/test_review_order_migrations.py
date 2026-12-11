@@ -25,6 +25,9 @@ from core.models import AuditEvent, Lab
 from .conftest import PASSWORD
 from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 SPECIMENS = ("accessions", "0004_specimen_database_rules")
 ORDER_TABLE = ("accessions", "0005_ordered_tests")
 ORDER_RULES = ("accessions", "0006_ordered_test_database_rules")
