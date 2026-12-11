@@ -49,4 +49,8 @@ def before_turnaround_announcement(monkeypatch):
         earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
         supervisor = f"{earlier} and {last}"
     accounts["demo_supervisor"] = supervisor
+    # Ruled (26): the independent review item's addition to the pathologist's sentence.
+    pathologist = accounts["demo_pathologist"]
+    assert pathologist.endswith("; reviews results")
+    accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))
