@@ -65,6 +65,7 @@ from .selectors import (
 from .services import (
     ACCESSION_CHANGED,
     CANCELLED,
+    REPORT_RELEASED,
     NewAnimalError,
     cancel_accession,
     correct_accession,
@@ -601,6 +602,9 @@ def accession_cancel(request, pk):
     record_url = reverse("accessions:detail", kwargs={"pk": accession.pk})
     if accession.is_cancelled:
         messages.error(request, CANCELLED)
+        return redirect(record_url)
+    if accession.is_reported and request.method != "POST":
+        messages.error(request, REPORT_RELEASED)
         return redirect(record_url)
     data = request.POST if request.method == "POST" else None
     form = CancelForm(data, initial={"expected_revision": accession.revision})

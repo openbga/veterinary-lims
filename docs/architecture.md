@@ -1136,7 +1136,10 @@ kind from it (final when every specimen is decided and every order reviewed or c
 compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
 and a copy equal to the latest version's. A version may follow a final one when a test was
-ordered since. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
+ordered since. In the same transaction the accession's status follows through its one status rule,
+`accessions.orders.follow_orders`, which asks the rule the reports app registers
+(`reports.selectors.reported_status`, Preliminary or Final) once a version exists; an accession with
+a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
 orders and downloads append-only, number versions without a gap, check the code, the checksums,
 the PDF header, the release details and the versions replaced, that the kind agrees with the
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version

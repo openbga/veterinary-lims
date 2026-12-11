@@ -11,6 +11,8 @@
   oldest time from one aggregate query: the dashboard's Reviewed, not yet released, equal to the
   Accessions list filtered with report=unreleased (unreleased_url).
 - with_final(queryset) / without_final(queryset): accessions with or without a final version.
+- reported_status(accession): Preliminary or Final, the status released versions give the
+  accession (None before the first), which accessions.orders.follow_orders asks.
 
 These read; they check no role. The caller has checked the reader (reports.permissions).
 """
@@ -99,6 +101,59 @@ def version_file(pk):
         return None
     code, data, digest = found
     return f"{code}.pdf", bytes(data), digest
+
+
+# --- The accession's status ---------------------------------------------------------------------
+
+
+def _reported(version_id, *states):
+    """Whether the order (OuterRef pk) is among those the version reports (in one of `states`,
+    when given)."""
+    rows = ReportedOrder.objects.filter(order_id=OuterRef("pk"), version_id=version_id)
+    if states:
+        rows = rows.filter(state__in=states)
+    return Exists(rows)
+
+
+def orders_since(accession, version_id):
+    """The orders of `accession` (an Accession or its id) that the version with this id does not
+    report: those ordered after it was released."""
+    return OrderedTest.objects.filter(accession_id=_id(accession)).exclude(_reported(version_id))
+
+
+def latest_version(accession):
+    """{"pk", "number", "code", "kind"} of the latest version of `accession`, or None."""
+    return (
+        ReportVersion.objects.filter(accession_id=_id(accession))
+        .order_by("-number")
+        .values("pk", "number", "code", "kind")
+        .first()
+    )
+
+
+def reported_status(accession):
+    """What released versions make of the status of `accession` (an Accession or its id), for the
+    accession's one status rule (accessions.orders.follow_orders, which calls it under the
+    accession's lock): None while no version is released; Final while the latest version is
+    final and every order placed since it was released is cancelled (none, mostly: reviewed
+    results never change before an amendment, and orders are never deleted); Preliminary
+    otherwise, from an order placed after a final version until a version reports it. Specimens
+    do not decide it: a specimen added after a final version takes no report until a test on it
+    is reviewed (reports.services.refusals)."""
+    latest = latest_version(accession)
+    if latest is None:
+        return None
+    if latest["kind"] == Kind.FINAL:
+        if not orders_since(accession, latest["pk"]).exclude(status=OrderStatus.CANCELLED).exists():
+            return Status.FINAL
+    return Status.PRELIMINARY
+
+
+def register_reported_status():
+    """Let the accession's status rule ask reported_status (accessions.orders)."""
+    from accessions.orders import register_reported_status as register
+
+    register(reported_status)
 
 
 # --- Reviewed, not yet released -----------------------------------------------------------------

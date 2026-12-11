@@ -12,7 +12,7 @@ from django.db import DatabaseError, connection, connections, transaction
 
 from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
-from accessions.services import cancel_accession
+from accessions.services import REPORT_RELEASED, cancel_accession
 from accessions.tests.test_order_concurrency import race
 from reports import services
 from reports.content import content_sha256, read_accession
@@ -21,6 +21,7 @@ from reports.selectors import unreleased_accessions
 from reports.services import ReleaseClaim, release_report
 from reports.tests.conftest import claim_now, release
 from reports.tests.test_database import insert, next_row
+from results import reviews
 from results.tests.conftest import complete, enter, review
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -130,9 +131,14 @@ def test_a_review_waits_for_a_release_which_reports_the_order_as_pending(
         partial(review, releaser, OrderedTest.objects.get(pk=second.pk)),
     )
     assert isinstance(released, services.Released), released
-    assert not isinstance(reviewed, ValidationError), reviewed
+    # The release moved the accession to Preliminary (a new revision): the review page drawn
+    # before it is refused as changed, and nothing is saved; reviewed again, it is accepted.
+    assert isinstance(reviewed, ValidationError), reviewed
+    assert reviews.ACCESSION_CHANGED in reviewed.messages
+    assert OrderedTest.objects.get(pk=second.pk).status == OrderStatus.COMPLETE
     reported = ReportedOrder.objects.get(version=released.version, order=second)
     assert reported.state == "pending"
+    review(releaser, OrderedTest.objects.get(pk=second.pk))
     assert OrderedTest.objects.get(pk=second.pk).status == OrderStatus.REVIEWED
     # Reviewed since: the accession has a reviewed test no version reports.
     assert list(unreleased_accessions().values_list("pk", flat=True)) == [accession.pk]
@@ -188,8 +194,16 @@ def test_a_cancellation_waits_for_a_release(accession, reviewed_order, releaser,
         ),
     )
     assert isinstance(released, services.Released), released
-    assert getattr(cancelled, "status", None) == Status.CANCELLED, cancelled
-    # The released version stays as it was released.
+    # Refused: drawn before the release, and an accession with a released version is not
+    # cancelled (accessions.services.REPORT_RELEASED) whatever the form showed.
+    assert isinstance(cancelled, ValidationError), cancelled
+    assert Accession.objects.get(pk=accession.pk).status == Status.FINAL
+    held = Accession.objects.get(pk=accession.pk)
+    with pytest.raises(ValidationError) as refused:
+        cancel_accession(
+            actor=cs, accession_id=accession.pk, expected_revision=held.revision, reason="Again."
+        )
+    assert REPORT_RELEASED in refused.value.messages
     assert ReportVersion.objects.get().kind == Kind.FINAL
     assert not unreleased_accessions().exists()
 

@@ -17,7 +17,7 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
   <li>{{ accession.submitter.name }}</li>
   <li>Received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_receive and not accession.is_cancelled %}<a class="btn btn-outline-danger" href="{% url 'accessions:cancel' accession.pk %}">Cancel accession</a><a class="btn btn-outline-secondary" href="{% url 'accessions:correct' accession.pk %}">Correct details</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_receive and not accession.is_cancelled %}{% if not accession.is_reported %}<a class="btn btn-outline-danger" href="{% url 'accessions:cancel' accession.pk %}">Cancel accession</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'accessions:correct' accession.pk %}">Correct details</a>{% endif %}{% endblock %}
 {% block content %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Cancelled" %}<p class="mb-1">{{ cancelled_notice }}</p><p class="mb-0">Cancelled by {{ accession.cancelled_by.get_full_name|default:accession.cancelled_by.username }} on <time datetime="{{ accession.cancelled_at|date:'c' }}">{{ accession.cancelled_at|date:"Y-m-d H:i" }}</time>: {{ accession.cancel_reason }}</p>{% endnotice %}

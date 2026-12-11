@@ -11,3 +11,5 @@ class ReportsConfig(AppConfig):
         from . import selectors
 
         selectors.register_list_filter()
+        # The accession's status once a version is released (accessions.orders.REPORTED_STATUS).
+        selectors.register_reported_status()

@@ -237,13 +237,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   a clear end of report. Every staff role reads each version on its own page and downloads its PDF,
   and each download is recorded.
 
-  The Accessions list gains the filter Report: Reviewed, not yet released, for accessions with a
-  reviewed test that no released version reports. The demonstration has a recheck accession with a
+  The accession's status follows its released versions: Preliminary once a version is released,
+  Final once the final version is, and Preliminary again from a test ordered after the final version
+  until a version reports it; the Accessions list shows and filters both. An accession with a released
+  version is no longer cancelled. The Accessions list gains the filter Report: Reviewed, not yet
+  released, for accessions with a reviewed test that no released version reports. The demonstration has a recheck accession with a
   preliminary and a final version, and its first accession waits to be released.
 
   <details><summary>Technical notes</summary>
 
-  New app `reports` with migrations `reports.0001_reports` (tables) and `reports.0002_report_rules`
+  Migration `accessions.0050_report_statuses` adds the statuses Preliminary and Final (reversing it is
+  refused while accession records exist). New app `reports` with migrations `reports.0001_reports`
+  (tables) and `reports.0002_report_rules`
   (database rules: versions, the orders they report and downloads are kept as written; numbers
   without a gap; checksums, kinds and the versions replaced agree with the accession when written).
   Reversing either refuses while a version, its rows or its history exist. The PDF is drawn with

@@ -542,7 +542,10 @@ of its tests is reviewed.
 
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
-reported by a next version, which replaces the final one. The **Accessions** list's filter **Report:
+reported by a next version, which replaces the final one. The accession's status follows: it reads
+**Preliminary** once a version is released and **Final** once the final one is, and **Preliminary**
+again from a test ordered after the final version until a version reports it. An accession with a
+released version is no longer cancelled. The **Accessions** list's filter **Report:
 Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
 
 ## What a portal account sees

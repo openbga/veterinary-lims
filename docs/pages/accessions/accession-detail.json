@@ -46,7 +46,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
+    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled; [[Cancel accession]] is not offered once a report version is released.",
     "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
@@ -66,7 +66,7 @@
         },
         {
           "label": "Cancel accession",
-          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled."
+          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled and no report version of it is released (its status is then Preliminary or Final)."
         },
         {
           "label": "Cancelled notice",

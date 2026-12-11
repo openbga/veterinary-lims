@@ -57,7 +57,7 @@
         },
         {
           "label": "Status",
-          "description": "Shown next to the search: Any status, Received, In progress or Cancelled."
+          "description": "Shown next to the search: Any status, Received, In progress, Preliminary, Final or Cancelled."
         },
         {
           "label": "Priority",
@@ -134,7 +134,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress or Cancelled. An accession stays Received while tests are ordered and shows In progress once one of its orders has results. Sortable."
+          "description": "Received, In progress, Preliminary, Final or Cancelled. An accession stays Received while tests are ordered, shows In progress once one of its orders has results, Preliminary once a report version is released while the accession is not covered by a final one, and Final once a final version is released (a test ordered after it makes it Preliminary again until a version reports it). Sortable."
         }
       ]
     },

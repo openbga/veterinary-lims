@@ -41,7 +41,8 @@ their SHA-256 checksums, and a ReportedOrder for each order of the accession. It
 accession's next (`26-000123-R2`), issued when the transaction commits: a refused or rolled-back
 release takes none. Its audit event names the version, its kind, number, checksums, size and the
 versions it replaces, never a person's name or contact details (the copy holds those; the audit
-trail does not).
+trail does not). In the same transaction the accession's status follows (accessions.orders.
+follow_orders, the one status rule): Preliminary or Final, with its own audit event.
 
 Arguments are typed at this boundary: the actor an account, the accession its whole-number id or
 the record, and `shown` a ReleaseClaim.
@@ -57,6 +58,7 @@ from django.utils import timezone
 
 from accessions.days import laboratory_zone
 from accessions.models import Accession, Status
+from accessions.orders import follow_orders
 from accounts.acting import holding
 from core.audit import record_event
 from core.blank_text import is_blank
@@ -266,6 +268,9 @@ def release_report(*, actor, accession_id, shown):
                 "orders": counts,
             },
         )
+        # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
+        # with reports.selectors.reported_status).
+        follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
         return Released(version, replaced)
 
 

@@ -208,16 +208,16 @@ The demonstration's intervals are invented and marked as demonstration values wh
 
 ## Life cycle of an accession
 
-Built for Received, In progress and Cancelled, and for the rule that sets Received and In progress
-from the orders; the other statuses are built by the items of Next in the
-[roadmap](roadmap.md#next).
+Built for Received, In progress, Preliminary, Final and Cancelled, with the one rule that sets them
+from the orders and the released report versions; Amended is built by
+[Amended reports](roadmap.md#amended-reports).
 
 | Status | Meaning |
 | --- | --- |
 | Received | The accession is open; specimens are being decided and tests ordered |
 | In progress | At least one test has results |
-| Preliminary | A preliminary report version is released and some tests are pending |
-| Final | A final version is released: every order reviewed or cancelled, every specimen decided |
+| Preliminary | A report version is released and no final one covers the accession: the latest is preliminary, or a test was ordered after the final version and no version reports it yet |
+| Final | The latest version is final (every order reviewed or cancelled, every specimen decided) and no test has been ordered since, or only ones cancelled since |
 | Amended | An amended version replaces an earlier one |
 | Cancelled | Cancelled with a reason before any version was released |
 

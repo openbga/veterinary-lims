@@ -253,12 +253,13 @@ def test_an_order_of_another_accession_is_not_reported(
 def test_by_design_the_database_does_not_hold_the_workflow(preliminary, accession, cs):
     """Rule 16: whether a cancelled accession takes a version, and who releases, are the
     service's rules. A raw write that keeps every database rule is accepted."""
-    from accessions.services import cancel_accession
-
-    accession.refresh_from_db()
-    cancel_accession(
-        actor=cs, accession_id=accession.pk, expected_revision=accession.revision, reason="Test"
-    )
+    # The service refuses cancelling an accession with a released version; a raw write may.
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "UPDATE accessions_accession SET status = 'cancelled', cancel_reason = 'Test', "
+            "cancelled_at = now(), cancelled_by_id = %s, revision = revision + 1 WHERE id = %s",
+            [cs.pk, accession.pk],
+        )
     row = next_row(preliminary, released_by_id=cs.pk)
     reported = list(
         ReportedOrder.objects.filter(version=preliminary).values_list(
