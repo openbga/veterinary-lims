@@ -73,9 +73,20 @@ def test_cancellation_serializes_with_derivation(cs, tech, specimen, serum, firs
 
 
 def test_derived_specimen_and_order_writers_run_together(cs, tech, sup, specimen, serum, chem):
-    """STRESS_SECONDS=20 for each of the three fleet runs. Unexpected database errors propagate."""
+    """STRESS_SECONDS=20 for each of the three fleet runs. Unexpected database errors propagate.
+
+    Every writer contends on one accession (each takes its row lock first). A derived correction
+    is refused when its parent's revision moved after the page was read
+    (accessions.derived.correct_derived_specimen checks `parent_revision` under the lock), and the
+    received specimen is corrected in a loop by `change_received`: a correction of `child`, whose
+    parent that is, could be refused on every attempt whenever that writer won the lock first, so
+    whether it ever saved depended on the scheduling. The correction therefore works on a derived
+    specimen of its own, made from `child` (`own`), whose parent's revision only it changes: it
+    still queues on the same accession lock as every other writer, and each kind of writer can
+    be shown to save at least once whatever the scheduling."""
     seconds = float(os.environ.get("STRESS_SECONDS", "5"))
     child = derive(tech, specimen, serum)
+    own = derive(tech, child, serum)  # the correction's own, beside the contended `child`
     start = threading.Barrier(5)
 
     def derivation(i):
@@ -83,7 +94,7 @@ def test_derived_specimen_and_order_writers_run_together(cs, tech, sup, specimen
         derive(tech, parent, serum)
 
     def change_derived(i):
-        current = Specimen.objects.select_related("specimen_type", "parent").get(pk=child.pk)
+        current = Specimen.objects.select_related("specimen_type", "parent").get(pk=own.pk)
         edit(sup, current, kind="block" if current.kind == "aliquot" else "aliquot")
 
     def change_received(i):
@@ -128,6 +139,10 @@ def test_derived_specimen_and_order_writers_run_together(cs, tech, sup, specimen
     assert (
         AuditEvent.objects.filter(action="specimen.derived").count()
         == Specimen.objects.filter(parent__isnull=False).count()
-        == counts["derivation"]["saved"] + 1
+        == counts["derivation"]["saved"] + 2  # `child` and `own`, made before the writers
     )
     assert OrderedTest.objects.count() == counts["order"]["saved"]
+    assert (
+        AuditEvent.objects.filter(action="specimen.derived_corrected").count()
+        == counts["change_derived"]["saved"]
+    )
