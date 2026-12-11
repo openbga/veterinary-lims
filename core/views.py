@@ -3,91 +3,53 @@ from urllib.parse import urlencode
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, connection
-from django.db.models import Count, Min
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
 
-from accounts.roles import effective_roles, has_role, require_staff
+from accessions.days import laboratory_today
+from accounts.roles import has_role, require_staff, roles_and_capabilities
 from clients.models import Client
-from clients.permissions import MANAGE_ROLES as CLIENT_ROLES
 from turnaround.selectors import section_deadlines
 
-from . import changelog, preferences
+from . import changelog, dashboards, preferences
 from .models import AuditEvent, Lab
 from .templatetags.navigation import ITEMS, ROUTE_ITEMS, visible_staff_items
 
-# Each area counts its own records, in navigation order. Feature work adds its area here and its
-# queues in _work_queues; a record can appear in several queues of one area.
-QUEUE_AREAS = (("clients", "Clients"),)
-QUEUE_STATUS = {
-    "hold": "Needs a decision",
-    "info": "Waiting",
-    "progress": "In review",
-    "warning": "Needs attention",
-    "danger": "Overdue",
-}
 RECENT_CLIENTS = 8
 
 
-def _queue(
-    label, rows, url, params, *, area, icon, unit, oldest=None, tone="info", note="", status=""
-):
-    """One dashboard queue. `rows` is the same queryset the linked list builds for `params`, so
-    the count here is the count there. A single aggregate query gives count and oldest item.
-    `unit` names what is counted ("organization"), for screen readers."""
-    totals = {"count": Count("pk", distinct=True)}
-    if oldest:
-        totals["oldest"] = Min(oldest)
-    totals = rows.aggregate(**totals)
-    return {
-        "label": label,
-        "count": totals["count"],
-        "url": f"{reverse(url)}?{urlencode(params)}" if params else reverse(url),
-        "oldest_at": totals.get("oldest"),
-        "tone": tone,
-        "icon": icon,
-        "note": note,
-        "area": area,
-        "unit": unit,
-        "status": status or QUEUE_STATUS[tone],
-    }
+def _dashboard_choice(request, roles):
+    """The dashboard to show, whether the person chose it by its address now (to be kept once the
+    page is built), and the links to the person's others. A choice that is not one of the
+    person's dashboards is ignored (presentation only: it never widens what they see)."""
+    requested = request.GET.get("view", "")
+    saved = preferences.for_request(request).get(dashboards.DASHBOARD_PREFERENCE)
+    current = dashboards.chosen(requested, saved, roles)
+    keep = requested == current.key and saved != current.key
+    path = reverse("dashboard")
+    choices = [
+        {
+            "label": dashboard.title,
+            "url": f"{path}?{urlencode({'view': dashboard.key})}",
+            "current": dashboard == current,
+        }
+        for dashboard in dashboards.available(roles)
+    ]
+    return current, keep, choices
 
 
-def _queue_groups(queues):
-    groups = []
-    for family, name in QUEUE_AREAS:
-        rows = [queue for queue in queues if queue["area"] == family]
-        if rows:
-            # Stable order within each group, with empty queues after those carrying work.
-            rows.sort(key=lambda queue: not queue["count"])
-            groups.append({"family": family, "name": name, "queues": rows})
-    return groups
-
-
-def _work_queues(user):
-    """Work waiting for this user. Each queue is shown to the roles that do that work (and may
-    open its list); the lists themselves still authorize every request. Feature apps add their
-    queues here, in navigation order."""
-    roles = effective_roles(user)
-    queues = []
-    if roles & set(CLIENT_ROLES):
-        queues.append(
-            _queue(
-                "Active organizations without an active contact",
-                Client.objects.filter(is_active=True).exclude(contacts__is_active=True),
-                "clients:client-list",
-                {"active": "yes", "contacts": "none"},
-                area="clients",
-                icon="building",
-                unit="organization",
-                tone="warning",
-                status="Incomplete",
-                note="Add the people the laboratory deals with there.",
-            )
-        )
-    return queues
+def _keep_choice(request, current):
+    """Keep `current` as the person's dashboard choice: the one write this page makes, after the
+    page has been built without error, so a failing dashboard is never the one kept."""
+    try:
+        preferences.save(request, dashboards.DASHBOARD_PREFERENCE, current.key)
+    except ValueError:
+        pass  # not kept this time (a stricter isolation, too many preferences); the page shows
+    except IntegrityError as error:
+        if not preferences.account_removed(error, request.user.pk):
+            raise
 
 
 @login_required
@@ -95,24 +57,33 @@ def dashboard(request):
     if request.user.client_id:
         return redirect("portal:home")
     require_staff(request.user)
-    queues = _work_queues(request.user)
-    turnaround = section_deadlines(request.user)
-    return render(
+    roles, capabilities = roles_and_capabilities(request.user)
+    current, keep, choices = _dashboard_choice(request, roles)
+    board = dashboards.counted(current, request.user, roles, capabilities, laboratory_today())
+    response = render(
         request,
         "core/dashboard.html",
         {
             "page_title": "Dashboard",
-            "queues": queues,
-            "queue_groups": _queue_groups(queues),
-            "turnaround": turnaround,
-            "queues_clear": not (
-                turnaround["overdue"]
-                or turnaround["due_today"]
-                or any(queue["count"] for queue in queues)
+            "dashboard": current,
+            "dashboard_choices": choices if len(choices) > 1 else [],
+            "figure_groups": board["groups"],
+            "figures": board["figures"],
+            "counted_at": board["counted_at"],
+            # A panel another item put on the dashboard stays on every staff role's page until
+            # a role's own dashboard item moves it (docs/roadmap.md).
+            "turnaround": (section_deadlines(request.user) if current.turnaround_panel else None),
+            "recent_clients": (
+                Client.objects.order_by("-pk")[:RECENT_CLIENTS]
+                if current.recent_organizations
+                else None
             ),
-            "recent_clients": Client.objects.order_by("-pk")[:RECENT_CLIENTS],
         },
     )
+    if keep:
+        _keep_choice(request, current)
+    add_never_cache_headers(response)  # counted on each request
+    return response
 
 
 def health(request):

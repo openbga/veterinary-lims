@@ -19,6 +19,9 @@ from core.models import AuditEvent
 
 from .conftest import PASSWORD
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 
 @pytest.fixture
 def seeded(db, monkeypatch):

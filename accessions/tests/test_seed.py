@@ -8,6 +8,9 @@ from django.core.management import call_command
 from accessions.models import Accession
 from core.models import AuditEvent
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 
 @pytest.fixture
 def seeded(db, monkeypatch):

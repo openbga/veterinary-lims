@@ -450,6 +450,29 @@ or an invisible character) prints the animal's number or the type's code instead
 so before printing. A Laboratory supervisor sets the label size under **Setup**, **Label size**; until
 then labels are 2 × 1 inches.
 
+## The dashboard
+
+Every staff person lands on the dashboard of their role. A person with several roles chooses
+another under the title; the choice has its own address and is kept for the next visit. Each
+dashboard answers what needs the person now, then what is at risk. Every count, and every part of
+one (STAT, received before today), opens its list with the same filters and the same number.
+
+Client services start the day from **Needs you now**: decide the specimens not decided yet
+(oldest first; the part received before today has waited longest), record the specimens of
+accessions that have none, and add a contact to active organizations that lack one. Under
+**At risk**, open the deviations where the client is not recorded as consulted, call the client
+and correct the specimen with what was agreed. **Received today** counts the day's accessions,
+with the STAT part. The **Specimens** list under **Accessioning** gives every staff role the same
+filters: decision, cancelled or not, received and decided dates, client consulted and the reason
+for rejecting.
+
+Technologists start from their dashboard's section rows: the section with STAT orders first,
+then the one whose oldest order has waited longest. The count opens that section's worklist;
+STAT, Overdue and Due today open the same orders filtered.
+
+Administrators start from whether the laboratory's jobs and email are running: failed jobs and
+notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.

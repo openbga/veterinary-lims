@@ -25,6 +25,9 @@ from core.models import AuditEvent
 
 from .test_views import drawn_value, receive_data, receive_url
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 STRICT = ["REPEATABLE READ", "SERIALIZABLE"]
 
 

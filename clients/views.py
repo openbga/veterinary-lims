@@ -16,7 +16,7 @@ from accounts.grant_ends import has_ended, last_day_of
 from accounts.models import User
 from accounts.roles import require_staff
 from core.grids import active_filters
-from core.lists import list_response, return_list_params, toolbar_context
+from core.lists import ListQuery, list_response, return_list_params, toolbar_context
 from core.models import AuditEvent
 
 from .forms import (
@@ -86,23 +86,31 @@ def _refine(queryset, cleaned):
     return queryset
 
 
+# The Client organizations list's rows and filters, which its dashboard figures count
+# (clients.dashboard). Every staff role reads it.
+CLIENT_LIST = ListQuery(
+    rows=lambda user: Client.objects.select_related("parent"),
+    form_class=ClientFilter,
+    search_fields=("name", "account_number", "email", "phone", "city"),
+    filter_fields={"state": "state", "organization_type": "organization_type"},
+    refine=_refine,
+)
+
+
 @login_required
 def client_list(request):
     require_staff(request.user)
+    CLIENT_LIST.require_reader(request.user)
     return list_response(
         request,
-        queryset=Client.objects.select_related("parent"),
+        **CLIENT_LIST.list_kwargs(request.user),
         columns=CLIENT_COLUMNS,
         default_sort="name",
-        form_class=ClientFilter,
-        search_fields=("name", "account_number", "email", "phone", "city"),
-        filter_fields={"state": "state", "organization_type": "organization_type"},
         template="clients/client_list.html",
         title="Client organizations",
         placeholder="Organization, account code, email, phone or city",
         inline=("active",),
         more=("organization_type", "state", "contacts"),
-        refine=_refine,
     )
 
 

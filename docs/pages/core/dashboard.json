@@ -4,47 +4,51 @@
     "dashboard"
   ],
   "title": "Dashboard",
-  "purpose": "Start page for laboratory staff: the work waiting for your role and the most recently added client organizations.",
-  "summary": "See orders due today or overdue in each section, work waiting for your role and recently added organizations. Laboratory announcements appear at the top.",
+  "purpose": "Start page for laboratory staff: one dashboard per role showing the work that needs you now, what is at risk and what arrived today, with turnaround by section and recently added client organizations.",
+  "summary": "Your start page: the work waiting for your role, what is at risk and what arrived today, each count opening the list behind it. Laboratory announcements appear at the top. Client portal accounts do not see it.",
   "tasks": [
+    {
+      "title": "Work through what needs you now",
+      "steps": [
+        "On the [[Client services]] dashboard, read the first group. Select a count, such as [[Specimens not decided yet]], to open its list with the filters already set.",
+        "Select a part under a count, such as [[Received before today]], to open only those rows."
+      ]
+    },
+    {
+      "title": "Switch to another role's dashboard",
+      "steps": [
+        "If you hold more than one role, select a role's name in the row of dashboards under the title, for example [[Technologist]].",
+        "The dashboard you chose last opens the next time you come back."
+      ]
+    },
     {
       "title": "Find orders that need attention",
       "steps": [
-        "In [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section. The list opens with both filters set.",
-        "Use the [[All sections]] row to open the same list across the laboratory."
+        "On the Technologist dashboard, under [[Open orders by section]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the other dashboards, in [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section, or use the [[All sections]] row."
       ]
     },
     {
-      "title": "Open the organizations that need a contact",
+      "title": "See what a figure counts",
       "steps": [
-        "In [[Your work queues]], select [[Active organizations without an active contact]]. The client list opens already filtered."
+        "Select the information button ([[Queue definitions]]) in the first group's header.",
+        "Read each figure's definition, the counts of its parts and the time of its oldest record."
       ]
     },
     {
-      "title": "Open a recently added organization",
+      "title": "Open or add an organization",
       "steps": [
-        "In [[Recently added organizations]], select the organization's name.",
-        "Select [[All organizations]] for the full list."
-      ]
-    },
-    {
-      "title": "Add an organization",
-      "steps": [
-        "Select [[New organization]] at the top right, enter at least the name and save."
-      ]
-    },
-    {
-      "title": "See what a queue counts",
-      "steps": [
-        "In [[Your work queues]], select the information button ([[Queue definitions]])."
+        "In [[Recently added organizations]], select the organization's name, or [[All organizations]] for the full list.",
+        "To add one, select [[New organization]] at the top right, enter at least the name and save."
       ]
     }
   ],
   "good_to_know": [
-    "Every staff role can see turnaround counts. Laboratory supervisors, Client services staff and Administrators also see the queue of organizations waiting for a contact.",
-    "The queue count is the same number you get when you open its list, so what you see on the dashboard is what you find there.",
-    "Client portal accounts do not see this page. They are taken to the portal home page.",
-    "Turnaround counts reflect the current calendar and the numeric target for the test ordered. An open order without a target has no due date and contributes to neither count."
+    "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
+    "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
+    "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
+    "Client services, Technologist and Administrator have their own figures; a Pathologist sees the Technologist ones. Other roles see announcements and the two panels.",
+    "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
     {
@@ -52,11 +56,15 @@
       "items": [
         {
           "label": "Date line",
-          "description": "Today's date and ISO week number, in the laboratory's time zone, not the browser's."
+          "description": "Today's date and ISO week number, in the laboratory's time zone, not the browser's, and on the dashboard the time the figures were counted."
+        },
+        {
+          "label": "Counted at",
+          "description": "In the date line: the time of day the figures on this page were counted. Figures are counted each time the page opens and are never kept from an earlier visit, so reloading gives fresh counts."
         },
         {
           "label": "New organization",
-          "description": "Shown to Laboratory supervisors, Client services staff and Administrators. Opens the form to create a client organization. Other staff roles do not see it."
+          "description": "Shown to Laboratory supervisors, Client services staff and Administrators, on every dashboard they open. Opens the form to create a client organization. Other staff roles do not see it."
         },
         {
           "label": "Announcements",
@@ -65,19 +73,139 @@
       ]
     },
     {
-      "title": "Your work queues",
+      "title": "Choosing a dashboard",
       "paragraphs": [
-        "The panel appears only when your role has at least one queue. Each queue is a link to the list that holds its records, filtered the same way, with the number of records. A queue at zero is shown in a neutral tone and listed after queues that carry work. When every queue and turnaround count is at zero the panel says Nothing is waiting for you right now."
+        "There is one dashboard for each role: Administrator, Laboratory supervisor, Pathologist, Technologist, Client services and Billing. A person sees one at a time. When you hold several roles, a row of links with their names appears under the title, and each link is its own address, so you can bookmark or share one.",
+        "Following a link keeps your choice in your saved preferences, and the next visit opens that dashboard. Without a saved choice the dashboard of the first role you hold opens, in the order Administrator, Laboratory supervisor, Pathologist, Technologist, Client services, Billing. A link to a dashboard of a role you do not hold is ignored and you see your own. Choosing a dashboard changes only what is shown; it never widens what you may open.",
+        "A person with one role sees no row of links. Client portal accounts do not see this page; they are taken to the portal home page."
+      ]
+    },
+    {
+      "title": "Figures and groups",
+      "paragraphs": [
+        "A dashboard lists its figures in up to four groups, in this order: Needs you now, At risk, Received today, and How the laboratory is doing (for the managing roles, once their dashboards are built). A group with no figure for your dashboard is left out.",
+        "Each figure is one link: an icon, its name, a status line, and its count. The count is the number of rows in the list the link opens, with the same filters applied, counted when the page opened. A figure with work in it reads its status in words beside the icon, never by colour alone. A figure at zero reads None. A record can be counted in more than one figure.",
+        "A figure appears only for people who may open its list, and only when the area that owns it is installed. A figure whose count fails reads Could not be counted, shows a warning icon and no number, and the rest of the page still shows. Its link still opens the list."
       ],
       "items": [
         {
-          "label": "Active organizations without an active contact",
-          "description": "Counts active client organizations that have no active contact (an organization with no contacts at all counts). Shown to Laboratory supervisors, Client services staff and Administrators. With work waiting it is marked Incomplete. Opens the client list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
+          "label": "Needs you now",
+          "description": "The work waiting for the person holding this role. When every figure in the group is zero it says Nothing waiting."
+        },
+        {
+          "label": "At risk",
+          "description": "Records that carry a risk and need a look, such as a departure recorded at receipt where the client was not consulted. When every figure is zero it says Nothing at risk."
+        },
+        {
+          "label": "Received today",
+          "description": "What arrived on the laboratory's current day. When every figure is zero it says Nothing received yet today."
+        },
+        {
+          "label": "Oldest",
+          "description": "Shown after the status when a figure's count is above zero and it has a date: how long ago the earliest record's date was, such as 3 days. Hover for the exact date and time. Each figure says which date it uses."
+        },
+        {
+          "label": "Parts",
+          "description": "A figure may list parts under it, each with its own count and its own link, such as STAT or Received before today. A part is a subset of the figure's rows: its link applies the figure's filters and the part's together."
         },
         {
           "label": "Queue definitions",
-          "description": "The information button in the panel header. Opens a side sheet that says a record can appear in more than one queue and explains each queue."
+          "description": "The information button in the first group's header. Opens a side sheet that says each count opens its list with the same filters, and gives each figure's one-sentence definition, the counts of its parts and the time of its oldest record. It lists only the figures on your dashboard."
         }
+      ]
+    },
+    {
+      "title": "Client services dashboard",
+      "paragraphs": [
+        "Every figure opens a list. Specimen figures count received specimens only: a specimen made from another (an aliquot, block or slide, recorded by a later item) has no receipt decision and is never counted. Dates are the laboratory's days, not the browser's."
+      ],
+      "items": [
+        {
+          "label": "Specimens not decided yet",
+          "description": "Needs you now. Status Needs a decision. Received specimens whose receipt decision is Not decided yet, on accessions that are not cancelled. Oldest is the earliest time of receipt of the accession. Opens the Specimens list with Decision set to Not decided yet and Accession set to Not cancelled. The part Received before today counts those whose accession was received on an earlier laboratory day and opens the same list with Received to set to yesterday."
+        },
+        {
+          "label": "Accessions with no specimen",
+          "description": "Needs you now. Status Needs specimens. Accessions with status Received that have no specimen recorded yet. Oldest is the earliest time of receipt. Opens the Accessions list with Status set to Received and Specimens set to No specimen recorded."
+        },
+        {
+          "label": "Active organizations without an active contact",
+          "description": "Needs you now. Status Incomplete. Counts active client organizations that have no active contact (an organization with no contacts at all counts). Opens the Client organizations list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
+        },
+        {
+          "label": "Deviations without client consultation",
+          "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No and Accession set to Not cancelled."
+        },
+        {
+          "label": "Accessions received today",
+          "description": "Received today. Status Received. Accessions received on the laboratory's current day that are not cancelled. The part STAT counts those with priority STAT. Opens the Accessions list with Received from and Received to both set to today and Cancelled set to Not cancelled."
+        }
+      ]
+    },
+    {
+      "title": "Technologist dashboard",
+      "paragraphs": [
+        "What to pick up next and where work is piling up, for technologists and, until their own dashboard is built, pathologists. No performance figures."
+      ],
+      "items": [
+        {
+          "label": "Open orders by section",
+          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
+        },
+        {
+          "label": "STAT",
+          "description": "The part of a section's open orders that are STAT. Opens the section's worklist filtered to STAT."
+        },
+        {
+          "label": "Overdue",
+          "description": "The part of a section's open orders due before today. Opens Turnaround filtered to the section and Overdue. These parts replace the Turnaround by section panel on this dashboard."
+        },
+        {
+          "label": "Due today",
+          "description": "The part of a section's open orders due today. Opens Turnaround filtered to the section and Due today."
+        },
+        {
+          "label": "sections with no open orders",
+          "description": "Sections with nothing open are folded into one line, which opens Worklists."
+        },
+        {
+          "label": "Specimens not decided yet",
+          "description": "As on the Client services dashboard."
+        }
+      ]
+    },
+    {
+      "title": "Administrator dashboard",
+      "paragraphs": [
+        "Whether the scheduled jobs and the email the laboratory relies on are running. No performance figures. Each count is the Scheduled jobs page's own; only administrators see these figures."
+      ],
+      "items": [
+        {
+          "label": "Scheduled jobs that failed",
+          "description": "Scheduled jobs whose last run failed, with the oldest last success among them. Opens Scheduled jobs."
+        },
+        {
+          "label": "Email notices that failed",
+          "description": "Email notices with status Failed: every attempt to send them failed. Opens Scheduled jobs, whose Failed count is the same."
+        },
+        {
+          "label": "Waiting to be retried",
+          "description": "Shown beside Email notices that failed: notices that failed an attempt and will be tried again, the page's to retry count."
+        },
+        {
+          "label": "Announcements showing now",
+          "description": "Announcements started and not ended or withdrawn. Opens Announcements filtered to Showing."
+        },
+        {
+          "label": "Scheduler",
+          "description": "Under At risk: whether the scheduled jobs run, as the Scheduled jobs page works it out, in words with its time: running and when the last run started, not started since a given time, or never run on this deployment."
+        }
+      ]
+    },
+    {
+      "title": "Dashboards not yet built",
+      "paragraphs": [
+        "Laboratory supervisor and Billing dashboards show the announcements, Recently added organizations and Turnaround by section until their own items are built."
       ]
     },
     {
@@ -107,10 +235,13 @@
     },
     {
       "title": "Turnaround by section",
+      "paragraphs": [
+        "On every dashboard except the Technologist and Pathologist ones, whose section rows carry the same overdue and due-today counts."
+      ],
       "items": [
         {
           "label": "Section",
-          "description": "All sections gives the laboratory totals. Each active section has a row, as does a retired section with open orders. Orders are grouped by the test’s current section. Screen readers announce the section code with each count. A note identifies demonstration targets and holidays in use."
+          "description": "All sections gives the laboratory totals. Each active section has a row, as does a retired section with open orders. Orders are grouped by the test's current section. Screen readers announce the section code with each count. A note identifies demonstration targets and holidays in use."
         },
         {
           "label": "Overdue",
@@ -118,21 +249,39 @@
         },
         {
           "label": "Due today",
-          "description": "Number of ordered or in-progress tests due on the laboratory’s current date. Select the count to open those orders. Both lists exclude cancelled accessions and cancelled orders."
+          "description": "Number of ordered or in-progress tests due on the laboratory's current date. Select the count to open those orders. Both lists exclude cancelled accessions and cancelled orders."
         }
+      ]
+    },
+    {
+      "title": "Basis for the receipt figures",
+      "paragraphs": [
+        "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text."
       ]
     }
   ],
   "sources": [
     "core/views.py",
+    "core/dashboards.py",
+    "core/preferences.py",
     "core/announcements.py",
+    "core/lists.py",
+    "accessions/dashboard/__init__.py",
+    "clients/dashboard.py",
     "clients/permissions.py",
     "accounts/roles.py",
     "templates/core/dashboard.html",
     "templates/includes/dateline.html",
     "templates/includes/announcements.html",
     "templates/includes/list_results.html",
+    "templates/includes/section_tabs.html",
     "turnaround/selectors.py",
-    "turnaround/templates/turnaround/_dashboard.html"
+    "turnaround/templates/turnaround/_dashboard.html",
+    "accessions/dashboard/sections.py",
+    "turnaround/dashboard.py",
+    "jobs/dashboard.py",
+    "jobs/selectors.py",
+    "core/dashboard.py",
+    "core/announcement_views.py"
   ]
 }

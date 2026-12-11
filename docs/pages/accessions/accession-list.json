@@ -65,11 +65,19 @@
         },
         {
           "label": "More filters",
-          "description": "Opens Client organization, Received from and Received to."
+          "description": "Opens Client organization, Cancelled, Specimens, Received from and Received to."
         },
         {
           "label": "Client organization",
           "description": "Any organization, or one organization (active or not). Keeps accessions the organization submitted and accessions whose owner or producer organization it is."
+        },
+        {
+          "label": "Cancelled",
+          "description": "Open or cancelled (both), Not cancelled, or Cancelled. Filters on the accession's status, alongside the Status filter."
+        },
+        {
+          "label": "Specimens",
+          "description": "With or without specimens (all), or No specimen recorded, which keeps accessions that have no received specimen. A received specimen counts: specimens made from another always have a received one on the accession, so they never change the result."
         },
         {
           "label": "Received from / Received to",
@@ -164,6 +172,7 @@
     "accessions/views.py",
     "accessions/forms.py",
     "accessions/selectors.py",
+    "accessions/specimen_selectors.py",
     "accessions/models.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",

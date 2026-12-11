@@ -4,14 +4,13 @@ details, cancelling it, and the number prefix. Every staff role reads; RECEIVE_R
 correct and cancel, and the admin role sets the prefix (accessions.services checks again, on the
 account as it holds it). A client portal account is refused every page here."""
 
-import datetime
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -25,13 +24,13 @@ from clients.models import Client, ClientContact, ClientSite
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
-from core.lists import list_response, return_list_params
+from core.lists import ListQuery, list_response, return_list_params
 from core.models import AuditEvent
 from core.panels import page_panels
 from external_ids.views import identifier_panel
 
 from .animal_records import DuplicateIdentifier
-from .days import laboratory_today, laboratory_zone
+from .days import laboratory_today, laboratory_zone, within_days
 from .forms import (
     NEW_ANIMALS_PREFIX,
     AccessionFilter,
@@ -45,7 +44,7 @@ from .forms import (
     quiet,
     quiet_formset,
 )
-from .models import Accession, Priority, Purpose, Route
+from .models import Accession, Priority, Purpose, Route, Status
 from .order_views import order_panel, status_followed
 from .permissions import (
     NUMBERING_ROLES,
@@ -73,6 +72,7 @@ from .services import (
     update_numbering,
 )
 from .specimen_models import Specimen
+from .specimen_selectors import received_specimens
 from .specimen_views import specimen_panel
 
 ACCESSION_COLUMNS = {
@@ -280,46 +280,56 @@ def _history(accession):
 # --- Pages --------------------------------------------------------------------------------------
 
 
-def _laboratory_midnight(day):
-    """The instant the laboratory's day `day` begins (accessions.days)."""
-    return datetime.datetime.combine(day, datetime.time(), tzinfo=laboratory_zone())
-
-
 def _refine(queryset, cleaned):
     if cleaned.get("client"):
         client = cleaned["client"]
         queryset = queryset.filter(Q(submitter=client) | Q(owner=client))
+    if cleaned.get("cancelled") == "yes":
+        queryset = queryset.filter(status=Status.CANCELLED)
+    elif cleaned.get("cancelled") == "no":
+        queryset = queryset.exclude(status=Status.CANCELLED)
+    if cleaned.get("specimens") == "none":
+        # Received specimens: a derived one always has a received parent on the accession.
+        queryset = queryset.exclude(
+            Exists(received_specimens().filter(accession_id=OuterRef("pk")))
+        )
     # Received from and to are the laboratory's days, whatever zone the request has active.
-    if cleaned.get("received_from"):
-        queryset = queryset.filter(received_at__gte=_laboratory_midnight(cleaned["received_from"]))
-    if cleaned.get("received_to"):
-        next_day = cleaned["received_to"] + datetime.timedelta(days=1)
-        queryset = queryset.filter(received_at__lt=_laboratory_midnight(next_day))
+    queryset = within_days(
+        queryset, "received_at", cleaned.get("received_from"), cleaned.get("received_to")
+    )
     return search_accessions(queryset, cleaned.get("q"))
+
+
+# The Accessions list's rows and filters, which its dashboard figures count
+# (accessions.dashboard). Every staff role reads it.
+ACCESSION_LIST = ListQuery(
+    rows=lambda user: with_subjects(with_parties(Accession.objects.all())),
+    form_class=AccessionFilter,
+    search_fields=(),  # search_accessions, in refine: numbers, references and animals
+    filter_fields={"status": "status", "priority": "priority"},
+    date_fields=(),  # the laboratory's days, in _refine
+    refine=_refine,
+)
 
 
 @login_required
 def accession_list(request):
     require_staff(request.user)
+    ACCESSION_LIST.require_reader(request.user)
     return list_response(
         request,
-        queryset=with_subjects(with_parties(Accession.objects.all())),
+        **ACCESSION_LIST.list_kwargs(request.user),
         columns=ACCESSION_COLUMNS,
         default_sort="-received",
-        form_class=AccessionFilter,
-        search_fields=(),  # search_accessions, in refine: numbers, references and animals
-        filter_fields={"status": "status", "priority": "priority"},
-        date_fields=(),  # the laboratory's days, in _refine
         template="accessions/accession_list.html",
         title="Accessions",
         placeholder="Number, client's reference or animal",
         inline=("status", "priority"),
-        more=("client", "received_from", "received_to"),
+        more=("client", "cancelled", "specimens", "received_from", "received_to"),
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),
         },
-        refine=_refine,
     )
 
 

@@ -24,6 +24,9 @@ from core import demo, security_settings, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 ACCESSION_MODELS = (Accession, Subject, AccessionCounter, AccessionSettings)
 
 

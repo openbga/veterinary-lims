@@ -5,8 +5,10 @@ from django.urls import path
 
 from . import specimen_views as views
 from .derived_views import derived_form
+from .specimen_list import specimen_list
 
 urlpatterns = [
+    path("specimens/", specimen_list, name="specimen-list"),
     path("<int:pk>/specimens/new/", views.specimen_add, name="specimen-add"),
     path("specimens/<int:pk>/", views.specimen_detail, name="specimen-detail"),
     path("specimens/<int:pk>/decide/", views.specimen_decide, name="specimen-decide"),

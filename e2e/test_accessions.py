@@ -292,6 +292,7 @@ def test_cancel_with_a_reason_keeps_the_number_and_removes_the_actions(
     assert page.console_errors == []
 
 
+@pytest.mark.usefixtures("seed_without_dashboards")
 def test_the_list_finds_accessions_by_number_reference_and_animal_and_filters_stat(
     page: Page, demo, view: View
 ):
@@ -349,6 +350,7 @@ def test_the_list_finds_accessions_by_number_reference_and_animal_and_filters_st
     assert page.console_errors == []
 
 
+@pytest.mark.usefixtures("seed_without_dashboards")
 def test_an_administrator_sets_the_number_prefix_and_the_next_receipt_uses_it(page: Page, demo):
     sign_in(page, "demo_admin", demo.password)
     page.goto("/accessions/")
@@ -409,3 +411,64 @@ def test_each_role_reaches_only_the_accession_pages_it_may(page: Page, demo):
     expect(page.get_by_role("link", name="Accession numbers")).to_have_count(0)
     for path in ("/accessions/new/", f"/accessions/{accession.pk}/correct/"):
         assert page.goto(path).status == 200, path
+
+
+def test_the_list_filters_accessions_with_no_specimen_and_cancelled_ones(
+    page: Page, demo, view: View
+):
+    """More filters: "Specimens: No specimen recorded" and "Cancelled" (the list the dashboard's
+    Accessions with no specimen figure opens)."""
+    from accessions.models import Accession
+
+    # CAH-8840 is the seed's STAT accession whose specimens are not recorded yet; the seed's
+    # cancelled duplicate has none either.
+    waiting = accession_named("CAH-8840")
+    bare = Accession.objects.filter(specimens__isnull=True)
+    cancelled = Accession.objects.filter(status="cancelled")
+    both = bare.filter(status="cancelled")
+    with_specimens = Accession.objects.filter(specimens__isnull=False).distinct().first()
+    assert waiting in bare and waiting not in both and with_specimens not in bare
+    assert bare.count() > both.count() >= 1
+
+    sign_in(page, "demo_client_services", demo.password)
+    rows = page.locator("table.vr-table tbody tr")
+
+    def apply(**choices):
+        page.goto("/accessions/")
+        scope = open_filter_sheet(page) if view.phone else page
+        more = scope.get_by_role("button", name="More filters")
+        if more.get_attribute("aria-expanded") != "true":
+            more.click()
+        for label, option in choices.items():
+            pick(field(scope, label), label=option)
+        scope.get_by_role("button", name="Apply").click()
+
+    apply(Specimens="No specimen recorded")
+    expect(page).to_have_url(re.compile(r"specimens=none"))
+    expect(rows).to_have_count(bare.count())
+    expect(rows.filter(has_text=waiting.number)).to_have_count(1)
+    expect(rows.filter(has_text=with_specimens.number)).to_have_count(0)
+    expect(page.locator(".vr-pagination p.vr-count")).to_contain_text("matching filters")
+    fits(page, view)
+
+    apply(Cancelled="Cancelled")
+    expect(page).to_have_url(re.compile(r"cancelled=yes"))
+    expect(rows).to_have_count(cancelled.count())
+    expect(rows.filter(has_text=waiting.number)).to_have_count(0)
+    expect(rows.filter(has_text=with_specimens.number)).to_have_count(0)
+    fits(page, view)
+
+    apply(Specimens="No specimen recorded", Cancelled="Cancelled")
+    expect(page).to_have_url(re.compile(r"(?=.*specimens=none)(?=.*cancelled=yes)"))
+    expect(rows).to_have_count(both.count())
+
+    apply(Cancelled="Not cancelled")
+    expect(page).to_have_url(re.compile(r"cancelled=no"))
+    expect(rows).to_have_count(Accession.objects.exclude(status="cancelled").count())
+    expect(rows.filter(has_text=waiting.number)).to_have_count(1)
+
+    # The dashboard's figure opens the same list, with the filter in the address.
+    page.goto("/accessions/?status=received&specimens=none")
+    expect(rows).to_have_count(bare.exclude(status="cancelled").count())
+    expect(rows.filter(has_text=waiting.number)).to_have_count(1)
+    assert page.console_errors == []

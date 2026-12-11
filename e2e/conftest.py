@@ -210,6 +210,15 @@ def seed_before_results(monkeypatch):
 
 
 @pytest.fixture
+def seed_without_dashboards(monkeypatch):
+    """Rule 26: journeys written for the seed before the dashboards items count its accessions,
+    search its animals or expect no failed email notice. They seed without those items' examples
+    (accessions.dashboard.seed, jobs.seed); their pages stay installed."""
+    monkeypatch.setattr("accessions.dashboard.seed.seed_records", lambda ctx: None)
+    monkeypatch.setattr("jobs.seed.seed_records", lambda ctx: None)
+
+
+@pytest.fixture
 def sign_in_as(page: Page, demo: Lab):
     def go(role: str):
         sign_in(page, f"demo_{role}", demo.password)

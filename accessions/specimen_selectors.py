@@ -22,6 +22,16 @@ def _id(record):
     return getattr(record, "pk", record)
 
 
+def received_specimens():
+    """Specimens as received, each with its receipt decision: what the Specimens list shows and
+    the receipt figures count. A derived specimen (an aliquot, block or slide made from one) is a
+    row of the same table with a parent and no receipt facts of its own (its decision is NULL,
+    the database's specimen_received_or_derived rule): it is never counted as "not decided yet",
+    rejected or accepted here. Every reading of receipt decisions starts from this. Both marks are
+    read (no parent, and a decision), which the database rule makes the same rows."""
+    return Specimen.objects.filter(parent__isnull=True, decision__isnull=False)
+
+
 def with_details(queryset):
     """`queryset` of specimens with their accession, animal (and its copied species), type,
     rejection reason and the accounts that recorded and decided them read along."""

@@ -725,5 +725,15 @@ class AccessionFilter(SearchFilter):
         label="Client organization",
         help_text="The submitter or the owner organization.",
     )
+    cancelled = forms.ChoiceField(
+        required=False,
+        choices=[("", "Open or cancelled"), ("no", "Not cancelled"), ("yes", "Cancelled")],
+        label="Cancelled",
+    )
+    specimens = forms.ChoiceField(
+        required=False,
+        choices=[("", "With or without specimens"), ("none", "No specimen recorded")],
+        label="Specimens",
+    )
     received_from = forms.DateField(required=False, label="Received from", widget=DATE)
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)

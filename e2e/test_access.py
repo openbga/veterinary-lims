@@ -65,6 +65,7 @@ STAFF_ITEMS = [
     "Client organizations",
     "Animals",
     "Accessions",
+    "Specimens",
     "Turnaround",
     "Result entry",
     "Species",
@@ -228,7 +229,7 @@ def test_accession_pages_are_read_by_every_staff_role_and_changed_by_the_receive
 
     accession = Accession.objects.filter(status="received").first()
     sign_in_as(role)
-    for path in ("/accessions/", f"/accessions/{accession.pk}/"):
+    for path in ("/accessions/", "/accessions/specimens/", f"/accessions/{accession.pk}/"):
         assert page.goto(path).status == 200, f"{role} {path}"
     for path in (
         "/accessions/new/",
@@ -247,6 +248,7 @@ def test_a_portal_account_is_refused_the_accession_pages(page: Page, sign_in_as)
     sign_in_as("client")
     for path in (
         "/accessions/",
+        "/accessions/specimens/",
         "/accessions/new/",
         "/accessions/numbering/",
         f"/accessions/{accession.pk}/",

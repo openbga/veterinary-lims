@@ -52,6 +52,16 @@ Not in scope:
 Staff accounts hold one or more roles, checked on the server. A client portal account holds no
 role. Superuser status alone grants no role.
 
+Each staff role has its own dashboard, and a person with several roles chooses which to see. The
+Client services dashboard counts receipt work: specimens not decided yet, accessions with no
+specimen, organizations without a contact, deviations where the client is not recorded as
+consulted, and accessions received today. Each count opens its list with the same filters. The
+Technologist dashboard, which a Pathologist also sees, has a row for each section with open
+orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
+scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
+The other roles' dashboards are **Planned** in
+their own roadmap items, and show announcements and recently added organizations until then.
+
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |

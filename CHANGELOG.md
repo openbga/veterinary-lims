@@ -64,6 +64,48 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Dashboards by role, starting with client services (2026-12-10, Dashboard)
+
+  The dashboard is now one page per role: Administrator, Laboratory supervisor, Pathologist,
+  Technologist, Client services and Billing. Each answers, in this order, what needs you now, what is
+  at risk and, for the roles that manage the laboratory, how it is doing. If you hold more than one
+  role, choose the dashboard under the title. Each choice has its own address, and the dashboard
+  opens on your last choice. Without a choice, it opens on the first role you hold, in the order
+  above.
+
+  The Client services dashboard shows, as needing you now: specimens not decided yet on accessions
+  that are not cancelled, with the part received before today and the oldest time of receipt;
+  accessions with status Received and no specimen recorded; and active organizations without an
+  active contact. As at risk: specimens accepted with a deviation where the client is not recorded as
+  consulted. Under Received today: the accessions received today that are not cancelled, with the STAT
+  part. Each count, and each part, opens its list with the same filters, and the list shows the same
+  number when you open it. A figure that cannot be counted says so while the rest of the page shows. A
+  group with nothing in it says "Nothing waiting" or "Nothing at risk". The page gives the time the
+  figures were counted, and counts them again each time it opens. Queue definitions explains each
+  figure. Until a role's own dashboard is built, its dashboard shows the announcements and Recently
+  added organizations. Turnaround by section stays on every staff role's dashboard.
+
+  A new Specimens list under Accessioning, read by every staff role, lists received specimens with
+  their accession, animal, specimen type, time of receipt, decision, time decided and reason for
+  rejecting. Filter by decision (May take tests means accepted, with or without a deviation), by
+  whether the accession is cancelled, by the dates received and decided (the laboratory's days),
+  whether the client was consulted and the reason for rejecting. Search by specimen identifier,
+  accession number or animal. The Accessions list can now show accessions with no specimen recorded,
+  and leave out or show only cancelled ones.
+
+  <details><summary>Technical notes</summary>
+
+  No migration. Each app declares its dashboard figures in its own `dashboard.py` with
+  `core.dashboards.Figure`. A figure gives its label, definition, roles or capability, group, the
+  list it opens as a `core.lists.ListQuery` with its filters, its parts and the field of its oldest
+  record. Each figure's count, parts and oldest date come from one aggregate query in its own
+  savepoint, counted for people who may open its list. The dashboard choice is saved as the
+  `dashboard.view` preference. The demonstration seed receives two more invented accessions the minute
+  it runs, so that every client services figure shows a count. An existing demonstration shows them
+  after its next reset.
+
+  </details>
+
 - **Added:** Enter results with species reference intervals (2026-12-10, Results)
 
   Technologists, pathologists, laboratory supervisors and administrators enter results on an ordered
@@ -548,6 +590,37 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Administrator dashboard (2026-12-11, Dashboard)
+
+  The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on
+  are running. As needing you now: scheduled jobs whose last run failed, with the oldest last success
+  among them; email notices that failed, with those waiting to be retried beside them; and
+  announcements showing now. The first two open the Scheduled jobs page, which shows the same counts,
+  and the third opens Announcements filtered to Showing. As at risk: the scheduler's state in words
+  with its time: running, not started since a given time, or never run. An administrator chooses
+  the other roles' dashboards as anyone with several roles does. The Administrator dashboard no
+  longer shows Recently added organizations.
+
+  <details><summary>Technical notes</summary>
+
+  The demonstration seed adds one failed email notice, marked with the error `DemonstrationFailure`.
+  An existing demonstration shows it after its next reset.
+
+  </details>
+
+- **Added:** Bench dashboard for technologists (2026-12-11, Dashboard)
+
+  The Technologist dashboard shows what to pick up next and where work is piling up. A Pathologist
+  sees the same until the Pathologist dashboard is built. Each section with open orders has a row:
+  its open orders as its worklist counts them, the oldest order's days since receipt, and the STAT,
+  overdue and due-today parts. The count opens the section's worklist, STAT opens it filtered to
+  STAT, and Overdue and Due today open Turnaround for that section. Rows with STAT orders come first,
+  then the oldest. A retired section keeps its row, marked retired, until its open orders are done.
+  A note says when a deadline is counted with a demonstration target or holiday. Sections with
+  nothing open fold into one line that opens Worklists. Specimens not
+  decided yet follows. On this dashboard the section rows take the place of the Turnaround by section
+  panel and of Recently added organizations.
+
 - **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 
   The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's
@@ -608,3 +681,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
+
+### Low impact
+
+- **Fixed:** The last possible date in a list's date filter (2026-12-11, Accessions)
+
+  A "Received to" of 31 December 9999 on the Accessions list no longer fails with an error. It keeps
+  every accession received up to then, as any other date does. The Specimens list's date filters
+  work the same way.

@@ -138,3 +138,15 @@ def receive(cs, clinic, today):
         )
 
     return run
+
+
+@pytest.fixture
+def seed_without_dashboards(monkeypatch):
+    """The demonstration seed as earlier items wrote their tests against it: without the
+    dashboards item's examples (accessions.dashboard.seed), which tests/test_dashboard_figures.py
+    and accessions/tests/test_dashboard_seed.py cover."""
+    from core import seeding
+
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "accessions.dashboard")
+    )

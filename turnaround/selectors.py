@@ -79,6 +79,13 @@ def _with_deadlines(rows):
     )
 
 
+def with_due_days(rows):
+    """Open orders (accessions.order_selectors.open_orders) with `target_days` and `due_day`, as
+    the Turnaround list reads them: for the bench dashboard's section rows (turnaround.dashboard).
+    Checks no role; the caller has."""
+    return _with_deadlines(rows)
+
+
 def _uncancelled():
     return OrderedTest.objects.exclude(status=OrderStatus.CANCELLED).exclude(
         accession__status=Status.CANCELLED
