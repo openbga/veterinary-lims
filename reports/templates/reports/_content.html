@@ -1,9 +1,11 @@
 {% load ui %}{% comment %}
 A version's frozen copy as it reads on a page, in the PDF's order: the laboratory, the accession,
-the submitter and the owner, the collection premises, the animals, the specimens, the rejected
-specimens, the deviation statements, each specimen's tests (a reviewed one with each line's value,
-unit, reference interval, flag and note, its comment and who reviewed it; a pending or cancelled
-one named) and the tests pending. Context: report (reports.display.shown of the copy), id_prefix
+the submitter and the owner, the collection premises, the animals, the specimens (a derived one
+under its parent, with what it was made from), the rejected specimens, the deviation statements,
+each specimen's tests (a derived specimen's with its received specimen's deviation statement; each
+test with the panel it was ordered from; a reviewed one with each line's value, unit, reference
+interval, flag and note, its comment and who reviewed it; a pending or cancelled one named) and
+the tests pending. Context: report (reports.display.shown of the copy), id_prefix
 (heading ids, unique on the page). Values, limits and numbers from the demonstration seed are
 marked.
 {% endcomment %}
@@ -55,7 +57,7 @@ marked.
     <thead><tr><th scope="col">Specimen</th><th scope="col">Animal</th><th scope="col">Type</th><th scope="col">Collected</th><th scope="col">Received</th><th scope="col">Decision on receipt</th></tr></thead>
     <tbody>
       {% for specimen in report.specimens %}
-      <tr><th scope="row"><span class="vr-id">{{ specimen.code }}</span></th><td>{{ specimen.animal_name }}</td><td>{{ specimen.type }}</td><td class="vr-nowrap">{{ specimen.collected_on }}</td><td class="vr-nowrap">{{ specimen.received }}</td><td>{{ specimen.decision_label }}{% if specimen.rejection_reason %}: {{ specimen.rejection_reason }}{% endif %}</td></tr>
+      <tr><th scope="row"><span class="vr-id">{{ specimen.code }}</span></th><td>{{ specimen.animal_name }}</td><td>{{ specimen.type }}</td><td class="vr-nowrap">{{ specimen.collected_on }}</td><td class="vr-nowrap">{{ specimen.received_shown }}</td><td>{% if specimen.made_from %}{{ specimen.made_from }}{% else %}{{ specimen.decision_label }}{% if specimen.rejection_reason %}: {{ specimen.rejection_reason }}{% endif %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>
@@ -76,11 +78,13 @@ marked.
   <h2 class="h6" id="{{ id_prefix }}-results-heading">Results</h2>
   {% if not report.has_tests %}<p class="vr-muted mb-0">No tests were ordered.</p>{% endif %}
   {% for specimen in report.specimens %}{% if specimen.tests %}
-  <h3 class="h6 mt-3">Specimen <span class="vr-id">{{ specimen.code }}</span> <span class="vr-muted">· {{ specimen.type }} · {{ specimen.animal_name }}</span></h3>
+  <h3 class="h6 mt-3">Specimen <span class="vr-id">{{ specimen.code }}</span> <span class="vr-muted">· {{ specimen.type }} · {{ specimen.animal_name }}{% if specimen.derived %} · {{ specimen.derived }} of {{ specimen.parent }}{% endif %}</span></h3>
+  {% if specimen.received_deviation %}<p class="mb-2">{{ specimen.received_deviation|linebreaksbr }}</p>{% endif %}
   {% for test in specimen.tests %}
   <div class="mb-3">
     <p class="mb-1"><strong>{{ test.name }}</strong> <span class="vr-id vr-muted">{{ test.code }}</span>
       {% if test.state == "reviewed" %}{% status label="Reviewed" tone="success" plain=True %}{% elif test.state == "pending" %}{% status label="Pending" tone="hold" plain=True %}{% else %}{% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</p>
+    {% if test.panel_shown %}<p class="vr-muted small mb-1">{{ test.panel_shown }}</p>{% endif %}
     {% if test.state == "reviewed" %}
     <div class="vr-table-wrap"><table class="table vr-table mb-1" aria-label="{{ test.name }} ({{ test.code }}) on {{ specimen.code }}">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Unit</th><th scope="col">Reference interval</th><th scope="col">Flag</th></tr></thead>

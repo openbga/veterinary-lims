@@ -8,6 +8,12 @@ its collection and receipt dates and its receipt decision (a rejected specimen w
 accepted one with a deviation with the statement for the report), and each ordered test on it:
 reviewed (its lines with their values, units, reference intervals and flags as saved, its comment,
 and who reviewed it and when), pending (not reviewed yet: only named), or cancelled (only named).
+Specimens are listed as accessions.specimen_selectors.specimens_with_lineage gives them: each
+received specimen followed by the specimens made from it, a derived one (an aliquot, block,
+slide...) with what it is, the specimen it was made from, the day it was made and, when its
+received specimen was accepted with a deviation, that statement, which its results may be affected
+by. A test ordered from a panel names the panel as the order shows it (its code and name as the
+panel's revision froze them).
 Values of a test not yet reviewed are never copied. The caller holds the accession (the release,
 FOR UPDATE, so that every writer of its specimens, orders, results and reviews waits: they take
 the accession's row first) or reads it in one snapshot (a page, core.concurrency.one_reading).
@@ -32,7 +38,7 @@ from accessions.models import Accession
 from accessions.order_models import OrderStatus
 from accessions.selectors import accession_subjects, collection_premises, with_parties
 from accessions.specimen_models import Decision
-from accessions.specimen_selectors import accession_specimens
+from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
 from results import display
 from results.models import OrderComment
@@ -125,10 +131,28 @@ def _animals(accession):
 
 
 def specimen_rows(accession):
-    """The accession's specimens in the order a report lists them. Derived specimens
-    (accessions.specimen_selectors.specimens_with_lineage) will give this order with each one's
-    lineage; until then a specimen is listed in its place on the accession."""
-    return list(accession_specimens(accession))
+    """The accession's specimens in the order a report lists them, each with its lineage
+    (accessions.specimen_selectors.specimens_with_lineage): a received specimen, then every
+    specimen made from it, each under its parent."""
+    return specimens_with_lineage(accession)
+
+
+def _lineage(row):
+    """What a copy adds for a derived specimen (none for a received one): what it is, the
+    specimen it was made from, the day it was made, and its received specimen with that
+    specimen's deviation statement (its results may be affected by it), or ""."""
+    if row.parent is None:
+        return {}
+    specimen, received = row.specimen, row.received
+    return {
+        "derived": specimen.get_kind_display(),
+        "parent": row.parent.display_code,
+        "made_on": specimen.made_on.isoformat() if specimen.made_on else "",
+        "received": received.display_code,
+        "received_statement": (
+            received.report_statement if received.decision == Decision.DEVIATION else ""
+        ),
+    }
 
 
 def _line(line):
@@ -200,6 +224,8 @@ def read_accession(accession_id):
             "name": order.test_name,
             "state": state,
         }
+        if order.panel_revision_id is not None:  # as the order shows the panel it came from
+            test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
             test.update(
                 {
@@ -213,14 +239,15 @@ def read_accession(accession_id):
         reported.append((order.pk, state, review.pk if review is not None else None))
 
     specimens = []
-    for specimen in specimen_rows(accession):
+    for row in specimen_rows(accession):
+        specimen = row.specimen
         entry = {
-            "code": specimen.code,
+            "code": specimen.display_code,
             "animal": specimen.subject.sequence,
             "type": specimen.specimen_type.name,
             "collected_on": specimen.collection_date.isoformat(),
             "received_at": instant(accession.received_at),
-            # A derived specimen (a later item) has no receipt decision of its own: "".
+            # A derived specimen has no receipt decision of its own: "".
             "decision": specimen.decision or "",
             "decision_label": specimen.get_decision_display() if specimen.decision else "",
             "statement": specimen.report_statement
@@ -230,6 +257,7 @@ def read_accession(accession_id):
                 specimen.rejection_reason.label if specimen.decision == Decision.REJECTED else ""
             ),
             "tests": by_specimen.get(specimen.pk, []),
+            **_lineage(row),
         }
         specimens.append(entry)
 

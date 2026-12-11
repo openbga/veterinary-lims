@@ -28,6 +28,33 @@ def animal_name(animal):
     return " ".join(part for part in (animal["number"], animal["name"]) if part)
 
 
+def made_from(specimen):
+    """What a derived specimen of the copy is and what it was made from (`Aliquot of
+    26-000123-1, made 2026-12-09`); "" for a received specimen."""
+    if not specimen.get("derived"):
+        return ""
+    text = f"{specimen['derived']} of {specimen['parent']}"
+    return f"{text}, made {specimen['made_on']}" if specimen.get("made_on") else text
+
+
+def received_deviation(specimen):
+    """The deviation statement of a derived specimen's received specimen, as its results print
+    it; "" when that specimen was accepted without one."""
+    if not specimen.get("received_statement"):
+        return ""
+    return (
+        f"Made from {specimen['received']}, accepted with a deviation: "
+        f"{specimen['received_statement']}"
+    )
+
+
+def panel_of(test):
+    """The panel a test of the copy was ordered from, as the order shows it; "" for none."""
+    if not test.get("panel"):
+        return ""
+    return f"Panel: {test['panel_name']} ({test['panel']})"
+
+
 def tests_in(content, state):
     """(specimen code, test) of every test of the copy in `state`, in the report's order."""
     return [
@@ -64,12 +91,21 @@ def shown(content):
         tests = []
         for test in specimen["tests"]:
             lines = [{**line, "shown": _value(line)} for line in test.get("lines", [])]
-            tests.append({**test, "lines": lines, "reviewed": moment(test.get("reviewed_at"))})
+            tests.append(
+                {
+                    **test,
+                    "lines": lines,
+                    "reviewed": moment(test.get("reviewed_at")),
+                    "panel_shown": panel_of(test),
+                }
+            )
         specimens.append(
             {
                 **specimen,
                 "animal_name": animal_name(animals.get(specimen["animal"])),
-                "received": moment(specimen["received_at"]),
+                "received_shown": moment(specimen["received_at"]),
+                "made_from": made_from(specimen),
+                "received_deviation": received_deviation(specimen),
                 "tests": tests,
             }
         )

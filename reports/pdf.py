@@ -15,8 +15,10 @@ name and address; the version (preliminary or final, its number, when and by who
 released, and the versions it replaces); the accession; the submitter and the owner; the
 collection premises with its premises identification number and location identifier; the animals
 with their species, breed, sex and age at collection; the specimens with their collection and
-receipt dates and receipt decisions; the rejected specimens with their reasons; the deviation
-statements; each specimen's tests: a reviewed one with each line's value, unit, reference
+receipt dates and receipt decisions, a derived one under its parent with what it was made from;
+the rejected specimens with their reasons; the deviation statements; each specimen's tests (a
+derived specimen's under its identifier with its received specimen's deviation statement, each
+test with the panel it was ordered from): a reviewed one with each line's value, unit, reference
 interval, flag and note, its comment and who reviewed it and when, a pending one named as
 pending, a cancelled one named as cancelled; and the tests still pending, for a preliminary
 version. A value, an interval or a flag from the demonstration seed is marked as such.
@@ -53,7 +55,10 @@ from .display import (
     NUMBERS_DEMO,
     VALUE_DEMO,
     animal_name,
+    made_from,
     moment,
+    panel_of,
+    received_deviation,
     replaces_text,
     tests_in,
 )
@@ -319,7 +324,7 @@ def _story(content, release, styles, width):
                     specimen["type"],
                     specimen["collected_on"],
                     moment(specimen["received_at"]),
-                    specimen["decision_label"],
+                    made_from(specimen) or specimen["decision_label"],
                 )
                 for specimen in content["specimens"]
             ],
@@ -357,12 +362,12 @@ def _story(content, release, styles, width):
         if not specimen["tests"]:
             continue
         animal = animal_name(animals.get(specimen["animal"]))
-        story.append(
-            Paragraph(
-                markup(f"Specimen {specimen['code']} · {specimen['type']} · {animal}"),
-                styles["h3"],
-            )
-        )
+        heading = f"Specimen {specimen['code']} · {specimen['type']} · {animal}"
+        if specimen.get("derived"):
+            heading = f"{heading} · {specimen['derived']} of {specimen['parent']}"
+        story.append(Paragraph(markup(heading), styles["h3"]))
+        if specimen.get("received_statement"):
+            story.append(Paragraph(markup(received_deviation(specimen)), styles["body"]))
         for test in specimen["tests"]:
             story.extend(_test(test, styles, width))
 
@@ -404,9 +409,12 @@ def _story(content, release, styles, width):
 
 
 def _test(test, styles, width):
-    title = Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])
+    title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
+    if test.get("panel"):
+        title.append(Paragraph(markup(panel_of(test)), styles["small"]))
     if test["state"] != "reviewed":
-        return [KeepTogether([title, Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])])]
+        state = Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])
+        return [KeepTogether([*title, state])]
     rows = [("Line", "Result", "Unit", "Reference interval", "Flag")]
     notes = []
     for line in test["lines"]:
@@ -425,7 +433,7 @@ def _test(test, styles, width):
         if line.get("note"):
             notes.append(f"{line['name']}: {line['note']}")
     parts = [
-        title,
+        *title,
         _table(rows, [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)], styles),
     ]
     for note in notes:
@@ -438,7 +446,8 @@ def _test(test, styles, width):
             styles["small"],
         )
     )
-    return [KeepTogether(parts[:2]), *parts[2:]]
+    held = len(title) + 1  # the title, the panel it came from and the table, kept together
+    return [KeepTogether(parts[:held]), *parts[held:]]
 
 
 def _page_canvas(content, release):
