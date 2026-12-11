@@ -47,7 +47,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Client services and Technologist dashboards have their own figures; a Pathologist sees the Technologist one. The other roles show announcements, Recently added organizations and Turnaround by section.",
+    "Client services, Technologist and Administrator have their own figures; a Pathologist sees the Technologist ones. Other roles see announcements and the two panels.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -175,9 +175,37 @@
       ]
     },
     {
+      "title": "Administrator dashboard",
+      "paragraphs": [
+        "Whether the scheduled jobs and the email the laboratory relies on are running. No performance figures. Each count is the Scheduled jobs page's own; only administrators see these figures."
+      ],
+      "items": [
+        {
+          "label": "Scheduled jobs that failed",
+          "description": "Scheduled jobs whose last run failed, with the oldest last success among them. Opens Scheduled jobs."
+        },
+        {
+          "label": "Email notices that failed",
+          "description": "Email notices with status Failed: every attempt to send them failed. Opens Scheduled jobs, whose Failed count is the same."
+        },
+        {
+          "label": "Waiting to be retried",
+          "description": "Shown beside Email notices that failed: notices that failed an attempt and will be tried again, the page's to retry count."
+        },
+        {
+          "label": "Announcements showing now",
+          "description": "Announcements started and not ended or withdrawn. Opens Announcements filtered to Showing."
+        },
+        {
+          "label": "Scheduler",
+          "description": "Under At risk: whether the scheduled jobs run, as the Scheduled jobs page works it out, in words with its time: running and when the last run started, not started since a given time, or never run on this deployment."
+        }
+      ]
+    },
+    {
       "title": "Dashboards not yet built",
       "paragraphs": [
-        "Laboratory supervisor, Administrator and Billing dashboards show the announcements, Recently added organizations and Turnaround by section until their own items are built."
+        "Laboratory supervisor and Billing dashboards show the announcements, Recently added organizations and Turnaround by section until their own items are built."
       ]
     },
     {
@@ -250,6 +278,10 @@
     "turnaround/selectors.py",
     "turnaround/templates/turnaround/_dashboard.html",
     "accessions/dashboard/sections.py",
-    "turnaround/dashboard.py"
+    "turnaround/dashboard.py",
+    "jobs/dashboard.py",
+    "jobs/selectors.py",
+    "core/dashboard.py",
+    "core/announcement_views.py"
   ]
 }

@@ -143,7 +143,7 @@ def test_the_contact_figure_is_on_the_client_services_dashboard_only(client, sta
         expected = [NO_CONTACT] if role == "client_services" else []
         assert [label for label in labels(response) if label == NO_CONTACT] == expected, role
         # Every role until its own dashboard item is built; the built ones moved it.
-        built = role in ("technologist", "pathologist")
+        built = role in ("technologist", "pathologist", "admin")
         assert (response.context["recent_clients"] is None) == built, role
 
 

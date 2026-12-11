@@ -18,6 +18,7 @@ from . import announcements as service
 from .announcement_forms import AnnouncementFilterForm, AnnouncementForm
 from .concurrency import protect_form
 from .grids import GridRequest, active_filters, shown
+from .lists import ListQuery
 from .models import Announcement, AuditEvent
 
 COLUMNS = {
@@ -38,6 +39,28 @@ def _rows(page_obj):
     return page_obj
 
 
+def _refine(queryset, filters):
+    if filters["q"]:
+        queryset = queryset.filter(
+            Q(title__icontains=filters["q"]) | Q(body__icontains=filters["q"])
+        )
+    if filters["state"]:
+        queryset = queryset.filter(state=filters["state"])
+    if filters["audience"]:
+        queryset = queryset.filter(**{service.AUDIENCES[filters["audience"]][0]: True})
+    return queryset
+
+
+# The Announcements list's rows and filters, which the Administrator dashboard's figure counts
+# (core.dashboard). Each row's state (showing, scheduled, ended, withdrawn) is worked out now.
+ANNOUNCEMENT_LIST = ListQuery(
+    rows=lambda user: service.with_state(Announcement.objects.all(), timezone.now()),
+    form_class=AnnouncementFilterForm,
+    refine=_refine,
+    roles=service.ANNOUNCEMENT_ROLES,
+)
+
+
 @login_required
 def announcement_list(request):
     require_role(request.user, *service.ANNOUNCEMENT_ROLES)
@@ -48,17 +71,9 @@ def announcement_list(request):
     data = request.GET.copy()
     data["sort"] = grid.sort
     form = AnnouncementFilterForm(data)
-    queryset = service.with_state(Announcement.objects.all(), timezone.now())
+    queryset = ANNOUNCEMENT_LIST.rows(request.user)
     if form.is_valid():
-        filters = form.cleaned_data
-        if filters["q"]:
-            queryset = queryset.filter(
-                Q(title__icontains=filters["q"]) | Q(body__icontains=filters["q"])
-            )
-        if filters["state"]:
-            queryset = queryset.filter(state=filters["state"])
-        if filters["audience"]:
-            queryset = queryset.filter(**{service.AUDIENCES[filters["audience"]][0]: True})
+        queryset = _refine(queryset, form.cleaned_data)
         chips = active_filters(request, form)
         shown(request, grid)  # applied with valid filters: this page size and sort may be saved
     else:

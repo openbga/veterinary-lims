@@ -184,3 +184,12 @@ def test_the_bench_dashboard_on_the_seed(client, seeded):
     assert len(sections["rows"]) >= 2
     assert any(row["stat"] for row in sections["rows"])
     assert sections["rows"][0]["stat"]  # STAT first
+
+
+def test_the_administrator_dashboard_on_the_seed(client, seeded):
+    """The seed has one failed email notice."""
+    client.force_login(User.objects.get(username="demo_admin"))
+    response = client.get(reverse("dashboard"))
+    assert response.context["dashboard"].key == "admin"
+    figures = {f["key"]: f for f in response.context["figures"]}
+    assert figures["jobs.notices_failed"]["count"] == 1

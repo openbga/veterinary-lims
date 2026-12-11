@@ -470,6 +470,9 @@ Technologists start from their dashboard's section rows: the section with STAT o
 then the one whose oldest order has waited longest. The count opens that section's worklist;
 STAT, Overdue and Due today open the same orders filtered.
 
+Administrators start from whether the laboratory's jobs and email are running: failed jobs and
+notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.

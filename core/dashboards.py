@@ -88,6 +88,7 @@ class Dashboard:
 # The roles whose own dashboard item is built, and what it moved off their page. A Pathologist
 # sees the Technologist dashboard until the Pathologist dashboard is built.
 _BUILT = {
+    "admin": {"recent_organizations": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
 }
