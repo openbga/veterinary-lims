@@ -740,9 +740,10 @@ class AccessionFilter(SearchFilter):
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)
 
     def __init__(self, *args, **kwargs):
+        # The later apps' filters as the installed ones registered them (accessions.registry),
+        # before the form copies and styles its fields.
+        self.base_fields = LIST_FILTERS.form_fields(type(self).base_fields)
         super().__init__(*args, **kwargs)
-        for name in LIST_FILTERS.switched_off():  # a later app's filter, while it is off
-            self.fields.pop(name, None)
 
 
 # Filters of the Accessions list that apps below this one add (reports: Reviewed, not yet

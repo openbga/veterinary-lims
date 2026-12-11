@@ -90,7 +90,8 @@ def narrow_deviations(params, *, wording, app):
     list filters too (a later app's, which it registered on the list: register_list_filter),
     while the app named `app` is installed; `wording` says what they keep, after "on accessions
     that are not cancelled and" in the figure's definition."""
-    DEVIATION_FILTERS.register(app, (dict(params), wording), app=app)
+    key = (tuple(sorted(params.items())), wording)  # each narrowing once, all of them applied
+    DEVIATION_FILTERS.register(key, (dict(params), wording), app=app)
 
 
 def _deviations(today):

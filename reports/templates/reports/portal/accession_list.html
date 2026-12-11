@@ -1,0 +1,48 @@
+{% extends "layouts/portal.html" %}
+{% load ui %}
+{% comment %}
+The client portal's reports: the accessions this portal account may see (reports.portal), newest
+received first, each with its number, received, your reference, animals, status and its current
+report version, which opens in one tap (an attachment a phone opens in its viewer). Context
+(core.lists.list_response, reports.portal_views.accession_list): page_obj (Accession with
+listed_subjects and report_pk, report_code, report_kind of its latest version), filter_form, q,
+sort, active_filters and the toolbar context; has_access (the account has an access in force).
+{% endcomment %}
+{% block page_intro %}<p class="vr-page-intro">The submissions the laboratory received from your organization, and the reports it released for them.</p>{% endblock %}
+{% block content %}
+{% if not has_access %}
+{% notice tone="info" label="No access" heading="The laboratory has not given this account access to any work" %}Ask the laboratory to give this account access to your organization's submissions.{% endnotice %}
+{% else %}
+{% panel title="Reports" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter reports" grid="portal.reports" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="accessions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No accessions are hidden by an invalid filter." no_results_title="No accessions match these filters" empty_title="No submissions yet" empty_body="Accessions the laboratory receives from your organization are listed here, with their reports once released." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="portal.reports" data-vr-grid-version="1" aria-label="Accessions and their reports">
+      <thead>
+        <tr>
+          {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
+          {% sort_header label="Received" asc="received" desc="-received" col="received" %}
+          {% sort_header label="Your reference" asc="reference" desc="-reference" col="reference" %}
+          <th scope="col" data-vr-col="animals" data-vr-col-label="Animals">Animals</th>
+          {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+          <th scope="col" data-vr-col="report" data-vr-col-label="Report">Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for accession in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'portal_reports:accession' accession.pk %}">{{ accession.number }}</a></th>
+          <td class="vr-nowrap"><time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d" }}</time></td>
+          <td>{{ accession.client_reference|default:"—" }}</td>
+          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+          <td>{% include "accessions/_status.html" with plain=True %}</td>
+          <td>{% if accession.report_pk %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' accession.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ accession.report_code }}</span><span class="visually-hidden"> ({% if accession.report_kind == "final" %}final{% else %}preliminary{% endif %} report, PDF)</span></a>{% else %}<span class="vr-muted">Not released yet</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endif %}
+{% endblock %}

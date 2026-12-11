@@ -36,6 +36,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Reports in the client portal (2026-12-11, Reports)
+
+  Client portal accounts have a Reports page: the submissions the laboratory received from their
+  organization that the account may see (all of them with access to the whole organization, or those
+  sent from the sites its access lists), newest first, each with its number, the client's reference,
+  the animals, the date received and its status, and its current report version, which opens in one
+  tap. Each submission's page lists every released version, the current one first and the others
+  marked as replaced. Only released reports are shown and no result appears on these pages. Another
+  organization's submission, version or file answers as not found, and an account with no access in
+  force sees none. Each report opened in the portal is recorded as an access record.
+
 - **Added:** Trace derived specimens and order tests on them (2026-12-11, Accessions)
 
   Open a specimen and choose **Add derived specimen** to record an aliquot, tissue cassette, block,
@@ -731,6 +742,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   with the busiest section, and its STAT, Overdue and Due today parts sit at the end of the row. The
   groups now run the full width of the page, one under another. The figures, their counts and the
   lists they open are unchanged.
+
+- **Added:** The client portal home shows new reports and work at the laboratory (2026-12-11, Home)
+
+  Above the organization's details, the client portal home now answers what is new from the laboratory
+  and what is still there. New reports counts the submissions whose current report was released in
+  the last 30 days and not opened by the account; At the laboratory counts those neither cancelled
+  nor final, with the part that is preliminary and the date the oldest was received. Each
+  count is one row and one tap to the Reports list, which gains a Show filter for it. Both count only
+  what the account may see (its organization's work, or the work sent from its sites); an account
+  with no access in force reads that the laboratory has not given it access to any work. No animal
+  name, owner name or result is shown on the home page.
 
 - **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 

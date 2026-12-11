@@ -550,12 +550,23 @@ Reviewed, not yet released** finds accessions with a reviewed test no version re
 
 ## What a portal account sees
 
-A portal account signs in at the same page and lands on the portal home. It shows the
+A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
+at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
+and not opened by the account) and what is **at the laboratory** (neither cancelled nor final, with
+the part that is preliminary); each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
 contacts who serve the whole organization. Staff-only notes and site instructions are never
 shown. The portal has a top navigation bar and no sidebar.
+
+**Reports** lists the submissions the laboratory received from the organization that the account may
+see (all of them with access to the whole organization, or those sent from its sites), newest
+first, each with its number, your reference, the animals, the date received, its status and its
+current report, which opens in one tap. Search by your reference, the accession number or an
+animal. Tap an accession to see every released version, the current one first and the others
+marked as replaced. Only released reports are shown, and results are read in the report. Each report
+opened is recorded by the laboratory. An account with no access in force sees no submission.
 
 ## Announcements
 
@@ -706,13 +717,7 @@ Built: see [Release a report](#release-a-report).
 
 #### 9. Find and read a report
 
-**Planned** ([Reports in the client portal](roadmap.md#reports-in-the-client-portal)).
-
-1. Open **Reports**. Each accession is a row with its number, your reference, the animals, the date
-   received and its status.
-2. Search by your reference, the accession number or the animal's name.
-3. Tap an accession, then the current report version to open its PDF. Earlier versions are listed
-   below it, marked as replaced.
+Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 

@@ -63,3 +63,11 @@ def seed_before_reports(monkeypatch):
     takes the reports tables down with it). They seed without the reports example
     (reports.seed); the reports app and its pages stay installed."""
     monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)
+
+
+@pytest.fixture
+def seed_before_portal(monkeypatch):
+    """Rule 26: tests written for the seed before the client portal's reports count the report
+    versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
+    which releases one more; its pages stay installed."""
+    monkeypatch.setattr("reports.seed._dairy", lambda ctx, accounts: None)

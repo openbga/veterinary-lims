@@ -13,12 +13,17 @@ report version exists:
   released by the supervisor, naming R1 as the version it replaces. Neither test is one the
   earlier seeds order, so their examples read as they did.
 
+- the dairy farm's own submission from its NORTH premises, received three days before the seed
+  runs: a cow's serum and feces accepted, a BVDV PCR (reviewed) and a fecal flotation (still to
+  do), with the preliminary report R1. The farm's portal account, narrowed to NORTH, sees it as a
+  new report and as work at the laboratory with a preliminary report.
+
 The practice's first accession is left as the earlier seeds leave it: its chemistry profile is
 reviewed and no version reports it, so the Accessions list's filter Reviewed, not yet released
 shows it, and its heartworm antigen still waits for review.
 
 Every value is invented and saved as a demonstration value: each page and each PDF that prints
-one says so. The example stands or falls whole in its own savepoint: one whose organization or
+one says so. Each example stands or falls whole in its own savepoint: one whose organization or
 animal is missing, whose test or unit reads otherwise, or which the laboratory's configuration
 refuses at any step is left out and counted. The accession is received in the past, whatever the
 hour and the zone, and nothing is dated in the future.
@@ -179,8 +184,54 @@ def _recheck(ctx, accounts):
     return accession
 
 
+BVDV = {
+    "BVDV": ("choice", "ND"),
+    "BVDV-NOTE": ("Demonstration seed: no BVDV RNA detected in this sample.", None),
+}
+
+
+def _dairy(ctx, accounts):
+    """The dairy farm's own submission from its NORTH premises, three days before the seed runs:
+    a cow's serum (BVDV PCR, reviewed) and feces (a fecal flotation still to do), with R1
+    preliminary. The farm's portal account, narrowed to NORTH, sees it with a new report and
+    work at the laboratory."""
+    from animals.models import AnimalIdentifier
+
+    client = (ctx.created.get("clients") or {}).get("EXDAIRY")
+    if client is None:
+        raise _LeftOut
+    site = ClientSite.objects.filter(
+        client=client, code="NORTH", kind=ClientSite.Kind.PREMISES, is_active=True
+    ).first()
+    held = AnimalIdentifier.objects.filter(
+        animal__client=client, value="840 003 123 456 701", is_active=True
+    ).first()
+    if site is None or held is None:
+        raise _LeftOut
+    received = timezone.now().replace(second=0, microsecond=0) - datetime.timedelta(days=3)
+    accession = receive_accession(
+        actor=accounts[DESK],
+        submitter_id=client.pk,
+        submitter_site=site,
+        client_reference="DF-0912",
+        purpose="diagnostic",
+        collected_on=laboratory_date(received),
+        received_at=received,
+        route="courier",
+        history="Screening before the cow joins the milking herd.",
+        animals=[held.animal],
+    )
+    serum = _specimen(accounts[ENTRANT], accession, "SERUM")
+    feces = _specimen(accounts[ENTRANT], accession, "FECES")
+    pcr = _order(accounts[DESK], serum, "BVDV-PCR")
+    _order(accounts[DESK], feces, "FEC-FLOT")  # still to do: the report is preliminary
+    _finish(pcr, BVDV, accounts[ENTRANT], accounts[PATHOLOGIST])
+    _release(accounts[PATHOLOGIST], accession)  # R1, preliminary
+    return accession
+
+
 def seed_records(ctx):
-    """The report example, in its own savepoint. Returns how many examples were left out."""
+    """The report examples, each in its own savepoint. Returns how many were left out."""
     if not ctx.created.get("clients") or not ctx.created.get("accessions"):
         return 0
     if ReportVersion.objects.exists() or not Review.objects.exists():
@@ -189,17 +240,20 @@ def seed_records(ctx):
     accounts = {account.username: account for account in User.objects.filter(username__in=names)}
     if len(accounts) < len(names):
         return 0
-    try:
-        with transaction.atomic():
-            _recheck(ctx, accounts)
-    except _LeftOut, ValidationError, PermissionDenied:
-        if ctx.stdout is not None:
-            ctx.stdout.write(
-                "Left out 1 example report whose organization, animal or test is missing, or "
-                "which the laboratory's configuration refuses; it is left out whole."
-            )
-        return 1
-    return 0
+    left_out = 0
+    for example in (_recheck, _dairy):
+        try:
+            with transaction.atomic():
+                example(ctx, accounts)
+        except _LeftOut, ValidationError, PermissionDenied:
+            left_out += 1
+    if left_out and ctx.stdout is not None:
+        ctx.stdout.write(
+            f"Left out {left_out} example report{'s' if left_out != 1 else ''} whose "
+            "organization, animal or test is missing, or which the laboratory's configuration "
+            "refuses; each is left out whole."
+        )
+    return left_out
 
 
 def seed_setup(ctx):
