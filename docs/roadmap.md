@@ -76,6 +76,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Dashboards by role | One dashboard for each role. A person with several roles chooses one under the title; each choice has its own address and the last one is kept. Each app declares its figures once, with the list each opens. A count, its parts and its oldest date come from one query and equal what the list shows. A figure is counted only for people who may open its list. The Client services dashboard shows specimens not decided yet, accessions with no specimen, organizations without an active contact, deviations without client consultation and accessions received today. A Specimens list under Accessioning filters received specimens by decision, dates, client consultation and rejection reason. The Accessions list finds accessions with no specimen. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3 |
 | Bench dashboard for technologists | The Technologist dashboard, which a Pathologist also sees. Each section with open orders has a row. It counts the orders as its worklist does, with the oldest order's days since receipt. Its STAT, overdue and due-today parts each open their list. Rows with STAT orders come first, then the oldest. A retired section keeps its row until its open orders are done. Sections with nothing open fold into one line that opens Worklists. Specimens not decided yet follows. The rows take the place of the Turnaround by section panel there |
 | Administrator dashboard | Whether the scheduled jobs and email the laboratory relies on are running. Scheduled jobs that failed, with the oldest last success, and email notices that failed, with those waiting to be retried. Both open the Scheduled jobs page, which shows the same counts. Announcements showing now open the Announcements list filtered to Showing. Under At risk, the scheduler's state in words with its time. No performance figures |
+| Independent review of results | Holders of the capability Can review and release results review complete orders. No role gives the capability; it is granted to a person or a role group. The review queue lists the orders the person may review, STAT first and then the longest waiting. The review page shows the animal, the values, flags, intervals, the comment and the history. The reviewer accepts the order, which locks its results, or returns it to the entrant with a reason. The server and the database refuse a reviewer who entered or changed any value of the order, also one who changed a value while the page was open. While an order is reviewed, what its results were judged against is not corrected. Each review records who and when. Returned results lists the orders returned to their entrants until they are complete again. Waiting for your review is on the dashboard of each holder of the capability, and Returned to you on the Technologist dashboard |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -137,29 +138,6 @@ Later widens the journey in the order the research found laboratories need it:
 - **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
   since specimens are decided before a section takes them; complaints and client feedback (a
   complaint log is being explored).
-
-### Independent review of results
-
-- **Delivers:** a review queue of complete orders for holders of the capability Can review and
-  release results. The reviewer sees the values, flags, intervals, comments and history, and either
-  accepts the order or returns it to the entrant with a reason. Each review records who and when.
-- **Rules:** someone who entered or changed any value of an order cannot review it, and the server
-  refuses it. A reviewed order is locked: its values change only through an amendment.
-- **Dashboard:** Waiting for your review (complete orders whose values the person neither
-  entered nor changed, with the STAT part and the oldest time marked complete) opens the review queue.
-  It is needing the person now on the dashboard of each holder of the capability, whatever the role.
-  Returned to you (orders returned to the person who entered them and not yet complete again, with the
-  oldest return) is on the Technologist dashboard.
-- **Basis:** ISO/IEC 17025:2017 §6.2.6 (personnel authorized for reviewing and authorizing results),
-  via the FDA and Vet-LIRN white paper (2022); NAHLN Quick User Guide (results are
-  messaged when "final and verified").
-- **Depends on:** Enter results with species reference intervals; Bench dashboard for technologists.
-- **Port from:** the rule that a reviewer is not the entrant in OpenBGA QM LIMS
-  `analytical/services.py` (the idea, not the code, which rests on manufacturing roles and PIN
-  signatures).
-- **Leaves out:** authorization by section or test (Staff authorization by section and test); the
-  password at review ([open decision](#open-decisions) 3); automatic verification, which is not
-  planned.
 
 ### Release preliminary and final reports
 
