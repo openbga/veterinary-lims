@@ -3,9 +3,10 @@
 {% comment %}
 One role's dashboard (core.views.dashboard, core.dashboards). Context: dashboard (the Dashboard
 shown), dashboard_choices (links to each of the person's dashboards, empty when they have one),
-figure_groups (each with key, title, empty, clear and its counted figures), figures (all of them),
-counted_at, turnaround (turnaround.selectors.section_deadlines) and recent_clients (None when this
-dashboard does not show Recently added organizations).
+figure_groups (each with key, title, empty, clear, its counted figures and the blocks drawn: a
+RowSet as the section table, a Panel full width, each run of other figures as headline tiles),
+figures (all of them), counted_at, turnaround (turnaround.selectors.section_deadlines) and
+recent_clients (None when this dashboard does not show Recently added organizations).
 {% endcomment %}
 {% block page_dateline %}{% include "includes/dateline.html" with counted_at=counted_at %}{% endblock %}
 {% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
@@ -19,18 +20,24 @@ dashboard does not show Recently added organizations).
       {% fill actions %}{% if forloop.first %}<button type="button" class="btn btn-link vr-btn-icon" data-bs-toggle="offcanvas" data-bs-target="#queue-definitions" aria-controls="queue-definitions" aria-expanded="false" title="Queue definitions" aria-label="Queue definitions">{% icon name="info-circle" %}</button>{% endif %}{% endfill %}
       <div class="vr-dashboard-queues">
         {% if group.clear %}<p class="vr-form-note vr-dashboard-clear" role="status">{% icon name="check-circle-fill" %}{{ group.empty }}</p>{% endif %}
-        <ul class="vr-queue-list" aria-label="{{ group.title }} figures">
-          {% for figure in group.figures %}
-          {% if figure.kind == "rows" %}
+        {% for block in group.blocks %}
+        {% if block.kind == "rows" %}{% with figure=block.figures.0 %}
+        <ul class="vr-queue-list vr-figure-table" aria-label="{{ figure.label }}">
           {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}
           {% if figure.notice %}<li class="vr-figure vr-figure-notice"><p class="vr-form-note" role="note">{% icon name="info-circle" %}{{ figure.notice }}</p></li>{% endif %}
-          {% for row in figure.rows %}{% include "core/_figure_row.html" with figure=row %}{% endfor %}
+          {% for row in figure.rows %}{% include "core/_figure_row.html" with figure=row bar_max=figure.max_count %}{% endfor %}
           {% for note in figure.notes %}<li class="vr-figure vr-figure-notice"><p class="vr-form-note" role="note">{% icon name="info-circle" %}{{ note }}</p></li>{% endfor %}
           {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>None</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
           {% endif %}
-          {% elif figure.kind == "panel" %}
+        </ul>
+        {% endwith %}{% elif block.kind == "panel" %}{% with figure=block.figures.0 %}
+        <ul class="vr-queue-list vr-figure-panels" aria-label="{{ figure.label }}">
           {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}<li class="vr-figure vr-figure-panel" data-figure="{{ figure.key }}">{{ figure.html }}</li>{% endif %}
-          {% elif figure.kind == "statement" %}
+        </ul>
+        {% endwith %}{% else %}
+        <ul class="vr-queue-list vr-figure-tiles" data-group="{{ group.key }}" aria-label="{{ group.title }} figures">
+          {% for figure in block.figures %}
+          {% if figure.kind == "statement" %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
             {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}">{% endif %}
               <span class="vr-queue-icon">{% if figure.failed or figure.alert %}{% icon name="exclamation-triangle" %}{% else %}{% icon name="check-circle-fill" %}{% endif %}</span>
@@ -44,6 +51,8 @@ dashboard does not show Recently added organizations).
           {% else %}{% include "core/_figure_row.html" %}{% endif %}
           {% endfor %}
         </ul>
+        {% endif %}
+        {% endfor %}
       </div>
     {% endpanel %}
     {% endfor %}

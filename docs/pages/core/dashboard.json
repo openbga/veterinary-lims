@@ -84,7 +84,7 @@
       "title": "Figures and groups",
       "paragraphs": [
         "A dashboard lists its figures in up to four groups, in this order: Needs you now, At risk, Received today, and How the laboratory is doing (for the managing roles, once their dashboards are built). A group with no figure for your dashboard is left out.",
-        "Each figure is one link: an icon, its name, a status line, and its count. The count is the number of rows in the list the link opens, with the same filters applied, counted when the page opened. A figure with work in it reads its status in words beside the icon, never by colour alone. A figure at zero reads None. A record can be counted in more than one figure.",
+        "Each figure is a tile and one link: an icon and its name, its count in large type, and a status line. The count is the number of rows in the list the link opens, with the same filters applied, counted when the page opened. A figure with work in it reads its status in words beside the icon, never by colour alone, and its tile has a coloured edge on the left; a figure at zero reads None and has no edge. A record can be counted in more than one figure. Tiles sit side by side on wide screens and one under another on a phone.",
         "A figure appears only for people who may open its list, and only when the area that owns it is installed. A figure whose count fails reads Could not be counted, shows a warning icon and no number, and the rest of the page still shows. Its link still opens the list."
       ],
       "items": [
@@ -150,7 +150,7 @@
       "items": [
         {
           "label": "Open orders by section",
-          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
+          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt and a bar that compares its open orders with the busiest section's. Its STAT, Overdue and Due today parts sit at the end of the row, or under the section's name on a phone. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
         },
         {
           "label": "STAT",

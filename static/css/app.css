@@ -144,6 +144,10 @@
   --vr-danger-text-rgb: 163, 38, 43;
   --vr-danger-bg: #f9e5e5;
   --vr-danger-border: #bf4448; /* the invalid field outline */
+  /* A figure tile's edge (section 12): the danger and warning pair is chosen to stay apart for
+     colour-blind readers (deutan ΔE ≥ 9.9 in both themes) and at 3:1 on every surface it meets. */
+  --vr-figure-edge-danger: var(--vr-danger-text);
+  --vr-figure-edge-warning: #c07a00;
   --vr-danger-solid: #a82a2e;
   --vr-on-danger: #fdf8f6;
   --vr-hold-text: #8d2c4f;
@@ -266,6 +270,8 @@
   --vr-danger-text-rgb: 246, 179, 178;
   --vr-danger-bg: #47242a;
   --vr-danger-border: #ec8486;
+  --vr-figure-edge-danger: #d84a52; /* a figure tile's edge; apart for colour-blind readers */
+  --vr-figure-edge-warning: #c29526;
   --vr-danger-solid: #ec8486;
   --vr-on-danger: #1d0f0b;
   --vr-hold-text: #f2b6c5;
@@ -600,6 +606,8 @@
     --vr-hold-bg: #fffefd;
     --vr-hold-border: #bc7689;
     --vr-danger-border: #8f1f18;
+    --vr-figure-edge-danger: #8f1f18;
+    --vr-figure-edge-warning: #6e4a0e;
     --vr-danger-solid: #8f1f18;
     --vr-on-danger: #ffffff;
     --vr-line-clients: #6c7aa6;
@@ -5091,17 +5099,6 @@ details.card:not([open]) > summary.card-header {
   align-items: start;
 }
 
-@container dashboard (min-width: 56rem) {
-  .vr-dashboard-panels {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .vr-dashboard-recent {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-  }
-}
-
 .vr-dashboard-panels > .card {
   min-width: 0;
 }
@@ -5264,6 +5261,201 @@ details.card:not([open]) > summary.card-header {
 .vr-figure-parts a strong {
   color: var(--vr-pen);
 }
+
+.vr-figure-parts a[data-zero],
+.vr-figure-parts a[data-zero] strong {
+  color: var(--vr-text-muted);
+  font-weight: var(--vr-font-weight-regular);
+}
+
+.vr-queue-link[data-tone="hold"] {
+  --vr-queue-ink: var(--vr-hold-text);
+  --vr-queue-tint: var(--vr-hold-bg);
+}
+
+/* Headline tiles (docs/ui-standards.md section 12): each figure of a group is one tile, its icon
+   and label, then the count large, then its status; the tile is one link, its parts their own
+   links beneath. A figure with work in it has an edge in its tone; one with none has no edge. */
+.vr-figure-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--vr-space-3);
+}
+
+.vr-figure-tiles + .vr-figure-table,
+.vr-figure-table + .vr-figure-tiles {
+  margin-top: var(--vr-space-4);
+}
+
+.vr-figure-tiles > .vr-figure {
+  --vr-figure-edge: transparent;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-surface-2);
+  box-shadow: inset var(--vr-space-1) 0 0 var(--vr-figure-edge);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="danger"]) {
+  --vr-figure-edge: var(--vr-figure-edge-danger);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="warning"]) {
+  --vr-figure-edge: var(--vr-figure-edge-warning);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="info"]) {
+  --vr-figure-edge: var(--vr-info-text);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="hold"]) {
+  --vr-figure-edge: var(--vr-hold-text);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="progress"]) {
+  --vr-figure-edge: var(--vr-progress-text);
+}
+
+.vr-queue-list.vr-figure-tiles li .vr-queue-link {
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon label"
+    "count count"
+    "status status";
+  align-content: start;
+  row-gap: var(--vr-space-1-5);
+  padding: var(--vr-space-3) var(--vr-space-3) var(--vr-space-2) var(--vr-space-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.vr-queue-list.vr-figure-tiles li .vr-queue-link:hover {
+  background: var(--vr-surface-hover);
+}
+
+.vr-figure-tiles .vr-queue-copy {
+  display: contents;
+}
+
+.vr-figure-tiles .vr-queue-icon {
+  grid-area: icon;
+}
+
+.vr-figure-tiles .vr-queue-copy > strong {
+  grid-area: label;
+  color: var(--vr-queue-ink);
+}
+
+.vr-figure-tiles .vr-queue-copy > small {
+  grid-area: status;
+}
+
+.vr-figure-tiles .vr-queue-count {
+  grid-area: count;
+  color: var(--vr-pen);
+  font-size: var(--vr-font-size-8);
+  line-height: var(--vr-line-height-tight);
+}
+
+.vr-figure-tiles[data-group="now"] .vr-queue-count {
+  font-size: var(--vr-font-size-9);
+}
+
+.vr-figure-tiles .vr-queue-chevron {
+  display: none;
+}
+
+.vr-figure-tiles .vr-figure-parts {
+  padding: 0 var(--vr-space-3) var(--vr-space-1) var(--vr-space-4);
+}
+
+/* The section table (section 12): one row per section with work, its name and open orders as
+   one link with a bar that repeats the count against the largest row, then its parts (STAT,
+   overdue, due today) as chips, each its own link. On a phone a row stacks its chips beneath. */
+.vr-figure-table {
+  display: grid;
+  gap: var(--vr-space-0-5);
+}
+
+.vr-figure-table > .vr-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  border-radius: var(--vr-radius-lg);
+}
+
+.vr-figure-table > .vr-figure:nth-child(odd) {
+  background: var(--vr-row-stripe);
+}
+
+.vr-queue-list.vr-figure-table li .vr-queue-link {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(var(--vr-space-8), var(--vr-space-12)) auto;
+  background: transparent;
+}
+
+.vr-queue-list.vr-figure-table li .vr-queue-link:hover {
+  background: var(--vr-row-hover);
+}
+
+.vr-figure-table .vr-queue-count {
+  color: var(--vr-pen);
+  font-size: var(--vr-font-size-5);
+  text-align: end;
+}
+
+.vr-figure-table .vr-figure-parts {
+  padding: 0 var(--vr-space-2) var(--vr-space-1);
+}
+
+.vr-figure-table .vr-figure-parts a {
+  padding: 0 var(--vr-space-2);
+}
+
+.vr-figure-table .vr-figure-parts a strong {
+  min-width: var(--vr-space-4);
+  text-align: end;
+}
+
+@container dashboard (min-width: 44rem) {
+  .vr-figure-table > .vr-figure:not(.vr-figure-folded, .vr-figure-notice) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .vr-figure-table .vr-figure-parts {
+    justify-content: end;
+    padding: 0 var(--vr-space-3) 0 0;
+  }
+}
+
+.vr-figure-bar {
+  width: 100%;
+  height: var(--vr-space-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--vr-radius-pill);
+  appearance: none;
+  background: var(--vr-surface-2);
+  color: var(--vr-queue-ink);
+}
+
+.vr-figure-bar::-webkit-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface-2);
+}
+
+.vr-figure-bar::-webkit-progress-value {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-queue-ink);
+}
+
+.vr-figure-bar::-moz-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-queue-ink);
+}
+
 
 /* Receipt outcomes on the supervisor dashboard: a comparison, the reasons, a twelve-month table
    and the rejected share drawn as one line from that table (one series: no legend). */
