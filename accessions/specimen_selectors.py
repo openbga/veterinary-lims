@@ -25,10 +25,10 @@ def _id(record):
 def received_specimens():
     """Specimens as received, each with its receipt decision: what the Specimens list shows and
     the receipt figures count. A derived specimen (an aliquot, block or slide made from one) is a
-    row of the same table with no receipt facts of its own and no decision (NULL): it is never
-    counted as "not decided yet", rejected or accepted here. Every reading of receipt decisions
-    starts from this."""
-    return Specimen.objects.filter(decision__isnull=False)
+    row of the same table with a parent and no receipt facts of its own (its decision is NULL,
+    the database's specimen_received_or_derived rule): it is never counted as "not decided yet",
+    rejected or accepted here. Every reading of receipt decisions starts from this."""
+    return Specimen.objects.filter(parent__isnull=True)
 
 
 def with_details(queryset):

@@ -210,12 +210,51 @@ def test_every_column_sorts(reader, specimens, sort):
     assert len(codes(reader.get(URL, {"sort": sort}))) == len(specimens)
 
 
-def test_the_list_is_received_specimens_only():
-    """The list starts from received_specimens: a specimen with no receipt decision (a derived
-    one, which the derived specimens item records with no decision) is never a row."""
-    sql = str(SPECIMEN_LIST.rows(None).query)
-    assert '"decision" IS NOT NULL' in sql
-    assert '"decision" IS NOT NULL' in str(received_specimens().query)
+def test_a_derived_specimen_is_in_no_receipt_figure_or_list(client, make_user, cs, specimens):
+    """Ruled (Q4): real derived rows (accessions.derived, migration 0030) have no receipt decision.
+    Deriving from an accepted specimen and from an unconsulted deviation changes no receipt
+    figure, adds no row to the Specimens list, and leaves Accessions with no specimen as it was."""
+    from accessions.derived import add_derived_specimen
+
+    client.force_login(make_user("derived-reader", "client_services"))
+
+    def figures():
+        response = client.get(reverse("dashboard"))
+        assert response.status_code == 200
+        return {
+            figure["key"]: (figure["count"], [part["count"] for part in figure["parts"]])
+            for figure in response.context["figures"]
+        }
+
+    def listed():
+        return codes(client.get(URL)), codes(client.get(URL, {"decision": "testable"}))
+
+    def bare_accessions():
+        response = client.get(reverse("accessions:list"), {"specimens": "none"})
+        return sorted(accession.number for accession in response.context["page_obj"])
+
+    before = (figures(), listed(), bare_accessions())
+    children = []
+    for name in ("accepted", "unconsulted"):
+        parent = specimens[name]
+        parent.refresh_from_db()
+        children.append(
+            add_derived_specimen(
+                actor=cs,
+                parent_id=parent.pk,
+                expected_revision=parent.revision,
+                specimen_type=parent.specimen_type_id,
+                type_shown=parent.specimen_type.name,
+                kind="aliquot",
+                made_on=laboratory_today(),
+            )
+        )
+    assert all(child.parent_id and child.decision is None for child in children)
+    assert (figures(), listed(), bare_accessions()) == before
+    for child in children:
+        assert codes(client.get(URL, {"q": child.code})) == []
+    assert received_specimens().filter(pk__in=[c.pk for c in children]).count() == 0
+    assert SPECIMEN_LIST.rows(None).filter(pk__in=[c.pk for c in children]).count() == 0
 
 
 def test_query_count_does_not_grow_with_rows(reader, add, specimens, django_assert_max_num_queries):

@@ -27,7 +27,7 @@ toolbar context (inline, more, more_open, active, placeholder).
       <tbody>
         {% for specimen in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}</a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a></th>
           <td><a class="vr-id" href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% if specimen.accession.status == "cancelled" %} {% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</td>
           <td><span class="vr-id">{{ specimen.subject.animal.number }}</span> {{ specimen.subject.animal.name }}</td>
           <td>{{ specimen.specimen_type.name }}</td>
