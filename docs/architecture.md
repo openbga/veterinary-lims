@@ -1092,9 +1092,11 @@ none of its own) and the comment's revisions it showed, compared under those loc
 again after a refusal says what changed from its own reading only (`review_views.from_reading`).
 Its form keeps the revision and the claim with what is typed when a session ends by a limit
 (`kept_revision`, `kept_claim`). While an order is reviewed, a correction of the accession or of a
-specimen that changes what its results were judged against (the collection day its specimen takes,
-the animal's copied species, breed, sex and age) is refused (`accessions.orders.reviewed_facts`,
-compared before and after the change under the accession's lock, which a review holds too).
+specimen is refused exactly when it would change an input of the order's judgement (the collection
+day its specimen takes, the animal's copied species, sex and breed, and its age on that day), worked
+out by result entry's own `results.intervals.order_judgement_inputs` (registered with
+`accessions.orders.register_judgement_inputs`) before and after the change under the accession's
+lock, which a review holds too.
 
 `results.review_selectors` gives the review queue (`review_queue`, complete orders with the time
 of their latest completion and whether the reader entered a value), the returned orders

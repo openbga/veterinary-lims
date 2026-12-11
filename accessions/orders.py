@@ -140,8 +140,8 @@ SPECIMEN_HAS_REVIEWED = (
 )
 REVIEWED_FACTS_CHANGED = (
     "Results of {names} are reviewed: what they were judged against (the collection day, and the "
-    "animal's species, breed, sex and age as the accession copied them) changes only through an "
-    "amendment. Nothing was saved."
+    "animal's species, breed, sex and age on that day as the accession copied them) changes only "
+    "through an amendment. Nothing was saved."
 )
 CONFLICT = (
     "Another change to these records was being saved at the same moment. Nothing was saved; "
@@ -691,45 +691,42 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
 
 # --- What a reviewed order's results were judged against ---------------------------------------
 
+# Readers of what an order's results are judged from, registered by the app that judges them
+# (results.apps registers results.intervals.order_judgement_inputs): one source, the function
+# result entry itself uses, so the rule below refuses exactly what would change a judgement.
+_JUDGEMENT_INPUTS = []
 
-def _judged_against(order):
-    """What `order`'s results were judged against, as the records say now: the collection day its
-    specimen takes (its own, its received ancestor's or the accession's: Specimen.collection_date)
-    and the animal's details the accession copied (species, breed, sex, date of birth or
-    estimated age, age at collection)."""
-    subject = order.specimen.subject
-    return (
-        order.specimen.collection_date,
-        subject.species_id,
-        subject.breed_id,
-        subject.breed_text,
-        subject.sex,
-        subject.birth_date,
-        subject.estimated_age_value,
-        subject.estimated_age_unit,
-        subject.estimated_age_given_on,
-        subject.age_days,
-        subject.age_estimated,
-    )
+
+def register_judgement_inputs(reader):
+    """Add `reader(order) -> what its results are judged from` (an order with its specimen, its
+    subject and its accession read along), once."""
+    if reader not in _JUDGEMENT_INPUTS:
+        _JUDGEMENT_INPUTS.append(reader)
 
 
 def reviewed_facts(accession_id):
     """{order id: (test code, what its results were judged against)} for the reviewed orders of
-    the accession, read now. Called under the accession's FOR UPDATE lock, which a review takes
-    too (results.reviews), so no order becomes reviewed or stops being so while it holds."""
+    the accession, read now with the registered readers. Called under the accession's FOR UPDATE
+    lock, which a review takes too (results.reviews), so no order becomes reviewed or stops being
+    so while it holds."""
+    if not _JUDGEMENT_INPUTS:
+        return {}
     orders = (
         OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
         .select_related("test_revision", "specimen__subject", "specimen__accession")
         .order_by("pk")
     )
-    return {order.pk: (order.test_code, _judged_against(order)) for order in orders}
+    return {
+        order.pk: (order.test_code, tuple(reader(order) for reader in _JUDGEMENT_INPUTS))
+        for order in orders
+    }
 
 
 def refuse_changing_what_was_reviewed(before, accession_id):
     """Called by a correction of the accession or of one of its specimens, under the accession's
-    lock, once its changes are written (they are then rolled back with it): refuse it when it
-    changed what a reviewed order's results were judged against (`before`: reviewed_facts as read
-    under the same lock before the change). Other details stay correctable."""
+    lock, once its changes are written (they are then rolled back with it): refuse it exactly when
+    it changed an input of a reviewed order's judgement (`before`: reviewed_facts as read under the
+    same lock before the change). Every other correction is accepted."""
     if not before:
         return
     after = reviewed_facts(accession_id)

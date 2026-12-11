@@ -56,24 +56,59 @@ def age_days_on(subject, day):
     return None if age is None else age.days
 
 
-def interval_for_line(component_id, *, subject, on, age_days):
-    """The reference interval the catalog applies to a result of `component_id` for `subject` on
-    day `on` at `age_days`, or None when none matches (catalog.selectors.interval_for)."""
-    return interval_for(
-        component_id,
+class Inputs(NamedTuple):
+    """What a number's judgement is decided from besides the number and its line: the subject's
+    species, sex and breed as the accession copied them, the collection day the specimen answers
+    for, and the age on that day from the copied basis."""
+
+    species: int
+    sex: str | None
+    breed: int | None
+    on: object  # datetime.date
+    age_days: object  # Decimal or None
+
+
+def judgement_inputs(subject, collected_on):
+    """The Inputs of judging a number for `subject` collected on `collected_on`: the one source of
+    judge() and of the rule that keeps a reviewed order's inputs (order_judgement_inputs)."""
+    return Inputs(
         species=subject.species_id,
         sex=subject.sex or None,
-        age_days=age_days,
         breed=subject.breed_id,
-        on=on,
+        on=collected_on,
+        age_days=age_days_on(subject, collected_on),
+    )
+
+
+def order_judgement_inputs(order):
+    """The Inputs every number of `order` (with its specimen and subject) is judged from, as the
+    records read now: the day is the specimen's collection day (its own, its received ancestor's,
+    or the accession's), as results.services.save_results gives judge(). While the order is
+    reviewed, a correction that would change them is refused (accessions.orders.
+    refuse_changing_what_was_reviewed; this function is registered there by results.apps)."""
+    specimen = order.specimen
+    return judgement_inputs(specimen.subject, specimen.collection_date)
+
+
+def interval_for_line(component_id, inputs):
+    """The reference interval the catalog applies to a result of `component_id` judged from
+    `inputs` (Inputs), or None when none matches (catalog.selectors.interval_for)."""
+    return interval_for(
+        component_id,
+        species=inputs.species,
+        sex=inputs.sex,
+        age_days=inputs.age_days,
+        breed=inputs.breed,
+        on=inputs.on,
     )
 
 
 def judge(reading, *, component_id, unit_id, subject, collected_on):
     """Judge `reading` (results.values.Reading) for a line of `component_id` whose number is in
     `unit_id` (None for none), for `subject` collected on `collected_on`."""
-    age_days = age_days_on(subject, collected_on)
-    interval = interval_for_line(component_id, subject=subject, on=collected_on, age_days=age_days)
+    inputs = judgement_inputs(subject, collected_on)
+    age_days = inputs.age_days
+    interval = interval_for_line(component_id, inputs)
     if interval is None:
         return Judged(collected_on, age_days, Judgement.NO_INTERVAL, None, Flag.NONE)
     if interval.unit_id != unit_id:

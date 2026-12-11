@@ -118,5 +118,6 @@ def test_figure_oldest_matches_the_first_row_of_the_default_link_across_prioriti
 
     figure = review_figures(reviewer)
     assert (figure.count, figure.part) == (2, 1)
-    # RI-02 says the oldest shown is the first row of the list the figure opens.
-    assert figure.oldest == default[0].completed_at
+    # Ruled (RI-02-V1): the oldest is the longest wait among the orders counted, whatever their
+    # priority: the first row of the list sorted by Marked complete (none when it is unrecorded).
+    assert figure.oldest == chronological[0].completed_at
