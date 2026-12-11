@@ -79,7 +79,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
+        # Ruled (26): nor released reports, which came after results.
+        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
     )
     original_models = (
         Lab,
@@ -137,6 +138,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
+        # Ruled (26): the release reports item's tables, built on accessions.
+        specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

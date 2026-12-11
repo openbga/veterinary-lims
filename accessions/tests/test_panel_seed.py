@@ -30,6 +30,7 @@ def seed(db, monkeypatch):
     return run
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_the_seed_keeps_three_panels_and_orders_the_wellness_screen_on_the_dogs_serum(seed):
     output = seed()
     assert "example panel" not in output and "example order" not in output, output

@@ -56,7 +56,8 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
         # Ruled (26): up to every app's latest but the independent review item's migrations, whose
         # rules make an order reviewed only through its review; the direct status writes below are
         # this test's walk through turnaround's completion record.
-        without_review = [node for node in latest if node[0] != "results"] + [
+        # Ruled (26): nor the release reports item's, which stand on the review migrations.
+        without_review = [node for node in latest if node[0] not in ("results", "reports")] + [
             ("results", "0002_result_database_rules")
         ]
         MigrationExecutor(connection).migrate(without_review)
