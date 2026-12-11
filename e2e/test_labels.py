@@ -190,7 +190,7 @@ def test_a_rejected_specimen_takes_no_label_and_a_refused_print_keeps_what_was_t
     row = specimen_rows(page).filter(has_text=rejected.code)
     expect(row).to_contain_text("No label")
     expect(row).to_contain_text("Rejected")
-    checkbox = page.get_by_label(f"No label for {rejected.code}", exact=True)
+    checkbox = page.get_by_label(f"No label for {rejected.display_code}", exact=True)
     expect(checkbox).to_be_disabled()
     for specimen in taken:
         expect(pick_box(page, specimen)).not_to_be_checked()
@@ -204,7 +204,7 @@ def test_a_rejected_specimen_takes_no_label_and_a_refused_print_keeps_what_was_t
     expect(field(page, "Copies of each label")).to_have_value("4")
     for specimen in taken:
         expect(pick_box(page, specimen)).not_to_be_checked()
-    expect(page.get_by_label(f"No label for {rejected.code}", exact=True)).to_be_disabled()
+    expect(page.get_by_label(f"No label for {rejected.display_code}", exact=True)).to_be_disabled()
     expect(
         page.get_by_role("heading", level=1, name=f"Labels for {accession.number}")
     ).to_be_visible()
@@ -235,7 +235,7 @@ def test_a_specimen_that_takes_no_label_has_an_unchecked_disabled_box(page: Page
     rejected = next(s for s in specimens_of(accession) if s.decision == Decision.REJECTED)
     sign_in(page, "demo_client_services", demo.password)
     open_labels(page, accession)
-    checkbox = page.get_by_label(f"No label for {rejected.code}", exact=True)
+    checkbox = page.get_by_label(f"No label for {rejected.display_code}", exact=True)
     expect(checkbox).to_be_disabled()
     expect(checkbox).not_to_be_checked()
 
