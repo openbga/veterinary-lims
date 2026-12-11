@@ -98,6 +98,7 @@ def _specimen(entrant, accession, type_code):
         type_shown=specimen_type.name,
         coolant_state="cold",
         decision="accepted",
+        is_demonstration=True,  # marked as every seeded specimen is (accessions.specimen_seed)
     )
     return Specimen.objects.filter(accession=accession).order_by("-sequence").first()
 
