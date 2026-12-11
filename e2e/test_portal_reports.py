@@ -102,6 +102,7 @@ def no_result_values(page: Page, where: str) -> None:
     assert not RESULT_WORDS.search(text), f"{where}: a result is named"
 
 
+@pytest.mark.usefixtures("seed_without_supervisor_example")  # Ruled (26): the supervisor item
 def test_a_client_opens_the_recheck_s_report_from_the_list_and_reads_its_versions(
     page: Page, demo, view: View
 ):
@@ -114,15 +115,10 @@ def test_a_client_opens_the_recheck_s_report_from_the_list_and_reads_its_version
     open_reports(page, view)
     fits(page, view)
 
-    # The hospital's accessions are listed (as many as its scope gives on the seed as it stands:
-    # earlier items' examples add to them); finding the recheck by its reference narrows the list
-    # to it.
-    from accounts.models import User
-    from reports.portal import portal_accessions
-
-    hospital = portal_accessions(User.objects.get(username="demo_client")).count()
-    assert hospital >= 3
-    expect(rows_of(page)).to_have_count(hospital)
+    # The hospital's five accessions on the seed as it stands on the train (its three and the
+    # earlier dashboards item's two) are listed (portal verification, V4: exact); finding the
+    # recheck by its reference narrows the list to it.
+    expect(rows_of(page)).to_have_count(5)
     search(page, view, RECHECK)
     expect(rows_of(page)).to_have_count(1)
     row = row_of(page, recheck)

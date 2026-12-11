@@ -9,7 +9,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from accessions.dashboard.seed import REFERENCES
+from accessions.dashboard.seed import LAST_MONTH, REFERENCES
 from accessions.days import laboratory_date
 from accessions.models import Accession, Priority, Status
 from accessions.specimen_models import Decision, Specimen
@@ -41,6 +41,20 @@ def check(moment):
     assert waiting.priority == Priority.STAT and not waiting.specimens.exists()
     (specimen,) = Specimen.objects.filter(accession=unconsulted)
     assert specimen.decision == Decision.DEVIATION and not specimen.client_consulted
+    # The previous calendar month's example: received and decided then, nothing in the future.
+    (earlier,) = Accession.objects.filter(client_reference__in=LAST_MONTH)
+    first = laboratory_date(moment).replace(day=1)
+    previous = first - dt.timedelta(days=1)
+    assert laboratory_date(earlier.received_at).replace(day=1) == previous.replace(day=1)
+    decisions = Specimen.objects.filter(accession=earlier).order_by("sequence")
+    assert [s.decision for s in decisions] == [
+        Decision.ACCEPTED,
+        Decision.REJECTED,
+        Decision.DEVIATION,
+    ]
+    for decided in decisions:
+        assert laboratory_date(decided.decided_at).replace(day=1) == previous.replace(day=1)
+        assert decided.decided_at <= moment
 
 
 @pytest.mark.parametrize(

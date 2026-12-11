@@ -258,6 +258,15 @@ class Specimen(models.Model):
 
     class Meta:
         ordering = ["accession", "sequence"]
+        # The supervisor dashboard's receipt outcomes count decisions by month from these times
+        # (accessions.dashboard.outcomes), as the Specimens list's Decided dates filter them.
+        indexes = [
+            models.Index(
+                fields=["decided_at"],
+                condition=Q(decided_at__isnull=False),
+                name="specimen_decided_at",
+            )
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["accession", "sequence"],

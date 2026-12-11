@@ -35,7 +35,8 @@ and widgets so navigation, forms and tables behave consistently across the appli
   `app.css` keeps only Bootstrap's own form-control images. The drawings that are not icons are
   the brand mark (`static/img/mark.svg`), the sign-in scene (`static/img/entrance/scene-light.svg`
   and `scene-dark.svg`, built by `tools/entrance_scene/`, a CSS background by theme) and
-  the line diagram's CSS dots, rings, ticks and stubs (section 12). To add an icon, copy its `<symbol>` from the pinned
+  the line diagram's CSS dots, rings, ticks and stubs (section 12), and a data series drawn as a
+  line from the table beside it (`includes/line_chart.html`, inline SVG in app tokens). To add an icon, copy its `<symbol>` from the pinned
   `bootstrap-icons` package (`icons/<name>.svg`: its `viewBox` and inner markup, unchanged) into
   `icons.svg`, then run `tests/test_icons.py`.
 - One term per thing. The sidebar label, the page title, the breadcrumb and the button that
@@ -466,7 +467,8 @@ counted says "Could not be counted" in place of the count. Queue definitions giv
 definition. A figure with one row per member (each section's open orders) lists its members with
 work, most urgent first, and folds those with none into one line that opens their overview. A
 state that is not a count (whether the scheduler runs) is a row in words with its time, at risk
-only when it needs attention. The recent
+only when it needs attention. Figures of how the laboratory is doing are tables first, every
+count a link to its rows; a chart draws a column of such a table, with the table beside it. The recent
 organization list shares the row with the queue panel when the available content width permits.
 In a narrow panel each organization keeps its name, code, status and location together in a
 compact row. The dashboard's group stubs use the same area colours as the sidebar (the
