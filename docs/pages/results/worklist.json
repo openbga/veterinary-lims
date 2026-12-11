@@ -4,14 +4,29 @@
     "results:worklist"
   ],
   "title": "Section result entry",
-  "purpose": "See one section's orders whose results are still to enter or complete, STAT first, and open one.",
-  "summary": "The orders one section still has to enter or complete, STAT first and then the oldest received, with the animal, specimen, test and how many lines have a result. Open an order to enter its results.",
+  "purpose": "See one section's orders whose results are still to enter or complete, STAT first, with their due dates, and start the next one.",
+  "summary": "The orders one section still has to enter or complete, STAT first and then the oldest received, with due dates, counts of what is late or ready, and how many lines have a result. Start the next step from the row.",
   "tasks": [
     {
       "title": "Work the list",
       "steps": [
         "Read from the top: STAT orders come first, then the oldest received.",
-        "Select an accession number to open the order's results, then [[Enter results]]."
+        "Select [[Enter results]] on a row to open its entry form, or [[Mark complete]] on a row that is Ready to complete.",
+        "Select an accession number to read the order's results and history first."
+      ]
+    },
+    {
+      "title": "See what is late or due today",
+      "steps": [
+        "Select [[Overdue]] or [[Due today]] above the list to show only those orders; the figure on each is how many there are.",
+        "Or choose Overdue or Due today in [[Deadline]] and select [[Apply]], or sort by [[Due date]] to put the earliest due first."
+      ]
+    },
+    {
+      "title": "Complete the orders that are ready",
+      "steps": [
+        "Select [[Ready to complete]] above the list, or choose it in [[Lines entered]] and select [[Apply]].",
+        "Select [[Mark complete]] on a row to open its completion page."
       ]
     },
     {
@@ -28,12 +43,34 @@
     }
   ],
   "good_to_know": [
+    "The due date is the Turnaround page's. A test with no numeric target has no due date. Overdue and due-today rows have a coloured edge; the words by the date say which.",
+    "Ready to complete means every line has a value or a reason it was not done. Completing still asks you to confirm.",
+    "The figures above the list count all of the section's open orders, whatever search or filter is in force. Selecting one shows that filter alone.",
     "An order leaves this list when it is marked complete or cancelled.",
-    "Lines entered counts lines with a value or a reason they were not done, out of the lines of the test revision ordered.",
-    "The days in brackets count from the laboratory's day of receipt, in the laboratory's time zone.",
     "Sorting by a column replaces the STAT-first, oldest-first order."
   ],
   "sections": [
+    {
+      "title": "Counts above the list",
+      "items": [
+        {
+          "label": "Overdue",
+          "description": "How many of the section's open orders are due before today's laboratory date. Selecting it shows the list with Deadline set to Overdue and no other filter or search."
+        },
+        {
+          "label": "Due today",
+          "description": "How many of the section's open orders are due on today's laboratory date. Selecting it shows the list with Deadline set to Due today and no other filter or search."
+        },
+        {
+          "label": "Ready to complete",
+          "description": "How many of the section's open orders are in progress with every line entered. Selecting it shows the list with Lines entered set to Ready to complete and no other filter or search."
+        },
+        {
+          "label": "Highlighted count",
+          "description": "The count whose filter is in force is highlighted. The figures always count all of the section's open orders, so with another filter or a search added the list can show fewer rows."
+        }
+      ]
+    },
     {
       "title": "Search and filters",
       "items": [
@@ -46,8 +83,16 @@
           "description": "Any priority, STAT or Routine."
         },
         {
+          "label": "Deadline",
+          "description": "All open orders, Overdue (due before today), Due today (due on today's laboratory date) or No target (orders whose test has no numeric target). The same choices as on the Turnaround page."
+        },
+        {
+          "label": "Lines entered",
+          "description": "Any progress, Not started (no line has a result yet), Partly entered (some lines have one but the order is not ready to complete) or Ready to complete (in progress with every line entered)."
+        },
+        {
           "label": "Apply",
-          "description": "Combines the search and the filter across the section's open orders and returns to page 1."
+          "description": "Combines the search and the filters across the section's open orders and returns to page 1. An unknown filter value shows no rows."
         }
       ]
     },
@@ -75,19 +120,27 @@
           "description": "STAT or Routine."
         },
         {
+          "label": "Due date",
+          "description": "The day the order is due under the laboratory's current working days, holidays and the target for the test ordered, with Overdue or Due today beside it when that applies. No due date when the test has no numeric target. A demonstration target is labelled. Overdue rows also have a red edge at their start and rows due today an orange one (down the left of the card on a phone); the words beside the date say which."
+        },
+        {
           "label": "Received",
-          "description": "When the accession was received, and the whole days since in the laboratory's day."
+          "description": "When the accession was received, and the whole days since in the laboratory's day. Hidden by default on narrower screens; show it from Columns."
         },
         {
           "label": "Lines entered",
-          "description": "How many of the order's lines have a value or the reason they were not done."
+          "description": "How many of the order's lines have a value or the reason they were not done, out of the lines of the test revision ordered, with a bar that fills as they are entered. Ready to complete when every line has one and the order is in progress; the bar then turns green."
+        },
+        {
+          "label": "Enter results and Mark complete",
+          "description": "Shown only to roles that enter results. Enter results opens the order's entry form; Mark complete opens the completion page of an order that is ready. Both pages check the order again when they open and when you save."
         }
       ]
     },
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this list. Technologists, pathologists and supervisors enter results from the order's page. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this list. Administrators, supervisors, technologists and pathologists also see Enter results and Mark complete on each row. Portal accounts and accounts without a laboratory role are refused."
       ]
     }
   ],
@@ -96,6 +149,13 @@
     "results/templates/results/worklist.html",
     "results/forms.py",
     "results/selectors.py",
-    "accessions/order_selectors.py"
+    "results/permissions.py",
+    "accessions/order_selectors.py",
+    "turnaround/selectors.py",
+    "turnaround/forms.py",
+    "core/lists.py",
+    "core/due.py",
+    "templates/includes/count_chips.html",
+    "templates/includes/progress.html"
   ]
 }

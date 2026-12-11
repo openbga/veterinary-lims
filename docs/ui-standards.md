@@ -203,7 +203,8 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
     those chips and `Clear all`.
 11. Urgency edge. A queue row whose due date has passed or is today carries
     `data-vr-urgency="overdue"` or `data-vr-urgency="today"` on its `<tr>`; `app.css` draws a
-    4 px edge in that state's token at the row's start. The edge repeats the row's due pill, which
+    solid 4 px edge at the row's start in that state's token, so the two differ by colour. The edge
+    repeats the row's due pill, which
     names the state in words and glyph; a row never shows the edge without the pill. The server
     decides the state with the due pill's own rule (`core.due.due_state`) and the list's
     laboratory day. Only these two states have an edge; other markers (STAT) stay pills.
@@ -469,9 +470,13 @@ fields, panels, menus and dialogs.
 - Notices use the tone's fill and a 16px radius. The status sits beside the first line of
   the message when both fit. In a narrow panel the message wraps below the status and uses
   the full width. Labelled lines use a two-column `dl` of `{% fact %}` rows.
-- Urgency edge: a 4 px (`--vr-urgency-edge`) inset edge at the row's rounded start, in
-  `--vr-urgency-overdue` or `--vr-urgency-today`; on a phone, at the card's start. The row keeps
-  its zebra and hover fill; no tinted row.
+- Urgency edge: a solid 4 px (`--vr-urgency-edge`) edge at the row's rounded start, drawn as a
+  background image of the first cell, in `--vr-urgency-overdue` (the Overdue pill's red) or
+  `--vr-urgency-today` (an orange near the Due today pill's), two colours chosen to stay apart
+  under deuteranopia and tritanopia; the row's due pill
+  names the state in words. In forced colours the edge is a solid border in the system text
+  colour. On a phone the card carries it, never its first cell as well. The row keeps its zebra
+  and hover fill; no tinted row.
 - Progress: the figures in tabular type, then a pill-shaped bar `--vr-bar-width` wide and
   `--vr-bar-height` high: `--vr-bar-fill` on `--vr-bar-track`, and
   `--vr-bar-done` once complete. One bar per cell, never a percentage label.

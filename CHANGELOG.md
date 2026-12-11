@@ -722,6 +722,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   decided yet follows. On this dashboard the section rows take the place of the Turnaround by section
   panel and of Recently added organizations.
 
+- **Changed:** Counts, urgency and progress on result entry worklists (2026-12-11, Result entry)
+
+  Each section's result entry list now shows how many open orders are Overdue, Due today and Ready
+  to complete above the table; selecting a count shows just those orders. Overdue and due-today
+  rows have a coloured edge, with Overdue or Due today in words beside their due date, and Lines
+  entered shows a bar beside "N of M". A new Lines entered filter narrows the list
+  to orders not started, partly entered or ready to complete.
+
+- **Changed:** Due dates and row actions on result entry worklists (2026-12-10, Result entry)
+
+  Each section's result entry list now shows the due date the Turnaround page calculates, with
+  Overdue or Due today beside it, and filters by Deadline (Overdue, Due today, No target) or sorts by
+  Due date. A row whose lines all have a result reads Ready to complete. People who enter results
+  start from the row itself: Enter results opens the order's entry form, and Mark complete opens the
+  completion page of an order that is ready, without first opening the order's results. The Received
+  column is hidden by default on narrower screens; show it again from Columns.
+
 - **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 
   The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's

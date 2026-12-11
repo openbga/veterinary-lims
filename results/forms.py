@@ -25,6 +25,7 @@ from accessions.order_models import OrderedTest
 from catalog.models import ResultKind
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
+from turnaround.forms import DEADLINE_CHOICES
 
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
@@ -294,14 +295,31 @@ class CompleteForm(StyledForm, forms.Form):
     kept_revision = "expected_revision"
 
 
+# How far result entry has gone on an order (results.selectors.filter_progress).
+PROGRESS_CHOICES = [
+    ("", "Any progress"),
+    ("none", "Not started"),
+    ("some", "Partly entered"),
+    ("ready", "Ready to complete"),
+]
+
+
 class EntryWorklistFilter(SearchFilter):
-    """A section's entry worklist: search by accession, specimen, animal or test; STAT only."""
+    """A section's entry worklist: search by accession, specimen, animal or test; STAT or routine;
+    overdue, due today or without a target (the Turnaround page's deadline filter); how many lines
+    are entered."""
 
     priority = forms.ChoiceField(
         label="Priority",
         required=False,
         choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
         widget=forms.Select,
+    )
+    deadline = forms.ChoiceField(
+        label="Deadline", required=False, choices=DEADLINE_CHOICES, widget=forms.Select
+    )
+    progress = forms.ChoiceField(
+        label="Lines entered", required=False, choices=PROGRESS_CHOICES, widget=forms.Select
     )
 
 

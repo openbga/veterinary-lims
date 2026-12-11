@@ -152,8 +152,9 @@
 
   /* A queue row's urgency edge and a progress bar (docs/ui-standards.md section 5, rules 11 and
      12): 3:1 against the row's zebra, hover and phone card, and a fill 3:1 against its track. */
-  --vr-urgency-overdue: #a82a2e;
-  --vr-urgency-today: #9a6b1f;
+  --vr-urgency-overdue: var(--vr-danger-text); /* the Overdue chip's red and an orange near the
+     Due today chip's, apart under deutan and tritan vision */
+  --vr-urgency-today: #c07a00;
   --vr-bar-track: #ebe5df;
   --vr-bar-fill: #4c8689;
   --vr-bar-done: #3d7a4c;
@@ -275,8 +276,8 @@
   --vr-danger-bg: #47242a;
   --vr-danger-border: #ec8486;
   --vr-danger-solid: #ec8486;
-  --vr-urgency-overdue: #ec8486;
-  --vr-urgency-today: #c9a25a;
+  --vr-urgency-overdue: #d84a52; /* 3:1 on the hovered row too */
+  --vr-urgency-today: #c29526;
   --vr-bar-track: #4a3f38;
   --vr-bar-fill: #7eb8bc;
   --vr-bar-done: #7fbf8d;
@@ -2700,8 +2701,10 @@ a.vr-navlink[aria-current="page"]:hover {
   box-shadow: none;
 }
 
-/* Urgency edge (docs/ui-standards.md section 5, rule 11): an overdue or due-today queue row has an
-   edge at its rounded start; the row's due pill names the state in words. */
+/* Urgency edge (docs/ui-standards.md section 5, rule 11): an overdue or due-today queue row has a
+   solid edge at its rounded start in that state's colour; the row's due pill names the state in
+   words. The edge is a background image, which the row fills (background-color) and DataTables'
+   cell shadow leave alone. */
 .vr-table > tbody > tr[data-vr-urgency="overdue"] {
   --vr-urgency: var(--vr-urgency-overdue);
 }
@@ -2710,10 +2713,15 @@ a.vr-navlink[aria-current="page"]:hover {
   --vr-urgency: var(--vr-urgency-today);
 }
 
+.vr-table > tbody > tr[data-vr-urgency] {
+  --vr-urgency-image: linear-gradient(var(--vr-urgency), var(--vr-urgency));
+}
+
 .vr-table > tbody > tr[data-vr-urgency] > :first-child {
-  box-shadow:
-    inset var(--vr-urgency-edge) 0 0 var(--vr-urgency),
-    var(--vr-border-width) 0 0 var(--vr-row-fill);
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
 }
 
 /* Progress (section 5, rule 12): "3 of 7", then a bar that repeats it. The bar is a <progress>
@@ -3325,6 +3333,15 @@ a.vr-navlink[aria-current="page"]:hover {
 
 .vr-table-card table.table.dataTable.vr-table > tbody > tr > :last-child {
   box-shadow: none;
+}
+
+/* The urgency edge (section 5, rule 11) on a grid DataTables presents, restated at the weight of
+   the cell rules above so no later DataTables rule can paint over it. */
+.vr-table-card table.table.dataTable.vr-table > tbody > tr[data-vr-urgency] > :first-child {
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
 }
 
 .vr-table-card .dt-container .dt-paging,
@@ -5670,13 +5687,17 @@ details.card:not([open]) > summary.card-header {
     background: var(--vr-row-fill);
   }
 
-  /* The stacked-row card carries a row's urgency edge at its start. */
+  /* The stacked-row card carries a row's urgency edge at its start, and its first cell none. */
   table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
-    box-shadow: inset var(--vr-urgency-edge) 0 0 var(--vr-urgency);
+    background-image: var(--vr-urgency-image);
+    background-position: left top;
+    background-repeat: no-repeat;
+    background-size: var(--vr-urgency-edge) 100%;
   }
 
-  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
-    box-shadow: none;
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child,
+  .vr-table-card table.table.dataTable.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    background-image: none;
   }
 
   table.vr-table:not(.vr-table-scroll) > tbody > tr + tr {
@@ -6507,4 +6528,25 @@ p.vr-entry-contact {
   object-fit: cover;
   border-radius: var(--bs-border-radius);
   background: var(--bs-secondary-bg);
+}
+
+/* ================================================================ Forced colours */
+
+/* Forced colours drop gradients, so the urgency edge (docs/ui-standards.md section 5, rule 11)
+   becomes a solid border in the system text colour; the due pill still names the state. On a
+   phone the stacked-row card carries it, and its first cell none. */
+@media (forced-colors: active) {
+  .vr-table > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 575.98px) {
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: 0;
+  }
 }
