@@ -1,0 +1,127 @@
+{
+  "id": "catalog-panel-form",
+  "routes": [
+    "catalog:panel-create",
+    "catalog:panel-edit"
+  ],
+  "title": "Panel form",
+  "purpose": "Add a panel or change its name, tests, species and whether it is active.",
+  "summary": "Add a panel or change one. Editing needs a reason, can retire the panel, and freezes a new revision when its name, tests or species change. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a panel",
+      "steps": [
+        "Enter the [[Name]] and a [[Code]] such as WELLNESS, and choose the tests under [[Tests it orders]].",
+        "Tick the species under [[Offered for species]], or leave every box clear for every species. Select [[Create panel]]."
+      ]
+    },
+    {
+      "title": "Change a panel",
+      "steps": [
+        "Change the name, tests or species and write the [[Reason for change]].",
+        "Select [[Save changes]]. A new revision is frozen and becomes the one in force."
+      ]
+    },
+    {
+      "title": "Retire a panel",
+      "steps": [
+        "Clear [[Active]], write the reason and select [[Save changes]]. Orders already made from the panel keep it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is typed once. Lower-case letters are saved as capitals, and the code never changes afterward: the edit form has no code field.",
+    "A panel orders at least one test. Leaving every species clear offers it for every species.",
+    "A new choice must be active. A test or species the panel already names stays, retired or not, so other details can be saved.",
+    "A saved change needs a reason and at least one changed detail. If someone else changed the panel after you opened the form, saving is refused.",
+    "A panel that names a retired test is refused whenever it is ordered. Remove the test from the panel to order it again."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Panel, Tests it orders, Offered for species and, when editing, Status and Change record. Surrounding spaces are removed from the name before saving. When editing, the page shows the code with the line A panel's code never changes."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 120 characters. The name staff order the panel by, for example Canine wellness screen. Another active panel cannot have the same name, ignoring capitals: saving is refused with Another active panel already has this name."
+        },
+        {
+          "label": "Code",
+          "description": "New panel only; required, up to 20 characters. Capital letters, digits, hyphens and underscores, starting with a letter or digit. Letters typed in lower case are saved as capitals. Another panel cannot use the same code: Another panel already uses this code. The code is never changed after saving, and the database refuses a change too."
+        },
+        {
+          "label": "Tests it orders",
+          "description": "Required: choose at least one test, or saving is refused with Choose at least one test the panel orders. Each is listed by name and code. The choices are active tests, plus those the panel already names. A newly chosen test that is retired is refused with its name followed by is retired. Choose an active one. Ordering the panel orders each of these tests at once."
+        },
+        {
+          "label": "Offered for species",
+          "description": "Optional. Tick the species the panel is offered for; leave every box clear to offer it for every species. The choices are active species, plus those the panel already names. A newly ticked species that is retired is refused."
+        },
+        {
+          "label": "Active",
+          "description": "Edit only; a new panel is active. Clear it to retire the panel: orders already made from it keep it and it is no longer offered for new orders. Reactivating is refused if another active panel now has the name. Retiring or reactivating alone freezes no revision."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit only, required. Kept with the change in the panel's history, and with the revision the change freezes. Saving without it is refused."
+        }
+      ]
+    },
+    {
+      "title": "Revisions",
+      "paragraphs": [
+        "A new panel is saved with revision 1. Each later change to the panel's name, tests or species freezes the next revision: a numbered copy of the panel as it then stood, which becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the panel changes nothing a revision holds, so it makes none.",
+        "An order placed from a panel keeps the revision in force when it was ordered, so a later change never alters what an earlier order says it came from."
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Create panel",
+          "description": "On the new form. Saves, shows the message with the panel's name followed by added., and opens the panel's page. The creation is audited with the person and time. No reason is asked for a new panel."
+        },
+        {
+          "label": "Save changes",
+          "description": "On the edit form. Saves and returns to the panel's page with the message Changes recorded with their reason. The change is audited with the values before and after, the reason and the revision it made. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Panels list when adding, or to the panel's page when editing, without saving."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the panel changed after you opened the form, saving is refused with This panel changed. Reload and review the current record. If a test or species it names was being changed at the same moment, saving is refused and you are asked to save again. What you typed is kept."
+        },
+        {
+          "label": "Retired notice",
+          "description": "While the stored panel is retired, the edit form shows a notice that orders already made from it keep it and that it is not offered for new orders."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The forms keep what you typed when a session limit signs you out, and give it back when you sign in again."
+        },
+        {
+          "label": "History",
+          "description": "The panel's recorded changes are listed on its page, not on this form."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/panel_views.py",
+    "catalog/panel_forms.py",
+    "catalog/panels.py",
+    "catalog/panel_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/record_form.html",
+    "templates/core/record_form.html"
+  ]
+}

@@ -205,3 +205,25 @@ def interval_for(component, *, species, sex=None, age_days=None, breed=None, on)
     from .intervals import interval_for as applying
 
     return applying(component, species=species, sex=sex, age_days=age_days, breed=breed, on=on)
+
+
+def panels_for_species(species):
+    """The active panels offered for `species` (a Species or its id): those that name it, and
+    those that name none, which are offered for every species; by name, with their current
+    revision read along. Whether each of a panel's tests applies to a specimen is the ordering
+    item's rule (accessions.orders.order_panel), asked test by test."""
+    from .panel_models import Panel
+
+    named = Panel.species.through.objects.filter(panel_id=OuterRef("pk"))
+    return (
+        Panel.objects.filter(is_active=True, current_revision__isnull=False)
+        .filter(~Exists(named) | Exists(named.filter(species_id=getattr(species, "pk", species))))
+        .select_related("current_revision")
+        .order_by("name", "pk")
+    )
+
+
+def panel_applies(panel, species):
+    """Whether `panel` (a Panel) is offered for `species` (a Species or its id)."""
+    ids = set(panel.species.values_list("pk", flat=True))
+    return not ids or getattr(species, "pk", species) in ids

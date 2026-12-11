@@ -72,6 +72,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Turnaround targets and overdue work | A working week and named holidays for the laboratory, and business-day targets by test code. Overdue and due-today queues by section, with dashboard counts. Turnaround counts by test for each month of receipt. Supervisors and administrators maintain the calendar and targets. All staff can follow a dashboard count to its orders |
 | Enter results with species reference intervals | Technologists, pathologists and supervisors enter results from each section's list of open orders or the accession's page. An order has a line for each component of the test as ordered: a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, text, or "not done" with a reason. A comment on the order has its own page and revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, and keeps that interval's limits and unit with a low or high flag. A result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
 | Aliquots, blocks, slides and other derived specimens | Staff record an aliquot, tissue cassette, tissue block, slide, culture isolate or nucleic acid extract under the specimen it was made from. Each has its own specimen type, date made and permanent identifier that extends its parent's (`26-000123-1.2`). Each can take its own tests and have specimens made from it. The accession and specimen pages show the lineage, and reports can read it in print order |
+| Panels | A supervisor keeps panels, each with a code, a name, the tests it orders and the species it is offered for. Staff order a panel on a specimen, and all its tests are ordered at once or none are. Each order shows the panel it came from, as the panel stood then. A test of a panel is cancelled on its own with a reason |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -375,15 +376,6 @@ Later widens the journey in the order the research found laboratories need it:
   statement that any figure meets a requirement.
 
 ## Later
-
-### Panels
-
-- **Delivers:** panels kept by a supervisor, each with a code, a name, the tests it orders and the
-  species it is offered for. Ordering a panel on a specimen orders each of its tests at once, and the
-  order shows which panel they came from. A test of a panel can be cancelled on its own with a reason.
-- **Depends on:** Order tests on specimens.
-- **Leaves out:** reflex rules that order a test from a result; panel prices (Price lists and charges
-  on accessions).
 
 ### Add-on tests after receipt
 

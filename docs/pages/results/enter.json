@@ -39,7 +39,7 @@
     "Type numbers as reported: digits 0 to 9, a zero before the point (0.5, not .5), no comma, plus sign or exponent, and no more decimal places than the line reports.",
     "Lines left empty stay as they are; a saved line cannot be emptied.",
     "If someone else saves this order or corrects a unit or list value, nothing is saved, your typing is kept and each changed line says what it reads now.",
-    "The age in the line above the form is the animal's age on the collection day, the age each number is judged at.",
+    "The line above the form gives the animal's age on the collection day, the age each number is judged at, and the panel's code when the order came from a panel.",
     "If your session ends while this page is open, what you typed is not kept: sign in again and enter it again."
   ],
   "sections": [

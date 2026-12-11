@@ -5,7 +5,9 @@ that was current when it was ordered (catalog.TestRevision), so results and repo
 ordered whatever the catalog says later; how urgent it is (routine or STAT); who asked for it (the
 submitter on the form, or the laboratory); and, when the test was ordered although the catalog does
 not offer it for the animal's species or does not accept the specimen's type, the reason given, for
-a supervisor to read later. It is cancelled with a reason, never deleted.
+a supervisor to read later; and, when it was ordered as part of a panel, the panel's revision then
+current (catalog.PanelRevision), so the order shows which panel it came from. It is cancelled with
+a reason, never deleted.
 
 Its status moves ordered, in progress, complete, reviewed; or cancelled. Ordering sets ordered and
 cancelling sets cancelled; result entry and independent review set the others. A specimen has at
@@ -68,6 +70,17 @@ class OrderedTest(models.Model):
         related_name="+",
         editable=False,
         verbose_name="test revision ordered",
+    )
+    # The panel the order came from, as it stood when it was ordered (catalog.PanelRevision), or
+    # None for a test ordered on its own. Fixed once saved (migration 0032).
+    panel_revision = models.ForeignKey(
+        "catalog.PanelRevision",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+        verbose_name="panel ordered",
     )
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.ROUTINE)
     requested_by = models.CharField(
@@ -186,6 +199,16 @@ class OrderedTest(models.Model):
     def test_code(self):
         """The test's code as the revision ordered froze it."""
         return self.test_revision.content["test"]["code"]
+
+    @property
+    def panel_code(self):
+        """The code of the panel the order came from, as its revision froze it, or ""."""
+        return self.panel_revision.code if self.panel_revision_id else ""
+
+    @property
+    def panel_name(self):
+        """The name of the panel the order came from, as its revision froze it, or ""."""
+        return self.panel_revision.name if self.panel_revision_id else ""
 
     @property
     def test_name(self):

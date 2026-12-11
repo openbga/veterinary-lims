@@ -23,7 +23,7 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
-from .migration_helpers import BEFORE_FIELDS, current_receipt_columns
+from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
 
 SPECIMENS = ("accessions", "0004_specimen_database_rules")
 ORDER_TABLE = ("accessions", "0005_ordered_tests")
@@ -42,6 +42,19 @@ OLD_MODELS = (
 
 def rows(*models):
     return {model._meta.label: list(model.objects.order_by("pk").values()) for model in models}
+
+
+# Rule 26: an order as the order releases stored it, without the panels item's column.
+ORDER_FIELDS = [
+    field.attname for field in OrderedTest._meta.concrete_fields if field.name != "panel_revision"
+]
+
+
+def release_rows():
+    return {
+        "accessions.OrderedTest": list(OrderedTest.objects.order_by("pk").values(*ORDER_FIELDS)),
+        **rows(AuditEvent),
+    }
 
 
 def migrate(target):
@@ -151,6 +164,14 @@ def demo_environment(monkeypatch):
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
 
 
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 @pytest.fixture
 def order_release_seed(monkeypatch):
     # This upgrade exercises the seed shipped with specimens and ordered tests (rule 26: without
@@ -243,26 +264,28 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     with current_receipt_columns(), monkeypatch.context() as previous_release:
         previous_release.setattr(seed, "_premises", lambda *_: None)
         historical_specimen = seed_previous_release(ORDER_TABLE, monkeypatch)
-    orders_before = rows(OrderedTest, AuditEvent)
-    first = OrderedTest.objects.filter(status="ordered").earliest("pk")
+    orders_before = release_rows()
+    with order_panel_column():  # read with today's model, which names the panels item's column
+        first = OrderedTest.objects.filter(status="ordered").earliest("pk")
+        first_test_code = first.test.code
     order_key = {
         "accession__client_reference": Accession.objects.values_list(
             "client_reference", flat=True
         ).get(pk=first.accession_id),
         "specimen__sequence": historical_specimen.objects.get(pk=first.specimen_id).sequence,
-        "test__code": first.test.code,
+        "test__code": first_test_code,
     }
     assert len(orders_before["accessions.OrderedTest"]) == 7
 
     migrate(ORDER_RULES)
 
-    assert rows(OrderedTest, AuditEvent) == orders_before
+    assert release_rows() == orders_before
     # Exercise cancellation on 0006 itself. Its service joins the specimen for its code.
     # Read only columns available at that release, leaving the service and its locks intact.
     orders_at_0006 = OrderedTest.objects.all().defer(
         "specimen__parent", "specimen__kind", "specimen__made_on", "specimen__is_demonstration"
     )
-    with monkeypatch.context() as previous:
+    with order_panel_column(), monkeypatch.context() as previous:
         previous.setattr(OrderedTest.objects, "get_queryset", orders_at_0006.all)
         previous.setattr(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS))
         cancelled = cancel_order(
@@ -277,9 +300,9 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     )
     assert event.reason == cancelled.cancel_reason
 
-    at_0006 = rows(OrderedTest, AuditEvent)
+    at_0006 = release_rows()
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
-    assert rows(OrderedTest, AuditEvent) == at_0006
+    assert release_rows() == at_0006
     reset_demo()
     assert OrderedTest.objects.get(**order_key).status == "ordered"
     assert not AuditEvent.objects.filter(reason=cancelled.cancel_reason).exists()

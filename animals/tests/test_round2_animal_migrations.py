@@ -17,6 +17,15 @@ from animals.tests.test_review_animal_rules import execute, refused
 from core import demo, seeding
 from core.models import AuditEvent, Lab
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 PREVIOUS = "0002_database_rules"
 TABLES = "0003_animals_and_identifiers"
 RULES = "0004_animal_database_rules"

@@ -22,7 +22,7 @@ what exists.
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
-| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
+| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
@@ -509,6 +509,17 @@ the lock modes, is what keeps ordinary changes from deadlocking; a deadlock or s
 failure PostgreSQL still raises (raw SQL, a migration) is answered on the page with the stale-form
 message, keeping what was typed, never as a server error.
 
+A `Panel` (`catalog.panel_models`, `catalog.panels`) is a named set of tests with a code that never
+changes and the species it is offered for (none: every species), kept by the catalog keepers.
+Every change to its name, tests or species freezes a `PanelRevision` (schema
+`vl.panel-revision/1`: the panel, its tests and its species by id and code with their names as
+read under lock) that becomes `Panel.current_revision`; retiring or reactivating it alone writes
+none. A panel change takes the account, the panel `FOR UPDATE`, the tests it names `FOR SHARE` in
+ascending id, then the species `FOR SHARE` (step 5); ordering a panel takes the panel `FOR SHARE`
+before its tests. No service takes a panel after a test. The database
+(`catalog/migrations/0008_panel_rules.py`) refuses a change of a panel's id or code, its deletion,
+any change to a revision, and a current revision that is not its own newest one.
+
 Ordering asks `catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered
 for the species, or for every species when they name none, that accept the specimen type and
 report an active component) and `test_applies` for one test. A species or specimen type is matched
@@ -870,6 +881,18 @@ the tests drawn. The kept-typing store holds one revision number, so the copy ke
 digest of the claim as its `kept_revision`. A different digest on recovery flags a stale copy.
 Two different claims can share a digest, in which case recovery misses the change. The service
 still checks the specimen and selected test revisions from the submitted signed claim under lock.
+
+`accessions.orders.order_panel` orders every test of a panel on one specimen in one transaction, or
+none. After the specimen it takes the panel `FOR SHARE` and reads its tests from the panel's current
+revision, which must be the one the form showed; the panel must be active and offered for the
+animal's species. Each test is then judged by the same rule as `order_tests`: a retired test, one
+that reports nothing or one of a retired section refuses the panel, a test outside the catalog's
+rule for this species and specimen type needs the reason, and a test already open on the specimen
+refuses the panel (the person cancels it or orders the other tests singly). Each order keeps the
+panel revision it came from (`OrderedTest.panel_revision`, fixed once saved and required to list
+the order's test: `accessions/migrations/0032_order_panel_rules.py`) and is cancelled on its own.
+Reversing 0031 or 0032 is refused while any accessions record or its history exists, as for the
+app's other migrations, so a way down never leaves the accessions app part-applied.
 
 The accession's status follows its orders from one function, `follow_orders`, called in every
 order change's transaction under the accession's lock: received while no order has results, in

@@ -29,6 +29,15 @@ from external_ids import seed as external_ids_seed
 from results import seed as results_seed
 from terminology import seed as terminology_seed
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 pytestmark = pytest.mark.django_db
 
 BEFORE_CATALOG = [("catalog", "0002_database_rules")]

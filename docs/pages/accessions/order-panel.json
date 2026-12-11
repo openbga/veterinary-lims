@@ -1,0 +1,140 @@
+{
+  "id": "accessions-order-panel",
+  "routes": [
+    "accessions:order-panel"
+  ],
+  "title": "Order a panel",
+  "purpose": "Order every test of one panel on an accepted specimen at once, with their priority and who asked for them.",
+  "summary": "Order a panel on one accepted specimen. Every test the panel lists is ordered at once, or none is. You choose the panel the catalog offers for the animal's species, the priority and who asked.",
+  "tasks": [
+    {
+      "title": "Order a panel",
+      "steps": [
+        "Choose a panel under [[Panel]]. Each panel lists the tests it orders.",
+        "Check [[Priority]] and [[Asked for by]], then select [[Order panel]]. The accession's page shows the new orders in its [[Orders]] panel, each with its panel."
+      ]
+    },
+    {
+      "title": "Order a panel with a test outside the catalog's rule",
+      "steps": [
+        "Choose the panel. A test marked as outside the catalog's rule is ordered only with a reason.",
+        "Write the [[Reason for ordering outside the catalog's rule]] and select [[Order panel]]. Each such order is marked as outside the rule."
+      ]
+    },
+    {
+      "title": "Order a panel when a test is already ordered",
+      "steps": [
+        "Cancel the open order first, or order the panel's other tests one by one with [[Order tests]]. The panel is refused as a whole while one of its tests is ordered and not cancelled."
+      ]
+    },
+    {
+      "title": "Leave without ordering",
+      "steps": [
+        "Select [[Cancel]] to return to the specimen. Nothing is ordered."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Client services staff, Technologists, Supervisors and Administrators can order a panel. Other staff roles can read orders but not place them.",
+    "A panel orders all its tests or none. One test that is ordered already, retired or reports nothing refuses the whole panel.",
+    "Each order keeps the test as the catalog describes it now and the panel revision it came from. Later changes to the panel do not change it.",
+    "After the panel is ordered, each test is its own order. Cancel one on its page, with a reason, and the others stay ordered.",
+    "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor."
+  ],
+  "sections": [
+    {
+      "title": "Page and who can use it",
+      "paragraphs": [
+        "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that ordering a panel orders each of its tests at once, and that each order keeps the test as the catalog describes it now and the panel it came from.",
+        "The form is grouped as Panel and Order. The page opens from Order a panel in the Orders panel of the specimen's page. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order a panel. Cancel returns to the specimen's page.",
+        "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+      ]
+    },
+    {
+      "title": "Panel",
+      "items": [
+        {
+          "label": "Panel",
+          "description": "A choice of one, shown as the panel's name and code. They are the active panels the catalog offers for the animal's species (as copied on the accession); a panel that names no species is offered for every species. Under each panel are the tests its revision in force lists, by name and code. When the catalog offers no panel for the species, the page says The catalog offers no panel for this animal's species."
+        },
+        {
+          "label": "Notes under a test",
+          "description": "A test already ordered on the specimen and not cancelled is marked as Already ordered on this specimen and not cancelled, and the panel is refused while it is. A test the catalog does not offer for this species or specimen type is marked as outside the catalog's rule and is ordered only with the reason below. A test that is retired, reports nothing or sits in a retired section is marked Not orderable with the reason, and the panel is refused until it is removed or reactivated."
+        },
+        {
+          "label": "Reason for ordering outside the catalog's rule",
+          "description": "Only when a test of the chosen panel is outside the catalog's rule for this animal and specimen type. Required then, up to 2000 characters, and kept with each such order as written. Left empty in that case it is refused. Written when every test of the panel is offered, it is refused with Only for a test the catalog does not offer for this animal and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        }
+      ]
+    },
+    {
+      "title": "Order",
+      "items": [
+        {
+          "label": "Priority",
+          "description": "Required choice, Routine or STAT. It starts as the accession's priority and applies to every test ordered in this save. STAT orders come first on the section's worklist."
+        },
+        {
+          "label": "Asked for by",
+          "description": "Required choice: The submitter, on the submission form (chosen at first) or The laboratory. It applies to every test ordered in this save."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Order panel",
+          "description": "Orders every test of the panel's revision in force, each against the test's current revision, and returns to the accession's page with the message Ordered, the panel's name and code, the specimen's identifier and the test codes. Each order keeps the panel's code and the revision it came from, and is in its history with who and when. The accession stays Received: its status becomes In progress only once an order has results."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the specimen's page without ordering."
+        },
+        {
+          "label": "Choose a panel",
+          "description": "A save with no panel chosen is refused with Choose a panel."
+        },
+        {
+          "label": "Already ordered",
+          "description": "If any test of the panel is ordered on the specimen and not cancelled, the save is refused with Already ordered on this specimen, naming the test or tests, and it says to cancel the open order first or order the panel's other tests one by one. Nothing is ordered. After the order is cancelled, the panel can be ordered."
+        },
+        {
+          "label": "Panel not offered",
+          "description": "A panel that is retired, or not offered for the animal's species, is refused with its name followed by is not offered for ordering: it is retired, or not offered for this animal's species. A panel is never ordered outside its species, even with a reason; the message says to order its tests one by one instead, with the reason for any test outside the catalog's rule."
+        },
+        {
+          "label": "Panel or test changed",
+          "description": "If the panel changed after the page was drawn, the save is refused with its name followed by changed in the catalog since the page was shown, and nothing is saved. A test retired or changed in the catalog since, and a test whose section was retired, is refused by name. A form that lost its signed list of choices, or typing given back after a session limit when the specimen, a panel or a test changed since it was typed, is refused with This page is out of date, and what you typed is kept; the page then shows the choices as they are now."
+        },
+        {
+          "label": "Specimen not testable",
+          "description": "Opening the page for a specimen that is rejected or not decided yet returns to the specimen with the message Tests are ordered only on an accepted specimen. A save for such a specimen is refused and nothing is saved."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "A cancelled accession takes no new order. Opening the page for one returns to the specimen with the message This accession is cancelled. It takes no new order, and its orders are kept as they were."
+        },
+        {
+          "label": "Refused save",
+          "description": "A refusal appears beside the field it concerns, or above the form, and the form keeps what you typed. If another change to the records was being saved at the same moment, nothing is saved and you are asked to save again."
+        },
+        {
+          "label": "Typing kept at a sign-out",
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/order_urls.py",
+    "accessions/order_views.py",
+    "accessions/order_forms.py",
+    "accessions/orders.py",
+    "accessions/order_models.py",
+    "accessions/order_permissions.py",
+    "catalog/selectors.py",
+    "accessions/templates/accessions/order_panel_form.html",
+    "templates/core/record_form.html"
+  ]
+}

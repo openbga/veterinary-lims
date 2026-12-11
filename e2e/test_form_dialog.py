@@ -300,7 +300,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accounts.models import User
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
-    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
+    from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
@@ -371,6 +371,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:component-edit": reverse(
             "catalog:component-edit", args=[cbc.pk, cbc.components.first().pk]
         ),
+        "catalog:panel-create": reverse("catalog:panel-create"),
+        "catalog:panel-edit": reverse(
+            "catalog:panel-edit", args=[Panel.objects.get(code="LIVER").pk]
+        ),
         "catalog:choice-list-create": reverse("catalog:choice-list-create"),
         "catalog:choice-list-edit": reverse("catalog:choice-list-edit", args=[choices.pk]),
         "catalog:choice-value-create": reverse("catalog:choice-value-create", args=[choices.pk]),
@@ -399,6 +403,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:derived-add": reverse("accessions:derived-add", args=[derived.parent_id]),
         "accessions:derived-correct": reverse("accessions:derived-correct", args=[derived.pk]),
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
+        "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's panels: named sets of tests ordered on a specimen at once. Context
+(core.lists.list_response): page_obj (Panel, each with its species and test_count), filter_form
+(catalog.panel_forms.PanelFilter: species, status), q, sort, per_page, active_filters and the
+toolbar context (inline, more, more_open, active, placeholder); can_keep_catalog
+(catalog.permissions). A panel that names no species is offered for every species, and the species
+filter lists it too.
+{% endcomment %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:panel-create' %}">{% icon name="plus-lg" %}New panel</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:panel-create' as create_url %}{% endif %}
+{% panel title="Panels" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter panels" grid="catalog.panels" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="panels" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No panels are hidden by an invalid filter." no_results_title="No panels match these filters" empty_title="No panels yet" empty_body="Add the panels your laboratory offers, each with the tests it orders and the species it is offered for." action_url=create_url action_label="New panel" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.panels" data-vr-grid-version="1" aria-labelledby="panels-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Panel" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Tests" asc="tests" desc="-tests" col="tests" %}
+          <th scope="col" data-vr-col="species" data-vr-col-label="Species">Species</th>
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for panel in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:panel-detail' panel.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ panel.name }}</a></th>
+          <td class="vr-id">{{ panel.code }}</td>
+          <td>{{ panel.test_count }}</td>
+          <td>{% for species in panel.species.all %}{{ species.common_name }}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}</td>
+          <td>{% if panel.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

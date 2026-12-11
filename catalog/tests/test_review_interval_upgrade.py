@@ -11,6 +11,7 @@ from django.db import DatabaseError, connection
 from django.db.migrations.recorder import MigrationRecorder
 from django.utils import timezone
 
+from accessions.tests.migration_helpers import order_panel_column
 from accounts.grant_ends import database_today
 from accounts.models import User
 from accounts.setup import setup_lab
@@ -25,6 +26,15 @@ from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 from results import seed as results_seed
+
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -47,11 +57,15 @@ def migrate(number):
 
 
 def seed():
-    call_command("seed_demo", verbosity=0, stdout=StringIO())
+    # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
+    # unapplied with it; today's order seed writes that column, added for the seed alone.
+    with order_panel_column():
+        call_command("seed_demo", verbosity=0, stdout=StringIO())
 
 
 def reset():
-    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    with order_panel_column():
+        call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
 
 
 @pytest.fixture
@@ -68,7 +82,9 @@ def before_intervals(interval_release_seed):
         assert TABLE not in connection.introspection.table_names()
         yield
     finally:
-        migrate("0006")
+        # Rule 26: back to the latest schema. Catalog 0006 was the latest before the panels item;
+        # its 0007 and 0008 (and accessions 0031 and 0032) are not reversed under seeded records.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def catalog_state():

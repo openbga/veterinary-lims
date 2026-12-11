@@ -257,7 +257,7 @@ IDENTIFIER_TITLES = {
 }
 
 
-def _identifier_history(identifier):
+def _identifier_history(identifier, kind, record):
     events = AuditEvent.objects.filter(
         object_type="external_ids.externalidentifier", object_id=str(identifier.pk)
     ).select_related("actor")
@@ -269,7 +269,9 @@ def _identifier_history(identifier):
             changes.append(("Identifier", before.get("value") or "—", after.get("value") or "—"))
         detail = None
         if event.action == "external_identifier.added":
-            detail = f"{after.get('value')} on {after.get('record_label')}."
+            # The record as the page shows it (a demonstration specimen with its label); the
+            # stored payload names it plainly. An identifier never moves to another record.
+            detail = f"{after.get('value')} on {record_label(kind, record, shown=True)}."
         entries.append(
             {
                 "title": IDENTIFIER_TITLES.get(event.action, event.action),
@@ -392,7 +394,7 @@ def identifier_detail(request, pk):
             "can_end": may_change and current,
             "closed_notice": None if open_ else _closed_message(kind),
             "ended_notice": ENDED_NOTICE,
-            "history": _identifier_history(identifier),
+            "history": _identifier_history(identifier, kind, record),
             **roles,
         }
     return render(request, "external_ids/identifier_detail.html", context)

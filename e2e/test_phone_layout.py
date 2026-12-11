@@ -49,6 +49,7 @@ STAFF = [
     "/accessions/rejection-reasons/{rejection_reason}/",
     "/accessions/rejection-reasons/{rejection_reason}/edit/",
     "/accessions/specimens/{orderable}/orders/new/",
+    "/accessions/specimens/{orderable}/orders/panel/",
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
     "/accessions/worklists/",
@@ -115,6 +116,11 @@ STAFF = [
     "/tests/{test}/components/new/",
     "/tests/{test}/components/{component}/",
     "/tests/{test}/revisions/1/",
+    "/panels/",
+    "/panels/{catalog_panel}/",
+    "/panels/new/",
+    "/panels/{catalog_panel}/edit/",
+    "/panels/{catalog_panel}/revisions/1/",
     "/choice-lists/",
     "/choice-lists/{choice_list}/",
     "/choice-lists/new/",
@@ -202,7 +208,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from accessions.specimen_models import Decision, RejectionReason, Specimen
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
-    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
+    from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client
     from terminology.models import CodeMap
     from turnaround.models import Holiday
@@ -224,6 +230,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     test = Test.objects.get(code="CBC")
     component = test.components.order_by("order").first().pk
     choice_list = ChoiceList.objects.order_by("name").first().pk
+    catalog_panel = Panel.objects.get(code="LIVER").pk
     code_map = CodeMap.objects.order_by("pk").first().pk
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
@@ -255,6 +262,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 animal=animal.pk,
                 identifier=identifier,
                 test=test.pk,
+                catalog_panel=catalog_panel,
                 component=component,
                 choice_list=choice_list,
                 accession=accession,
@@ -329,6 +337,7 @@ LISTS = [
     "/units/",
     "/animals/",
     "/tests/",
+    "/panels/",
     "/choice-lists/",
     "/accessions/",
     "/code-maps/",

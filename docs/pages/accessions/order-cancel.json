@@ -23,7 +23,7 @@
   ],
   "good_to_know": [
     "An order can be cancelled only while it is Ordered, before its results are entered. Once it has results it cannot be cancelled here.",
-    "Cancelling does not delete anything. The order keeps what was ordered and is not changed after.",
+    "Cancelling does not delete anything. The order keeps what was ordered and is not changed after. For a test of a panel, the panel's other orders stay as they are.",
     "The test can be ordered on the specimen again. While it is ordered and not cancelled, the specimen cannot be rejected or have its type or animal corrected.",
     "Only Client services staff, Laboratory supervisors and Administrators can cancel an order."
   ],
@@ -34,6 +34,10 @@
         {
           "label": "Cancel order (legend)",
           "description": "Check the test code and specimen identifier before cancelling. A derived specimen has its own orders, and cancelling one leaves its parent's orders alone. Demonstration specimens are labelled beside their identifiers."
+        },
+        {
+          "label": "Panel sentence",
+          "description": "For an order that came from a panel, the form adds Cancelling one test of a panel leaves the panel's other orders as they are. Each test of a panel is its own order, so the others stay ordered and are cancelled, with their own reasons, only if you cancel them."
         },
         {
           "label": "Reason for cancelling",

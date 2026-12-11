@@ -317,7 +317,7 @@ def printable_problem(specimen):
     if specimen.accession.status == Status.CANCELLED:
         return CANCELLED
     if specimen.decision == Decision.REJECTED:
-        return REJECTED.format(codes=specimen.code)
+        return REJECTED.format(codes=specimen.display_code)
     return None
 
 
@@ -434,7 +434,7 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
             raise ValidationError(SIZE_CHANGED.format(size=stock_of(settings_row).text))
         ordered = _held_specimens(accession_id, chosen)
         changed = [
-            specimen.code
+            specimen.display_code
             for specimen in ordered
             if claim["specimens"].get(str(specimen.pk)) != specimen.revision
         ]
@@ -443,12 +443,14 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
         accession = ordered[0].accession
         if accession.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
-        rejected = [specimen.code for specimen in ordered if specimen.decision == Decision.REJECTED]
+        rejected = [
+            specimen.display_code for specimen in ordered if specimen.decision == Decision.REJECTED
+        ]
         if rejected:
             raise ValidationError({"specimens": REJECTED.format(codes=", ".join(rejected))})
         labels = [content(specimen) for specimen in ordered]
         renamed = [
-            label.code
+            specimen.display_code
             for specimen, label in zip(ordered, labels, strict=True)
             if claim["text"].get(str(specimen.pk)) != text_digest(specimen, label)
         ]
@@ -462,7 +464,9 @@ def print_labels(*, actor, accession_id, specimens, copies, shown):
                 labels, stock, copies=copies, title=f"Specimen labels {accession.number}"
             )
         except LabelTooSmall as exc:
-            raise ValidationError(str(exc)) from None
+            # Named as the page shows the specimen: a demonstration one with its label.
+            shown = {specimen.code: specimen.display_code for specimen in ordered}
+            raise ValidationError(exc.naming(shown.get(exc.identifier, exc.identifier))) from None
         label_print = LabelPrint.objects.create(
             accession_id=accession.pk,
             printed_by=current,

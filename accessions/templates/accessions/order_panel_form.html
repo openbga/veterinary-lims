@@ -1,0 +1,13 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+Order a panel on one specimen: core/record_form.html with what the order is decided from (the
+specimen, its type, the animal and its species as copied on the accession). Each panel offered is
+drawn with the tests its current revision lists and a note for each test already ordered, outside
+the catalog's rule or not orderable. Context: as core/record_form.html (form is
+accessions.order_forms.OrderPanelForm), accession, specimen.
+{% endcomment %}
+{% block content %}
+<p class="vr-muted"><span class="vr-id vr-id-wrap">{{ specimen.display_code }}</span>, {{ specimen.specimen_type.name }}, of {{ specimen.subject.animal.label }} ({{ specimen.subject.species.common_name }}) on accession <span class="vr-id">{{ accession.number }}</span>, received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>. Ordering a panel orders each of its tests at once, every one or none, and each order keeps the test as the catalog describes it now and the panel it came from.</p>
+{{ block.super }}
+{% endblock %}

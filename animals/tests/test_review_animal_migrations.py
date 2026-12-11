@@ -14,6 +14,15 @@ from core import demo
 from core.management.commands.reset_demo import Command
 from core.models import AuditEvent, Lab
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 pytestmark = pytest.mark.django_db(transaction=True)
 PREVIOUS = "0002_database_rules"
 TABLES = "0003_animals_and_identifiers"

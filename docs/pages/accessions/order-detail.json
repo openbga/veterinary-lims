@@ -5,7 +5,7 @@
   ],
   "title": "Ordered test",
   "purpose": "See one ordered test: the test and revision ordered, its specimen and animal, priority, status and result lines, and its history with the reason for any cancellation.",
-  "summary": "One ordered test: which test and revision, on which specimen, how urgent, who asked, where it stands, the result lines it lists, and the history of its ordering and cancellation.",
+  "summary": "One ordered test: which test and revision, on which specimen, how urgent, who asked, where it stands, the panel it came from, the result lines it lists, and the history of its ordering and cancellation.",
   "tasks": [
     {
       "title": "Check what was ordered and where it stands",
@@ -29,6 +29,13 @@
       ]
     },
     {
+      "title": "See which panel an order came from",
+      "steps": [
+        "Read [[Panel]] in the [[Order]] panel. It names the panel and its code.",
+        "Select the panel's name to open the revision of the panel the order came from."
+      ]
+    },
+    {
       "title": "Open the specimen, the animal or the accession",
       "steps": [
         "Select the identifier, the animal or the accession number in the [[Order]] panel, or use the breadcrumb."
@@ -38,8 +45,8 @@
   "good_to_know": [
     "A dotted specimen identifier links to a derived specimen. Open the specimen to trace it back to receipt. Demonstration specimens are identified beside their numbers.",
     "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Cancel order]], and only while the order is Ordered and the accession is not cancelled.",
-    "An order keeps the test revision that was current when it was ordered. Changing the test in the catalog later does not change the order.",
-    "A cancelled order is not changed after, and the same test can be ordered on the specimen again.",
+    "An order keeps the test revision current when it was ordered, and the panel revision if it came from a panel. Later changes in the catalog do not change it.",
+    "A cancelled order is not changed after, and the same test can be ordered on the specimen again. Cancelling one test of a panel leaves the panel's other orders as they are.",
     "The days beside Received are whole days from the laboratory's day of receipt to today, in the laboratory's time zone."
   ],
   "sections": [
@@ -82,6 +89,10 @@
         {
           "label": "Test revision ordered",
           "description": "The number of the test revision that was current when the test was ordered, linked to that revision. The order keeps it, whatever the catalog says later."
+        },
+        {
+          "label": "Panel",
+          "description": "For a test ordered from a panel, the panel's name as its revision froze it, linked to that revision, with the panel's code. For a test ordered on its own, Ordered on its own. The panel as it is now may have other tests or a new name; the order keeps the revision it came from."
         },
         {
           "label": "Section",
@@ -170,6 +181,7 @@
     "accessions/templates/accessions/order_detail.html",
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
-    "results/templates/results/_order_panel.html"
+    "results/templates/results/_order_panel.html",
+    "catalog/panel_models.py"
   ]
 }

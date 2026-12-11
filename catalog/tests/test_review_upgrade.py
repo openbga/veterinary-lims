@@ -22,6 +22,15 @@ from catalog.services import create_unit, update_section
 from core import demo
 from core.models import AuditEvent, Lab
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 SHARED = "synthetic-review-password-only"
 ADMIN_ONLY = "separate-review-admin-password"
 CATALOG_TABLES = {"catalog_section", "catalog_specimentype", "catalog_unit"}

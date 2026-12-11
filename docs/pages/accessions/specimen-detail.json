@@ -29,9 +29,9 @@
       ]
     },
     {
-      "title": "Order or cancel tests on the specimen",
+      "title": "Order or cancel tests or a panel on the specimen",
       "steps": [
-        "In the [[Orders]] panel select [[Order tests]], tick the tests and select [[Order tests]] again.",
+        "In the [[Orders]] panel select [[Order tests]] or [[Order a panel]], choose what to order and select the order button.",
         "To cancel an order, select its test, then [[Cancel order]], write the reason and select [[Cancel order]] again."
       ]
     },
@@ -205,12 +205,16 @@
           "description": "Opens the order form for this specimen. Client services staff, Technologists, Laboratory supervisors and Administrators can order on an open accession if the received specimen was accepted, including with a deviation. A derived specimen has its own orders, using its own specimen type and its animal’s species."
         },
         {
+          "label": "Order a panel",
+          "description": "Opens the form that orders every test of one panel on this specimen at once. Shown to the same roles as Order tests, under the same conditions. A panel is refused as a whole when one of its tests is already ordered on the specimen and not cancelled."
+        },
+        {
           "label": "Test, Priority, Asked for by, Ordered, Status",
-          "description": "The test's name, linked to the order's page, with its code and an Outside the catalog's rule mark when it was ordered outside the catalog's rule; Routine or STAT; The submitter or The laboratory; when it was ordered; and Ordered, In progress, Complete, Reviewed or Cancelled as a mark."
+          "description": "The test's name, linked to the order's page, with its code, Panel and the panel's code when the test was ordered from a panel, and an Outside the catalog's rule mark when it was ordered outside the rule; Routine or STAT; The submitter or The laboratory; when it was ordered; and Ordered, In progress, Complete, Reviewed or Cancelled as a mark."
         },
         {
           "label": "Cancelling an order",
-          "description": "Done on the order's page with Cancel order, by Client services staff, Laboratory supervisors and Administrators, while the order is Ordered and the accession is not cancelled."
+          "description": "Done on the order's page with Cancel order, by Client services staff, Laboratory supervisors and Administrators, while the order is Ordered and the accession is not cancelled. Each test of a panel is its own order: cancelling one leaves the others ordered."
         },
         {
           "label": "Orders and corrections",
@@ -260,6 +264,7 @@
     "labels/views.py",
     "accessions/derived.py",
     "accessions/specimen_selectors.py",
-    "accessions/templates/accessions/_lineage_panel.html"
+    "accessions/templates/accessions/_lineage_panel.html",
+    "accessions/order_forms.py"
   ]
 }

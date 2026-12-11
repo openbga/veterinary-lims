@@ -27,6 +27,7 @@ pytest_plugins = ["accessions.tests.order_fixtures"]
 WAIT = 15
 BEFORE_ORDERS = ("accessions", "0004_specimen_database_rules")
 WITHOUT_RULES = ("accessions", "0005_ordered_tests")
+ORDER_RELEASE = ("accessions", "0006_ordered_test_database_rules")
 RULES = ("accessions_orderedtest_rules", "accessions_orderedtest_is_kept")
 SPECIMEN_RULE = "accessions_specimen_keeps_orders"
 
@@ -104,6 +105,23 @@ def historical_specimen(rex, cs, serum):
     return record
 
 
+def order_at_release(specimen, test, actor):
+    """An order row as the ordered-tests release stored it, using that release's columns (rule 26:
+    today's model also writes the panels item's column, which 0005 and 0006 lack)."""
+    model = (
+        MigrationLoader(connection)
+        .project_state(ORDER_RELEASE)
+        .apps.get_model("accessions", "OrderedTest")
+    )
+    return model.objects.create(
+        accession_id=specimen.accession_id,
+        specimen_id=specimen.pk,
+        test_id=test.pk,
+        test_revision_id=test.current_revision_id,
+        ordered_by_id=actor.pk,
+    )
+
+
 @pytest.fixture
 def record_an_order(historical_specimen, cs, chem):
     """The same, and an order of a test on the specimen, written with that release's columns
@@ -111,13 +129,7 @@ def record_an_order(historical_specimen, cs, chem):
 
     def record():
         specimen = historical_specimen()
-        OrderedTest.objects.create(
-            accession_id=specimen.accession_id,
-            specimen_id=specimen.pk,
-            test=chem,
-            test_revision=chem.current_revision,
-            ordered_by=cs,
-        )
+        order_at_release(specimen, chem, cs)
         return specimen
 
     return record
@@ -134,7 +146,7 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0030_derived_specimens"
+    assert applied()[-1] == leaf() == "0032_order_panel_rules"  # the panels item's leaf
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
@@ -222,13 +234,7 @@ def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(
 ):
     migrate([WITHOUT_RULES])
     specimen = historical_specimen()
-    OrderedTest.objects.create(
-        accession_id=specimen.accession_id,
-        specimen_id=specimen.pk,
-        test=chem,
-        test_revision=chem.current_revision,
-        ordered_by=cs,
-    )
+    order_at_release(specimen, chem, cs)
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_ORDERS])
     assert applied()[-1] == WITHOUT_RULES[1]

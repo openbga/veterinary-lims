@@ -72,6 +72,7 @@ STAFF_ITEMS = [
     "Specimen types",
     "Units",
     "Tests",
+    "Panels",
     "Choice lists",
     "Code maps",
     "Reference intervals",
@@ -438,6 +439,7 @@ def test_order_pages_are_read_by_every_staff_role_and_changed_by_the_roles_that_
         assert page.goto(path).status == 200, f"{role} {path}"
     for path, allowed in (
         (f"/accessions/specimens/{order.specimen_id}/orders/new/", orders),
+        (f"/accessions/specimens/{order.specimen_id}/orders/panel/", orders),
         (f"/accessions/orders/{order.pk}/cancel/", cancels),
     ):
         status = page.goto(path).status
@@ -463,6 +465,10 @@ def test_a_cancelled_accession_takes_no_order_and_its_orders_do_not_change(page:
     expect(page).to_have_url(re.compile(rf"/accessions/specimens/{order.specimen_id}/$"))
     expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
     expect(page.get_by_role("link", name="Order tests", exact=True)).to_have_count(0)
+    page.goto(f"/accessions/specimens/{order.specimen_id}/orders/panel/")
+    expect(page).to_have_url(re.compile(rf"/accessions/specimens/{order.specimen_id}/$"))
+    expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
+    expect(page.get_by_role("link", name="Order a panel", exact=True)).to_have_count(0)
     page.goto(f"/accessions/orders/{order.pk}/cancel/")
     expect(page).to_have_url(re.compile(rf"/accessions/orders/{order.pk}/$"))
     expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
@@ -479,12 +485,64 @@ def test_a_portal_account_is_refused_the_order_pages(page: Page, sign_in_as):
     sign_in_as("client")
     for path in (
         f"/accessions/specimens/{order.specimen_id}/orders/new/",
+        f"/accessions/specimens/{order.specimen_id}/orders/panel/",
         f"/accessions/orders/{order.pk}/",
         f"/accessions/orders/{order.pk}/cancel/",
         "/accessions/worklists/",
         f"/accessions/worklists/{section.pk}/",
     ):
         assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "keeps"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("client_services", False),
+        ("technologist", False),
+        ("pathologist", False),
+        ("billing", False),
+    ],
+)
+def test_panel_pages_are_read_by_every_staff_role_and_changed_by_the_keepers(
+    page: Page, sign_in_as, role, keeps
+):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    sign_in_as(role)
+    for path in ("/panels/", f"/panels/{panel.pk}/", f"/panels/{panel.pk}/revisions/1/"):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    assert page.goto(f"/panels/{panel.pk}/revisions/99/").status == 404
+    for path in ("/panels/new/", f"/panels/{panel.pk}/edit/"):
+        assert page.goto(path).status == (200 if keeps else 403), f"{role} {path}"
+    page.goto(f"/panels/{panel.pk}/")
+    expect(page.get_by_role("link", name="Edit panel")).to_have_count(1 if keeps else 0)
+
+
+def test_a_portal_account_is_refused_the_panel_pages(page: Page, sign_in_as):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    sign_in_as("client")
+    for path in (
+        "/panels/",
+        "/panels/new/",
+        f"/panels/{panel.pk}/",
+        f"/panels/{panel.pk}/edit/",
+        f"/panels/{panel.pk}/revisions/1/",
+    ):
+        assert page.goto(path).status == 403, path
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_panel_pages(page: Page, demo: Lab):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    for path in ("/panels/", "/panels/new/", f"/panels/{panel.pk}/"):
+        page.goto(path)
+        expect(page).to_have_url(re.compile(rf"/accounts/login/\?next={re.escape(path)}$"))
 
 
 def external_pages():

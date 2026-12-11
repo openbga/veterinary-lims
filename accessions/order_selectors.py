@@ -54,8 +54,8 @@ def _id(record):
 
 def with_order_details(queryset):
     """`queryset` of orders with their accession, specimen (its type, animal and copied species),
-    test (and section), frozen revision and the accounts that ordered and cancelled them read
-    along."""
+    test (and section), frozen revision, the panel revision it came from and the accounts that
+    ordered and cancelled them read along."""
     return queryset.select_related(
         "accession",
         "specimen__specimen_type",
@@ -63,6 +63,7 @@ def with_order_details(queryset):
         "specimen__subject__species",
         "test__section",
         "test_revision",
+        "panel_revision",
         "ordered_by",
         "cancelled_by",
     )

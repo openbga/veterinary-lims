@@ -1,5 +1,5 @@
-"""Forms of the order pages: order tests on a specimen, cancel an order, and filter a section's
-worklist.
+"""Forms of the order pages: order tests on a specimen, order a panel on one (OrderPanelForm,
+whose claim works as this one's), cancel an order, and filter a section's worklist.
 
 The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
@@ -24,10 +24,19 @@ import json
 
 from django import forms
 from django.core import signing
+from django.db.models import Exists, OuterRef
 from django.utils.crypto import salted_hmac
 
-from catalog.models import Test
-from core.forms import REASON_HELP, GroupedForm, SearchFilter, StyledForm
+from catalog.models import Component, Panel, Test
+from catalog.selectors import orderable_tests, panels_for_species
+from core.forms import (
+    REASON_HELP,
+    Described,
+    GroupedForm,
+    SearchFilter,
+    StyledForm,
+    describe_options,
+)
 from core.ids import whole_number
 
 from .models import PERSON_NOTE, Priority
@@ -227,6 +236,220 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         return {
             "expected_revision": self.specimen_revision,
             "tests": sorted(chosen),
+            "revisions_shown": self.revisions_shown,
+            "priority": data["priority"],
+            "requested_by": data["requested_by"],
+            "outside_reason": data["outside_reason"],
+        }
+
+
+PANEL_SALT = "accessions.order-panel-form.shown"
+NO_PANELS = "The catalog offers no panel for this animal's species."
+HELD_NOTE = "Already ordered on this specimen and not cancelled: the panel is refused while it is."
+OUTSIDE_NOTE = (
+    "Outside the catalog's rule for this animal and specimen type: ordered only with the reason "
+    "below."
+)
+NOT_ORDERABLE_NOTE = (
+    "Not orderable ({why}): the panel is refused until it is removed or reactivated."
+)
+
+
+def _not_orderable(test):
+    """Why `test` (with its section read along and `reporting` annotated) takes no new order, or
+    ""."""
+    if not test.is_active or test.current_revision is None:
+        return "retired"
+    if not test.reporting:
+        return "reports nothing"
+    if not test.section.is_active:
+        return "its section is retired"
+    return ""
+
+
+class PanelChoice(forms.ModelChoiceField):
+    def label_from_instance(self, panel):
+        return f"{panel.name} ({panel.code})"
+
+
+class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
+    """Order a panel on `specimen` (with its accession and subject read along). Call offer() with
+    the specimen as read in the page's reading before drawing the form.
+
+    The claim (`shown`, signed) holds the specimen's revision, the current revision number of each
+    panel offered and that of every test those revisions list, worked out in offer() from the very
+    objects drawn (rule 30); `expected_revision` carries its digest (claim_digest) and is the
+    form's `kept_revision`, as OrderTestsForm's (rule 29). On a post the panel field accepts any
+    panel, so that one retired or changed since the page was drawn is the service's refusal."""
+
+    kept_revision = "expected_revision"
+
+    groups = (
+        ("Panel", (("panel", "col-12"), ("outside_reason", "col-12"))),
+        ("Order", (("priority", "col-md-6"), ("requested_by", "col-md-6"))),
+    )
+
+    panel = PanelChoice(
+        queryset=Panel.objects.none(),
+        label="Panel",
+        empty_label=None,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        help_text="The active panels the catalog offers for the animal's species, each with the "
+        "tests it orders. Every test of the panel is ordered, or none.",
+        error_messages={"required": "Choose a panel."},
+    )
+    outside_reason = forms.CharField(
+        label="Reason for ordering outside the catalog's rule",
+        required=False,
+        max_length=NARRATIVE_MAX,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text="Only when a test of the chosen panel is outside the catalog's rule for this "
+        "animal and specimen type. Kept with each such order for a supervisor to read. "
+        f"{PERSON_NOTE}",
+    )
+    priority = forms.ChoiceField(
+        label="Priority",
+        choices=Priority.choices,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        help_text="STAT orders come first on the section's worklist.",
+    )
+    requested_by = forms.ChoiceField(
+        label="Asked for by",
+        choices=RequestedBy.choices,
+        initial=RequestedBy.SUBMITTER,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+    )
+    # The digest of the claim drawn (claim_digest), not a record's own revision.
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+
+    def __init__(self, *args, specimen, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.specimen = specimen
+        self.claim_token = ""
+        self.initial.setdefault("priority", specimen.accession.priority)
+        self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
+        widget = self.fields["panel"].widget
+        describe_options(widget)
+        if self.is_bound:
+            # A post accepts any panel: one retired or changed since the page was drawn is the
+            # service's refusal.
+            self.fields["panel"].queryset = Panel.objects.all()
+
+    def offer(self, specimen):
+        """Work out what the page draws, from `specimen` as read in the page's reading and the
+        panels and tests read in it: the choices, each panel's tests with their notes, and the
+        claim, from the very objects drawn. A form drawn again after a refusal also shows the
+        panel chosen when it is no longer offered (not claimed, so a save of it is refused)."""
+        self.specimen = specimen
+        drawn = [
+            panel
+            for panel in panels_for_species(specimen.subject.species_id)
+            if panel.current_revision.test_ids
+        ]
+        ids = sorted({pk for panel in drawn for pk in panel.current_revision.test_ids})
+        tests = (
+            Test.objects.select_related("section", "current_revision")
+            .annotate(
+                reporting=Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True))
+            )
+            .in_bulk(ids)
+        )
+        inside = set(
+            orderable_tests(
+                species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
+            )
+            .filter(pk__in=ids)
+            .values_list("pk", flat=True)
+        )
+        held = active_test_ids(specimen)
+        claim = {
+            "s": specimen.revision,
+            "p": {str(panel.pk): panel.current_revision.number for panel in drawn},
+            "t": {
+                str(test.pk): test.current_revision.number if test.current_revision else 0
+                for test in tests.values()
+            },
+        }
+        self.claim_token = signing.dumps(claim, salt=PANEL_SALT)
+        digest = claim_digest(claim)
+        field = self.fields["panel"]
+        if not drawn:
+            field.help_text = NO_PANELS
+        choices = []
+        for panel in drawn:
+            lines = []
+            listed = [tests[pk] for pk in panel.current_revision.test_ids if pk in tests]
+            for test in sorted(listed, key=lambda test: (test.name, test.pk)):
+                why = _not_orderable(test)
+                if why:
+                    note = NOT_ORDERABLE_NOTE.format(why=why)
+                elif test.pk in held:
+                    note = HELD_NOTE
+                elif test.pk not in inside:
+                    note = OUTSIDE_NOTE
+                else:
+                    note = ""
+                lines.append({"text": f"{test.name} ({test.code})", "note": note})
+            choices.append((panel.pk, Described(field.label_from_instance(panel), lines)))
+        if self.is_bound:
+            listed = {panel.pk for panel in drawn}
+            chosen = whole_number(self.data.get(self.add_prefix("panel")))
+            extra = Panel.objects.filter(pk=chosen).exclude(pk__in=listed).first()
+            if extra is not None:
+                choices.append((extra.pk, field.label_from_instance(extra)))
+            # Drawn again, the page carries the claim of what it shows now.
+            self.data = self.data.copy()
+            self.data[self.add_prefix("expected_revision")] = str(digest)
+            self._bound_fields_cache.clear()
+        else:
+            field.queryset = Panel.objects.filter(pk__in=[panel.pk for panel in drawn])
+            self.initial["expected_revision"] = digest
+        field.widget.choices = choices
+
+    def _posted_claim(self):
+        try:
+            claim = signing.loads(self.data.get("shown") or "", salt=PANEL_SALT)
+        except signing.BadSignature:
+            return None
+        if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if not isinstance(claim.get("p"), dict) or not isinstance(claim.get("t"), dict):
+            return None
+        return claim
+
+    def clean(self):
+        data = super().clean()
+        self.specimen_revision = None
+        self.panel_revision_shown = None
+        self.revisions_shown = {}
+        panel = data.get("panel")
+        if panel is None:
+            return data
+        claim = self._posted_claim()
+        if claim is None or data.get("expected_revision") != claim_digest(claim):
+            # Not the claim this page was drawn with: a copy given back after a session limit,
+            # typed against records that changed since, or a page that was not drawn here.
+            raise forms.ValidationError(SHOWN_STALE)
+        number = claim["p"].get(str(panel.pk))
+        if type(number) is not int:
+            self.add_error("panel", f"{panel.name} was not offered on this page. {SHOWN_STALE}")
+            return data
+        for key, shown in claim["t"].items():
+            pk = whole_number(key)
+            if pk is None or type(shown) is not int:
+                raise forms.ValidationError(SHOWN_STALE)
+            self.revisions_shown[pk] = shown
+        self.specimen_revision = claim["s"]
+        self.panel_revision_shown = number
+        return data
+
+    def values(self):
+        """The service's arguments (accessions.orders.order_panel) from the cleaned form."""
+        data = self.cleaned_data
+        return {
+            "expected_revision": self.specimen_revision,
+            "panel": data["panel"].pk,
+            "panel_revision_shown": self.panel_revision_shown,
             "revisions_shown": self.revisions_shown,
             "priority": data["priority"],
             "requested_by": data["requested_by"],

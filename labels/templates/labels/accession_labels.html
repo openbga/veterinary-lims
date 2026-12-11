@@ -45,7 +45,7 @@ size_saved, prints, max_copies, max_labels, crumbs, kept (accounts.kept.prepare)
         <tbody>
           {% for row in rows %}{% with specimen=row.specimen %}
           <tr{% if row.from_link %} aria-current="true"{% endif %}>
-            <td>{% if row.problem %}{% row_select name="specimens" label="No label for "|add:specimen.code checked=False selected_values=None disabled=True describedby="label-problem-"|add:specimen.code %}{% else %}{% row_select name="specimens" value=specimen.pk label="Print "|add:specimen.code checked=row.checked id="label-pick-"|add:specimen.code %}{% endif %}</td>
+            <td>{% if row.problem %}{% row_select name="specimens" label="No label for "|add:specimen.display_code checked=False selected_values=None disabled=True describedby="label-problem-"|add:specimen.code %}{% else %}{% row_select name="specimens" value=specimen.pk label="Print "|add:specimen.display_code checked=row.checked id="label-pick-"|add:specimen.code %}{% endif %}</td>
             <th scope="row">{% if row.problem %}<span class="vr-id">{{ specimen.display_code }}</span>{% else %}<label class="vr-id" for="label-pick-{{ specimen.code }}">{{ specimen.display_code }}</label>{% endif %}{% if row.from_link %}<div class="small vr-muted">The specimen you came from</div>{% endif %}</th>
             <td>{% if row.label %}<div>{{ row.label.animal }}</div><div class="vr-muted">{{ row.label.specimen_type }}</div>{% else %}<span class="vr-muted" id="label-problem-{{ specimen.code }}">No label: {% if accession.is_cancelled %}the accession is cancelled{% else %}rejected{% endif %}</span>{% endif %}</td>
             <td>{% include "accessions/_decision.html" with plain=True %}</td>

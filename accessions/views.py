@@ -72,6 +72,7 @@ from .services import (
     receive_accession,
     update_numbering,
 )
+from .specimen_models import Specimen
 from .specimen_views import specimen_panel
 
 ACCESSION_COLUMNS = {
@@ -214,7 +215,7 @@ def _premises(state, names):
     return f"{label} (site #{site_id})"
 
 
-def _entry(event, names):
+def _entry(event, names, marked=()):
     before, after = event.before or {}, event.after or {}
     title = {
         "accession.received": "Accession received",
@@ -249,7 +250,7 @@ def _entry(event, names):
     elif event.action == "accession.received" and after.get("animals"):
         detail = f"Animals: {', '.join(after['animals'])}."
     elif event.action == "accession.status_followed":  # the order tests item
-        changes, detail = status_followed(before, after)
+        changes, detail = status_followed(before, after, marked)
     return {
         "title": title,
         "at": event.occurred_at,
@@ -267,7 +268,13 @@ def _history(accession):
         .order_by("occurred_at", "pk")
     )
     names = _names(events)
-    return [_entry(event, names) for event in events]
+    # The accession's demonstration specimens, whose identifiers its history shows labelled.
+    marked = set(
+        Specimen.objects.filter(accession_id=accession.pk, is_demonstration=True).values_list(
+            "code", flat=True
+        )
+    )
+    return [_entry(event, names, marked) for event in events]
 
 
 # --- Pages --------------------------------------------------------------------------------------
