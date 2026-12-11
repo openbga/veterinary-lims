@@ -251,8 +251,9 @@ def _apply(queryset, value):
     return queryset
 
 
-def register_list_filter():
-    """Add the filter Report to the Accessions list (accessions.forms.register_list_filter)."""
+def register_list_filter(app):
+    """Add the filter Report to the Accessions list (accessions.forms.register_list_filter), used
+    while `app` (this app's name) is installed."""
     from accessions.forms import register_list_filter as register
 
     register(
@@ -264,6 +265,7 @@ def register_list_filter():
             help_text="Reviewed, not yet released: a reviewed test no released version reports.",
         ),
         _apply,
+        app=app,
     )
 
 
@@ -285,9 +287,9 @@ def _apply_final(queryset, value):
     return queryset
 
 
-def register_specimen_filter():
+def register_specimen_filter(app):
     """Add the filter Final report to the Specimens list (accessions.specimen_list.
-    register_list_filter)."""
+    register_list_filter), used while `app` (this app's name) is installed."""
     from accessions.specimen_list import register_list_filter as register
 
     register(
@@ -303,4 +305,5 @@ def register_specimen_filter():
             help_text="Whether the accession has a final report version released.",
         ),
         _apply_final,
+        app=app,
     )

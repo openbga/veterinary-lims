@@ -120,7 +120,7 @@ def _roles(person):
 def test_deviations_without_consultation_count_only_accessions_with_no_final_version(
     client, make_user, accession, add, reviewed_order, releaser
 ):
-    assert DEVIATION_FILTERS == {"final_report": "no"}
+    assert DEVIATION_FILTERS.values() == [({"final_report": "no"}, "have no final report")]
     desk = make_user("desk-dashboard", "client_services")
     unconsulted = add(
         decision="deviation",

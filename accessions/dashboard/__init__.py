@@ -12,16 +12,20 @@ The demonstration records that give each figure a count are this package's seed
 (accessions.dashboard.seed, in core.seeding.SEED_APPS).
 
 A later app narrows Deviations without client consultation with a Specimens list filter it
-registered (accessions.specimen_list.register_list_filter) through narrow_deviations: the figure's
-link and count then carry that filter too, and this app imports nothing of the later one. The
-release reports item narrows it to accessions with no final report version.
+registered (accessions.specimen_list.register_list_filter) through narrow_deviations: while that
+app is installed (accessions.registry), the figure's link, count and definition carry that filter
+too, and this app imports nothing of the later one. The release reports item narrows it to
+accessions with no final report version.
 """
 
 from datetime import timedelta
 
+from django.utils.functional import lazy
+
 from accounts.roles import ROLES
 from core.dashboards import Figure, Part, Readers, RowSet, register
 
+from ..registry import Registry
 from ..specimen_list import SPECIMEN_LIST
 from ..views import ACCESSION_LIST
 from .sections import section_rows
@@ -78,25 +82,38 @@ register(
 
 # The Specimens list filters later apps narrow Deviations without client consultation with
 # (narrow_deviations): {name: value}.
-DEVIATION_FILTERS = {}
+DEVIATION_FILTERS = Registry()
 
 
-def narrow_deviations(params):
+def narrow_deviations(params, *, wording, app):
     """Count Deviations without client consultation, and link to its list, with these Specimens
-    list filters too: a later app's, which it registered on the list (register_list_filter)."""
-    DEVIATION_FILTERS.update(params)
+    list filters too (a later app's, which it registered on the list: register_list_filter),
+    while the app named `app` is installed; `wording` says what they keep, after "on accessions
+    that are not cancelled and" in the figure's definition."""
+    DEVIATION_FILTERS.register(app, (dict(params), wording), app=app)
 
 
 def _deviations(today):
-    return {"decision": "deviation", "consulted": "no", **NOT_CANCELLED, **DEVIATION_FILTERS}
+    narrowed = {}
+    for params, _wording in DEVIATION_FILTERS.values():
+        narrowed.update(params)
+    return {"decision": "deviation", "consulted": "no", **NOT_CANCELLED, **narrowed}
+
+
+def _deviations_definition():
+    kept = "".join(f" and {wording}" for _params, wording in DEVIATION_FILTERS.values())
+    return (
+        f"Specimens accepted with a deviation, on accessions that are not cancelled{kept}, where "
+        "the client is not recorded as consulted."
+    )
 
 
 register(
     Figure(
         key="accessions.deviation_unconsulted",
         label="Deviations without client consultation",
-        definition="Specimens accepted with a deviation, on accessions that are not cancelled and "
-        "have no final report, where the client is not recorded as consulted.",
+        # Worded when shown: with the narrowings of the apps installed then.
+        definition=lazy(_deviations_definition, str)(),
         group="risk",
         roles=("client_services",),
         url="accessions:specimen-list",

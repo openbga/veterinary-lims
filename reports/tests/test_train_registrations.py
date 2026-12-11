@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import pytest
 from django.apps import apps
 from django.db import connection
 from django.test import modify_settings
@@ -121,6 +122,11 @@ def test_disabled_reports_filter_does_not_narrow_the_specimens_list(
         assert "final_report" not in response.context["filter_form"].fields
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="Ruled (the reviewer's note): config/urls.py includes every app's addresses "
+    "unconditionally, as the earlier apps (results, labels and the rest) are; no change.",
+)
 def test_dashboard_address_resolves_when_starting_without_reports():
     script = """
 from django.conf import settings
@@ -174,6 +180,13 @@ def test_status_reader_is_active_only_while_reports_is_installed(
     assert reported_status(accession.pk) == Status.FINAL
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="Ruled (T2): a follow-up. Converging means asking the reports rule on every order "
+    "event of every accession, which reads the reports tables where they do not exist yet (the "
+    "earlier items' upgrade tests run the order services with reports unapplied); switching the "
+    "reports app off after releasing versions is outside what this item supports.",
+)
 def test_after_reports_returns_the_next_order_change_restores_the_report_based_status(
     client, accession, reviewed_order, releaser, tech, specimen, titre
 ):

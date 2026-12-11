@@ -1144,8 +1144,11 @@ consultation to accessions with no final version by a registered refinement, not
 reports app registers the Specimens list's filter Final report
 (`accessions.specimen_list.register_list_filter`, applied in that list's refine, as
 `accessions.forms.register_list_filter` is on the Accessions list) and adds `final_report=no` to
-the figure's filters through `accessions.dashboard.narrow_deviations`, so the figure's link and
-count carry it and the accessions app imports nothing of reports.
+the figure's filters through `accessions.dashboard.narrow_deviations`, so the figure's link,
+count and definition carry it and the accessions app imports nothing of reports. Everything a later
+app registers with accessions (those filters, that narrowing, the reported status rule and the
+results app's judgement readers) goes through `accessions.registry.Registry`, which keeps each
+entry with its app and uses it only while that app is installed, decided when it is read.
 
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,

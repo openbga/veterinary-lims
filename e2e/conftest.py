@@ -232,10 +232,11 @@ def deviations_before_reports(monkeypatch):
     consultation at the address it had then, without the Final report filter the release reports
     item narrows it with (accessions.dashboard.narrow_deviations). On the seed, whose deviation
     accession has no final version, the figure counts the same either way."""
+    from accessions.registry import Registry
     from core.dashboards import figures
 
     figures()  # every app's figures declared first, the reports narrowing among them
-    monkeypatch.setattr("accessions.dashboard.DEVIATION_FILTERS", {})
+    monkeypatch.setattr("accessions.dashboard.DEVIATION_FILTERS", Registry())
 
 
 @pytest.fixture

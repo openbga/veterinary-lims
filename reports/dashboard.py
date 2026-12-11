@@ -9,7 +9,8 @@ earlier one.
 - Deviations without client consultation (accessions.dashboard) counts, from this item on, only
   specimens on accessions with no final version: narrowed with the Specimens list's filter Final
   report, which this app registers on the list (reports.selectors.register_specimen_filter),
-  through accessions.dashboard.narrow_deviations. The accessions app imports nothing of this one.
+  through accessions.dashboard.narrow_deviations. The accessions app imports nothing of this one,
+  and uses what it registers only while this app is installed (accessions.registry).
 """
 
 from accessions.dashboard import narrow_deviations
@@ -17,16 +18,20 @@ from accessions.views import ACCESSION_LIST
 from core.dashboards import Figure, register
 from results.permissions import REVIEW_CAPABILITY
 
+from .apps import ReportsConfig
 from .selectors import FINAL_FILTER, LIST_FILTER, UNRELEASED, WITHOUT_FINAL
 
-narrow_deviations({FINAL_FILTER: WITHOUT_FINAL})
+narrow_deviations(
+    {FINAL_FILTER: WITHOUT_FINAL}, wording="have no final report", app=ReportsConfig.name
+)
 
 register(
     Figure(
         key="reports.unreleased",
         label="Reviewed, not yet released",
         definition="Accessions that are not cancelled with a reviewed test that no released "
-        "report version reports, the longest waiting since its review first.",
+        "report version reports, with the oldest of those reviews; the list opens newest received "
+        "first.",
         group="now",
         capability=REVIEW_CAPABILITY,
         url="accessions:list",

@@ -299,7 +299,7 @@ def _refine(queryset, cleaned):
     queryset = within_days(
         queryset, "received_at", cleaned.get("received_from"), cleaned.get("received_to")
     )
-    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add
+    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add, while installed
         if cleaned.get(name):
             queryset = apply(queryset, cleaned[name])
     return search_accessions(queryset, cleaned.get("q"))
@@ -330,7 +330,8 @@ def accession_list(request):
         title="Accessions",
         placeholder="Number, client's reference or animal",
         inline=("status", "priority"),
-        more=("client", "cancelled", "specimens", "received_from", "received_to", *LIST_FILTERS),
+        more=("client", "cancelled", "specimens", "received_from", "received_to")
+        + tuple(LIST_FILTERS.keys()),
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),

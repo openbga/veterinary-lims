@@ -54,7 +54,6 @@ keeps them as written, and their help asks staff not to repeat a person's detail
 
 from collections.abc import Mapping
 
-from django.apps import apps as django_apps
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -77,6 +76,7 @@ from .order_models import (
     RequestedBy,
 )
 from .order_permissions import require_order_canceller, require_orderer
+from .registry import Registry
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
 
@@ -324,23 +324,20 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 # docs/architecture.md), each with that app. Each takes the accession's id and returns
 # Status.PRELIMINARY or Status.FINAL, or None while no version of it is released. Called under the
 # accession's lock. A rule is used only while its app is installed, decided each time it would be
-# used, as the judgement readers are.
-REPORTED_STATUS = []
+# used (accessions.registry), as the judgement readers are.
+REPORTED_STATUS = Registry()
 
 
 def register_reported_status(rule, *, app):
     """Let `rule` say what released reports make of an accession's status, for the installed app
     `app` (its name), once."""
-    if (app, rule) not in REPORTED_STATUS:
-        REPORTED_STATUS.append((app, rule))
+    REPORTED_STATUS.register(rule, rule, app=app)
 
 
 def reported_status(accession_id):
     """The status released report versions give the accession with this id, or None: asked of the
     rules whose app is installed now (none: the orders decide)."""
-    for app, rule in REPORTED_STATUS:
-        if not django_apps.is_installed(app):
-            continue
+    for rule in REPORTED_STATUS.values():
         found = rule(accession_id)
         if found is not None:
             return found
@@ -737,20 +734,20 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
 # Readers of what an order's results are judged from, each with the app that registered it
 # (results.apps registers results.intervals.order_judgement_inputs): one source, the function
 # result entry itself uses, so the rule below refuses exactly what would change a judgement. A
-# reader is used only while its app is installed, decided each time it would be used.
-_JUDGEMENT_INPUTS = []
+# reader is used only while its app is installed, decided each time it would be used
+# (accessions.registry).
+_JUDGEMENT_INPUTS = Registry()
 
 
 def register_judgement_inputs(reader, *, app):
     """Add `reader(order) -> what its results are judged from` (an order with its specimen, its
     subject and its accession read along) for the installed app `app` (its name), once."""
-    if (app, reader) not in _JUDGEMENT_INPUTS:
-        _JUDGEMENT_INPUTS.append((app, reader))
+    _JUDGEMENT_INPUTS.register(reader, reader, app=app)
 
 
 def _readers():
     """The registered readers whose app is installed now."""
-    return [reader for app, reader in _JUDGEMENT_INPUTS if django_apps.is_installed(app)]
+    return _JUDGEMENT_INPUTS.values()
 
 
 def reviewed_facts(accession_id):
