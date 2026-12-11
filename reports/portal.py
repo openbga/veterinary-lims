@@ -27,7 +27,7 @@ from clients.models import ClientSite
 from clients.portal import client_scope, current_access
 from core.models import AccessKind, AccessRecord
 
-from .models import Kind, ReportVersion
+from .models import ReportVersion
 
 NO_ACCESS = object()  # portal_accessions: read the account's access now
 
@@ -83,32 +83,33 @@ def _downloaded_by(user):
 
 
 def only_new(accessions, user, today=None):
-    """`accessions` narrowed to New reports: a version released on one of the laboratory's last
-    NEW_DAYS days (accessions.days, the laboratory's zone) that `user` has not downloaded, by its
-    access records (core.access, kind File)."""
+    """`accessions` narrowed to New reports: the current version (the latest released; a
+    replaced one counts no more) released on one of the laboratory's last NEW_DAYS days
+    (accessions.days, the laboratory's zone) and not downloaded by `user`, by its access records
+    (core.access, kind File)."""
     today = today or laboratory_today()
-    fresh = ReportVersion.objects.filter(
-        accession_id=OuterRef("pk"), released_at__gte=_since(today)
-    ).exclude(_downloaded_by(user))
+    later = ReportVersion.objects.filter(
+        accession_id=OuterRef("accession_id"), number__gt=OuterRef("number")
+    )
+    fresh = (
+        ReportVersion.objects.filter(accession_id=OuterRef("pk"), released_at__gte=_since(today))
+        .filter(~Exists(later))
+        .exclude(_downloaded_by(user))
+    )
     return accessions.filter(Exists(fresh))
 
 
-def _final():
-    return Exists(ReportVersion.objects.filter(accession_id=OuterRef("pk"), kind=Kind.FINAL))
-
-
-def _any_version():
-    return Exists(ReportVersion.objects.filter(accession_id=OuterRef("pk")))
-
-
 def only_at_laboratory(accessions):
-    """`accessions` narrowed to At the laboratory: not cancelled, with no final version."""
-    return accessions.exclude(status=Status.CANCELLED).exclude(_final())
+    """`accessions` narrowed to At the laboratory, by the accession's status (which the release
+    sets: accessions.orders.follow_orders): neither Cancelled nor Final. An accession reopened
+    after a final version (a test ordered since) is at the laboratory again."""
+    return accessions.exclude(status__in=(Status.CANCELLED, Status.FINAL))
 
 
 def only_preliminary(accessions):
-    """At the laboratory with a released (so preliminary) version: the part the home names."""
-    return only_at_laboratory(accessions).filter(_any_version())
+    """At the laboratory with status Preliminary (a version released, work still to report): the
+    part the home names."""
+    return accessions.filter(status=Status.PRELIMINARY)
 
 
 class HomeFigures(NamedTuple):
@@ -129,7 +130,7 @@ def home_figures(user, today=None):
     new = only_new(accessions, user, today).aggregate(count=Count("pk"))["count"]
     waiting = only_at_laboratory(accessions).aggregate(
         count=Count("pk"),
-        preliminary=Count("pk", filter=Q(_any_version())),
+        preliminary=Count("pk", filter=Q(status=Status.PRELIMINARY)),
         oldest=Min("received_at"),
     )
     return HomeFigures(True, new, waiting["count"], waiting["preliminary"], waiting["oldest"])

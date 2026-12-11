@@ -39,7 +39,7 @@
     }
   ],
   "good_to_know": [
-    "New reports: a report released in the last 30 days that this account has not opened. At the laboratory: not cancelled, with no final report yet.",
+    "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
     "You see only your own organization: its whole work, or the work sent from the sites your account may see.",
     "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
     "With no access set, or after its last day, no work is counted, and you see no sites and only contacts for the whole organization.",
@@ -51,15 +51,15 @@
       "items": [
         {
           "label": "New reports",
-          "description": "Submissions with a report version released on one of the laboratory's last 30 days that this account has not opened (by the laboratory's record of each report opened). Opens the Reports list showing New reports. Reads No new reports at zero."
+          "description": "Submissions whose current report version (the latest released) was released on one of the laboratory's last 30 days and has not been opened by this account (by the laboratory's record of each report opened). A replaced version not opened does not count. Opens the Reports list showing New reports. Reads No new reports at zero."
         },
         {
           "label": "At the laboratory",
-          "description": "Submissions not cancelled with no final report yet, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
+          "description": "Submissions whose status is neither Cancelled nor Final, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
         },
         {
           "label": "With a preliminary report",
-          "description": "The part of At the laboratory that has a preliminary report released. Opens the Reports list showing them."
+          "description": "The part of At the laboratory with status Preliminary: a report released and tests still to report. Opens the Reports list showing them."
         },
         {
           "label": "No access",

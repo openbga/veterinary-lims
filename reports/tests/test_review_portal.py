@@ -623,19 +623,21 @@ def test_a_newer_version_is_new_again_after_the_earlier_one_was_opened(
     assert home_figures(account).new == 0
 
 
-def test_question_a_replaced_version_never_opened_keeps_the_accession_new(
+def test_question_a_replaced_version_never_opened_no_longer_keeps_the_accession_new(
     client, make_user, clinic, accession, reviewed_order, second, releaser, tech
 ):
-    """Records behaviour for a question: R1 and R2 both released within 30 days, the account
-    opens the current R2 (the list's one-tap link): the accession still counts as a new report
-    until the replaced R1 is opened too."""
+    """Ruled (Q3): an accession is new while its current version, released in the last 30
+    laboratory days, has not been downloaded by this account. R1 and R2 both released within 30
+    days, the account opens the current R2 (the list's one-tap link): the accession is no longer
+    new, though the replaced R1 was never opened."""
     release(releaser, accession)
     finish(second, tech, releaser)
     latest = release(releaser, accession).version
     account = portal_account(make_user, "p-replaced", clinic, whole=True)
     client.force_login(account)
     client.get(reverse("portal_reports:pdf", kwargs={"pk": latest.pk}))
-    assert home_figures(account).new == 1  # still new
+    assert home_figures(account).new == 0  # Ruled (Q3)
+    assert accession.pk not in listed_pks(client, show="new")  # Ruled (Q3): the one rule
 
 
 def test_the_thirty_days_are_the_laboratorys_days_not_utc_days(
@@ -813,7 +815,7 @@ def test_a_refusal_does_the_same_work_as_a_missing_record(client, make_user, oth
     assert queries(real) == queries(10**9)
 
 
-def test_question_work_ordered_after_a_final_report_is_not_at_the_laboratory(
+def test_question_work_ordered_after_a_final_report_is_at_the_laboratory_again(
     client,
     make_user,
     clinic,
@@ -827,10 +829,10 @@ def test_question_work_ordered_after_a_final_report_is_not_at_the_laboratory(
     clinpath,
     dog,
 ):
-    """Records behaviour for a question: after R1 final, two tests are ordered and one reviewed;
-    R2 is preliminary (the other still pending), the accession reads Preliminary, yet it is not
-    At the laboratory (the count reads "Nothing at the laboratory"): "no final version" is read
-    as "never had one" (contract: without_final), not as "no final report now"."""
+    """Ruled (Q4): "At the laboratory" follows the accession's status: neither Cancelled nor
+    Final, the part with status Preliminary. After R1 final, two tests are ordered and one
+    reviewed; R2 is preliminary (the other still pending), the accession reads Preliminary, and it
+    is At the laboratory again, in the part with a preliminary report."""
     from accessions.tests.order_fixtures import place
 
     release(releaser, accession)  # R1 final
@@ -843,23 +845,25 @@ def test_question_work_ordered_after_a_final_report_is_not_at_the_laboratory(
     account = portal_account(make_user, "p-after-final", clinic, whole=True)
     client.force_login(account)
     assert Accession.objects.get(pk=accession.pk).status == "preliminary"
-    assert accession.pk not in listed_pks(client, show="laboratory")
+    assert accession.pk in listed_pks(client, show="laboratory")  # Ruled (Q4)
+    assert accession.pk in listed_pks(client, show="preliminary")  # Ruled (Q4)
     figures = home_figures(account)
-    assert (figures.at_laboratory, figures.preliminary) == (0, 0)
+    assert (figures.at_laboratory, figures.preliminary) == (1, 1)  # Ruled (Q4)
     panel = work_panel(client.get(reverse("portal:home")).content.decode())
-    assert "Nothing at the laboratory" in panel
+    assert "1</strong> at the laboratory" in panel  # Ruled (Q4)
 
 
-def test_question_a_cancelled_accessions_page_says_a_report_will_come(
+def test_question_a_cancelled_accessions_page_says_it_was_cancelled(
     client, make_user, clinic, cases
 ):
-    """Records wording for a question: the page of an accession cancelled before any version says
-    the laboratory releases the report once tests are reviewed, which will not happen."""
+    """Ruled (Q5): the page of an accession cancelled before any version says it was cancelled,
+    not that the laboratory releases the report once tests are reviewed."""
     account = portal_account(make_user, "p-cancel-words", clinic, whole=True)
     client.force_login(account)
     cancelled = cases["cancelled"][0]
     page = client.get(reverse("portal_reports:accession", kwargs={"pk": cancelled.pk}))
-    assert b"The laboratory releases the report once tests are reviewed" in page.content
+    assert b"The laboratory releases the report once tests are reviewed" not in page.content
+    assert b"The laboratory cancelled this accession" in page.content  # Ruled (Q5)
 
 
 def test_an_invalid_show_or_status_lists_nothing_and_is_no_error(client, make_user, clinic, cases):

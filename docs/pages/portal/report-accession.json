@@ -23,7 +23,8 @@
   "good_to_know": [
     "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
     "A replaced version says which version replaced it. Use the current one.",
-    "Each report you open is recorded by the laboratory with who opened it and when."
+    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
   "sections": [
     {

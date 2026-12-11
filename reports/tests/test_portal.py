@@ -172,6 +172,9 @@ def test_the_list_marks_the_current_report_and_the_accession_page_marks_replaced
     assert "Replaced" in first_row[: first_row.index("</tr>")]
     assert final.code in first_row[: first_row.index("</tr>")]  # replaced by the final one
     assert SEEN_VALUE not in content
+    # Ruled (Q6): the versions table has a name of its own, apart from its panel's "Reports".
+    assert '<table class="table vr-table" aria-label="Report versions">' in content
+    assert content.count("Report versions") == 1
 
 
 def test_an_accession_with_nothing_released_shows_no_report(
@@ -184,6 +187,7 @@ def test_an_accession_with_nothing_released_shows_no_report(
     assert b"Not released yet" in page.content
     detail = client.get(reverse("portal_reports:accession", kwargs={"pk": accession.pk}))
     assert detail.context["versions"] == [] and b"No report released yet" in detail.content
+    assert b"The laboratory cancelled" not in detail.content
     assert SEEN_VALUE.encode() not in detail.content
 
 

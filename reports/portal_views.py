@@ -68,8 +68,8 @@ class PortalAccessionFilter(SearchFilter):
         required=False,
         choices=SHOW,
         label="Show",
-        help_text="New reports: a report released in the last 30 days that this account has not "
-        "opened. At the laboratory: not cancelled, with no final report yet.",
+        help_text="New reports: the current report, released in the last 30 days and not opened "
+        "by this account. At the laboratory: neither cancelled nor final.",
     )
 
 

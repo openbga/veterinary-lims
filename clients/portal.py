@@ -9,9 +9,11 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render
 
+from core.concurrency import one_reading, reading_account
 from core.lab_profile import logo_facts
 from core.models import Lab
 from core.panels import page_panels
@@ -87,20 +89,27 @@ def portal_contacts(user):
     return contacts.filter(serves).distinct()
 
 
+@transaction.non_atomic_requests  # one_reading opens its own transaction
 @client_required
 def home(request):
-    client = request.user.client
-    return render(
-        request,
-        "clients/portal/home.html",
-        {
-            "page_title": client.name,
-            "client": client,
-            "sites": portal_sites(request.user).order_by("name", "pk"),
-            "access": current_access(request.user),
-            "contacts": portal_contacts(request.user).order_by("name", "pk"),
-            "logo": logo_facts(Lab.objects.filter(pk=1).first()),
-            # Later apps' panels (core.panels): the reports app's work and reports.
-            **page_panels("portal.home", request.user, None),
-        },
-    )
+    """Drawn in one reading (core.concurrency.one_reading), with the account as it stands in it:
+    the access, sites, contacts and the later apps' panels agree."""
+    with one_reading():
+        reader = reading_account(request)
+        if reader.client_id is None or not reader.is_active:
+            raise PermissionDenied("The client portal is for client accounts.")
+        client = reader.client
+        return render(
+            request,
+            "clients/portal/home.html",
+            {
+                "page_title": client.name,
+                "client": client,
+                "sites": portal_sites(reader).order_by("name", "pk"),
+                "access": current_access(reader),
+                "contacts": portal_contacts(reader).order_by("name", "pk"),
+                "logo": logo_facts(Lab.objects.filter(pk=1).first()),
+                # Later apps' panels (core.panels): the reports app's work and reports.
+                **page_panels("portal.home", reader, None),
+            },
+        )
