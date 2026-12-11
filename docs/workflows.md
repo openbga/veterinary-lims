@@ -218,7 +218,8 @@ staff role reads them. A panel orders several tests at once.
    section. The panel cannot be ordered until that test is removed or reactivated.
 
 To order one, open an accepted specimen and choose **Order a panel**. The page lists the panels
-offered for the animal's species with their tests. A test outside the catalog's rule for this
+offered for the animal's species with their tests. A panel is not ordered for another species, even
+with a reason: order its tests one by one instead. A test outside the catalog's rule for this
 animal and specimen type needs the reason, as when it is ordered on its own. A test already ordered
 on the specimen and not cancelled stops the whole panel: cancel that order first, or order the
 panel's other tests one by one. Every test of the panel is ordered, or none. Each order shows the

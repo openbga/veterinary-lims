@@ -68,7 +68,7 @@
         },
         {
           "label": "Test",
-          "description": "The test's name and code as the revision ordered froze them. Sorting by Test sorts by that name, then code, even after the catalog renames the test."
+          "description": "The test's name and code as the revision ordered froze them, with a Panel line naming the panel's code for an order placed from a panel. Sorting by Test sorts by that name, then code, even after the catalog renames the test."
         },
         {
           "label": "Priority",

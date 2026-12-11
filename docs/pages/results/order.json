@@ -45,6 +45,10 @@
       "title": "Animal and specimen",
       "items": [
         {
+          "label": "Test",
+          "description": "The test's name and code as the revision ordered froze them, linked to the order's page, with a Panel line naming the panel's code when the order was placed from a panel."
+        },
+        {
           "label": "Animal, species, sex, breed",
           "description": "As the accession copied them at receipt, not as the animal's record reads today."
         },

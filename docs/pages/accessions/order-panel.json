@@ -101,7 +101,7 @@
         },
         {
           "label": "Panel not offered",
-          "description": "A panel that is retired, or not offered for the animal's species, is refused with its name followed by is not offered for ordering: it is retired, or not offered for this animal's species."
+          "description": "A panel that is retired, or not offered for the animal's species, is refused with its name followed by is not offered for ordering: it is retired, or not offered for this animal's species. A panel is never ordered outside its species, even with a reason; the message says to order its tests one by one instead, with the reason for any test outside the catalog's rule."
         },
         {
           "label": "Panel or test changed",

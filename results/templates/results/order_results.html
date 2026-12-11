@@ -39,7 +39,7 @@ collected_on, age_days, age_text.
       {% fact label="Age at collection" %}{% firstof age_text "Not known" %}{% endfact %}
       {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
       {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
-      {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% endfact %}
+      {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}

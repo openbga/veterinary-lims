@@ -53,14 +53,14 @@ def _text(value, field, message):
     return value
 
 
-def _ids(records, field):
-    """Distinct ids, ascending, of a list, tuple or set of records or whole-number ids (read
-    once)."""
+def _ids(records, field, model):
+    """Distinct ids, ascending, of a list, tuple or set of `model` records or whole-number ids
+    (read once). A record of another model, or anything else, is refused."""
     if not isinstance(records, (list, tuple, set)):
         raise ValidationError({field: CHOOSE_FROM_LIST})
     ids = set()
     for record in records:
-        pk = getattr(record, "pk", record)
+        pk = record.pk if isinstance(record, model) else record
         if type(pk) is not int:
             raise ValidationError({field: CHOOSE_FROM_LIST})
         ids.add(pk)
@@ -147,8 +147,9 @@ def create_panel(*, actor, code, name, tests, species=(), reason=""):
     if not isinstance(name, str):
         raise ValidationError({"name": "Write the name as text."})
     reason = _text(reason, "reason", "Write the reason as text.").strip()
-    test_ids = _ids(tests, "tests")
-    species_ids = _ids(species or [], "species")
+    test_ids = _ids(tests, "tests", Test)
+    # Only None stands for no species chosen; False, 0, "" or {} is refused like any non-list.
+    species_ids = _ids([] if species is None else species, "species", Species)
     if not test_ids:
         raise ValidationError({"tests": NEEDS_TEST})
     actor = _held_keeper(actor)  # step 1; no panel to hold yet
@@ -196,8 +197,11 @@ def update_panel(*, actor, panel_id, expected_revision, reason, **data):
         data["code"] = _text(data["code"], "code", "Write the code as text.")
     if "name" in data and not isinstance(data["name"], str):
         raise ValidationError({"name": "Write the name as text."})
-    new_tests = _ids(data["tests"], "tests") if "tests" in data else None
-    new_species = _ids(data["species"] or [], "species") if "species" in data else None
+    new_tests = _ids(data["tests"], "tests", Test) if "tests" in data else None
+    new_species = None
+    if "species" in data:
+        species = data["species"]
+        new_species = _ids([] if species is None else species, "species", Species)
     if new_tests is not None and not new_tests:
         raise ValidationError({"tests": NEEDS_TEST})
     actor = _held_keeper(actor)  # step 1

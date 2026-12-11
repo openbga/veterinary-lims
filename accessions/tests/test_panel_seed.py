@@ -87,3 +87,29 @@ def test_a_refused_wellness_screen_orders_its_two_tests_one_by_one(seed, monkeyp
         test__code__in=("CHEM", "HW-AG"), specimen__specimen_type__code="SERUM"
     )
     assert sorted(singly.values_list("test__code", flat=True)) == ["CHEM", "HW-AG"]
+
+
+def test_the_panel_seed_says_so_when_the_laboratory_keeps_panels_of_its_own(seed):
+    """Ruling Q-2 (rule 23): with a panel of the laboratory's own, the seed adds none of its
+    examples, changes nothing, and reports how many it left out."""
+    from catalog.demo_panels import DEMO_PANELS, seed_demo_panels
+    from catalog.models import Test
+    from catalog.panels import create_panel
+    from core.seeding import SeedContext
+
+    seed()
+    keeper = Panel.objects.get(code="WELLNESS").revisions.get(number=1).created_by
+    own = create_panel(
+        actor=keeper,
+        code="OWN-SCREEN",
+        name="The laboratory's own screen",
+        tests=[Test.objects.get(code="CHEM").pk],
+    )
+    before = (Panel.objects.count(), PanelRevision.objects.count(), AuditEvent.objects.count())
+    out = io.StringIO()
+    seed_demo_panels(SeedContext(password=PASSWORD, stdout=out, created={"catalog_tests": {1: 1}}))
+    assert f"Left out {len(DEMO_PANELS)} example panels" in out.getvalue()
+    assert (Panel.objects.count(), PanelRevision.objects.count(), AuditEvent.objects.count()) == (
+        before
+    )
+    assert Panel.objects.get(pk=own.pk).name == "The laboratory's own screen"

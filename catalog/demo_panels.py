@@ -77,8 +77,18 @@ def _change(actor, panel, changes, reason):
 
 
 def seed_demo_panels(ctx):
-    """Add the demonstration's panels once, in the run that added its tests, when none exists."""
-    if not ctx.created.get("catalog_tests") or Panel.objects.exists():
+    """Add the demonstration's panels once, in the run that added its tests, when none exists.
+    When the laboratory keeps panels of its own already, none is added and the seed says so (an
+    upgraded demonstration, whose tests were added by an earlier run, gets them at its next
+    reset)."""
+    if not ctx.created.get("catalog_tests"):
+        return
+    if Panel.objects.exists():
+        if ctx.stdout is not None:
+            ctx.stdout.write(
+                f"Left out {len(DEMO_PANELS)} example panels: the laboratory keeps panels of its "
+                "own."
+            )
         return
     actor = User.objects.get(username=SEED_ACTOR)
     panels = {}

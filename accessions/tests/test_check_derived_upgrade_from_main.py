@@ -190,11 +190,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # The reverse is refused while the demonstration's rows exist; nothing changes.
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([MAIN_LEAF])
-    assert applied()[-1] == DERIVED
+    # Ruled (F-01): the panels item's 0032 refuses first with the app's own guard, so the app
+    # stays whole at its leaf.
+    assert applied()[-1] == LEAF
     assert table_counts() == before_counts
-    # Rule 26: the panels item's 0032 and 0031 (no order came from a panel) were unapplied before
-    # 0030 refused; "manage.py migrate", as the refusal says, applies them again.
-    migrate()
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")

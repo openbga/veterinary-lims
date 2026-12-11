@@ -16,21 +16,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   On a specimen's page, choose **Order a panel** to order all of its tests at once. Each test is
   judged as it is when ordered on its own. A test outside the catalog's rule for this animal and
-  specimen needs a reason. A test already ordered on the specimen stops the whole panel, so nothing is
-  ordered twice. Each order shows the panel it came from, as the panel stood then. A test of a panel
-  is cancelled on its own with a reason; the panel's other orders stay.
+  specimen needs a reason. A panel is not ordered for another species, even with a reason: order its
+  tests one by one instead. A test already ordered on the specimen stops the whole panel, so nothing
+  is ordered twice. Each order shows the panel it came from, as the panel stood then. A test of a
+  panel is cancelled on its own with a reason; the panel's other orders stay.
 
   The demonstration has three panels. The practice dog's chemistry profile and heartworm antigen are
-  ordered together as the canine wellness screen.
+  ordered together as the canine wellness screen. An existing demonstration gets the example panels at
+  its next reset.
 
   <details><summary>Technical notes</summary>
 
-  Run `manage.py migrate` before starting the updated application. Migrations
-  `catalog.0007_panels` and `catalog.0008_panel_rules` add panels and their revisions.
-  `accessions.0031_order_panel` and `accessions.0032_order_panel_rules` record on each order the
-  panel revision it came from; existing orders name none. Reversing the catalog migrations requires
-  no panel and no panel history. Reversing the accessions migrations requires an empty accessions app,
-  as before.
+  Run `manage.py migrate` before starting the updated application. Migrations `catalog.0007_panels`
+  and `catalog.0008_panel_rules` add panels and their revisions. `accessions.0031_order_panel` and
+  `accessions.0032_order_panel_rules` record on each order the panel revision it came from; existing
+  orders name none. Reversing the accessions migrations requires an empty accessions app, as before.
+  Reversing the catalog migrations requires no panel and no panel history, and, since it reverses the
+  accessions migrations first, an empty accessions app too.
 
   </details>
 

@@ -114,7 +114,9 @@ ONLY_OUTSIDE = (
     "is offered: leave this empty."
 )
 PANEL_NOT_OFFERED = (
-    "{name} is not offered for ordering: it is retired, or not offered for this animal's species."
+    "{name} is not offered for ordering: it is retired, or not offered for this animal's species. "
+    "A panel is not ordered outside its species, even with a reason: order its tests one by one "
+    "instead, giving the reason for any test outside the catalog's rule."
 )
 PANEL_CHANGED = (
     "{name} changed in the catalog since the page was shown. Check its tests and save again; "

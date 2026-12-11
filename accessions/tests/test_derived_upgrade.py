@@ -12,6 +12,9 @@ pytest_plugins = ["accessions.tests.order_fixtures"]
 
 BEFORE = ("accessions", "0006_ordered_test_database_rules")
 DERIVED = ("accessions", "0030_derived_specimens")
+# Rule 26: the panels item's 0031 and 0032 follow 0030 and refuse first with the app's own guard,
+# so a refused way down leaves the app whole at this leaf.
+LEAF = "0032_order_panel_rules"
 
 
 def specimen_schema():
@@ -49,7 +52,7 @@ def test_a_derived_record_refuses_reverse_before_any_change(specimen):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == DERIVED[1]
+    assert applied()[-1] == LEAF
     assert Specimen.objects.get(pk=made.pk).parent_id == specimen.pk
 
 
@@ -65,4 +68,4 @@ def test_specimen_history_without_any_specimens_refuses_reverse(cs):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == DERIVED[1]
+    assert applied()[-1] == LEAF
