@@ -21,6 +21,16 @@ from labels.services import label_settings, print_claim, print_labels, update_la
 
 pytestmark = pytest.mark.django_db
 
+
+@pytest.fixture(autouse=True)
+def label_size_row(db):
+    """The label size row as labels.0001 makes it, as labels/tests/conftest.py ensures: another
+    transactional test's flush empties the table with TRUNCATE, wherever this file is scheduled."""
+    from labels.services import _ensure_settings_row
+
+    _ensure_settings_row()
+
+
 NOT_FOUND = "No specimen has this identifier. Check the label and scan or type it again."
 SCAN_POLICY = DEFAULT_PERMISSIONS_POLICY.replace("camera=()", "camera=(self)")
 
