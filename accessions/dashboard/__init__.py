@@ -89,8 +89,19 @@ def narrow_deviations(params, *, wording, app):
     """Count Deviations without client consultation, and link to its list, with these Specimens
     list filters too (a later app's, which it registered on the list: register_list_filter),
     while the app named `app` is installed; `wording` says what they keep, after "on accessions
-    that are not cancelled and" in the figure's definition."""
+    that are not cancelled and" in the figure's definition.
+
+    One link carries one value per filter, so an app narrows each filter once: a second narrowing
+    of a filter the same app already narrows is refused, naming both (portal verification, V2).
+    The same narrowing registered again is the same registration."""
     key = (tuple(sorted(params.items())), wording)  # each narrowing once, all of them applied
+    for (known, known_wording), owner in DEVIATION_FILTERS.registered():
+        if owner == app and known != key[0] and set(dict(known)) & set(params):
+            raise ValueError(
+                f"{app} already narrows Deviations without client consultation by "
+                f"{', '.join(sorted(set(dict(known)) & set(params)))} ({known_wording}); "
+                f"it cannot narrow it by the same filter again ({wording})."
+            )
     DEVIATION_FILTERS.register(key, (dict(params), wording), app=app)
 
 

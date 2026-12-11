@@ -324,11 +324,14 @@ def test_two_narrowings_of_one_filter_from_one_app_both_hold_in_the_count(
         ({"received_from": today.isoformat()}, "were received today"),
         ({"received_from": yesterday.isoformat()}, "were received from yesterday on"),
     ]
-    for index in registration_order:
-        params, wording = narrowings[index]
-        receipt.narrow_deviations(params, wording=wording, app="reports")
+    # Ruled (V2): a second narrowing of the same filter by the same app is refused when it is
+    # registered, naming both; the first one registered holds, in the count and the definition.
+    first, second = (narrowings[index] for index in registration_order)
+    receipt.narrow_deviations(first[0], wording=first[1], app="reports")
+    with pytest.raises(ValueError) as refused:
+        receipt.narrow_deviations(second[0], wording=second[1], app="reports")
+    assert first[1] in str(refused.value) and second[1] in str(refused.value)
     result = board(client)["accessions.deviation_unconsulted"]
-    for _params, wording in narrowings:
-        assert wording in str(result["definition"])
+    assert first[1] in str(result["definition"]) and second[1] not in str(result["definition"])
     assert result["count"] == len(listed_specimens(client, result["url"]))
-    assert result["count"] == 1, "the definition names both narrowings; the count applies one"
+    assert result["count"] == (1 if first[0]["received_from"] == today.isoformat() else 2)

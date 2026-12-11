@@ -49,6 +49,11 @@ class Registry:
                 chosen.append((key, value))
         return chosen
 
+    def registered(self):
+        """(key, app) of every registration, installed or not, in the order first registered:
+        for a check made when something registers."""
+        return [(key, app) for key, app, _value in self._entries.values()]
+
     def keys(self):
         return [key for key, _value in self.items()]
 

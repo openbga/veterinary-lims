@@ -32,6 +32,12 @@ OTHER_WORDING = "have a synthetic matching reference"
 @pytest.fixture
 def distinct_catalog_filters(monkeypatch):
     """A second installed app adds distinct filters independently of Reports."""
+    # Ruled (V3): the fixture, not its assertions. The dashboards are discovered before the
+    # registrations are copied, so restoring the copy leaves them as found after discovery
+    # (reports' narrowing included), whatever test opened a dashboard first in this process.
+    from core.dashboards import figures
+
+    figures()
     for registry in (
         accession_forms.LIST_FILTERS,
         specimen_list.LIST_FILTERS,
