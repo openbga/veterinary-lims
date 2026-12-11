@@ -117,7 +117,7 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
     expect(row).to_have_count(1)
     expect(row).to_contain_text("1 of 5")
     fits(page, view)
-    row.get_by_role("link", name=order.accession.number).click()
+    row.get_by_role("link", name=order.accession.number, exact=True).click()
     open_results_page(page, order)
     expect(page.get_by_role("link", name="Mark complete", exact=True)).to_have_count(0)
     expect(page.get_by_role("main")).to_contain_text("Still to enter before the order is complete")
