@@ -75,6 +75,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Panels | A supervisor keeps panels, each with a code, a name, the tests it orders and the species it is offered for. Staff order a panel on a specimen, and all its tests are ordered at once or none are. Each order shows the panel it came from, as the panel stood then. A test of a panel is cancelled on its own with a reason |
 | Dashboards by role | One dashboard for each role. A person with several roles chooses one under the title; each choice has its own address and the last one is kept. Each app declares its figures once, with the list each opens. A count, its parts and its oldest date come from one query and equal what the list shows. A figure is counted only for people who may open its list. The Client services dashboard shows specimens not decided yet, accessions with no specimen, organizations without an active contact, deviations without client consultation and accessions received today. A Specimens list under Accessioning filters received specimens by decision, dates, client consultation and rejection reason. The Accessions list finds accessions with no specimen. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3 |
 | Bench dashboard for technologists | The Technologist dashboard, which a Pathologist also sees. Each section with open orders has a row. It counts the orders as its worklist does, with the oldest order's days since receipt. Its STAT, overdue and due-today parts each open their list. Rows with STAT orders come first, then the oldest. Sections with nothing open fold into one line that opens Worklists. Specimens not decided yet follows. The rows take the place of the Turnaround by section panel there |
+| Administrator dashboard | Whether the scheduled jobs and email the laboratory relies on are running. Scheduled jobs that failed, with the oldest last success, and email notices that failed, with those waiting to be retried. Both open the Scheduled jobs page, which shows the same counts. Announcements showing now open the Announcements list filtered to Showing. Under At risk, the scheduler's state in words with its time. No performance figures |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -136,22 +137,6 @@ Later widens the journey in the order the research found laboratories need it:
 - **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
   since specimens are decided before a section takes them; complaints and client feedback (a
   complaint log is being explored).
-
-### Administrator dashboard
-
-- **Delivers:** the Administrator dashboard. It answers whether the scheduled jobs and email the
-  laboratory relies on are running, with no performance figures. An administrator chooses the other
-  roles' dashboards as any person with several roles does.
-- **Needing the person now:** Scheduled jobs that failed (jobs whose last run failed, with the oldest
-  last success) and Email notices that failed (notices with status Failed, with the part waiting to be
-  retried), both opening the Scheduled jobs page, whose own counts are the same. Also Announcements
-  showing now, opening the Announcements list filtered to Showing.
-- **At risk:** the scheduler's state as the Scheduled jobs page works it out (running, not started
-  since a given time, or never run), in words with its time.
-- **Demonstration:** the seed has one failed notice.
-- **Depends on:** Dashboards by role, starting with client services.
-- **Leaves out:** account figures, which stay in Accounts & roles with its own filters; server
-  health, which belongs to whoever deploys.
 
 ### Independent review of results
 
