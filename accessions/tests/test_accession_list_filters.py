@@ -67,3 +67,40 @@ def test_the_filters(reader, accessions, params, expected):
 @pytest.mark.parametrize("params", [{"specimens": "some"}, {"cancelled": "maybe"}])
 def test_an_unknown_choice_shows_no_rows(reader, accessions, params):
     assert numbers(reader.get(URL, params)) == []
+
+
+@pytest.mark.parametrize("zone", ["Pacific/Kiritimati", "Pacific/Pago_Pago", "America/New_York"])
+@pytest.mark.parametrize(
+    "url, prefixes",
+    [
+        (reverse("accessions:list"), ("received",)),
+        (reverse("accessions:specimen-list"), ("received", "decided")),
+    ],
+)
+def test_the_first_and_last_representable_dates_on_every_date_filter(
+    reader, accessions, settings, zone, url, prefixes
+):
+    """Ruled (F2): 0001-01-01 and 9999-12-31 on each from and to filter, alone and together, in
+    zones either side of UTC: never a server error; the widest range keeps every row."""
+    settings.TIME_ZONE = zone
+    everything = reader.get(url).context["page_obj"].paginator.count
+    for prefix in prefixes:
+        for params in (
+            {f"{prefix}_from": "0001-01-01"},
+            {f"{prefix}_to": "0001-01-01"},
+            {f"{prefix}_from": "9999-12-31"},
+            {f"{prefix}_to": "9999-12-31"},
+            {f"{prefix}_from": "0001-01-01", f"{prefix}_to": "9999-12-31"},
+            {f"{prefix}_from": "9999-12-31", f"{prefix}_to": "9999-12-31"},
+        ):
+            response = reader.get(url, params)
+            assert response.status_code == 200, params
+            count = response.context["page_obj"].paginator.count
+            if params == {f"{prefix}_from": "0001-01-01", f"{prefix}_to": "9999-12-31"}:
+                decided = (
+                    everything
+                    - reader.get(url, {"decision": "pending"}).context["page_obj"].paginator.count
+                )
+                assert count == (everything if prefix == "received" else decided), params
+            if f"{prefix}_from" in params and params[f"{prefix}_from"] == "9999-12-31":
+                assert count == 0, params

@@ -154,6 +154,8 @@ _discovered = False
 
 def register(figure):
     """Declare `figure`; its key must be new. Returns it."""
+    if figure.tone not in STATUS:
+        raise ValueError(f"Unknown dashboard tone {figure.tone!r}.")
     if figure.group not in GROUP_KEYS:
         raise ValueError(f"Unknown dashboard group {figure.group!r}.")
     unknown = set(figure.roles) - set(DASHBOARD_KEYS)
@@ -214,16 +216,24 @@ def _savepoint():
     return transaction.atomic() if connection.in_atomic_block else nullcontext()
 
 
+def _plain_link(figure):
+    """The list's own address, for a figure that could not be counted; None if even that fails."""
+    try:
+        return figure.link({})
+    except Exception:
+        return None
+
+
 def count(figure, user, today):
     """The figure as the page shows it: its count, each part's, and its oldest date from one
-    aggregate query, with the links; or with `failed` set when the query fails."""
-    params = figure.filters(today)
+    aggregate query, with the links; or with `failed` set when anything of it fails (its filters,
+    its links, the query), each figure alone, in its own savepoint."""
     shown = {
         "key": figure.key,
         "label": figure.label,
         "definition": figure.definition,
         "group": figure.group,
-        "url": figure.link(params),
+        "url": None,
         "icon": figure.icon,
         "unit": figure.unit,
         "tone": figure.tone,
@@ -235,13 +245,18 @@ def count(figure, user, today):
     }
     try:
         with _savepoint():
+            params = figure.filters(today)
+            url = figure.link(params)
             rows = figure.query.filtered(user, params)
             totals = {"count": Count("pk", distinct=True)}
+            parts = []
             for index, part in enumerate(figure.parts):
-                subset = figure.query.filtered(user, figure.part_filters(part, today))
+                part_params = figure.part_filters(part, today)
+                subset = figure.query.filtered(user, part_params)
                 totals[f"part_{index}"] = Count(
                     "pk", distinct=True, filter=Q(pk__in=subset.order_by().values("pk"))
                 )
+                parts.append((index, part, figure.link(part_params)))
             if figure.oldest:
                 totals["oldest"] = Min(figure.oldest)
             totals = rows.order_by().aggregate(**totals)
@@ -251,18 +266,15 @@ def count(figure, user, today):
             "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
         )
         shown["failed"] = True
+        shown["url"] = _plain_link(figure)
         return shown
+    shown["url"] = url
     shown["count"] = totals["count"]
     shown["oldest_at"] = totals.get("oldest")
-    for index, part in enumerate(figure.parts):
-        shown["parts"].append(
-            {
-                "key": part.key,
-                "label": part.label,
-                "count": totals[f"part_{index}"],
-                "url": figure.link(figure.part_filters(part, today)),
-            }
-        )
+    shown["parts"] = [
+        {"key": part.key, "label": part.label, "count": totals[f"part_{index}"], "url": link}
+        for index, part, link in parts
+    ]
     return shown
 
 

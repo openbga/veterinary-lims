@@ -215,7 +215,8 @@ def test_dashboard_totals_and_section_links_match_worklists(
     summary = response.context["turnaround"]
     assert (summary["overdue"], summary["due_today"]) == (1, 1)
     assert b"Some open orders use demonstration targets" in response.content
-    # The panel stays on every staff role's dashboard until a role's own item moves it.
+    # Ruled (Q1): the panel stays on every staff role's dashboard, with its own counts, until a
+    # role's own item moves it; a figure group of zeros says so beside it.
     assert b"Turnaround by section" in response.content
     for query, expected in (
         (f"section={clinpath.pk}&deadline=overdue", [a.pk]),

@@ -22,15 +22,15 @@ dashboard does not show Recently added organizations).
         <ul class="vr-queue-list" aria-label="{{ group.title }} figures">
           {% for figure in group.figures %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
-            <a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.count %}{{ figure.tone }}{% else %}neutral{% endif %}" href="{{ figure.url }}">
+            {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.count %}{{ figure.tone }}{% else %}neutral{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="danger">{% endif %}
               <span class="vr-queue-icon">{% if figure.failed %}{% icon name="exclamation-triangle" %}{% else %}{% icon name=figure.icon %}{% endif %}</span>
               <span class="vr-queue-copy">
                 <strong>{{ figure.label }}</strong>
                 {% if figure.failed %}<small>Could not be counted</small>{% elif figure.count %}<small>{{ figure.status }}{% if figure.oldest_at %} · Oldest <time datetime="{{ figure.oldest_at|date:'c' }}" title="{{ figure.oldest_at|date:'Y-m-d H:i T' }}">{{ figure.oldest_at|timesince }}</time>{% endif %}</small>{% else %}<small>None</small>{% endif %}
               </span>
               {% if not figure.failed %}<span class="vr-queue-count">{{ figure.count|floatformat:"0g" }}<span class="visually-hidden"> {{ figure.unit }}{{ figure.count|pluralize }}</span></span>{% endif %}
-              {% icon name="chevron-right" class="vr-queue-chevron" %}
-            </a>
+              {% if figure.url %}{% icon name="chevron-right" class="vr-queue-chevron" %}
+            </a>{% else %}</div>{% endif %}
             {% if figure.parts and not figure.failed %}
             <ul class="vr-figure-parts" aria-label="Parts of {{ figure.label }}">
               {% for part in figure.parts %}

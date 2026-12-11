@@ -21,20 +21,13 @@ RECENT_CLIENTS = 8
 
 
 def _dashboard_choice(request, roles):
-    """The dashboard to show, and the links to the person's others. Following a link keeps the
-    choice in the person's saved preferences; a choice that is not one of the person's dashboards
-    is ignored (presentation only: it never widens what they see)."""
+    """The dashboard to show, whether the person chose it by its address now (to be kept once the
+    page is built), and the links to the person's others. A choice that is not one of the
+    person's dashboards is ignored (presentation only: it never widens what they see)."""
     requested = request.GET.get("view", "")
     saved = preferences.for_request(request).get(dashboards.DASHBOARD_PREFERENCE)
     current = dashboards.chosen(requested, saved, roles)
-    if requested == current.key and saved != current.key:
-        try:
-            preferences.save(request, dashboards.DASHBOARD_PREFERENCE, current.key)
-        except ValueError:
-            pass  # not kept this time; the address still shows it
-        except IntegrityError as error:
-            if not preferences.account_removed(error, request.user.pk):
-                raise
+    keep = requested == current.key and saved != current.key
     path = reverse("dashboard")
     choices = [
         {
@@ -44,7 +37,19 @@ def _dashboard_choice(request, roles):
         }
         for dashboard in dashboards.available(roles)
     ]
-    return current, choices
+    return current, keep, choices
+
+
+def _keep_choice(request, current):
+    """Keep `current` as the person's dashboard choice: the one write this page makes, after the
+    page has been built without error, so a failing dashboard is never the one kept."""
+    try:
+        preferences.save(request, dashboards.DASHBOARD_PREFERENCE, current.key)
+    except ValueError:
+        pass  # not kept this time (a stricter isolation, too many preferences); the page shows
+    except IntegrityError as error:
+        if not preferences.account_removed(error, request.user.pk):
+            raise
 
 
 @login_required
@@ -53,7 +58,7 @@ def dashboard(request):
         return redirect("portal:home")
     require_staff(request.user)
     roles, capabilities = roles_and_capabilities(request.user)
-    current, choices = _dashboard_choice(request, roles)
+    current, keep, choices = _dashboard_choice(request, roles)
     board = dashboards.counted(current, request.user, roles, capabilities, laboratory_today())
     response = render(
         request,
@@ -75,6 +80,8 @@ def dashboard(request):
             ),
         },
     )
+    if keep:
+        _keep_choice(request, current)
     add_never_cache_headers(response)  # counted on each request
     return response
 

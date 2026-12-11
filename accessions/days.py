@@ -32,6 +32,7 @@ def within_days(queryset, path, first=None, last=None):
     `first` to `last` (dates, either None), whatever zone the request has active."""
     if first:
         queryset = queryset.filter(**{f"{path}__gte": day_start(first)})
-    if last:
+    if last and last < datetime.date.max:
+        # The last representable day has no next day: every instant is on or before it.
         queryset = queryset.filter(**{f"{path}__lt": day_start(last + datetime.timedelta(days=1))})
     return queryset

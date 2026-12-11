@@ -234,6 +234,31 @@ def test_a_figure_that_fails_reads_could_not_be_counted_and_the_rest_shows(
     assert logged and all("division" not in line.lower() for line in logged)  # the type only
 
 
+def test_a_figure_whose_list_address_cannot_be_built_is_shown_without_a_link(
+    client, staff, organizations, declare
+):
+    """Ruled (F1): everything of one figure fails alone, its link included."""
+    declare(
+        Figure(
+            key="clients.test_no_address",
+            label="Example figure with no address",
+            definition="Test figure.",
+            group="now",
+            roles=("client_services",),
+            url="clients:no-such-list",
+            query=CLIENT_LIST,
+        )
+    )
+    client.force_login(staff("dash-no-address", "client_services"))
+    response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    item = figure(response, "Example figure with no address")
+    assert item["failed"] is True and item["url"] is None
+    assert figure(response)["count"] == 3
+    html = response.content.decode()
+    assert "Example figure with no address" in html and "Could not be counted" in html
+
+
 def test_a_figure_of_an_app_that_is_not_installed_is_absent(client, staff, db, declare):
     declare(
         Figure(

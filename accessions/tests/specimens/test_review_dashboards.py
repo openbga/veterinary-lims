@@ -570,33 +570,26 @@ def test_every_link_on_the_dashboard_has_a_name_nothing_else_has(client, make_us
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_choice_is_not_kept_from_a_page_that_failed(client, make_user, declare):
+def test_a_choice_is_not_kept_from_a_page_that_failed(client, make_user, monkeypatch):
     """The handoff: following a choice link saves the preference on that GET. When the page then
     fails, the choice should not have been kept: otherwise the plain dashboard address keeps
-    opening the failing dashboard. (Uses F1's failing figure to make the page fail after the
-    save; the database is real-commit here, as in production, where ATOMIC_REQUESTS is off.)"""
+    opening the failing dashboard. (The database is real-commit here, as in production, where
+    ATOMIC_REQUESTS is off.)
 
-    def broken(today):
-        raise LookupError("synthetic failure while building the filters")
+    Ruled (F1): a figure that fails no longer fails the page, so the page is made to fail after
+    the figures are counted by the turnaround panel it draws (core.views.section_deadlines)."""
+    from core import views as core_views
 
-    declare(
-        Figure(
-            key="clients.review_broken_after_save",
-            label="Example figure failing after the save",
-            definition="Review figure.",
-            group="now",
-            roles=("client_services",),
-            url="clients:client-list",
-            query=CLIENT_LIST,
-            params=broken,
-        )
-    )
+    def broken(actor):
+        raise LookupError("synthetic failure while building the page")
+
     person = make_user("kept-on-failure", "client_services", "technologist")
     client.raise_request_exception = False
     client.force_login(person)
     assert client.get(DASHBOARD).context["dashboard"].key == "technologist"
+    monkeypatch.setattr(core_views, "section_deadlines", broken)
     failed = client.get(DASHBOARD, {"view": "client_services"})
-    assert failed.status_code == 500  # F1
+    assert failed.status_code == 500
     assert not UserPreference.objects.filter(user=person, key="dashboard.view").exists()
 
 

@@ -650,3 +650,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
+
+### Low impact
+
+- **Fixed:** The last possible date in a list's date filter (2026-12-11, Accessions)
+
+  A "Received to" of 31 December 9999 on the Accessions list no longer fails with an error. It keeps
+  every accession received up to then, as any other date does. The Specimens list's date filters
+  work the same way.
