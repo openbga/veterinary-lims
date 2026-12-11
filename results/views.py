@@ -27,8 +27,9 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
+from accessions.days import laboratory_today
 from accessions.order_models import OrderStatus
-from accessions.order_selectors import order_for_entry, section_worklist, worklist_sections
+from accessions.order_selectors import order_for_entry, worklist_sections
 from accessions.specimens import is_conflict
 from accounts.roles import require_staff
 from catalog.models import ChoiceValue, ResultKind, Section, Unit
@@ -36,7 +37,8 @@ from catalog.selectors import offered_choice_values
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
-from core.lists import list_response
+from core.lists import CountChip, list_response
+from turnaround.selectors import filter_deadline, scheduled_orders
 
 from . import display
 from .forms import (
@@ -56,9 +58,10 @@ from .selectors import (
     ResultLine,
     comment_of,
     comment_text_at,
+    entry_progress,
+    filter_progress,
     order_history,
     order_results,
-    result_counts,
     value_authors,
 )
 from .services import (
@@ -650,6 +653,7 @@ WORKLIST_COLUMNS = {
     "specimen": "specimen_order",  # print order (accessions.order_selectors.open_orders)
     "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
+    "due": "due_day",  # turnaround.selectors: the same due day as the Turnaround page
 }
 
 
@@ -673,19 +677,33 @@ def worklist(request, pk):
     """The rows, their count and the account's roles from one reading: an order completed while
     the page is drawn is on it or not, never counted and missing."""
     with one_reading():
-        require_staff(reading_account(request))
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
         section = Section.objects.filter(pk=pk).first()
         if section is None:
             return render(request, "404.html", status=404)
-        return _worklist_page(request, section)
+        return _worklist_page(request, reader, roles, section)
 
 
-def _worklist_page(request, section):
+# The counts above the worklist, each the list with that one filter (docs/ui-standards.md
+# section 5, rule 10).
+WORKLIST_COUNTS = (
+    CountChip("deadline", "overdue", "Overdue", "danger"),
+    CountChip("deadline", "today", "Due today", "warning"),
+    CountChip("progress", "ready", "Ready to complete", "success"),
+)
+
+
+def _worklist_page(request, reader, roles, section):
+    today = laboratory_today()
     return list_response(
         request,
-        # section_worklist carries the frozen name and code (accessions.order_selectors.
-        # with_frozen_test) that the Test column, its sort and the search use.
-        queryset=result_counts(section_worklist(section)),
+        # scheduled_orders is the section's open orders (accessions.order_selectors.open_orders,
+        # STAT first then the oldest received) with the due day the Turnaround page shows, and the
+        # frozen name and code that the Test column, its sort and the search use; entry_progress
+        # adds the lines entered, the lines there are and whether the order is ready to complete.
+        queryset=entry_progress(scheduled_orders(reader, section=section, today=today)),
         columns=WORKLIST_COLUMNS,
         default_sort="queue",
         form_class=EntryWorklistFilter,
@@ -694,7 +712,21 @@ def _worklist_page(request, section):
         template="results/worklist.html",
         title=f"{section.name}: result entry",
         placeholder="Accession, specimen, animal or test",
-        inline=("priority",),
-        extra={"section": section},
-        refine=_refine_worklist,
+        inline=("priority", "deadline", "progress"),
+        count_chips=WORKLIST_COUNTS,
+        noun="orders",
+        extra={
+            "section": section,
+            "today": today,
+            # The row's Enter results or Mark complete; the entry and completion pages and the
+            # service decide again.
+            "can_enter": bool(roles["user_roles"].intersection(ENTRY_ROLES)),
+            **roles,
+        },
+        refine=lambda queryset, cleaned: filter_progress(
+            filter_deadline(
+                _refine_worklist(queryset, cleaned), cleaned.get("deadline", ""), today
+            ),
+            cleaned.get("progress", ""),
+        ),
     )

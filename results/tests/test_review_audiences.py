@@ -181,7 +181,7 @@ def test_direct_save_and_completion_for_each_audience(order, audience, filled):
         ("enter", "order", "require_entrant", "_read"),
         ("complete", "order", "require_entrant", "_read"),
         ("worklists", None, "require_staff", "worklist_sections"),
-        ("worklist", "section", "require_staff", "section_worklist"),
+        ("worklist", "section", "require_staff", "scheduled_orders"),
     ],
 )
 def test_account_decision_and_page_data_share_a_snapshot(

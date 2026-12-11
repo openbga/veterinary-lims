@@ -7,6 +7,7 @@ number on the dashboard is the number of rows the list shows for the same filter
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
@@ -130,6 +131,38 @@ def _as_query(params):
     return query
 
 
+class CountChip(NamedTuple):
+    """One linked count above a list (includes/count_chips.html): the list with `param` set to
+    `value`, one of the filter form's own choices, and nothing else."""
+
+    param: str
+    value: str
+    label: str
+    tone: str
+
+
+def _count_chips(request, queryset, form, chips, filtering, noun):
+    """Each chip's count is the rows its link shows: the same form, filters and refine applied to
+    the whole list with that one filter, so a chip and its list never disagree."""
+    applied = form.cleaned_data if form.is_valid() else {}
+    built = []
+    for chip in chips:
+        alone = form.__class__({chip.param: chip.value})
+        if not alone.is_valid():  # a chip names a value its form does not offer
+            raise ValueError(f"Count chip {chip.param}={chip.value} is not a filter choice.")
+        built.append(
+            {
+                "label": chip.label,
+                "tone": chip.tone,
+                "noun": noun,
+                "count": apply_filters(queryset, alone.cleaned_data, **filtering).count(),
+                "url": request.path + "?" + _as_query({chip.param: chip.value}).urlencode(),
+                "current": applied.get(chip.param) == chip.value,
+            }
+        )
+    return built
+
+
 def list_response(
     request,
     *,
@@ -147,11 +180,15 @@ def list_response(
     placeholder="",
     extra=None,
     refine=None,
+    count_chips=(),
+    noun="records",
 ):
     """Render `template` with one page of `queryset`, filtered by `form_class` from the query
     string. `filter_fields` maps a filter field to the ORM path it must equal; `date_fields` holds
     (prefix, path) pairs for `<prefix>_from` / `<prefix>_to`; `refine(queryset, cleaned_data)`
-    applies any filter that is not a plain match. An invalid filter shows no rows, never all."""
+    applies any filter that is not a plain match. An invalid filter shows no rows, never all.
+    `count_chips` (CountChip, ...) puts linked counts of `noun` above the list in the page's
+    count_chips (includes/count_chips.html), each counted over the whole of `queryset`."""
     try:
         grid = GridRequest.parse(request.GET, columns, default_sort)
     except ValueError as exc:
@@ -159,15 +196,15 @@ def list_response(
     data = request.GET.copy()
     data["q"] = grid.query
     form = form_class(data)
+    filtering = {
+        "search_fields": search_fields,
+        "filter_fields": filter_fields,
+        "date_fields": date_fields,
+        "refine": refine,
+    }
+    counts = _count_chips(request, queryset, form, count_chips, filtering, noun)
     if form.is_valid():
-        queryset = apply_filters(
-            queryset,
-            form.cleaned_data,
-            search_fields=search_fields,
-            filter_fields=filter_fields,
-            date_fields=date_fields,
-            refine=refine,
-        )
+        queryset = apply_filters(queryset, form.cleaned_data, **filtering)
         shown(request, grid)  # applied with valid filters: this page size and sort may be saved
     else:
         queryset = queryset.none()
@@ -183,6 +220,7 @@ def list_response(
             "sort": grid.sort,
             "per_page": grid.per_page,
             "active_filters": chips,
+            "count_chips": counts,
             **toolbar_context(form, chips, inline=inline, more=more, placeholder=placeholder),
             **(extra or {}),
         },

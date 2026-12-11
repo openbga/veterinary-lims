@@ -1,0 +1,11 @@
+{% comment %}
+How much of a fixed amount is done (docs/ui-standards.md section 5, rule 12): the figures as text,
+"3 of 7", then a bar that repeats them. The bar is a <progress> whose value and max carry the share,
+drawn by app.css without the browser's own look and hidden from assistive technology, because the
+text says it. It takes the done colour once done reaches total; a page that acts on completion also
+says so in words (a status pill). Rendered by the {% progress %} tag ({% load ui %}).
+Parameters:
+  done   how many are done (a whole number)
+  total  how many there are (a whole number)
+Usage: {% progress done=order.entered_count total=order.line_count %}
+{% endcomment %}<span class="vr-progress" data-vr-progress="{{ state }}"><span class="vr-progress-text">{{ done }} of {{ total }}</span><progress class="vr-progress-bar" value="{{ shown }}" max="{{ bar_max }}" aria-hidden="true"></progress></span>

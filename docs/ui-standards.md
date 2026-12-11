@@ -35,8 +35,9 @@ and widgets so navigation, forms and tables behave consistently across the appli
   `app.css` keeps only Bootstrap's own form-control images. The drawings that are not icons are
   the brand mark (`static/img/mark.svg`), the sign-in scene (`static/img/entrance/scene-light.svg`
   and `scene-dark.svg`, built by `tools/entrance_scene/`, a CSS background by theme) and
-  the line diagram's CSS dots, rings, ticks and stubs (section 12), and a data series drawn as a
-  line from the table beside it (`includes/line_chart.html`, inline SVG in app tokens). To add an icon, copy its `<symbol>` from the pinned
+  the line diagram's CSS dots, rings, ticks and stubs, the progress bar and the urgency edge
+  (section 12), and a data series drawn as a line from the table beside it
+  (`includes/line_chart.html`, inline SVG in app tokens). To add an icon, copy its `<symbol>` from the pinned
   `bootstrap-icons` package (`icons/<name>.svg`: its `viewBox` and inner markup, unchanged) into
   `icons.svg`, then run `tests/test_icons.py`.
 - One term per thing. The sidebar label, the page title, the breadcrumb and the button that
@@ -187,8 +188,33 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    - Requirements on the markup: one `th scope="row"` per row, a visible header text for every
      column a value needs a name for, at most one link per cell (a cell's whole-value link is a
      44 px target). Hide nothing on phones with `d-none`; let the pattern do it.
+   - A row's urgency edge (rule 11) runs down the card's start edge; a progress bar (rule 12) stays
+     beside its figures; count chips (rule 10) wrap above the `Filter and sort` button, 44 px high.
    - Exceptions: an entry grid or a genuinely wide data table is marked `vr-table-scroll` and keeps
      sideways scrolling inside its card (never the page). Keep its scrolling within the card and verify keyboard and touch access.
+10. Count chips. A work queue may show up to four linked counts above its table card,
+    `{% count_chips %}` (`includes/count_chips.html`). Each chip is a link to the same list with
+    one filter applied, a value of a filter in the toolbar, so the chip and the toolbar always
+    agree; it carries no other filter and no search. Its count comes from the same selector and
+    the same laboratory day as the rows, over the whole list the page opens with (not narrowed by
+    the search or filters in force), so following a chip from an unfiltered list shows that many
+    rows. A chip names its filter with a status pill (`{% status %}`: words and the tone's glyph)
+    and a count in tabular figures; the chip whose filter is in force is marked `aria-current="true"`. A zero count stays
+    a link. Count chips are not the removable filter chips of rule 1: removing a filter stays with
+    those chips and `Clear all`.
+11. Urgency edge. A queue row whose due date has passed or is today carries
+    `data-vr-urgency="overdue"` or `data-vr-urgency="today"` on its `<tr>`; `app.css` draws a
+    solid 4 px edge at the row's start in that state's token, so the two differ by colour. The edge
+    repeats the row's due pill, which
+    names the state in words and glyph; a row never shows the edge without the pill. The server
+    decides the state with the due pill's own rule (`core.due.due_state`) and the list's
+    laboratory day. Only these two states have an edge; other markers (STAT) stay pills.
+12. Progress. A cell that says how much of a fixed amount is done ("3 of 7") uses
+    `{% progress done=… total=… %}` (`includes/progress.html`): the figures as text, then a bar
+    that repeats them, a `<progress>` element whose `value` and `max` carry the share, drawn by
+    `app.css` (no browser UI, no inline `style`) and hidden from assistive technology because the
+    text says it. The bar takes the done colour when the amount is complete; a page that acts on
+    completion also says so in words (a status pill such as "Ready to complete").
 
 ## 6. Record pages
 
@@ -269,6 +295,9 @@ Read-only records, search, filter controls and sign-in use their own pages.
 | Bottom sheet for choices on a phone | `{% sheet id=… title=… %}…{% endsheet %}` (`includes/sheet.html`; Bootstrap offcanvas-bottom): a header with the title and a 44px Close, a scrolling body, an optional `{% fill footer %}` sticky action row; `below="sm"` makes it a sheet on phones only and plain inline content from 576px (the list toolbar), without it it is a bottom sheet at every width, centred at the form width on a desktop (offer it there only when the phone gesture suits; a desktop task that needs input uses the form dialog, section 7) |
 | Sortable header | `{% sort_header %}` (`includes/sort_header.html`) |
 | Pagination and count | `{% pagination %}` (`includes/pagination.html`) |
+| Linked counts above a work queue | `{% count_chips %}` (`includes/count_chips.html`; section 5, rule 10) |
+| Urgency of a queue row | `data-vr-urgency="overdue"` or `"today"` on the `<tr>`, beside the row's due pill (section 5, rule 11) |
+| Part of a fixed amount done ("3 of 7") | `{% progress %}` (`includes/progress.html`; section 5, rule 12) |
 | Empty, no results, filter error | `{% empty_state %}` (`includes/empty_state.html`), through `{% list_results %}` on lists |
 | Row selection | `{% select_all %}` for the header, `{% row_select %}` for each row |
 | Facts | `dl.vr-facts` of `{% fact %}` rows (`includes/fact.html`; a blank value shows "—") |
@@ -401,8 +430,9 @@ and the rest) are the same in all three, and `static/css/app.css` holds the valu
 
 **Separation by surface, never by lines.** The shell, the content ground, panels, raised layers
 and hover each have their own tint. Panels, table rows, the shell and dialogs have no outlines.
-The only lines are field outlines, checkbox and radio edges, focus rings, the invalid outline and
-the coloured lines of the line diagram. No pure black or white on screen.
+The only lines are field outlines, checkbox and radio edges, focus rings, the invalid outline,
+the coloured lines of the line diagram and the urgency edge of a queue row. No pure black or white
+on screen.
 
 **Type and shape.** Use the self-hosted Overpass font, with tabular figures for identifiers,
 dates and quantities. Reserve monospace for code. Use the shared radii and shadows to distinguish
@@ -441,6 +471,21 @@ fields, panels, menus and dialogs.
 - Notices use the tone's fill and a 16px radius. The status sits beside the first line of
   the message when both fit. In a narrow panel the message wraps below the status and uses
   the full width. Labelled lines use a two-column `dl` of `{% fact %}` rows.
+- Urgency edge: a solid 4 px (`--vr-urgency-edge`) edge at the row's rounded start, drawn as a
+  background image of the first cell, in `--vr-urgency-overdue` (the Overdue pill's red) or
+  `--vr-urgency-today` (an orange near the Due today pill's), two colours chosen to stay apart
+  under deuteranopia and tritanopia; the row's due pill
+  names the state in words. In forced colours the edge is a solid border in the system text
+  colour. On a phone the card carries it, never its first cell as well. The row keeps its zebra
+  and hover fill; no tinted row.
+- Progress: the figures in tabular type, then a pill-shaped bar `--vr-bar-width` wide and
+  `--vr-bar-height` high: `--vr-bar-fill` on `--vr-bar-track`, and
+  `--vr-bar-done` once complete. One bar per cell, never a percentage label.
+- Count chips: a wrapping row of pill links on the content ground above the table card, each the
+  surface fill with the panel shadow, holding the filter's status pill (`{% status %}`: the tone's
+  glyph and the label) and the count in a `--vr-surface-2` well; hover one step stronger (section
+  8, Interaction states); the current chip takes the current-item treatment (`--vr-ink` fill,
+  `--vr-on-ink` text). Not printed.
 - Wide tables: the identifier column stays frozen while the table scrolls sideways, with its row's
   opaque fill and an edge shadow only while scrolled; full-width sub-rows (`td.vr-subrow` holding
   `.vr-subrow-content`) stay pinned to the visible width. A free-text row header (`th.vr-wrap`, a
@@ -500,8 +545,9 @@ panels, panels edged with a hairline instead of a shadow, pills printed as icon 
 no navigation, toolbars or buttons.
 
 **Rules.** Text and its background meet WCAG 2.2 AA (4.5:1, labels and pills included) and field
-outlines, checkbox edges, focus rings, the current nav fill and the line colours 3:1 against every
-surface they sit on, in both modes and in print. Focus is always visible: the chestnut ring and halo
+outlines, checkbox edges, focus rings, the current nav fill, the line colours and the urgency
+edges 3:1 against every surface they sit on (a row's zebra, hover and phone card included), and a
+progress fill 3:1 against its track, in both modes and in print. Focus is always visible: the chestnut ring and halo
 on fields, a 2px outline elsewhere. Status never relies on colour alone. Motion is limited to
 short colour transitions, and stops under `prefers-reduced-motion`; the sign-in scene is still.
 Templates never carry colours: a new need is a token or a component rule in `app.css`.

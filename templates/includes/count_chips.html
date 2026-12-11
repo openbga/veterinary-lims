@@ -1,0 +1,21 @@
+{% load ui %}{% comment %}
+Linked counts above a work queue (docs/ui-standards.md section 5, rule 10): each chip is a link to
+the same list with one toolbar filter applied and nothing else, its count from the same selector and
+laboratory day as the rows over the whole list the page opens with, so following a chip from an
+unfiltered list shows that many rows. The chip whose filter is in force is aria-current. A zero
+count stays a link. Not the removable filter chips under the toolbar (includes/filter_chips.html).
+Built by core.lists.list_response(count_chips=...), which puts the list in the page's count_chips.
+Parameters:
+  chips  [{label, tone (a status tone: the chip opens with that status pill), count, noun (the
+         plural the count is of, for screen readers), url, current}]
+  label  the navigation's accessible name (default "Shortcuts")
+Renders nothing when chips is empty.
+{% endcomment %}{% if chips %}
+<nav class="vr-count-chips" aria-label="{{ label|default:'Shortcuts' }}">
+  <ul>
+    {% for chip in chips %}
+    <li><a class="vr-count-chip" href="{{ chip.url }}"{% if chip.current %} aria-current="true"{% endif %}>{% status label=chip.label tone=chip.tone %}<span class="vr-count-chip-figure">{{ chip.count|floatformat:"0g" }}<span class="visually-hidden"> {{ chip.noun }}</span></span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}

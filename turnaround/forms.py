@@ -12,20 +12,21 @@ from .models import MAX_BUSINESS_DAYS
 
 WEEKDAYS = tuple(enumerate(calendar.day_name))
 
+# The deadline filter of every list of open orders with a due day (turnaround.selectors.
+# filter_deadline): the Turnaround page and the sections' result entry worklists.
+DEADLINE_CHOICES = [
+    ("", "All open orders"),
+    ("overdue", "Overdue"),
+    ("today", "Due today"),
+    ("unscheduled", "No target"),
+]
+
 
 class WorkFilter(SearchFilter):
     section = forms.ModelChoiceField(
         queryset=Section.objects.order_by("name", "pk"), required=False, empty_label="All sections"
     )
-    deadline = forms.ChoiceField(
-        required=False,
-        choices=[
-            ("", "All open orders"),
-            ("overdue", "Overdue"),
-            ("today", "Due today"),
-            ("unscheduled", "No target"),
-        ],
-    )
+    deadline = forms.ChoiceField(required=False, choices=DEADLINE_CHOICES)
 
 
 class MonthFilter(StyledForm, forms.Form):

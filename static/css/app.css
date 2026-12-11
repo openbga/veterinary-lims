@@ -154,6 +154,15 @@
   --vr-hold-bg: #f6e6e9;
   --vr-hold-border: #bc7689;
 
+  /* A queue row's urgency edge and a progress bar (docs/ui-standards.md section 5, rules 11 and
+     12): 3:1 against the row's zebra, hover and phone card, and a fill 3:1 against its track. */
+  --vr-urgency-overdue: var(--vr-danger-text); /* the Overdue chip's red and an orange near the
+     Due today chip's, apart under deutan and tritan vision */
+  --vr-urgency-today: #c07a00;
+  --vr-bar-track: #ebe5df;
+  --vr-bar-fill: #4c8689;
+  --vr-bar-done: #3d7a4c;
+
   /* Line diagram: one accent colour per area of work (clients, service desk, records, setup),
      never a status */
   --vr-line-clients: #6c7aa6;
@@ -273,6 +282,11 @@
   --vr-figure-edge-danger: #d84a52; /* a figure tile's edge; apart for colour-blind readers */
   --vr-figure-edge-warning: #c29526;
   --vr-danger-solid: #ec8486;
+  --vr-urgency-overdue: #d84a52; /* 3:1 on the hovered row too */
+  --vr-urgency-today: #c29526;
+  --vr-bar-track: #4a3f38;
+  --vr-bar-fill: #7eb8bc;
+  --vr-bar-done: #7fbf8d;
   --vr-on-danger: #1d0f0b;
   --vr-hold-text: #f2b6c5;
   --vr-hold-bg: #38252a;
@@ -427,6 +441,9 @@
   --vr-content-pad-y: 1rem;
   --vr-form-width: 48rem;
   --vr-fact-width: 11rem; /* one key-fact track (Record detail) */
+  --vr-urgency-edge: 0.25rem; /* a queue row's urgency edge */
+  --vr-bar-width: 4.5rem; /* the bar beside "3 of 7" */
+  --vr-bar-height: 0.375rem;
   --vr-scrollbar-size: 0.75rem;
   --vr-scrollbar-inset: 3px;
   --vr-scrollbar-inset-hover: 2px;
@@ -610,6 +627,11 @@
     --vr-figure-edge-warning: #6e4a0e;
     --vr-danger-solid: #8f1f18;
     --vr-on-danger: #ffffff;
+    --vr-urgency-overdue: #8f1f18;
+    --vr-urgency-today: #6e4a0e;
+    --vr-bar-track: #ebe6e1;
+    --vr-bar-fill: #2f5f62;
+    --vr-bar-done: #24532f;
     --vr-line-clients: #6c7aa6;
     --vr-line-reference: #5e8a5e;
     --vr-line-records: #977e43;
@@ -2687,6 +2709,79 @@ a.vr-navlink[aria-current="page"]:hover {
   box-shadow: none;
 }
 
+/* Urgency edge (docs/ui-standards.md section 5, rule 11): an overdue or due-today queue row has a
+   solid edge at its rounded start in that state's colour; the row's due pill names the state in
+   words. The edge is a background image, which the row fills (background-color) and DataTables'
+   cell shadow leave alone. */
+.vr-table > tbody > tr[data-vr-urgency="overdue"] {
+  --vr-urgency: var(--vr-urgency-overdue);
+}
+
+.vr-table > tbody > tr[data-vr-urgency="today"] {
+  --vr-urgency: var(--vr-urgency-today);
+}
+
+.vr-table > tbody > tr[data-vr-urgency] {
+  --vr-urgency-image: linear-gradient(var(--vr-urgency), var(--vr-urgency));
+}
+
+.vr-table > tbody > tr[data-vr-urgency] > :first-child {
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
+}
+
+/* Progress (section 5, rule 12): "3 of 7", then a bar that repeats it. The bar is a <progress>
+   drawn here, without the browser's own look, and hidden from assistive technology. */
+.vr-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-progress-bar {
+  flex: none;
+  display: block;
+  width: var(--vr-bar-width);
+  height: var(--vr-bar-height);
+  border: 0;
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-track);
+  color: var(--vr-bar-fill);
+  overflow: hidden;
+  appearance: none;
+}
+
+.vr-progress-bar::-webkit-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-track);
+}
+
+.vr-progress-bar::-webkit-progress-value {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-fill);
+}
+
+.vr-progress-bar::-moz-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-fill);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar {
+  color: var(--vr-bar-done);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar::-webkit-progress-value {
+  background: var(--vr-bar-done);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar::-moz-progress-bar {
+  background: var(--vr-bar-done);
+}
+
 /* A muted sub-line under a cell value (a city under an organization, a role under a name). */
 .vr-sub {
   display: block;
@@ -3124,6 +3219,57 @@ a.vr-navlink[aria-current="page"]:hover {
   outline-offset: calc(-1 * var(--vr-focus-offset));
 }
 
+/* Count chips (section 5, rule 10): linked counts above a work queue, each the list with one
+   filter applied. The current chip takes the current-item treatment. */
+.vr-count-chips > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vr-space-2);
+  margin: 0 0 var(--vr-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.vr-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-1);
+  min-height: var(--vr-control-height-sm);
+  padding: var(--vr-space-0-5);
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface);
+  box-shadow: var(--vr-shadow-panel);
+  color: var(--vr-text);
+  font-size: var(--vr-font-size-2);
+  text-decoration: none;
+}
+
+.vr-count-chip:hover {
+  background: var(--vr-surface-hover);
+  color: var(--vr-text-strong);
+  text-decoration: none;
+}
+
+.vr-count-chip-figure {
+  min-width: var(--vr-space-6);
+  padding: var(--vr-space-0-5) var(--vr-space-2);
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--vr-font-weight-bold);
+}
+
+.vr-count-chip[aria-current="true"],
+.vr-count-chip[aria-current="true"]:hover {
+  background: var(--vr-ink);
+  color: var(--vr-on-ink);
+}
+
+.vr-count-chip[aria-current="true"] > .vr-count-chip-figure {
+  background: transparent;
+}
+
 /* Columns dialog: visibility checkbox, label and move controls per column, as rounded rows. */
 .vr-columns-list {
   list-style: none;
@@ -3195,6 +3341,15 @@ a.vr-navlink[aria-current="page"]:hover {
 
 .vr-table-card table.table.dataTable.vr-table > tbody > tr > :last-child {
   box-shadow: none;
+}
+
+/* The urgency edge (section 5, rule 11) on a grid DataTables presents, restated at the weight of
+   the cell rules above so no later DataTables rule can paint over it. */
+.vr-table-card table.table.dataTable.vr-table > tbody > tr[data-vr-urgency] > :first-child {
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
 }
 
 .vr-table-card .dt-container .dt-paging,
@@ -5791,6 +5946,19 @@ details.card:not([open]) > summary.card-header {
     background: var(--vr-row-fill);
   }
 
+  /* The stacked-row card carries a row's urgency edge at its start, and its first cell none. */
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+    background-image: var(--vr-urgency-image);
+    background-position: left top;
+    background-repeat: no-repeat;
+    background-size: var(--vr-urgency-edge) 100%;
+  }
+
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child,
+  .vr-table-card table.table.dataTable.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    background-image: none;
+  }
+
   table.vr-table:not(.vr-table-scroll) > tbody > tr + tr {
     margin-top: var(--vr-space-2);
   }
@@ -6275,6 +6443,7 @@ p.vr-entry-contact {
   .vr-grid-toolbar,
   .vr-grid-filter,
   .vr-chips,
+  .vr-count-chips,
   .vr-bulkbar,
   .vr-pagination,
   .vr-section-tabs,
@@ -6618,4 +6787,25 @@ p.vr-entry-contact {
   object-fit: cover;
   border-radius: var(--bs-border-radius);
   background: var(--bs-secondary-bg);
+}
+
+/* ================================================================ Forced colours */
+
+/* Forced colours drop gradients, so the urgency edge (docs/ui-standards.md section 5, rule 11)
+   becomes a solid border in the system text colour; the due pill still names the state. On a
+   phone the stacked-row card carries it, and its first cell none. */
+@media (forced-colors: active) {
+  .vr-table > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 575.98px) {
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: 0;
+  }
 }
