@@ -24,8 +24,8 @@
     {
       "title": "Find orders that need attention",
       "steps": [
-        "In [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section. The list opens with both filters set.",
-        "Use the [[All sections]] row to open the same list across the laboratory."
+        "On the Technologist dashboard, under [[Open orders by section]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the other dashboards, in [[Turnaround by section]], select the [[Overdue]] or [[Due today]] count for your section, or use the [[All sections]] row."
       ]
     },
     {
@@ -150,7 +150,7 @@
       "items": [
         {
           "label": "Open orders by section",
-          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section that still has open orders keeps its row, marked retired."
+          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
         },
         {
           "label": "STAT",

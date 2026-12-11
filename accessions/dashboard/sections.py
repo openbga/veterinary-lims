@@ -15,7 +15,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from django.db.models import Count, Max, Q
+from django.apps import apps
+from django.db.models import Count, Max, Min, Q
 from django.urls import reverse
 
 from catalog.models import Section
@@ -34,8 +35,12 @@ class SectionPart:
 
 @dataclass(frozen=True)
 class SectionRowProvider:
+    app: str  # the label of the app that registers it: used only while that app is installed
     prepare: Callable  # (open orders, today) -> the same rows, annotated for its parts
     parts: tuple  # SectionPart, in the order shown
+    # (key, aggregate, text): a note shown under the rows when the aggregate is true for any
+    # section shown (turnaround: deadlines counted with a demonstration target or calendar).
+    notes: tuple = ()
 
 
 # Registered by later apps' dashboard modules (turnaround.dashboard).
@@ -75,12 +80,22 @@ def section_rows(user, today, sections=None):
     that still has open orders keeps its row, marked retired, as the worklists list it."""
     rows = open_orders(today)
     parts = [STAT_PART]
-    for provider in SECTION_ROW_PROVIDERS:
+    notes = []
+    # Decided when the page is counted: a provider of an app switched off adds nothing.
+    providers = [p for p in SECTION_ROW_PROVIDERS if p.app in apps.app_configs]
+    for provider in providers:
         rows = provider.prepare(rows, today)
         parts.extend(provider.parts)
-    aggregates = {"open": Count("pk"), "oldest": Max("days_waiting")}
+        notes.extend(provider.notes)
+    aggregates = {
+        "open": Count("pk"),
+        "oldest": Max("days_waiting"),
+        "earliest": Min("accession__received_at"),
+    }
     for part in parts:
         aggregates[part.key] = Count("pk", filter=part.condition(today))
+    for key, aggregate, _text in notes:
+        aggregates[key] = aggregate
     if sections is not None:
         rows = rows.filter(test__section__in=sections)
     counts = {
@@ -101,6 +116,10 @@ def section_rows(user, today, sections=None):
             {
                 "key": f"section-{section.pk}",
                 "label": section.name if section.is_active else f"{section.name} (retired)",
+                # Part of every accessible name of the row, as on turnaround's panel: two
+                # sections may share a name (a retired one and its replacement).
+                "code": section.code,
+                "earliest": counted["earliest"],
                 "url": _worklist(section),
                 "count": counted["open"],
                 "oldest_days": counted["oldest"],
@@ -117,7 +136,14 @@ def section_rows(user, today, sections=None):
                 ],
             }
         )
-    listed.sort(key=lambda row: (not row["stat"], -(row["oldest_days"] or 0), row["label"]))
+    # STAT first, then the earliest receipt (the oldest, to the instant; the row shows whole days).
+    listed.sort(key=lambda row: (not row["stat"], row["earliest"], row["label"], row["key"]))
+    shown_ids = {section.pk for section in shown}
+    flagged = [
+        text
+        for key, _aggregate, text in notes
+        if any(counts[pk][key] for pk in counts if pk in shown_ids)
+    ]
     folded = None
     if empty:
         folded = {
@@ -125,4 +151,4 @@ def section_rows(user, today, sections=None):
             "label": f"{empty} section{'s' if empty != 1 else ''} with no open orders",
             "url": reverse("accessions:worklists"),
         }
-    return {"rows": listed, "folded": folded}
+    return {"rows": listed, "folded": folded, "notes": flagged}

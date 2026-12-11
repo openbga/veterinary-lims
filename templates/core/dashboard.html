@@ -24,18 +24,19 @@ dashboard does not show Recently added organizations).
           {% if figure.kind == "rows" %}
           {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}
           {% for row in figure.rows %}{% include "core/_figure_row.html" with figure=row %}{% endfor %}
+          {% for note in figure.notes %}<li class="vr-figure vr-figure-notice"><p class="vr-form-note" role="note">{% icon name="info-circle" %}{{ note }}</p></li>{% endfor %}
           {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>None</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
           {% endif %}
           {% elif figure.kind == "statement" %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
-            <a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}" href="{{ figure.url }}">
+            {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}">{% endif %}
               <span class="vr-queue-icon">{% if figure.failed or figure.alert %}{% icon name="exclamation-triangle" %}{% else %}{% icon name="check-circle-fill" %}{% endif %}</span>
               <span class="vr-queue-copy">
                 <strong>{{ figure.label }}</strong>
                 <small>{% if figure.failed %}Could not be counted{% else %}{{ figure.text }}{% if figure.at %} <time datetime="{{ figure.at|date:'c' }}">{{ figure.at|date:"Y-m-d H:i" }}</time>{% endif %}{% endif %}</small>
               </span>
-              {% icon name="chevron-right" class="vr-queue-chevron" %}
-            </a>
+              {% if figure.url %}{% icon name="chevron-right" class="vr-queue-chevron" %}
+            </a>{% else %}</div>{% endif %}
           </li>
           {% else %}{% include "core/_figure_row.html" %}{% endif %}
           {% endfor %}

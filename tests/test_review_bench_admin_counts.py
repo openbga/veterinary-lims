@@ -235,7 +235,7 @@ def test_a_supervisor_does_not_get_admin_figures_or_their_destinations(
 @pytest.mark.parametrize(
     ("role", "recent", "turnaround"),
     [
-        ("admin", False, False),
+        ("admin", False, True),  # Ruled (Q2): no Administrator item moves turnaround's panel
         ("supervisor", True, True),
         ("pathologist", False, False),
         ("technologist", False, False),

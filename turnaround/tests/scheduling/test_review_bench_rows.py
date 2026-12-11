@@ -308,4 +308,10 @@ def test_the_bench_has_one_row_per_active_section_with_open_orders(
     assert sections[serology.pk].is_active is False
 
     rows = figure(dashboard(client), "accessions.sections")["rows"]
-    assert [row["url"] for row in rows] == [reverse("accessions:worklist", args=[clinpath.pk])]
+    # Ruled (Q1): a retired section keeps its row, marked retired, until its orders are done, as
+    # the worklist still lists that work.
+    assert sorted(row["url"] for row in rows) == sorted(
+        reverse("accessions:worklist", args=[section.pk]) for section in (clinpath, serology)
+    )
+    retired = next(r for r in rows if r["url"].endswith(f"/{serology.pk}/"))
+    assert "(retired)" in retired["label"] and retired["count"] == 1

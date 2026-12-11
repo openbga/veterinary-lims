@@ -337,7 +337,7 @@ def count(figure, user, today):
     }
     try:
         with _savepoint():
-            measured = figure.measure(user, today)
+            measured = _resolved(figure.kind, figure.measure(user, today))
     except Exception as error:  # one declaration's failure must not take the page down
         logger.error(
             "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
@@ -351,6 +351,7 @@ def count(figure, user, today):
             row.setdefault("failed", False)
         shown["rows"] = measured["rows"]
         shown["folded"] = measured.get("folded")
+        shown["notes"] = measured.get("notes", [])
         shown["count"] = sum(row["count"] for row in measured["rows"])
     else:
         shown.update(
@@ -361,6 +362,38 @@ def count(figure, user, today):
         )
         shown["count"] = 1 if shown["alert"] else 0
     return shown
+
+
+def _address(url):
+    """`url` as text, resolved now (a reverse_lazy resolves when read): inside the declaration's
+    guard, so an address that cannot be built fails that declaration alone, never the page."""
+    return None if url is None else str(url)
+
+
+def _resolved(kind, measured):
+    """`measured` with every address in it resolved to text."""
+    if kind == "rows":
+        for row in measured["rows"]:
+            row["url"] = _address(row["url"])
+            for part in row.get("parts", ()):
+                part["url"] = _address(part["url"])
+        if measured.get("folded"):
+            measured["folded"]["url"] = _address(measured["folded"]["url"])
+    elif kind == "statement":
+        measured["url"] = _address(measured.get("url"))
+    return measured
+
+
+def _all_zero(shown):
+    """Whether everything `shown` counts is zero: its count, every part beside it, every row."""
+    if shown["count"] != 0:
+        return False
+    if any(part["count"] for part in shown.get("parts", ())):
+        return False
+    return not any(
+        row["count"] or any(part["count"] for part in row.get("parts", ()))
+        for row in shown.get("rows", ())
+    )
 
 
 def _totals(figure, user, today):
@@ -444,7 +477,7 @@ def counted(dashboard, user, roles, capabilities, today):
                     "title": group.title,
                     "empty": group.empty,
                     "figures": members,
-                    "clear": all(row["count"] == 0 for row in members),
+                    "clear": all(_all_zero(row) for row in members),
                 }
             )
     return {"counted_at": at, "groups": groups, "figures": rows}

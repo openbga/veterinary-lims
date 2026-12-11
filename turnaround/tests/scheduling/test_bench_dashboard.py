@@ -78,8 +78,8 @@ def test_section_rows_count_as_the_lists_they_open(client, make_user, bench):
     assert shown["folded"]["url"] == reverse("accessions:worklists")
     html = response.content.decode()
     assert "1 section with no open orders" in html
-    assert 'aria-label="Serology, STAT: 1"' in html
-    assert 'aria-label="Clinical pathology, Overdue: 1"' in html
+    assert 'aria-label="Serology (SEROLOGY), STAT: 1"' in html
+    assert 'aria-label="Clinical pathology (CLINPATH), Overdue: 1"' in html
 
 
 def test_stat_rows_first_then_the_oldest(client, make_user, order_at, chem, titre, monkeypatch):  # noqa: F811

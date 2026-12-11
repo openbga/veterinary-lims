@@ -6,6 +6,7 @@ item moved it (core.dashboards: the Technologist dashboard, and the Pathologist'
 
 from urllib.parse import urlencode
 
+from django.contrib.postgres.aggregates import BoolOr
 from django.db.models import Q
 from django.urls import reverse
 
@@ -19,8 +20,13 @@ def _worklist(section, deadline):
     return f"{reverse('turnaround:worklist')}?{query}"
 
 
+# As turnaround's own panel says them (turnaround/templates/turnaround/_dashboard.html), rule 24.
+DEMO_TARGETS = "Some open orders use demonstration targets."
+DEMO_CALENDAR = "The calendar includes demonstration holidays."
+
 register_provider(
     SectionRowProvider(
+        app="turnaround",
         prepare=lambda rows, today: with_due_days(rows),
         parts=(
             SectionPart(
@@ -35,6 +41,14 @@ register_provider(
                 lambda today: Q(due_day=today),
                 lambda section, today: _worklist(section, "today"),
             ),
+        ),
+        notes=(
+            (
+                "demo_targets",
+                BoolOr("is_demo_target", filter=Q(target_days__isnull=False)),
+                DEMO_TARGETS,
+            ),
+            ("demo_calendar", BoolOr("uses_demo_calendar"), DEMO_CALENDAR),
         ),
     )
 )

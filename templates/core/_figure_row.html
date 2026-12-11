@@ -1,13 +1,14 @@
 {% load ui %}{% comment %}
 One figure's row on the dashboard (templates/core/dashboard.html): `figure` is a counted Figure, or
 one row of a RowSet, with key, label, url (None when not even the list's address could be built),
-icon, tone, status, unit, count, oldest_at or note, parts and failed.
+icon, tone, status, unit, count, oldest_at or note, parts, failed and, for a section's row, code
+(part of each accessible name, as two sections may share a name).
 {% endcomment %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
             {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.count %}{{ figure.tone }}{% else %}neutral{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="danger">{% endif %}
               <span class="vr-queue-icon">{% if figure.failed %}{% icon name="exclamation-triangle" %}{% else %}{% icon name=figure.icon %}{% endif %}</span>
               <span class="vr-queue-copy">
-                <strong>{{ figure.label }}</strong>
+                <strong>{{ figure.label }}{% if figure.code %}<span class="visually-hidden"> ({{ figure.code }})</span>{% endif %}</strong>
                 {% if figure.failed %}<small>Could not be counted</small>{% elif figure.count %}<small>{{ figure.status }}{% if figure.oldest_at %} · {{ figure.oldest_label|default:"Oldest" }} <time datetime="{{ figure.oldest_at|date:'c' }}" title="{{ figure.oldest_at|date:'Y-m-d H:i T' }}">{{ figure.oldest_at|timesince }}</time>{% endif %}{% if figure.note %} · {{ figure.note }}{% endif %}</small>{% else %}<small>None</small>{% endif %}
               </span>
               {% if not figure.failed %}<span class="vr-queue-count">{{ figure.count|floatformat:"0g" }}<span class="visually-hidden"> {{ figure.unit }}{{ figure.count|pluralize }}</span></span>{% endif %}
@@ -16,7 +17,7 @@ icon, tone, status, unit, count, oldest_at or note, parts and failed.
             {% if figure.parts and not figure.failed %}
             <ul class="vr-figure-parts" aria-label="Parts of {{ figure.label }}">
               {% for part in figure.parts %}
-              <li><a href="{{ part.url }}" aria-label="{{ figure.label }}, {{ part.label }}: {{ part.count }}"><span>{{ part.label }}</span> <strong>{{ part.count|floatformat:"0g" }}</strong></a></li>
+              <li><a href="{{ part.url }}" aria-label="{{ figure.label }}{% if figure.code %} ({{ figure.code }}){% endif %}, {{ part.label }}: {{ part.count }}"><span>{{ part.label }}</span> <strong>{{ part.count|floatformat:"0g" }}</strong></a></li>
               {% endfor %}
             </ul>
             {% endif %}

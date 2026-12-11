@@ -234,13 +234,16 @@ def test_the_bench_dashboard_rows_open_the_worklists_they_count(page: Page, demo
     rows = now.locator('.vr-figure[data-figure^="section-"]')
     assert rows.count() >= 2, "the seed gives open orders to at least two sections"
     first = rows.first.locator(".vr-queue-link")
-    expect(rows.first.get_by_role("link", name=re.compile(r", STAT: [1-9]\d*$"))).to_have_count(1)
+    expect(
+        rows.first.get_by_role("link", name=re.compile(r" \(\w+\), STAT: [1-9]\d*$"))
+    ).to_have_count(1)
     for index in range(rows.count()):
         row = rows.nth(index).locator(".vr-queue-link")
         assert box(row)["height"] >= 44
     fits(page, view)
 
-    label = first.locator("strong").inner_text()
+    # The name; the code after it is visually hidden, for screen readers.
+    label = re.sub(r"\s*\(\w+\)$", "", first.locator("strong").inner_text().strip())
     expected = number(first.locator(".vr-queue-count").inner_text())
     first.click()
     expect(page.get_by_role("heading", level=1, name=f"{label} worklist")).to_be_visible()
@@ -249,7 +252,9 @@ def test_the_bench_dashboard_rows_open_the_worklists_they_count(page: Page, demo
 
     for part in ("STAT", "Overdue", "Due today"):
         page.goto("/")
-        link = page.get_by_role("link", name=re.compile(rf"^{re.escape(label)}, {part}: \d+$"))
+        link = page.get_by_role(
+            "link", name=re.compile(rf"^{re.escape(label)} \(\w+\), {part}: \d+$")
+        )
         expect(link).to_have_count(1)
         expected = number(link.get_attribute("aria-label").rsplit(":", 1)[1])
         link.click()
