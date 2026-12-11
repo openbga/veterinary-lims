@@ -8,9 +8,12 @@ apps' audited services, create their records once, and use synthetic data only. 
 by reset_demo has lost rows that data migrations created, so a setup recreates what it needs.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from importlib import import_module
 from typing import Any
+
+from django.utils import timezone
 
 # In dependency order: feature apps add themselves after the apps their seed reads.
 SEED_APPS = (
@@ -46,3 +49,18 @@ def run_seed(ctx):
     for phase in PHASES:
         for app in SEED_APPS:
             getattr(import_module(f"{app}.seed"), phase)(ctx)
+
+
+@contextmanager
+def clock(moment):
+    """Seed only: within the block `django.utils.timezone.now()` reads `moment` and runs on from
+    it, so a service records an example's past step (a decision made last month) with its audit
+    event at that time, as it would have been recorded then. Fields whose default captured the
+    clock function (a record's created_at) keep the real time. Never used by a request."""
+    real = timezone.now
+    started = real()
+    timezone.now = lambda: moment + (real() - started)
+    try:
+        yield
+    finally:
+        timezone.now = real

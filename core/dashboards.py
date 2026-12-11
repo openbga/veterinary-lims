@@ -46,6 +46,8 @@ Three kinds of declaration share those rules (key, label, definition, group, rol
   "folded": {"count", "label", "url"} or None}; members with nothing fold into one line.
 - Statement: a state in words with its time (the scheduler's), from `measure(user, today)` ->
   {"text", "at", "alert", "url"}; it is "at risk" only when `alert`.
+- Panel: the app's own `template` drawn from `measure(user, today)` -> {"count", ...} (the
+  supervisor's receipt outcomes); every number in it links to its list.
 
 `listed(response, part=None)`, when given, reads the number the linked page shows (a page with no
 list of its own); otherwise that number is the list's row count.
@@ -89,6 +91,7 @@ class Dashboard:
 # sees the Technologist dashboard until the Pathologist dashboard is built.
 _BUILT = {
     "admin": {"recent_organizations": False},
+    "supervisor": {"recent_organizations": False, "turnaround_panel": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
 }
@@ -240,6 +243,34 @@ class Statement:
         return self.key.split(".", 1)[0]
 
 
+@dataclass(frozen=True)
+class Panel:
+    """A block of the laboratory's own figures drawn by its app's `template` from
+    `measure(user, today)` -> a dict with at least "count" (zero when there is nothing to show);
+    every number in it links to the list that shows those rows (the supervisor's receipt
+    outcomes)."""
+
+    key: str
+    label: str
+    definition: str
+    group: str
+    query: object  # who may open the lists it links to: a ListQuery or Readers
+    measure: Callable
+    template: str
+    roles: tuple = ()
+    capability: str = ""
+    icon: str = "list-check"
+    tone: str = "info"
+    order: int = 100
+    listed: Callable | None = None
+    links: Callable | None = None  # (data) -> [(url, count)]: every number it shows, with its link
+    kind = "panel"
+
+    @property
+    def app(self):
+        return self.key.split(".", 1)[0]
+
+
 _FIGURES = {}
 _discovered = False
 
@@ -352,7 +383,12 @@ def count(figure, user, today):
         shown["rows"] = measured["rows"]
         shown["folded"] = measured.get("folded")
         shown["notes"] = measured.get("notes", [])
+        shown["notice"] = measured.get("notice", "")
         shown["count"] = sum(row["count"] for row in measured["rows"])
+    elif figure.kind == "panel":
+        shown["template"] = figure.template
+        shown["data"] = measured
+        shown["count"] = measured["count"]
     else:
         shown.update(
             text=measured["text"],

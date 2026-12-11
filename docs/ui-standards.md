@@ -466,7 +466,8 @@ counted says "Could not be counted" in place of the count. Queue definitions giv
 definition. A figure with one row per member (each section's open orders) lists its members with
 work, most urgent first, and folds those with none into one line that opens their overview. A
 state that is not a count (whether the scheduler runs) is a row in words with its time, at risk
-only when it needs attention. The recent
+only when it needs attention. Figures of how the laboratory is doing are tables first, every
+count a link to its rows; a chart draws a column of such a table, with the table beside it. The recent
 organization list shares the row with the queue panel when the available content width permits.
 In a narrow panel each organization keeps its name, code, status and location together in a
 compact row. The dashboard's group stubs use the same area colours as the sidebar (the

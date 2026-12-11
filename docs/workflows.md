@@ -470,6 +470,10 @@ Technologists start from their dashboard's section rows: the section with STAT o
 then the one whose oldest order has waited longest. The count opens that section's worklist;
 STAT, Overdue and Due today open the same orders filtered.
 
+Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
+the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
+follow a count to the specimens behind it.
+
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
 

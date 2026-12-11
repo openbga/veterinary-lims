@@ -66,6 +66,16 @@ STAT_PART = SectionPart(
 )
 
 
+# The supervisor's rows add it: orders placed outside the catalog's rule, for the supervisor's
+# review (the worklist's "Ordered outside the rule" filter).
+OUTSIDE_PART = SectionPart(
+    "outside",
+    "Ordered outside the rule",
+    lambda today: Q(outside_rule=True),
+    lambda section, today: _worklist(section, outside="yes"),
+)
+
+
 def _days(days):
     if days is None:
         return ""
@@ -74,12 +84,13 @@ def _days(days):
     return f"oldest {days} day{'s' if days != 1 else ''} since receipt"
 
 
-def section_rows(user, today, sections=None):
+def section_rows(user, today, sections=None, extra_parts=()):
     """{"rows", "folded"} for core.dashboards.RowSet: the sections of `sections` (a queryset of
     Section, every section by default) that are active or have open orders. A retired section
-    that still has open orders keeps its row, marked retired, as the worklists list it."""
+    that still has open orders keeps its row, marked retired, as the worklists list it.
+    `extra_parts` (SectionPart) follow STAT."""
     rows = open_orders(today)
-    parts = [STAT_PART]
+    parts = [STAT_PART, *extra_parts]
     notes = []
     # Decided when the page is counted: a provider of an app switched off adds nothing.
     providers = [p for p in SECTION_ROW_PROVIDERS if p.app in apps.app_configs]
@@ -152,3 +163,18 @@ def section_rows(user, today, sections=None):
             "url": reverse("accessions:worklists"),
         }
     return {"rows": listed, "folded": folded, "notes": flagged}
+
+
+NO_LED_SECTION = "You lead no section, so every section is shown."
+
+
+def led_section_rows(user, today):
+    """The Laboratory supervisor's rows: the sections `user` leads (catalog.Section.lead), with
+    the part ordered outside the catalog's rule; every section when the person leads none, and
+    the rows say so."""
+    led = Section.objects.filter(lead_id=user.pk)
+    leads = led.exists()
+    shown = section_rows(user, today, sections=led if leads else None, extra_parts=(OUTSIDE_PART,))
+    if not leads:
+        shown["notice"] = NO_LED_SECTION
+    return shown
