@@ -40,8 +40,9 @@ $$;
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("animals", "0005_species_and_breed_keep_their_ids"),
+        ("animals", "0002_database_rules"),
         ("catalog", "0006_reference_interval_rules"),
+        ("core", "0001_initial"),  # core_auditevent, which the reverse reads
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

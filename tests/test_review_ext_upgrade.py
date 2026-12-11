@@ -24,6 +24,15 @@ from core.models import AuditEvent, Lab
 from external_ids.models import ExternalIdentifier, ExternalSystem, RecordKind
 from external_ids.services import add_identifier, create_system, update_system
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 APP = "external_ids"
 MIGRATION = (APP, "0001_external_identifiers")
 EXTERNAL_MODELS = (ExternalSystem, ExternalIdentifier)

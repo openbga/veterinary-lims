@@ -768,6 +768,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("turnaround", "0001_initial"),
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
+        ("accessions", "0032_order_panel_rules"),  # the panels item
+        ("accessions", "0031_order_panel"),
         ("accessions", "0030_derived_specimens"),
         ("accessions", "0021_collection_premises_rules"),
         ("accessions", "0020_accession_collection_premises"),

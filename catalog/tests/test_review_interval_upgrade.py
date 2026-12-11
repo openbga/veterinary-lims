@@ -27,6 +27,15 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 from results import seed as results_seed
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 pytestmark = pytest.mark.django_db(transaction=True)
 
 TABLE = ReferenceInterval._meta.db_table
@@ -73,7 +82,9 @@ def before_intervals(interval_release_seed):
         assert TABLE not in connection.introspection.table_names()
         yield
     finally:
-        migrate("0006")
+        # Rule 26: back to the latest schema. Catalog 0006 was the latest before the panels item;
+        # its 0007 and 0008 (and accessions 0031 and 0032) are not reversed under seeded records.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def catalog_state():

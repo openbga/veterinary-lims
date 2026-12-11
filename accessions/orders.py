@@ -275,7 +275,7 @@ def audited(order):
     content = order.test_revision.content["test"]
     panel = (
         {"panel": order.panel_revision.code, "panel_revision": order.panel_revision.number}
-        if order.panel_revision_id is not None
+        if getattr(order, "panel_revision_id", None) is not None
         else {}
     )
     return {

@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.utils import timezone
 
+from accessions.tests.migration_helpers import order_panel_column
 from accounts.models import User
 from catalog import seed as catalog_seed
 from catalog.demo_catalog import seed_test_catalog
@@ -20,6 +21,15 @@ from catalog.models import Test as LabTest
 from catalog.services import create_unit, update_unit
 from core.models import AuditEvent
 from results import seed as results_seed
+
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -37,7 +47,10 @@ def migrate(number):
 
 def run_demo():
     output = StringIO()
-    call_command("seed_demo", verbosity=0, stdout=output)
+    # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
+    # unapplied with it; today's order seed writes that column, added for the seed alone.
+    with order_panel_column():
+        call_command("seed_demo", verbosity=0, stdout=output)
     return output.getvalue()
 
 

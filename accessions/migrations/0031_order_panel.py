@@ -1,10 +1,9 @@
 """An order keeps the panel it came from: the panel's revision current when it was ordered
 (catalog.PanelRevision), or none for a test ordered on its own. Existing orders name none.
 
-Reversing it is refused while any order names a panel revision (GUARD, the last operation, so on
-the reverse it runs first): that is what the reverse would lose. Other accessions records do not
-stand in its way, so the catalog's own migrations can still be unapplied as before (each with its
-own guard) while no order came from a panel. The check locks the order table first.
+Reversing it is refused while any accessions record or its history exists (GUARD, the app's
+check, as for 0030: the last operation, so on the reverse it runs first), so a way down never
+leaves the accessions app part-applied. An empty database reverses cleanly.
 """
 
 import django.db.models.deletion
@@ -13,16 +12,24 @@ from django.db import migrations, models
 GUARD = """
 DO $$
 BEGIN
-    -- Wait for any transaction writing orders, then look at what it committed: the migration's
-    -- transaction keeps the lock, so no order from a panel is written before the column or its
-    -- rule goes.
-    LOCK TABLE accessions_orderedtest IN ACCESS EXCLUSIVE MODE;
-    IF EXISTS (SELECT 1 FROM accessions_orderedtest WHERE panel_revision_id IS NOT NULL) THEN
-        RAISE EXCEPTION 'Orders placed from a panel exist: this migration is not reversed while '
-            'they are kept, since each would lose the panel it came from. Nothing of the '
-            'accessions app was changed; a migration of another app unapplied before this '
-            'refusal is applied again by running "manage.py migrate".'
-            USING ERRCODE = 'check_violation';
+    LOCK TABLE accessions_accession, accessions_subject, accessions_accessionsettings,
+        accessions_accessioncounter, accessions_rejectionreason, accessions_specimen,
+        accessions_orderedtest
+        IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM accessions_accession)
+        OR EXISTS (SELECT 1 FROM accessions_subject)
+        OR EXISTS (SELECT 1 FROM accessions_accessionsettings)
+        OR EXISTS (SELECT 1 FROM accessions_accessioncounter)
+        OR EXISTS (SELECT 1 FROM accessions_rejectionreason)
+        OR EXISTS (SELECT 1 FROM accessions_specimen)
+        OR EXISTS (SELECT 1 FROM accessions_orderedtest)
+        OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'accessions.%')
+    THEN
+        RAISE EXCEPTION 'Accession records or their history exist (accessions, their animals, '
+            'specimens, ordered tests, rejection reasons, the numbering settings or counter): '
+            'this migration is not reversed while they are kept. Nothing of the accessions app '
+            'was changed; a migration of another app unapplied before this refusal is applied '
+            'again by running "manage.py migrate".' USING ERRCODE = 'check_violation';
     END IF;
 END;
 $$;

@@ -891,8 +891,8 @@ rule for this species and specimen type needs the reason, and a test already ope
 refuses the panel (the person cancels it or orders the other tests singly). Each order keeps the
 panel revision it came from (`OrderedTest.panel_revision`, fixed once saved and required to list
 the order's test: `accessions/migrations/0032_order_panel_rules.py`) and is cancelled on its own.
-Reversing 0031 or 0032 is refused only while an order names a panel revision, so the catalog's own
-migrations still unapply as before while no order came from a panel.
+Reversing 0031 or 0032 is refused while any accessions record or its history exists, as for the
+app's other migrations, so a way down never leaves the accessions app part-applied.
 
 The accession's status follows its orders from one function, `follow_orders`, called in every
 order change's transaction under the accession's lock: received while no order has results, in

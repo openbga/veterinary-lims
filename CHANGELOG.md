@@ -29,8 +29,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   `catalog.0007_panels` and `catalog.0008_panel_rules` add panels and their revisions.
   `accessions.0031_order_panel` and `accessions.0032_order_panel_rules` record on each order the
   panel revision it came from; existing orders name none. Reversing the catalog migrations requires
-  no panel and no panel history. Reversing the accessions migrations requires that no order came from
-  a panel.
+  no panel and no panel history. Reversing the accessions migrations requires an empty accessions app,
+  as before.
 
   </details>
 
