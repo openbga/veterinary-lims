@@ -74,6 +74,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Aliquots, blocks, slides and other derived specimens | Staff record an aliquot, tissue cassette, tissue block, slide, culture isolate or nucleic acid extract under the specimen it was made from. Each has its own specimen type, date made and permanent identifier that extends its parent's (`26-000123-1.2`). Each can take its own tests and have specimens made from it. The accession and specimen pages show the lineage, and reports can read it in print order |
 | Panels | A supervisor keeps panels, each with a code, a name, the tests it orders and the species it is offered for. Staff order a panel on a specimen, and all its tests are ordered at once or none are. Each order shows the panel it came from, as the panel stood then. A test of a panel is cancelled on its own with a reason |
 | Dashboards by role | One dashboard for each role. A person with several roles chooses one under the title; each choice has its own address and the last one is kept. Each app declares its figures once, with the list each opens. A count, its parts and its oldest date come from one query and equal what the list shows. A figure is counted only for people who may open its list. The Client services dashboard shows specimens not decided yet, accessions with no specimen, organizations without an active contact, deviations without client consultation and accessions received today. A Specimens list under Accessioning filters received specimens by decision, dates, client consultation and rejection reason. The Accessions list finds accessions with no specimen. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3 |
+| Bench dashboard for technologists | The Technologist dashboard, which a Pathologist also sees. Each section with open orders has a row. It counts the orders as its worklist does, with the oldest order's days since receipt. Its STAT, overdue and due-today parts each open their list. Rows with STAT orders come first, then the oldest. Sections with nothing open fold into one line that opens Worklists. Specimens not decided yet follows. The rows take the place of the Turnaround by section panel there |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -102,24 +103,6 @@ Later widens the journey in the order the research found laboratories need it:
 - Interfaces: the export outbox first, then the interfaces that wait for a partner.
 
 ## Next
-
-### Bench dashboard for technologists
-
-- **Delivers:** the Technologist dashboard, which a Pathologist also sees until the Pathologist
-  dashboard is built. It answers what to pick up next and where work is piling up. No performance
-  figures.
-- **Needing the person now:** one row per active section with open orders (ordered or in progress, on
-  accessions not cancelled; the orders its worklist shows), each with its STAT part and its oldest
-  order as days since receipt, counted as the worklist counts them. The count opens the section's
-  worklist, and the STAT part opens it filtered to STAT. Rows with STAT orders come first, then by
-  the oldest. Sections with no open orders fold into one line that opens Worklists. Then Specimens not
-  decided yet, as the client services dashboard defines it.
-- **When turnaround is built:** each row also carries its overdue and due-today parts, in place of the
-  panel that item puts on the dashboard. Whichever item is built second makes the move.
-- **Demonstration:** the seed gives open orders to at least two sections, one of them STAT.
-- **Depends on:** Dashboards by role, starting with client services.
-- **Leaves out:** assigning technologists to sections (Staff authorization by section and test
-  orders the rows by a person's authorizations); counts per person.
 
 ### Laboratory supervisor dashboard
 
