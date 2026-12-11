@@ -73,6 +73,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Enter results with species reference intervals | Technologists, pathologists and supervisors enter results from each section's list of open orders or the accession's page. An order has a line for each component of the test as ordered: a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, text, or "not done" with a reason. A comment on the order has its own page and revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, and keeps that interval's limits and unit with a low or high flag. A result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
 | Aliquots, blocks, slides and other derived specimens | Staff record an aliquot, tissue cassette, tissue block, slide, culture isolate or nucleic acid extract under the specimen it was made from. Each has its own specimen type, date made and permanent identifier that extends its parent's (`26-000123-1.2`). Each can take its own tests and have specimens made from it. The accession and specimen pages show the lineage, and reports can read it in print order |
 | Panels | A supervisor keeps panels, each with a code, a name, the tests it orders and the species it is offered for. Staff order a panel on a specimen, and all its tests are ordered at once or none are. Each order shows the panel it came from, as the panel stood then. A test of a panel is cancelled on its own with a reason |
+| Dashboards by role | One dashboard for each role. A person with several roles chooses one under the title; each choice has its own address and the last one is kept. Each app declares its figures once, with the list each opens. A count, its parts and its oldest date come from one query and equal what the list shows. A figure is counted only for people who may open its list. The Client services dashboard shows specimens not decided yet, accessions with no specimen, organizations without an active contact, deviations without client consultation and accessions received today. A Specimens list under Accessioning filters received specimens by decision, dates, client consultation and rejection reason. The Accessions list finds accessions with no specimen. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3 |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -101,57 +102,6 @@ Later widens the journey in the order the research found laboratories need it:
 - Interfaces: the export outbox first, then the interfaces that wait for a partner.
 
 ## Next
-
-### Dashboards by role, starting with client services
-
-- **Delivers:** one dashboard page for each role, answering in order what needs the person now, what
-  is at risk and, for roles that manage it, how the laboratory is doing. A person with several role
-  dashboards chooses one under the title; each choice is a link with its own address
-  (`?view=supervisor`), and the last choice is kept in their saved preferences. Without one, the page
-  shows the first role the person holds from: Administrator, Laboratory supervisor, Pathologist,
-  Technologist, Client services, Billing.
-- **How a figure works:** the app that owns a list declares each figure once: its label, a
-  one-sentence definition shown in Queue definitions, the roles whose dashboard shows it, its group,
-  the queryset the linked list builds for the same filters, its parts (a subset with its own count
-  and link, such as STAT or received before today) and the date of its oldest record. The count links
-  to that list with the filters applied, and the list shows the same number at the moment of reading.
-  One test checks this for every declared figure on the demonstration seed.
-- **Rules for figures:** a figure is counted only for a person who may open its list, through the
-  list's own scope rules, and is absent when its app is switched off. A figure whose query fails reads
-  "Could not be counted" while the rest of the page shows, each figure in its own savepoint. A group
-  of zeros says "Nothing waiting" or "Nothing at risk". The dateline gives the time the figures were
-  counted. A figure's count, parts and oldest date come from one aggregate query, counted on each
-  request and not cached, and a test holds each role's page to a fixed number of queries. Status is
-  given as text and an icon, never by colour alone.
-- **Specimens list:** a Specimens list under Accessioning, read by every staff role. It shows the
-  specimen identifier (the link), accession, animal number and name, specimen type, received,
-  decision, decided and rejection reason. Filters cover the decision (with "may take tests" for
-  accepted and accepted with a deviation), whether the accession is cancelled, received and decided
-  dates, client consulted and rejection reason. Search covers specimen identifier, accession number
-  and animal. The Accessions list gains a filter for accessions with no specimen.
-- **Client services dashboard:** needing the person now: Specimens not decided yet (receipt decision
-  "not decided yet", accessions not cancelled, with the part received before the laboratory's today
-  and the oldest time of receipt); Accessions with no specimen (status Received, none recorded, with
-  the oldest time of receipt); and the built Active organizations without an active contact. At risk:
-  Deviations without client consultation (specimens accepted with a deviation, accessions not
-  cancelled, client not recorded as consulted). Also Received today (accessions received on the
-  laboratory's today, not cancelled, with the STAT part). Recently added organizations stays on this
-  dashboard only.
-- **Until the other role dashboards exist:** a role without its own dashboard item shows the
-  announcements and Recently added organizations. A panel another item has put on the dashboard stays
-  on every staff role's page until a role's item moves it. Page help, the interface
-  standards and the demonstration seed are updated so that each figure shows a count.
-- **Basis:** AAVLD Requirements, version 2018-07, §5.8.3 and §5.8.4 (departures from specified
-  conditions recorded at receipt; the client consulted before proceeding and the discussion
-  recorded); ISO/IEC 17025:2017 §7.4.3, via the FDA and Vet-LIRN white paper (2022).
-- **Depends on:** Specimens, condition on receipt and rejection; Order tests on specimens.
-- **Port from:** the built dashboard (`core/views.py` `_queue`, a count and the oldest date in one
-  aggregate; `tests/test_dashboard.py`, the count equal to the list's); OpenBGA Biorepository
-  `specimens/dashboard.py` (queues declared by the app that owns the list).
-- **Leaves out:** a dashboard builder; per-person arrangement of figures; real-time updates; export
-  to business-intelligence tools; comparison between laboratories; forecasts; accepted specimens
-  with nothing ordered, since no step closes such a specimen and the count would only grow; telling
-  clients about rejected specimens.
 
 ### Bench dashboard for technologists
 
@@ -914,7 +864,7 @@ the rules, accreditation and contracts that apply to it.
 | Source | Read | Note |
 | --- | --- | --- |
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
-| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
+| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09 and 2026-12-10 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
 | [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
 | [9 CFR §71.22](https://www.law.cornell.edu/cfr/text/9/71.22), approval of laboratories for official testing | 2026-12-08 | Read in Cornell LII's copy because the eCFR did not answer. (c) quality system, (e) training and proficiency, (f) reporting timelines, (h) approval renewal and certified staff |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
