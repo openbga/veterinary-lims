@@ -315,27 +315,33 @@ RETURN_REASON_HELP = (
 
 def review_claim_text(order, comment):
     """The `shown` claim of a review page: the revisions of the order's accession and specimen
-    (read along with it) and of its comment (0 without one), drawn from the page's reading."""
+    (read along with it), of the received specimen that specimen was made from (itself when it
+    was received) and of its comment (0 without one), drawn from the page's reading."""
+    from .reviews import received_of
+
     return (
         f"a{order.accession.revision} s{order.specimen.revision} "
+        f"r{received_of(order.specimen).revision} "
         f"c{comment.revision if comment is not None else 0}"
     )
 
 
 def parse_review_claim(text):
-    """A results.reviews.ReviewClaim from posted text, or None when it does not say all three
+    """A results.reviews.ReviewClaim from posted text, or None when it does not say all four
     revisions once each (the service then refuses as not saying what the page showed)."""
     from .reviews import ReviewClaim
 
     found = {}
     for token in (text or "").split():
         kind, number = token[:1], whole_number(token[1:])
-        if kind not in ("a", "s", "c") or number is None or kind in found:
+        if kind not in ("a", "s", "r", "c") or number is None or kind in found:
             return None
         found[kind] = number
-    if set(found) != {"a", "s", "c"}:
+    if set(found) != {"a", "s", "r", "c"}:
         return None
-    return ReviewClaim(accession=found["a"], specimen=found["s"], comment=found["c"])
+    return ReviewClaim(
+        accession=found["a"], specimen=found["s"], received=found["r"], comment=found["c"]
+    )
 
 
 class ReviewForm(StyledForm, forms.Form):

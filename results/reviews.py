@@ -12,8 +12,9 @@ not a value: writing it does not stop its writer reviewing.
 What the page showed. The review form carries the order's revision as drawn (every save of
 results, the completion, a review and a return take a new one) and a claim of the other records it
 showed whose meaning the decision depends on: the accession's revision (the animal's species, sex,
-breed and age as copied, and the collection day), the specimen's (its own collection day and
-type) and the comment's (0 before the first). Each is compared under its lock: a decision taken on
+breed and age as copied, and the collection day), the specimen's (its type), the received
+specimen's it was made from (its own collection day; the specimen itself when it was received)
+and the comment's (0 before the first). Each is compared under its lock: a decision taken on
 anything that changed since is refused and nothing is saved. Every error is gathered and said
 together.
 
@@ -101,11 +102,23 @@ ACCEPT_REASON_UNUSED = (
 
 class ReviewClaim(NamedTuple):
     """What a review page showed besides the order's revision: the revisions of the accession,
-    the specimen and the comment (0: no comment)."""
+    the order's specimen, the received specimen it was made from (itself when it was received:
+    its collection day is the one the page shows, accessions.specimen_models.Specimen.
+    collection_date) and the comment (0: no comment)."""
 
     accession: int
     specimen: int
+    received: int
     comment: int
+
+
+def received_of(specimen):
+    """The received specimen `specimen` was made from, through its parents (itself when it was
+    received). A specimen's parent never changes, and every change to a specimen holds its
+    accession's lock, which a review holds."""
+    while specimen.parent_id is not None:
+        specimen = specimen.parent
+    return specimen
 
 
 class Reviewed(NamedTuple):
@@ -158,7 +171,10 @@ def claim_changes(order, comment, shown):
     changed = []
     if shown.accession != order.accession.revision:
         changed.append(ACCESSION_CHANGED)
-    if shown.specimen != order.specimen.revision:
+    if (
+        shown.specimen != order.specimen.revision
+        or shown.received != received_of(order.specimen).revision
+    ):
         changed.append(SPECIMEN_CHANGED)
     if shown.comment != (comment.revision if comment is not None else 0):
         changed.append(COMMENT_CHANGED)

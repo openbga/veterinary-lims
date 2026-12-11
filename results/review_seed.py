@@ -30,7 +30,7 @@ from catalog.revisions import revision_components
 
 from . import seed as results_seed
 from .models import OrderComment, Review
-from .reviews import ReviewClaim, review_order
+from .reviews import ReviewClaim, received_of, review_order
 from .services import Line, complete_order, save_results
 
 ENTRANT = "demo_technologist"
@@ -83,6 +83,7 @@ def _shown(order_id):
     return order, ReviewClaim(
         accession=order.accession.revision,
         specimen=order.specimen.revision,
+        received=received_of(order.specimen).revision,
         comment=comment.revision if comment is not None else 0,
     )
 

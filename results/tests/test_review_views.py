@@ -3,6 +3,7 @@ returning through the form; what a refused review keeps and says, from the page'
 the order page's review facts; and each list showing exactly what its dashboard figure counts."""
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from accessions.order_models import OrderedTest, OrderStatus
@@ -16,6 +17,7 @@ from results.review_selectors import (
     review_figures,
     review_queue_url,
 )
+from results.services import REVIEWED
 from results.tests.conftest import enter, grant_review, review, write_comment
 
 pytestmark = pytest.mark.django_db
@@ -210,3 +212,62 @@ def test_a_malformed_queue_filter_shows_no_rows(client, done, reviewer):
         assert response.status_code in (200, 400), query
         if response.status_code == 200:
             assert response.context["page_obj"].paginator.count == 0, query
+
+
+def test_an_order_on_a_derived_specimen_is_reviewed(
+    client, cs, tech, serum, specimen, panel, reviewer, complete_order_of
+):
+    """An order placed on an aliquot (a derived specimen, accessions.derived) is reviewed like any
+    other: it waits in the queue, its review page names the aliquot, the review's claim holds the
+    aliquot's revision and its received specimen's (whose collection day the page shows), and
+    accepting locks it."""
+    from datetime import timedelta
+
+    from accessions.days import laboratory_today
+    from accessions.derived import add_derived_specimen
+    from accessions.specimen_models import DerivedKind, Specimen
+    from accessions.specimens import correct_specimen
+    from accessions.tests.order_fixtures import place
+
+    aliquot = add_derived_specimen(
+        actor=cs,
+        parent_id=specimen.pk,
+        expected_revision=Specimen.objects.get(pk=specimen.pk).revision,
+        kind=DerivedKind.ALIQUOT,
+        made_on=laboratory_today(),
+        specimen_type=serum,
+        type_shown=serum.name,
+    )
+    (order,) = place(cs, aliquot, panel)
+    done = complete_order_of(order)
+    client.force_login(reviewer)
+    queue = client.get(review_queue_url(mine=True))
+    assert [row.pk for row in queue.context["page_obj"]] == [done.pk]
+    page = client.get(reverse("results:review", args=[done.pk]))
+    assert page.status_code == 200
+    assert aliquot.code in page.content.decode()
+    assert f" s{Specimen.objects.get(pk=aliquot.pk).revision} " in drawn(done)["shown"]
+    # The collection day the page shows is the received specimen's: correcting it while the page
+    # is open refuses the review.
+    before = drawn(done)
+    received = Specimen.objects.select_related("accession").get(pk=specimen.pk)
+    correct_specimen(
+        actor=cs,
+        specimen_id=received.pk,
+        expected_revision=received.revision,
+        collected_on=received.accession.collected_on - timedelta(days=1),
+        collected_shown=received.accession.collected_on,
+        reason="Synthetic reason: the requisition gives the day before.",
+    )
+    refused = client.post(
+        reverse("results:review", args=[done.pk]), {**before, "decision": "accepted"}
+    )
+    assert refused.context["form"].non_field_errors() == [reviews.SPECIMEN_CHANGED]
+    response = client.post(
+        reverse("results:review", args=[done.pk]), {**drawn(done), "decision": "accepted"}
+    )
+    assert response.status_code == 302
+    assert OrderedTest.objects.get(pk=done.pk).status == OrderStatus.REVIEWED
+    with pytest.raises(ValidationError) as refused:
+        enter(tech, done, {"ALB": "29.0"}, reason="Synthetic reason: read again.")
+    assert REVIEWED in refused.value.messages

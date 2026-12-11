@@ -1087,7 +1087,8 @@ author of any revision of the order's results (`value_authors`), read under the 
 service takes the results lock order (account, accession FOR UPDATE, specimen FOR SHARE, order FOR
 UPDATE, then the comment FOR SHARE); the results are read, not locked, because every writer of
 one holds the order. The review page carries the order's revision and a claim of the accession's,
-the specimen's and the comment's revisions it showed, compared under those locks; a page drawn
+the specimen's, its received specimen's (whose collection day it shows; a derived specimen has
+none of its own) and the comment's revisions it showed, compared under those locks; a page drawn
 again after a refusal says what changed from its own reading only (`review_views.from_reading`).
 Its form keeps the revision and the claim with what is typed when a session ends by a limit
 (`kept_revision`, `kept_claim`).

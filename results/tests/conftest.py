@@ -257,13 +257,14 @@ def review_claim(order):
     """What a review page drawn now claims (results.reviews.ReviewClaim): the revisions of the
     order's accession, specimen and comment (0 without one), read from the database."""
     from results.models import OrderComment
-    from results.reviews import ReviewClaim
+    from results.reviews import ReviewClaim, received_of
 
     found = OrderedTest.objects.select_related("accession", "specimen").get(pk=order.pk)
     comment = OrderComment.objects.filter(order_id=order.pk).first()
     return ReviewClaim(
         accession=found.accession.revision,
         specimen=found.specimen.revision,
+        received=received_of(found.specimen).revision,
         comment=comment.revision if comment else 0,
     )
 

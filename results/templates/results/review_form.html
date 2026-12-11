@@ -16,7 +16,7 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_order_status.html" with plain=True %}</li>
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
-  <li>Specimen <span class="vr-id">{{ order.specimen.code }}</span></li>
+  <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block content %}
 {% with last=earlier|last %}{% if last and last.decision == "returned" %}

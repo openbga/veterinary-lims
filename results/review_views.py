@@ -153,7 +153,7 @@ def review(request, pk):
                 accepted = done.review.is_accepted
                 messages.success(
                     request,
-                    f"{done.order.test_code} on {done.order.specimen.code} "
+                    f"{done.order.test_code} on {done.order.specimen.display_code} "
                     + ("is reviewed." if accepted else "is returned to the entrant."),
                 )
                 return redirect(reverse("results:review-queue"))
@@ -178,7 +178,7 @@ def review(request, pk):
             request,
             "results/review_form.html",
             {
-                "page_title": f"Review: {order.test_name} on {order.specimen.code}",
+                "page_title": f"Review: {order.test_name} on {order.specimen.display_code}",
                 "submit_label": "Save review",
                 "form": form,
                 "order": order,
