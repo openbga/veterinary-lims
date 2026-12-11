@@ -116,21 +116,15 @@ def test_client_services_dashboard_figures_open_the_lists_they_count(page: Page,
     assert page.console_errors == []
 
 
-def test_the_overview_beside_the_figures_and_the_queue_definitions(page: Page, demo, view: View):
+def test_the_overview_below_the_figures_and_the_queue_definitions(page: Page, demo, view: View):
     sign_in(page, "demo_client_services", demo.password)
     first = panel_of(page, GROUPS[0])
     recent = page.get_by_role("region", name="Recently added organizations")
     expect(page.get_by_role("region", name="Turnaround by section")).to_be_visible()
     expect(recent.locator("tbody tr")).to_have_count(7)  # the seven demonstration organizations
-    if view.phone:
-        assert box(recent)["y"] >= box(first)["y"] + box(first)["height"]
-    else:
-        assert box(recent)["x"] >= box(first)["x"] + box(first)["width"]
-        # Help reduces the content width independently of the viewport.
-        page.get_by_role("button", name="Help", exact=True).click()
-        expect(page.locator("#vr-documentation")).to_be_visible()
-        assert box(recent)["y"] >= box(first)["y"] + box(first)["height"]
-        page.locator("[data-vr-documentation-close]:visible").click()
+    # The figure groups run the full width, so the overview sits below them at every width.
+    assert box(recent)["y"] >= box(first)["y"] + box(first)["height"]
+    assert box(recent)["x"] < box(first)["x"] + box(first)["width"]
     fits(page, view)
 
     control = first.get_by_role("button", name="Queue definitions")

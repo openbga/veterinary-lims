@@ -390,6 +390,8 @@ def count(figure, user, today):
         shown["notes"] = measured.get("notes", [])
         shown["notice"] = measured.get("notice", "")
         shown["count"] = sum(row["count"] for row in measured["rows"])
+        # The largest row, which each row's bar is drawn against (the bar repeats the count).
+        shown["max_count"] = max((row["count"] for row in measured["rows"]), default=0)
     elif figure.kind == "panel":
         shown["template"] = figure.template
         shown["data"] = measured
@@ -519,9 +521,24 @@ def _count_figure(figure, user, today):
     return shown
 
 
+def _blocks(members):
+    """A group's figures as the page draws them, in their order: each RowSet as a table of its
+    members ("rows"), each Panel full width on its own ("panel"), and each run of the other
+    figures as one set of tiles ("tiles")."""
+    blocks = []
+    for row in members:
+        kind = row["kind"] if row["kind"] in ("rows", "panel") else "tiles"
+        if kind == "tiles" and blocks and blocks[-1]["kind"] == "tiles":
+            blocks[-1]["figures"].append(row)
+        else:
+            blocks.append({"kind": kind, "figures": [row]})
+    return blocks
+
+
 def counted(dashboard, user, roles, capabilities, today):
-    """The groups of `dashboard` for this person, each with its counted figures and whether all
-    are zero, in GROUPS' order; groups with no figure are left out. With the time counted."""
+    """The groups of `dashboard` for this person, each with its counted figures (also as the
+    blocks the page draws, see _blocks) and whether all are zero, in GROUPS' order; groups with
+    no figure are left out. With the time counted."""
     at = timezone.now()
     rows = [count(figure, user, today) for figure in shown_on(dashboard, roles, capabilities)]
     groups = []
@@ -534,6 +551,7 @@ def counted(dashboard, user, roles, capabilities, today):
                     "title": group.title,
                     "empty": group.empty,
                     "figures": members,
+                    "blocks": _blocks(members),
                     "clear": all(_all_zero(row) for row in members),
                 }
             )
