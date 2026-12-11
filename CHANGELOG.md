@@ -225,8 +225,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   detail changes or another version is released while the page is open, when nothing changed since
   the last version, when there is nothing to report yet (no reviewed test, cancelled order or
   rejected specimen), and for a cancelled accession; a PDF that cannot be made refuses the release
-  with a message. After the final version, a next version follows only once a test ordered since is
-  reviewed; a changed detail alone waits for amended reports (a later item).
+  with a message. A version after the first needs new laboratory work since the last one (a test
+  reviewed, an order it reports as pending cancelled, or a specimen decided that lets the report be
+  final); a changed detail alone waits for amended reports (a later item).
 
   A released version is a frozen copy of what it reports and a PDF made from that copy, each with
   its SHA-256 checksum, and it never changes. The PDF prints the laboratory's name and address; the

@@ -126,7 +126,7 @@ def test_the_accession_page_names_who_released_a_version_as_released(
     version_page = client.get(reverse("reports:version", kwargs={"pk": preliminary.pk}))
     assert "Releaser-QA" not in main(version_page)
     accession_page = client.get(reverse("accessions:detail", kwargs={"pk": accession.pk}))
-    # Ruled (statuses, 00:13 UTC): the release moves the accession's status with its own audit
+    # Ruled (verification, question 2): the release moves the accession's status with its own audit
     # event, which the accession's history names by its actor as the account reads now (the
     # app's convention for every history entry); the Reports panel is where the page shows the
     # version, and it names the releaser as released.

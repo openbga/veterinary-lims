@@ -90,7 +90,7 @@ def test_a_test_ordered_after_the_final_version_is_reported_once_it_is_reviewed(
 
     final = release(releaser, accession).version
     assert final.kind == Kind.FINAL
-    refusal = services.AFTER_FINAL.format(code=final.code)
+    refusal = services.NOTHING_NEW.format(code=final.code)
     with pytest.raises(ValidationError) as refused:
         release(releaser, accession)
     assert refusal in refused.value.messages
@@ -123,8 +123,8 @@ def test_a_changed_detail_after_the_final_version_waits_for_an_amendment(
     Lab.objects.filter(pk=1).update(address_line1="300 Example Way")
     with pytest.raises(ValidationError) as refused:
         release(releaser, accession)
-    assert services.AFTER_FINAL.format(code=final.code) in refused.value.messages
-    assert "amended reports" in services.AFTER_FINAL
+    assert services.NOTHING_NEW.format(code=final.code) in refused.value.messages
+    assert "amended reports" in services.NOTHING_NEW
     assert ReportVersion.objects.count() == 1
 
 

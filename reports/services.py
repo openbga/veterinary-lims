@@ -28,14 +28,14 @@ release) refuses the release and saves nothing.
 
 What may be released is said by one function, refusals(), which the release page, the release and
 the accession's Reports panel all ask: a version of an accession that is not cancelled, with a
-specimen, that reports something (a reviewed order, a cancelled order or a rejected specimen).
-Before any final version, a preliminary one needs a reviewed order and a copy that differs from the
-latest version's. After a final version, a next version is released only once an order is reviewed
-that the final version does not report as reviewed (a test ordered since): preliminary while
-another order ordered since is pending, final once none is. A change to what the final version
-says, with nothing reviewed since, waits for amended reports. Its kind is decided from the copy
-alone (reports.content.kind_of), and the database checks the same against the accession's rows
-(migration 0002). A PDF that cannot be made refuses the release with a message; no number is taken.
+specimen, that reports something (a reviewed order, a cancelled order or a rejected specimen). The
+first version, if preliminary, needs a reviewed order. Every version after the first, whatever the
+kind of the latest, needs new laboratory work since the latest version (new_work): an order
+reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a
+specimen it lists as not decided decided now so that the accession meets the conditions of a final.
+A changed detail alone waits for amended reports. Its kind is decided from the copy alone
+(reports.content.kind_of), and the database checks the same against the accession's rows (migration
+0002). A PDF that cannot be made refuses the release with a message; no number is taken.
 
 The version holds the copy, the release's details and the PDF made from both (reports.pdf), with
 their SHA-256 checksums, and a ReportedOrder for each order of the accession. Its number is the
@@ -50,6 +50,7 @@ the record, and `shown` a ReleaseClaim.
 """
 
 import hashlib
+import json
 import logging
 from typing import NamedTuple
 
@@ -61,13 +62,14 @@ from django.utils import timezone
 from accessions.days import laboratory_zone
 from accessions.models import Accession, Status
 from accessions.orders import follow_orders
+from accessions.specimen_models import Decision
 from accounts.acting import holding
 from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
 from . import pdf
-from .content import canonical, content_sha256, kind_of, person, read_accession
+from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Download, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_reader, require_releaser
 
@@ -85,8 +87,9 @@ NOTHING_REVIEWED = (
     "one is."
 )
 NOTHING_NEW = (
-    "Nothing changed since {code} was released: it reports the accession as it stands. A new "
-    "version is released once something more is reviewed, cancelled or decided."
+    "Nothing new to report since {code}: a next version is released once a test is reviewed or "
+    "an order it reports as pending is cancelled, or once a specimen decided lets the report be "
+    "final. A change to anything else {code} says waits for amended reports."
 )
 NO_LABORATORY = (
     "Record the laboratory's name and address in Setup, Laboratory profile: every report prints "
@@ -105,10 +108,6 @@ SHOWN_MISSING = "Reload the page: it did not say what it showed."
 NOTHING_TO_REPORT = (
     "This accession has nothing to report yet: a report is released once a test is reviewed, an "
     "order is cancelled or a specimen is rejected."
-)
-AFTER_FINAL = (
-    "The final report {code} is released. A next version follows only once a test ordered since "
-    "is reviewed; a change to what the final report says waits for amended reports."
 )
 TOO_LARGE = (
     "The report's PDF would be larger than the laboratory keeps. Nothing was released; ask an "
@@ -171,20 +170,49 @@ def _add(errors, message):
         errors[NON_FIELD_ERRORS].append(message)
 
 
+def new_work(reading, latest):
+    """Whether the accession of `reading` has new laboratory work to report since `latest` (its
+    latest version, with its pk and kind): (a) an order reviewed that `latest` does not report as
+    reviewed; (b) an order `latest` reports as pending, now cancelled; or (c) `latest` is
+    preliminary, a specimen it lists as not decided is decided now, and the accession meets the
+    conditions of a final. An order placed after `latest` and pending, or placed after it and
+    cancelled, is not new work; nor is any other change to what a version prints (references,
+    names, addresses, dates, premises): that waits for amended reports."""
+    reported = dict(
+        ReportedOrder.objects.filter(version_id=latest.pk).values_list("order_id", "state")
+    )
+    for order_id, state, _review in reading.orders:
+        was = reported.get(order_id)
+        if state == ReportedState.REVIEWED and was != ReportedState.REVIEWED:
+            return True  # (a)
+        if state == ReportedState.CANCELLED and was == ReportedState.PENDING:
+            return True  # (b)
+    if latest.kind != Kind.PRELIMINARY or reading.kind != Kind.FINAL:
+        return False
+    copied = ReportVersion.objects.filter(pk=latest.pk).values_list("content", flat=True).first()
+    undecided = {
+        specimen["code"]
+        for specimen in json.loads(copied)["specimens"]
+        if specimen["decision"] == Decision.PENDING
+    }
+    return any(
+        specimen["code"] in undecided and specimen["decision"] in DECIDED
+        for specimen in reading.content["specimens"]
+    )  # (c)
+
+
 def refusals(reading, versions):
     """Why the accession of `reading` (reports.content.Reading) takes no release now, given its
-    `versions` (each with its pk, code, kind and content_sha256, oldest first): a list of
-    messages. The one rule of whether a version can be released: the release page, the release
-    (under the accession's lock) and the accession's Reports panel all ask it.
+    `versions` (each with its pk, code and kind, oldest first): a list of messages. The one rule of
+    whether a version can be released: the release page, the release (under the accession's lock)
+    and the accession's Reports panel all ask it, and the accession's status reads the same facts.
 
     - A cancelled accession, or one with no specimen, takes none.
     - A version reports something: a reviewed order, a cancelled order or a rejected specimen.
-    - Before any final version: a preliminary one needs a reviewed order, and a copy that reads
-      exactly as the latest version's is nothing new.
-    - After a final version: a version is released only once an order is reviewed that the final
-      version does not report as reviewed (a test ordered since); it is preliminary while another
-      order ordered since is pending and final once none is. A change to what the final version
-      says, with no test reviewed since, waits for amended reports.
+    - The first version: a preliminary one needs a reviewed order.
+    - Every version after the first, whatever the kind of the latest: only with new laboratory work
+      since the latest version (new_work). A changed detail alone waits for amended reports.
+    - The kind follows the roadmap's definition alone (reports.content.kind_of).
     - The laboratory's name and address are recorded."""
     found = []
     accession, content = reading.accession, reading.content
@@ -197,20 +225,10 @@ def refusals(reading, versions):
         found.append(NO_SPECIMEN)
     elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
         found.append(NOTHING_TO_REPORT)
-    elif latest is not None and latest.kind == Kind.FINAL:
-        reported = set(
-            ReportedOrder.objects.filter(
-                version_id=latest.pk, state=ReportedState.REVIEWED
-            ).values_list("order_id", flat=True)
-        )
-        if not any(
-            state == ReportedState.REVIEWED and order_id not in reported
-            for order_id, state, _review in reading.orders
-        ):
-            found.append(AFTER_FINAL.format(code=latest.code))
-    elif reading.kind == Kind.PRELIMINARY and not reading.reviewed:
-        found.append(NOTHING_REVIEWED)
-    elif latest is not None and latest.content_sha256 == content_sha256(content):
+    elif latest is None:
+        if reading.kind == Kind.PRELIMINARY and not reading.reviewed:
+            found.append(NOTHING_REVIEWED)
+    elif not new_work(reading, latest):
         found.append(NOTHING_NEW.format(code=latest.code))
     laboratory = content["laboratory"]
     if is_blank(laboratory["name"]) or not laboratory["address"]:
