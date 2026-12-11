@@ -78,6 +78,8 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Administrator dashboard | Whether the scheduled jobs and email the laboratory relies on are running. Scheduled jobs that failed, with the oldest last success, and email notices that failed, with those waiting to be retried. Both open the Scheduled jobs page, which shows the same counts. Announcements showing now open the Announcements list filtered to Showing. Under At risk, the scheduler's state in words with its time. No performance figures |
 | Independent review of results | Holders of the capability Can review and release results review complete orders. No role gives the capability; it is granted to a person or a role group. The review queue lists the orders the person may review, STAT first and then the longest waiting. The review page shows the animal, the values, flags, intervals, the comment and the history. The reviewer accepts the order, which locks its results, or returns it to the entrant with a reason. The server and the database refuse a reviewer who entered or changed any value of the order, also one who changed a value while the page was open. While an order is reviewed, what its results were judged against is not corrected. Each review records who and when. Returned results lists the orders returned to their entrants until they are complete again. Waiting for your review is on the dashboard of each holder of the capability, and Returned to you on the Technologist dashboard |
 | Release preliminary and final reports | Holders of Can review and release results release an accession's report in numbered versions (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered is not reviewed or a specimen not decided, and lists the pending tests. It is final once every order is reviewed or cancelled and every specimen accepted or rejected. Each version names the versions it replaces, and a test ordered after the final version is reported by a next version. A version is a frozen copy of what it reports and a PDF made from it, with their SHA-256 checksums, kept as released by the database too. The PDF carries the laboratory's name and address, the report number and page number on every page, the submitter, owner and animals with species, breed, sex and age, the collection premises with its numbers, the specimens with collection and receipt dates (a derived specimen under the specimen it was made from, its results with the received specimen's deviation statement), rejected specimens and deviation statements, each test with its values, units, intervals, flags, comment and the panel it came from, who reviewed and released, and a clear end of report. The accession's status follows: Preliminary, then Final. Staff read and download every version from the accession, each download an access record. Reviewed, not yet released is on the dashboards that show Waiting for your review, opening the Accessions list filtered to those accessions, and Deviations without client consultation counts only accessions with no final version. The records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1 |
+| Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
+| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -139,44 +141,6 @@ Later widens the journey in the order the research found laboratories need it:
 - **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
   since specimens are decided before a section takes them; complaints and client feedback (a
   complaint log is being explored).
-
-### Reports in the client portal
-
-- **Delivers:** in the client portal, a list of the accessions the portal account may see: its
-  organization's accessions as submitter, narrowed to its sites when its access is narrowed. Each row
-  shows number, client reference, animals, date received and status. Each accession offers its
-  released report versions to read and download, with the current one marked and replaced ones marked
-  as replaced.
-- **Rules:** nothing unreleased is shown. Each download is an access record. Another organization's
-  accession answers as not found. On a phone the list reads as stacked rows and a report opens in
-  one tap.
-- **Depends on:** Release preliminary and final reports.
-- **Port from:** OpenBGA Environmental LIMS `reporting/portal_views.py` (every query starts from the
-  signed-in client).
-- **Leaves out:** recipients other than the submitter; invoices; submitting requests; results shown
-  as data on the page instead of in the report.
-
-### Client portal home with work and reports
-
-- **Delivers:** a portal home that answers what is new from the laboratory and what is still there,
-  above the organization's details, sites and contacts. Each count is one row and one tap on a phone,
-  and opens the portal's accession list with a filter the list gains for it.
-- **New reports:** accessions with a report version released in the last 30 days that this portal
-  account has not downloaded, by its access records. Zero reads "No new reports".
-- **At the laboratory:** accessions not cancelled with no final version, with the part that has a
-  preliminary version and the oldest date received. Zero reads "Nothing at the laboratory".
-- **Who sees what:** both counts cover only the accessions the account may see under the portal's
-  rules ([open decision](#open-decisions) 4), narrowed to its sites when its access is. An account
-  with no access in force sees neither count and reads that the laboratory has not given it access to
-  any work. No animal name, owner name or result is shown on the home page.
-- **Performance and demonstration:** two aggregate queries, held by a query-count test. Both
-  demonstration portal accounts show both counts.
-- **Depends on:** Reports in the client portal.
-- **Port from:** the built portal scope (`clients/portal.py` `current_access` and `portal_sites`).
-- **Leaves out:** specimens the laboratory rejected, until the maintainers decide whether the portal
-  shows receipt decisions before a report is released ([open decision](#open-decisions) 11);
-  invoices (Invoices in the client portal adds them); requests (Submission requests from the portal
-  adds them); turnaround figures for the client.
 
 ### Report-ready email notices
 

@@ -95,6 +95,7 @@ def _seed():
     assert "Left out 1 example report" not in output.getvalue()
 
 
+@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
         _migrate(target)
@@ -279,6 +280,7 @@ def _release_examples(client):
     assert specimen_accession.received_at <= first.released_at <= final.released_at <= now
 
 
+@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_past(client, settings):
     # Pick a zone that is on a different calendar date from UTC for this run.
     settings.TIME_ZONE = "Pacific/Kiritimati" if timezone.now().hour >= 10 else "Pacific/Pago_Pago"

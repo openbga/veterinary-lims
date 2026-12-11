@@ -70,7 +70,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
-| Client portal account | Reads its organization's work within its portal access. Planned: reads released reports, later invoices, and submits requests |
+| Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
 
 ## Capabilities
 
@@ -107,11 +107,11 @@ A portal account belongs to one organization. It is given access to the whole or
 listed sites, with an optional last day after which the access grants nothing. Client accounts have
 no staff roles.
 
-**Planned.** A portal account sees the accessions its organization submitted, narrowed to its sites
-when its access is narrowed; an accession with no site needs access to the whole organization. It
-sees only released report versions, never results that are not yet released. Another organization's
-accession answers as not found. Each report download is an access record
-([Reports in the client portal](roadmap.md#reports-in-the-client-portal)). An organization named on
+A portal account sees the accessions its organization submitted, narrowed to its sites (the site
+each was submitted from) when its access is narrowed; an accession with no site needs access to the
+whole organization. It sees only released report versions, never results that are not yet
+released. Another organization's accession answers as not found. Each report download is an access
+record. **Planned.** An organization named on
 an accession as a recipient with portal delivery sees that accession too
 ([Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record)).
 Billing contacts see their organization's issued invoices
@@ -369,7 +369,7 @@ Each requirement below is built by exactly one roadmap item.
 | 9 | Numeric, choice and text results with the interval applied and kept | Enter results with species reference intervals ([built](roadmap.md#built)) |
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
 | 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
-| 12 | Released reports in the client portal, scoped to the organization | [Reports in the client portal](roadmap.md#reports-in-the-client-portal) |
+| 12 | Released reports in the client portal, scoped to the organization | Reports in the client portal ([built](roadmap.md#built)) |
 | 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
 | 15 | Panels | Panels ([built](roadmap.md#built)) |

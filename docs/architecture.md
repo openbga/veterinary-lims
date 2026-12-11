@@ -1148,7 +1148,9 @@ the figure's filters through `accessions.dashboard.narrow_deviations`, so the fi
 count and definition carry it and the accessions app imports nothing of reports. Everything a later
 app registers with accessions (those filters, that narrowing, the reported status rule and the
 results app's judgement readers) goes through `accessions.registry.Registry`, which keeps each
-entry with its app and uses it only while that app is installed, decided when it is read.
+registration per key and app (another app's never displaces an installed one's; keys and readers
+are compared, not hashed) and uses those of the apps installed: an app switched off in the
+settings, at start, adds nothing. Several narrowings of one figure by one app all apply.
 
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
@@ -1167,6 +1169,22 @@ the PDF header, the release details and the versions replaced, that the kind agr
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
+
+### Reports in the client portal
+
+`reports.portal` decides what a portal account sees, from its access as `clients.portal.
+current_access` reads it: the accessions its organization submitted (`client_scope` on the
+submitter), all of them with a whole-organization grant, those submitted from one of
+`portal_sites` with a site grant, none without an access in force; and the versions of those
+accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
+versions (`reports.selectors.accession_versions`) and serves a version's PDF through
+`attachments.downloads.file_response`, noting an access record of kind File with the version as the
+record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+`reports.portal.home_figures` gives the portal home its two counts (New reports: the current
+version, released on one of the laboratory's last 30 days, that the account has no File access
+record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part
+whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
+Show filter applies; the home draws them through `core.panels` ("portal.home").
 
 ## Turnaround
 

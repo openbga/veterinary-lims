@@ -319,7 +319,16 @@ STAFF_NAV = (
     NavItem("accounts-roles", "Accounts & roles", "admin:index", "people"),
 )
 
-PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
+PORTAL_NAV = (
+    NavItem("portal-home", "Home", "portal:home"),
+    NavItem(
+        "portal-reports",
+        "Reports",
+        "portal_reports:accessions",
+        "file-earmark-text",
+        ("portal_reports:accession",),
+    ),
+)
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
 # links to readable pages outside their menu. Admin's operational roles are expanded by
