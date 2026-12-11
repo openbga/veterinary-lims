@@ -53,6 +53,7 @@ keeps them as written, and their help asks staff not to repeat a person's detail
 
 from collections.abc import Mapping
 
+from django.apps import apps as django_apps
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -691,25 +692,32 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
 
 # --- What a reviewed order's results were judged against ---------------------------------------
 
-# Readers of what an order's results are judged from, registered by the app that judges them
+# Readers of what an order's results are judged from, each with the app that registered it
 # (results.apps registers results.intervals.order_judgement_inputs): one source, the function
-# result entry itself uses, so the rule below refuses exactly what would change a judgement.
+# result entry itself uses, so the rule below refuses exactly what would change a judgement. A
+# reader is used only while its app is installed, decided each time it would be used.
 _JUDGEMENT_INPUTS = []
 
 
-def register_judgement_inputs(reader):
+def register_judgement_inputs(reader, *, app):
     """Add `reader(order) -> what its results are judged from` (an order with its specimen, its
-    subject and its accession read along), once."""
-    if reader not in _JUDGEMENT_INPUTS:
-        _JUDGEMENT_INPUTS.append(reader)
+    subject and its accession read along) for the installed app `app` (its name), once."""
+    if (app, reader) not in _JUDGEMENT_INPUTS:
+        _JUDGEMENT_INPUTS.append((app, reader))
+
+
+def _readers():
+    """The registered readers whose app is installed now."""
+    return [reader for app, reader in _JUDGEMENT_INPUTS if django_apps.is_installed(app)]
 
 
 def reviewed_facts(accession_id):
     """{order id: (test code, what its results were judged against)} for the reviewed orders of
-    the accession, read now with the registered readers. Called under the accession's FOR UPDATE
-    lock, which a review takes too (results.reviews), so no order becomes reviewed or stops being
-    so while it holds."""
-    if not _JUDGEMENT_INPUTS:
+    the accession, read now with the readers of installed apps (none: nothing to keep). Called
+    under the accession's FOR UPDATE lock, which a review takes too (results.reviews), so no order
+    becomes reviewed or stops being so while it holds."""
+    readers = _readers()
+    if not readers:
         return {}
     orders = (
         OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
@@ -717,8 +725,7 @@ def reviewed_facts(accession_id):
         .order_by("pk")
     )
     return {
-        order.pk: (order.test_code, tuple(reader(order) for reader in _JUDGEMENT_INPUTS))
-        for order in orders
+        order.pk: (order.test_code, tuple(reader(order) for reader in readers)) for order in orders
     }
 
 

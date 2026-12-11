@@ -14,4 +14,4 @@ class ResultsConfig(AppConfig):
 
         from .intervals import order_judgement_inputs
 
-        register_judgement_inputs(order_judgement_inputs)
+        register_judgement_inputs(order_judgement_inputs, app=self.name)
