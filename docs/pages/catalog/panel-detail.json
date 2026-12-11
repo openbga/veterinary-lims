@@ -1,0 +1,162 @@
+{
+  "id": "catalog-panel-detail",
+  "routes": [
+    "catalog:panel-detail"
+  ],
+  "title": "Panel",
+  "purpose": "See one panel: its details, the tests it orders, its revisions and its recorded changes.",
+  "summary": "One panel: the tests it orders, the species it is offered for, its revisions and its recorded changes. Supervisors and Administrators change or retire it from here.",
+  "tasks": [
+    {
+      "title": "See what ordering the panel orders",
+      "steps": [
+        "Read the [[Tests it orders]] panel. Ordering the panel on a specimen orders each of those tests at once."
+      ]
+    },
+    {
+      "title": "Change a panel or retire it",
+      "steps": [
+        "Select [[Edit panel]], change the details and write the [[Reason for change]].",
+        "To retire the panel, clear [[Active]]. Then select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See an earlier version of the panel",
+      "steps": [
+        "In the [[Revisions]] panel, select the revision you want to read. The one marked In force is the newest."
+      ]
+    },
+    {
+      "title": "Find out why a panel is refused on an order",
+      "steps": [
+        "Look in [[Tests it orders]] for a test marked Takes no new order. The mark gives the reason: the test is retired, reports nothing or its section is retired."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit panel]]; the server refuses other roles.",
+    "A change to the panel's name, tests or species freezes a new numbered revision. An order placed from the panel keeps the revision in force then. Retiring or reactivating makes no revision.",
+    "A panel's code never changes. Retiring it keeps the orders made from it as they were.",
+    "A panel with a test that takes no new order is refused whenever it is ordered, until the test is removed from the panel or made orderable again.",
+    "Revisions are never changed or deleted."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Whether the panel is offered for new orders. A retired panel also shows a notice that orders already made from it keep it and that it is not offered for new orders."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code, in capitals. It never changes."
+        },
+        {
+          "label": "Revision in force",
+          "description": "The number of the panel's newest revision, the one new orders are made from."
+        },
+        {
+          "label": "Edit panel",
+          "description": "Opens the edit form. Shown to Laboratory supervisors and Administrators only; the server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Panel",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The name staff order the panel by."
+        },
+        {
+          "label": "Code",
+          "description": "The short code. It never changes once saved."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired."
+        },
+        {
+          "label": "Offered for species",
+          "description": "The species the panel is offered for, or Every species when none is named. A species that has since been retired is marked (retired)."
+        }
+      ]
+    },
+    {
+      "title": "Tests it orders",
+      "paragraphs": [
+        "Lists the tests the panel orders, by name, with a count. Ordering the panel orders each of them at once, every one or none. The list shows the panel as it is now, which is the revision in force."
+      ],
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test's name, linked to the test's page. A test that takes no new order carries Takes no new order with the reason: Retired, Reports nothing or Its section is retired, and says that orders of this panel are refused until the test is removed or reactivated."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code."
+        },
+        {
+          "label": "Section",
+          "description": "The section that performs the test."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired, for the test."
+        }
+      ]
+    },
+    {
+      "title": "Revisions panel",
+      "paragraphs": [
+        "Each saved change to the panel's name, tests or species is kept as a revision, numbered from 1, newest first. An order placed from the panel keeps the revision in force then. A revision is never changed or deleted, and the database refuses an attempt to do either."
+      ],
+      "items": [
+        {
+          "label": "Revision",
+          "description": "The revision's number. It opens that revision as it was frozen. The newest carries In force."
+        },
+        {
+          "label": "Made",
+          "description": "When the revision was made, as year-month-day and time."
+        },
+        {
+          "label": "By",
+          "description": "The person whose change made it."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with the change, or a dash. A new panel asks for no reason, so revision 1 shows a dash."
+        },
+        {
+          "label": "What makes a revision",
+          "description": "Revision 1 is made when the panel is added. A revision holds the panel's code and name, its tests and its species. A saved change that alters any of that freezes the next revision. Retiring or reactivating the panel alone makes none."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Each recorded change to the panel, oldest first, with the person, the time, the reason and each changed field's value before and after: Name, Tests it orders, Offered for species and Active. Titles read Panel added or Panel changed, followed by the number of the revision in force after the change. With nothing recorded it says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, tests, revisions and history are read together, so they agree with each other. A panel and its revisions cannot be deleted: a panel is retired."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/panel_views.py",
+    "catalog/panels.py",
+    "catalog/panel_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/panel_detail.html"
+  ]
+}

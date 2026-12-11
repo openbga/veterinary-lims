@@ -225,8 +225,12 @@
           "description": "A button for each specimen eligible for testing. Client services staff, Technologists, Laboratory supervisors and Administrators can order on a specimen that was accepted, including with a deviation, or on material made from it, while the accession is open."
         },
         {
+          "label": "Order a panel",
+          "description": "Panels are ordered from a specimen's own page, not from this panel. Open the specimen, then select Order a panel in its Orders panel."
+        },
+        {
           "label": "Test (orders)",
-          "description": "The test's name, linked to the order's page, with its code as the order's test revision froze it, and an Outside the catalog's rule mark when the test was ordered although the catalog does not offer it for the animal's species or the specimen type."
+          "description": "The test's name, linked to the order's page, with its code as the order's test revision froze it, Panel and the panel's code when it was ordered from a panel, and an Outside the catalog's rule mark when the test was ordered although the catalog does not offer it for the animal's species or the specimen type."
         },
         {
           "label": "Specimen (orders)",
