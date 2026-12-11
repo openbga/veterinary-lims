@@ -15,21 +15,38 @@ These read; they decide the scope themselves (they are the portal's authorizatio
 in the page's one reading with the account read in it.
 """
 
-from accessions.models import Accession
-from clients.portal import client_scope, current_access, portal_sites
+import datetime
+from typing import NamedTuple
 
-from .models import ReportVersion
+from django.db.models import CharField, Count, Exists, Min, OuterRef, Q
+from django.db.models.functions import Cast
+
+from accessions.days import laboratory_today, laboratory_zone
+from accessions.models import Accession, Status
+from clients.models import ClientSite
+from clients.portal import client_scope, current_access
+from core.models import AccessKind, AccessRecord
+
+from .models import Kind, ReportVersion
+
+NO_ACCESS = object()  # portal_accessions: read the account's access now
 
 
-def portal_accessions(user):
-    """The accessions `user` (a portal account, as read for the page) may see."""
-    access = current_access(user)
+def portal_accessions(user, access=NO_ACCESS):
+    """The accessions `user` (a portal account, as read for the page) may see. `access`, when
+    given, is the account's access as current_access read it in this reading (None: none in
+    force), so a page reads it once."""
+    if access is NO_ACCESS:
+        access = current_access(user)
     if access is None:
         return Accession.objects.none()
     accessions = client_scope(Accession.objects.all(), user, field="submitter_id")
     if access.whole_organization:
         return accessions
-    return accessions.filter(submitter_site__in=portal_sites(user))
+    sites = client_scope(ClientSite.objects.filter(is_active=True), user).filter(
+        pk__in=access.sites.values("pk")
+    )
+    return accessions.filter(submitter_site__in=sites)
 
 
 def portal_versions(user):
@@ -40,3 +57,79 @@ def portal_versions(user):
 def has_access(user):
     """Whether `user` has a portal access in force (it may see some of its organization's work)."""
     return current_access(user) is not None
+
+
+# --- What the portal home counts, and the Reports list filters for --------------------------------
+
+NEW_DAYS = 30  # New reports: released on one of the laboratory's last 30 days, today included
+
+
+def _since(today):
+    """The instant the laboratory's day NEW_DAYS - 1 days before `today` began."""
+    first = today - datetime.timedelta(days=NEW_DAYS - 1)
+    return datetime.datetime.combine(first, datetime.time(), tzinfo=laboratory_zone())
+
+
+def _downloaded_by(user):
+    """Whether the version (OuterRef pk) has an access record of `user` downloading it."""
+    return Exists(
+        AccessRecord.objects.filter(
+            account_id=user.pk,
+            kind=AccessKind.FILE,
+            object_type=ReportVersion._meta.label_lower,
+            object_id=Cast(OuterRef("pk"), CharField()),
+        )
+    )
+
+
+def only_new(accessions, user, today=None):
+    """`accessions` narrowed to New reports: a version released on one of the laboratory's last
+    NEW_DAYS days (accessions.days, the laboratory's zone) that `user` has not downloaded, by its
+    access records (core.access, kind File)."""
+    today = today or laboratory_today()
+    fresh = ReportVersion.objects.filter(
+        accession_id=OuterRef("pk"), released_at__gte=_since(today)
+    ).exclude(_downloaded_by(user))
+    return accessions.filter(Exists(fresh))
+
+
+def _final():
+    return Exists(ReportVersion.objects.filter(accession_id=OuterRef("pk"), kind=Kind.FINAL))
+
+
+def _any_version():
+    return Exists(ReportVersion.objects.filter(accession_id=OuterRef("pk")))
+
+
+def only_at_laboratory(accessions):
+    """`accessions` narrowed to At the laboratory: not cancelled, with no final version."""
+    return accessions.exclude(status=Status.CANCELLED).exclude(_final())
+
+
+def only_preliminary(accessions):
+    """At the laboratory with a released (so preliminary) version: the part the home names."""
+    return only_at_laboratory(accessions).filter(_any_version())
+
+
+class HomeFigures(NamedTuple):
+    access: bool  # an access in force: without one, neither count is shown
+    new: int
+    at_laboratory: int
+    preliminary: int  # the part of at_laboratory with a preliminary version
+    oldest: object  # the earliest receipt among at_laboratory, or None
+
+
+def home_figures(user, today=None):
+    """The portal home's counts for `user`: its access read once, then two aggregate queries,
+    each over the accessions it may see (portal_accessions) as the Reports list filters them."""
+    access = current_access(user)
+    if access is None:
+        return HomeFigures(False, 0, 0, 0, None)
+    accessions = portal_accessions(user, access)
+    new = only_new(accessions, user, today).aggregate(count=Count("pk"))["count"]
+    waiting = only_at_laboratory(accessions).aggregate(
+        count=Count("pk"),
+        preliminary=Count("pk", filter=Q(_any_version())),
+        oldest=Min("received_at"),
+    )
+    return HomeFigures(True, new, waiting["count"], waiting["preliminary"], waiting["oldest"])

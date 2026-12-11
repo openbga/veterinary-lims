@@ -34,7 +34,14 @@ from core.lists import list_response
 from core.models import AccessKind
 
 from .models import ReportVersion
-from .portal import has_access, portal_accessions, portal_versions
+from .portal import (
+    has_access,
+    only_at_laboratory,
+    only_new,
+    only_preliminary,
+    portal_accessions,
+    portal_versions,
+)
 from .selectors import accession_versions
 
 COLUMNS = {
@@ -45,9 +52,24 @@ COLUMNS = {
 }
 
 
+SHOW = (
+    ("", "All submissions"),
+    ("new", "New reports"),
+    ("laboratory", "At the laboratory"),
+    ("preliminary", "At the laboratory, with a preliminary report"),
+)
+
+
 class PortalAccessionFilter(SearchFilter):
     status = forms.ChoiceField(
         required=False, choices=[("", "Any status"), *Status.choices], label="Status"
+    )
+    show = forms.ChoiceField(
+        required=False,
+        choices=SHOW,
+        label="Show",
+        help_text="New reports: a report released in the last 30 days that this account has not "
+        "opened. At the laboratory: not cancelled, with no final report yet.",
     )
 
 
@@ -65,6 +87,23 @@ def _latest(field):
         .order_by("-number")
         .values(field)[:1]
     )
+
+
+def _refine(user):
+    """The list's filters that are not a plain match: Show (the portal home's counts open these,
+    reports.portal.home_figures counts with the same functions) and the search."""
+
+    def refine(queryset, cleaned):
+        show = cleaned.get("show")
+        if show == "new":
+            queryset = only_new(queryset, user)
+        elif show == "laboratory":
+            queryset = only_at_laboratory(queryset)
+        elif show == "preliminary":
+            queryset = only_preliminary(queryset)
+        return _search(queryset, cleaned)
+
+    return refine
 
 
 def _search(queryset, cleaned):
@@ -100,9 +139,9 @@ def accession_list(request):
             template="reports/portal/accession_list.html",
             title="Reports",
             placeholder="Number, your reference or animal",
-            inline=("status",),
+            inline=("show", "status"),
             extra={"has_access": has_access(reader)},
-            refine=_search,
+            refine=_refine(reader),
         )
 
 

@@ -1180,6 +1180,11 @@ accessions. `reports.portal_views` (`client_required`, one reading) lists them, 
 versions (`reports.selectors.accession_versions`) and serves a version's PDF through
 `attachments.downloads.file_response`, noting an access record of kind File with the version as the
 record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+`reports.portal.home_figures` gives the portal home its two counts (New reports: a version released
+on one of the laboratory's last 30 days that the account has no File access record of; At the
+laboratory: not cancelled with no final version, with the part that has a version and the oldest
+receipt) from two aggregate queries over the same scope and the same filters the Reports list's
+Show filter applies; the home draws them through `core.panels` ("portal.home").
 
 ## Turnaround
 

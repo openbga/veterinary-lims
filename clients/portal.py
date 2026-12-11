@@ -14,6 +14,7 @@ from django.shortcuts import render
 
 from core.lab_profile import logo_facts
 from core.models import Lab
+from core.panels import page_panels
 
 from .models import ClientContact, ClientSite, PortalAccess
 
@@ -99,5 +100,7 @@ def home(request):
             "access": current_access(request.user),
             "contacts": portal_contacts(request.user).order_by("name", "pk"),
             "logo": logo_facts(Lab.objects.filter(pk=1).first()),
+            # Later apps' panels (core.panels): the reports app's work and reports.
+            **page_panels("portal.home", request.user, None),
         },
     )

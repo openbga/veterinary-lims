@@ -73,6 +73,10 @@
         {
           "label": "Status",
           "description": "Any status, or one of them. An invalid filter shows no rows."
+        },
+        {
+          "label": "Show",
+          "description": "All submissions; New reports (a report released in the last 30 days that this account has not opened); At the laboratory (not cancelled, no final report yet); or those of them with a preliminary report. The home page's counts open these."
         }
       ]
     },

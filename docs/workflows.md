@@ -550,7 +550,10 @@ Reviewed, not yet released** finds accessions with a reviewed test no version re
 
 ## What a portal account sees
 
-A portal account signs in at the same page and lands on the portal home. It shows the
+A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
+at the laboratory**, counts the **new reports** (released in the last 30 days and not opened by the
+account) and what is **at the laboratory** (not cancelled, no final report yet, with the part that
+has a preliminary report); each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
