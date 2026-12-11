@@ -130,7 +130,7 @@ def test_a_supervisor_who_leads_only_a_retired_empty_section_is_told_so(
     reassign(bench["other"], serology, lead=bench["other"])  # Serology handed over
     client.force_login(sup)
     rows, folded, notice, clear = _state(dashboard(client))
-    assert (rows, folded) == ([], 0)
-    # Expected: either the fallback (every section, with the sentence) or a sentence saying the
-    # sections led are retired. Observed: nothing at all.
-    assert notice or rows, (rows, folded, notice, clear)
+    # Ruled (V1): a person who leads no section with a row to show is treated as leading none:
+    # every section is shown (Serology's STAT work first), with the sentence.
+    assert (rows, folded) == ([("Serology", 1), ("Clinical pathology", 1)], 0)
+    assert notice, (rows, folded, notice, clear)

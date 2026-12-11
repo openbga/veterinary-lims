@@ -266,8 +266,11 @@ def test_refresh_uses_current_lead_and_retirement_and_then_falls_back_to_all_sec
 
     cancel(cs, serology_order)
     after_cancellation = sections(dashboard(client))
-    assert after_cancellation["rows"] == [] and after_cancellation["folded"] is None
-    assert not after_cancellation["notice"]  # The retired section still has its assigned lead.
+    # Ruled (V1): the only section led is retired with nothing open, so no led section has a row
+    # to show: the person is treated as leading none (every section, with the sentence).
+    assert [row["code"] for row in after_cancellation["rows"]] == [clinpath.code]
+    assert after_cancellation["folded"]["count"] == 1
+    assert after_cancellation["notice"] == NO_LEAD
 
     reassign(sup, serology, lead=other)
     after_handover = dashboard(client)
