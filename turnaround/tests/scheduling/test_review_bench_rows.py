@@ -19,6 +19,8 @@ from accessions.tests.order_fixtures import cancel, place, shown
 from catalog.models import Section
 from catalog.panels import create_panel
 from catalog.services import update_section
+from results.tests.conftest import complete as complete_result
+from results.tests.conftest import enter, grant_review, review
 from turnaround.models import MONDAY_TO_FRIDAY, Holiday, Target, WorkingWeek
 
 pytestmark = pytest.mark.django_db
@@ -62,7 +64,7 @@ def retire(actor, section):
 
 
 @pytest.fixture
-def queue(chem, titre, sampled, cs, sup, serum, add):
+def queue(chem, titre, sampled, cs, sup, serum, add, make_user):
     WorkingWeek.objects.create(mask=MONDAY_TO_FRIDAY)
     Holiday.objects.create(day=date(2024, 12, 27), name="Laboratory closure")
     Target.objects.create(test=chem, business_days=1)
@@ -109,7 +111,15 @@ def queue(chem, titre, sampled, cs, sup, serum, add):
         cs, sampled("2024-12-20T15:00:00+00:00"), chem, titre, priority="stat"
     )
     OrderedTest.objects.filter(pk=complete.pk).update(status=OrderStatus.COMPLETE)
-    OrderedTest.objects.filter(pk=reviewed.pk).update(status=OrderStatus.REVIEWED)
+    # Ruled (rule 26: independent review): an order becomes reviewed only through an accepting
+    # review at its revision (results_order_review_state). The titre's one line is entered and
+    # the order marked complete by the supervisor, then accepted by a pathologist holding Can
+    # review and release results who entered nothing; the rows' assertions stand unchanged.
+    enter(sup, reviewed, {"RESULT": "1:64"})
+    complete_result(sup, reviewed)
+    reviewer = grant_review(make_user("bench-review-reviewer", "pathologist"))
+    review(reviewer, reviewed)
+    assert OrderedTest.objects.get(pk=reviewed.pk).status == OrderStatus.REVIEWED
 
     empty = Section.objects.create(code="HISTO", name="Histology")
     empty_retired = Section.objects.create(code="PARA", name="Parasitology")

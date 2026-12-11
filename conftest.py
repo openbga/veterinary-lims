@@ -39,6 +39,9 @@ def before_turnaround_announcement(monkeypatch):
 
     accounts = dict(seed_demo.ANNOUNCED_ACCOUNTS)
     supervisor = accounts["demo_supervisor"]
+    # Ruled (26): the independent review item's addition first, then the earlier ones.
+    assert supervisor.endswith(", and reviews results")
+    supervisor = supervisor.removesuffix(", and reviews results")
     # Ruled (26): verify each precise addition, latest first (the results item, then turnaround),
     # and restore the earlier list's final conjunction after each.
     for added in (" and results", ", working days, holidays and turnaround targets"):
@@ -46,4 +49,8 @@ def before_turnaround_announcement(monkeypatch):
         earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
         supervisor = f"{earlier} and {last}"
     accounts["demo_supervisor"] = supervisor
+    # Ruled (26): the independent review item's addition to the pathologist's sentence.
+    pathologist = accounts["demo_pathologist"]
+    assert pathologist.endswith("; reviews results")
+    accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))

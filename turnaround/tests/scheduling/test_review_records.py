@@ -44,6 +44,7 @@ def recorded(order):
     return Completion.objects.filter(order_id=order.pk).values_list("completed_at", flat=True)
 
 
+@pytest.mark.usefixtures("without_review_rules")
 def test_first_completion_survives_reopen_and_second_completion(order_at, chem):
     (order,) = order_at("2026-11-02T15:00:00+00:00", chem)
     assert list(recorded(order)) == []
@@ -56,6 +57,7 @@ def test_first_completion_survives_reopen_and_second_completion(order_at, chem):
     assert list(recorded(order)) == [first]
 
 
+@pytest.mark.usefixtures("without_review_rules")
 def test_completion_before_installation_stays_unknown_through_reopen(order_at, chem):
     (order,) = order_at("2026-11-02T15:00:00+00:00", chem)
     with connection.cursor() as cursor:
@@ -132,6 +134,7 @@ def test_raw_writes_to_settings_are_refused(chem, titre, statement):
         cursor.execute(statement)
 
 
+@pytest.mark.usefixtures("without_review_rules")
 def test_monthly_categories_partition_generated_orders(cs, order_at, chem, titre):
     from accessions.services import cancel_accession
     from accessions.tests.order_fixtures import cancel

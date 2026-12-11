@@ -5,7 +5,7 @@
   ],
   "title": "Order results",
   "purpose": "Read an order's results with their flags and reference intervals, its comment and the history of every value.",
-  "summary": "An order's lines with their values, flags and the reference interval each number was judged against, the comment, and the history of every value saved, with the reason for each change.",
+  "summary": "An order's lines with their values, flags and the reference interval each number was judged against, the comment, and the history of every value saved, with the reason for each change and each review.",
   "tasks": [
     {
       "title": "Enter or change results",
@@ -18,6 +18,13 @@
       "title": "Mark the order complete",
       "steps": [
         "When every line has a value or a reason it was not done, select [[Mark complete]] and confirm."
+      ]
+    },
+    {
+      "title": "Review the results",
+      "steps": [
+        "When the order is complete, select [[Review results]].",
+        "Accept the results or return them to the entrant on the review page."
       ]
     },
     {
@@ -37,8 +44,8 @@
     "A number is judged against the interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, when it is saved.",
     "A value after < or > is flagged only when every value it allows lies outside the interval: <5 against 3 to 10 is not flagged.",
     "An interval in another unit than the line is found but not compared, and the page says so.",
-    "Values invented by the demonstration are marked demonstration value; limits invented for it are marked demonstration values.",
-    "A flag worked out from demonstration limits is marked so, here and on the accession's page, even when the value was measured."
+    "A returned order shows who returned it, when and why. Change what is needed, with a reason, and mark it complete again: it then waits for review again.",
+    "[[Review results]] is shown only to a reviewer who did not enter or change a value of the order. Demonstration values and limits are marked as such."
   ],
   "sections": [
     {
@@ -92,7 +99,7 @@
         },
         {
           "label": "In progress",
-          "description": "Some results are entered; the accession is in progress too."
+          "description": "Some results are entered; the accession is in progress too. A returned order is in progress again."
         },
         {
           "label": "Complete",
@@ -100,11 +107,28 @@
         },
         {
           "label": "Reviewed",
-          "description": "Its results change only through an amendment."
+          "description": "A reviewer accepted the results. They change only through an amendment."
         },
         {
           "label": "Cancelled",
           "description": "The order takes no results."
+        }
+      ]
+    },
+    {
+      "title": "Notices",
+      "items": [
+        {
+          "label": "Reviewed",
+          "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
+        },
+        {
+          "label": "Returned",
+          "description": "Shown on an order a reviewer returned and that is in progress: who returned it, when and the reason. Change what is needed, with a reason, and mark the order complete again."
+        },
+        {
+          "label": "Complete",
+          "description": "Shown on a complete order: it waits for review. A change before review needs a reason and keeps the earlier value."
         }
       ]
     },
@@ -122,13 +146,17 @@
         {
           "label": "Mark complete",
           "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+        },
+        {
+          "label": "Review results",
+          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order."
         }
       ]
     },
     {
       "title": "History",
       "paragraphs": [
-        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and the completion are listed too. Nothing is deleted: a value is changed, never removed."
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Nothing is deleted: a value is changed, never removed."
       ]
     },
     {
@@ -145,6 +173,10 @@
     "results/display.py",
     "results/selectors.py",
     "results/values.py",
-    "results/intervals.py"
+    "results/intervals.py",
+    "results/review_views.py",
+    "results/reviews.py",
+    "results/review_selectors.py",
+    "results/permissions.py"
   ]
 }

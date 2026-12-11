@@ -17,6 +17,9 @@ demonstration keeps its orders as they are).
 - its urinalysis, in progress: specific gravity entered, for which no reference interval matches
   (the catalog keeps none for urine), the dipstick, pH and sediment lines still to enter.
 
+Then the independent review's examples (results.review_seed): the chemistry profile accepted, the
+heartworm antigen waiting for review, the blood count completed and returned to the technologist.
+
 Every value is invented and saved as a demonstration value (`is_demo`): each page that shows one
 says so. Each number states the unit it is written in, and is saved in that unit or not at all:
 the claim the save is checked against is taken from the very unit rows the symbol was checked on
@@ -199,3 +202,7 @@ def seed_records(ctx):
             "or unit is missing or differs, or which the laboratory's configuration refuses; "
             "each is left out whole."
         )
+    # The independent review item's examples, on these orders (results.review_seed).
+    from .review_seed import seed_reviews
+
+    seed_reviews(ctx)

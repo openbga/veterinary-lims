@@ -59,6 +59,7 @@ from .animal_records import (
 from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
+from .orders import refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
 from .specimens import follow_accession_correction
 
@@ -668,6 +669,9 @@ def correct_accession(
             raise ValidationError(CANCELLED)
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
+        # The independent review item: what reviewed results were judged against, read under the
+        # accession's lock before the change.
+        reviewed = reviewed_facts(accession_id)
         subjects = list(
             Subject.objects.select_for_update(of=("self",))
             .filter(accession_id=accession_id)
@@ -710,6 +714,7 @@ def correct_accession(
         follow_accession_correction(
             actor=current, accession=accession, before=locked, reason=reason
         )
+        refuse_changing_what_was_reviewed(reviewed, accession_id)
         return accession
 
 

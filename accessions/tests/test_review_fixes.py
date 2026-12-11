@@ -769,6 +769,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
+        ("results", "0004_review_database_rules"),  # the independent review item
+        ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
         ("accessions", "0032_order_panel_rules"),  # the panels item

@@ -1,0 +1,109 @@
+{
+  "id": "results-returned",
+  "routes": [
+    "results:returned"
+  ],
+  "title": "Returned results",
+  "purpose": "List the orders a reviewer returned to the entrant, with the reason, so the values can be changed and the order marked complete again.",
+  "summary": "Orders a reviewer returned with a reason and that are not complete again. STAT orders come first, then the oldest return. Open one to change values and mark it complete.",
+  "tasks": [
+    {
+      "title": "Work on a returned order",
+      "steps": [
+        "Read the [[Reason]], then select the accession number to open the order's results.",
+        "Select [[Enter results]] and change the values that need it, each with a reason.",
+        "Select [[Mark complete]] and confirm."
+      ]
+    },
+    {
+      "title": "Show the orders returned to you",
+      "steps": [
+        "Set [[Returned to]] to You and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find a returned order",
+      "steps": [
+        "Type an accession, specimen, animal or test in [[Search]], or set [[Priority]], and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Technologists, pathologists and supervisors change the values.",
+    "Returned to: You keeps the orders whose values you entered or changed.",
+    "An order leaves the list when it is marked complete again. It then waits for review again.",
+    "Orders on a cancelled accession are not listed.",
+    "The Technologist dashboard's Returned to you counts this list with Returned to: You, and gives the oldest return."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the accession number, specimen code, the animal's number or name, and the test's code or name."
+        },
+        {
+          "label": "Returned to",
+          "description": "Any entrant lists every returned order. You lists those whose values you entered or changed."
+        },
+        {
+          "label": "Priority",
+          "description": "Any priority, STAT or Routine."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The accession number. It opens the order's results."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal and its species."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen code and type."
+        },
+        {
+          "label": "Test",
+          "description": "The test name and code."
+        },
+        {
+          "label": "Priority",
+          "description": "STAT or Routine."
+        },
+        {
+          "label": "Returned",
+          "description": "When the reviewer returned the order. If it was returned more than once, the latest time."
+        },
+        {
+          "label": "Reason",
+          "description": "The reviewer's reason for returning it."
+        }
+      ]
+    },
+    {
+      "title": "Order of the list",
+      "paragraphs": [
+        "STAT orders come first. Within each group, the oldest return comes first. You can sort by another column."
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Every staff role reads this page. Portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/review_views.py",
+    "results/review_selectors.py",
+    "results/forms.py",
+    "results/templates/results/returned.html",
+    "results/urls.py"
+  ]
+}

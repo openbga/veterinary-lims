@@ -30,9 +30,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
-defines none. **Planned:** the capability **Can review and release results** lets its holder
-review results others entered and release reports ([planned journeys 5 and
-6](#5-review-results)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+defines one: **Can review and release results** lets a person with a staff role review results
+others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
+6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -634,12 +634,16 @@ Built: see [Enter results](#enter-results).
 
 #### 5. Review results
 
-**Planned** ([Independent review of results](roadmap.md#independent-review-of-results)).
-
-1. Holders of **Can review and release results** open **Review**. Orders they entered or changed are
-   not listed.
-2. Open an order: values, flags, intervals, comments and history are on one page.
-3. Choose **Accept**, or **Return** with a reason to send it back to the entrant.
+1. Holders of **Can review and release results** open **Review results**: complete orders whose
+   values they neither entered nor changed, STAT first and then the longest waiting. **Waiting
+   for: Any reviewer** shows every complete order.
+2. Open an order: the animal, values, flags, intervals, the age each number was judged at, the
+   comment, who entered the values and the history are on one page.
+3. Choose **Accept the results**, which locks them, or **Return them to the entrant** with a
+   reason, and **Save review**. The server refuses a reviewer who entered or changed a value, and a
+   page left open while the values, comment, accession or specimen changed.
+4. The entrant finds the order in **Returned results** (from **Result entry**), changes what is
+   needed with a reason and marks it complete again; it waits for review again.
 
 #### 6. Release a report
 

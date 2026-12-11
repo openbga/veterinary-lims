@@ -53,6 +53,7 @@ keeps them as written, and their help asks staff not to repeat a person's detail
 
 from collections.abc import Mapping
 
+from django.apps import apps as django_apps
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
@@ -131,6 +132,17 @@ HAS_RESULTS = "This order has results. An order is cancelled only before its res
 SPECIMEN_HAS_ORDERS = (
     "Tests are ordered on this specimen ({names}). Cancel them before rejecting it or changing "
     "its type or animal."
+)
+# The independent review item: a reviewed order is never cancelled (its results change only
+# through an amendment), so the specimen it was tested on is kept as it is.
+SPECIMEN_HAS_REVIEWED = (
+    "Results of tests on this specimen are reviewed ({names}): they change only through an "
+    "amendment, so the specimen is not rejected and its type and animal stay as they are."
+)
+REVIEWED_FACTS_CHANGED = (
+    "Results of {names} are reviewed: what they were judged against (the collection day, and the "
+    "animal's species, breed, sex and age on that day as the accession copied them) changes only "
+    "through an amendment. Nothing was saved."
 )
 CONFLICT = (
     "Another change to these records was being saved at the same moment. Nothing was saved; "
@@ -669,6 +681,64 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
         .select_related("test_revision")
         .order_by("pk")
     )
+    reviewed = [order for order in active if order.status == OrderStatus.REVIEWED]
+    if reviewed:
+        names = ", ".join(order.test_code for order in reviewed)
+        raise ValidationError(SPECIMEN_HAS_REVIEWED.format(names=names))
     if active:
         names = ", ".join(order.test_code for order in active)
         raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+
+
+# --- What a reviewed order's results were judged against ---------------------------------------
+
+# Readers of what an order's results are judged from, each with the app that registered it
+# (results.apps registers results.intervals.order_judgement_inputs): one source, the function
+# result entry itself uses, so the rule below refuses exactly what would change a judgement. A
+# reader is used only while its app is installed, decided each time it would be used.
+_JUDGEMENT_INPUTS = []
+
+
+def register_judgement_inputs(reader, *, app):
+    """Add `reader(order) -> what its results are judged from` (an order with its specimen, its
+    subject and its accession read along) for the installed app `app` (its name), once."""
+    if (app, reader) not in _JUDGEMENT_INPUTS:
+        _JUDGEMENT_INPUTS.append((app, reader))
+
+
+def _readers():
+    """The registered readers whose app is installed now."""
+    return [reader for app, reader in _JUDGEMENT_INPUTS if django_apps.is_installed(app)]
+
+
+def reviewed_facts(accession_id):
+    """{order id: (test code, what its results were judged against)} for the reviewed orders of
+    the accession, read now with the readers of installed apps (none: nothing to keep). Called
+    under the accession's FOR UPDATE lock, which a review takes too (results.reviews), so no order
+    becomes reviewed or stops being so while it holds."""
+    readers = _readers()
+    if not readers:
+        return {}
+    orders = (
+        OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
+        .select_related("test_revision", "specimen__subject", "specimen__accession")
+        .order_by("pk")
+    )
+    return {
+        order.pk: (order.test_code, tuple(reader(order) for reader in readers)) for order in orders
+    }
+
+
+def refuse_changing_what_was_reviewed(before, accession_id):
+    """Called by a correction of the accession or of one of its specimens, under the accession's
+    lock, once its changes are written (they are then rolled back with it): refuse it exactly when
+    it changed an input of a reviewed order's judgement (`before`: reviewed_facts as read under the
+    same lock before the change). Every other correction is accepted."""
+    if not before:
+        return
+    after = reviewed_facts(accession_id)
+    changed = [
+        code for pk, (code, facts) in before.items() if after.get(pk, (code, None))[1] != facts
+    ]
+    if changed:
+        raise ValidationError(REVIEWED_FACTS_CHANGED.format(names=", ".join(changed)))

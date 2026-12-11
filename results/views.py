@@ -49,7 +49,9 @@ from .forms import (
 )
 from .intervals import age_on
 from .models import Flag
-from .permissions import ENTRY_ROLES, require_entrant
+from .permissions import ENTRY_ROLES, can_review, require_entrant
+from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
+from .reviews import refusal_of
 from .selectors import (
     ResultLine,
     comment_of,
@@ -57,6 +59,7 @@ from .selectors import (
     order_history,
     order_results,
     result_counts,
+    value_authors,
 )
 from .services import (
     CHOICE_CHANGED,
@@ -247,7 +250,15 @@ def order_page(request, pk):
         enters = open_ and bool(roles["user_roles"].intersection(ENTRY_ROLES))
         missing = _missing(lines)
         comment = comment_of(order)
+        latest = latest_review(order)
+        reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
         context = {
+            "latest_review": latest,
+            "returned": latest is not None
+            and not latest.is_accepted
+            and order.status != OrderStatus.CANCELLED,
+            "can_review": reviewer
+            and refusal_of(order, reviewer_id=reader.pk, authors=value_authors(order)) is None,
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
@@ -615,11 +626,20 @@ def complete(request, pk):
 @login_required
 def worklist_index(request):
     with one_reading():
-        require_staff(reading_account(request))
+        reader = reading_account(request)
+        require_staff(reader)
+        returned = returned_figures(reader)
         return render(
             request,
             "results/worklist_index.html",
-            {"page_title": "Result entry", "sections": worklist_sections()},
+            {
+                "page_title": "Result entry",
+                "sections": worklist_sections(),
+                "returned_count": returned_orders().count(),
+                "returned_to_you": returned.count,
+                "returned_url": returned_url(),
+                "returned_mine_url": returned_url(mine=True),
+            },
         )
 
 

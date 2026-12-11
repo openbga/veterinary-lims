@@ -95,6 +95,7 @@ STAFF = [
     "/results/orders/{order}/enter/",
     "/results/orders/{order}/comment/",
     "/results/orders/{order}/complete/",
+    "/results/returned/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -351,6 +352,7 @@ LISTS = [
     "/external-identifiers/systems/",
     "/turnaround/",
     "/results/worklists/{worklist_section}/",
+    "/results/returned/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
@@ -386,6 +388,31 @@ def post_announcement():
             starts_at=timezone.now(),
         ),
     )
+
+
+@pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
+def test_review_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
+    """The review queue and an order's review page (for a reviewer; others are refused)."""
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.get(status="complete", test__code="HW-AG")
+    page.set_viewport_size(phone)
+    sign_in(page, "demo_pathologist", demo.password)
+    problems = []
+    for url in (
+        "/results/review/",
+        "/results/review/?reviewer=any",
+        f"/results/orders/{order.pk}/review/",
+    ):
+        page.goto(url)
+        expect(page.locator("table.vr-table tbody tr").first).to_be_visible()
+        check(page, url, problems)
+    page.goto(f"/results/orders/{order.pk}/review/")
+    page.get_by_label("Return them to the entrant", exact=True).check()
+    page.get_by_role("button", name="Save review", exact=True).click()
+    expect(page.get_by_text("Say why the order is returned to the entrant.").first).to_be_visible()
+    check(page, "refused review", problems)
+    assert not problems, "\n".join(problems)
 
 
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")

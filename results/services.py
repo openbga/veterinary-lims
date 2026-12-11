@@ -67,7 +67,15 @@ from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
 from .intervals import judge
-from .models import TEXT_MAX, Judgement, OrderComment, Qualifier, Result, ResultRevision
+from .models import (
+    TEXT_MAX,
+    Judgement,
+    OrderComment,
+    OrderCompletion,
+    Qualifier,
+    Result,
+    ResultRevision,
+)
 from .permissions import require_entrant
 from .values import read_number, read_text, same_number, storable
 
@@ -328,9 +336,10 @@ def _audited(order, line, result):
     }
 
 
-def _move_status(order, status, *, actor, action, cause):
-    """Set the order's status (with its next revision), audit it and make the accession's status
-    follow its orders (accessions.orders.follow_orders), under the locks held."""
+def _move_status(order, status, *, actor, action, cause, reason="", more=None):
+    """Set the order's status (with its next revision), audit it (with `reason` and the facts in
+    `more`) and make the accession's status follow its orders (accessions.orders.follow_orders),
+    under the locks held."""
     before = {"status": order.status, "revision": order.revision}
     order.status = status
     order.revision += 1
@@ -340,7 +349,13 @@ def _move_status(order, status, *, actor, action, cause):
         action=action,
         obj=order,
         before=before,
-        after={"status": order.status, "revision": order.revision, "test_code": order.test_code},
+        after={
+            "status": order.status,
+            "revision": order.revision,
+            "test_code": order.test_code,
+            **(more or {}),
+        },
+        reason=reason,
     )
     follow_orders(order.accession, actor=actor, cause=cause)
 
@@ -764,7 +779,9 @@ def _write_comment(order, held, text, *, actor, at, reason):
 @transaction.atomic
 def complete_order(*, actor, order_id, expected_revision):
     """Mark an order complete: every line of its test revision has a value or the reason it was
-    not done. Its results can still be changed, with a reason, until it is reviewed."""
+    not done. Its results can still be changed, with a reason, until it is reviewed. An order
+    returned by its reviewer (results.reviews) is marked complete again the same way. Each
+    completion is recorded (OrderCompletion: who and when), with its number in the audit event."""
     _held(actor)
     order_id = _key(order_id, "order", OrderedTest)
     expected_revision = _whole(expected_revision, "expected_revision")
@@ -787,11 +804,18 @@ def complete_order(*, actor, order_id, expected_revision):
         ]
         if missing:
             raise ValidationError(INCOMPLETE.format(codes=", ".join(missing)))
+        now = timezone.now()
+        last = order.completions.order_by("-number").values_list("number", flat=True).first()
         _move_status(
             order,
             OrderStatus.COMPLETE,
             actor=current,
             action="orderedtest.completed",
             cause=f"{order.test_code} on {order.specimen.code} complete",
+            more={"completion": 1 + (last or 0), "completed_at": now.isoformat()},
+        )
+        # Since when it waits for review (results.review_models.OrderCompletion).
+        OrderCompletion.objects.create(
+            order=order, number=1 + (last or 0), completed_at=now, completed_by=current
         )
         return order

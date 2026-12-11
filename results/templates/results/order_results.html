@@ -8,7 +8,9 @@ reasons for changes. Context (results.views.order_page, drawn from one reading):
 accession, specimen, test and revision), accession, rows (results.views._rows), comment, missing
 (codes of lines with nothing entered), takes_results, can_enter, can_complete, comment_label (the
 name of the link to the comment's page, shown with can_enter), history, crumbs, subject,
-collected_on, age_days, age_text.
+collected_on, age_days, age_text; latest_review (the order's latest review, or None), returned
+(its latest review returned it), can_review (the reader may review it now: the Review results
+button).
 {% endcomment %}
 {% block title %}Results of {{ order.test_code }} on {{ order.specimen.display_code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -17,16 +19,18 @@ collected_on, age_days, age_text.
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
   <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
 {% elif order.is_cancelled %}
 {% notice tone="neutral" label="Order cancelled" %}This order is cancelled: it takes no results.{% endnotice %}
 {% elif order.status == "reviewed" %}
-{% notice tone="neutral" label="Reviewed" %}This order is reviewed: its results change only through an amendment.{% endnotice %}
+{% notice tone="success" label="Reviewed" %}Reviewed{% if latest_review %} by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>{% endif %}: its results change only through an amendment.{% endnotice %}
+{% elif returned and order.status == "in_progress" %}
+{% notice tone="warning" label="Returned" %}Returned to the entrant by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>: {{ latest_review.reason }} Change what is needed, with a reason, and mark the order complete again.{% endnotice %}
 {% elif order.status == "complete" %}
-{% notice tone="success" label="Complete" %}Every line has a value or the reason it was not done. A change before review needs a reason and keeps the earlier value.{% endnotice %}
+{% notice tone="success" label="Complete" %}Every line has a value or the reason it was not done, and the order waits for review. A change before review needs a reason and keeps the earlier value.{% endnotice %}
 {% endif %}
 {% record_layout %}
   {% fill lead %}

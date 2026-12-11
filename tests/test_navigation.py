@@ -97,8 +97,13 @@ def plain_static_storage(settings):
 
 @pytest.fixture
 def admin_user(staff):
-    """The admin role, so that every destination opens."""
-    return staff("nav-admin", "admin")
+    """The admin role, so that every destination opens, with the one capability an item needs
+    (CAPABILITY_ITEMS: Review results needs Can review and release results)."""
+    user = staff("nav-admin", "admin")
+    user.user_permissions.add(
+        Permission.objects.get(content_type__app_label="accounts", codename="review_results")
+    )
+    return user
 
 
 @pytest.fixture
@@ -237,7 +242,8 @@ ROLE_MENUS = {
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU,
     "billing": COMMON_MENU,
-    "admin": STAFF_KEYS - {"accounts-roles"},
+    # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
+    "admin": STAFF_KEYS - {"accounts-roles", "result-review"},
 }
 
 
@@ -298,6 +304,22 @@ def test_a_capability_adds_only_its_declared_items(client, staff, group_grant, m
     assert sidebar_links(client.get(reverse("dashboard"))) == menu_urls(ROLE_MENUS["supervisor"])
     supervisor.groups.add(Group.objects.create(name="example_capability"))
     assert sidebar_links(client.get(reverse("dashboard"))) == menu_urls(ROLE_MENUS["supervisor"])
+
+
+@pytest.mark.parametrize("group_grant", [False, True])
+def test_the_review_capability_adds_review_results_to_any_role(client, staff, group_grant):
+    """Review results is shown to a holder of Can review and release results, given to the
+    account or to its role group, whatever the role, and opens."""
+    permission = Permission.objects.get(
+        content_type__app_label="accounts", codename="review_results"
+    )
+    technologist = staff("review-menu", "technologist")
+    grants = technologist.groups.get().permissions if group_grant else technologist.user_permissions
+    grants.add(permission)
+    client.force_login(technologist)
+    links = sidebar_links(client.get(reverse("dashboard")))
+    assert links == menu_urls(ROLE_MENUS["technologist"] | {"result-review"})
+    assert client.get(reverse("results:review-queue")).status_code == 200
 
 
 def test_hidden_readable_page_does_not_restore_its_menu_or_grant_actions(client, staff):

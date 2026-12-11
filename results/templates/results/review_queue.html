@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The review queue: complete orders on accessions that are not cancelled, STAT first and then the
+longest waiting since they were marked complete, with the accession, animal and species, specimen,
+test, priority, when and by whom the order was marked complete and how many lines are flagged.
+Each row opens the order's review page, or, for an order whose values the reader entered or
+changed, its results page with a note that someone else reviews it. Waiting for: Your review, the
+default, keeps the orders the reader may review (the dashboard's Waiting for your review); Any
+reviewer shows every complete order. Context
+(core.lists.list_response): page_obj (OrderedTest, results.review_selectors.review_queue),
+filter_form (results.forms.ReviewQueueFilter), q, sort, per_page, active_filters and the toolbar
+context.
+{% endcomment %}
+{% block content %}
+{% panel title="Review results" table=True hidden_title=True %}
+  <p class="vr-muted small">Orders here are complete: every line has a value or the reason it was not done. Someone who entered or changed a value of an order does not review it.</p>
+  {% grid_toolbar label="Filter the list" grid="results.review" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are hidden by an invalid filter." no_results_title="No complete orders match these filters" empty_title="Nothing to review" empty_body="Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="results.review" data-vr-grid-version="1" aria-label="Orders waiting for review">
+      <thead>
+        <tr>
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+          <th scope="col" data-vr-col="animal" data-vr-col-label="Animal">Animal</th>
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
+          {% sort_header label="Marked complete" asc="completed" desc="-completed" col="completed" %}
+          <th scope="col" data-vr-col="flags" data-vr-col-label="Flags">Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in page_obj %}
+        <tr>
+          <th scope="row">{% if order.authored %}<a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: results of {{ order.test_code }} on {{ order.specimen.display_code }}</span></a><div class="vr-muted small">You entered or changed a value: someone else reviews it</div>{% else %}<a class="vr-row-link vr-id" href="{% url 'results:review' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: review {{ order.test_code }} on {{ order.specimen.display_code }}</span></a>{% endif %}</th>
+          <td><div>{{ order.specimen.subject.animal.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span></div></td>
+          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
+          <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td class="vr-nowrap">{% if order.completed_at %}<time datetime="{{ order.completed_at|date:'c' }}">{{ order.completed_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</td>
+          <td>{% if order.flagged %}{% status label=order.flagged|stringformat:"d"|add:" flagged" tone="warning" plain=True %}{% else %}None{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

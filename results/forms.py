@@ -303,3 +303,125 @@ class EntryWorklistFilter(SearchFilter):
         choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
         widget=forms.Select,
     )
+
+
+# --- Independent review -------------------------------------------------------------------------
+
+RETURN_REASON_HELP = (
+    "Required to return the order: what the entrant should check or correct. It is kept in the "
+    f"order's history. {PERSON_NOTE}"
+)
+
+
+def review_claim_text(order, comment):
+    """The `shown` claim of a review page: the revisions of the order's accession and specimen
+    (read along with it), of the received specimen that specimen was made from (itself when it
+    was received) and of its comment (0 without one), drawn from the page's reading."""
+    from .reviews import received_of
+
+    return (
+        f"a{order.accession.revision} s{order.specimen.revision} "
+        f"r{received_of(order.specimen).revision} "
+        f"c{comment.revision if comment is not None else 0}"
+    )
+
+
+def parse_review_claim(text):
+    """A results.reviews.ReviewClaim from posted text, or None when it does not say all four
+    revisions once each (the service then refuses as not saying what the page showed)."""
+    from .reviews import ReviewClaim
+
+    found = {}
+    for token in (text or "").split():
+        kind, number = token[:1], whole_number(token[1:])
+        if kind not in ("a", "s", "r", "c") or number is None or kind in found:
+            return None
+        found[kind] = number
+    if set(found) != {"a", "s", "r", "c"}:
+        return None
+    return ReviewClaim(
+        accession=found["a"], specimen=found["s"], received=found["r"], comment=found["c"]
+    )
+
+
+class ReviewForm(StyledForm, forms.Form):
+    """Accept an order's results or return them to the entrant with a reason
+    (results.reviews.review_order). It carries the order's revision as drawn and the claim of the
+    accession, specimen and comment it showed (`shown`); both are kept with what is typed when a
+    session ends by a limit (accounts.kept), so a decision given back is checked against the page
+    as it stood when it was typed."""
+
+    kept_revision = "expected_revision"
+    kept_claim = "shown"
+
+    decision = forms.ChoiceField(
+        label="Decision",
+        choices=[
+            ("accepted", "Accept the results"),
+            ("returned", "Return them to the entrant"),
+        ],
+        widget=forms.RadioSelect,
+        error_messages={"required": "Choose whether to accept the results or return them."},
+        help_text="Accepting locks the results: they change only through an amendment.",
+    )
+    reason = forms.CharField(
+        label="Reason for returning",
+        required=False,
+        max_length=TEXT_MAX,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=RETURN_REASON_HELP,
+    )
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+    shown = forms.CharField(widget=forms.HiddenInput, required=False)
+
+    def restore_kept_claim(self, value, given):
+        """A copy given back after a session end carries the claim it was typed against (its
+        digest checked by accounts.kept), so its save is compared with the page as it stood; a
+        copy without a readable claim carries none, and its save is refused as not saying what
+        the page showed."""
+        self.initial["shown"] = value if parse_review_claim(value) is not None else ""
+
+    def values(self):
+        """The service's arguments (call after is_valid); `shown` None when unreadable."""
+        return {
+            "expected_revision": self.cleaned_data["expected_revision"],
+            "shown": parse_review_claim(self.cleaned_data.get("shown")),
+            "decision": self.cleaned_data["decision"],
+            "reason": self.cleaned_data.get("reason") or "",
+        }
+
+
+class ReviewQueueFilter(SearchFilter):
+    """The review queue: search by accession, specimen, animal or test; whose review (yours, the
+    default: orders whose values you neither entered nor changed; or any reviewer's); STAT only."""
+
+    reviewer = forms.ChoiceField(
+        label="Waiting for",
+        required=False,
+        choices=[("", "Your review"), ("any", "Any reviewer")],
+        widget=forms.Select,
+    )
+    priority = forms.ChoiceField(
+        label="Priority",
+        required=False,
+        choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
+        widget=forms.Select,
+    )
+
+
+class ReturnedFilter(SearchFilter):
+    """Orders returned to the entrant: search by accession, specimen, animal or test; whose
+    values; STAT only."""
+
+    entrant = forms.ChoiceField(
+        label="Returned to",
+        required=False,
+        choices=[("", "Any entrant"), ("me", "You")],
+        widget=forms.Select,
+    )
+    priority = forms.ChoiceField(
+        label="Priority",
+        required=False,
+        choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
+        widget=forms.Select,
+    )

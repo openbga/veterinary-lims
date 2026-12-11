@@ -60,6 +60,14 @@ def restore():
     migrate()
 
 
+@pytest.fixture(autouse=True)
+def _review_down_first():
+    """Ruled (26): these tests are of 0001 and 0002. The independent review item's later
+    migrations are taken down first, on a database without reviews or completions; `restore` (or
+    the root conftest, after a test without it) applies them again."""
+    migrate([("results", "0002_result_database_rules")])
+
+
 def columns():
     return {
         c.name
@@ -78,7 +86,7 @@ def test_an_empty_database_reverses_every_migration_cleanly_and_upgrades_again(r
     migrate([BEFORE_RESULTS])
     assert applied() == [] and tables() == set()
     assert "accessions_orderedtest" in connection.introspection.table_names()
-    migrate()
+    migrate([("results", ALL[-1])])  # Ruled (26): up to this test's own migrations
     assert applied() == ALL
     assert set(RULES) <= triggers()
 

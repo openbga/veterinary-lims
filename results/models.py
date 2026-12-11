@@ -399,3 +399,7 @@ class OrderComment(models.Model):
 
     def __str__(self):
         return f"Comment on {self.order_id}"
+
+
+# Independent review of results and each completion of an order (the independent review item).
+from .review_models import Decision, OrderCompletion, Review  # noqa: E402, F401

@@ -120,6 +120,7 @@ def test_no_target_sections_and_cancelled_work(cs, order_at, chem, titre, clinpa
     ]
 
 
+@pytest.mark.usefixtures("without_review_rules")
 def test_report_groups_revisions_by_code_and_compares_local_completion_day(
     cs, sup, order_at, chem, settings, monkeypatch
 ):
