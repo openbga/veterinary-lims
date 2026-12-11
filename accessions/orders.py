@@ -132,6 +132,17 @@ SPECIMEN_HAS_ORDERS = (
     "Tests are ordered on this specimen ({names}). Cancel them before rejecting it or changing "
     "its type or animal."
 )
+# The independent review item: a reviewed order is never cancelled (its results change only
+# through an amendment), so the specimen it was tested on is kept as it is.
+SPECIMEN_HAS_REVIEWED = (
+    "Results of tests on this specimen are reviewed ({names}): they change only through an "
+    "amendment, so the specimen is not rejected and its type and animal stay as they are."
+)
+REVIEWED_FACTS_CHANGED = (
+    "Results of {names} are reviewed: what they were judged against (the collection day, and the "
+    "animal's species, breed, sex and age as the accession copied them) changes only through an "
+    "amendment. Nothing was saved."
+)
 CONFLICT = (
     "Another change to these records was being saved at the same moment. Nothing was saved; "
     "what you typed is kept. Save again."
@@ -669,6 +680,61 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
         .select_related("test_revision")
         .order_by("pk")
     )
+    reviewed = [order for order in active if order.status == OrderStatus.REVIEWED]
+    if reviewed:
+        names = ", ".join(order.test_code for order in reviewed)
+        raise ValidationError(SPECIMEN_HAS_REVIEWED.format(names=names))
     if active:
         names = ", ".join(order.test_code for order in active)
         raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+
+
+# --- What a reviewed order's results were judged against ---------------------------------------
+
+
+def _judged_against(order):
+    """What `order`'s results were judged against, as the records say now: the collection day its
+    specimen takes (its own, its received ancestor's or the accession's: Specimen.collection_date)
+    and the animal's details the accession copied (species, breed, sex, date of birth or
+    estimated age, age at collection)."""
+    subject = order.specimen.subject
+    return (
+        order.specimen.collection_date,
+        subject.species_id,
+        subject.breed_id,
+        subject.breed_text,
+        subject.sex,
+        subject.birth_date,
+        subject.estimated_age_value,
+        subject.estimated_age_unit,
+        subject.estimated_age_given_on,
+        subject.age_days,
+        subject.age_estimated,
+    )
+
+
+def reviewed_facts(accession_id):
+    """{order id: (test code, what its results were judged against)} for the reviewed orders of
+    the accession, read now. Called under the accession's FOR UPDATE lock, which a review takes
+    too (results.reviews), so no order becomes reviewed or stops being so while it holds."""
+    orders = (
+        OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
+        .select_related("test_revision", "specimen__subject", "specimen__accession")
+        .order_by("pk")
+    )
+    return {order.pk: (order.test_code, _judged_against(order)) for order in orders}
+
+
+def refuse_changing_what_was_reviewed(before, accession_id):
+    """Called by a correction of the accession or of one of its specimens, under the accession's
+    lock, once its changes are written (they are then rolled back with it): refuse it when it
+    changed what a reviewed order's results were judged against (`before`: reviewed_facts as read
+    under the same lock before the change). Other details stay correctable."""
+    if not before:
+        return
+    after = reviewed_facts(accession_id)
+    changed = [
+        code for pk, (code, facts) in before.items() if after.get(pk, (code, None))[1] != facts
+    ]
+    if changed:
+        raise ValidationError(REVIEWED_FACTS_CHANGED.format(names=", ".join(changed)))

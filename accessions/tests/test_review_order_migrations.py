@@ -146,6 +146,11 @@ def seed_previous_release(target, monkeypatch):
     with monkeypatch.context() as previous:
         previous.setattr(seed, "seed_derived_specimens", lambda *_: None)
         previous.setattr(specimen_seed, "add_specimen", add_received)
+        # Ruled (26): these releases had no review; the independent review item's reading of what
+        # reviewed orders were judged against, in today's accession correction, reads columns and
+        # tables they lack.
+        previous.setattr("accessions.services.reviewed_facts", lambda accession_id: {})
+        previous.setattr("accessions.specimens.reviewed_facts", lambda accession_id: {})
         if target == SPECIMENS:
             previous.setattr(seed, "seed_orders", lambda *_: None)
         else:

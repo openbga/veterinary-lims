@@ -60,7 +60,11 @@ from jobs.locks import share_lock
 from .days import laboratory_date, laboratory_today
 from .models import Accession, Status, Subject
 from .numbering import format_specimen_code
-from .orders import refuse_change_with_orders
+from .orders import (
+    refuse_change_with_orders,
+    refuse_changing_what_was_reviewed,
+    reviewed_facts,
+)
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -690,6 +694,9 @@ def correct_specimen(
         accession, specimen = _locked_specimen(specimen_id, expected_revision)
         if specimen.parent_id is not None:
             raise ValidationError("Use the derived specimen correction for this specimen.")
+        # The independent review item: what reviewed results were judged against, read under the
+        # accession's lock before the change.
+        reviewed = reviewed_facts(accession.pk)
         if "collected_on" in details:
             _check_collection_shown(accession, details["collected_on"], collected_shown)
         before = audited(specimen)
@@ -737,6 +744,7 @@ def correct_specimen(
             _decided(specimen, current)
         specimen.revision += 1
         save_unique(specimen)
+        refuse_changing_what_was_reviewed(reviewed, accession.pk)
         record_event(
             actor=current,
             action="specimen.corrected",

@@ -493,3 +493,43 @@ def test_the_review_page_shows_and_claims_from_one_reading(
     assert reviews.COMMENT_CHANGED in refused.context["form"].non_field_errors()
     assert meanwhile in refused.content.decode()  # the page drawn again shows it
     assert not Review.objects.exists()
+
+
+def _moving_the_collection_day(cs, order):
+    from datetime import timedelta
+
+    from accessions.models import Accession
+    from accessions.services import correct_accession
+
+    accession = Accession.objects.get(pk=order.accession_id)
+    return lambda: correct_accession(
+        actor=cs,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Synthetic reason: the requisition gives another day.",
+        collected_on=accession.collected_on - timedelta(days=1),
+    )
+
+
+def test_a_correction_of_the_collection_day_against_an_acceptance_under_way(done, reviewer, cs):
+    """Ruled (Q4): the correction waits for the accession the review holds, reads the order
+    reviewed and is refused."""
+    from accessions.models import Accession
+    from accessions.orders import REVIEWED_FACTS_CHANGED
+
+    day = Accession.objects.get(pk=done.accession_id).collected_on
+    first, outcome = race(reviewing(reviewer, done), _moving_the_collection_day(cs, done))
+    assert not isinstance(first, Exception), first
+    assert isinstance(outcome, ValidationError)
+    assert outcome.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+    assert Accession.objects.get(pk=done.accession_id).collected_on == day
+
+
+def test_an_acceptance_against_a_correction_of_the_collection_day_under_way(done, reviewer, cs):
+    """The other way round: the review drawn before the correction waits and is refused as the
+    accession corrected since the page was shown."""
+    first, outcome = race(_moving_the_collection_day(cs, done), reviewing(reviewer, done))
+    assert not isinstance(first, Exception), first
+    assert isinstance(outcome, ValidationError)
+    assert reviews.ACCESSION_CHANGED in outcome.messages
+    assert not Review.objects.exists()

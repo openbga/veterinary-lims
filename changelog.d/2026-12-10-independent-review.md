@@ -23,14 +23,16 @@ results (linked from Result entry, with Returned to: You) lists it until an entr
 needed, with a reason, and marks it complete again; it then waits for review again. Each review
 records who and when in the order's history.
 
-Someone who entered or changed any value of an order never reviews it, also when they change a
-value while the review page is open; the server refuses it, and writing the comment is not
-entering a value. A review page left open while the values, the comment, the accession or the
-specimen change saves nothing, keeps the decision and reason, and says what changed. If the
-session ends by a limit, what was typed is offered back after signing in and is checked against
-the page as it stood. The demonstration's supervisor and pathologist hold the capability: the
-chemistry profile is reviewed, the heartworm antigen waits for review, and the blood count is
-returned to the technologist.
+While an order is reviewed, the collection date its results were judged on (the accession's, or the
+specimen's own, also for an order on a specimen made from it) is not corrected, and its specimen is
+not rejected or retyped; other details of the accession stay correctable. Someone who entered or
+changed any value of an order never reviews it, also when they change a value while the review page
+is open; the server refuses it, and writing the comment is not entering a value. A review page left
+open while the values, the comment, the accession or the specimen change saves nothing, keeps the
+decision and reason, and says what changed. If the session ends by a limit, what was typed is
+offered back after signing in and is checked against the page as it stood. The demonstration's
+supervisor and pathologist hold the capability: the chemistry profile is reviewed, the heartworm
+antigen waits for review, and the blood count is returned to the technologist.
 
 ## Technical notes
 

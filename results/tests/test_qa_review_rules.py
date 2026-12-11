@@ -183,10 +183,12 @@ def test_cancelling_the_accession_of_a_reviewed_order(reviewed, cs):
 
 def test_correcting_the_collection_day_after_review_keeps_what_was_judged(reviewed, cs):
     """A later correction of the accession may not change the values, flags, intervals or ages a
-    reviewed order's results were judged with."""
+    reviewed order's results were judged with. Ruled (Q4): the correction of what they were
+    judged against is refused while the order is reviewed."""
     from datetime import timedelta
 
     from accessions.models import Accession
+    from accessions.orders import REVIEWED_FACTS_CHANGED
     from accessions.services import correct_accession
 
     before = list(
@@ -195,7 +197,7 @@ def test_correcting_the_collection_day_after_review_keeps_what_was_judged(review
         .values("value_decimal", "flag", "interval_id", "collected_on", "age_days", "revision")
     )
     accession = Accession.objects.get(pk=reviewed.accession_id)
-    try:
+    with pytest.raises(ValidationError) as refused:  # Ruled (Q4)
         correct_accession(
             actor=cs,
             accession_id=accession.pk,
@@ -203,8 +205,10 @@ def test_correcting_the_collection_day_after_review_keeps_what_was_judged(review
             reason="Synthetic: the day was misread.",
             collected_on=accession.collected_on - timedelta(days=1),
         )
-    except ValidationError as error:
-        print("ACCESSION-CORRECTION-REFUSED", error.messages)
+    assert refused.value.messages == [  # Ruled (Q4)
+        REVIEWED_FACTS_CHANGED.format(names=fresh(reviewed).test_code)
+    ]
+    assert Accession.objects.get(pk=accession.pk).collected_on == accession.collected_on
     after = list(
         Result.objects.filter(order=reviewed)
         .order_by("pk")

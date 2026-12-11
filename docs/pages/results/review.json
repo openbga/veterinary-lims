@@ -32,7 +32,7 @@
   ],
   "good_to_know": [
     "Accepting locks the results: they change only through an amendment.",
-    "You cannot review an order if you entered or changed any of its values. Writing the comment does not count.",
+    "You cannot review an order if you entered or changed any of its values. Writing its comment or marking it complete does not count, so you may add an interpretive comment and still review.",
     "If the order, its accession, specimen or comment changed since the page was shown, nothing is saved. Your decision and reason stay on the page: check, then save again.",
     "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
     "If your session ends while you type, what you typed is given back after you sign in. Saving it is checked against the page as it stood."
