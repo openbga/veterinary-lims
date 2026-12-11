@@ -147,8 +147,9 @@ def test_a_pathologist_releases_a_preliminary_report_reads_it_and_downloads_its_
     assert data.startswith(b"%PDF-")
     assert len(data) == version.pdf_size
 
-    # Back on the accession: the version is current, and a preliminary report still offers the
-    # next release.
+    # Back on the accession: the version is current and the accession reads Preliminary. Nothing
+    # new is reviewed since, so the panel offers no next release (reports.services.refusals, the
+    # rule the release page asks too).
     open_accession(page, accession)
     row = version_row(page, code)
     expect(row).to_have_count(1)
@@ -157,7 +158,8 @@ def test_a_pathologist_releases_a_preliminary_report_reads_it_and_downloads_its_
     expect(row.get_by_role("link", name=f"PDF of {code}")).to_have_count(1)
     expect(
         reports_panel(page).get_by_role("link", name=f"Release report for {accession.number}")
-    ).to_have_count(1)
+    ).to_have_count(0)
+    expect(page.get_by_role("link", name="Cancel accession", exact=True)).to_have_count(0)
     row.get_by_role("link", name=code, exact=True).click()
     expect(page).to_have_url(re.compile(rf"/reports/versions/{version.pk}/$"))
     assert ReportVersion.objects.filter(accession=accession).count() == 1
