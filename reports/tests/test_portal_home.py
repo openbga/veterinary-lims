@@ -106,8 +106,10 @@ def test_zero_and_no_access_read_as_the_roadmap_says(client, make_user, clinic, 
     without = portal_account(make_user, "p-without", clinic, grant=False)
     client.force_login(without)
     page = client.get(reverse("portal:home")).content.decode()
-    assert "The laboratory has not given this account access to any work" in page
-    assert "No new reports" not in page and "new report" not in page
+    work = page[page.index('id="portal-work-heading"') :]
+    work = work[: work.index("</section>")]
+    assert "The laboratory has not given this account access to any work" in work
+    assert "No new reports" not in work and "new report" not in work
     assert home_figures(without).access is False
 
 
