@@ -78,12 +78,25 @@ def test_a_farm_account_opens_its_new_report_and_its_work_at_the_laboratory(
 
 
 def test_the_hospital_account_reads_its_own_counts(page: Page, demo, view: View):
+    from accounts.models import User
+    from reports.portal import home_figures
+
+    # The hospital's counts on the seed as it stands (earlier items' examples add to its work):
+    # what the Reports list's filters count (reports/tests/test_portal_home.py holds them equal).
+    figures = home_figures(User.objects.get(username="demo_client"))
+    assert figures.new >= 1 and figures.at_laboratory >= 1  # the recheck's new report; work
     sign_in(page, "demo_client", demo.password)
     page.goto("/portal/")
     panel = work_panel(page)
-    expect(panel.get_by_role("link", name=re.compile(r"^1 new report"))).to_be_visible()
-    expect(panel.get_by_role("link", name=re.compile(r"^2 at the laboratory"))).to_be_visible()
-    expect(panel.get_by_role("link", name=re.compile(r"with a preliminary"))).to_have_count(0)
+    new = rf"^{figures.new} new reports?\b"
+    expect(panel.get_by_role("link", name=re.compile(new))).to_be_visible()
+    at_lab = rf"^{figures.at_laboratory} at the laboratory"
+    expect(panel.get_by_role("link", name=re.compile(at_lab))).to_be_visible()
+    preliminary = panel.get_by_role("link", name=re.compile(r"with a preliminary"))
+    if figures.preliminary:
+        expect(preliminary).to_contain_text(f"{figures.preliminary} of them")
+    else:
+        expect(preliminary).to_have_count(0)
     text = panel.inner_text()
     for named in ("Biscuit", "Pepper", "Sam Example", "Robin Sample"):
         assert named not in text
