@@ -205,7 +205,7 @@ QUEUE_COLUMNS = {
     "specimen": "specimen__code",
     "test": "frozen_test",
     "priority": "priority",
-    "completed": "completed_at",
+    "completed": "waited_since",  # results.review_selectors.waited_since: unrecorded first
 }
 RETURNED_COLUMNS = {
     "queue": "queue",
@@ -247,7 +247,7 @@ def review_queue_page(request):
                 queryset = queryset.filter(authored=False)
             return _search(queryset, cleaned)
 
-        rows = review_queue(reader).alias(queue=Row(urgency(), F("completed_at")))
+        rows = review_queue(reader).alias(queue=Row(urgency(), F("waited_since")))
         return list_response(
             request,
             queryset=rows,

@@ -19,10 +19,23 @@ These read; they check no role. The caller has checked the reader (results.permi
 list here leaves out orders of cancelled accessions, which take no review.
 """
 
+from datetime import UTC, datetime
 from typing import NamedTuple
 from urllib.parse import urlencode
 
-from django.db.models import Case, Count, Exists, F, Min, OuterRef, Q, Subquery, Value, When
+from django.db.models import (
+    Case,
+    Count,
+    DateTimeField,
+    Exists,
+    Min,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 
 from accessions.models import Priority, Status
@@ -42,6 +55,21 @@ def _authored_by(account):
     changed: a revision of one of its results by that account, the first entries included."""
     return Exists(
         ResultRevision.objects.filter(result__order_id=OuterRef("pk"), changed_by_id=_id(account))
+    )
+
+
+# What waited_since gives an order complete with no recorded completion: earlier than any recorded
+# one, so such an order sorts first, as the longest waiting. Never shown (the figure gives None).
+UNRECORDED = datetime(1, 1, 2, tzinfo=UTC)
+
+
+def waited_since():
+    """The one expression for since when a complete order has waited: the time it was last marked
+    complete (its latest OrderCompletion), or UNRECORDED when none is recorded. The queue sorts by
+    it and the figure's oldest is its least value, so the oldest the figure gives is the list's
+    first in time."""
+    return Coalesce(
+        _latest_completion("completed_at"), Value(UNRECORDED, output_field=DateTimeField())
     )
 
 
@@ -82,23 +110,24 @@ def urgency():
 def review_queue(reader, *, mine=False):
     """Complete orders on accessions that are not cancelled, each with `completed_at` and
     `completed_by_id` (when it was last marked complete, and by whom: None for an order completed
-    before completions were recorded and found in no history), `flagged` (how many of its lines
-    are flagged, or None) and `authored` (whether `reader` entered or changed a value of it).
-    `mine`: only those `reader` did not, which it may review. Sorted STAT first, then the longest
-    waiting (an unknown time first). Rows carry with_order_details and
-    with_frozen_test."""
+    before completions were recorded and found in no history), `waited_since` (the sort key,
+    waited_since()), `flagged` (how many of its lines are flagged, or None) and `authored`
+    (whether `reader` entered or changed a value of it). `mine`: only those `reader` did not,
+    which it may review. Sorted STAT first, then the longest waiting (an unknown time first).
+    Rows carry with_order_details and with_frozen_test."""
     authored = _authored_by(reader)
     queryset = with_frozen_test(
         with_order_details(_live(OrderedTest.objects.filter(status=OrderStatus.COMPLETE)))
     ).annotate(
         completed_at=_latest_completion("completed_at"),
         completed_by_id=_latest_completion("completed_by_id"),
+        waited_since=waited_since(),
         flagged=_flagged(),
         authored=authored,
     )
     if mine:
         queryset = queryset.filter(authored=False)
-    return queryset.order_by(urgency(), F("completed_at").asc(nulls_first=True), "pk")
+    return queryset.order_by(urgency(), "waited_since", "pk")
 
 
 class Figure(NamedTuple):
@@ -112,13 +141,15 @@ class Figure(NamedTuple):
 
 def review_figures(reader):
     """Waiting for your review: the orders of review_queue(reader, mine=True), their STAT part and
-    the oldest time marked complete, from one aggregate query."""
+    the oldest time marked complete (waited_since's least: None when the longest waiting has no
+    recorded completion, as the list shows it), from one aggregate query."""
     totals = review_queue(reader, mine=True).aggregate(
         count=Count("pk"),
         part=Count("pk", filter=Q(priority=Priority.STAT)),
-        oldest=Min("completed_at"),
+        oldest=Min("waited_since"),
     )
-    return Figure(totals["count"], totals["part"], totals["oldest"])
+    oldest = None if totals["oldest"] == UNRECORDED else totals["oldest"]
+    return Figure(totals["count"], totals["part"], oldest)
 
 
 def returned_orders(*, entrant=None, reader=None):
