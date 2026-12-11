@@ -315,6 +315,13 @@ def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page,
     expect(
         page.get_by_role("link", name=re.compile(r", Ordered outside the rule: \d+$")).first
     ).to_be_visible()
+    if not view.phone:
+        # On a wide screen a section's four parts (STAT, Ordered outside the rule, Overdue,
+        # Due today) sit on one line at the end of its row.
+        parts = rows.first.locator(".vr-figure-parts a")
+        expect(parts).to_have_count(4)
+        tops = {round(box(parts.nth(i))["y"]) for i in range(4)}
+        assert len(tops) == 1, f"the parts sit on {len(tops)} lines"
     expect(panel_of(page, "At risk")).to_contain_text("Specimens not decided since before today")
     expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")
     expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)

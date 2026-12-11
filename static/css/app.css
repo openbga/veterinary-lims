@@ -5576,7 +5576,8 @@ details.card:not([open]) > summary.card-header {
 
 @container dashboard (min-width: 44rem) {
   .vr-figure-table > .vr-figure:not(.vr-figure-folded, .vr-figure-notice) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    /* The parts take their own width (four of them on the supervisor's rows) up to 60%. */
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
   }
 
   .vr-figure-table .vr-figure-parts {

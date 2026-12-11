@@ -858,6 +858,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Fixed:** Section rows' parts on one line (2026-12-11, Dashboard)
+
+  On a wide screen, a section row's parts now sit on one line at the end of the row, including the
+  Laboratory supervisor dashboard's four: STAT, Ordered outside the rule, Overdue and Due today. Due
+  today no longer wraps onto a line of its own. On a phone the parts still wrap beneath the section's
+  name.
+
 - **Fixed:** The last possible date in a list's date filter (2026-12-11, Accessions)
 
   A "Received to" of 31 December 9999 on the Accessions list no longer fails with an error. It keeps
