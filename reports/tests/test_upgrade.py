@@ -127,7 +127,7 @@ def test_the_tables_refuse_dropping_with_a_row_once_the_rules_are_gone(make_user
         migrate(TABLES)
         AuditEvent.objects.create(
             actor=account,
-            object_type="reports.download",
+            object_type="reports.reportedorder",
             object_id="1",
             action="report.synthetic",
             reason="Synthetic record",

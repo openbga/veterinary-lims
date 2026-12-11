@@ -288,7 +288,7 @@
         },
         {
           "label": "PDF",
-          "description": "Downloads the version's PDF, exactly as released. Each download is recorded with who and when."
+          "description": "Downloads the version's PDF, exactly as released. Each download is an access record: who and when."
         },
         {
           "label": "Release report",

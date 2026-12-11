@@ -1,7 +1,7 @@
 """The database rules of released reports.
 
 A report version is kept as it was released, never changed or deleted, and so is each order it
-reports and each download of it. When a version is written:
+reports. When a version is written:
 
 - its number is its accession's next, from 1 without a gap, and its code the accession's number,
   "-R" and that number (`26-000123-R2`);
@@ -26,8 +26,8 @@ may release, whether a cancelled accession takes a version, and what the page sh
 service's rules. reset_demo, and the test runner's flush, empty the tables with TRUNCATE, which
 fires no trigger.
 
-Reversing this migration (dropping the rules) is refused while a version, a reported order, a
-download or an audit event of a report version exists (GUARD, the last operation, so the first
+Reversing this migration (dropping the rules) is refused while a version, a reported order or an
+audit event of a report version exists (GUARD, the last operation, so the first
 run on the way down); reports.0001 refuses dropping the tables likewise.
 """
 
@@ -206,21 +206,9 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER reports_reportedorder_rules
     BEFORE INSERT OR UPDATE OR DELETE ON reports_reportedorder
     FOR EACH ROW EXECUTE FUNCTION reports_reportedorder_rules();
-
-CREATE FUNCTION reports_download_kept() RETURNS trigger AS $$
-BEGIN
-    RAISE EXCEPTION 'A download of a report version is kept as recorded, never changed or '
-        'deleted.' USING ERRCODE = 'check_violation';
-END;
-$$ LANGUAGE plpgsql;
-CREATE TRIGGER reports_download_kept
-    BEFORE UPDATE OR DELETE ON reports_download
-    FOR EACH ROW EXECUTE FUNCTION reports_download_kept();
 """
 )
 DROP = """
-DROP TRIGGER IF EXISTS reports_download_kept ON reports_download;
-DROP FUNCTION IF EXISTS reports_download_kept();
 DROP TRIGGER IF EXISTS reports_reportedorder_rules ON reports_reportedorder;
 DROP FUNCTION IF EXISTS reports_reportedorder_rules();
 DROP TRIGGER IF EXISTS reports_version_reports_every_order ON reports_reportversion;
@@ -229,17 +217,15 @@ DROP TRIGGER IF EXISTS reports_version_rules ON reports_reportversion;
 DROP FUNCTION IF EXISTS reports_version_rules();
 """
 
-# Refuse the reverse while a version, a reported order or a download is kept, or the history of a
-# version. First hold the tables, then look. Plain SQL, self-contained; the last operation, so the
+# Refuse the reverse while a version or a reported order is kept, or the history of a version. First hold the tables, then look. Plain SQL, self-contained; the last operation, so the
 # first run on the way down.
 GUARD = """
 DO $$
 BEGIN
-    LOCK TABLE reports_reportversion, reports_reportedorder, reports_download
+    LOCK TABLE reports_reportversion, reports_reportedorder
         IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM reports_reportversion)
         OR EXISTS (SELECT 1 FROM reports_reportedorder)
-        OR EXISTS (SELECT 1 FROM reports_download)
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'reports.%')
     THEN
         RAISE EXCEPTION 'Released report versions or their history exist: the rules that keep '

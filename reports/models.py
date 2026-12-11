@@ -16,9 +16,7 @@ version reports it: reviewed (with the accepting review), pending or cancelled. 
 Reviewed, not yet released counts accessions with a reviewed order no version reports as
 reviewed (reports.selectors).
 
-A Download records each time an account downloads a version's PDF: who and when.
-
-All three are kept as written: never changed or deleted. The database holds that, the numbering,
+Both are kept as written: never changed or deleted. The database holds that, the numbering,
 the checksums, and the agreement of a version's kind, number and replaced versions with its
 accession as it stands when the version is written (migration 0002). Who may release, whether an
 accession may take a release now, and what the page showed are reports.services'.
@@ -170,25 +168,3 @@ class ReportedOrder(models.Model):
 
     def __str__(self):
         return f"{self.version_id}/{self.order_id}"
-
-
-class Download(models.Model):
-    """One download of a version's PDF: by whom and when."""
-
-    version = models.ForeignKey(
-        ReportVersion, on_delete=models.PROTECT, related_name="downloads", editable=False
-    )
-    account = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, editable=False, related_name="+"
-    )
-    downloaded_at = models.DateTimeField(editable=False)
-
-    class Meta:
-        verbose_name = "report download"
-        ordering = ["version", "downloaded_at", "pk"]
-        indexes = [
-            models.Index(fields=["account", "version"], name="download_account_idx"),
-        ]
-
-    def __str__(self):
-        return f"{self.version_id} downloaded by {self.account_id}"

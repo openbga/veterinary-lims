@@ -1127,7 +1127,9 @@ the report number and page number on every page and an end of report) and the SH
 and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
 (reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
-counts against. `Download` records each download of a version's PDF.
+counts against. Each download of a version's PDF is served by
+`attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
+record), never for a HEAD or a refusal.
 
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
@@ -1140,7 +1142,7 @@ ordered since. In the same transaction the accession's status follows through it
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
 (`reports.selectors.reported_status`, Preliminary or Final) once a version exists; an accession with
 a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
-orders and downloads append-only, number versions without a gap, check the code, the checksums,
+orders append-only, number versions without a gap, check the code, the checksums,
 the PDF header, the release details and the versions replaced, that the kind agrees with the
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either

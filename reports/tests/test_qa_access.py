@@ -12,9 +12,17 @@ from django.contrib.auth.models import AnonymousUser
 from django.urls import reverse
 from django.utils import timezone
 
-from reports.models import Download, ReportVersion
+from core.models import AccessRecord
+from reports.models import ReportVersion
 from reports.tests.conftest import release
 from results.tests.conftest import grant_review
+
+
+def downloads():
+    """Ruled (staff downloads): each staff download is a core.access File record of the version,
+    as in the portal, not a row of the removed reports.Download table."""
+    return AccessRecord.objects.filter(kind="file", object_type="reports.reportversion")
+
 
 STAFF = ("admin", "supervisor", "technologist", "pathologist", "billing", "client_services")
 
@@ -96,7 +104,7 @@ def test_outsiders_get_nothing_of_reports_anywhere(
     response = client.post(reverse("reports:release", kwargs={"pk": accession.pk}), {"shown": ""})
     assert response.status_code in (302, 403, 404)
     assert ReportVersion.objects.count() == 1
-    assert not Download.objects.exists()
+    assert not downloads().exists()  # Ruled (staff downloads)
 
 
 def test_each_staff_download_is_recorded_once_with_who_and_when(
@@ -112,14 +120,15 @@ def test_each_staff_download_is_recorded_once_with_who_and_when(
             response = client.get(url)
             assert response.status_code == 200
             assert response.content == bytes(ReportVersion.objects.get(pk=version.pk).pdf)
-            latest = Download.objects.filter(account=account).latest("pk")
-            assert started <= latest.downloaded_at <= timezone.now()
-    assert Download.objects.filter(account=tech, version=version).count() == 2
-    assert Download.objects.filter(account=billing, version=version).count() == 1
+            # Ruled (staff downloads): the access record, its time by the database's clock.
+            latest = downloads().filter(account_id=account.pk).latest("occurred_at")
+            assert started <= latest.occurred_at <= timezone.now()
+    assert downloads().filter(account_id=tech.pk, object_id=str(version.pk)).count() == 2
+    assert downloads().filter(account_id=billing.pk, object_id=str(version.pk)).count() == 1
     # Reading the version's page or the accession's panel is not a download.
     client.get(reverse("reports:version", kwargs={"pk": version.pk}))
     client.get(reverse("accessions:detail", kwargs={"pk": accession.pk}))
-    assert Download.objects.count() == 3
+    assert downloads().count() == 3  # Ruled (staff downloads)
 
 
 def test_the_list_filter_shows_only_accessions_with_a_reviewed_test_no_version_reports(
@@ -152,7 +161,7 @@ def test_out_of_range_and_malformed_inputs_are_never_a_server_error(
     response = client.post(reverse("reports:release", kwargs={"pk": huge}), {"shown": "x"})
     assert response.status_code in (200, 404)
     assert client.get(reverse("accessions:list") + "?report=nonsense").status_code == 200
-    assert not Download.objects.exists()
+    assert not downloads().exists()  # Ruled (staff downloads)
 
 
 def test_a_head_request_is_not_recorded_as_a_download(client, accession, reviewed_order, releaser):
@@ -162,4 +171,4 @@ def test_a_head_request_is_not_recorded_as_a_download(client, accession, reviewe
     version = release(releaser, accession).version
     client.force_login(releaser)
     client.head(reverse("reports:version-pdf", kwargs={"pk": version.pk}))
-    assert not Download.objects.exists()
+    assert not downloads().exists()  # Ruled (staff downloads)

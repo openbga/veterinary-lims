@@ -16,8 +16,8 @@ from accessions.tests.order_fixtures import place
 from animals.models import Animal
 from catalog.models import Test
 from clients.models import Client
-from core.models import Lab
-from reports.models import Download, ReportedOrder, ReportVersion
+from core.models import AccessRecord, Lab
+from reports.models import ReportedOrder, ReportVersion
 from reports.tests.conftest import finish, pdf_text, release
 
 
@@ -242,7 +242,7 @@ def test_the_admin_offers_no_way_to_change_a_version(client, preliminary, make_u
         response = client.post(f"/admin/reports/{name}/{preliminary.pk}/delete/", {"post": "yes"})
         assert response.status_code in (302, 404), name
     assert ReportVersion.objects.filter(pk=preliminary.pk).exists()
-    assert not Download.objects.exists()
+    assert not AccessRecord.objects.filter(kind="file").exists()  # Ruled (staff downloads)
 
 
 # --- Sequences of versions (departure 1) -------------------------------------------------------

@@ -10,11 +10,10 @@ from django.db import migrations, models
 GUARD = """
 DO $$
 BEGIN
-    LOCK TABLE reports_reportversion, reports_reportedorder, reports_download
+    LOCK TABLE reports_reportversion, reports_reportedorder
         IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT 1 FROM reports_reportversion)
         OR EXISTS (SELECT 1 FROM reports_reportedorder)
-        OR EXISTS (SELECT 1 FROM reports_download)
         OR EXISTS (SELECT 1 FROM core_auditevent WHERE object_type LIKE 'reports.%')
     THEN
         RAISE EXCEPTION 'Released report versions or their history exist: their tables are not '
@@ -172,40 +171,6 @@ class Migration(migrations.Migration):
                 "ordering": ["version", "pk"],
             },
         ),
-        migrations.CreateModel(
-            name="Download",
-            fields=[
-                (
-                    "id",
-                    models.BigAutoField(
-                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
-                    ),
-                ),
-                ("downloaded_at", models.DateTimeField(editable=False)),
-                (
-                    "account",
-                    models.ForeignKey(
-                        editable=False,
-                        on_delete=django.db.models.deletion.PROTECT,
-                        related_name="+",
-                        to=settings.AUTH_USER_MODEL,
-                    ),
-                ),
-                (
-                    "version",
-                    models.ForeignKey(
-                        editable=False,
-                        on_delete=django.db.models.deletion.PROTECT,
-                        related_name="downloads",
-                        to="reports.reportversion",
-                    ),
-                ),
-            ],
-            options={
-                "verbose_name": "report download",
-                "ordering": ["version", "downloaded_at", "pk"],
-            },
-        ),
         migrations.AddConstraint(
             model_name="reportversion",
             constraint=models.UniqueConstraint(
@@ -275,10 +240,6 @@ class Migration(migrations.Migration):
                 ),
                 name="reportedorder_review_when_reviewed",
             ),
-        ),
-        migrations.AddIndex(
-            model_name="download",
-            index=models.Index(fields=["account", "version"], name="download_account_idx"),
         ),
         migrations.RunSQL(migrations.RunSQL.noop, GUARD),
     ]

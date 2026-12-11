@@ -290,7 +290,7 @@ def test_releases_beside_reviews_comments_and_downloads_never_deadlock(
     """Rule 5: ordinary operations at once, several rounds; none waits in a cycle."""
     from django.db import OperationalError
 
-    from reports.services import record_download
+    from reports.selectors import version_file
     from results.tests.conftest import write_comment
 
     first = release(releaser, accession).version
@@ -321,7 +321,7 @@ def test_releases_beside_reviews_comments_and_downloads_never_deadlock(
         write_comment(tech, second, text, reason="Synthetic change." if held else "")
 
     def downloads():
-        record_download(actor=tech, version_id=first.pk)
+        assert version_file(first.pk) is not None  # what a download reads
 
     def reviews():
         order = OrderedTest.objects.get(pk=second.pk)

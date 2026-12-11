@@ -22,7 +22,7 @@
   ],
   "good_to_know": [
     "A version never changes. A replaced one is kept as it was released and says which version replaced it.",
-    "Each download is recorded with who and when.",
+    "Each download is an access record: who and when.",
     "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version."
   ],
   "sections": [
@@ -64,7 +64,7 @@
       "items": [
         {
           "label": "Download PDF",
-          "description": "Downloads the PDF exactly as released and records the download."
+          "description": "Downloads the PDF exactly as released; the download is an access record (who and when). A request that serves no file records nothing."
         }
       ]
     },

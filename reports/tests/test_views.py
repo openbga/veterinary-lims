@@ -7,9 +7,10 @@ import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.urls import reverse
 
+from core.models import AccessRecord
 from reports import services
 from reports.forms import claim_text, parse_claim
-from reports.models import Download, ReportVersion
+from reports.models import ReportVersion
 from reports.services import ReleaseClaim
 from reports.tests.conftest import claim_now, finish, release
 from results.tests.conftest import grant_review
@@ -71,7 +72,7 @@ def test_every_address_for_every_audience(client, accession, reviewed_order, rel
     if name != "releaser":
         refused(response, name)
     assert ReportVersion.objects.count() == 1
-    assert Download.objects.count() == (1 if staff else 0)
+    assert AccessRecord.objects.filter(kind="file").count() == (1 if staff else 0)
 
 
 def test_the_release_page_releases_what_it_showed(
@@ -143,7 +144,7 @@ def test_an_unknown_accession_or_version_is_not_found(client, releaser):
     assert client.get(reverse("reports:release", kwargs={"pk": 999999})).status_code == 404
     assert client.get(reverse("reports:version", kwargs={"pk": 999999})).status_code == 404
     assert client.get(reverse("reports:version-pdf", kwargs={"pk": 999999})).status_code == 404
-    assert not Download.objects.exists()
+    assert not AccessRecord.objects.exists()
 
 
 def test_the_download_is_the_released_bytes_and_is_recorded(
@@ -155,8 +156,12 @@ def test_the_download_is_the_released_bytes_and_is_recorded(
     assert response["Content-Type"] == "application/pdf"
     assert response["Content-Disposition"] == f'attachment; filename="{version.code}.pdf"'
     assert response.content == bytes(version.pdf)
-    download = Download.objects.get()
-    assert (download.version_id, download.account_id) == (version.pk, tech.pk)
+    assert response["X-Content-Type-Options"] == "nosniff"  # served as every download
+    record = AccessRecord.objects.get()
+    assert (record.kind, record.capacity, record.account_id) == ("file", "laboratory", tech.pk)
+    assert (record.object_type, record.object_id) == ("reports.reportversion", str(version.pk))
+    assert client.head(reverse("reports:version-pdf", kwargs={"pk": version.pk})).status_code == 405
+    assert AccessRecord.objects.count() == 1
 
 
 def test_the_accession_page_lists_the_versions_current_first(

@@ -1,4 +1,4 @@
-"""Releasing a report version, and recording a download of one.
+"""Releasing a report version.
 
 Who releases. A person with a staff role who holds the capability Can review and release results
 (reports.permissions.require_releaser), decided on the acting account as this change holds it
@@ -70,8 +70,8 @@ from core.preferences import WRITABLE_ISOLATION
 
 from . import pdf
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
-from .models import CODE_SEPARATOR, Download, Kind, ReportedOrder, ReportedState, ReportVersion
-from .permissions import require_reader, require_releaser
+from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
+from .permissions import require_releaser
 
 logger = logging.getLogger(__name__)
 
@@ -341,18 +341,3 @@ def release_report(*, actor, accession_id, shown):
 
 def _sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
-
-
-@transaction.atomic
-def record_download(*, actor, version_id):
-    """Record that `actor` (an account with a staff role) downloads the version with this id;
-    returns the Download. The PDF itself is read by the caller (reports.selectors.version_file)."""
-    require_reader(actor)
-    if isinstance(version_id, ReportVersion):
-        version_id = version_id.pk
-    if type(version_id) is not int:
-        raise ValidationError({"version": "Choose a record from the list."})
-    version = ReportVersion.objects.filter(pk=version_id).only("pk").first()
-    if version is None:
-        raise ValidationError("This report version is not available.")
-    return Download.objects.create(version=version, account=actor, downloaded_at=timezone.now())

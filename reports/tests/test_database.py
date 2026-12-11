@@ -1,5 +1,5 @@
 """The database's rules for released reports, tried in raw SQL (reports migration 0002): versions,
-the orders they report and downloads are kept as written; numbers, codes, checksums, kinds and the
+the orders they report are kept as written; numbers, codes, checksums, kinds and the
 versions replaced agree with the accession when a version is written; every order is reported
 once."""
 
@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from accessions.order_models import OrderedTest
 from reports.content import canonical, person
-from reports.models import Download, ReportedOrder, ReportVersion
+from reports.models import ReportedOrder, ReportVersion
 from reports.tests.conftest import finish, release
 
 COLUMNS = (
@@ -121,15 +121,6 @@ def test_a_version_is_never_changed_or_deleted(preliminary):
         refused(sql, [preliminary.pk], match="kept as released")
     assert ReportVersion.objects.filter(pk=preliminary.pk, kind="preliminary").exists()
     assert ReportedOrder.objects.filter(version=preliminary).count() == 2
-
-
-def test_a_download_is_never_changed_or_deleted(preliminary, releaser):
-    download = Download.objects.create(
-        version=preliminary, account=releaser, downloaded_at=timezone.now()
-    )
-    refused("UPDATE reports_download SET account_id = account_id WHERE id = %s", [download.pk])
-    refused("DELETE FROM reports_download WHERE id = %s", [download.pk])
-    assert Download.objects.filter(pk=download.pk).exists()
 
 
 def test_numbers_and_codes_follow_the_accession(preliminary, accession):

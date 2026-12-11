@@ -15,19 +15,22 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from accessions.specimens import CONFLICT, is_conflict
+from attachments.downloads import file_response
+from core import access
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
+from core.models import AccessKind
 
 from . import display, services
 from .content import content_sha256, read_accession
 from .forms import ReleaseForm, claim_text, parse_claim
-from .models import CODE_SEPARATOR, Kind
+from .models import CODE_SEPARATOR, Kind, ReportVersion
 from .permissions import require_reader, require_releaser
 from .selectors import accession_versions, version_file, version_reading
 from .services import ReleaseClaim
@@ -162,14 +165,14 @@ def version(request, pk):
 @require_GET  # a HEAD sends no file: it is not a download, and records none
 @login_required
 def version_pdf(request, pk):
-    """The version's PDF, exactly the bytes released, as a download; each download recorded."""
-    require_reader(request.user)
-    found = version_file(pk)
+    """The version's PDF, exactly the bytes released, served as every download is
+    (attachments.downloads.file_response); each download an access record (core.access, kind File,
+    the version as the record), written with the answer, never for a refusal."""
+    with one_reading():
+        require_reader(reading_account(request))
+        found = version_file(pk)
     if found is None:
         raise Http404
     filename, data, _digest = found
-    services.record_download(actor=request.user, version_id=pk)
-    response = HttpResponse(data, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    response["Content-Length"] = str(len(data))
-    return response
+    access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
+    return file_response(data, content_type="application/pdf", size=len(data), filename=filename)
