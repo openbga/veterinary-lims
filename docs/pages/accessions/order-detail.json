@@ -36,6 +36,7 @@
     }
   ],
   "good_to_know": [
+    "A dotted specimen identifier links to a derived specimen. Open the specimen to trace it back to receipt. Demonstration specimens are identified beside their numbers.",
     "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Cancel order]], and only while the order is Ordered and the accession is not cancelled.",
     "An order keeps the test revision that was current when it was ordered. Changing the test in the catalog later does not change the order.",
     "A cancelled order is not changed after, and the same test can be ordered on the specimen again.",

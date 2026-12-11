@@ -13,12 +13,12 @@ reading): result_orders.
       <tbody>
         {% for item in result_orders %}{% with order=item.order %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{{ item.url }}">{{ order.test_name }}<span class="visually-hidden"> ({{ order.test_code }}) results on {{ order.specimen.code }}</span></a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if item.demo %}<div class="vr-muted small">Demonstration values</div>{% endif %}</th>
-          <td><span class="vr-id">{{ order.specimen.code }}</span></td>
+          <th scope="row"><a class="vr-row-link" href="{{ item.url }}">{{ order.test_name }}<span class="visually-hidden"> ({{ order.test_code }}) results on {{ order.specimen.display_code }}</span></a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if item.demo %}<div class="vr-muted small">Demonstration values</div>{% endif %}</th>
+          <td><span class="vr-id">{{ order.specimen.display_code }}</span></td>
           <td>{{ item.entered }} of {{ item.total }}</td>
           <td>{% if item.flagged %}{% status label=item.flagged|join:", " tone="warning" plain=True %}{% else %}—{% endif %}</td>
           <td>{% include "accessions/_order_status.html" with plain=True %}</td>
-          <td>{% if item.enter_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ item.enter_url }}">Enter results<span class="visually-hidden"> for {{ order.test_name }} ({{ order.test_code }}) on {{ order.specimen.code }}</span></a>{% endif %}</td>
+          <td>{% if item.enter_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ item.enter_url }}">Enter results<span class="visually-hidden"> for {{ order.test_name }} ({{ order.test_code }}) on {{ order.specimen.display_code }}</span></a>{% endif %}</td>
         </tr>
         {% endwith %}{% endfor %}
       </tbody>

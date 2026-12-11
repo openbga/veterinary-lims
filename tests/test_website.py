@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://openbga.github.io/veterinary-lims/"
+VISIT_COUNTER = "https://plausible.io/js/pa-As5SrVpCQgama4d7wsW_9.js"
 
 
 def _builder():
@@ -36,16 +37,19 @@ def test_site_builds_with_every_link_resolved(site):
     assert (site / "index.html").is_file() and (site / "roadmap" / "index.html").is_file()
 
 
-def test_site_counts_no_visits(site):
-    """No analytics until this site is registered with a counter of its own: the only script on
-    a page is its structured data, and nothing is loaded from another site."""
+def test_site_loads_only_the_shared_visit_counter(site):
+    """The site is registered with the visit counter the OpenBGA project sites share: beside its
+    structured data, a page carries that counter's loader and the short script that starts it,
+    and nothing else is loaded from another site."""
+    counter = [f' async src="{VISIT_COUNTER}"', ""]
     for page in sorted(site.rglob("*.html")):
         markup = page.read_text()
         scripts = re.findall(r"<script\b([^>]*)>", markup)
-        assert scripts in ([], [' type="application/ld+json"']), page
-        assert not re.search(r'(src|href)="(https?:)?//[^"]+\.js', markup), page
-        assert "plausible" not in markup and "analytics" not in markup.lower(), page
-    assert "plausible" not in (ROOT / "tools/website/build.py").read_text()
+        assert scripts in (counter, [' type="application/ld+json"', *counter]), page
+        loaded = re.findall(r'(?:src|href)="((?:https?:)?//[^"]+\.js)"', markup)
+        assert loaded == [VISIT_COUNTER], page
+        (started,) = re.findall(r"<script>(.*?)</script>", markup, flags=re.S)
+        assert "plausible.init()" in started, page
 
 
 def test_no_other_product_is_named_except_as_a_link_to_it(site):

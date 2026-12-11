@@ -1,0 +1,23 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% block content %}
+<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id vr-id-wrap">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id vr-id-wrap">{{ parent.display_code }}</span> · {{ record.subject.animal.label }}.</p>
+{% if changed_specimens %}
+{% panel title="Current specimen details" class="mb-3" %}
+  {% for current in changed_specimens %}
+  <dl class="vr-facts">
+    {% fact label="Specimen identifier" %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' current.pk %}">{{ current.display_code }}</a>{% endfact %}
+    {% fact label="Specimen type" value=current.specimen_type.name %}
+    {% if current.parent_id %}
+      {% fact label="Kind" value=current.get_kind_display %}
+      {% fact label="Date made" %}<time datetime="{{ current.made_on|date:'Y-m-d' }}">{{ current.made_on|date:"Y-m-d" }}</time>{% endfact %}
+    {% else %}
+      {% fact label="Receipt decision" value=current.get_decision_display %}
+      {% fact label="Containers" value=current.containers %}
+    {% endif %}
+  </dl>
+  {% endfor %}
+{% endpanel %}
+{% endif %}
+{{ block.super }}
+{% endblock %}

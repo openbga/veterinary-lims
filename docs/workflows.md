@@ -4,7 +4,7 @@ This guide follows a submission from the client's practice to the report the cli
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
 catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
-condition on receipt, announcements, account administration and the public demonstration.
+condition on receipt, tracing derived specimens, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -325,6 +325,22 @@ reason, and an accepted one with a deviation carries its statement. A Laboratory
 the reasons under **Reference data**, **Rejection reasons**: each has a code that never changes and
 the wording the report prints, and is retired rather than deleted. The product ships no reasons.
 
+## Record a derived specimen
+
+1. Open the specimen used to make the new one. On an open accession, client services,
+   technologists, supervisors and administrators can choose **Add derived specimen** once the
+   received specimen has been accepted, including with a deviation.
+2. Choose the kind and the laboratory's specimen type, enter the date made, then save. A block
+   made from `26-000123-1` might be `26-000123-1.1`. Its first slide is `26-000123-1.1.1`.
+3. Open the new specimen to see its ancestors and any children. Follow the links back to the
+   received specimen for the receipt decision and any deviation. Open the accession to see all
+   its specimens in family order.
+4. Choose **Order tests** on the specimen used for the test. The catalog uses that specimen's
+   type and the animal's species. Each specimen keeps its own orders.
+5. Client services, supervisors and administrators can correct the kind, type or date with a
+   reason. The record keeps its parent and identifier. A received specimen with descendants
+   cannot be rejected or reassigned to another animal.
+
 ## Order tests on specimens
 
 Client services, Technologists, Laboratory supervisors and Administrators order tests on an
@@ -530,7 +546,9 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. Identifiers from other systems show the
+submission, and a citrate plasma not decided yet. The surveillance calf's serum has two
+demonstration aliquots, and a portion taken from the first has its own BVDV-PCR order, still open
+and waiting for its results. Identifiers from other systems show the
 hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
 its animals, the agency's record number on its survey, and a referral laboratory's number ended on
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and

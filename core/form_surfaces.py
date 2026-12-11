@@ -48,6 +48,8 @@ FORM_SURFACES = {
     "accessions:specimen-add": "lg",
     "accessions:specimen-decide": "lg",
     "accessions:specimen-correct": "lg",
+    "accessions:derived-add": "lg",
+    "accessions:derived-correct": "lg",
     "accessions:rejection-reason-create": "lg",
     "accessions:rejection-reason-edit": "lg",
     "accessions:order-add": "lg",

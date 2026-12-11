@@ -1,0 +1,19 @@
+{% load ui %}
+{% panel title="Lineage" heading_id="lineage-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Source specimens" %}
+      {% if lineage.ancestors %}<ol>
+        {% for source in lineage.ancestors %}
+        <li><a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' source.pk %}">{{ source.display_code }}</a> · {{ source.specimen_type.name }}{% if source.parent_id %} · {{ source.get_kind_display }}{% endif %}</li>
+        {% endfor %}
+      </ol>{% else %}Received with the accession{% endif %}
+    {% endfact %}
+    {% fact label="Derived specimens" empty="None recorded" %}
+      {% if lineage.children %}<ul class="list-unstyled">
+        {% for child in lineage.children %}
+        <li><a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' child.pk %}">{{ child.display_code }}</a> · {{ child.get_kind_display }} · {{ child.specimen_type.name }}</li>
+        {% endfor %}
+      </ul>{% endif %}
+    {% endfact %}
+  </dl>
+{% endpanel %}

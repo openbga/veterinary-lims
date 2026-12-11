@@ -87,7 +87,7 @@
         },
         {
           "label": "Received",
-          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number. Refused when its day is before a specimen's own collection date; the message names the specimen, to be corrected first."
+          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number. Refused when its day is before a specimen's own collection date; the message names the specimen, to be corrected first. The receipt day also cannot follow the date a derived specimen was made."
         },
         {
           "label": "Received by",

@@ -63,7 +63,9 @@ def open_result_entry(page: Page, view: View) -> None:
 def open_results_page(page: Page, order) -> None:
     page.goto(f"/results/orders/{order.pk}/")
     expect(
-        page.get_by_role("heading", level=1, name=f"Results: Urinalysis on {order.specimen.code}")
+        page.get_by_role(
+            "heading", level=1, name=f"Results: Urinalysis on {order.specimen.display_code}"
+        )
     ).to_be_visible()
 
 
@@ -73,7 +75,7 @@ def open_entry_form(page: Page, order):
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
     expect(dialog.locator("#vr-form-title")).to_have_text(
-        f"Enter results: Urinalysis on {order.specimen.code}"
+        f"Enter results: Urinalysis on {order.specimen.display_code}"
     )
     return dialog
 
@@ -101,7 +103,7 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
 ):
     order = urinalysis()
     assert order.status == "in_progress" and results_of(order) == SEEDED
-    code = order.specimen.code
+    code = order.specimen.display_code
     sign_in(page, "demo_technologist", demo.password)
     open_result_entry(page, view)
     fits(page, view)
@@ -274,7 +276,7 @@ def test_the_comment_is_written_and_changed_with_a_reason_on_its_own_page(
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
     expect(dialog.locator("#vr-form-title")).to_have_text(
-        f"Write a comment: Urinalysis on {order.specimen.code}"
+        f"Write a comment: Urinalysis on {order.specimen.display_code}"
     )
     expect(dialog.get_by_label("Reason for change", exact=True)).to_have_count(0)
     field(dialog, "Comment").fill(COMMENT_FIRST)
@@ -362,12 +364,14 @@ def test_results_are_entered_from_the_accession_page(page: Page, demo):
     expect(row).to_contain_text("1 of 5")
     # Named with the test and specimen: nothing else on the accession's page has the name.
     row.get_by_role(
-        "link", name=f"Enter results for Urinalysis (UA) on {order.specimen.code}", exact=True
+        "link",
+        name=f"Enter results for Urinalysis (UA) on {order.specimen.display_code}",
+        exact=True,
     ).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
     expect(dialog.locator("#vr-form-title")).to_have_text(
-        f"Enter results: Urinalysis on {order.specimen.code}"
+        f"Enter results: Urinalysis on {order.specimen.display_code}"
     )
     field(line(dialog, "pH"), "pH").fill("7.0")
     save(dialog)

@@ -190,7 +190,7 @@ def _record_crumbs(kind, record):
         crumbs.append(
             (record.accession.number, record_url(RecordKind.ACCESSION, record.accession_id))
         )
-    crumbs.append((record_label(kind, record), record_url(kind, record.pk)))
+    crumbs.append((record_label(kind, record, shown=True), record_url(kind, record.pk)))
     return crumbs
 
 
@@ -326,7 +326,7 @@ def identifier_add(request, kind, pk):
     require_identifier_changer(request.user, kind)
     record = _record(kind, pk)
     back = record_url(kind, record.pk)
-    label = record_label(kind, record)
+    label = record_label(kind, record, shown=True)
     if not _is_open(kind, record) and request.method != "POST":
         messages.error(request, _closed_message(kind))
         return redirect(back)
@@ -381,11 +381,11 @@ def identifier_detail(request, pk):
         current = not identifier.is_ended
         context = {
             # Never the value in a title (ExternalIdentifier.__str__): it is in the facts.
-            "page_title": f"{identifier.system.scheme} on {record_label(kind, record)}",
+            "page_title": f"{identifier.system.scheme} on {record_label(kind, record, shown=True)}",
             "identifier": identifier,
             "system": identifier.system,
             "record": record,
-            "record_label": record_label(kind, record),
+            "record_label": record_label(kind, record, shown=True),
             "record_url": record_url(kind, record.pk),
             "crumbs": [*_record_crumbs(kind, record), (identifier.system.scheme, None)],
             "can_correct": may_change and current and open_,
@@ -419,7 +419,7 @@ def _change_page(request, identifier, kind, record, form, *, title, submit, keep
             "submit_label": submit,
             "form": form,
             "identifier": identifier,
-            "record_label": record_label(kind, record),
+            "record_label": record_label(kind, record, shown=True),
             "keep": keep,
             "keep_id": identifier.pk,
             "crumbs": [

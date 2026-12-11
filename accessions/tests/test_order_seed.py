@@ -59,14 +59,18 @@ def test_exactly_one_order_is_stat_one_outside_the_rule_and_one_cancelled(seeded
 
 @pytest.mark.django_db
 def test_nothing_is_ordered_on_a_specimen_that_takes_no_test(seeded):
-    takes_none = Specimen.objects.exclude(decision__in=["accepted", "deviation"])
+    takes_none = Specimen.objects.filter(parent__isnull=True).exclude(
+        decision__in=["accepted", "deviation"]
+    )
     assert takes_none.exists()  # the rejected and the undecided specimens are there
     assert not OrderedTest.objects.filter(specimen__in=takes_none).exists()
     cancelled = Accession.objects.filter(status="cancelled")
     assert not OrderedTest.objects.filter(accession__in=cancelled).exists()
-    # No open order on a specimen that is not accepted: the same rule the database holds.
+    # No open order on a received specimen that is not accepted. A derived specimen follows
+    # its received ancestor and has no receipt decision of its own.
     assert (
-        not OrderedTest.objects.exclude(status="cancelled")
+        not OrderedTest.objects.filter(specimen__parent__isnull=True)
+        .exclude(status="cancelled")
         .exclude(specimen__decision__in=["accepted", "deviation"])
         .exists()
     )

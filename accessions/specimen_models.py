@@ -4,9 +4,10 @@ laboratory's list of reasons for rejecting one.
 A specimen (Specimen) is one specimen of one of the accession's animals (its Subject): its type
 (catalog.SpecimenType), the number of containers it came in, and its own collection date when it
 differs from the accession's. Its identifier is the accession number, a hyphen and its place on
-the accession (`26-000123-1`, accessions.specimen_numbering), issued under the accession's row lock
+the accession (`26-000123-1`, accessions.numbering), issued under the accession's row lock
 and never given again: a specimen is never deleted, and a rejected specimen or a cancelled
-accession keeps its identifier. Derived specimens will extend the identifier (`26-000123-1.2`).
+accession keeps its identifier. Each derived specimen extends its parent's identifier
+(`26-000123-1.2`).
 
 On receipt the laboratory records the coolant as it found it and any container problems, and
 decides the specimen: accepted; accepted with a deviation (the deviation, whether the client was
@@ -21,8 +22,9 @@ the customer consulted, and a disclaimer in the report naming the results a devi
 as reproduced in the FDA and Vet-LIRN white paper (2022). It records what the laboratory did; it
 does not make a laboratory conform.
 
-Every change goes through accessions.specimens, which audits it; the database's own rules are in
-migration 0004.
+Receipt changes go through accessions.specimens and preparations through accessions.derived.
+Both record their audit events in the saving transaction. Migrations 0004, 0006 and 0030
+enforce the database rules.
 """
 
 from django.conf import settings
@@ -58,6 +60,15 @@ class ContainerProblem(models.TextChoices):
     LEAKED = "leaked", "Leaked"
     UNLABELLED = "unlabelled", "Unlabelled"
     WRONG_TUBE = "wrong_tube", "Wrong tube"
+
+
+class DerivedKind(models.TextChoices):
+    ALIQUOT = "aliquot", "Aliquot"
+    CASSETTE = "cassette", "Tissue cassette"
+    BLOCK = "block", "Tissue block"
+    SLIDE = "slide", "Slide"
+    ISOLATE = "isolate", "Culture isolate"
+    EXTRACT = "extract", "Nucleic acid extract"
 
 
 class Decision(models.TextChoices):
@@ -143,8 +154,23 @@ class Specimen(models.Model):
         related_name="specimens",
         verbose_name="animal",
     )
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="children",
+        editable=False,
+    )
+    kind = models.CharField(
+        max_length=20, choices=DerivedKind.choices, blank=True, default="", db_default=""
+    )
+    made_on = models.DateField("Date made", null=True, blank=True)
+    is_demonstration = models.BooleanField(default=False, db_default=False, editable=False)
     sequence = models.PositiveIntegerField(
-        editable=False, help_text="The specimen's place on the accession, from 1."
+        editable=False,
+        help_text="The received specimen's place on the accession or the derived specimen's place "
+        "under its parent, from 1.",
     )
     code = models.CharField("Specimen identifier", max_length=40, unique=True, editable=False)
     specimen_type = models.ForeignKey(
@@ -154,7 +180,11 @@ class Specimen(models.Model):
         verbose_name="specimen type",
     )
     containers = models.PositiveSmallIntegerField(
-        "Containers", default=1, help_text="How many tubes, cups, jars or bags it came in."
+        "Containers",
+        default=1,
+        null=True,
+        blank=True,
+        help_text="How many tubes, cups, jars or bags it came in.",
     )
     collected_on = models.DateField(
         "Collection date",
@@ -163,7 +193,7 @@ class Specimen(models.Model):
         help_text="Kept only when it differs from the accession's collection date.",
     )
     coolant_state = models.CharField(
-        "Coolant on arrival", max_length=20, choices=CoolantState.choices
+        "Coolant on arrival", max_length=20, choices=CoolantState.choices, blank=True
     )
     container_problems = ArrayField(
         models.CharField(max_length=20, choices=ContainerProblem.choices),
@@ -172,7 +202,12 @@ class Specimen(models.Model):
         verbose_name="container problems",
     )
     decision = models.CharField(
-        max_length=20, choices=Decision.choices, default=Decision.PENDING, editable=False
+        max_length=20,
+        choices=Decision.choices,
+        default=Decision.PENDING,
+        null=True,
+        blank=True,
+        editable=False,
     )
     deviation = models.TextField(
         "Deviation",
@@ -226,8 +261,43 @@ class Specimen(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["accession", "sequence"],
+                condition=Q(parent__isnull=True),
                 name="specimen_accession_sequence",
                 violation_error_message="This specimen identifier is already taken.",
+            ),
+            models.UniqueConstraint(
+                fields=["parent", "sequence"],
+                condition=Q(parent__isnull=False),
+                name="specimen_parent_sequence",
+                violation_error_message="This derived specimen identifier is already taken.",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    parent__isnull=True,
+                    kind="",
+                    made_on__isnull=True,
+                    decision__isnull=False,
+                    containers__isnull=False,
+                )
+                | (
+                    Q(
+                        parent__isnull=False,
+                        kind__in=DerivedKind.values,
+                        made_on__isnull=False,
+                        decision__isnull=True,
+                        containers__isnull=True,
+                        coolant_state="",
+                        collected_on__isnull=True,
+                        container_problems=[],
+                        decided_at__isnull=True,
+                        decided_by__isnull=True,
+                    )
+                    & _no_deviation()
+                    & _no_rejection()
+                ),
+                name="specimen_received_or_derived",
+                violation_error_message="Give receipt details for a received specimen or a kind "
+                "and date made for a derived specimen.",
             ),
             models.CheckConstraint(condition=Q(sequence__gte=1), name="specimen_sequence_positive"),
             models.CheckConstraint(
@@ -236,7 +306,7 @@ class Specimen(models.Model):
                 violation_error_message=f"Give between 1 and {MAX_CONTAINERS} containers.",
             ),
             models.CheckConstraint(
-                condition=Q(coolant_state__in=CoolantState.values),
+                condition=Q(coolant_state__in=CoolantState.values) | Q(parent__isnull=False),
                 name="specimen_coolant_state_value",
                 violation_error_message="Choose the coolant as found from the list.",
             ),
@@ -290,13 +360,27 @@ class Specimen(models.Model):
         return self.code
 
     @property
+    def display_code(self):
+        return f"{self.code} (demonstration)" if self.is_demonstration else self.code
+
+    @property
     def collection_date(self):
-        """The day it was collected: its own date, or the accession's."""
-        return self.collected_on or self.accession.collected_on
+        """The day it was collected: its own date or the accession's. A derived specimen holds no
+        collection date: it was collected when its received specimen was (results judge its
+        numbers on that day), read through its parents, which never change."""
+        received = self
+        while received.parent_id is not None:
+            received = received.parent
+        return received.collected_on or received.accession.collected_on
 
     @property
     def is_testable(self):
-        return self.decision in TESTABLE
+        """The receipt decision permits testing, directly or through a fixed parent chain.
+
+        The database admits a child only below an eligible parent and preserves eligibility as
+        long as it has children. Accession cancellation is checked separately by the selector.
+        """
+        return self.parent_id is not None or self.decision in TESTABLE
 
     @property
     def is_pending(self):

@@ -10,12 +10,12 @@ accession, specimen, test and revision), accession, rows (results.views._rows), 
 name of the link to the comment's page, shown with can_enter), history, crumbs, subject,
 collected_on, age_days, age_text.
 {% endcomment %}
-{% block title %}Results of {{ order.test_code }} on {{ order.specimen.code }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block title %}Results of {{ order.test_code }} on {{ order.specimen.display_code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_order_status.html" with plain=True %}</li>
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
-  <li>Specimen <span class="vr-id">{{ order.specimen.code }}</span></li>
+  <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
@@ -38,7 +38,7 @@ collected_on, age_days, age_text.
       {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
       {% fact label="Age at collection" %}{% firstof age_text "Not known" %}{% endfact %}
       {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
-      {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
+      {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
       {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% endfact %}
     </dl>
   {% endpanel %}

@@ -210,15 +210,17 @@ def is_conflict(exc):
 # --- Records ------------------------------------------------------------------------------------
 
 
-def record_label(kind, record):
+def record_label(kind, record, *, shown=False):
     """How the record is named in messages and the history: the accession's number, the animal's
-    number or the specimen's identifier (never an owner's or animal's name)."""
+    number or the specimen's identifier (never an owner's or animal's name). `shown`: as a page or
+    message shows it to a person, a demonstration specimen's identifier with its label
+    (Specimen.display_code); the history keeps the identifier alone."""
     kind = RecordKind(kind)
     if kind == RecordKind.ACCESSION:
         return f"Accession {record.number}"
     if kind == RecordKind.ANIMAL:
         return f"Animal {record.number}"
-    return f"Specimen {record.code}"
+    return f"Specimen {record.display_code if shown else record.code}"
 
 
 def _locked_record(kind, record_id):
@@ -278,7 +280,11 @@ def _check_holders(system, kind, record_id, value, *, exclude=None):
     if holder.record_id == record_id:
         raise ValidationError({"value": ALREADY_HERE})
     raise ValidationError(
-        {"value": HELD_BY.format(record=record_label(kind, holder.record), label=system)}
+        {
+            "value": HELD_BY.format(
+                record=record_label(kind, holder.record, shown=True), label=system
+            )
+        }
     )
 
 

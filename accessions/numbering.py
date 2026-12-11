@@ -12,8 +12,8 @@ committed number is never given again (the database refuses lowering or deleting
 two accessions of one year with the same sequence). A cancelled accession keeps its number. A
 prefix change applies to numbers given after it.
 
-Later items extend the number here: specimens (`26-000123-1`) and report versions
-(`26-000123-R2`).
+Received specimens extend the number (`26-000123-1`), and subdivisions extend their parent
+(`26-000123-1.2`). Report versions will extend the accession number (`26-000123-R2`).
 """
 
 from django.db import connection
@@ -84,5 +84,10 @@ def take_number(received_at):
 
 def format_specimen_code(accession_number, sequence):
     """A specimen's identifier: its accession's number, a hyphen and its place on the accession
-    (`26-000123-1`). Derived specimens will add a point and their own place (`26-000123-1.2`)."""
+    (`26-000123-1`)."""
     return f"{accession_number}-{sequence}"
+
+
+def format_derived_code(parent_code, sequence):
+    """The identifier of a subdivision, using its place among this parent's children."""
+    return f"{parent_code}.{sequence}"

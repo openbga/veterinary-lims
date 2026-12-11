@@ -155,14 +155,14 @@ def test_a_technologist_rejects_the_specimen_that_waited_for_its_decision(
     sign_in(page, "demo_technologist", demo.password)
     open_accession(page, accession)
     _panel, rows = panel_rows(page)
-    row = rows.filter(has_text=waiting.code)
+    row = rows.filter(has_text=waiting.display_code)
     expect(row).to_contain_text("Not decided yet")
-    row.get_by_role("link", name=waiting.code, exact=True).click()
+    row.get_by_role("link", name=waiting.display_code, exact=True).click()
     expect(page.get_by_text("This specimen takes no tests until it is accepted.")).to_be_visible()
     dialog = open_form(
         page,
         page.get_by_role("link", name="Record decision", exact=True),
-        f"Decide {waiting.code}",
+        f"Decide {waiting.display_code}",
     )
     # Not decided yet is not a choice here.
     expect(dialog.get_by_label("Not decided yet", exact=True)).to_have_count(0)
@@ -174,7 +174,7 @@ def test_a_technologist_rejects_the_specimen_that_waited_for_its_decision(
     expect(dialog).to_be_hidden()
 
     expect(page).to_have_url(re.compile(rf"/accessions/specimens/{waiting.pk}/$"))
-    expect(page.get_by_text(f"{waiting.code}: Rejected.")).to_be_visible()
+    expect(page.get_by_text(f"{waiting.display_code}: Rejected.")).to_be_visible()
     expect(page.get_by_text("This specimen takes no tests.")).to_be_visible()
     decision = page.get_by_role("region", name="Receipt decision", exact=True)
     expect(decision).to_contain_text("Rejected")
@@ -204,11 +204,11 @@ def test_client_services_corrects_a_specimen_and_the_history_keeps_the_reason(
     assert serum.containers == 1
     sign_in(page, "demo_client_services", demo.password)
     page.goto(f"/accessions/specimens/{serum.pk}/")
-    expect(page.get_by_role("heading", level=1, name=serum.code)).to_be_visible()
+    expect(page.get_by_role("heading", level=1, name=serum.display_code)).to_be_visible()
     dialog = open_form(
         page,
         page.get_by_role("link", name="Correct specimen", exact=True),
-        f"Correct {serum.code}",
+        f"Correct {serum.display_code}",
     )
     # An unchanged specimen is not saved, and a correction needs its reason.
     field(dialog, "Reason for correction").fill(REASON)
@@ -307,7 +307,9 @@ def test_a_supervisor_adds_a_rejection_reason_and_retires_another(page: Page, de
     from accessions.specimen_models import Decision
 
     waiting = specimen_on(accession_named("EXP-MAPLE-1"), "PLASMA-CIT", Decision.PENDING)
-    dialog = open_at(page, f"/accessions/specimens/{waiting.pk}/decide/", f"Decide {waiting.code}")
+    dialog = open_at(
+        page, f"/accessions/specimens/{waiting.pk}/decide/", f"Decide {waiting.display_code}"
+    )
     decide(dialog, "Rejected")
     options = (
         native_select(field(dialog, "Reason for rejecting")).locator("option").all_text_contents()
@@ -328,7 +330,7 @@ def test_each_role_sees_only_the_specimen_actions_it_may_use(page: Page, demo):
     open_accession(page, accession)
     expect(page.get_by_role("link", name="Add specimen", exact=True)).to_have_count(1)
     page.goto(f"/accessions/specimens/{accepted.pk}/")
-    expect(page.get_by_role("heading", level=1, name=accepted.code)).to_be_visible()
+    expect(page.get_by_role("heading", level=1, name=accepted.display_code)).to_be_visible()
     expect(page.get_by_role("link", name="Correct specimen", exact=True)).to_have_count(0)
     expect(page.get_by_role("link", name="Record decision", exact=True)).to_have_count(0)
     assert page.goto(f"/accessions/specimens/{accepted.pk}/correct/").status == 403

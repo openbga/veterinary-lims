@@ -28,11 +28,13 @@ def test_the_seed_records_specimens_of_every_decision(seeded):
     assert set(RejectionReason.objects.values_list("code", flat=True)) == {
         code for code, _label in DEMO_REJECTION_REASONS
     }
-    decisions = set(Specimen.objects.values_list("decision", flat=True))
+    received = Specimen.objects.filter(parent__isnull=True)
+    decisions = set(received.values_list("decision", flat=True))
     assert decisions == set(Decision.values)
     assert Specimen.objects.values("specimen_type").distinct().count() >= 5
-    for specimen in Specimen.objects.select_related("accession"):
+    for specimen in received.select_related("accession"):
         assert specimen.code == f"{specimen.accession.number}-{specimen.sequence}"
+        assert specimen.is_demonstration
         assert not specimen.accession.is_cancelled
     rejected = Specimen.objects.get(decision=Decision.REJECTED)
     assert rejected_specimens(rejected.accession_id).get().rejection_reason.code == "LEAKED"

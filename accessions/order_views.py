@@ -163,7 +163,7 @@ def _order_history(order):
             priority = Priority(after["priority"]).label if after.get("priority") else ""
             detail = (
                 f"{after.get('test_name')} ({after.get('test_code')}), revision "
-                f"{after.get('test_revision')}, on {after.get('specimen')}: {priority}."
+                f"{after.get('test_revision')}, on {order.specimen.display_code}: {priority}."
             )
             if after.get("outside_rule"):
                 detail += f" Outside the catalog's rule: {after.get('outside_reason')}"
@@ -209,7 +209,7 @@ def order_add(request, pk):
             )
             if orders is not None:
                 codes = ", ".join(order.test_code for order in orders)
-                messages.success(request, f"Ordered on {specimen.code}: {codes}.")
+                messages.success(request, f"Ordered on {specimen.display_code}: {codes}.")
                 return redirect("accessions:detail", pk=specimen.accession_id)
     # What the page shows and what its claim vouches for come from this one reading (rule 30),
     # and recovered typing is taken in it (accounts.kept).
@@ -230,7 +230,7 @@ def order_add(request, pk):
             request,
             "accessions/order_form.html",
             {
-                "page_title": f"Order tests on {specimen.code}",
+                "page_title": f"Order tests on {specimen.display_code}",
                 "submit_label": "Order tests",
                 "form": form,
                 "accession": accession,
@@ -240,7 +240,7 @@ def order_add(request, pk):
                 "crumbs": [
                     ("Accessions", reverse("accessions:list")),
                     (accession.number, _accession_url(accession)),
-                    (specimen.code, specimen_url),
+                    (specimen.display_code, specimen_url),
                     ("Order tests", None),
                 ],
                 "cancel_url": specimen_url,
@@ -263,7 +263,7 @@ def order_detail(request, pk):
         accession = order.accession
         held = roles["user_roles"]
         context = {
-            "page_title": f"{order.test_name} on {order.specimen.code}",
+            "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
             "components": entry.components,
             "accession": accession,
@@ -274,7 +274,7 @@ def order_detail(request, pk):
                 ("Accessions", reverse("accessions:list")),
                 (accession.number, _accession_url(accession)),
                 (
-                    order.specimen.code,
+                    order.specimen.display_code,
                     reverse("accessions:specimen-detail", kwargs={"pk": order.specimen_id}),
                 ),
                 (order.test_code, None),
@@ -314,7 +314,9 @@ def order_cancel(request, pk):
             reason=form.cleaned_data["reason"],
         )
         if done is not None:
-            messages.success(request, f"{done.test_code} on {done.specimen.code} cancelled.")
+            messages.success(
+                request, f"{done.test_code} on {done.specimen.display_code} cancelled."
+            )
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, OrderedTest, order.pk, ORDER_CHANGED)
@@ -322,7 +324,7 @@ def order_cancel(request, pk):
         request,
         "accessions/order_cancel_form.html",
         {
-            "page_title": f"Cancel {order.test_code} on {order.specimen.code}",
+            "page_title": f"Cancel {order.test_code} on {order.specimen.display_code}",
             "submit_label": "Cancel order",
             "form": form,
             "order": order,
@@ -356,7 +358,7 @@ WORKLIST_COLUMNS = {
     "queue": "queue",
     "accession": "accession__number",
     "received": "accession__received_at",
-    "specimen": "specimen__code",
+    "specimen": "specimen_order",
     "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }

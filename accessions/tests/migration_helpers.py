@@ -59,3 +59,27 @@ def subject_at_specimen_schema(actor, animal):
         sex=animal.sex,
         birth_date=animal.birth_date,
     )
+
+
+def specimen_at_specimen_schema(actor, subject, specimen_type):
+    """Record a pending specimen on the subject using only the predecessor's columns (today's
+    specimen service also writes the derived specimens item's columns, which 0004 lacks)."""
+    apps = (
+        MigrationExecutor(connection)
+        .loader.project_state([("accessions", "0004_specimen_database_rules")])
+        .apps
+    )
+    number = (
+        apps.get_model("accessions", "Accession")
+        .objects.values_list("number", flat=True)
+        .get(pk=subject.accession_id)
+    )
+    return apps.get_model("accessions", "Specimen").objects.create(
+        accession_id=subject.accession_id,
+        subject_id=subject.pk,
+        specimen_type_id=specimen_type.pk,
+        created_by_id=actor.pk,
+        sequence=1,
+        code=f"{number}-1",
+        coolant_state="cold",
+    )

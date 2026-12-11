@@ -24,7 +24,7 @@
       <td><div>{% if order.due_day %}{{ order.due_day|date:"Y-m-d" }} {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}No due date{% endif %}</div></td>
       <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
       <td>{{ order.test.section.name }}</td>
-      <td class="vr-id">{{ order.specimen.code }}</td>
+      <td class="vr-id">{{ order.specimen.display_code }}</td>
       <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
       <td>{% if order.target_days is not None %}{{ order.target_days }} business day{{ order.target_days|pluralize }}{% else %}No target{% endif %}{% if order.is_demo_target %} · Demonstration value{% endif %}</td>
     </tr>{% endfor %}</tbody>

@@ -64,7 +64,7 @@
     {
       "title": "Specimens table",
       "paragraphs": [
-        "The table lists every specimen of the accession in its order. Each specimen is a row with a checkbox, so you choose which labels to print. A row that takes no label has a disabled checkbox and says why."
+        "The table lists every specimen of the accession in print order: each received specimen, then the specimens made from it, in their numbers' order (26-000123-1.10 after 26-000123-1.9). Labels print in the same order. Each specimen is a row with a checkbox, so you choose which labels to print. A row that takes no label has a disabled checkbox and says why."
       ],
       "items": [
         {
@@ -73,7 +73,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The specimen identifier, for example 26-000123-1. Selecting it ticks or clears the row's checkbox."
+          "description": "The specimen identifier, for example 26-000123-1, or 26-000123-1.2 for a specimen made from it, with (demonstration) after a demonstration specimen's identifier; the label itself carries the identifier alone. Selecting it ticks or clears the row's checkbox."
         },
         {
           "label": "On the label",

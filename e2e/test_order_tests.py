@@ -71,8 +71,8 @@ def test_client_services_orders_a_stat_test_and_it_leads_the_worklist(page: Page
     expect(rows).to_have_count(placed)
     dialog = open_form(
         page,
-        panel.get_by_role("link", name=f"Order tests on {serum.code}", exact=True),
-        f"Order tests on {serum.code}",
+        panel.get_by_role("link", name=f"Order tests on {serum.display_code}", exact=True),
+        f"Order tests on {serum.display_code}",
     )
     fits(page, view)
     # A test already ordered on the specimen is not offered again; one the catalog offers is.
@@ -84,7 +84,7 @@ def test_client_services_orders_a_stat_test_and_it_leads_the_worklist(page: Page
     expect(dialog).to_be_hidden()
 
     expect(page).to_have_url(re.compile(rf"/accessions/{accession.pk}/"))
-    expect(page.get_by_text(f"Ordered on {serum.code}: BILE-ACIDS.")).to_be_visible()
+    expect(page.get_by_text(f"Ordered on {serum.display_code}: BILE-ACIDS.")).to_be_visible()
     panel, rows = orders_rows(page)
     expect(rows).to_have_count(placed + 1)
     row = rows.filter(has_text="BILE-ACIDS")
@@ -119,7 +119,7 @@ def test_a_technologist_orders_outside_the_rule_with_a_reason(page: Page, demo):
     sign_in(page, "demo_technologist", demo.password)
     page.goto(f"/accessions/specimens/{serum.pk}/orders/new/")
     dialog = page.locator("#vr-form-dialog")
-    expect(dialog.locator("#vr-form-title")).to_have_text(f"Order tests on {serum.code}")
+    expect(dialog.locator("#vr-form-title")).to_have_text(f"Order tests on {serum.display_code}")
     pick(field(dialog, OUTSIDE), label=BVDV)
     dialog.get_by_role("button", name="Order tests", exact=True).click()
 
@@ -133,14 +133,14 @@ def test_a_technologist_orders_outside_the_rule_with_a_reason(page: Page, demo):
     reason.fill(WHY)
     dialog.get_by_role("button", name="Order tests", exact=True).click()
     expect(dialog).to_be_hidden()
-    expect(page.get_by_text(f"Ordered on {serum.code}: BVDV-PCR.")).to_be_visible()
+    expect(page.get_by_text(f"Ordered on {serum.display_code}: BVDV-PCR.")).to_be_visible()
     _panel, rows = orders_rows(page)
     row = rows.filter(has_text="BVDV-PCR")
     expect(row).to_contain_text("Outside the catalog's rule")
     row.get_by_role("link", name="Bovine viral diarrhea virus PCR").click()
     expect(
         page.get_by_role(
-            "heading", level=1, name=f"Bovine viral diarrhea virus PCR on {serum.code}"
+            "heading", level=1, name=f"Bovine viral diarrhea virus PCR on {serum.display_code}"
         )
     ).to_be_visible()
     notice = page.get_by_role("main").get_by_text("Reason given:")
@@ -162,7 +162,7 @@ def test_a_supervisor_cancels_an_order_with_a_reason(page: Page, demo, view: Vie
 
     accession = dog_accession()
     order = OrderedTest.objects.get(accession=accession, test__code="CHEM")
-    code = order.specimen.code
+    code = order.specimen.display_code
     sign_in(page, "demo_supervisor", demo.password)
     open_accession(page, accession)
     _panel, rows = orders_rows(page)
@@ -215,7 +215,9 @@ def test_a_technologist_orders_but_is_not_offered_cancel_order(page: Page, demo)
     sign_in(page, "demo_technologist", demo.password)
     open_accession(page, accession)
     expect(
-        page.get_by_role("link", name=f"Order tests on {serum_of(accession).code}", exact=True)
+        page.get_by_role(
+            "link", name=f"Order tests on {serum_of(accession).display_code}", exact=True
+        )
     ).to_have_count(1)
     page.goto(f"/accessions/orders/{order.pk}/")
     expect(

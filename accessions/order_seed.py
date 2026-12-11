@@ -40,11 +40,10 @@ def _specimen(accession, type_code):
     )
 
 
-def _order(actor, accession, type_code, test_code, then=None, **values):
+def seed_order(actor, specimen, test_code, then=None, **values):
     """Order one example test in its own savepoint, with what `then` does to the order (cancel
     it) in the same savepoint: the order, or None when its accession, specimen or test is missing
     or the laboratory's configuration refuses either step, which leaves nothing of it behind."""
-    specimen = _specimen(accession, type_code)
     test = Test.objects.filter(code=test_code).select_related("current_revision").first()
     if specimen is None or test is None or test.current_revision is None:
         return None
@@ -99,7 +98,8 @@ def seed_orders(ctx, accessions):
         (desk, survey, "SERUM", "BVDV-PCR", {"then": withdraw}),
     ]
     placed = [
-        _order(actor, accession, *rest[:2], **rest[2]) for actor, accession, *rest in examples
+        seed_order(actor, _specimen(accession, type_code), test_code, **values)
+        for actor, accession, type_code, test_code, values in examples
     ]
     left_out = placed.count(None)
     if left_out and ctx.stdout is not None:

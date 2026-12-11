@@ -10,7 +10,8 @@ accession FOR UPDATE, then what belongs to it) and before the catalog's referenc
 2. the accession FOR UPDATE: a cancellation and a correction of the accession take it too, so
    neither runs while a specimen is recorded, decided or corrected, and two specimens of one
    accession take their places in turn;
-3. the specimen FOR UPDATE (deciding or correcting one);
+3. the specimen FOR UPDATE (deciding or correcting one); for a derivation, its parent first
+   (accessions.derived);
 4. the reference records the change names, FOR SHARE: the specimen type (catalog's step 5), then
    the rejection reason. Retiring or rewording either waits for the change, or the change reads it
    retired or reworded.
@@ -51,6 +52,7 @@ from accounts.acting import holding
 from animals.services import normalise_code
 from catalog.models import SpecimenType
 from core.audit import record_event
+from core.blank_text import is_blank
 from core.constraints import save_unique
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
@@ -155,7 +157,7 @@ def _reason(reason):
     if reason is not None and not isinstance(reason, str):
         raise ValidationError({"reason": "Write the reason as text."})
     reason = (reason or "").strip()
-    if not reason:
+    if is_blank(reason):
         raise ValidationError({"reason": "A reason is required."})
     return reason
 
@@ -545,6 +547,7 @@ def add_specimen(
     containers=1,
     collected_on=None,
     container_problems=(),
+    is_demonstration=False,
     **decision,
 ):
     """Record a specimen of one of the accession's animals (`subject`, a Subject of the accession
@@ -581,6 +584,7 @@ def add_specimen(
         _check_collection_shown(accession, details["collected_on"], collected_shown)
         subject = _subject_of(accession, details["subject"])
         specimen = Specimen(
+            is_demonstration=_flag(is_demonstration, "is_demonstration"),
             accession=accession,
             subject=subject,
             containers=details["containers"],
@@ -594,7 +598,7 @@ def add_specimen(
         _apply_decision(specimen, given, reason_shown=reason_shown)
         _decided(specimen, current)
         last = (
-            Specimen.objects.filter(accession_id=accession.pk)
+            Specimen.objects.filter(accession_id=accession.pk, parent__isnull=True)
             .order_by("-sequence")
             .values_list("sequence", flat=True)
             .first()
@@ -602,7 +606,12 @@ def add_specimen(
         specimen.sequence = (last or 0) + 1
         specimen.code = format_specimen_code(accession.number, specimen.sequence)
         save_unique(specimen)
-        record_event(actor=current, action="specimen.added", obj=specimen, after=audited(specimen))
+        record_event(
+            actor=current,
+            action="specimen.added",
+            obj=specimen,
+            after={**audited(specimen), "is_demonstration": specimen.is_demonstration},
+        )
         return specimen
 
 
@@ -628,6 +637,8 @@ def decide_specimen(
         current = _held(current, require_specimen_recorder)
         _require_read_committed()
         _accession, specimen = _locked_specimen(specimen_id, expected_revision)
+        if specimen.parent_id is not None:
+            raise ValidationError("A laboratory-made specimen has no receipt decision.")
         if not specimen.is_pending:
             raise ValidationError(ALREADY_DECIDED)
         before = audited(specimen)
@@ -677,6 +688,8 @@ def correct_specimen(
         current = _held(current, require_specimen_corrector)
         _require_read_committed()
         accession, specimen = _locked_specimen(specimen_id, expected_revision)
+        if specimen.parent_id is not None:
+            raise ValidationError("Use the derived specimen correction for this specimen.")
         if "collected_on" in details:
             _check_collection_shown(accession, details["collected_on"], collected_shown)
         before = audited(specimen)
@@ -709,6 +722,13 @@ def correct_specimen(
         )
         if _compared(specimen) == compared:
             raise ValidationError(NO_CHANGE)
+        if (
+            specimen.subject_id != before["subject"] or specimen.decision == Decision.REJECTED
+        ) and Specimen.objects.filter(parent=specimen).exists():
+            raise ValidationError(
+                "Other specimens were made from this one. It cannot be rejected or moved "
+                "to another animal."
+            )
         # The order tests item: no rejecting, retyping or moving a specimen with open orders.
         refuse_change_with_orders(
             specimen, stored_subject=before["subject"], stored_type=before["specimen_type"]
@@ -739,12 +759,30 @@ def follow_accession_correction(*, actor, accession, before, reason):
     late = (
         Specimen.objects.filter(accession_id=accession.pk, collected_on__gt=received)
         .order_by("sequence")
-        .values_list("code", "collected_on")
+        .only("code", "collected_on")
         .first()
     )
     if late is not None:
-        code, day = late
-        raise ValidationError({"received_at": RECEIPT_BEFORE_SPECIMEN.format(code=code, day=day)})
+        raise ValidationError(
+            {
+                "received_at": RECEIPT_BEFORE_SPECIMEN.format(
+                    code=late.display_code, day=late.collected_on
+                )
+            }
+        )
+    if received > laboratory_date(before.received_at):
+        earlier = (
+            Specimen.objects.filter(accession=accession, made_on__lt=received)
+            .order_by("made_on", "pk")
+            .first()
+        )
+        if earlier is not None:
+            raise ValidationError(
+                {
+                    "received_at": f"{earlier.display_code} was made on {earlier.made_on}, "
+                    "before this day of receipt. Correct the date first."
+                }
+            )
     if accession.collected_on == before.collected_on:
         return
     equal = list(

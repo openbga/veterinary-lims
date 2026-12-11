@@ -39,6 +39,8 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
                 "SEED_APPS",
                 tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
             )
+            # Ruled (26): nor the derived specimens item's preparations and their order.
+            previous.setattr("accessions.seed.seed_derived_specimens", lambda *_: None)
             call_command("seed_demo", verbosity=0, stdout=StringIO())
         assert demo.is_sealed(Lab.objects.get())
         assert OrderedTest.objects.count() == 7
