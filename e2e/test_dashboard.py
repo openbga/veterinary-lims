@@ -161,10 +161,12 @@ def test_a_person_with_several_roles_switches_dashboards_and_the_choice_is_kept(
             "Billing",
         ]
     )
-    # The first role they hold, with no figures yet; the other panels show on every dashboard.
+    # The first role they hold: the Administrator dashboard, with the turnaround panel and no
+    # Recently added organizations.
     expect(tabs.get_by_role("link", name="Administrator")).to_have_attribute("aria-current", "page")
-    expect(page.locator(".vr-queue-link")).to_have_count(0)
-    expect(page.get_by_role("region", name="Recently added organizations")).to_be_visible()
+    expect(panel_of(page, "Needs you now")).to_contain_text("Email notices that failed")
+    expect(panel_of(page, "At risk")).to_contain_text("Scheduler")
+    expect(page.get_by_role("region", name="Recently added organizations")).to_have_count(0)
     expect(page.get_by_role("region", name="Turnaround by section")).to_be_visible()
     fits(page, view)
 
@@ -259,4 +261,37 @@ def test_the_bench_dashboard_rows_open_the_worklists_they_count(page: Page, demo
     if folded.count():
         folded.click()
         expect(page.get_by_role("heading", level=1, name="Worklists")).to_be_visible()
+    assert page.console_errors == []
+
+
+def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, demo, view: View):
+    """The seed's failed notice is counted, and the Scheduled jobs page says the same; the
+    scheduler's state reads in words; Announcements showing now opens the list filtered."""
+    sign_in(page, "demo_admin", demo.password)
+    now = panel_of(page, "Needs you now")
+    expect(now).to_be_visible()
+    for label in (
+        "Scheduled jobs that failed",
+        "Email notices that failed",
+        "Announcements showing now",
+    ):
+        row = figure_row(page, label)
+        expect(row).to_be_visible()
+        assert box(row)["height"] >= 44
+    expect(panel_of(page, "At risk")).to_contain_text("Never run on this deployment")
+    fits(page, view)
+
+    failed = figure_count(page, "Email notices that failed")
+    assert failed == 1
+    figure_row(page, "Email notices that failed").click()
+    expect(page.get_by_role("heading", level=1, name="Scheduled jobs")).to_be_visible()
+    expect(page.get_by_role("main")).to_contain_text("DemonstrationFailure")
+    fits(page, view)
+
+    page.goto("/")
+    showing = figure_count(page, "Announcements showing now")
+    figure_row(page, "Announcements showing now").click()
+    expect(page).to_have_url(re.compile(r"/announcements/\?state=showing$"))
+    assert list_count(page) == showing
+    fits(page, view)
     assert page.console_errors == []
