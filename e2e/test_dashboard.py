@@ -195,7 +195,9 @@ def test_a_person_with_several_roles_switches_dashboards_and_the_choice_is_kept(
     page.goto("/?view=technologist")
     tabs = page.get_by_role("navigation", name="Dashboards")
     expect(tabs.get_by_role("link", name="Technologist")).to_have_attribute("aria-current", "page")
-    expect(page.locator(".vr-queue-link")).to_have_count(0)
+    # The bench dashboard: its section rows, and no Turnaround by section panel.
+    expect(panel_of(page, "Needs you now")).to_contain_text("Specimens not decided yet")
+    expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
     page.goto("/")
     expect(
         page.get_by_role("navigation", name="Dashboards").get_by_role("link", name="Technologist")
@@ -204,7 +206,8 @@ def test_a_person_with_several_roles_switches_dashboards_and_the_choice_is_kept(
 
 
 def test_a_role_with_no_figures_sees_the_directory_and_no_add_button(page: Page, demo, view: View):
-    sign_in(page, "demo_technologist", demo.password)
+    # Billing's own dashboard is not built yet (the Technologist's is: see the bench journey).
+    sign_in(page, "demo_billing", demo.password)
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
     expect(page.get_by_role("region", name="Recently added organizations")).to_be_visible()
     for group in GROUPS:
@@ -214,4 +217,46 @@ def test_a_role_with_no_figures_sees_the_directory_and_no_add_button(page: Page,
     expect(page.get_by_role("link", name="New organization")).to_have_count(0)
     expect(page.get_by_role("navigation", name="Dashboards")).to_have_count(0)
     fits(page, view)
+    assert page.console_errors == []
+
+
+def test_the_bench_dashboard_rows_open_the_worklists_they_count(page: Page, demo, view: View):
+    """A technologist's section rows: STAT first, each count and part opening its list with the
+    same number, the sections with nothing open folded into one line; no turnaround panel and no
+    Recently added organizations."""
+    sign_in(page, "demo_technologist", demo.password)
+    now = panel_of(page, "Needs you now")
+    expect(now).to_be_visible()
+    expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
+    expect(page.get_by_role("region", name="Recently added organizations")).to_have_count(0)
+    rows = now.locator('.vr-figure[data-figure^="section-"]')
+    assert rows.count() >= 2, "the seed gives open orders to at least two sections"
+    first = rows.first.locator(".vr-queue-link")
+    expect(rows.first.get_by_role("link", name=re.compile(r", STAT: [1-9]\d*$"))).to_have_count(1)
+    for index in range(rows.count()):
+        row = rows.nth(index).locator(".vr-queue-link")
+        assert box(row)["height"] >= 44
+    fits(page, view)
+
+    label = first.locator("strong").inner_text()
+    expected = number(first.locator(".vr-queue-count").inner_text())
+    first.click()
+    expect(page.get_by_role("heading", level=1, name=f"{label} worklist")).to_be_visible()
+    assert list_count(page) == expected
+    fits(page, view)
+
+    for part in ("STAT", "Overdue", "Due today"):
+        page.goto("/")
+        link = page.get_by_role("link", name=re.compile(rf"^{re.escape(label)}, {part}: \d+$"))
+        expect(link).to_have_count(1)
+        expected = number(link.get_attribute("aria-label").rsplit(":", 1)[1])
+        link.click()
+        assert list_count(page) == expected, part
+        fits(page, view)
+
+    page.goto("/")
+    folded = page.locator('.vr-figure[data-figure="accessions.sections.folded"] .vr-queue-link')
+    if folded.count():
+        folded.click()
+        expect(page.get_by_role("heading", level=1, name="Worklists")).to_be_visible()
     assert page.console_errors == []
