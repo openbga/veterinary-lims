@@ -97,7 +97,7 @@ def narrow_deviations(params, *, wording, app):
     The same narrowing registered again is the same registration."""
     key = (tuple(sorted(params.items())), wording)  # each narrowing once, all of them applied
     for (known, known_wording), owner in DEVIATION_FILTERS.registered():
-        if owner == app and known != key[0] and set(dict(known)) & set(params):
+        if owner == app and (known, known_wording) != key and set(dict(known)) & set(params):
             raise ValueError(
                 f"{app} already narrows Deviations without client consultation by "
                 f"{', '.join(sorted(set(dict(known)) & set(params)))} ({known_wording}); "

@@ -14,6 +14,12 @@ hashed, so a reader may be any callable.
 from django.apps import apps
 
 
+def installed(app):
+    """Whether the app named `app` is installed, named by its module ("django.contrib.admin") or
+    its label ("admin"): a registration names its app once, either way."""
+    return apps.is_installed(app) or app in apps.app_configs
+
+
 def _same(one, other):
     return one is other or one == other
 
@@ -39,7 +45,7 @@ class Registry:
         registrations under it, the keys in the order first registered."""
         chosen = []
         for key, app, value in self._entries.values():
-            if not apps.is_installed(app):
+            if not installed(app):
                 continue
             for index, (known, _value) in enumerate(chosen):
                 if _same(known, key):

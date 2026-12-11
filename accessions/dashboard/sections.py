@@ -15,15 +15,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from django.apps import apps
 from django.db.models import Count, Max, Min, Q
 from django.urls import reverse
 
 from catalog.models import Section
+from core.concurrency import one_reading
 
 from ..models import Priority
 from ..order_selectors import open_orders
-from ..registry import Registry
+from ..registry import Registry, installed
 
 
 @dataclass(frozen=True)
@@ -101,7 +101,10 @@ def section_rows(user, today, sections=None, extra_parts=()):
     parts = [STAT_PART, *extra_parts]
     notes = []
     # Decided when the page is counted: a provider of an app switched off adds nothing.
-    providers = [p for p in SECTION_ROW_PROVIDERS if p.app in apps.app_configs]
+    providers = []
+    for provider in SECTION_ROW_PROVIDERS:  # each provider once, while its app is installed
+        if installed(provider.app) and not any(provider is known for known in providers):
+            providers.append(provider)
     for provider in providers:
         rows = provider.prepare(rows, today)
         parts.extend(provider.parts)
@@ -196,9 +199,16 @@ def led_section_rows(user, today):
     the part ordered outside the catalog's rule. A person who leads no section that has a row
     to show (none led, or only retired ones with nothing open) is treated as leading none: every
     section is shown, and the rows say so (verification of round 1, V1)."""
-    # One reading (rule 30): the sections led now, as ids, and every section's rows counted once;
-    # the led view is that reading's subset, so a lead handed over while the page is counted
-    # changes neither the rows nor the sentence alone.
+    # One reading (rule 30): the sections led and every section's rows, their parts and the
+    # sentence are read inside one snapshot (core.concurrency.one_reading: REPEATABLE READ when
+    # the page is not in a transaction already), so what is shown is always one committed state,
+    # however many changes commit between its statements (the train check). The page's one write,
+    # the dashboard choice, is made after the page is built, outside it (core.views).
+    with one_reading():
+        return _led_rows(user, today)
+
+
+def _led_rows(user, today):
     led = set(Section.objects.filter(lead_id=user.pk).values_list("pk", flat=True))
     everything = section_rows(user, today, extra_parts=(OUTSIDE_PART,))
     mine = [pk for pk in everything["sections"] if pk in led]
