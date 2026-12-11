@@ -12,6 +12,9 @@
   oldest time from one aggregate query: the dashboard's Reviewed, not yet released, equal to the
   Accessions list filtered with report=unreleased (unreleased_url).
 - with_final(queryset) / without_final(queryset): accessions with or without a final version.
+- register_list_filter() / register_specimen_filter(): the Accessions list's filter Report
+  (Reviewed, not yet released) and the Specimens list's filter Final report (on an accession
+  with a final version or without one), which the dashboard figures open (reports.dashboard).
 - reported_status(accession): Preliminary or Final, the status released versions give the
   accession (None before the first), which accessions.orders.follow_orders asks.
 
@@ -260,4 +263,43 @@ def register_list_filter():
             help_text="Reviewed, not yet released: a reviewed test no released version reports.",
         ),
         _apply,
+    )
+
+
+FINAL_FILTER = "final_report"
+WITHOUT_FINAL = "no"
+WITH_FINAL = "yes"
+
+
+def _apply_final(queryset, value):
+    """`queryset` of specimens narrowed to those on an accession with a final version (yes) or
+    without one (no)."""
+    final = Exists(
+        ReportVersion.objects.filter(accession_id=OuterRef("accession_id"), kind=Kind.FINAL)
+    )
+    if value == WITH_FINAL:
+        return queryset.filter(final)
+    if value == WITHOUT_FINAL:
+        return queryset.exclude(final)
+    return queryset
+
+
+def register_specimen_filter():
+    """Add the filter Final report to the Specimens list (accessions.specimen_list.
+    register_list_filter)."""
+    from accessions.specimen_list import register_list_filter as register
+
+    register(
+        FINAL_FILTER,
+        forms.ChoiceField(
+            required=False,
+            choices=[
+                ("", "Released or not"),
+                (WITHOUT_FINAL, "No final report"),
+                (WITH_FINAL, "Final report released"),
+            ],
+            label="Final report",
+            help_text="Whether the accession has a final report version released.",
+        ),
+        _apply_final,
     )

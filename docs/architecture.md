@@ -1112,6 +1112,7 @@ it and that the review moved it to a later revision, refuse an order becoming re
 through such a review, and lock a reviewed order: neither its row nor its results, their revisions
 or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
 while a review, a completion or their history exists.
+
 ## Reports
 
 A report version (`reports.models.ReportVersion`) is one release of an accession's report by a
@@ -1119,9 +1120,12 @@ holder of Can review and release results, numbered `<accession number>-R<n>` fro
 It keeps the frozen copy of what it reports as canonical JSON (`content`, built by
 `reports.content.read_accession`: the laboratory's name and address, the accession, submitter and
 owner, the collection premises as `accessions.selectors.collection_premises` gives them, the
-animals as the accession copied them, the specimens with their decisions, and each order reviewed
-(its lines, comment and reviewer), pending or cancelled; values of an order not reviewed are never
-copied), the release's details (`release`: number, kind, time, releaser's name and the versions it
+animals as the accession copied them, the specimens as
+`accessions.specimen_selectors.specimens_with_lineage` lists them with their decisions (a derived
+specimen under its parent, with what it is, what it was made from, the day it was made and its
+received specimen's deviation statement), and each order reviewed (its lines, comment and
+reviewer), pending or cancelled, with the panel it was ordered from as the order shows it; values
+of an order not reviewed are never copied), the release's details (`release`: number, kind, time, releaser's name and the versions it
 replaces with their kinds), the PDF drawn from both (`reports.pdf`, nothing fetched from outside;
 the report number and page number on every page and an end of report) and the SHA-256 of the copy
 and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
@@ -1130,6 +1134,18 @@ and of the PDF. `ReportedOrder` records how the version reports each of the acce
 counts against. Each download of a version's PDF is served by
 `attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
 record), never for a HEAD or a refusal.
+
+`reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
+and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
+review is; counted over the Accessions list's rows (`accessions.views.ACCESSION_LIST`) at
+`?report=unreleased`, its oldest the earliest unreported accepting review
+(`oldest_unreleased_review`). It narrows the accessions app's Deviations without client
+consultation to accessions with no final version by a registered refinement, not the frame: the
+reports app registers the Specimens list's filter Final report
+(`accessions.specimen_list.register_list_filter`, applied in that list's refine, as
+`accessions.forms.register_list_filter` is on the Accessions list) and adds `final_report=no` to
+the figure's filters through `accessions.dashboard.narrow_deviations`, so the figure's link and
+count carry it and the accessions app imports nothing of reports.
 
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,

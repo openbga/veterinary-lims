@@ -6,7 +6,9 @@ parent. The list's rows and filters are SPECIMEN_LIST, which the receipt figures
 count (accessions.dashboard), so a figure's count is the number of rows its link shows.
 
 Dates are the laboratory's days (accessions.days): received is the accession's time of receipt,
-which every specimen on it shares; decided is when the current decision was made.
+which every specimen on it shares; decided is when the current decision was made. Later apps add
+filters of their own (register_list_filter), as on the Accessions list (accessions.forms), so this
+app imports none of them.
 """
 
 from django import forms
@@ -74,6 +76,17 @@ class SpecimenFilter(SearchFilter):
     decided_to = forms.DateField(required=False, label="Decided to", widget=DATE)
 
 
+# Filters later apps add to the list (register_list_filter): {name: (form field, apply)}.
+LIST_FILTERS = {}
+
+
+def register_list_filter(name, field, apply):
+    """Add the filter `name` to the Specimens list (once; registering it again replaces it):
+    `field` is its form field and `apply(queryset, value)` narrows the specimens to a value."""
+    LIST_FILTERS[name] = (field, apply)
+    SpecimenFilter.base_fields[name] = field
+
+
 def search_specimens(queryset, text):
     """Specimens of `queryset` whose identifier or accession number contains `text`, ignoring
     capitals, or whose animal the Animals list's search finds (name, number or identifier)."""
@@ -108,6 +121,9 @@ def _refine(queryset, cleaned):
     queryset = within_days(
         queryset, "decided_at", cleaned.get("decided_from"), cleaned.get("decided_to")
     )
+    for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add
+        if cleaned.get(name):
+            queryset = apply(queryset, cleaned[name])
     return search_specimens(queryset, cleaned.get("q"))
 
 
@@ -137,5 +153,6 @@ def specimen_list(request):
             "received_to",
             "decided_from",
             "decided_to",
+            *LIST_FILTERS,
         ),
     )

@@ -1,0 +1,43 @@
+"""Release reports' figure on the staff dashboards (core.dashboards), and its narrowing of an
+earlier one.
+
+- Reviewed, not yet released: accessions that are not cancelled with a reviewed order that no
+  released version reports, with the oldest of those orders' accepting reviews, opening the
+  Accessions list with its filter Report (reports.selectors.register_list_filter); needing the
+  person now on every dashboard of a holder of Can review and release results, as Waiting for
+  your review (results.dashboard), whatever the role.
+- Deviations without client consultation (accessions.dashboard) counts, from this item on, only
+  specimens on accessions with no final version: narrowed with the Specimens list's filter Final
+  report, which this app registers on the list (reports.selectors.register_specimen_filter),
+  through accessions.dashboard.narrow_deviations. The accessions app imports nothing of this one.
+"""
+
+from accessions.dashboard import narrow_deviations
+from accessions.views import ACCESSION_LIST
+from core.dashboards import Figure, register
+from results.permissions import REVIEW_CAPABILITY
+
+from .selectors import FINAL_FILTER, LIST_FILTER, UNRELEASED, WITHOUT_FINAL
+
+narrow_deviations({FINAL_FILTER: WITHOUT_FINAL})
+
+register(
+    Figure(
+        key="reports.unreleased",
+        label="Reviewed, not yet released",
+        definition="Accessions that are not cancelled with a reviewed test that no released "
+        "report version reports, the longest waiting since its review first.",
+        group="now",
+        capability=REVIEW_CAPABILITY,
+        url="accessions:list",
+        query=ACCESSION_LIST,
+        params={LIST_FILTER: UNRELEASED},
+        oldest="oldest_unreleased_review",
+        oldest_label="Oldest review",
+        icon="file-earmark-text",
+        unit="accession",
+        tone="info",
+        status="Ready to release",
+        order=125,
+    )
+)

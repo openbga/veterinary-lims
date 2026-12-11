@@ -10,6 +10,11 @@ figures show what is recorded; they do not make a laboratory meet either text.
 
 The demonstration records that give each figure a count are this package's seed
 (accessions.dashboard.seed, in core.seeding.SEED_APPS).
+
+A later app narrows Deviations without client consultation with a Specimens list filter it
+registered (accessions.specimen_list.register_list_filter) through narrow_deviations: the figure's
+link and count then carry that filter too, and this app imports nothing of the later one. The
+release reports item narrows it to accessions with no final report version.
 """
 
 from datetime import timedelta
@@ -71,17 +76,32 @@ register(
     )
 )
 
+# The Specimens list filters later apps narrow Deviations without client consultation with
+# (narrow_deviations): {name: value}.
+DEVIATION_FILTERS = {}
+
+
+def narrow_deviations(params):
+    """Count Deviations without client consultation, and link to its list, with these Specimens
+    list filters too: a later app's, which it registered on the list (register_list_filter)."""
+    DEVIATION_FILTERS.update(params)
+
+
+def _deviations(today):
+    return {"decision": "deviation", "consulted": "no", **NOT_CANCELLED, **DEVIATION_FILTERS}
+
+
 register(
     Figure(
         key="accessions.deviation_unconsulted",
         label="Deviations without client consultation",
-        definition="Specimens accepted with a deviation, on accessions that are not cancelled, "
-        "where the client is not recorded as consulted.",
+        definition="Specimens accepted with a deviation, on accessions that are not cancelled and "
+        "have no final report, where the client is not recorded as consulted.",
         group="risk",
         roles=("client_services",),
         url="accessions:specimen-list",
         query=SPECIMEN_LIST,
-        params={"decision": "deviation", "consulted": "no", **NOT_CANCELLED},
+        params=_deviations,
         oldest="decided_at",
         icon="exclamation-triangle",
         unit="specimen",

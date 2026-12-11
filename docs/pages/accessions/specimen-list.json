@@ -68,7 +68,7 @@
         },
         {
           "label": "More filters",
-          "description": "Opens Client consulted, Reason for rejecting, Received from, Received to, Decided from and Decided to. The panel opens by itself when one of them is set or is invalid."
+          "description": "Opens Client consulted, Reason for rejecting, Received from, Received to, Decided from, Decided to and Final report. The panel opens by itself when one of them is set or is invalid."
         },
         {
           "label": "Client consulted",
@@ -85,6 +85,10 @@
         {
           "label": "Decided from / Decided to",
           "description": "Keep specimens whose current decision was made on or after, and on or before, the day given, in the laboratory's days. A specimen not decided yet has no decision time and is left out when either date is set. Decided to before Decided from is refused with End date must be on or after the start date."
+        },
+        {
+          "label": "Final report",
+          "description": "Released or not (both), No final report, or Final report released: whether the specimen's accession has a final report version released. The dashboard's Deviations without client consultation opens the list with No final report. Another value is refused and shows no rows."
         }
       ]
     },
@@ -168,6 +172,7 @@
     "accessions/templates/accessions/specimen_list.html",
     "accessions/templates/accessions/_decision.html",
     "animals/selectors.py",
-    "core/lists.py"
+    "core/lists.py",
+    "reports/selectors.py"
   ]
 }

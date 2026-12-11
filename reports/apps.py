@@ -11,5 +11,8 @@ class ReportsConfig(AppConfig):
         from . import selectors
 
         selectors.register_list_filter()
+        # The Specimens list's filter Final report (accessions.specimen_list.LIST_FILTERS), which
+        # narrows Deviations without client consultation (reports.dashboard).
+        selectors.register_specimen_filter()
         # The accession's status once a version is released (accessions.orders.REPORTED_STATUS).
         selectors.register_reported_status()
