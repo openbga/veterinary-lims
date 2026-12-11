@@ -133,3 +133,19 @@ def test_specimens_not_decided_since_before_today_at_risk(
     assert listed(client, before["url"]) == 1
     assert "accessions.deviation_unconsulted" in figures
     assert figures["accessions.deviation_unconsulted"]["group"] == "risk"
+
+
+def test_two_sections_of_one_name_read_apart(client, make_user, work, serology, clinpath):
+    """A retired section and its replacement can share a name: each row's code is part of every
+    accessible name of the row (review round 2, F7), so no two links read the same."""
+    # Active names are unique (section_active_name); retired ones may repeat.
+    Section.objects.filter(pk__in=[clinpath.pk, serology.pk]).update(is_active=False)
+    Section.objects.filter(pk=clinpath.pk).update(name=serology.name)
+    client.force_login(make_user("sup-same-name", "supervisor"))
+    response = client.get(reverse("dashboard"))
+    shown = rows(response)["rows"]
+    assert sorted(row["label"] for row in shown) == ["Serology (retired)", "Serology (retired)"]
+    assert sorted(row["code"] for row in shown) == sorted([clinpath.code, serology.code])
+    html = response.content.decode()
+    assert html.count(f'aria-label="Serology (retired) ({clinpath.code}), STAT: ') == 1
+    assert html.count(f'aria-label="Serology (retired) ({serology.code}), STAT: ') == 1
