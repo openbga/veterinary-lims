@@ -77,6 +77,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Bench dashboard for technologists | The Technologist dashboard, which a Pathologist also sees. Each section with open orders has a row. It counts the orders as its worklist does, with the oldest order's days since receipt. Its STAT, overdue and due-today parts each open their list. Rows with STAT orders come first, then the oldest. A retired section keeps its row until its open orders are done. Sections with nothing open fold into one line that opens Worklists. Specimens not decided yet follows. The rows take the place of the Turnaround by section panel there |
 | Administrator dashboard | Whether the scheduled jobs and email the laboratory relies on are running. Scheduled jobs that failed, with the oldest last success, and email notices that failed, with those waiting to be retried. Both open the Scheduled jobs page, which shows the same counts. Announcements showing now open the Announcements list filtered to Showing. Under At risk, the scheduler's state in words with its time. No performance figures |
 | Independent review of results | Holders of the capability Can review and release results review complete orders. No role gives the capability; it is granted to a person or a role group. The review queue lists the orders the person may review, STAT first and then the longest waiting. The review page shows the animal, the values, flags, intervals, the comment and the history. The reviewer accepts the order, which locks its results, or returns it to the entrant with a reason. The server and the database refuse a reviewer who entered or changed any value of the order, also one who changed a value while the page was open. While an order is reviewed, what its results were judged against is not corrected. Each review records who and when. Returned results lists the orders returned to their entrants until they are complete again. Waiting for your review is on the dashboard of each holder of the capability, and Returned to you on the Technologist dashboard |
+| Release preliminary and final reports | Holders of Can review and release results release an accession's report in numbered versions (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered is not reviewed or a specimen not decided, and lists the pending tests. It is final once every order is reviewed or cancelled and every specimen accepted or rejected. Each version names the versions it replaces, and a test ordered after the final version is reported by a next version. A version is a frozen copy of what it reports and a PDF made from it, with their SHA-256 checksums, kept as released by the database too. The PDF carries the laboratory's name and address, the report number and page number on every page, the submitter, owner and animals with species, breed, sex and age, the collection premises with its numbers, the specimens with collection and receipt dates (a derived specimen under the specimen it was made from, its results with the received specimen's deviation statement), rejected specimens and deviation statements, each test with its values, units, intervals, flags, comment and the panel it came from, who reviewed and released, and a clear end of report. The accession's status follows: Preliminary, then Final. Staff read and download every version from the accession, each download an access record. Reviewed, not yet released is on the dashboards that show Waiting for your review, opening the Accessions list filtered to those accessions, and Deviations without client consultation counts only accessions with no final version. The records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1 |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -138,38 +139,6 @@ Later widens the journey in the order the research found laboratories need it:
 - **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
   since specimens are decided before a section takes them; complaints and client feedback (a
   complaint log is being explored).
-
-### Release preliminary and final reports
-
-- **Delivers:** a report for each accession, released in numbered versions (`26-000123-R1`,
-  `26-000123-R2`) by a holder of Can review and release results. Staff read and download every
-  version from the accession.
-- **Preliminary and final:** a version is preliminary while some ordered tests are not yet reviewed,
-  and lists them as pending. It is final when every order is reviewed or cancelled and every specimen
-  is accepted or rejected, and it names the preliminary versions it replaces.
-- **Frozen copy:** a version is a frozen copy of what it reports and a PDF made from it, with its
-  SHA-256 checksum. It never changes.
-- **What the PDF carries:** the laboratory's name and address; the report number and page numbers on
-  every page; the submitter, owner, and animals with species, breed, sex and age; specimens with
-  collection and receipt dates; rejected specimens and deviation statements; each test with its
-  values, units, intervals and flags; comments; who reviewed and released; the version and what it
-  replaces; the collection premises with its premises identification number and location identifier
-  as `accessions.selectors.collection_premises` gives them; and a clear end of report.
-- **Dashboard:** adds Reviewed, not yet released (accessions with a reviewed order that no released
-  version reports, with the oldest review, opening the Accessions list filtered to them) to the
-  dashboards that show Waiting for your review. From then on Deviations without client consultation
-  counts only accessions with no final version.
-- **Basis:** AAVLD Requirements, version 2018-07, §5.10.8 (interim reports uniquely identified,
-  listing tests completed and pending; the final report references the interim reports it replaces);
-  ISO/IEC 17025:2017 §7.8.2.1 (report content) and AAVLD Requirements 2021 §5.10.2.3 (unique
-  identification on each page and a clear end of report), via the FDA and Vet-LIRN white paper
-  (2022).
-- **Depends on:** Independent review of results.
-- **Port from:** OpenBGA Environmental LIMS `reporting/models.py` (`Report`, `ReportVersion`,
-  `ReportFile`) and `reporting/pdf.py` (a PDF from a frozen copy that fetches nothing from outside);
-  OpenBGA QM LIMS `reporting/models.py` (immutable versions with a checksum).
-- **Leaves out:** amendments (Amended reports); report recipients other than the submitter; a
-  machine-readable copy; images; narrative pathology sections; signatures with the password.
 
 ### Reports in the client portal
 

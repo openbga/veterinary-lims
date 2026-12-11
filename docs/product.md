@@ -79,7 +79,7 @@ implies one, and nobody holds one until it is given. A grant to a person can hav
 
 | Capability | Status | What it permits |
 | --- | --- | --- |
-| Can review and release results | Built for review; release is planned ([Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports)) | Accept or return complete orders of results others entered, and release report versions |
+| Can review and release results | Built | Accept or return complete orders of results others entered, and release report versions |
 
 Authorization by section or test, with dates and, for official tests, proficiency certification, is
 planned in [Staff authorization by section and test](roadmap.md#staff-authorization-by-section-and-test).
