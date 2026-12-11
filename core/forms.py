@@ -50,6 +50,22 @@ class Described(str):
         return label
 
 
+def describe_options(widget):
+    """Draw `widget`'s choices with the lines of their Described labels under them, each line
+    list naming the input it describes (aria-describedby), on the instance only, so that the
+    widget keeps its own type."""
+    widget.option_template_name = "django/forms/widgets/described_option.html"
+    create = widget.create_option
+
+    def create_option(name, value, label, selected, index, subindex=None, attrs=None):
+        option = create(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        if getattr(label, "lines", None) and option["attrs"].get("id"):
+            option["attrs"]["aria-describedby"] = f"{option['attrs']['id']}-lines"
+        return option
+
+    widget.create_option = create_option
+
+
 class StaffChoiceField(forms.ModelChoiceField):
     """Active laboratory accounts; a client portal account is never offered."""
 

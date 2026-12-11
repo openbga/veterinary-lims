@@ -29,7 +29,14 @@ from django.utils.crypto import salted_hmac
 
 from catalog.models import Component, Panel, Test
 from catalog.selectors import orderable_tests, panels_for_species
-from core.forms import REASON_HELP, Described, GroupedForm, SearchFilter, StyledForm
+from core.forms import (
+    REASON_HELP,
+    Described,
+    GroupedForm,
+    SearchFilter,
+    StyledForm,
+    describe_options,
+)
 from core.ids import whole_number
 
 from .models import PERSON_NOTE, Priority
@@ -322,7 +329,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         self.initial.setdefault("priority", specimen.accession.priority)
         self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
         widget = self.fields["panel"].widget
-        widget.option_template_name = "django/forms/widgets/described_option.html"
+        describe_options(widget)
         if self.is_bound:
             # A post accepts any panel: one retired or changed since the page was drawn is the
             # service's refusal.

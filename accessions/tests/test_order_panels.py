@@ -1086,12 +1086,16 @@ def restore():
     migrate()
 
 
+KEPT = "Accession records or their history exist"
+
+
 @pytest.mark.django_db(transaction=True)
-def test_reversing_is_refused_while_an_order_names_a_panel_revision(restore, cs, specimen, screen):
+def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, specimen, screen):
+    # The app's own guard, as for 0030: a way down never leaves the app part-applied.
     order_from(cs, specimen, screen)
     before = applied()
     assert before[-2:] == ["0031_order_panel", "0032_order_panel_rules"]
-    with pytest.raises(DatabaseError, match="Orders placed from a panel exist"):
+    with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
     assert applied() == before
     with pytest.raises(DatabaseError, match="manage.py migrate"):
@@ -1106,42 +1110,59 @@ def test_reversing_is_refused_while_an_order_names_a_panel_revision(restore, cs,
 def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, specimen, screen):
     for order in order_from(cs, specimen, screen):
         cancel(cs, order)
-    with pytest.raises(DatabaseError, match="Orders placed from a panel exist"):
+    with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
     assert "panel_revision_id" in columns()
 
 
 @pytest.mark.django_db(transaction=True)
-def test_the_guard_of_0031_refuses_too_when_0032_is_already_down(restore, cs, specimen, screen):
-    migrate(BEFORE_RULES)  # no order names a panel yet: 0032 goes, the column stays
+def test_the_guard_of_0031_refuses_too_when_0032_is_already_down(restore, request):
+    migrate(BEFORE_RULES)  # an empty accessions app: 0032 goes, the column stays
     assert "panel_revision_id" in columns() and not rule_present()
-    order_from(cs, specimen, screen)  # the rule is gone; the service still writes the column
+    cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
+    order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
     before = applied()
-    with pytest.raises(DatabaseError, match="Orders placed from a panel exist"):
+    with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
     assert applied() == before and "panel_revision_id" in columns()
 
 
 @pytest.mark.django_db(transaction=True)
-def test_reversing_is_allowed_and_applied_again_while_no_order_names_a_panel(
-    restore, cs, tech, specimen, add, screen, chem, titre
-):
-    (ordinary,) = place(cs, specimen, chem)
+def test_an_empty_database_reverses_both_and_applies_them_again(restore, request):
     assert "panel_revision_id" in columns() and rule_present()
     migrate(BEFORE_COLUMN)
     assert applied()[-1] == "0030_derived_specimens"
     assert "panel_revision_id" not in columns() and not rule_present()
-    assert OrderedTest.objects.filter(pk=ordinary.pk).exists()  # the ordinary order stays
 
     migrate()
     assert applied()[-2:] == ["0031_order_panel", "0032_order_panel_rules"]
     assert "panel_revision_id" in columns() and rule_present()
+    # A panel is ordered again, under the rule; an ordinary order names none.
+    cs, tech = request.getfixturevalue("cs"), request.getfixturevalue("tech")
+    specimen, screen = request.getfixturevalue("specimen"), request.getfixturevalue("screen")
+    (ordinary,) = place(cs, specimen, request.getfixturevalue("titre"))
     assert OrderedTest.objects.get(pk=ordinary.pk).panel_revision_id is None
-    # A panel is ordered again, under the rule.
-    other = add(decision="accepted")
+    other = request.getfixturevalue("add")(decision="accepted")
     orders = order_from(tech, other, screen)
     assert len(orders) == 2 and all(order.panel_revision_id for order in orders)
     refused_sql(
         "UPDATE accessions_orderedtest SET panel_revision_id = NULL WHERE id = %s",
         [orders[0].pk],
     )
+
+
+@pytest.mark.django_db
+def test_each_panel_choice_names_its_tests_and_notes_as_its_description(
+    client, cs, specimen, screen
+):
+    import re
+
+    from django.urls import reverse
+
+    client.force_login(cs)
+    page = client.get(reverse("accessions:order-panel", args=[specimen.pk])).content.decode()
+    radios = re.findall(r'<input[^>]*name="panel"[^>]*>', page)
+    assert radios
+    for radio in radios:
+        (described,) = re.findall(r'aria-describedby="([^"]+)"', radio)
+        assert f'id="{described}"' in page
