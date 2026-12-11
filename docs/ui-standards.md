@@ -35,7 +35,8 @@ and widgets so navigation, forms and tables behave consistently across the appli
   `app.css` keeps only Bootstrap's own form-control images. The drawings that are not icons are
   the brand mark (`static/img/mark.svg`), the sign-in scene (`static/img/entrance/scene-light.svg`
   and `scene-dark.svg`, built by `tools/entrance_scene/`, a CSS background by theme) and
-  the line diagram's CSS dots, rings, ticks and stubs (section 12). To add an icon, copy its `<symbol>` from the pinned
+  the line diagram's CSS dots, rings, ticks and stubs (section 12), and a data series drawn as a
+  line from the table beside it (`includes/line_chart.html`, inline SVG in app tokens). To add an icon, copy its `<symbol>` from the pinned
   `bootstrap-icons` package (`icons/<name>.svg`: its `viewBox` and inner markup, unchanged) into
   `icons.svg`, then run `tests/test_icons.py`.
 - One term per thing. The sidebar label, the page title, the breadcrumb and the button that

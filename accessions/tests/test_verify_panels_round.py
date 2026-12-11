@@ -173,6 +173,10 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0008_panel_rules",
+<<<<<<< HEAD
             "0050_report_statuses",  # Ruled (26): the release reports item's leaf
+=======
+            "0040_specimen_decided_at_index",  # the supervisor dashboard item's index (rule 26)
+>>>>>>> 0fa4e98 (fix(dashboards): 0040 refuses its reverse with the app's guard; the line chart is a registered include)
         )
     )

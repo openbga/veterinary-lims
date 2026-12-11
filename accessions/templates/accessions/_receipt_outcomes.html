@@ -44,15 +44,7 @@ from that table, or None). Every count is a link to the Specimens list showing t
   </div>
   <h4 id="outcomes-months">The last twelve whole months</h4>
   {% if data.chart %}
-  <figure class="vr-outcomes-chart">
-    <svg viewBox="0 0 {{ data.chart.width }} {{ data.chart.height }}" role="img" aria-labelledby="outcomes-chart-title">
-      <title id="outcomes-chart-title">Rejected share of specimens decided, by month, from the table below; 0% to {{ data.chart.top }}%</title>
-      <line class="vr-outcomes-axis" x1="{{ data.chart.pad }}" x2="{{ data.chart.right }}" y1="{{ data.chart.baseline }}" y2="{{ data.chart.baseline }}"></line>
-      {% for line in data.chart.lines %}<polyline class="vr-outcomes-line" points="{{ line }}"></polyline>{% endfor %}
-      {% for point in data.chart.points %}<circle class="vr-outcomes-point" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.month|date:"F Y" }}: {{ point.share }}% rejected</title></circle>{% endfor %}
-    </svg>
-    <figcaption class="vr-muted">Rejected share, 0% at the line to {{ data.chart.top }}% at the top. A gap is a month with none decided.</figcaption>
-  </figure>
+  {% include "includes/line_chart.html" with chart=data.chart title="Rejected share of specimens decided, by month, from the table below" caption="Rejected share, 0% at the line to the top value. A gap is a month with none decided." %}
   {% endif %}
   <div class="vr-table-wrap">
     <table class="table vr-table vr-table-scroll" aria-labelledby="outcomes-months">
