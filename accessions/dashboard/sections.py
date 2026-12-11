@@ -23,6 +23,7 @@ from catalog.models import Section
 
 from ..models import Priority
 from ..order_selectors import open_orders
+from ..registry import Registry
 
 
 @dataclass(frozen=True)
@@ -43,13 +44,20 @@ class SectionRowProvider:
     notes: tuple = ()
 
 
-# Registered by later apps' dashboard modules (turnaround.dashboard).
-SECTION_ROW_PROVIDERS = []
+class _Providers(Registry):
+    """The providers of installed apps, in the order registered, as a sequence."""
+
+    def __iter__(self):
+        return iter(self.values())
+
+
+# Registered by later apps' dashboard modules (turnaround.dashboard), through the accessions
+# app's Registry (accessions.registry): a provider of an app that is not installed adds nothing.
+SECTION_ROW_PROVIDERS = _Providers()
 
 
 def register_provider(provider):
-    if provider not in SECTION_ROW_PROVIDERS:
-        SECTION_ROW_PROVIDERS.append(provider)
+    SECTION_ROW_PROVIDERS.register(provider, provider, app=provider.app)
     return provider
 
 

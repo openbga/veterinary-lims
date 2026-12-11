@@ -15,7 +15,7 @@ DERIVED = ("accessions", "0030_derived_specimens")
 # Rule 26: the panels item's 0031 and 0032 follow 0030, and the release reports item's 0050 follows
 # them; the last refuses first with the app's own guard, so a refused way down leaves the app whole
 # at this leaf.
-LEAF = "0050_report_statuses"  # Ruled (26): reports
+LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
 
 
 def specimen_schema():

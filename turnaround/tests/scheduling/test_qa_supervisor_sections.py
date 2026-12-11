@@ -446,9 +446,16 @@ def test_both_risk_counts_open_the_exact_specimens_across_the_laboratory_midnigh
                 list_path,
                 {"decision": "pending", "cancelled": "no", "received_to": received_to},
             )
+            # Ruled (rule 26: release reports): that item narrows the figure to accessions with
+            # no final version, so its link carries the list's filter for that.
             assert link_query(unconsulted["url"]) == (
                 list_path,
-                {"decision": "deviation", "consulted": "no", "cancelled": "no"},
+                {
+                    "decision": "deviation",
+                    "consulted": "no",
+                    "cancelled": "no",
+                    "final_report": "no",
+                },
             )
             exact_list(client, wait, pending)
             exact_list(client, unconsulted, [current_deviation, prior_deviation])

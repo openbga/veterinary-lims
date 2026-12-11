@@ -2,7 +2,7 @@
 receipt outcomes by month (accessions.dashboard.outcomes). Only an index: no row changes.
 
 Reversing it is refused while any accessions record or its history exists (GUARD, the app's check,
-as for 0030 to 0032: the last operation, so on the reverse it runs first), so a way down never
+as for 0030 to 0050: the last operation, so on the reverse it runs first), so a way down never
 leaves the accessions app part-applied. An empty database reverses cleanly."""
 
 from django.db import migrations, models
@@ -35,7 +35,7 @@ $$;
 
 
 class Migration(migrations.Migration):
-    dependencies = [("accessions", "0032_order_panel_rules")]
+    dependencies = [("accessions", "0050_report_statuses")]
 
     operations = [
         migrations.AddIndex(

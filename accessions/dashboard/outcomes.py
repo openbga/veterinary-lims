@@ -10,7 +10,7 @@ A specimen counts in the month of its current decision (`decided_at`, which a co
 when it changes the decision), so a corrected decision counts once, in the month of the
 correction. Specimens of cancelled accessions count; derived specimens have no receipt decision
 and never count (specimen_selectors.received_specimens). A month with none decided shows no
-share. Counted on request from the indexed decision times (migration 0040), in one statement.
+share. Counted on request from the indexed decision times (migration 0051), in one statement.
 
 Every count opens the Specimens list (accessions.specimen_list) filtered to those decision dates,
 that decision and, for a reason, that reason: the list shows the same number.

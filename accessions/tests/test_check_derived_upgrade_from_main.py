@@ -33,7 +33,7 @@ MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
-LEAF = "0050_report_statuses"  # Ruled (26): reports
+LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 

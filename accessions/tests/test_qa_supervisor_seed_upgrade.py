@@ -28,7 +28,7 @@ from core.audit import record_event
 from core.models import AuditEvent
 
 BEFORE = ("accessions", "0032_order_panel_rules")
-AFTER = "0040_specimen_decided_at_index"
+AFTER = "0051_specimen_decided_at_index"  # Ruled (26): renumbered to follow release reports' 0050
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"
 

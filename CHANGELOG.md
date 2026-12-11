@@ -751,7 +751,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   <details><summary>Technical notes</summary>
 
-  Migration `accessions.0040_specimen_decided_at_index` adds an index on specimens' decision times;
+  Migration `accessions.0051_specimen_decided_at_index` adds an index on specimens' decision times;
   it changes no rows. The demonstration seed receives one more invented accession in the previous
   month and decides its specimens then. An existing demonstration shows it after its next reset.
 
