@@ -3,6 +3,7 @@ versions (the author's departure 1) are numbered, worded and kinded right.
 
 Synthetic data only, on the reports tests' fixtures."""
 
+import datetime
 import json
 
 import pytest
@@ -125,7 +126,14 @@ def test_the_accession_page_names_who_released_a_version_as_released(
     version_page = client.get(reverse("reports:version", kwargs={"pk": preliminary.pk}))
     assert "Releaser-QA" not in main(version_page)
     accession_page = client.get(reverse("accessions:detail", kwargs={"pk": accession.pk}))
-    assert "Releaser-QA" not in main(accession_page)
+    # Ruled (statuses, 00:13 UTC): the release moves the accession's status with its own audit
+    # event, which the accession's history names by its actor as the account reads now (the
+    # app's convention for every history entry); the Reports panel is where the page shows the
+    # version, and it names the releaser as released.
+    panel = main(accession_page)
+    panel = panel[panel.index('id="reports-heading"') :]
+    panel = panel[: panel.index("</section>")] if "</section>" in panel else panel
+    assert "Releaser-QA" not in panel
 
 
 def test_versions_released_in_the_same_minute_read_apart_on_the_accession_page(
@@ -135,7 +143,15 @@ def test_versions_released_in_the_same_minute_read_apart_on_the_accession_page(
     Reports panel shows released times to the minute in the zone active now."""
     first = release(releaser, accession).version
     finish(second, tech, releaser)
-    final = release(releaser, accession).version
+    # Ruled (F4): to the second, as the ruling says; the second release is pinned 5 s later so
+    # the assertion does not depend on how fast this machine runs (push.md, timing).
+    from unittest import mock
+
+    from django.utils import timezone
+
+    later = timezone.now() + datetime.timedelta(seconds=5)
+    with mock.patch("reports.services.timezone.now", return_value=later):
+        final = release(releaser, accession).version
     client.force_login(tech)
     page = client.get(reverse("accessions:detail", kwargs={"pk": accession.pk}))
     content = page.content.decode()
@@ -267,17 +283,19 @@ def test_final_then_a_test_added_pending_then_reviewed(
     r1 = release(releaser, accession).version
     assert r1.kind == "final"
     added = place(tech, specimen, titre)[0]
-    r2 = release(releaser, accession).version
-    assert (r2.number, r2.kind) == (2, "preliminary")
-    _details, text = release_text(r2)
-    assert f"This version replaces the final version {r1.code}." in text
-    assert "Antibody titre (TITRE)" in text
+    # Ruled (Q3): after a final version nothing is released until an added order is reviewed.
+    from django.core.exceptions import ValidationError
+
+    with pytest.raises(ValidationError):
+        release(releaser, accession)
+    assert ReportVersion.objects.filter(accession=accession).count() == 1
     finish(added, tech, releaser)
-    r3 = release(releaser, accession).version
-    assert (r3.number, r3.kind) == (3, "final")
-    details, text = release_text(r3)
-    assert details["replaced_kinds"] == ["final", "preliminary"]
-    assert f"This final report replaces {r1.code} (final), {r2.code} (preliminary)." in text
+    r2 = release(releaser, accession).version
+    assert (r2.number, r2.kind) == (2, "final")
+    details, text = release_text(r2)
+    assert details["replaced_kinds"] == ["final"]
+    assert f"This final report replaces the final version {r1.code}." in text
+    assert "Antibody titre (TITRE)" in text
 
 
 @pytest.mark.parametrize("change", ["client_reference", "client_renamed", "laboratory_address"])
@@ -312,7 +330,7 @@ def test_a_final_version_is_not_followed_by_another_when_no_test_was_ordered_sin
     assert ReportVersion.objects.filter(accession=accession).count() == 1
 
 
-@pytest.mark.xfail(strict=True, reason="Question Q2 of the review: rule 16 reach")
+# Ruled (Q2): held by the database when a version is written; the xfail mark is dropped.
 def test_the_release_details_name_the_account_that_released(preliminary, cs):
     """Question Q2: the release details' `released_by` (the name the PDF prints as who released
     it) is a copied value of `released_by_id`; raw SQL may write a version naming someone other

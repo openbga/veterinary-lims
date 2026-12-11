@@ -10,8 +10,8 @@ reports and each download of it. When a version is written:
   cancelled; preliminary otherwise; an accession with no specimen takes none;
 - it keeps its PDF with the PDF's SHA-256 and size (the bytes begin as a PDF), and its frozen copy
   (canonical JSON) with the copy's SHA-256; its release details (JSON) name its code, number,
-  kind and time, and the codes and kinds of every earlier version of its accession, in order, as
-  the versions it replaces;
+  kind and time, the account that released it as the report names it, and the codes and kinds of
+  every earlier version of its accession, in order, as the versions it replaces;
 - it says how many orders its accession has, and when its transaction commits it reports each of
   them exactly once (ReportedOrder): an order of its own accession, reviewed exactly when the
   order is reviewed (with the review that accepted it, the order's latest), cancelled exactly when
@@ -52,6 +52,7 @@ DECLARE
     earlier jsonb;
     earlier_kinds jsonb;
     release jsonb;
+    releaser text;
 BEGIN
     IF TG_OP <> 'INSERT' THEN
         RAISE EXCEPTION 'A released report version is kept as it was released, never changed or '
@@ -107,6 +108,10 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
     release := NEW.release::jsonb;
+    -- The releaser as the report names them: first and last names joined by a space, spaces at
+    -- either end left out, or the username (reports.content.person composes it the same way).
+    SELECT COALESCE(NULLIF(btrim(first_name || ' ' || last_name, ' '), ''), username)
+    INTO releaser FROM accounts_user WHERE id = NEW.released_by_id;
     SELECT COALESCE(jsonb_agg(code ORDER BY number), '[]'::jsonb),
         COALESCE(jsonb_agg(kind ORDER BY number), '[]'::jsonb)
     INTO earlier, earlier_kinds
@@ -118,10 +123,12 @@ BEGIN
         OR (release->>'released_at')::timestamptz IS DISTINCT FROM NEW.released_at
         OR release->'replaces' IS DISTINCT FROM earlier
         OR release->'replaced_kinds' IS DISTINCT FROM earlier_kinds
+        OR jsonb_typeof(release->'released_by') IS DISTINCT FROM 'string'
+        OR release->>'released_by' IS DISTINCT FROM releaser
     THEN
-        RAISE EXCEPTION 'A report version''s release details name its code, number, kind and '
-            'time, and every earlier version of its accession, with its kind, as the versions it '
-            'replaces.'
+        RAISE EXCEPTION 'A report version''s release details name its code, number, kind, time '
+            'and the account that released it, and every earlier version of its accession, with '
+            'its kind, as the versions it replaces.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;

@@ -97,6 +97,15 @@ def markup(text):
     return escape(printable(text)).replace("\n", "<br/>")
 
 
+def fitted(text, face, size, room):
+    """`text` cut to fit `room` points at `size` in `face`, ending with an ellipsis when cut."""
+    if fonts.width(text, face, size) <= room:
+        return text
+    while text and fonts.width(text + "…", face, size) > room:
+        text = text[:-1]
+    return text + "…"
+
+
 # --- Styles -------------------------------------------------------------------------------------
 
 
@@ -146,7 +155,11 @@ def _table(rows, widths, styles, *, header=True):
         ]
         for index, row in enumerate(rows)
     ]
-    table = Table(data, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT")
+    # A row taller than what is left of a page (a long text result, comment or statement) runs on
+    # to the next page instead of failing the layout.
+    table = Table(
+        data, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT", splitInRow=1
+    )
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 3),
@@ -432,9 +445,10 @@ def _page_canvas(content, release):
     """The canvas class for one report: each page drawn once the number of pages is known, with
     the report's head and foot."""
     regular, bold = fonts.register()
-    head_left = printable(content["laboratory"]["name"])
+    head_left = printable(content["laboratory"]["name"]).replace("\n", " ")
     head_right = printable(f"{KIND_TITLES[release['kind']]} {release['code']}")
     foot = printable(f"Report {release['code']}")
+    room = PAGE[0] - 2 * MARGIN - fonts.width(head_right, bold, 8) - 12
 
     class ReportCanvas(canvas.Canvas):
         def __init__(self, *args, **kwargs):
@@ -459,7 +473,7 @@ def _page_canvas(content, release):
             self.saveState()
             self.setFillColorRGB(0, 0, 0)
             self.setFont(regular, 8)
-            self.drawString(MARGIN, height - MARGIN / 2, head_left[:90])
+            self.drawString(MARGIN, height - MARGIN / 2, fitted(head_left, regular, 8, room))
             self.setFont(bold, 8)
             self.drawRightString(width - MARGIN, height - MARGIN / 2, head_right)
             self.setStrokeColorRGB(0.6, 0.6, 0.6)

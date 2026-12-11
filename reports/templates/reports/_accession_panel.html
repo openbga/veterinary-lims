@@ -18,8 +18,8 @@ the page's reading): report_versions, report_release_url.
         <tr>
           <th scope="row"><a class="vr-row-link" href="{% url 'reports:version' version.pk %}"><span class="vr-id">{{ version.code }}</span></a></th>
           <td>{{ version.get_kind_display }}</td>
-          <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i" }}</time></td>
-          <td>{{ version.released_by.get_full_name|default:version.released_by.username }}</td>
+          <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_shown }}</time></td>
+          <td>{{ version.released_by_name }}</td>
           <td>{% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %} <span class="vr-muted small">by <span class="vr-id">{{ version.replaced_by }}</span></span>{% endif %}</td>
           <td><a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a></td>
         </tr>

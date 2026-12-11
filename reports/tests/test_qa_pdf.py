@@ -195,7 +195,12 @@ def test_no_name_or_contact_detail_reaches_the_audit_trail_or_the_logs(
     version = ReportVersion.objects.get()
     client.get(reverse("reports:version-pdf", kwargs={"pk": version.pk}))
     events = AuditEvent.objects.exclude(pk__in=already)
-    assert [event.action for event in events] == ["reportversion.released"]
+    # Ruled (statuses, 00:13 UTC): the release moves the accession's status with its own audit
+    # event, as the other status moves have.
+    assert sorted(event.action for event in events) == [
+        "accession.status_followed",
+        "reportversion.released",
+    ]
     written = json.dumps([[e.before, e.after, e.reason] for e in events]) + caplog.text
     for personal in (
         "Rex",

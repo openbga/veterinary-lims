@@ -34,6 +34,7 @@ ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
 ACCESSIONS_DERIVED = ("accessions", "0030_derived_specimens")  # the derived specimens item
 ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
+ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -253,6 +254,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
         ACCESSIONS_PANEL,
         ACCESSIONS_DERIVED,
@@ -322,6 +324,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
         ACCESSIONS_PANEL,
         ACCESSIONS_DERIVED,
@@ -330,6 +333,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
         ACCESSIONS_PANEL,
         ACCESSIONS_DERIVED,

@@ -80,28 +80,52 @@ def test_the_final_version_names_the_preliminary_one_it_replaces(
     assert f"This final report replaces the preliminary version {first.code}." in text
 
 
-def test_a_test_ordered_after_the_final_version_is_reported_by_a_next_version(
-    accession, reviewed_order, releaser, tech, specimen, titre
+def test_a_test_ordered_after_the_final_version_is_reported_once_it_is_reviewed(
+    accession, reviewed_order, releaser, tech, specimen, titre, make_test, clinpath, dog
 ):
+    """Ruled (F2, Q3): after a final version, a next version follows only once a test ordered
+    since is reviewed; preliminary while another test ordered since is pending, final once none
+    is."""
     from accessions.tests.order_fixtures import place
 
     final = release(releaser, accession).version
     assert final.kind == Kind.FINAL
+    refusal = services.AFTER_FINAL.format(code=final.code)
     with pytest.raises(ValidationError) as refused:
         release(releaser, accession)
-    assert services.NOTHING_NEW.format(code=final.code) in refused.value.messages
-    added = place(tech, specimen, titre)[0]
+    assert refusal in refused.value.messages
+    first = place(tech, specimen, titre)[0]
+    other = make_test("QA4", "Fourth test", clinpath, [dog], [specimen.specimen_type])
+    second = place(tech, specimen, other)[0]
+    with pytest.raises(ValidationError) as refused:  # both pending: nothing newly reviewed
+        release(releaser, accession)
+    assert refusal in refused.value.messages
+    finish(first, tech, releaser)
     reopened = release(releaser, accession).version
     assert (reopened.number, reopened.kind) == (2, Kind.PRELIMINARY)
     assert json.loads(ReportVersion.objects.get(pk=reopened.pk).release)["replaced_kinds"] == [
         "final"
     ]
-    finish(added, tech, releaser)
+    finish(second, tech, releaser)
     last = ReportVersion.objects.get(pk=release(releaser, accession).version.pk)
     assert (last.number, last.kind) == (3, Kind.FINAL)
     text = "\n".join(pdf_text(last.pdf))
     replaced = f"{final.code} (final), {reopened.code} (preliminary)"
     assert f"This final report replaces {replaced}." in text
+
+
+def test_a_changed_detail_after_the_final_version_waits_for_an_amendment(
+    accession, reviewed_order, releaser, laboratory
+):
+    """Ruled (F2): with nothing reviewed since the final version, a changed detail is refused
+    with a sentence that says it waits for amended reports."""
+    final = release(releaser, accession).version
+    Lab.objects.filter(pk=1).update(address_line1="300 Example Way")
+    with pytest.raises(ValidationError) as refused:
+        release(releaser, accession)
+    assert services.AFTER_FINAL.format(code=final.code) in refused.value.messages
+    assert "amended reports" in services.AFTER_FINAL
+    assert ReportVersion.objects.count() == 1
 
 
 def test_nothing_new_since_the_latest_version_is_refused(
@@ -114,7 +138,21 @@ def test_nothing_new_since_the_latest_version_is_refused(
     assert ReportVersion.objects.count() == 1
 
 
-def test_a_preliminary_version_needs_a_reviewed_test(accession, order, releaser):
+def test_a_version_needs_something_to_report(accession, order, releaser):
+    """Ruled (Q1): a reviewed order, a cancelled order or a rejected specimen."""
+    with pytest.raises(ValidationError) as refused:
+        release(releaser, accession)
+    assert services.NOTHING_TO_REPORT in refused.value.messages
+    assert not ReportVersion.objects.exists()
+
+
+def test_a_preliminary_version_needs_a_reviewed_test(accession, order, second, releaser, cs):
+    """A cancelled order is something to report, but a preliminary version reports a reviewed
+    test."""
+    from accessions.orders import cancel_order
+
+    held = OrderedTest.objects.get(pk=second.pk)
+    cancel_order(actor=cs, order_id=held.pk, expected_revision=held.revision, reason="Withdrawn")
     with pytest.raises(ValidationError) as refused:
         release(releaser, accession)
     assert services.NOTHING_REVIEWED in refused.value.messages

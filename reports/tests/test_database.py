@@ -11,7 +11,7 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from accessions.order_models import OrderedTest
-from reports.content import canonical
+from reports.content import canonical, person
 from reports.models import Download, ReportedOrder, ReportVersion
 from reports.tests.conftest import finish, release
 
@@ -261,6 +261,9 @@ def test_by_design_the_database_does_not_hold_the_workflow(preliminary, accessio
             [cs.pk, accession.pk],
         )
     row = next_row(preliminary, released_by_id=cs.pk)
+    details = json.loads(row["release"])
+    details["released_by"] = person(cs)  # the name the database holds to the account (Q2)
+    row["release"] = canonical(details)
     reported = list(
         ReportedOrder.objects.filter(version=preliminary).values_list(
             "order_id", "state", "review_id"

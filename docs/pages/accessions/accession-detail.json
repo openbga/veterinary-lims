@@ -46,7 +46,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled; [[Cancel accession]] is not offered once a report version is released.",
+    "Every staff role reads this page. Client services staff, Supervisors and Administrators see [[Correct details]] until it is cancelled, and [[Cancel accession]] until a report is released.",
     "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
@@ -280,7 +280,7 @@
       "items": [
         {
           "label": "Reports panel",
-          "description": "The accession's released report versions, the current one first, each with its number (the accession number, R and the version's number), preliminary or final, when and by whom it was released, and whether it is current or replaced and by which version. Every staff role sees it."
+          "description": "The accession's released report versions, the current one first, each with its number (the accession number, R and the version's number), preliminary or final, when and by whom it was released as the version records it, and whether it is current or replaced and by which version. Every staff role sees it."
         },
         {
           "label": "Report number",
@@ -292,7 +292,7 @@
         },
         {
           "label": "Release report",
-          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results while the accession is not cancelled, until a final version is released; after it, again once a test ordered since is reviewed."
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule)."
         }
       ]
     },

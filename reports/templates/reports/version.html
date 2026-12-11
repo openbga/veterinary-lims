@@ -41,7 +41,7 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
       <tr{% if other.pk == version.pk %} aria-current="page"{% endif %}>
         <th scope="row">{% if other.pk == version.pk %}<span class="vr-id">{{ other.code }}</span> <span class="vr-muted small">(this page)</span>{% else %}<a class="vr-row-link" href="{% url 'reports:version' other.pk %}"><span class="vr-id">{{ other.code }}</span></a>{% endif %}</th>
         <td>{{ other.get_kind_display }}</td>
-        <td class="vr-nowrap"><time datetime="{{ other.released_at|date:'c' }}">{{ other.released_at|date:"Y-m-d H:i" }}</time></td>
+        <td class="vr-nowrap"><time datetime="{{ other.released_at|date:'c' }}">{{ other.released_shown }}</time></td>
         <td>{% if other.is_current %}Current{% else %}Replaced by <span class="vr-id">{{ other.replaced_by }}</span>{% endif %}</td>
       </tr>
       {% endfor %}

@@ -1298,7 +1298,7 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
-    assert applied()[-1] == "0032_order_panel_rules"  # the panels item's leaf
+    assert applied()[-1] == "0050_report_statuses"  # the release reports item's leaf
     assert has_trigger() and has_column()
 
 

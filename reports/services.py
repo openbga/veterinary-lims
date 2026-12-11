@@ -26,15 +26,16 @@ versions the accession had. Both are compared with the copy read under the lock;
 (a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
 release) refuses the release and saves nothing.
 
-What may be released. A version of an accession that is not cancelled, with at least one specimen;
-a preliminary one only when at least one order is reviewed (it would report nothing otherwise);
-never one whose copy reads exactly as the latest version's (nothing new since). A version may
-follow a final one: a test ordered after the final version reopens the accession, and the next
-version reports it (preliminary while it is pending, final once it is reviewed or cancelled),
-replacing the final one. A reviewed result changes only through an amendment (a later item), so a
-version after a final one never reports a changed value. Its kind is decided from the copy alone
-(reports.content.kind_of), and the database checks the same against the accession's rows (migration
-0002).
+What may be released is said by one function, refusals(), which the release page, the release and
+the accession's Reports panel all ask: a version of an accession that is not cancelled, with a
+specimen, that reports something (a reviewed order, a cancelled order or a rejected specimen).
+Before any final version, a preliminary one needs a reviewed order and a copy that differs from the
+latest version's. After a final version, a next version is released only once an order is reviewed
+that the final version does not report as reviewed (a test ordered since): preliminary while
+another order ordered since is pending, final once none is. A change to what the final version
+says, with nothing reviewed since, waits for amended reports. Its kind is decided from the copy
+alone (reports.content.kind_of), and the database checks the same against the accession's rows
+(migration 0002). A PDF that cannot be made refuses the release with a message; no number is taken.
 
 The version holds the copy, the release's details and the PDF made from both (reports.pdf), with
 their SHA-256 checksums, and a ReportedOrder for each order of the accession. Its number is the
@@ -49,6 +50,7 @@ the record, and `shown` a ReleaseClaim.
 """
 
 import hashlib
+import logging
 from typing import NamedTuple
 
 from django.contrib.auth import get_user_model
@@ -68,6 +70,8 @@ from . import pdf
 from .content import canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Download, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_reader, require_releaser
+
+logger = logging.getLogger(__name__)
 
 ISOLATION = (
     "Reports are released only at READ COMMITTED isolation: at a stricter level a reading under "
@@ -98,9 +102,21 @@ RELEASED_SINCE = (
     "it reads now and release it again; nothing was released."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed."
+NOTHING_TO_REPORT = (
+    "This accession has nothing to report yet: a report is released once a test is reviewed, an "
+    "order is cancelled or a specimen is rejected."
+)
+AFTER_FINAL = (
+    "The final report {code} is released. A next version follows only once a test ordered since "
+    "is reviewed; a change to what the final report says waits for amended reports."
+)
 TOO_LARGE = (
     "The report's PDF would be larger than the laboratory keeps. Nothing was released; ask an "
     "administrator."
+)
+PDF_FAILED = (
+    "The report's PDF could not be made from what it reports. Nothing was released and no number "
+    "was taken; ask an administrator."
 )
 
 
@@ -157,18 +173,45 @@ def _add(errors, message):
 
 def refusals(reading, versions):
     """Why the accession of `reading` (reports.content.Reading) takes no release now, given its
-    `versions` (each with its code, kind and content_sha256, oldest first): a list of messages,
-    decided the same way under the service's lock and in a page's reading."""
+    `versions` (each with its pk, code, kind and content_sha256, oldest first): a list of
+    messages. The one rule of whether a version can be released: the release page, the release
+    (under the accession's lock) and the accession's Reports panel all ask it.
+
+    - A cancelled accession, or one with no specimen, takes none.
+    - A version reports something: a reviewed order, a cancelled order or a rejected specimen.
+    - Before any final version: a preliminary one needs a reviewed order, and a copy that reads
+      exactly as the latest version's is nothing new.
+    - After a final version: a version is released only once an order is reviewed that the final
+      version does not report as reviewed (a test ordered since); it is preliminary while another
+      order ordered since is pending and final once none is. A change to what the final version
+      says, with no test reviewed since, waits for amended reports.
+    - The laboratory's name and address are recorded."""
     found = []
     accession, content = reading.accession, reading.content
+    states = [state for _order, state, _review in reading.orders]
+    rejected = any(specimen["decision"] == "rejected" for specimen in content["specimens"])
     if accession.status == Status.CANCELLED:
         found.append(CANCELLED)
+    latest = versions[-1] if versions else None
     if reading.kind is None:
         found.append(NO_SPECIMEN)
+    elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
+        found.append(NOTHING_TO_REPORT)
+    elif latest is not None and latest.kind == Kind.FINAL:
+        reported = set(
+            ReportedOrder.objects.filter(
+                version_id=latest.pk, state=ReportedState.REVIEWED
+            ).values_list("order_id", flat=True)
+        )
+        if not any(
+            state == ReportedState.REVIEWED and order_id not in reported
+            for order_id, state, _review in reading.orders
+        ):
+            found.append(AFTER_FINAL.format(code=latest.code))
     elif reading.kind == Kind.PRELIMINARY and not reading.reviewed:
         found.append(NOTHING_REVIEWED)
-    if versions and versions[-1].content_sha256 == content_sha256(content):
-        found.append(NOTHING_NEW.format(code=versions[-1].code))
+    elif latest is not None and latest.content_sha256 == content_sha256(content):
+        found.append(NOTHING_NEW.format(code=latest.code))
     laboratory = content["laboratory"]
     if is_blank(laboratory["name"]) or not laboratory["address"]:
         found.append(NO_LABORATORY)
@@ -227,6 +270,10 @@ def release_report(*, actor, accession_id, shown):
             document = pdf.render(reading.content, release)
         except pdf.ReportTooLarge:
             raise ValidationError(TOO_LARGE) from None
+        except Exception as exc:  # noqa: BLE001 - any layout failure is a refusal, never a 500
+            # Only the kind of failure is logged: the copy holds names a log does not keep.
+            logger.error("A report PDF could not be made: %s", type(exc).__name__)
+            raise ValidationError(PDF_FAILED) from None
         content_text = canonical(reading.content)
         version = ReportVersion.objects.create(
             accession=locked,

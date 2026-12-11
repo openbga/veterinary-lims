@@ -1,8 +1,9 @@
 """Reads of released reports that pages, the dashboards and later items (the client portal) share.
 
 - accession_versions(accession): an accession's versions, oldest first, each with `is_current`
-  (the latest: what the accession's report reads now) and `replaced_by` (the code of the version
-  that replaced it, or ""). current_version(accession): the latest, or None.
+  (the latest: what the accession's report reads now), `replaced_by` (the code of the version
+  that replaced it, or ""), and who released it and when as its release details keep them.
+  current_version(accession): the latest, or None.
 - version_reading(pk): one version with its frozen copy and release details read and parsed.
 - version_file(pk): (filename, PDF bytes, its SHA-256) of one version.
 - unreleased_accessions(): accessions that are not cancelled with a reviewed order that no
@@ -29,6 +30,7 @@ from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from results.review_models import Decision, Review
 
+from .display import moment
 from .models import Kind, ReportedOrder, ReportedState, ReportVersion
 
 LIST_FILTER = "report"
@@ -40,17 +42,23 @@ def _id(record):
 
 
 def accession_versions(accession):
-    """The versions of `accession` (an Accession or its id), oldest first, with who released them,
-    each with `is_current` and `replaced_by` (see the module). One query."""
+    """The versions of `accession` (an Accession or its id), oldest first, without their copy or
+    PDF, each with `is_current`, `replaced_by` (see the module), and, from its stored release
+    details, `released_by_name` (who released it, as released) and `released_shown` (when, to the
+    second with the offset kept, reports.display.moment). One query."""
     versions = list(
         ReportVersion.objects.filter(accession_id=_id(accession))
-        .select_related("released_by")
+        .defer(None)
+        .defer("content", "pdf")
         .order_by("number")
     )
     for index, version in enumerate(versions):
         later = versions[index + 1] if index + 1 < len(versions) else None
         version.is_current = later is None
         version.replaced_by = later.code if later is not None else ""
+        details = json.loads(version.release)
+        version.released_by_name = details["released_by"]
+        version.released_shown = moment(details["released_at"])
     return versions
 
 

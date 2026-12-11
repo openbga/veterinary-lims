@@ -221,7 +221,7 @@ def test_a_deviation_counts_as_accepted_and_a_cancelled_order_as_closed(
     assert "Cancelled: not tested" in text
 
 
-@pytest.mark.xfail(strict=True, reason="Question Q1 of the review: intent to confirm")
+# Ruled (Q1): refused as nothing to report; the xfail mark is dropped.
 def test_a_final_report_with_nothing_reviewed_and_nothing_rejected_reports_nothing(
     accession, specimen, releaser
 ):

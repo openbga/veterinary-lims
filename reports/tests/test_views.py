@@ -134,7 +134,7 @@ def test_a_release_refused_now_says_why_and_offers_no_button(client, accession, 
     client.force_login(releaser)
     page = client.get(reverse("reports:release", kwargs={"pk": accession.pk}))
     assert page.status_code == 200
-    assert services.NOTHING_REVIEWED.encode() in page.content.replace(b"&#x27;", b"'")
+    assert services.NOTHING_TO_REPORT.encode() in page.content.replace(b"&#x27;", b"'")
     assert b'name="shown"' not in page.content  # no release form is drawn
 
 

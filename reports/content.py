@@ -64,10 +64,12 @@ def instant(moment):
 
 
 def person(account):
-    """How a report names a staff account: its full name, or its username."""
+    """How a report names a staff account: its first and last names joined by a space, spaces at
+    either end left out, or its username when that leaves nothing. The database composes the
+    releaser's name the same way when a version is written (reports migration 0002)."""
     if account is None:
         return ""
-    return account.get_full_name() or account.username
+    return f"{account.first_name} {account.last_name}".strip(" ") or account.username
 
 
 class Reading(NamedTuple):

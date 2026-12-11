@@ -18,6 +18,7 @@ from django.db import OperationalError, transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_GET
 
 from accessions.specimens import CONFLICT, is_conflict
 from core.concurrency import one_reading, reading_account
@@ -158,6 +159,7 @@ def version(request, pk):
 
 
 @transaction.non_atomic_requests
+@require_GET  # a HEAD sends no file: it is not a download, and records none
 @login_required
 def version_pdf(request, pk):
     """The version's PDF, exactly the bytes released, as a download; each download recorded."""
