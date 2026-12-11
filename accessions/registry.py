@@ -1,31 +1,53 @@
-"""What later apps register with the accessions app, each entry with the app that registered it.
+"""What later apps register with the accessions app, each registration with the app that made it.
 
 The accessions app imports no later app (docs/architecture.md): a later app registers here what it
 adds (a list filter, a refinement of a dashboard figure, the status released reports give, what an
-order's results are judged against). An entry is used only while the app that registered it is
-installed, decided each time the registry is read, so an app switched off in a running process
-takes its entries with it, as in a process started without it. Every such registration goes
-through a Registry, so none can outlive its app.
+order's results are judged against). A registration is used only while the app that made it is
+installed: an app switched off in an installation's settings, at start, adds nothing. Every such
+registration goes through a Registry, so none can outlive its app.
+
+Registrations are kept per key and app: another app registering the same key never displaces an
+installed app's, and the ones of installed apps are used. Keys and values are compared, never
+hashed, so a reader may be any callable.
 """
 
 from django.apps import apps
 
 
+def _same(one, other):
+    return one is other or one == other
+
+
 class Registry:
-    """Entries by key, each with the name of the app that registered it."""
+    """Registrations by key, each with the name of the app that made it."""
 
     def __init__(self):
+        # {number: (key, app, value)}, numbered in the order first registered.
         self._entries = {}
 
     def register(self, key, value, *, app):
-        """Add `key` as `value` for the app named `app` (registering the key again replaces it)."""
-        self._entries[key] = (app, value)
+        """Keep `value` under `key` for the app named `app`. The same key registered again by the
+        same app replaces its value; other apps' registrations under the key are kept."""
+        for number, (known, owner, _value) in self._entries.items():
+            if owner == app and _same(known, key):
+                self._entries[number] = (key, app, value)
+                return
+        self._entries[len(self._entries)] = (key, app, value)
 
     def items(self):
-        """(key, value) of the entries whose app is installed now, in the order registered."""
-        return [
-            (key, value) for key, (app, value) in self._entries.items() if apps.is_installed(app)
-        ]
+        """(key, value) for each key an installed app registered: the latest of those apps'
+        registrations under it, the keys in the order first registered."""
+        chosen = []
+        for key, app, value in self._entries.values():
+            if not apps.is_installed(app):
+                continue
+            for index, (known, _value) in enumerate(chosen):
+                if _same(known, key):
+                    chosen[index] = (known, value)
+                    break
+            else:
+                chosen.append((key, value))
+        return chosen
 
     def keys(self):
         return [key for key, _value in self.items()]
@@ -34,5 +56,20 @@ class Registry:
         return [value for _key, value in self.items()]
 
     def switched_off(self):
-        """Keys of the entries whose app is not installed now."""
-        return [key for key, (app, _value) in self._entries.items() if not apps.is_installed(app)]
+        """Keys registered only by apps that are not installed."""
+        active = self.keys()
+        off = []
+        for key, _app, _value in self._entries.values():
+            if not any(_same(key, known) for known in active + off):
+                off.append(key)
+        return off
+
+    def form_fields(self, base_fields):
+        """`base_fields` of a list's filter form (a copy) with the fields registered here as the
+        installed apps registered them, and without those only switched-off apps registered."""
+        fields = dict(base_fields)
+        for name in self.switched_off():
+            fields.pop(name, None)
+        for name, (field, _apply) in self.items():
+            fields[name] = field
+        return fields

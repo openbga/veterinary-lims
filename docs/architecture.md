@@ -1148,7 +1148,9 @@ the figure's filters through `accessions.dashboard.narrow_deviations`, so the fi
 count and definition carry it and the accessions app imports nothing of reports. Everything a later
 app registers with accessions (those filters, that narrowing, the reported status rule and the
 results app's judgement readers) goes through `accessions.registry.Registry`, which keeps each
-entry with its app and uses it only while that app is installed, decided when it is read.
+registration per key and app (another app's never displaces an installed one's; keys and readers
+are compared, not hashed) and uses those of the apps installed: an app switched off in the
+settings, at start, adds nothing. Several narrowings of one figure by one app all apply.
 
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,

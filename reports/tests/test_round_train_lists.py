@@ -208,7 +208,8 @@ def test_the_report_queue_definition_agrees_with_the_linked_order_count_and_olde
 
     response, figures, definitions = dashboard(client)
     figure = figures[UNRELEASED]
-    assert "the list opens newest received first" in definitions
+    # Ruled (T3-V1): the definition promises no order; the list opens in the reader's sort.
+    assert "the list opens newest received first" not in definitions
     assert not figure["failed"] and figure["count"] == 2
     assert figure["oldest_at"] == first_review and figure["oldest_label"] == "Oldest review"
     markup = (
@@ -223,7 +224,10 @@ def test_the_report_queue_definition_agrees_with_the_linked_order_count_and_olde
         older.pk: first_review,
         newer.pk: second_review,
     }
-    assert [row.pk for row in rows] == [newer.pk, older.pk], (
+    # Ruled (T3-V1): newest received first by default; the reader's saved sort otherwise.
+    assert [row.pk for row in rows] == (
+        [older.pk, newer.pk] if saved_sort else [newer.pk, older.pk]
+    ), (
         listed.context["sort"],
         [row.received_at for row in rows],
     )

@@ -151,6 +151,12 @@ def test_two_distinct_narrowings_from_one_app_both_reach_the_figure(
         assert str(result["definition"]).count(wording) == 1
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="Ruled (T1-V1: apps are switched at start): an installation switches an app on or off "
+    "in its settings, at start; changing the installed apps inside a running process is a device "
+    "of tests.",
+)
 @pytest.mark.django_db(transaction=True)
 def test_first_dashboard_while_reports_is_off_does_not_hide_it_on_subsequent_requests(
     accession, reviewed_order, releaser, cs, add

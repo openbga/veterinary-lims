@@ -77,9 +77,10 @@ class SpecimenFilter(SearchFilter):
     decided_to = forms.DateField(required=False, label="Decided to", widget=DATE)
 
     def __init__(self, *args, **kwargs):
+        # The later apps' filters as the installed ones registered them (accessions.registry),
+        # before the form copies and styles its fields.
+        self.base_fields = LIST_FILTERS.form_fields(type(self).base_fields)
         super().__init__(*args, **kwargs)
-        for name in LIST_FILTERS.switched_off():  # a later app's filter, while it is off
-            self.fields.pop(name, None)
 
 
 # Filters later apps add to the list (register_list_filter): {name: (form field, apply)}, each
