@@ -25,7 +25,13 @@ from django.db import DatabaseError, OperationalError, connection
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import place
-from accessions.tests.test_order_concurrency import free, hold_accession, in_thread, race
+from accessions.tests.test_order_concurrency import (
+    backend_pid,
+    free,
+    hold_accession,
+    in_thread,
+    refusal,
+)
 from results import reviews, services
 from results.models import OrderComment, Result, Review
 from results.permissions import REVIEW_CAPABILITY
@@ -40,6 +46,68 @@ from results.tests.conftest import (
 )
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+# How long a race waits for a lock or for its other side: generous, so that a loaded machine never
+# fails a race that is only slow (push rule: no deadline under 30 s on a wait for a lock).
+WAIT = 60
+
+
+def waiting_on_a_lock(pid, seconds=WAIT):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT wait_event_type FROM pg_stat_activity WHERE pid = %s", [pid])
+            row = cursor.fetchone()
+        if row and row[0] == "Lock":
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def race(first, second, during=None):
+    """accessions.tests.test_order_concurrency.race with this module's WAIT: run `first` in a
+    transaction kept open, `second` meanwhile in another until it is seen waiting on a lock, then
+    let `first` commit. `during`, when given, is called once `second` is seen waiting. Returns
+    (first's result, second's result); a ValidationError or PermissionDenied raised by either is
+    returned in its place."""
+    from django.db import transaction
+
+    held, release = threading.Event(), threading.Event()
+    pids, failed = {}, []
+
+    def hold():
+        try:
+            with transaction.atomic():
+                result = first()
+                held.set()
+                assert release.wait(WAIT), "the first change was never released"
+            return result
+        except (ValidationError, PermissionDenied) as error:
+            failed.append(error)
+            return error
+        finally:
+            held.set()
+
+    def next_in_line():
+        pids["second"] = backend_pid()
+        return refusal(second)()
+
+    with ThreadPoolExecutor(2) as pool:
+        opener = in_thread(pool, hold)
+        assert held.wait(WAIT)
+        assert not failed, f"the first change was refused: {failed}"
+        follower = in_thread(pool, next_in_line)
+        deadline = time.monotonic() + WAIT
+        while "second" not in pids and time.monotonic() < deadline:
+            time.sleep(0.01)
+        try:
+            assert waiting_on_a_lock(pids["second"]), "the second change did not wait"
+            if during is not None:
+                during()
+        finally:
+            release.set()
+        return opener.result(WAIT), follower.result(WAIT)
+
 
 RETURN_WHY = "Synthetic reason: the ratio reads high for this glucose."
 
@@ -393,7 +461,6 @@ def test_the_review_page_shows_and_claims_from_one_reading(
     neither shown nor claimed; the page posted as drawn is refused as changed."""
     from django.urls import reverse
 
-    from accessions.tests.test_order_concurrency import WAIT
     from accessions.tests.test_views import drawn_value
     from results import review_views
 
