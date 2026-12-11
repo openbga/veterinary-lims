@@ -74,7 +74,7 @@ def test_a_pathologist_returns_the_heartworm_antigen_to_its_entrant_with_a_reaso
     from results.models import Review
 
     order = order_of("HW-AG", "complete")
-    code = order.specimen.code
+    code = order.specimen.display_code
     sign_in(page, "demo_pathologist", demo.password)
     open_sidebar_link(page, view, "Review results")
     expect(page).to_have_url(re.compile(r"/results/review/$"))
@@ -98,7 +98,7 @@ def test_a_pathologist_returns_the_heartworm_antigen_to_its_entrant_with_a_reaso
     fits(page, view)
     page.goto("/results/review/")
     row = rows.filter(has_text="HW-AG")
-    row.get_by_role("link", name=re.compile(rf"review HW-AG on {code}$")).click()
+    row.get_by_role("link", name=re.compile(rf"review HW-AG on {re.escape(code)}$")).click()
 
     # The page shows the values, the comment and the history, then the decision.
     expect(page).to_have_url(re.compile(rf"/results/orders/{order.pk}/review/$"))
@@ -156,7 +156,7 @@ def test_the_technologist_corrects_a_returned_blood_count_and_the_supervisor_acc
     from results.models import Review
 
     order = order_of("CBC", "in_progress")
-    code = order.specimen.code
+    code = order.specimen.display_code
     sign_in(page, "demo_technologist", demo.password)
 
     # The Result entry page links to the returned orders, and to those returned to this person.
@@ -175,7 +175,7 @@ def test_the_technologist_corrects_a_returned_blood_count_and_the_supervisor_acc
     expect(page).to_have_url(re.compile(r"entrant=me"))
     expect(page.locator("table.vr-table tbody tr").filter(has_text="CBC")).to_have_count(1)
     page.locator("table.vr-table tbody tr").filter(has_text="CBC").get_by_role(
-        "link", name=re.compile(rf"returned results of CBC on {code}$")
+        "link", name=re.compile(rf"returned results of CBC on {re.escape(code)}$")
     ).click()
 
     # The order says it was returned; a value changes with a reason; it is marked complete again.
@@ -207,7 +207,7 @@ def test_the_technologist_corrects_a_returned_blood_count_and_the_supervisor_acc
     page.goto("/results/review/")
     row = page.locator("table.vr-table tbody tr").filter(has_text="CBC")
     expect(row).to_have_count(1)
-    row.get_by_role("link", name=re.compile(rf"review CBC on {code}$")).click()
+    row.get_by_role("link", name=re.compile(rf"review CBC on {re.escape(code)}$")).click()
     expect(page.get_by_role("main")).to_contain_text("Returned before")
     expect(page.get_by_role("main")).to_contain_text("platelet count reads low")
     page.get_by_label("Accept the results", exact=True).check()
@@ -229,7 +229,7 @@ def test_someone_who_changed_a_value_is_sent_to_the_results_instead_of_the_revie
     page: Page, demo
 ):
     order = order_of("HW-AG", "complete")
-    code = order.specimen.code
+    code = order.specimen.display_code
     sign_in(page, "demo_supervisor", demo.password)
 
     # Before the supervisor changes anything, the review page opens.
@@ -262,9 +262,8 @@ def test_someone_who_changed_a_value_is_sent_to_the_results_instead_of_the_revie
     expect(page).to_have_url(re.compile(r"reviewer=any"))
     row = page.locator("table.vr-table tbody tr").filter(has_text="HW-AG")
     expect(row).to_contain_text("You entered or changed a value: someone else reviews it")
-    expect(row.get_by_role("link", name=re.compile(rf"results of HW-AG on {code}$"))).to_have_count(
-        1
-    )
+    results_link = re.compile(rf"results of HW-AG on {re.escape(code)}$")
+    expect(row.get_by_role("link", name=results_link)).to_have_count(1)
     expect(row.get_by_role("link", name=re.compile(r"review HW-AG"))).to_have_count(0)
 
     # Another reviewer may review it.
