@@ -1156,7 +1156,8 @@ refuses a cancelled accession, one without a specimen, a preliminary version wit
 and a copy equal to the latest version's. A version may follow a final one when a test was
 ordered since. In the same transaction the accession's status follows through its one status rule,
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
-(`reports.selectors.reported_status`, Preliminary or Final) once a version exists; an accession with
+(`reports.selectors.reported_status`, Preliminary or Final; used only while reports is installed,
+decided when it would be asked, as the judgement readers are) once a version exists; an accession with
 a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
 orders append-only, number versions without a gap, check the code, the checksums,
 the PDF header, the release details and the versions replaced, that the kind agrees with the

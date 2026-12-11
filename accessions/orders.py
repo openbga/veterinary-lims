@@ -321,20 +321,26 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 
 # What released report versions make of an accession's status, given by the app that releases them
 # (reports registers reports.selectors.reported_status when it is ready: this app cannot import it,
-# docs/architecture.md). Each takes the accession's id and returns Status.PRELIMINARY or
-# Status.FINAL, or None while no version of it is released. Called under the accession's lock.
+# docs/architecture.md), each with that app. Each takes the accession's id and returns
+# Status.PRELIMINARY or Status.FINAL, or None while no version of it is released. Called under the
+# accession's lock. A rule is used only while its app is installed, decided each time it would be
+# used, as the judgement readers are.
 REPORTED_STATUS = []
 
 
-def register_reported_status(rule):
-    """Let `rule` say what released reports make of an accession's status (once)."""
-    if rule not in REPORTED_STATUS:
-        REPORTED_STATUS.append(rule)
+def register_reported_status(rule, *, app):
+    """Let `rule` say what released reports make of an accession's status, for the installed app
+    `app` (its name), once."""
+    if (app, rule) not in REPORTED_STATUS:
+        REPORTED_STATUS.append((app, rule))
 
 
 def reported_status(accession_id):
-    """The status released report versions give the accession with this id, or None."""
-    for rule in REPORTED_STATUS:
+    """The status released report versions give the accession with this id, or None: asked of the
+    rules whose app is installed now (none: the orders decide)."""
+    for app, rule in REPORTED_STATUS:
+        if not django_apps.is_installed(app):
+            continue
         found = rule(accession_id)
         if found is not None:
             return found

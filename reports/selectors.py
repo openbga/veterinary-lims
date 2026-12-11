@@ -160,11 +160,12 @@ def reported_status(accession):
     return Status.PRELIMINARY
 
 
-def register_reported_status():
-    """Let the accession's status rule ask reported_status (accessions.orders)."""
+def register_reported_status(app):
+    """Let the accession's status rule ask reported_status (accessions.orders) while `app` (this
+    app's name) is installed."""
     from accessions.orders import register_reported_status as register
 
-    register(reported_status)
+    register(reported_status, app=app)
 
 
 # --- Reviewed, not yet released -----------------------------------------------------------------

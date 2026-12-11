@@ -163,3 +163,32 @@ def test_the_reverse_of_0050_is_refused_while_accessions_exist_and_clean_when_em
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         MigrationExecutor(connection).migrate([before])
     assert applied in MigrationExecutor(connection).loader.applied_migrations
+
+
+def test_switching_off_reports_skips_its_status_rule(
+    accession, reviewed_order, releaser, tech, cs, specimen, titre
+):
+    """As the review lane's judgement readers (Q4-V2): the rule reports registers with
+    accessions.orders is asked only while reports is installed, decided when it would be asked.
+    Switched off in a running process, an order change makes the status follow the orders, as in
+    a process started without reports, and the rule is not called."""
+    from unittest.mock import patch
+
+    from django.apps import apps
+    from django.test import modify_settings
+
+    from accessions.tests.order_fixtures import cancel
+    from reports import selectors
+
+    release(releaser, accession)
+    assert status_of(accession) == Status.FINAL
+    with patch.object(selectors, "latest_version", wraps=selectors.latest_version) as rule:
+        added = place(tech, specimen, titre)[0]  # reopened: the rule decides
+        assert status_of(accession) == Status.PRELIMINARY
+        assert rule.called
+        rule.reset_mock()
+        with modify_settings(INSTALLED_APPS={"remove": ["reports"]}):
+            assert not apps.is_installed("reports")
+            cancel(cs, added)  # an order change: the orders decide
+            assert status_of(accession) == Status.IN_PROGRESS
+            rule.assert_not_called()

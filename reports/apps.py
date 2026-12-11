@@ -15,4 +15,4 @@ class ReportsConfig(AppConfig):
         # narrows Deviations without client consultation (reports.dashboard).
         selectors.register_specimen_filter()
         # The accession's status once a version is released (accessions.orders.REPORTED_STATUS).
-        selectors.register_reported_status()
+        selectors.register_reported_status(app=self.name)
