@@ -39,6 +39,14 @@ DEMO_PASSWORD = "synthetic-demo-check-0000"
 
 @pytest.fixture(scope="module")
 def main_tree(tmp_path_factory):
+    # Ruled (CI: shallow clone): this evidence needs the repository's history. A shallow clone,
+    # as continuous integration checks out, lacks the commit, so the test is skipped there and
+    # runs as before wherever the commit is present.
+    present = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", f"{MAIN}^{{commit}}"], capture_output=True
+    )
+    if present.returncode != 0:
+        pytest.skip(f"needs commit {MAIN} of the repository's history, absent from a shallow clone")
     target = tmp_path_factory.mktemp("main-dca456e")
     archive = subprocess.run(
         ["git", "-C", str(ROOT), "archive", MAIN], check=True, capture_output=True
