@@ -42,7 +42,7 @@ from catalog.models import SpecimenType, Test
 from clients.models import ClientSite
 from results import seed as results_seed
 from results.models import Review
-from results.reviews import ReviewClaim, review_order
+from results.reviews import ReviewClaim, received_of, review_order
 from results.services import complete_order, save_results
 
 from .content import content_sha256, read_accession
@@ -141,7 +141,12 @@ def _finish(order, values, entrant, reviewer):
         actor=reviewer,
         order_id=order.pk,
         expected_revision=order.revision,
-        shown=ReviewClaim(order.accession.revision, order.specimen.revision, 0),
+        shown=ReviewClaim(
+            accession=order.accession.revision,
+            specimen=order.specimen.revision,
+            received=received_of(order.specimen).revision,
+            comment=0,
+        ),
         decision="accepted",
     )
 
