@@ -353,6 +353,8 @@ def count(figure, user, today):
         shown["folded"] = measured.get("folded")
         shown["notes"] = measured.get("notes", [])
         shown["count"] = sum(row["count"] for row in measured["rows"])
+        # The largest row, which each row's bar is drawn against (the bar repeats the count).
+        shown["max_count"] = max((row["count"] for row in measured["rows"]), default=0)
     else:
         shown.update(
             text=measured["text"],
@@ -462,9 +464,23 @@ def _count_figure(figure, user, today):
     return shown
 
 
+def _blocks(members):
+    """A group's figures as the page draws them, in their order: each RowSet as a table of its
+    members ("rows"), and each run of the other figures as one set of tiles ("tiles")."""
+    blocks = []
+    for row in members:
+        kind = "rows" if row["kind"] == "rows" else "tiles"
+        if kind == "tiles" and blocks and blocks[-1]["kind"] == "tiles":
+            blocks[-1]["figures"].append(row)
+        else:
+            blocks.append({"kind": kind, "figures": [row]})
+    return blocks
+
+
 def counted(dashboard, user, roles, capabilities, today):
-    """The groups of `dashboard` for this person, each with its counted figures and whether all
-    are zero, in GROUPS' order; groups with no figure are left out. With the time counted."""
+    """The groups of `dashboard` for this person, each with its counted figures (also as the
+    blocks the page draws, see _blocks) and whether all are zero, in GROUPS' order; groups with
+    no figure are left out. With the time counted."""
     at = timezone.now()
     rows = [count(figure, user, today) for figure in shown_on(dashboard, roles, capabilities)]
     groups = []
@@ -477,6 +493,7 @@ def counted(dashboard, user, roles, capabilities, today):
                     "title": group.title,
                     "empty": group.empty,
                     "figures": members,
+                    "blocks": _blocks(members),
                     "clear": all(_all_zero(row) for row in members),
                 }
             )

@@ -459,17 +459,23 @@ fields, panels, menus and dialogs.
 
 **Dashboard and area colours.** A dashboard is one role's page. Its figures are grouped in this
 order: Needs you now, At risk, Received today, and How the laboratory is doing for the roles
-that manage it. Each group is a panel of short, linked rows; a group whose figures are all zero
-says so in words ("Nothing waiting", "Nothing at risk") above them. Each row shows its own count,
-its status as text beside its icon, and its parts as links beneath. A figure that cannot be
-counted says "Could not be counted" in place of the count. Queue definitions give each figure's
-definition. A figure with one row per member (each section's open orders) lists its members with
-work, most urgent first, and folds those with none into one line that opens their overview. A
-state that is not a count (whether the scheduler runs) is a row in words with its time, at risk
-only when it needs attention. The recent
-organization list shares the row with the queue panel when the available content width permits.
-In a narrow panel each organization keeps its name, code, status and location together in a
-compact row. The dashboard's group stubs use the same area colours as the sidebar (the
+that manage it. Each group is a full-width panel; a group whose figures are all zero says so in
+words ("Nothing waiting", "Nothing at risk") above them. A figure is a headline tile: its icon and
+label, then its count large (largest in Needs you now), then its status as text and its oldest
+date. The tile is one link to the figure's list; its parts are links beneath. A tile with work in
+it has an edge at its start in its tone; a tile at zero has none, so the edge never carries
+meaning the icon and status do not. The danger and warning edges are a pair chosen to stay apart
+for colour-blind readers in both themes (`--vr-figure-edge-*`). Tiles fill the panel's width in
+columns of at least 14rem, one per row on a phone. A figure that cannot be counted says "Could not
+be counted" in place of the count. Queue definitions give each figure's definition. A figure with
+one row per member (each section's open orders) is a section table above the tiles: each row's
+name and count are one link, with a bar that repeats the count against the largest row (hidden
+from assistive technology), then its parts as chips aligned to the end, beneath the name on a
+phone; members with work come most urgent first, and those with none fold into one line that opens
+their overview. A state that is not a count (whether the scheduler runs) is a tile in words with
+its time, at risk only when it needs attention. Panels stack in one column: the recent
+organization list follows the groups, and in a narrow panel each organization keeps its name, code,
+status and location together in a compact row. The dashboard's group stubs use the same area colours as the sidebar (the
 `--vr-line-<area>` tokens). A record that moves through stages can show a route with filled
 completed stops, a ringed current stop and muted pending stops. These stubs and stops are the
 diagram shapes permitted by section 1.
