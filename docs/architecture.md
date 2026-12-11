@@ -1170,6 +1170,17 @@ accession's specimens and orders (read under the accession's row FOR SHARE), and
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
 
+### Reports in the client portal
+
+`reports.portal` decides what a portal account sees, from its access as `clients.portal.
+current_access` reads it: the accessions its organization submitted (`client_scope` on the
+submitter), all of them with a whole-organization grant, those submitted from one of
+`portal_sites` with a site grant, none without an access in force; and the versions of those
+accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
+versions (`reports.selectors.accession_versions`) and serves a version's PDF through
+`attachments.downloads.file_response`, noting an access record of kind File with the version as the
+record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+
 ## Turnaround
 
 Each order uses the code in its frozen test revision to find the laboratory's numeric target.
