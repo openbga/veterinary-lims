@@ -25,11 +25,11 @@ from django.urls import reverse
 
 from accessions.order_selectors import Row
 from accessions.specimens import is_conflict
-from accounts.roles import require_staff
+from accounts.roles import ROLES, require_staff
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
-from core.lists import list_response
+from core.lists import ListQuery, list_response
 
 from . import reviews
 from . import services as entry
@@ -40,7 +40,7 @@ from .forms import (
     parse_review_claim,
     review_claim_text,
 )
-from .permissions import require_reviewer
+from .permissions import REVIEW_CAPABILITY, require_reviewer
 from .review_selectors import (
     latest_completion,
     order_reviews,
@@ -231,36 +231,61 @@ def _search(queryset, cleaned):
     return queryset
 
 
+def _queue_refine(queryset, cleaned):
+    if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
+        queryset = queryset.filter(authored=False)
+    return _search(queryset, cleaned)
+
+
+def _returned_refine(queryset, cleaned):
+    if cleaned.get("entrant") == "me":  # returned_orders(entrant=reader)
+        queryset = queryset.filter(authored=True)
+    return _search(queryset, cleaned)
+
+
+# The review queue's rows and filters, declared once for the page and the dashboard's Waiting for
+# your review (results.dashboard): `rows` carries whether the reader entered or changed a value
+# of each order (`authored`), which the default filter leaves out.
+REVIEW_QUEUE = ListQuery(
+    rows=lambda user: review_queue(user).alias(queue=Row(urgency(), F("waited_since"))),
+    form_class=ReviewQueueFilter,
+    search_fields=(),  # _search: accession, specimen, animal and test
+    filter_fields={"priority": "priority"},
+    refine=_queue_refine,
+    roles=ROLES,
+    capability=REVIEW_CAPABILITY,
+)
+# The returned orders' rows and filters, for the page and the dashboard's Returned to you.
+RETURNED = ListQuery(
+    rows=lambda user: returned_orders(reader=user).alias(queue=Row(urgency(), F("returned_at"))),
+    form_class=ReturnedFilter,
+    search_fields=(),
+    filter_fields={"priority": "priority"},
+    refine=_returned_refine,
+    roles=ROLES,
+)
+
+
 @transaction.non_atomic_requests
 @login_required
 def review_queue_page(request):
     """Complete orders waiting for review: by default those the reader may review, exactly the
-    dashboard's Waiting for your review (results.review_selectors.review_figures); `reviewer=any`
-    every one, those whose values the reader entered or changed marked.
-    The rows, their count and the reader's roles come from one reading."""
+    dashboard's Waiting for your review (results.dashboard); `reviewer=any` every one, those whose
+    values the reader entered or changed marked. The rows, their count and the reader's roles
+    come from one reading."""
     with one_reading():
         reader = reading_account(request)
         require_reviewer(reader)
-
-        def refine(queryset, cleaned):
-            if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
-                queryset = queryset.filter(authored=False)
-            return _search(queryset, cleaned)
-
-        rows = review_queue(reader).alias(queue=Row(urgency(), F("waited_since")))
+        REVIEW_QUEUE.require_reader(reader)
         return list_response(
             request,
-            queryset=rows,
+            **REVIEW_QUEUE.list_kwargs(reader),
             columns=QUEUE_COLUMNS,
             default_sort="queue",
-            form_class=ReviewQueueFilter,
-            search_fields=(),  # _search: accession, specimen, animal and test
-            filter_fields={"priority": "priority"},
             template="results/review_queue.html",
             title="Review results",
             placeholder="Accession, specimen, animal or test",
             inline=("reviewer", "priority"),
-            refine=refine,
         )
 
 
@@ -269,28 +294,18 @@ def review_queue_page(request):
 def returned_page(request):
     """Orders returned to their entrants and not complete again; `entrant=me` keeps those whose
     values the reader entered or changed, exactly the dashboard's Returned to you
-    (results.review_selectors.returned_figures)."""
+    (results.dashboard)."""
     with one_reading():
         reader = reading_account(request)
         require_staff(reader)
-
-        def refine(queryset, cleaned):
-            if cleaned.get("entrant") == "me":  # returned_orders(entrant=reader)
-                queryset = queryset.filter(authored=True)
-            return _search(queryset, cleaned)
-
-        rows = returned_orders(reader=reader).alias(queue=Row(urgency(), F("returned_at")))
+        RETURNED.require_reader(reader)
         return list_response(
             request,
-            queryset=rows,
+            **RETURNED.list_kwargs(reader),
             columns=RETURNED_COLUMNS,
             default_sort="queue",
-            form_class=ReturnedFilter,
-            search_fields=(),
-            filter_fields={"priority": "priority"},
             template="results/returned.html",
             title="Returned results",
             placeholder="Accession, specimen, animal or test",
             inline=("entrant", "priority"),
-            refine=refine,
         )

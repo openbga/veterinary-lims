@@ -271,3 +271,38 @@ def test_an_order_on_a_derived_specimen_is_reviewed(
     with pytest.raises(ValidationError) as refused:
         enter(tech, done, {"ALB": "29.0"}, reason="Synthetic reason: read again.")
     assert REVIEWED in refused.value.messages
+
+
+def test_an_order_that_came_from_a_panel_is_reviewed(
+    client, cs, sup, specimen, panel, reviewer, complete_order_of
+):
+    """Panels: an order placed through a panel keeps the panel's revision and is reviewed like
+    any other: it waits in the queue, its review page opens, and accepting locks it."""
+    from accessions.orders import order_panel
+    from accessions.specimen_models import Specimen
+    from accessions.tests.order_fixtures import shown
+    from catalog.models import Panel, Test
+    from catalog.panels import create_panel
+
+    made = create_panel(actor=sup, code="SYN-PANEL", name="Synthetic panel", tests=[panel.pk])
+    revision = Panel.objects.select_related("current_revision").get(pk=made.pk).current_revision
+    (order,) = order_panel(
+        actor=cs,
+        specimen_id=specimen.pk,
+        expected_revision=Specimen.objects.get(pk=specimen.pk).revision,
+        panel=made.pk,
+        panel_revision_shown=revision.number,
+        revisions_shown=shown(*Test.objects.filter(pk__in=revision.test_ids)),
+    )
+    assert order.panel_revision_id == revision.pk
+    done = complete_order_of(order)
+    client.force_login(reviewer)
+    queue = client.get(review_queue_url(mine=True))
+    assert [row.pk for row in queue.context["page_obj"]] == [done.pk]
+    assert client.get(reverse("results:review", args=[done.pk])).status_code == 200
+    response = client.post(
+        reverse("results:review", args=[done.pk]), {**drawn(done), "decision": "accepted"}
+    )
+    assert response.status_code == 302
+    stored = OrderedTest.objects.get(pk=done.pk)
+    assert stored.status == OrderStatus.REVIEWED and stored.panel_revision_id == revision.pk

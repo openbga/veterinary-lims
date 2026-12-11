@@ -32,7 +32,8 @@
     "Every staff role can read this list. Technologists, pathologists and supervisors change the values.",
     "Returned to: You keeps the orders whose values you entered or changed.",
     "An order leaves the list when it is marked complete again. It then waits for review again.",
-    "Orders on a cancelled accession are not listed."
+    "Orders on a cancelled accession are not listed.",
+    "The Technologist dashboard's Returned to you counts this list with Returned to: You, and gives the oldest return."
   ],
   "sections": [
     {

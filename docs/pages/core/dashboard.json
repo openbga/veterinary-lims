@@ -171,6 +171,23 @@
         {
           "label": "Specimens not decided yet",
           "description": "As on the Client services dashboard."
+        },
+        {
+          "label": "Returned to you",
+          "description": "Needs you now. Status Returned. Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again, with the oldest return. Opens Returned results filtered to Returned to: You."
+        }
+      ]
+    },
+    {
+      "title": "Holders of Can review and release results",
+      "items": [
+        {
+          "label": "Waiting for your review",
+          "description": "Needs you now, on every dashboard of a person who holds the capability Can review and release results, whatever the role. Status Waiting for review. Complete orders whose values you neither entered nor changed, with the oldest time one was marked complete. Opens Review results."
+        },
+        {
+          "label": "STAT",
+          "description": "The part of Waiting for your review that is STAT. Opens Review results filtered to STAT."
         }
       ]
     },
@@ -282,6 +299,9 @@
     "jobs/dashboard.py",
     "jobs/selectors.py",
     "core/dashboard.py",
-    "core/announcement_views.py"
+    "core/announcement_views.py",
+    "results/dashboard.py",
+    "results/review_views.py",
+    "results/review_selectors.py"
   ]
 }

@@ -169,7 +169,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   were marked complete; Waiting for: Any reviewer shows every complete order. It is open to a person with a staff
   role who holds the new capability Can review and release results, given to the person or to a role
   group in the account administration; no role gives it, the administrator's included, and nobody
-  holds it until it is given.
+  holds it until it is given. Waiting for your review, with its STAT part and the oldest time marked
+  complete, is on the dashboard of each holder, whatever the role, under Needs you now; Returned to
+  you, with the oldest return, is on the Technologist dashboard.
 
   The review page shows the animal and specimen, every line with its value, flag, the reference
   interval it was judged against and the age it was judged at, the comment, who entered or changed
@@ -205,10 +207,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   way, and keep a reviewed order, its results, their revisions and its comment unchanged, reading
   the order under a row lock so a write and a review wait for each other whatever path writes; each
   refuses an isolation stricter than READ COMMITTED. Reversing either results migration is refused
-  while a review, a completion or their history exists. The dashboard figures Waiting for your review
-  and Returned to you have their selectors (`results.review_selectors.review_figures`,
-  `returned_figures`) and list addresses; they are declared on the dashboards with the dashboards by
-  role.
+  while a review, a completion or their history exists. The dashboard figures are declared in `results/dashboard.py` through
+  the lists' `core.lists.ListQuery` (`REVIEW_QUEUE`, `RETURNED`); Waiting for your review counts
+  through `measure` so that its oldest time is the queue's longest waiting.
 
   </details>
 

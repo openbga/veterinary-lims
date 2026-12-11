@@ -31,7 +31,8 @@
     "An order whose values you entered or changed shows a note and opens its results page. Someone else reviews it.",
     "Reviewing needs a staff role and the capability Can review and release results. Without it the page is refused.",
     "An order leaves the list when it is reviewed, or returned to its entrant. It comes back when it is marked complete again.",
-    "Orders on a cancelled accession are not listed."
+    "Orders on a cancelled accession are not listed.",
+    "The dashboard's Waiting for your review counts this list as it opens, with its STAT part and the oldest time an order was marked complete."
   ],
   "sections": [
     {
