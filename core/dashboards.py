@@ -62,6 +62,7 @@ from urllib.parse import urlencode
 from django.apps import apps
 from django.db import connection, transaction
 from django.db.models import Count, Min, Q
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.module_loading import autodiscover_modules
@@ -369,6 +370,10 @@ def count(figure, user, today):
     try:
         with _savepoint():
             measured = _resolved(figure.kind, figure.measure(user, today))
+            if figure.kind == "panel":
+                # Drawn here, inside the guard: a template or a link that fails while it is
+                # drawn fails this panel alone (review round 3, S4).
+                shown["html"] = render_to_string(figure.template, {"data": measured})
     except Exception as error:  # one declaration's failure must not take the page down
         logger.error(
             "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
@@ -389,6 +394,8 @@ def count(figure, user, today):
         shown["template"] = figure.template
         shown["data"] = measured
         shown["count"] = measured["count"]
+        # Everything it shows (a table of earlier months too): the group's empty line reads it.
+        shown["shows"] = measured.get("shows", measured["count"])
     else:
         shown.update(
             text=measured["text"],
@@ -436,7 +443,7 @@ def _resolved(kind, measured):
 
 def _all_zero(shown):
     """Whether everything `shown` counts is zero: its count, every part beside it, every row."""
-    if shown["count"] != 0:
+    if shown["count"] != 0 or shown.get("shows"):
         return False
     if any(part["count"] for part in shown.get("parts", ())):
         return False

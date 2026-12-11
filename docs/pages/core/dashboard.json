@@ -219,7 +219,7 @@
         },
         {
           "label": "Receipt outcomes",
-          "description": "Under How the laboratory is doing: this month to date beside last month, each a calendar month in the laboratory's time zone. Specimens decided, rejected and accepted with a deviation, with their shares of those decided to one decimal place, and the five most used rejection reasons. A month with none decided shows no share."
+          "description": "Under How the laboratory is doing: this month to date beside last month, each a calendar month in the laboratory's time zone. Specimens decided (the workload), and those rejected and accepted with a deviation, each with its share of the specimens decided to one decimal place. A month with none decided shows no share. The five most used rejection reasons follow, each with its code."
         },
         {
           "label": "The last twelve whole months",

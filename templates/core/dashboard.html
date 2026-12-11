@@ -29,7 +29,7 @@ dashboard does not show Recently added organizations).
           {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>None</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
           {% endif %}
           {% elif figure.kind == "panel" %}
-          {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}<li class="vr-figure vr-figure-panel" data-figure="{{ figure.key }}">{% include figure.template with data=figure.data %}</li>{% endif %}
+          {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}<li class="vr-figure vr-figure-panel" data-figure="{{ figure.key }}">{{ figure.html }}</li>{% endif %}
           {% elif figure.kind == "statement" %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
             {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}">{% endif %}

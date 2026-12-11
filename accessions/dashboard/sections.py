@@ -172,9 +172,11 @@ def led_section_rows(user, today):
     """The Laboratory supervisor's rows: the sections `user` leads (catalog.Section.lead), with
     the part ordered outside the catalog's rule; every section when the person leads none, and
     the rows say so."""
-    led = Section.objects.filter(lead_id=user.pk)
-    leads = led.exists()
-    shown = section_rows(user, today, sections=led if leads else None, extra_parts=(OUTSIDE_PART,))
-    if not leads:
+    # One reading (rule 30): the sections led now, as ids, decide both the rows and the notice;
+    # a lead handed over while the page is counted changes neither half of it alone.
+    led = list(Section.objects.filter(lead_id=user.pk).values_list("pk", flat=True))
+    scope = Section.objects.filter(pk__in=led) if led else None
+    shown = section_rows(user, today, sections=scope, extra_parts=(OUTSIDE_PART,))
+    if not led:
         shown["notice"] = NO_LED_SECTION
     return shown

@@ -35,11 +35,11 @@ from that table, or None). Every count is a link to the Specimens list showing t
   <div class="vr-outcomes-reasons">
     <div>
       <h4>Rejection reasons this month</h4>
-      {% if data.current.reasons %}<ol>{% for reason in data.current.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected this month for {{ reason.label }}: {{ reason.count }}">{{ reason.label }}</a> <strong>{{ reason.count }}</strong></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
+      {% if data.current.reasons %}<ol>{% for reason in data.current.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected this month for {{ reason.label }} ({{ reason.code }}): {{ reason.count }}">{{ reason.label }} <small class="vr-muted">({{ reason.code }})</small> <strong>{{ reason.count }}</strong></a></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
     </div>
     <div>
       <h4>Rejection reasons in {{ data.previous.first|date:"F Y" }}</h4>
-      {% if data.previous.reasons %}<ol>{% for reason in data.previous.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected in {{ data.previous.first|date:'F Y' }} for {{ reason.label }}: {{ reason.count }}">{{ reason.label }}</a> <strong>{{ reason.count }}</strong></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
+      {% if data.previous.reasons %}<ol>{% for reason in data.previous.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected in {{ data.previous.first|date:'F Y' }} for {{ reason.label }} ({{ reason.code }}): {{ reason.count }}">{{ reason.label }} <small class="vr-muted">({{ reason.code }})</small> <strong>{{ reason.count }}</strong></a></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
     </div>
   </div>
   <h4 id="outcomes-months">The last twelve whole months</h4>

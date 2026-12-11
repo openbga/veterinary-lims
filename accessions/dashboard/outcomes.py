@@ -10,7 +10,7 @@ A specimen counts in the month of its current decision (`decided_at`, which a co
 when it changes the decision), so a corrected decision counts once, in the month of the
 correction. Specimens of cancelled accessions count; derived specimens have no receipt decision
 and never count (specimen_selectors.received_specimens). A month with none decided shows no
-share. Counted on request from the indexed decision times (migration 0040), in two queries.
+share. Counted on request from the indexed decision times (migration 0040), in one statement.
 
 Every count opens the Specimens list (accessions.specimen_list) filtered to those decision dates,
 that decision and, for a reason, that reason: the list shows the same number.
@@ -26,7 +26,7 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import urlencode
 
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.db.models.functions import TruncMonth
 from django.urls import reverse
 
@@ -80,51 +80,70 @@ def _month(first, last, counts, reasons):
         "reasons": [
             {
                 "label": label,
+                "code": code,  # part of the link's name: two reasons may share a wording
                 "count": count,
                 "url": _link(first, last, decision=Decision.REJECTED, reason=pk),
             }
-            for pk, label, count in reasons
+            for pk, label, code, count in reasons
         ],
     }
 
 
 def receipt_outcomes(user, today):
-    """The panel's data (core.dashboards.Panel): {"count", "current", "previous", "months",
-    "chart"}; `count` is the specimens decided this month and last."""
+    """The panel's data (core.dashboards.Panel): {"count", "shows", "current", "previous",
+    "months", "chart"}; `count` is the specimens decided this month and last, `shows` every
+    specimen decided that the panel shows (the twelve months too), so the group says it is
+    empty only when all of them are zero.
+
+    One statement reads every number the panel shows (rule 30): decisions grouped by the
+    laboratory's month, decision and rejection reason, from the first day of the oldest month to
+    the end of `today`, the page's one laboratory day, which is also the inclusive end day of
+    every link. Totals and the top reasons are derived from that one reading, so the rejected
+    count and its reasons always describe the same decisions."""
     current_first = _month_start(today)
     previous_first = _previous_month(current_first)
     oldest_first = current_first
     for _ in range(MONTHS):
         oldest_first = _previous_month(oldest_first)
-    decided = received_specimens().exclude(decision=Decision.PENDING)
-    since = decided.filter(decided_at__gte=day_start(oldest_first))
-    by_month = {
-        row["month"].date() if hasattr(row["month"], "date") else row["month"]: row
-        for row in since.annotate(month=TruncMonth("decided_at", tzinfo=laboratory_zone()))
-        .order_by()
-        .values("month")
-        .annotate(
-            decided=Count("pk"),
-            rejected=Count("pk", filter=Q(decision=Decision.REJECTED)),
-            deviation=Count("pk", filter=Q(decision=Decision.DEVIATION)),
+    rows = (
+        received_specimens()
+        .exclude(decision=Decision.PENDING)
+        .filter(
+            decided_at__gte=day_start(oldest_first),
+            decided_at__lt=day_start(today + datetime.timedelta(days=1)),
         )
-    }
-    reasons = {current_first: [], previous_first: []}
-    for row in (
-        decided.filter(decision=Decision.REJECTED, decided_at__gte=day_start(previous_first))
         .annotate(month=TruncMonth("decided_at", tzinfo=laboratory_zone()))
         .order_by()
-        .values("month", "rejection_reason_id", "rejection_reason__label")
+        .values(
+            "month",
+            "decision",
+            "rejection_reason_id",
+            "rejection_reason__label",
+            "rejection_reason__code",
+        )
         .annotate(count=Count("pk"))
-    ):
+    )
+    by_month, reasons = {}, {current_first: [], previous_first: []}
+    for row in rows:
         month = row["month"].date() if hasattr(row["month"], "date") else row["month"]
-        if month in reasons:
-            reasons[month].append(
-                (row["rejection_reason_id"], row["rejection_reason__label"], row["count"])
-            )
-    for month, rows in reasons.items():
-        rows.sort(key=lambda reason: (-reason[2], reason[1], reason[0]))
-        reasons[month] = rows[:TOP_REASONS]
+        totals = by_month.setdefault(month, {"decided": 0, "rejected": 0, "deviation": 0})
+        totals["decided"] += row["count"]
+        if row["decision"] == Decision.REJECTED:
+            totals["rejected"] += row["count"]
+            if month in reasons:
+                reasons[month].append(
+                    (
+                        row["rejection_reason_id"],
+                        row["rejection_reason__label"],
+                        row["rejection_reason__code"],
+                        row["count"],
+                    )
+                )
+        elif row["decision"] == Decision.DEVIATION:
+            totals["deviation"] += row["count"]
+    for month, found in reasons.items():
+        found.sort(key=lambda reason: (-reason[3], reason[1], reason[2], reason[0]))
+        reasons[month] = found[:TOP_REASONS]
 
     current = _month(current_first, today, by_month.get(current_first, {}), reasons[current_first])
     previous = _month(
@@ -141,6 +160,7 @@ def receipt_outcomes(user, today):
     months.reverse()  # oldest first, as the line reads
     return {
         "count": current["decided"] + previous["decided"],
+        "shows": current["decided"] + sum(month["decided"] for month in months),
         "current": current,
         "previous": previous,
         "months": months,
@@ -158,7 +178,8 @@ def _chart(months):
     if not known:
         return None
     top = max(Decimal(10), max(known))
-    step = (WIDTH - 2 * PAD) / (len(months) - 1)
+    # One month is one point, in the middle.
+    step = (WIDTH - 2 * PAD) / (len(months) - 1) if len(months) > 1 else 0
     segments, current, points = [], [], []
     for index, (month, share) in enumerate(zip(months, shares, strict=True)):
         if share is None:  # a month with none decided: a gap in the line
@@ -166,7 +187,7 @@ def _chart(months):
                 segments.append(current)
             current = []
             continue
-        x = PAD + index * step
+        x = PAD + index * step if len(months) > 1 else WIDTH / 2
         y = HEIGHT - PAD - float(share / top) * (HEIGHT - 2 * PAD)
         point = {"x": round(x, 1), "y": round(y, 1), "share": share, "month": month["first"]}
         current.append(point)

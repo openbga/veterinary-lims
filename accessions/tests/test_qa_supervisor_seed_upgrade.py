@@ -208,9 +208,6 @@ def test_twice_seeded_and_reset_at_laboratory_month_edges(
 
 
 @pytest.mark.django_db
-@pytest.mark.xfail(
-    reason="Open policy question: whether counts of marked examples need a mark too.", strict=False
-)
 def test_receipt_outcomes_identifies_counts_and_chart_from_demonstration_specimens(
     client, demo_env, monkeypatch, settings
 ):
@@ -230,4 +227,6 @@ def test_receipt_outcomes_identifies_counts_and_chart_from_demonstration_specime
     html = response.content.decode()
     marker = html.index('data-figure="accessions.receipt_outcomes"')
     group = html[html.rindex("<section", 0, marker) : html.index("</section>", marker)]
-    assert "demonstration" in strip_tags(group).casefold()
+    # Ruled (Question): no mark on a count, which is not an invented value; the list a count
+    # opens shows each demonstration specimen with its label (asserted above).
+    assert "demonstration" not in strip_tags(group).casefold()

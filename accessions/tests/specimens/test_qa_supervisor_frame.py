@@ -118,7 +118,9 @@ def test_workload_comparison_includes_its_share_of_all_decided(client, sup, add)
     assert panel(response)["data"]["current"]["decided"] == 1
     html = response.content.decode()
     row = html.split('<th scope="row">Specimens decided</th>')[1].split("</tr>", 1)[0]
-    assert "100.0%" in row and "no share" in row
+    # Ruled (S7): the shares are of specimens decided, given for the rejected and deviation rows;
+    # the decided row is the workload they are shares of, and shows its counts only.
+    assert "%" not in row and "no share" not in row
 
 
 def test_administrator_can_choose_supervisor_and_a_denied_list_is_never_measured(
