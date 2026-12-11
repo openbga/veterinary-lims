@@ -48,7 +48,12 @@ register_provider(
                 BoolOr("is_demo_target", filter=Q(target_days__isnull=False)),
                 DEMO_TARGETS,
             ),
-            ("demo_calendar", BoolOr("uses_demo_calendar"), DEMO_CALENDAR),
+            # Only where the calendar set a counted order's due day (verification of round 2).
+            (
+                "demo_calendar",
+                BoolOr("uses_demo_calendar", filter=Q(due_day__isnull=False)),
+                DEMO_CALENDAR,
+            ),
         ),
     )
 )

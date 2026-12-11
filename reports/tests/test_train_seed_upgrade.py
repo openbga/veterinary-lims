@@ -37,6 +37,7 @@ BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 ACCESSIONS = ("accessions", "0050_report_statuses")
+ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
@@ -113,7 +114,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
-        assert graph.leaf_nodes(target[0]) == [target]
+        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
+        leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
+        assert graph.leaf_nodes(target[0]) == [leaf]
         assert target in _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved

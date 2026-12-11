@@ -33,7 +33,9 @@ def test_due_today_work_follows_the_calendar_and_target(page: Page, demo, view: 
     monkeypatch.setattr("turnaround.selectors.laboratory_today", lambda: today)
     monkeypatch.setattr("turnaround.views.laboratory_today", lambda: today)
 
-    sign_in(page, "demo_supervisor", demo.password)
+    # Laboratory supervisor dashboard item (rule 26): its section rows moved the panel off the
+    # supervisor's dashboard; the administrator, who also does a supervisor's work, keeps it.
+    sign_in(page, "demo_admin", demo.password)
     page.get_by_role(
         "link", name=re.compile(r"^Orders due today, Clinical pathology", re.I)
     ).click()
@@ -142,7 +144,9 @@ def test_dashboard_count_links_distinguish_sections_with_the_same_name(page: Pag
     )
     new = create_section(actor=supervisor, code="EXNEW", name=old.name)
 
-    sign_in(page, supervisor.username, demo.password)
+    # Laboratory supervisor dashboard item (rule 26): its section rows moved the panel off the
+    # supervisor's dashboard; the administrator's dashboard keeps it.
+    sign_in(page, "demo_admin", demo.password)
     panel = page.get_by_role("region", name="Turnaround by section", exact=True)
     expect(panel).to_have_count(1)
     for section in (old, new):

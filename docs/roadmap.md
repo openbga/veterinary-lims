@@ -80,6 +80,7 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 | Release preliminary and final reports | Holders of Can review and release results release an accession's report in numbered versions (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered is not reviewed or a specimen not decided, and lists the pending tests. It is final once every order is reviewed or cancelled and every specimen accepted or rejected. Each version names the versions it replaces, and a test ordered after the final version is reported by a next version. A version is a frozen copy of what it reports and a PDF made from it, with their SHA-256 checksums, kept as released by the database too. The PDF carries the laboratory's name and address, the report number and page number on every page, the submitter, owner and animals with species, breed, sex and age, the collection premises with its numbers, the specimens with collection and receipt dates (a derived specimen under the specimen it was made from, its results with the received specimen's deviation statement), rejected specimens and deviation statements, each test with its values, units, intervals, flags, comment and the panel it came from, who reviewed and released, and a clear end of report. The accession's status follows: Preliminary, then Final. Staff read and download every version from the accession, each download an access record. Reviewed, not yet released is on the dashboards that show Waiting for your review, opening the Accessions list filtered to those accessions, and Deviations without client consultation counts only accessions with no final version. The records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1 |
 | Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
 | Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
+| Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
 | Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
 | Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
 | Release checks | Linting, formatting, unit and browser tests, migration and deployment checks, page-help coverage, static analysis, a dependency audit and a secrets scan on every pull request |
@@ -108,39 +109,6 @@ Later widens the journey in the order the research found laboratories need it:
 - Interfaces: the export outbox first, then the interfaces that wait for a partner.
 
 ## Next
-
-### Laboratory supervisor dashboard
-
-- **Delivers:** the Laboratory supervisor dashboard. It answers where work is piling up in the
-  sections the person leads, what is stuck at receipt and how receipt is going.
-- **Needing the person now:** one row per section the person leads, as on the bench dashboard, with
-  one more part: orders placed outside the catalog's rule, opening the worklist filtered to them. A
-  person who leads no section sees every section, and the page says so.
-- **At risk:** Specimens not decided since before today (the received-before-today part of Specimens
-  not decided yet), and Deviations without client consultation, as the client services dashboard
-  defines it.
-- **How the laboratory is doing:** Receipt outcomes for the current month to date beside the previous
-  whole month, each a calendar month in the laboratory's time zone: specimens decided (the workload),
-  and specimens rejected and accepted with a deviation, each as a count and as a share of specimens
-  decided to one decimal place, with the five most used rejection reasons and their counts. A
-  specimen counts in the month of its current decision, so a corrected decision counts once, in the
-  month of the correction. Specimens of cancelled accessions count. A month with none decided shows
-  no share. Under it, the last twelve whole months appear as a table, with the rejected share drawn
-  as a line from the same table. Every count opens the Specimens list filtered to that decision,
-  those dates and, for a reason, that reason. Counts are made on request from the indexed decision
-  times.
-- **When turnaround is built:** the section rows carry the overdue and due-today parts.
-- **Demonstration:** the seed has decided specimens in this month and the last, at least one rejected
-  and one deviation without consultation.
-- **Basis:** ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary
-  Clinical Pathology, version 3.0 (2019), Section 2, Table 2 (workload and suboptimal samples
-  counted at least monthly); AAVLD Requirements, version 2018-07, §4.12.2 g (changes in the volume
-  and type of work as an input to management review); ISO/IEC 17025:2017 §8.9.2 h, via the FDA and
-  Vet-LIRN white paper (2022).
-- **Depends on:** Bench dashboard for technologists.
-- **Leaves out:** targets for the shares, which are the laboratory's; receipt outcomes by section,
-  since specimens are decided before a section takes them; complaints and client feedback (a
-  complaint log is being explored).
 
 ### Report-ready email notices
 
@@ -743,8 +711,8 @@ the rules, accreditation and contracts that apply to it.
 | Source | Read | Note |
 | --- | --- | --- |
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
-| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09 and 2026-12-10 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
-| [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
+| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10 and 2026-12-11 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
+| [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09, read again 2026-12-11 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
 | [9 CFR §71.22](https://www.law.cornell.edu/cfr/text/9/71.22), approval of laboratories for official testing | 2026-12-08 | Read in Cornell LII's copy because the eCFR did not answer. (c) quality system, (e) training and proficiency, (f) reporting timelines, (h) approval renewal and certified staff |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
 | [9 CFR §147.52](https://www.law.cornell.edu/cfr/text/9/147.52), NPIP authorized laboratories | 2026-12-08 | As amended 2025-09-30 (90 FR 46748). (f)(2): infected flocks confirmed by testing reported to the Official State Agency within 48 hours. Cornell LII's copy |

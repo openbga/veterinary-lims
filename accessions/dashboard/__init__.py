@@ -23,12 +23,13 @@ from datetime import timedelta
 from django.utils.functional import lazy
 
 from accounts.roles import ROLES
-from core.dashboards import Figure, Part, Readers, RowSet, register
+from core.dashboards import Figure, Panel, Part, Readers, RowSet, register
 
 from ..registry import Registry
 from ..specimen_list import SPECIMEN_LIST
 from ..views import ACCESSION_LIST
-from .sections import section_rows
+from .outcomes import outcome_links, receipt_outcomes
+from .sections import led_section_rows, section_rows
 
 # The bench: technologists, and pathologists until the Pathologist dashboard is built.
 BENCH = ("technologist", "pathologist")
@@ -89,8 +90,19 @@ def narrow_deviations(params, *, wording, app):
     """Count Deviations without client consultation, and link to its list, with these Specimens
     list filters too (a later app's, which it registered on the list: register_list_filter),
     while the app named `app` is installed; `wording` says what they keep, after "on accessions
-    that are not cancelled and" in the figure's definition."""
+    that are not cancelled and" in the figure's definition.
+
+    One link carries one value per filter, so an app narrows each filter once: a second narrowing
+    of a filter the same app already narrows is refused, naming both (portal verification, V2).
+    The same narrowing registered again is the same registration."""
     key = (tuple(sorted(params.items())), wording)  # each narrowing once, all of them applied
+    for (known, known_wording), owner in DEVIATION_FILTERS.registered():
+        if owner == app and (known, known_wording) != key and set(dict(known)) & set(params):
+            raise ValueError(
+                f"{app} already narrows Deviations without client consultation by "
+                f"{', '.join(sorted(set(dict(known)) & set(params)))} ({known_wording}); "
+                f"it cannot narrow it by the same filter again ({wording})."
+            )
     DEVIATION_FILTERS.register(key, (dict(params), wording), app=app)
 
 
@@ -116,7 +128,7 @@ register(
         # Worded when shown: with the narrowings of the apps installed then.
         definition=lazy(_deviations_definition, str)(),
         group="risk",
-        roles=("client_services",),
+        roles=("client_services", "supervisor"),
         url="accessions:specimen-list",
         query=SPECIMEN_LIST,
         params=_deviations,
@@ -170,5 +182,69 @@ register(
         tone="info",
         status="Open orders",
         order=50,
+    )
+)
+
+
+# The Laboratory supervisor dashboard.
+
+register(
+    RowSet(
+        key="accessions.led_sections",
+        label="Open orders in the sections you lead",
+        definition="Each section you lead (every section when you lead none), as on the bench "
+        "dashboard, with the orders placed outside the catalog's rule as one more part.",
+        group="now",
+        roles=("supervisor",),
+        query=Readers(roles=ROLES),
+        measure=led_section_rows,
+        icon="list-check",
+        unit="order",
+        tone="info",
+        status="Open orders",
+        order=50,
+    )
+)
+
+
+def _before_today(today):
+    return {"received_to": (today - timedelta(days=1)).isoformat()}
+
+
+register(
+    Figure(
+        key="accessions.undecided_before_today",
+        label="Specimens not decided since before today",
+        definition="Specimens not decided yet, on accessions that are not cancelled, received "
+        "before the laboratory's today: the received-before-today part of Specimens not decided "
+        "yet.",
+        group="risk",
+        roles=("supervisor",),
+        url="accessions:specimen-list",
+        query=SPECIMEN_LIST,
+        params=lambda today: {"decision": "pending", **NOT_CANCELLED, **_before_today(today)},
+        oldest="accession__received_at",
+        icon="pause-circle-fill",
+        unit="specimen",
+        tone="warning",
+        status="Waiting since before today",
+        order=50,
+    )
+)
+
+register(
+    Panel(
+        key="accessions.receipt_outcomes",
+        label="Receipt outcomes",
+        definition="Specimens decided this month to date and last month (the workload), with those "
+        "rejected and accepted with a deviation as counts and shares of those decided, the five "
+        "most used rejection reasons, and the last twelve whole months.",
+        group="doing",
+        roles=("supervisor",),
+        query=SPECIMEN_LIST,
+        measure=receipt_outcomes,
+        template="accessions/_receipt_outcomes.html",
+        links=outcome_links,
+        order=100,
     )
 )

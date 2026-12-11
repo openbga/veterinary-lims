@@ -36,7 +36,7 @@ sort, active_filters and the toolbar context; has_access (the account has an acc
           <td>{{ accession.client_reference|default:"—" }}</td>
           <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           <td>{% include "accessions/_status.html" with plain=True %}</td>
-          <td>{% if accession.report_pk %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' accession.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ accession.report_code }}</span><span class="visually-hidden"> ({% if accession.report_kind == "final" %}final{% else %}preliminary{% endif %} report, PDF)</span></a>{% else %}<span class="vr-muted">Not released yet</span>{% endif %}</td>
+          <td>{% if accession.report_pk %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' accession.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ accession.report_code }}</span><span class="visually-hidden"> ({% if accession.report_kind == "final" %}final{% else %}preliminary{% endif %} report, PDF)</span></a>{% elif accession.status == "cancelled" %}<span class="vr-muted">No report released: cancelled</span>{% else %}<span class="vr-muted">Not released yet</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

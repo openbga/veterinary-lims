@@ -59,6 +59,8 @@ consulted, and accessions received today. Each count opens its list with the sam
 Technologist dashboard, which a Pathologist also sees, has a row for each section with open
 orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
+The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
+receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
 The other roles' dashboards are **Planned** in
 their own roadmap items, and show announcements and recently added organizations until then.
 

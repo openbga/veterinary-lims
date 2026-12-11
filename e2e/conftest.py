@@ -240,6 +240,14 @@ def deviations_before_reports(monkeypatch):
 
 
 @pytest.fixture
+def seed_without_supervisor_example(monkeypatch):
+    """Rule 26: journeys written for the seed before the Laboratory supervisor dashboard count the
+    hospital's accessions. They seed without that item's previous-month example
+    (accessions.dashboard.seed._last_month); its pages stay installed."""
+    monkeypatch.setattr("accessions.dashboard.seed._last_month", lambda *args: 0)
+
+
+@pytest.fixture
 def sign_in_as(page: Page, demo: Lab):
     def go(role: str):
         sign_in(page, f"demo_{role}", demo.password)

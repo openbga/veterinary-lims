@@ -11,16 +11,21 @@ only in the run in which the accessions seed received its own examples; each sta
 in its own savepoint. Every name, reference and wording is invented.
 """
 
+import datetime
+
 from django.utils import timezone
 
 from accounts.models import User
+from core.seeding import clock
 
-from ..days import laboratory_date
+from ..days import day_start, laboratory_date, laboratory_today
 from ..seed import _animal, _receipt, _site
 from ..specimen_seed import _record
 
 # The client's references of the records this step adds.
 REFERENCES = ("CAH-8840", "CAH-8841")
+# The Laboratory supervisor dashboard's example of the previous month (receipt outcomes).
+LAST_MONTH = ("CAH-8790",)
 
 
 def seed_setup(ctx):
@@ -71,9 +76,51 @@ def seed_records(ctx):
         report_statement="The serum was haemolysed: potassium, AST and LDH may read high.",
     )
     left_out = [waiting, unconsulted].count(None) + (unconsulted is not None and not recorded)
+    left_out += _last_month(recorder, hospital, common)
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(
             f"Left out {left_out} dashboard example{'s' if left_out != 1 else ''} whose animals "
             "or specimen type the earlier seeds left out or the laboratory's configuration "
             "refuses."
         )
+
+
+def _last_month(recorder, hospital, common):
+    """The receipt outcomes' previous month (accessions.dashboard.outcomes): a submission received
+    on the 15th of the laboratory's previous calendar month at 10:00, its specimens decided an
+    hour later, on that day (seeded with core.seeding.clock): serum accepted, urine rejected (not
+    enough to test), whole blood accepted with a deviation after the client was consulted. Returns
+    how many of the four records were left out."""
+    first = laboratory_today().replace(day=1)
+    received = day_start((first - datetime.timedelta(days=1)).replace(day=15))
+    received += datetime.timedelta(hours=10)
+    accession = _receipt(
+        **{**common, "collected_on": laboratory_date(received), "received_at": received},
+        owner_name="Sam Example",
+        client_reference=LAST_MONTH[0],
+        history="Annual wellness screen.",
+        animals=[_animal(hospital, name="Biscuit")],
+    )
+    if accession is None:
+        return 4
+    examples = (
+        {"type_code": "SERUM", "coolant_state": "cold", "decision": "accepted"},
+        {
+            "type_code": "URINE",
+            "coolant_state": "cold",
+            "decision": "rejected",
+            "reason_code": "QNS",
+            "rejection_note": "Less than a millilitre arrived; the practice was asked for more.",
+        },
+        {
+            "type_code": "WB-EDTA",
+            "coolant_state": "warm",
+            "decision": "deviation",
+            "deviation": "Cold packs warm on arrival.",
+            "client_consulted": True,
+            "client_asked": True,
+            "report_statement": "The specimen arrived warm: cell counts may be affected.",
+        },
+    )
+    with clock(received + datetime.timedelta(hours=1)):
+        return sum(not _record(recorder, accession, **values) for values in examples)

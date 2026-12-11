@@ -378,7 +378,12 @@ def test_each_state_reads_as_the_roadmap_says_on_the_list_the_page_and_the_count
     for key, (accession, version) in cases.items():
         row = content[content.index(f">{accession.number}</a>") :]
         row = row[: row.index("</tr>")]
-        if version is None:
+        if version is None and key == "cancelled":
+            # Ruled (V1): the cancelled accession's row says no report was released, as its
+            # page does, and promises none.
+            assert "No report released: cancelled" in row and "/pdf/" not in row, key
+            assert "Not released yet" not in row, key
+        elif version is None:
             assert "Not released yet" in row and "/pdf/" not in row, key
         else:
             assert reverse("portal_reports:pdf", kwargs={"pk": version.pk}) in row, key

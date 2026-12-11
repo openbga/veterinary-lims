@@ -776,6 +776,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
+        (
+            "accessions",
+            "0051_specimen_decided_at_index",
+        ),  # Ruled (26): the supervisor dashboard item
         ("accessions", "0050_report_statuses"),  # Ruled (26): the release reports item
         ("accessions", "0032_order_panel_rules"),  # the panels item
         ("accessions", "0031_order_panel"),
