@@ -77,6 +77,7 @@ def test_a_farm_account_opens_its_new_report_and_its_work_at_the_laboratory(
     assert page.console_errors == []
 
 
+@pytest.mark.usefixtures("seed_without_supervisor_example")  # Ruled (26): the supervisor item
 def test_the_hospital_account_reads_its_own_counts(page: Page, demo, view: View):
     # The hospital's exact counts on the demonstration seed as it stands on the train (the
     # earlier dashboards item's examples add to its work at the laboratory): 1 new report, 4 at

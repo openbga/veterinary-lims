@@ -24,7 +24,7 @@ def laboratory():  # the seed sets up its own laboratory profile
     return None
 
 
-@pytest.mark.usefixtures("demo_env")
+@pytest.mark.usefixtures("demo_env", "seed_without_supervisor_example")  # Ruled (26): supervisor
 @pytest.mark.django_db
 def test_on_the_seed_at_the_laboratory_by_status_is_no_final_version_and_the_numbers_are_fixed():
     call_command("seed_demo", verbosity=0, stdout=StringIO())

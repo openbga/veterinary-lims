@@ -102,6 +102,7 @@ def no_result_values(page: Page, where: str) -> None:
     assert not RESULT_WORDS.search(text), f"{where}: a result is named"
 
 
+@pytest.mark.usefixtures("seed_without_supervisor_example")  # Ruled (26): the supervisor item
 def test_a_client_opens_the_recheck_s_report_from_the_list_and_reads_its_versions(
     page: Page, demo, view: View
 ):

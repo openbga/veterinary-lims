@@ -71,3 +71,11 @@ def seed_before_portal(monkeypatch):
     versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
     which releases one more; its pages stay installed."""
     monkeypatch.setattr("reports.seed._dairy", lambda ctx, accounts: None)
+
+
+@pytest.fixture
+def seed_without_supervisor_example(monkeypatch):
+    """Rule 26: tests written for the seed before the Laboratory supervisor dashboard count the
+    hospital's accessions. They seed without that item's previous-month example
+    (accessions.dashboard.seed._last_month, one more hospital accession); its pages stay."""
+    monkeypatch.setattr("accessions.dashboard.seed._last_month", lambda *args: 0)
