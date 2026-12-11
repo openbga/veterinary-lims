@@ -371,16 +371,30 @@ def _address(url):
 
 
 def _resolved(kind, measured):
-    """`measured` with every address in it resolved to text."""
+    """A copy of `measured` for this request with every address in it resolved to text: what the
+    declaration keeps (a dictionary it reuses, a lazy address) is never changed, so the next
+    request resolves it again (another script prefix, another reader)."""
     if kind == "rows":
-        for row in measured["rows"]:
-            row["url"] = _address(row["url"])
-            for part in row.get("parts", ()):
-                part["url"] = _address(part["url"])
-        if measured.get("folded"):
-            measured["folded"]["url"] = _address(measured["folded"]["url"])
-    elif kind == "statement":
-        measured["url"] = _address(measured.get("url"))
+        return {
+            **measured,
+            "rows": [
+                {
+                    **row,
+                    "url": _address(row["url"]),
+                    "parts": [
+                        {**part, "url": _address(part["url"])} for part in row.get("parts", ())
+                    ],
+                }
+                for row in measured["rows"]
+            ],
+            "folded": (
+                {**measured["folded"], "url": _address(measured["folded"]["url"])}
+                if measured.get("folded")
+                else None
+            ),
+        }
+    if kind == "statement":
+        return {**measured, "url": _address(measured.get("url"))}
     return measured
 
 
