@@ -72,7 +72,7 @@ def dashboard(request):
             "counted_at": board["counted_at"],
             # A panel another item put on the dashboard stays on every staff role's page until
             # a role's own dashboard item moves it (docs/roadmap.md).
-            "turnaround": section_deadlines(request.user),
+            "turnaround": (section_deadlines(request.user) if current.turnaround_panel else None),
             "recent_clients": (
                 Client.objects.order_by("-pk")[:RECENT_CLIENTS]
                 if current.recent_organizations

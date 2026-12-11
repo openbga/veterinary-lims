@@ -1,0 +1,128 @@
+"""The open orders of each section, as dashboard rows (core.dashboards.RowSet): one row per
+section with open orders, counted as its worklist counts them (accessions.order_selectors
+.open_orders: ordered or in progress, on accessions that are not cancelled, by the section the
+test belongs to now), with its STAT part and its oldest order as days since receipt. The count
+opens the section's worklist, the STAT part the worklist filtered to STAT. Rows with STAT orders
+come first, then the oldest; sections with no open orders fold into one line that opens Worklists.
+
+Apps below this one add parts to every row (turnaround: overdue and due today) through
+SECTION_ROW_PROVIDERS, as the Accessions list's searches are added (ACCESSION_SEARCHES): each
+provider annotates the open orders once (`prepare(rows, today)`) and gives its parts, so a row's
+count and every part come from one grouped query.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from urllib.parse import urlencode
+
+from django.db.models import Count, Max, Q
+from django.urls import reverse
+
+from catalog.models import Section
+
+from ..models import Priority
+from ..order_selectors import open_orders
+
+
+@dataclass(frozen=True)
+class SectionPart:
+    key: str
+    label: str
+    condition: Callable  # (today) -> Q over the prepared open orders
+    link: Callable  # (section, today) -> the address of the list that shows those orders
+
+
+@dataclass(frozen=True)
+class SectionRowProvider:
+    prepare: Callable  # (open orders, today) -> the same rows, annotated for its parts
+    parts: tuple  # SectionPart, in the order shown
+
+
+# Registered by later apps' dashboard modules (turnaround.dashboard).
+SECTION_ROW_PROVIDERS = []
+
+
+def register_provider(provider):
+    if provider not in SECTION_ROW_PROVIDERS:
+        SECTION_ROW_PROVIDERS.append(provider)
+    return provider
+
+
+def _worklist(section, **params):
+    path = reverse("accessions:worklist", args=[section.pk])
+    return f"{path}?{urlencode(params)}" if params else path
+
+
+STAT_PART = SectionPart(
+    "stat",
+    "STAT",
+    lambda today: Q(priority=Priority.STAT),
+    lambda section, today: _worklist(section, priority=Priority.STAT),
+)
+
+
+def _days(days):
+    if days is None:
+        return ""
+    if days == 0:
+        return "oldest received today"
+    return f"oldest {days} day{'s' if days != 1 else ''} since receipt"
+
+
+def section_rows(user, today, sections=None):
+    """{"rows", "folded"} for core.dashboards.RowSet: the sections of `sections` (a queryset of
+    Section, every section by default) that are active or have open orders. A retired section
+    that still has open orders keeps its row, marked retired, as the worklists list it."""
+    rows = open_orders(today)
+    parts = [STAT_PART]
+    for provider in SECTION_ROW_PROVIDERS:
+        rows = provider.prepare(rows, today)
+        parts.extend(provider.parts)
+    aggregates = {"open": Count("pk"), "oldest": Max("days_waiting")}
+    for part in parts:
+        aggregates[part.key] = Count("pk", filter=part.condition(today))
+    if sections is not None:
+        rows = rows.filter(test__section__in=sections)
+    counts = {
+        row["test__section_id"]: row
+        for row in rows.order_by().values("test__section_id").annotate(**aggregates)
+    }
+    shown = Section.objects.filter(Q(is_active=True) | Q(pk__in=list(counts)))
+    if sections is not None:
+        shown = shown.filter(pk__in=sections.values("pk"))
+    shown = list(shown.order_by("name", "pk"))
+    listed, empty = [], 0
+    for section in shown:
+        counted = counts.get(section.pk)
+        if not counted or not counted["open"]:
+            empty += 1
+            continue
+        listed.append(
+            {
+                "key": f"section-{section.pk}",
+                "label": section.name if section.is_active else f"{section.name} (retired)",
+                "url": _worklist(section),
+                "count": counted["open"],
+                "oldest_days": counted["oldest"],
+                "note": _days(counted["oldest"]),
+                "stat": counted["stat"],
+                "parts": [
+                    {
+                        "key": part.key,
+                        "label": part.label,
+                        "count": counted[part.key],
+                        "url": part.link(section, today),
+                    }
+                    for part in parts
+                ],
+            }
+        )
+    listed.sort(key=lambda row: (not row["stat"], -(row["oldest_days"] or 0), row["label"]))
+    folded = None
+    if empty:
+        folded = {
+            "count": empty,
+            "label": f"{empty} section{'s' if empty != 1 else ''} with no open orders",
+            "url": reverse("accessions:worklists"),
+        }
+    return {"rows": listed, "folded": folded}

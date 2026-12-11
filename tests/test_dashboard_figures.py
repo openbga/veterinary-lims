@@ -63,6 +63,22 @@ def _listed(client, url):
     return response.context["page_obj"].paginator.count
 
 
+def _check(client, declared, shown):
+    """The number each link of `shown` (a counted figure, or a row of a RowSet) opens is the
+    number shown beside it."""
+    listed = getattr(declared, "listed", None)
+    if listed is not None:
+        response = client.get(shown["url"])
+        assert response.status_code == 200, shown["url"]
+        assert listed(response, None) == shown["count"], shown["key"]
+        for part in shown["parts"]:
+            assert listed(client.get(part["url"]), part["key"]) == part["count"], part
+        return
+    assert _listed(client, shown["url"]) == shown["count"], shown["key"]
+    for part in shown["parts"]:
+        assert _listed(client, part["url"]) == part["count"], (shown["key"], part)
+
+
 def test_every_declared_figure_counts_what_its_list_shows(client, staff, seeded):
     reader = staff("figures-admin", "admin")  # every role's dashboard
     client.force_login(reader)
@@ -73,9 +89,19 @@ def test_every_declared_figure_counts_what_its_list_shows(client, staff, seeded)
         for figure in response.context["figures"]:
             assert not figure["failed"], figure["key"]
             seen[figure["key"]] = figure
-            assert _listed(client, figure["url"]) == figure["count"], figure["key"]
-            for part in figure["parts"]:
-                assert _listed(client, part["url"]) == part["count"], (figure["key"], part)
+            declared = dashboards._FIGURES[figure["key"]]
+            if figure["kind"] == "figure":
+                _check(client, declared, figure)
+            elif figure["kind"] == "rows":
+                for row in figure["rows"]:
+                    _check(client, declared, row)
+                if figure["folded"]:
+                    index = client.get(figure["folded"]["url"])
+                    assert index.status_code == 200
+                    zero = [s for s in index.context["sections"] if not s.open_count]
+                    assert len(zero) == figure["folded"]["count"]
+            else:
+                assert client.get(figure["url"]).status_code == 200, figure["key"]
     declared = {figure.key for figure in dashboards.figures() if not figure.capability}
     assert declared <= set(seen), declared - set(seen)
     for key in CLIENT_SERVICES:
@@ -147,3 +173,14 @@ def test_each_role_page_takes_a_fixed_number_of_queries(client, staff, seeded, r
     Client.objects.bulk_create(Client(name=f"Example Extra Clinic {n:02}") for n in range(30))
     assert measured() == before
     assert before <= 40
+
+
+def test_the_bench_dashboard_on_the_seed(client, seeded):
+    """The seed gives open orders to at least two sections, one of them STAT."""
+    client.force_login(User.objects.get(username="demo_technologist"))
+    response = client.get(reverse("dashboard"))
+    assert response.context["dashboard"].key == "technologist"
+    (sections,) = [f for f in response.context["figures"] if f["key"] == "accessions.sections"]
+    assert len(sections["rows"]) >= 2
+    assert any(row["stat"] for row in sections["rows"])
+    assert sections["rows"][0]["stat"]  # STAT first

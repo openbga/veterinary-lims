@@ -21,24 +21,23 @@ dashboard does not show Recently added organizations).
         {% if group.clear %}<p class="vr-form-note vr-dashboard-clear" role="status">{% icon name="check-circle-fill" %}{{ group.empty }}</p>{% endif %}
         <ul class="vr-queue-list" aria-label="{{ group.title }} figures">
           {% for figure in group.figures %}
+          {% if figure.kind == "rows" %}
+          {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}
+          {% for row in figure.rows %}{% include "core/_figure_row.html" with figure=row %}{% endfor %}
+          {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>None</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
+          {% endif %}
+          {% elif figure.kind == "statement" %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
-            {% if figure.url %}<a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.count %}{{ figure.tone }}{% else %}neutral{% endif %}" href="{{ figure.url }}">{% else %}<div class="vr-queue-link" data-tone="danger">{% endif %}
-              <span class="vr-queue-icon">{% if figure.failed %}{% icon name="exclamation-triangle" %}{% else %}{% icon name=figure.icon %}{% endif %}</span>
+            <a class="vr-queue-link" data-tone="{% if figure.failed %}danger{% elif figure.alert %}{{ figure.tone }}{% else %}success{% endif %}" href="{{ figure.url }}">
+              <span class="vr-queue-icon">{% if figure.failed or figure.alert %}{% icon name="exclamation-triangle" %}{% else %}{% icon name="check-circle-fill" %}{% endif %}</span>
               <span class="vr-queue-copy">
                 <strong>{{ figure.label }}</strong>
-                {% if figure.failed %}<small>Could not be counted</small>{% elif figure.count %}<small>{{ figure.status }}{% if figure.oldest_at %} · Oldest <time datetime="{{ figure.oldest_at|date:'c' }}" title="{{ figure.oldest_at|date:'Y-m-d H:i T' }}">{{ figure.oldest_at|timesince }}</time>{% endif %}</small>{% else %}<small>None</small>{% endif %}
+                <small>{% if figure.failed %}Could not be counted{% else %}{{ figure.text }}{% if figure.at %} <time datetime="{{ figure.at|date:'c' }}">{{ figure.at|date:"Y-m-d H:i" }}</time>{% endif %}{% endif %}</small>
               </span>
-              {% if not figure.failed %}<span class="vr-queue-count">{{ figure.count|floatformat:"0g" }}<span class="visually-hidden"> {{ figure.unit }}{{ figure.count|pluralize }}</span></span>{% endif %}
-              {% if figure.url %}{% icon name="chevron-right" class="vr-queue-chevron" %}
-            </a>{% else %}</div>{% endif %}
-            {% if figure.parts and not figure.failed %}
-            <ul class="vr-figure-parts" aria-label="Parts of {{ figure.label }}">
-              {% for part in figure.parts %}
-              <li><a href="{{ part.url }}" aria-label="{{ figure.label }}, {{ part.label }}: {{ part.count }}"><span>{{ part.label }}</span> <strong>{{ part.count|floatformat:"0g" }}</strong></a></li>
-              {% endfor %}
-            </ul>
-            {% endif %}
+              {% icon name="chevron-right" class="vr-queue-chevron" %}
+            </a>
           </li>
+          {% else %}{% include "core/_figure_row.html" %}{% endif %}
           {% endfor %}
         </ul>
       </div>
@@ -67,7 +66,7 @@ dashboard does not show Recently added organizations).
       {% endlist_results %}
     {% endpanel %}
     {% endif %}
-    {% include "turnaround/_dashboard.html" %}
+    {% if turnaround is not None %}{% include "turnaround/_dashboard.html" %}{% endif %}
   </div>
 </div>
 {% if figures %}

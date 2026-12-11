@@ -158,10 +158,13 @@ def test_a_role_without_the_client_services_dashboard_sees_no_receipt_count(
     client, make_user, board, role
 ):
     client.force_login(make_user(f"other-{role}", role))
+    # Bench dashboard item (rule 26): the Technologist dashboard, which a Pathologist also sees,
+    # shows Specimens not decided yet, as the client services dashboard defines it.
+    expected = {"accessions.undecided"} if role in ("technologist", "pathologist") else set()
     for view in (None, "client_services"):
         response = client.get(DASHBOARD, {"view": view} if view else {})
         assert response.status_code == 200
-        assert not set(RECEIPT_FIGURES) & set(_by_key(response)), role
+        assert set(RECEIPT_FIGURES) & set(_by_key(response)) == expected, role
 
 
 def test_oldest_dates_are_the_oldest_rows_of_the_list(client, make_user, board):
@@ -381,7 +384,9 @@ def test_the_saved_choice_after_the_role_is_taken_away(client, make_user, db):
     response = client.get(DASHBOARD)
     assert response.status_code == 200
     assert response.context["dashboard"].key == "technologist"
-    assert not set(RECEIPT_FIGURES) & set(_by_key(response))
+    # Bench dashboard item (rule 26): the Technologist dashboard keeps Specimens not decided yet;
+    # the client services dashboard's other receipt figures leave with the role.
+    assert set(RECEIPT_FIGURES) & set(_by_key(response)) == {"accessions.undecided"}
 
 
 # --- 4. The Specimens list and the Accessions list's filters -----------------------------------

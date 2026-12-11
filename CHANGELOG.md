@@ -590,6 +590,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Bench dashboard for technologists (2026-12-11, Dashboard)
+
+  The Technologist dashboard shows what to pick up next and where work is piling up. A Pathologist
+  sees the same until the Pathologist dashboard is built. Each section with open orders has a row:
+  its open orders as its worklist counts them, the oldest order's days since receipt, and the STAT,
+  overdue and due-today parts. The count opens the section's worklist, STAT opens it filtered to
+  STAT, and Overdue and Due today open Turnaround for that section. Rows with STAT orders come first,
+  then the oldest. Sections with nothing open fold into one line that opens Worklists. Specimens not
+  decided yet follows. On this dashboard the section rows take the place of the Turnaround by section
+  panel and of Recently added organizations.
+
 - **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 
   The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's

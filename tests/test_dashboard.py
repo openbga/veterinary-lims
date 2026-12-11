@@ -142,7 +142,9 @@ def test_the_contact_figure_is_on_the_client_services_dashboard_only(client, sta
         response = client.get(reverse("dashboard"), {"view": role})
         expected = [NO_CONTACT] if role == "client_services" else []
         assert [label for label in labels(response) if label == NO_CONTACT] == expected, role
-        assert response.context["recent_clients"] is not None  # every role, until its item
+        # Every role until its own dashboard item is built; the built ones moved it.
+        built = role in ("technologist", "pathologist")
+        assert (response.context["recent_clients"] is None) == built, role
 
 
 def test_count_matches_the_list_it_links_to(client, staff, organizations):
@@ -364,7 +366,7 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     for number in range(10):
         Client.objects.create(name=f"Example Clinic {number:02}", account_number=f"EX{number:02}")
     newest = Client.objects.get(name="Example Clinic 09")
-    client.force_login(staff("dash-recent", "technologist"))
+    client.force_login(staff("dash-recent", "billing"))  # a role whose dashboard is not built
     response = client.get(reverse("dashboard"))
     recent = list(response.context["recent_clients"])
     assert len(recent) == 8 and recent[0] == newest
@@ -375,7 +377,7 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     assert "Example Clinic 01" not in html and "Example Clinic 00" not in html
     assert f'href="{reverse("clients:client-list")}"' in html  # All client organizations
     create = f'href="{reverse("clients:client-create")}"'.encode()
-    assert create not in response.content  # a technologist cannot add one
+    assert create not in response.content  # billing cannot add one
 
 
 def test_recent_panel_offers_creation_to_managers_and_an_empty_state(client, staff, db):

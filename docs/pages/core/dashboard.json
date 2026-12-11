@@ -47,7 +47,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Only the Client services dashboard has its own figures so far. The other roles show announcements, Recently added organizations and Turnaround by section.",
+    "Client services and Technologist dashboards have their own figures; a Pathologist sees the Technologist one. The other roles show announcements, Recently added organizations and Turnaround by section.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -143,9 +143,41 @@
       ]
     },
     {
+      "title": "Technologist dashboard",
+      "paragraphs": [
+        "What to pick up next and where work is piling up, for technologists and, until their own dashboard is built, pathologists. No performance figures."
+      ],
+      "items": [
+        {
+          "label": "Open orders by section",
+          "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section that still has open orders keeps its row, marked retired."
+        },
+        {
+          "label": "STAT",
+          "description": "The part of a section's open orders that are STAT. Opens the section's worklist filtered to STAT."
+        },
+        {
+          "label": "Overdue",
+          "description": "The part of a section's open orders due before today. Opens Turnaround filtered to the section and Overdue. These parts replace the Turnaround by section panel on this dashboard."
+        },
+        {
+          "label": "Due today",
+          "description": "The part of a section's open orders due today. Opens Turnaround filtered to the section and Due today."
+        },
+        {
+          "label": "sections with no open orders",
+          "description": "Sections with nothing open are folded into one line, which opens Worklists."
+        },
+        {
+          "label": "Specimens not decided yet",
+          "description": "As on the Client services dashboard."
+        }
+      ]
+    },
+    {
       "title": "Dashboards not yet built",
       "paragraphs": [
-        "Until a role's own dashboard is built (Technologist, Laboratory supervisor, Administrator, Pathologist, Billing), it shows the announcements, Recently added organizations and Turnaround by section, and no figure groups. Turnaround by section stays on every staff role's dashboard."
+        "Laboratory supervisor, Administrator and Billing dashboards show the announcements, Recently added organizations and Turnaround by section until their own items are built."
       ]
     },
     {
@@ -176,7 +208,7 @@
     {
       "title": "Turnaround by section",
       "paragraphs": [
-        "Counts reflect the current calendar and the numeric target for the test ordered. An open order without a target has no due date and contributes to neither count. Every staff role sees these counts."
+        "On every dashboard except the Technologist and Pathologist ones, whose section rows carry the same overdue and due-today counts."
       ],
       "items": [
         {
@@ -216,6 +248,8 @@
     "templates/includes/list_results.html",
     "templates/includes/section_tabs.html",
     "turnaround/selectors.py",
-    "turnaround/templates/turnaround/_dashboard.html"
+    "turnaround/templates/turnaround/_dashboard.html",
+    "accessions/dashboard/sections.py",
+    "turnaround/dashboard.py"
   ]
 }

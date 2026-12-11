@@ -14,10 +14,15 @@ The demonstration records that give each figure a count are this package's seed
 
 from datetime import timedelta
 
-from core.dashboards import Figure, Part, register
+from accounts.roles import ROLES
+from core.dashboards import Figure, Part, Readers, RowSet, register
 
 from ..specimen_list import SPECIMEN_LIST
 from ..views import ACCESSION_LIST
+from .sections import section_rows
+
+# The bench: technologists, and pathologists until the Pathologist dashboard is built.
+BENCH = ("technologist", "pathologist")
 
 NOT_CANCELLED = {"cancelled": "no"}
 
@@ -28,7 +33,7 @@ register(
         definition="Specimens whose receipt decision is not decided yet, on accessions that are "
         "not cancelled.",
         group="now",
-        roles=("client_services",),
+        roles=("client_services", *BENCH),
         url="accessions:specimen-list",
         query=SPECIMEN_LIST,
         params={"decision": "pending", **NOT_CANCELLED},
@@ -107,5 +112,25 @@ register(
         tone="info",
         status="Received",
         order=100,
+    )
+)
+
+
+register(
+    RowSet(
+        key="accessions.sections",
+        label="Open orders by section",
+        definition="Each section's open orders (ordered or in progress, on accessions that are not "
+        "cancelled), as its worklist shows them, with the STAT part and the oldest order's days "
+        "since receipt.",
+        group="now",
+        roles=BENCH,
+        query=Readers(roles=ROLES),  # every staff role reads the worklists
+        measure=section_rows,
+        icon="list-check",
+        unit="order",
+        tone="info",
+        status="Open orders",
+        order=50,
     )
 )

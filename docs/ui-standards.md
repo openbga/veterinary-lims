@@ -463,7 +463,8 @@ that manage it. Each group is a panel of short, linked rows; a group whose figur
 says so in words ("Nothing waiting", "Nothing at risk") above them. Each row shows its own count,
 its status as text beside its icon, and its parts as links beneath. A figure that cannot be
 counted says "Could not be counted" in place of the count. Queue definitions give each figure's
-definition. The recent
+definition. A figure with one row per member (each section's open orders) lists its members with
+work, most urgent first, and folds those with none into one line that opens their overview. The recent
 organization list shares the row with the queue panel when the available content width permits.
 In a narrow panel each organization keeps its name, code, status and location together in a
 compact row. The dashboard's group stubs use the same area colours as the sidebar (the

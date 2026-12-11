@@ -56,8 +56,9 @@ Each staff role has its own dashboard, and a person with several roles chooses w
 Client services dashboard counts receipt work: specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, and accessions received today. Each count opens its list with the same filters. The
-other roles' dashboards are **Planned** in their own roadmap items, and show announcements and
-recently added organizations until then.
+Technologist dashboard, which a Pathologist also sees, has a row for each section with open
+orders, with its STAT, overdue and due-today parts. The other roles' dashboards are **Planned** in
+their own roadmap items, and show announcements and recently added organizations until then.
 
 | Role | Work |
 | --- | --- |

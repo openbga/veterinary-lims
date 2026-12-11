@@ -34,6 +34,21 @@ dashboards of its holders).
 
 Figures are counted on each request, never cached, each in its own savepoint: one whose query
 fails reads "Could not be counted" and the rest of the page shows.
+
+Three kinds of declaration share those rules (key, label, definition, group, roles, capability,
+`query` for who may open it, order):
+
+- Figure: one count with its parts and oldest date, from the list's rows as above, or from
+  `measure(user, today)` when the page it opens is not a list and works its counts out itself
+  (returns {"count", "oldest", "parts": {part key: count}}: the page's own counts).
+- RowSet: one row per member (a section), each a figure-like link with its parts, from
+  `measure(user, today)` -> {"rows": [{"key", "label", "url", "count", "parts", "note"}],
+  "folded": {"count", "label", "url"} or None}; members with nothing fold into one line.
+- Statement: a state in words with its time (the scheduler's), from `measure(user, today)` ->
+  {"text", "at", "alert", "url"}; it is "at risk" only when `alert`.
+
+`listed(response, part=None)`, when given, reads the number the linked page shows (a page with no
+list of its own); otherwise that number is the list's row count.
 """
 
 import logging
@@ -65,11 +80,21 @@ class Dashboard:
     # Recently added organizations: on the client services dashboard, and on every role's
     # dashboard until that role's own dashboard item is built (docs/roadmap.md).
     recent_organizations: bool = True
+    # Turnaround by section, the panel the turnaround item put on the dashboard: on every staff
+    # role's page until a role's own item moves its counts (the bench dashboard's section rows).
+    turnaround_panel: bool = True
 
+
+# The roles whose own dashboard item is built, and what it moved off their page. A Pathologist
+# sees the Technologist dashboard until the Pathologist dashboard is built.
+_BUILT = {
+    "technologist": {"recent_organizations": False, "turnaround_panel": False},
+    "pathologist": {"recent_organizations": False, "turnaround_panel": False},
+}
 
 # In the order that picks a person's dashboard when they have not chosen one.
 DASHBOARDS = tuple(
-    Dashboard(role, ROLE_LABELS[role])
+    Dashboard(role, ROLE_LABELS[role], **_BUILT.get(role, {}))
     for role in ("admin", "supervisor", "pathologist", "technologist", "client_services", "billing")
 )
 DASHBOARD_KEYS = tuple(dashboard.key for dashboard in DASHBOARDS)
@@ -105,6 +130,20 @@ def _fixed(value):
 
 
 @dataclass(frozen=True)
+class Readers:
+    """Who may open a page that is not a core.lists.ListQuery list (the Scheduled jobs page): any
+    of `roles` and, when given, `capability` too."""
+
+    roles: tuple
+    capability: str = ""
+
+    def readable(self, roles, capabilities):
+        if not set(roles).intersection(self.roles):
+            return False
+        return not self.capability or self.capability in capabilities
+
+
+@dataclass(frozen=True)
 class Part:
     """A subset of a figure with its own count and link: the list's rows for the figure's
     filters together with `params` (a dict, or a callable(today) -> dict)."""
@@ -132,6 +171,10 @@ class Figure:
     tone: str = "info"
     status: str = ""
     order: int = 100  # place within its group; lower first
+    oldest_label: str = "Oldest"  # how the date beside the count reads
+    measure: Callable | None = None  # (user, today) -> the page's own counts; see above
+    listed: Callable | None = None  # (response, part key or None) -> the number the page shows
+    kind = "figure"
 
     @property
     def app(self):
@@ -146,6 +189,54 @@ class Figure:
     def link(self, params):
         path = reverse(self.url)
         return f"{path}?{urlencode(params)}" if params else path
+
+
+@dataclass(frozen=True)
+class RowSet:
+    """One row per member (see the module's docstring)."""
+
+    key: str
+    label: str
+    definition: str
+    group: str
+    query: object  # who may open the lists its rows link to: a ListQuery or Readers
+    measure: Callable
+    roles: tuple = ()
+    capability: str = ""
+    icon: str = "list-check"
+    unit: str = "record"
+    tone: str = "info"
+    status: str = ""
+    order: int = 100
+    listed: Callable | None = None
+    kind = "rows"
+
+    @property
+    def app(self):
+        return self.key.split(".", 1)[0]
+
+
+@dataclass(frozen=True)
+class Statement:
+    """A state in words with its time (see the module's docstring)."""
+
+    key: str
+    label: str
+    definition: str
+    group: str
+    query: object  # who may open the page it links to: a ListQuery or Readers
+    measure: Callable
+    roles: tuple = ()
+    capability: str = ""
+    icon: str = "clock-history"
+    tone: str = "warning"  # its tone when `alert`
+    order: int = 100
+    listed: Callable | None = None
+    kind = "statement"
+
+    @property
+    def app(self):
+        return self.key.split(".", 1)[0]
 
 
 _FIGURES = {}
@@ -165,7 +256,8 @@ def register(figure):
         raise ValueError("A figure is shown on some role's dashboard or to a capability's holders.")
     if figure.key in _FIGURES and _FIGURES[figure.key] != figure:
         raise ValueError(f"Dashboard figure {figure.key!r} is declared twice.")
-    if len({part.key for part in figure.parts}) != len(figure.parts):
+    parts = getattr(figure, "parts", ())
+    if len({part.key for part in parts}) != len(parts):
         raise ValueError(f"Dashboard figure {figure.key!r} repeats a part.")
     _FIGURES[figure.key] = figure
     return figure
@@ -225,10 +317,80 @@ def _plain_link(figure):
 
 
 def count(figure, user, today):
-    """The figure as the page shows it: its count, each part's, and its oldest date from one
-    aggregate query, with the links; or with `failed` set when anything of it fails (its filters,
-    its links, the query), each figure alone, in its own savepoint."""
+    """The declaration as the page shows it (a Figure, RowSet or Statement), or with `failed`
+    set when anything of it fails, each alone, in its own savepoint."""
+    if figure.kind == "figure":
+        return _count_figure(figure, user, today)
     shown = {
+        "kind": figure.kind,
+        "key": figure.key,
+        "label": figure.label,
+        "definition": figure.definition,
+        "group": figure.group,
+        "icon": figure.icon,
+        "tone": figure.tone,
+        "unit": getattr(figure, "unit", ""),
+        "status": getattr(figure, "status", "") or STATUS[figure.tone],
+        "count": None,
+        "failed": False,
+    }
+    try:
+        with _savepoint():
+            measured = figure.measure(user, today)
+    except Exception as error:  # one declaration's failure must not take the page down
+        logger.error(
+            "Dashboard figure %s could not be counted (%s)", figure.key, type(error).__name__
+        )
+        shown["failed"] = True
+        return shown
+    if figure.kind == "rows":
+        for row in measured["rows"]:
+            for name in ("icon", "tone", "status", "unit"):
+                row.setdefault(name, shown[name])
+            row.setdefault("failed", False)
+        shown["rows"] = measured["rows"]
+        shown["folded"] = measured.get("folded")
+        shown["count"] = sum(row["count"] for row in measured["rows"])
+    else:
+        shown.update(
+            text=measured["text"],
+            at=measured.get("at"),
+            url=measured.get("url"),
+            alert=bool(measured["alert"]),
+        )
+        shown["count"] = 1 if shown["alert"] else 0
+    return shown
+
+
+def _totals(figure, user, today):
+    """(totals, parts) of a Figure: its count, each part's and its oldest date, with each part's
+    link; from the list's rows in one aggregate query, or from its `measure`."""
+    params = figure.filters(today)
+    parts = []
+    if figure.measure is not None:
+        measured = figure.measure(user, today)
+        totals = {"count": measured["count"], "oldest": measured.get("oldest")}
+        for index, part in enumerate(figure.parts):
+            totals[f"part_{index}"] = measured["parts"][part.key]
+            parts.append((index, part, figure.link(figure.part_filters(part, today))))
+        return totals, parts
+    rows = figure.query.filtered(user, params)
+    totals = {"count": Count("pk", distinct=True)}
+    for index, part in enumerate(figure.parts):
+        part_params = figure.part_filters(part, today)
+        subset = figure.query.filtered(user, part_params)
+        totals[f"part_{index}"] = Count(
+            "pk", distinct=True, filter=Q(pk__in=subset.order_by().values("pk"))
+        )
+        parts.append((index, part, figure.link(part_params)))
+    if figure.oldest:
+        totals["oldest"] = Min(figure.oldest)
+    return rows.order_by().aggregate(**totals), parts
+
+
+def _count_figure(figure, user, today):
+    shown = {
+        "kind": "figure",
         "key": figure.key,
         "label": figure.label,
         "definition": figure.definition,
@@ -238,6 +400,7 @@ def count(figure, user, today):
         "unit": figure.unit,
         "tone": figure.tone,
         "status": figure.status or STATUS[figure.tone],
+        "oldest_label": figure.oldest_label,
         "count": None,
         "oldest_at": None,
         "parts": [],
@@ -245,21 +408,8 @@ def count(figure, user, today):
     }
     try:
         with _savepoint():
-            params = figure.filters(today)
-            url = figure.link(params)
-            rows = figure.query.filtered(user, params)
-            totals = {"count": Count("pk", distinct=True)}
-            parts = []
-            for index, part in enumerate(figure.parts):
-                part_params = figure.part_filters(part, today)
-                subset = figure.query.filtered(user, part_params)
-                totals[f"part_{index}"] = Count(
-                    "pk", distinct=True, filter=Q(pk__in=subset.order_by().values("pk"))
-                )
-                parts.append((index, part, figure.link(part_params)))
-            if figure.oldest:
-                totals["oldest"] = Min(figure.oldest)
-            totals = rows.order_by().aggregate(**totals)
+            url = figure.link(figure.filters(today))
+            totals, parts = _totals(figure, user, today)
     except Exception as error:  # one figure's failure must not take the page down
         # The type only: a database error's text can carry the values of the query.
         logger.error(

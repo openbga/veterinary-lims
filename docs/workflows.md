@@ -466,6 +466,10 @@ with the STAT part. The **Specimens** list under **Accessioning** gives every st
 filters: decision, cancelled or not, received and decided dates, client consulted and the reason
 for rejecting.
 
+Technologists start from their dashboard's section rows: the section with STAT orders first,
+then the one whose oldest order has waited longest. The count opens that section's worklist;
+STAT, Overdue and Due today open the same orders filtered.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.
