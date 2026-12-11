@@ -60,7 +60,22 @@ def test_the_seed_releases_a_preliminary_and_a_final_version(monkeypatch):
     assert "41.5 (demonstration value)" in text
     assert "µmol/L" in text
     assert f"This final report replaces the preliminary version {first.code}." in text
-    assert ReportVersion.objects.count() == 2
+    assert ReportVersion.objects.filter(accession=recheck).count() == 2
+
+
+def test_the_seed_gives_the_farm_a_preliminary_report_from_its_premises(monkeypatch):
+    """The portal items: the dairy farm's own submission from its NORTH premises, R1 preliminary,
+    for its portal account narrowed to that site."""
+    run_seed(monkeypatch)
+    farm = Accession.objects.get(client_reference="DF-0912")
+    assert (farm.submitter.account_number, farm.submitter_site.code) == ("EXDAIRY", "NORTH")
+    (version,) = ReportVersion.objects.filter(accession=farm)
+    assert (version.code, version.kind) == (f"{farm.number}-R1", Kind.PRELIMINARY)
+    states = dict(
+        ReportedOrder.objects.filter(version=version).values_list("order__test__code", "state")
+    )
+    assert states == {"BVDV-PCR": "reviewed", "FEC-FLOT": "pending"}
+    assert farm.status == "preliminary"
 
 
 def test_the_first_accession_stays_reviewed_and_not_released(monkeypatch):
@@ -90,6 +105,6 @@ def test_an_example_the_configuration_refuses_is_left_out_whole(monkeypatch):
     )
     out = run_seed(monkeypatch)
     assert not Test.objects.filter(code="FEC-FLOT").exists()
-    assert "Left out 1 example report" in out
+    assert "Left out 2 example reports" in out  # both use the fecal flotation
     assert not ReportVersion.objects.exists()
     assert not Accession.objects.filter(client_reference="CAH-8904").exists()

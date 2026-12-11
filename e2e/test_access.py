@@ -88,7 +88,10 @@ def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_
     expect(
         page.get_by_role("heading", level=1, name="Example Companion Animal Hospital")
     ).to_be_visible()
-    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(["Home"])
+    # Ruled (26): the portal menu gains Reports (Reports in the client portal).
+    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(
+        ["Home", "Reports"]
+    )
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)
     for path in ("/clients/", "/clients/new/", "/lab/profile/", "/lab/announcements/"):
@@ -912,6 +915,73 @@ def test_a_staff_account_without_a_role_is_refused_the_reports_pages(page: Page,
 def test_anonymous_visitors_are_sent_to_sign_in_from_the_reports_pages(page: Page, demo: Lab):
     _unreleased, release, read = report_addresses()
     for path in (release, *read):
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )
+
+
+def portal_report_addresses():
+    """The client portal's reports pages: the list, and the recheck's accession page and current
+    version's PDF (an accession and a version of the hospital's organization)."""
+    from accessions.models import Accession
+    from reports.models import ReportVersion
+
+    recheck = Accession.objects.get(client_reference="CAH-8904")
+    version = ReportVersion.objects.filter(accession=recheck).latest("number")
+    return (
+        "/portal/accessions/",
+        f"/portal/accessions/{recheck.pk}/",
+        f"/portal/reports/{version.pk}/pdf/",
+    )
+
+
+@pytest.mark.parametrize(
+    "role", ["admin", "supervisor", "technologist", "pathologist", "client_services", "billing"]
+)
+def test_the_portal_reports_pages_are_refused_to_every_staff_role(page: Page, sign_in_as, role):
+    listing, accession, pdf = portal_report_addresses()
+    sign_in_as(role)
+    assert page.goto(listing).status == 403, f"{role} {listing}"
+    assert page.goto(accession).status == 403, f"{role} {accession}"
+    assert page.request.get(pdf).status == 403, f"{role} {pdf}"
+
+
+def test_a_staff_account_without_a_role_is_refused_the_portal_reports_pages(page: Page, demo: Lab):
+    listing, accession, pdf = portal_report_addresses()
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    assert page.goto(listing).status == 403
+    assert page.goto(accession).status == 403
+    assert page.request.get(pdf).status == 403
+
+
+def test_a_portal_account_reads_its_own_reports_and_finds_another_organization_s_missing(
+    page: Page, sign_in_as
+):
+    listing, accession, pdf = portal_report_addresses()
+    sign_in_as("client")
+    assert page.goto(listing).status == 200
+    assert page.goto(accession).status == 200
+    response = page.request.get(pdf)
+    assert response.status == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith("attachment;")
+    assert response.body().startswith(b"%PDF-")
+    assert page.request.head(pdf).status == 405
+    page.context.clear_cookies()
+
+    # The farm's account has its own list; the hospital's accession and report are missing for it.
+    sign_in_as("client_farm")
+    assert page.goto(listing).status == 200
+    assert page.goto(accession).status == 404
+    assert page.request.get(pdf).status == 404
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_portal_reports_pages(
+    page: Page, demo: Lab
+):
+    for path in portal_report_addresses():
         page.goto(path)
         expect(page).to_have_url(
             re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000

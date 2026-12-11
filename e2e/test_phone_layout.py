@@ -165,7 +165,10 @@ STAFF = [
 ]
 # The client portal's pages: the portal account's home, and the home of an account narrowed to
 # the sites of its organization.
-PORTAL = {"demo_client": ["/portal/"], "demo_client_farm": ["/portal/"]}
+PORTAL = {
+    "demo_client": ["/portal/", "/portal/accessions/", "/portal/accessions/{portal_accession}/"],
+    "demo_client_farm": ["/portal/", "/portal/accessions/"],
+}
 # Pages of an account that holds the capability to review and release results (the admin role
 # does not): the release page of the accession the demonstration leaves reviewed and unreleased.
 RELEASERS = ["/reports/accessions/{unreleased}/release/"]
@@ -247,6 +250,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
     report_version = ReportVersion.objects.order_by("pk").first().pk
     unreleased = Accession.objects.get(client_reference="CAH-8821").pk
+    portal_accession = Accession.objects.get(client_reference="CAH-8904").pk
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.get(value="V-20944")
@@ -340,7 +344,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
         page.context.clear_cookies()
         sign_in(page, username, demo.password)
         for url in urls:
-            page.goto(url)
+            page.goto(url.format(portal_accession=portal_accession))
             check(page, f"{url} as {username}", problems)
         check_portal_bar(page, f"{username}", problems)
 

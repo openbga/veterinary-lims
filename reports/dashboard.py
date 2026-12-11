@@ -30,8 +30,7 @@ register(
         key="reports.unreleased",
         label="Reviewed, not yet released",
         definition="Accessions that are not cancelled with a reviewed test that no released "
-        "report version reports, with the oldest of those reviews; the list opens newest received "
-        "first.",
+        "report version reports, with the oldest of those reviews.",
         group="now",
         capability=REVIEW_CAPABILITY,
         url="accessions:list",
