@@ -219,6 +219,7 @@ COMMON_MENU = {
     "dashboard",
     "clients",
     "animals",
+    "groups",
     "accessions",
     "specimens",
     "worklists",
@@ -364,6 +365,8 @@ def test_pages_without_arguments_mark_their_declared_item(client, admin_user, cl
         url = no_argument_url(name) if not name.startswith("admin:") else None
         if url is None:
             continue  # needs a record: covered by the declaration test above
+        if name == "accessions:bulk-receive":
+            url = reverse(name, query={"submitter": client_user.client_id})
         portal = key in PORTAL_KEYS
         client.force_login(client_user if portal else admin_user)
         response = client.get(url)

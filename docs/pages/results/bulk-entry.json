@@ -1,0 +1,87 @@
+{
+  "id": "results-bulk-entry",
+  "routes": [
+    "results:bulk-entry"
+  ],
+  "title": "Enter results by column",
+  "purpose": "Enter new results for one line of a test across individual animals received on one accession.",
+  "summary": "Check the test, line and units above the column. Enter the completed results you have, matching each one to the reference, animal and specimen. Save them together.",
+  "tasks": [
+    {
+      "title": "Enter the available results",
+      "steps": [
+        "Check the test revision and line. Compare each [[Reference]] with the [[Animal]] and [[Specimen]].",
+        "Enter the result exactly as recorded. Press Tab to move to the next empty cell. Leave other cells blank.",
+        "Choose [[Save results]]. If a value is refused, correct the marked cell and save again."
+      ]
+    },
+    {
+      "title": "Finish each order",
+      "steps": [
+        "On the accession, open the individual order in [[Results]].",
+        "Check its lines and record any reasons for missing results. Mark it complete for independent review."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A blank leaves the cell empty. Only new values can be entered here.",
+    "If the column changes while you work, check all values against the refreshed rows before saving.",
+    "To correct a saved result, open the individual order and give a reason."
+  ],
+  "sections": [
+    {
+      "title": "Results by animal",
+      "items": [
+        {
+          "label": "Test and line",
+          "description": "The accession number, test name and code, line, test revision and any units identify this column. Only original specimens still assigned to the same animal are included."
+        },
+        {
+          "label": "Reference",
+          "description": "The identifier or accession-specific tube number supplied at receipt."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal number and name when known."
+        },
+        {
+          "label": "Specimen",
+          "description": "The laboratory specimen code for this order."
+        },
+        {
+          "label": "Result",
+          "description": "Enter a number with the indicated precision, choose an offered value or enter text according to the line. Keep any minus sign, < or > shown on the original reading. Saved values are read-only. Unavailable cells cannot take a new value."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Save results",
+          "description": "Saves the entered cells together. If any entry fails or a record changes, nothing is saved. Check the rows before trying again. The orders still need individual completion and independent review."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the accession without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators may enter new values. An entrant cannot independently review their own results."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/bulk.py",
+    "results/bulk_views.py",
+    "results/forms.py",
+    "results/permissions.py",
+    "results/services.py",
+    "results/templates/results/bulk_entry.html",
+    "accessions/tests/test_bulk_results.py"
+  ]
+}

@@ -6,6 +6,6 @@ submitting organization, which never change. Context: as core/record_form.html (
 accessions.forms.CorrectForm), number, submitter.
 {% endcomment %}
 {% block content %}
-<p class="vr-muted"><span class="vr-id">{{ number }}</span> from <a href="{% url 'clients:client-detail' submitter.pk %}">{{ submitter.name }}</a>. The number, the submitting organization and the animals never change; a corrected collection date moves each animal's age at collection with it.</p>
+<p class="vr-muted"><span class="vr-id">{{ number }}</span> from <a href="{% url 'clients:client-detail' submitter.pk %}">{{ submitter.name }}</a>. {% if form.group_subject %}The group {{ form.group_subject.label }} keeps its identity and collection premises. {% if not form.group_total.field.disabled %}Leave unknown counts blank. Enter 0 for a known count of none.{% endif %}{% else %}The number, the submitting organization and the animals never change. A corrected collection date moves each animal's age at collection with it.{% endif %}</p>
 {{ block.super }}
 {% endblock %}

@@ -9,8 +9,8 @@ organization's identifier lock (animals.services.hold_identifiers) of the new an
 without identifiers (create_animal takes it for every new animal), by organization id; the
 submitting, owner and bill-to organizations FOR SHARE; the submitting site and the collection
 premises FOR SHARE, together, by ascending id; the veterinarian FOR SHARE; the chosen animals FOR
-SHARE; the numbering settings
-FOR SHARE; the accession counter (accessions.numbering.take_number); then each new animal through
+SHARE; a chosen group's species and group FOR SHARE; the numbering settings FOR SHARE;
+the accession counter (accessions.numbering.take_number); then each new animal through
 create_animal (its species and breed FOR SHARE, its row, its identifiers, the animal counter).
 The two counters are taken in the order of their tables' names (core.numbering): the accession
 counter, then the animal counter.
@@ -27,7 +27,7 @@ released (its status is then preliminary or final, set under the same lock).
 Arguments are typed at this boundary: a flag is a bool, a revision a whole number, an id a whole
 number or the record, and an iterable is read once.
 
-Which animals an accession has is decided here, at receipt: no service adds or removes one after
+Which subjects an accession has is decided here, at receipt: no service adds or removes one after
 (the database does not refuse a later subject; items that add subjects add them through services).
 
 The submitting veterinarian's licence number and the owner's name are a person's details: the
@@ -45,7 +45,7 @@ from django.utils import timezone
 from accounts.acting import hold_actors, holding, scope
 from accounts.models import User
 from accounts.roles import effective_roles
-from animals.models import PRACTICE_TYPES, Animal
+from animals.models import PRACTICE_TYPES, Animal, AnimalGroup
 from clients.models import Client
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
@@ -58,7 +58,18 @@ from .animal_records import (
     record_animal,
 )
 from .days import laboratory_date
-from .models import Accession, AccessionSettings, Status, Subject
+from .group_subjects import (
+    GROUP_REQUIRED,
+    KEEP_PREMISES,
+    counts_of,
+    group_copy,
+    held_group,
+    recorded_group,
+)
+from .group_subjects import (
+    group_counts as check_group_counts,
+)
+from .models import Accession, AccessionSettings, Status, Subject, SubjectKind
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
 from .orders import REPORTED, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
@@ -94,9 +105,10 @@ REPORT_RELEASED = (
     "A report of this accession is released: an accession is cancelled only before its first "
     "report version. Nothing was changed."
 )
+GROUP_COUNTS_RELEASED = "A report has been released. Group counts are locked in this form."
 
 ALREADY_CANCELLED = "This accession is already cancelled."
-NO_ANIMALS = "Choose at least one animal, or record a new one."
+NO_ANIMALS = "Choose at least one animal or group, or record a new animal."
 SUBMITTER_INACTIVE = (
     "This organization is inactive. Reactivate it before receiving its submissions."
 )
@@ -276,7 +288,10 @@ def _audited(accession, *, subjects=None):
     state["status"] = accession.status
     state["collection_premises_named"] = _premises_named(accession)
     if subjects is not None:
-        state["animals"] = [subject.animal.number for subject in subjects]
+        state["animals"] = [subject.number for subject in subjects if not subject.is_group]
+        for subject in subjects:
+            if subject.is_group:
+                state["group"] = recorded_group(subject)
     return state
 
 
@@ -541,6 +556,10 @@ def receive_accession(
     submitter_id,
     animals=(),
     new_animals=(),
+    animal_order=None,
+    group=None,
+    group_shown=None,
+    group_counts=None,
     confirm_duplicates=False,
     premises_shown=None,
     **details,
@@ -549,9 +568,12 @@ def receive_accession(
     (DETAIL_FIELDS), and put its animals on it: `animals`, animals (or their ids) of the
     submitter or of the owner organization, and `new_animals`, each a dict of
     animals.services.create_animal's details with `client_id` (the submitter or the owner
-    organization) and `identifiers` ((scheme, value) pairs), recorded here. Returns the
-    accession.
+    organization) and `identifiers` ((scheme, value) pairs), recorded here. A `group` at
+    the collection premises may be given alone or with individual animals. Its signed
+    choice (`group_shown`) and `group_counts` describe it at collection. Returns the accession.
 
+    `animal_order` may interleave existing and new animals in submission order. It lists
+    zero-based positions in the distinct chosen animals followed by the new animals, once each.
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
     refusal raises NewAnimalError naming it. An identifier another animal of its organization
     holds raises animals.services.DuplicateIdentifier, with `index` (the new animal, from 0) and
@@ -566,6 +588,17 @@ def receive_accession(
     submitter_id = _key(submitter_id, "submitter", Client)
     chosen = list(dict.fromkeys(_key(animal, "animals", Animal) for animal in animals))
     rows = _new_animal_rows(new_animals)
+    positions = range(len(chosen) + len(rows))
+    if animal_order is not None:
+        if not isinstance(animal_order, (list, tuple)) or sorted(
+            _whole(index, "animals") for index in animal_order
+        ) != list(positions):
+            raise ValidationError({"animals": "List each animal once in submission order."})
+        positions = tuple(animal_order)
+    group_id = _key(group, "group", AnimalGroup) if group is not None else None
+    if group_id is None and (group_shown is not None or group_counts is not None):
+        raise ValidationError({"group": GROUP_REQUIRED})
+    counts = check_group_counts(group_counts)
     values = {name: details[name] for name in DETAIL_FIELDS if name in details}
     received_by = values.pop("received_by", None)
     values = _records(values)
@@ -586,9 +619,11 @@ def receive_accession(
         for index, row in enumerate(rows):
             if row["client_id"] not in owners:
                 raise NewAnimalError(index, ValidationError({"client": ANIMAL_NOT_OFFERED}))
-        if not chosen and not rows:
+        if not chosen and not rows and group_id is None:
             raise ValidationError({"animals": NO_ANIMALS})
         existing = _held_animals(chosen, accession)
+        if group_id is not None:
+            group = held_group(accession, group_id, group_shown)
         accession.year, accession.sequence, accession.number = take_number(accession.received_at)
         save_unique(accession)
         recorded = []
@@ -618,10 +653,24 @@ def receive_accession(
                 )
             recorded.append(animal)
         subjects = []
-        for sequence, animal in enumerate([*existing, *recorded], start=1):
+        animals = [*existing, *recorded]
+        for sequence, position in enumerate(positions, start=1):
+            animal = animals[position]
             subject = Subject(accession=accession, sequence=sequence, animal=animal)
             subject.copy_basis(animal)
             subject.age_at_collection(accession.collected_on)
+            save_unique(subject)
+            subjects.append(subject)
+        if group is not None:
+            subject = Subject(
+                accession=accession,
+                sequence=len(subjects) + 1,
+                kind=SubjectKind.GROUP,
+                group=group,
+                group_snapshot=group_copy(group),
+                species_id=group.species_id,
+                **counts,
+            )
             save_unique(subject)
             subjects.append(subject)
         record_event(
@@ -635,12 +684,20 @@ def receive_accession(
 
 @transaction.atomic
 def correct_accession(
-    *, actor, accession_id, expected_revision, reason, premises_shown=None, **changes
+    *,
+    actor,
+    accession_id,
+    expected_revision,
+    reason,
+    premises_shown=None,
+    group_counts=None,
+    **changes,
 ):
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
     organization and the animals never change; a corrected collection date works each animal's
     age again from the basis copied at receipt. A newly chosen collection premises needs
-    `premises_shown`, as on receipt. The history keeps every earlier value, except
+    `premises_shown`, as on receipt. Group counts can change here until the first report is
+    released. The history keeps every earlier value, except
     the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
@@ -673,8 +730,6 @@ def correct_accession(
             raise ValidationError(ACCESSION_CHANGED)
         if locked.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
-        if _compared(accession) == compared:
-            raise ValidationError(NO_CHANGE)
         # The independent review item: what reviewed results were judged against, read under the
         # accession's lock before the change.
         reviewed = reviewed_facts(accession_id)
@@ -684,13 +739,28 @@ def correct_accession(
             .select_related("animal")
             .order_by("sequence")
         )
+        animals = [subject for subject in subjects if not subject.is_group]
+        group = next((subject for subject in subjects if subject.is_group), None)
+        if group is not None and accession.collection_premises_id != locked.collection_premises_id:
+            raise ValidationError({"collection_premises": KEEP_PREMISES})
+        counts = None
+        if group_counts is not None:
+            if group is None:
+                raise ValidationError(GROUP_REQUIRED)
+            supplied = check_group_counts(group_counts)
+            if supplied != counts_of(group):
+                if locked.is_reported:
+                    raise ValidationError(GROUP_COUNTS_RELEASED)
+                counts = supplied
+        if counts is None and _compared(accession) == compared:
+            raise ValidationError(NO_CHANGE)
         if accession.owner_id != locked.owner_id:
             owners = {accession.submitter_id, accession.owner_id}
-            if any(subject.animal.client_id not in owners for subject in subjects):
+            if any(subject.animal.client_id not in owners for subject in animals):
                 raise ValidationError({"owner": OWNER_KEEPS_ANIMALS})
         moved_by = (accession.collected_on - locked.collected_on).days
-        if moved_by:
-            for subject in subjects:
+        if moved_by and animals:
+            for subject in animals:
                 # The date of birth as copied at receipt, whatever the animal's record says now.
                 if subject.birth_date is not None and accession.collected_on < subject.birth_date:
                     raise _born_after(
@@ -700,11 +770,17 @@ def correct_accession(
         accession.revision = locked.revision + 1
         save_unique(accession)
         after = _audited(accession)
+        if counts is not None:
+            before["group"] = recorded_group(group)
+            for key, value in counts.items():
+                setattr(group, key, value)
+            group.save(update_fields=list(counts))
+            after["group"] = recorded_group(group)
         for name in PERSONAL_FIELDS:
             if getattr(accession, name) != getattr(locked, name):
                 after[f"{name}_changed"] = True
-        if moved_by:
-            for subject in subjects:
+        if moved_by and animals:
+            for subject in animals:
                 subject.age_at_collection(accession.collected_on)
                 subject.save(update_fields=["age_days", "age_estimated", "age_text"])
             after["ages_moved_by_days"] = moved_by

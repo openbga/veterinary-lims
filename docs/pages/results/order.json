@@ -60,6 +60,10 @@
           "description": "As the accession copied them at receipt, not as the animal's record reads today."
         },
         {
+          "label": "Group and specimen",
+          "description": "For a group, the group number, name, kind, species, production class and counts on the accession. Unknown means the count was left blank. Only intervals that apply without an individual age, sex or breed can match."
+        },
+        {
           "label": "Age at collection",
           "description": "Worked from the copied date of birth or estimate on the specimen's collection day (about when estimated): the age each number is judged at, not the age on the day of receipt. Not known when neither was given."
         },

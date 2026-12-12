@@ -24,7 +24,7 @@
     {
       "title": "Find a returned order",
       "steps": [
-        "Type an accession, specimen, animal or test in [[Search]], or set [[Priority]], and select [[Apply]]."
+        "Type an accession, specimen, animal, group or test in [[Search]], or set [[Priority]], and select [[Apply]]."
       ]
     }
   ],
@@ -41,7 +41,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches the accession number, specimen code, the animal's number or name, and the test's code or name."
+          "description": "Matches the accession number, specimen code, the animal or group number or name, and the test's code or name."
         },
         {
           "label": "Returned to",
@@ -61,8 +61,8 @@
           "description": "The accession number. It opens the order's results."
         },
         {
-          "label": "Animal",
-          "description": "The animal and its species."
+          "label": "Animal or group",
+          "description": "The animal or group and its species as recorded on the accession."
         },
         {
           "label": "Specimen",

@@ -1,0 +1,9 @@
+{% load ui %}
+{% comment %}A group subject as recorded on the accession. Context: group (Subject).{% endcomment %}
+{% fact label="Group" %}<a href="{% url 'animal:group-detail' group.group_id %}">{{ group.label }}</a>{% endfact %}
+{% fact label="Kind" value=group.group_kind %}
+{% fact label="Species" value=group.species_name %}
+{% fact label="Production class" value=group.group_snapshot.production_class empty="Not given" %}
+{% fact label="Number in group" value=group.group_total|default_if_none:"Unknown" %}
+{% fact label="Number affected" value=group.group_affected|default_if_none:"Unknown" %}
+{% fact label="Number dead" value=group.group_dead|default_if_none:"Unknown" %}

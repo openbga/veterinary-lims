@@ -10,7 +10,7 @@
     {
       "title": "Open the latest report of a submission",
       "steps": [
-        "Find the submission by its number, [[Your reference]] or an animal: type it in the search.",
+        "Find the submission by its number, [[Your reference]] or an animal or group. Type it in the search.",
         "Select the report number in [[Report]]. The PDF opens or downloads."
       ]
     },
@@ -50,8 +50,8 @@
           "description": "Your own number for the submission, as written on the form."
         },
         {
-          "label": "Animals",
-          "description": "The animals of the submission, with their species."
+          "label": "Animals and groups",
+          "description": "The animals or group on the submission, with their species. The group name and number are those recorded at receipt."
         },
         {
           "label": "Status",
@@ -68,7 +68,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Part of the accession number, your reference, or an animal's name or number."
+          "description": "Part of the accession number, your reference, or the name or number of an animal or group."
         },
         {
           "label": "Status",

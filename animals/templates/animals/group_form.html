@@ -1,0 +1,6 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+New group or edit group. A form opened from a client or existing group keeps that organization.
+{% endcomment %}
+{% block page_intro %}{% if client %}{% if object %}<span class="vr-id">{{ object.number }}</span> · {% endif %}{{ client.name }}{% endif %}{% endblock %}

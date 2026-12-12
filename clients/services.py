@@ -534,6 +534,14 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
             setattr(site, name, data[name])
     _strip(site, ("code", "name", "phone", "city", "postal_code"))
     _check_premises(site)
+    if (
+        before["kind"] == ClientSite.Kind.PREMISES
+        and not site.is_premises
+        and site.animal_groups.exists()
+    ):
+        raise ValidationError(
+            {"kind": "A group uses this premises. Move the group before changing the site kind."}
+        )
     _mark_demo(site, before)
     site.full_clean()
     if _site_state(site) == before:

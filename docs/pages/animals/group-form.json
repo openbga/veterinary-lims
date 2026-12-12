@@ -1,0 +1,108 @@
+{
+  "id": "animals-group-form",
+  "routes": [
+    "animal:group-create",
+    "animal:group-edit"
+  ],
+  "title": "Create or edit a group",
+  "purpose": "Record a single-species group at a client’s premises or change its details with a reason.",
+  "summary": "Choose a premises, then enter the group’s name, kind and species. A group keeps its number and organization. Give a reason for each change.",
+  "tasks": [
+    {
+      "title": "Create a group",
+      "steps": [
+        "Search for the [[Client organization and premises]]. If the client is already chosen, select its [[Premises]].",
+        "Fill in [[Group name]], [[Group kind]] and [[Species]]. Add [[Production class]] if known.",
+        "Select [[Create group]]."
+      ]
+    },
+    {
+      "title": "Move a group within the same organization",
+      "steps": [
+        "Select another active [[Premises]] of this organization.",
+        "Give a [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Deactivate or reactivate a group",
+      "steps": [
+        "Clear [[Active]] to stop using the group, or select it to offer the group again.",
+        "Give a [[Reason for change]] and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Client services staff, Technologists, Laboratory supervisors and Administrators can use this form.",
+    "Changes to the group apply to future receipts. Earlier accessions keep the group and premises details recorded when they were received.",
+    "Record the numbers in the group, affected and dead on each accession. Those counts can differ from one submission to the next.",
+    "If someone else saved a change while the form was open, reload the group and compare the current details before making your change."
+  ],
+  "sections": [
+    {
+      "title": "Group",
+      "items": [
+        {
+          "label": "Client organization and premises",
+          "description": "Required when no client is selected. Search by organization, site name, code, premises number or location identifier. Choose an active premises of an active client. Check the account number and site code when names match. The choice shows the record number when a code is missing."
+        },
+        {
+          "label": "Premises",
+          "description": "Required when the client is selected. The group may move to another active premises of the same organization."
+        },
+        {
+          "label": "Group name",
+          "description": "Required. Use the client’s name or identifier for the group, up to 80 characters. Leave out personal details."
+        },
+        {
+          "label": "Group kind",
+          "description": "Herd, flock, pen, tank, lot or other."
+        },
+        {
+          "label": "Species",
+          "description": "Choose one active species. A retired species can stay on an existing record."
+        },
+        {
+          "label": "Production class",
+          "description": "Optional. Use the client’s description, up to 80 characters."
+        },
+        {
+          "label": "Active",
+          "description": "Shown on edits. To reactivate a group, first check that its client, premises and species are active."
+        }
+      ]
+    },
+    {
+      "title": "Change record and actions",
+      "items": [
+        {
+          "label": "Reason for change",
+          "description": "Required on edits. Say what changed and why. Leave out personal details."
+        },
+        {
+          "label": "Create group",
+          "description": "Assigns the next permanent group number and opens the group."
+        },
+        {
+          "label": "Save changes",
+          "description": "Keeps the earlier values and reason in the history."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leaves without saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/group_views.py",
+    "animals/group_forms.py",
+    "animals/groups.py",
+    "animals/group_selectors.py",
+    "animals/group_lookups.py",
+    "animals/models.py",
+    "animals/permissions.py",
+    "animals/templates/animals/group_form.html",
+    "accessions/group_subjects.py"
+  ]
+}

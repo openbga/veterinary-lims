@@ -1,0 +1,223 @@
+{
+  "id": "accessions-bulk-receive",
+  "routes": [
+    "accessions:bulk-receive"
+  ],
+  "title": "Receive many animals",
+  "purpose": "Check a list of individual animals against the register before receiving one accession with one specimen and the same tests for each animal.",
+  "summary": "Use one list for animals of a single species with the same tests. Each row needs an existing animal identifier or a tube number for a new animal. Check every match before you receive the accession.",
+  "tasks": [
+    {
+      "title": "Set the details for every row",
+      "steps": [
+        "Check both organizations and enter the collection and receipt details.",
+        "Choose [[Species]], [[Specimen type]], [[Coolant on arrival]] and [[Tests]].",
+        "Choose [[Accepted for every specimen]] only when every specimen was accepted without a deviation."
+      ]
+    },
+    {
+      "title": "Bring in a list",
+      "steps": [
+        "Start with column names, for example identifier,tube,name,sex,age. Use commas or tabs between cells.",
+        "Give one identifier or one tube number per line. Leave unknown details empty and keep the separators.",
+        "Paste into [[Animal rows]] or choose a [[CSV file]]. Select [[Preview rows]]."
+      ]
+    },
+    {
+      "title": "Check the animals and receive the accession",
+      "steps": [
+        "Compare the [[Reference]] and [[Animal]] on each line with the submission. Check every [[New animal]].",
+        "Correct any [[Refused]] line in [[Animal rows]] and preview again. Nothing is received until all rows pass.",
+        "Select [[Receive accession]] within 15 minutes. Check the references, specimens and orders on the accession."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A tube number creates a new animal. It stays on this accession and does not become an identifier in the animal register.",
+    "After a file preview, edit the text in [[Animal rows]]. To choose a different file, clear that text first.",
+    "If you change anything after a successful preview, choose [[Preview again]].",
+    "For different decisions or tests, follow [[Receive accession]] in Organizations to start the ordinary form."
+  ],
+  "sections": [
+    {
+      "title": "Organizations and submitter",
+      "items": [
+        {
+          "label": "Submitting organization",
+          "description": "The organization that sent the submission. To change organizations, return to the ordinary receipt and choose Change organizations."
+        },
+        {
+          "label": "Owner or producer organization",
+          "description": "When named, it receives all new animal records. Otherwise the submitting organization receives them."
+        },
+        {
+          "label": "Site",
+          "description": "Optional active site of the submitting organization."
+        },
+        {
+          "label": "Client's reference",
+          "description": "Optional reference for the whole submission, up to 60 characters."
+        },
+        {
+          "label": "Submitting veterinarian",
+          "description": "Optional active contact of the submitting organization."
+        },
+        {
+          "label": "Licence or accreditation number",
+          "description": "Optional, up to 40 characters. Choose a submitting veterinarian first."
+        }
+      ]
+    },
+    {
+      "title": "Owner and billing",
+      "items": [
+        {
+          "label": "Owner's name",
+          "description": "Optional, up to 160 characters. Available when no owner organization was selected."
+        },
+        {
+          "label": "Bill to",
+          "description": "Choose an active organization. The submitting organization is selected initially."
+        },
+        {
+          "label": "Collection premises",
+          "description": "Optional active farm, ranch or premises of the submitter or owner. Check the site name and numbers. Select the site again if those details change."
+        }
+      ]
+    },
+    {
+      "title": "Receipt",
+      "items": [
+        {
+          "label": "Collection date",
+          "description": "The day of collection, on or before today and the day of receipt. It cannot precede a known animal’s birth."
+        },
+        {
+          "label": "Received",
+          "description": "Date and time in the laboratory time zone. The form starts with the current time. A future time is refused."
+        },
+        {
+          "label": "Received by",
+          "description": "Choose the active staff account of the person who received the submission. Your own account is selected initially."
+        },
+        {
+          "label": "How it came",
+          "description": "Choose Courier, Mail, Drop-off or Other."
+        },
+        {
+          "label": "Priority",
+          "description": "Routine or STAT for every order."
+        },
+        {
+          "label": "Purpose of testing",
+          "description": "Choose the purpose for the whole submission. Diagnostic is selected initially."
+        },
+        {
+          "label": "Clinical history",
+          "description": "Optional submission details, up to 4,000 characters. Leave personal contact details out of this history."
+        }
+      ]
+    },
+    {
+      "title": "All animals",
+      "items": [
+        {
+          "label": "Species",
+          "description": "Choose one species for every animal. Existing animals must match."
+        },
+        {
+          "label": "Specimen type",
+          "description": "Choose one type for all the specimens."
+        },
+        {
+          "label": "Coolant on arrival",
+          "description": "Choose the recorded condition shared by all rows."
+        },
+        {
+          "label": "Asked for by",
+          "description": "Choose whether the submitter or laboratory requested the tests."
+        },
+        {
+          "label": "Tests",
+          "description": "Choose one to ten distinct tests offered for this species and specimen type. Each specimen gets the same orders."
+        },
+        {
+          "label": "Decision on receipt",
+          "description": "Explicitly confirm that each specimen was accepted with one container, no problems and no deviations. Use ordinary receipt for any other decision."
+        }
+      ]
+    },
+    {
+      "title": "Animal list",
+      "items": [
+        {
+          "label": "Animal rows",
+          "description": "Paste up to 100 animals, one per line, below the header. Use up to 1,024 characters on each line. Keep all columns in the same order."
+        },
+        {
+          "label": "CSV file",
+          "description": "Choose one UTF-8 .csv file instead of pasting. Either source can contain up to 128 KiB. The file itself is never saved."
+        },
+        {
+          "label": "identifier",
+          "description": "Use the laboratory animal number or an active identifier of one active animal belonging to the submitter or owner. Unmatched or ambiguous identifiers are refused."
+        },
+        {
+          "label": "tube",
+          "description": "A number or label for a new animal on this accession. Use up to 60 characters for either reference. Keep leading zeros. Do not repeat references or animals."
+        },
+        {
+          "label": "name",
+          "description": "Optional, up to 80 characters. For an existing animal, any name, sex or age supplied must match the register."
+        },
+        {
+          "label": "sex",
+          "description": "Optional. Use male, female, castrated male, spayed female or unknown where allowed for the species."
+        },
+        {
+          "label": "age",
+          "description": "Optional age at collection in days, weeks, months or years. Use a number with up to two decimal places and the unit, such as 1.25 years. A new animal keeps this as an estimate."
+        }
+      ]
+    },
+    {
+      "title": "Preview and receipt",
+      "items": [
+        {
+          "label": "Preview rows",
+          "description": "Checks every row without saving. Line 1 is the header. An existing animal shows its number and registered details. A tube shows New animal."
+        },
+        {
+          "label": "Preview again",
+          "description": "Rechecks edited rows and any changed receipt details. If an animal, site or test changed, compare the new details before continuing."
+        },
+        {
+          "label": "Receive accession",
+          "description": "Saves all animals, specimens and orders together, or none. After 15 minutes, preview again. If already received, look in Accessions before starting again."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leaves without receiving the accession."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Client services staff, supervisors and administrators may receive a list. After a session timeout, check restored text, select any missing file and collection premises, confirm the decision and preview again."
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/bulk_views.py",
+    "accessions/bulk_forms.py",
+    "accessions/forms.py",
+    "accessions/bulk_rows.py",
+    "accessions/bulk.py",
+    "accessions/templates/accessions/bulk_receive.html",
+    "accessions/permissions.py",
+    "accessions/tests/test_bulk_receipt.py",
+    "accessions/tests/test_bulk_views.py"
+  ]
+}

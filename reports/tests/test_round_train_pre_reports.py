@@ -11,6 +11,7 @@ from django.test.utils import CaptureQueriesContext
 from accessions import orders
 from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
+from accessions.tests.migration_helpers import current_subject_columns
 from accessions.tests.order_fixtures import place
 from core.models import AuditEvent
 from reports.selectors import reported_status
@@ -22,11 +23,18 @@ def predecessor_schema():
     """The 5b08fdb app leaves, with the current Python app registry still installed."""
     for target in (
         ("reports", None),
+        ("animals", "0005_species_and_breed_keep_their_ids"),
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("accessions", "0032_order_panel_rules"),
     ):
         MigrationExecutor(connection).migrate([target])
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "group_id" not in {c.name for c in columns}
+    # Only today's fixture writer needs the later subject fields.
+    with current_subject_columns():
+        yield
 
 
 @pytest.mark.django_db(transaction=True)

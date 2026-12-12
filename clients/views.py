@@ -227,6 +227,7 @@ def _toc(**counts):
     items = [("organization-heading", "Organization")]
     for anchor, label, count in (
         ("animals-heading", "Animals", counts["animals"]),
+        ("groups-heading", "Groups", counts["groups"]),
         ("sites-heading", "Sites", counts["sites"]),
         ("contacts-heading", "Contacts", counts["contacts"]),
         ("portal-heading", "Portal accounts", counts["portal"]),
@@ -245,11 +246,14 @@ def client_detail(request, pk):
     sites = list(client.sites.order_by("-is_active", "name", "pk"))
     # The organization's animals (animals.selectors): the first few on this page, all in the
     # Animals list filtered to it.
+    from animals.group_selectors import client_groups
     from animals.permissions import can_keep_animals
     from animals.selectors import client_animals
 
     animals = client_animals(client)
     animal_count = animals.count()
+    groups = client_groups(client)
+    group_count = groups.count()
     return render(
         request,
         "clients/client_detail.html",
@@ -265,12 +269,16 @@ def client_detail(request, pk):
             "portal_users": portal_users,
             "animals": list(animals[:ANIMALS_SHOWN]),
             "animal_count": animal_count,
+            "animal_groups": list(groups[:ANIMALS_SHOWN]),
+            "group_count": group_count,
+            "has_premises": any(site.is_active and site.is_premises for site in sites),
             "can_keep_animals": can_keep_animals(request.user) and client.is_active,
             "can_invite": request.user.is_active and request.user.is_superuser,
             "inactive_notice": INACTIVE_NOTICE,
             "history": _history("clients.client", client.pk, RECENT),
             "toc": _toc(
                 animals=animal_count,
+                groups=group_count,
                 sites=len(sites),
                 contacts=len(contacts),
                 portal=len(portal_users),

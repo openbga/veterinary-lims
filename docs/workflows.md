@@ -3,7 +3,7 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
+catalog, animals and groups, receiving accessions, code maps to external terminologies, recording specimens and their
 condition on receipt, tracing derived specimens, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
@@ -22,11 +22,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
-| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
+| Technologist | `technologist` | Records animals and groups; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
+| Pathologist | `pathologist` | Reads client organizations, animals, groups, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Reads client organizations, animals, groups, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -226,11 +226,37 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Record a group
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can keep groups.
+Every staff role can read them.
+
+1. On the client’s page, check that the organization has an active site of kind **Farm, ranch
+   or premises**. Under **Groups**, choose **Add group**.
+2. Choose the premises, enter the group’s name and select its kind and one species. Add a
+   production class if given. Choose **Create group** and check the permanent group number.
+3. To change the register, open the group by its number and choose **Edit group**. Give a reason.
+   Clear **Active** to stop offering it on new receipts. Its organization and number stay fixed.
+
+On **Receive accession**, choose the group’s premises as **Collection premises**. Under
+**Group at collection**, choose the group and enter the numbers in the group, affected and
+dead as supplied. Leave an unknown count blank. Enter 0 when none were affected or none died.
+A known group size must be positive. Neither count can exceed a known group size.
+
+The group can be the only subject. An individual animal on the same submission has its own
+record. Choose the group when recording a specimen for it. The specimen, its derived specimens
+and their orders carry the group’s identity. The report gives the group details, counts and
+results for that accession. Group results use no individual age, sex or breed.
+
+A change to the group or premises leaves earlier receipts alone. Correct the counts on the
+accession with a reason. A released copy keeps the counts it printed. A client’s access still
+depends on the submitting organization and submitting site.
+
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
-**Accessioning**, **Accessions**; every staff role reads them. A portal account sees no accession
-yet.
+**Accessioning**, **Accessions**. Every staff role reads them. A client with portal access can
+see submissions within their organization and site permissions.
 
 1. In **Accessions**, choose **Receive accession**. Choose the submitting organization and, when
    the animals belong to another organization the laboratory keeps (a farm a practice submits for),
@@ -242,7 +268,7 @@ yet.
    its premises identification number and location identifier), the collection date,
    when it was received and by whom (now and you, unless changed), how it came (courier, mail,
    drop-off, other), routine or STAT, the purpose of testing and the clinical history.
-3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
+3. Choose a [group at collection](#record-a-group) or select individual animals. Under **Animals**, search the submitter's and the owner organization's animals by name, number
    or identifier. For an animal the laboratory does not have yet, choose **Add new animal** and give
    its organization, species, sex and, where known, name, breed, date of birth or estimated age and
    an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
@@ -253,18 +279,49 @@ yet.
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
-   submitting organization and the animals, with a reason. A corrected collection date works each
+   submitting organization and the subjects, with a reason. A group keeps its collection premises. A corrected collection date works each
    animal's age again from what was copied on receipt. The collection premises offered are the
    submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
    **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
-Find accessions in the list by number, client's reference or an animal's name, number or
+Find accessions by number, client’s reference, a group’s name or number, or an animal’s name, number or
 identifier, and filter by status, priority, organization (the submitter or the owner) and the days
 received. Each change is recorded on the accession's page with the values before and after and the
 reason; the licence number and the owner's name are recorded as changed, never shown. An
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
+
+## Receive many animals
+
+For one species, one accepted specimen per animal and the same tests on every specimen,
+choose **Receive many animals** after selecting the organizations on **Receive accession**.
+For separate decisions, deviations or different tests, use the ordinary receipt.
+
+1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
+   tests and confirm **Accepted for every specimen**.
+2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
+   Include column names and up to 100 animals, with a maximum of 128 KiB. For example
+
+   ```csv
+   identifier,tube,name,sex,age
+   AN-000123,,,,
+   ,003,Hazel,female,2 years
+   ```
+
+   An identifier must match one active animal of the submitter or owner. A tube creates a
+   new animal under the owner, or the submitter if no owner is named. Its reference belongs
+   to this accession alone. Name, sex and age at collection are optional. For an existing
+   animal they must agree with the register.
+3. Select **Preview rows**. Check matches and correct refused lines in **Animal rows**.
+   Preview again after changes. Within 15 minutes select **Receive accession** to save the
+   entire list. If any row fails, nothing is received.
+4. In **Results**, staff who enter results can choose a line under **Enter results by column**.
+   Match each completed reading to the reference and specimen. Enter new values down the
+   column and choose **Save results**. Blanks stay empty. A refused cell prevents every save
+   in that column until corrected.
+5. Complete each order and obtain independent review as usual. **Results by animal** on the
+   report keeps the receipt order and references. Later or reassigned specimens appear separately.
 
 ## Code maps to external terminologies
 
@@ -326,7 +383,7 @@ an open accession and decide each on receipt; Client services, Laboratory superv
 Administrators correct them; every staff role reads them. A cancelled accession takes no specimen
 and its specimens are not changed.
 
-1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal and the
+1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal or group and the
    specimen type, give the number of containers, and change the collection date only when this
    specimen was collected on another day than the accession's.
 2. Record the coolant as found when the package was opened (none, cold packs still cold or warm,
@@ -711,7 +768,6 @@ Built: see [Release a report](#release-a-report).
 | --- | --- |
 | Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
-| Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |

@@ -33,6 +33,7 @@ import hashlib
 import json
 from typing import NamedTuple
 
+from accessions.bulk_models import references_at_receipt
 from accessions.days import laboratory_zone
 from accessions.models import Accession
 from accessions.order_models import OrderStatus
@@ -50,6 +51,8 @@ from .models import Kind, ReportedState
 # The copy's layout; a later change to what a version holds takes the next number, and the PDF
 # and the pages draw each version by its own.
 FORMAT = 1
+GROUP_FORMAT = 2  # Only copies with a group need the additional facts and specimen link.
+BULK_FORMAT = 3  # Many-animal receipts keep the submitted reference and original specimen.
 DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
 
 
@@ -100,8 +103,8 @@ def _laboratory():
     }
 
 
-def _premises(accession):
-    printed = collection_premises(accession)
+def _premises(accession, subjects):
+    printed = collection_premises(accession, subjects=subjects)
     if printed is None:
         return None
     return {
@@ -112,9 +115,29 @@ def _premises(accession):
     }
 
 
-def _animals(accession):
-    animals = []
-    for subject in accession_subjects(accession):
+def _count(value):
+    """Exact text for every public copy, including counts above JavaScript's safe range."""
+    return None if value is None else str(int(value))
+
+
+def _subjects(subjects):
+    animals, groups = [], []
+    for subject in subjects:
+        if subject.is_group:
+            groups.append(
+                {
+                    "place": subject.sequence,
+                    "number": subject.number,
+                    "name": subject.name,
+                    "kind": subject.group_kind,
+                    "species": subject.species_name,
+                    "production_class": subject.group_snapshot["production_class"],
+                    "total": _count(subject.group_total),
+                    "affected": _count(subject.group_affected),
+                    "dead": _count(subject.group_dead),
+                }
+            )
+            continue
         animal = subject.animal
         animals.append(
             {
@@ -127,7 +150,7 @@ def _animals(accession):
                 "age": subject.age_text,
             }
         )
-    return animals
+    return animals, groups
 
 
 def specimen_rows(accession):
@@ -155,7 +178,7 @@ def _lineage(row):
     }
 
 
-def _line(line):
+def _line(line, subject):
     result = line.result
     if result is None:  # a reviewed order has every line; kept for a copy read otherwise
         return {"code": line.component.code, "name": line.component.name, "value": ""}
@@ -170,7 +193,7 @@ def _line(line):
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
         "flag": display.flag_label(result),
-        "note": display.judgement_note(result),
+        "note": display.judgement_note(result, subject),
         "demo": result.is_demo,
     }
 
@@ -229,7 +252,7 @@ def read_accession(accession_id):
         if state == ReportedState.REVIEWED:
             test.update(
                 {
-                    "lines": [_line(line) for line in lines],
+                    "lines": [_line(line, order.specimen.subject) for line in lines],
                     "comment": comments.get(order.pk, ""),
                     "reviewed_by": person(review.reviewed_by),
                     "reviewed_at": instant(review.reviewed_at),
@@ -243,7 +266,7 @@ def read_accession(accession_id):
         specimen = row.specimen
         entry = {
             "code": specimen.display_code,
-            "animal": specimen.subject.sequence,
+            ("group" if specimen.subject.is_group else "animal"): specimen.subject.sequence,
             "type": specimen.specimen_type.name,
             "collected_on": specimen.collection_date.isoformat(),
             "received_at": instant(accession.received_at),
@@ -261,8 +284,16 @@ def read_accession(accession_id):
         }
         specimens.append(entry)
 
+    subjects = list(accession_subjects(accession))
+    animals, groups = _subjects(subjects)
+    layout = GROUP_FORMAT if groups else FORMAT
+    if references := references_at_receipt(accession.pk):
+        layout = BULK_FORMAT
+        for animal in animals:
+            if animal["place"] in references:
+                animal["receipt"] = references[animal["place"]]
     content = {
-        "format": FORMAT,
+        "format": layout,
         "laboratory": _laboratory(),
         "accession": {
             "number": accession.number,
@@ -279,8 +310,9 @@ def read_accession(accession_id):
             "licence": accession.veterinarian_licence,
         },
         "owner": accession.owner_shown or "",
-        "premises": _premises(accession),
-        "animals": _animals(accession),
+        "premises": _premises(accession, subjects),
+        "animals": animals,
+        **({"groups": groups} if groups else {}),
         "specimens": specimens,
     }
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
