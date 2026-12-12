@@ -140,6 +140,13 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_review", "results_ordercompletion"}
         # Ruled (26): the release reports item's tables, built on accessions.
         specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        # The notification records item depends on independent review.
+        specimen_tables |= {
+            "conditions_condition",
+            "conditions_rule",
+            "conditions_match",
+            "conditions_notification",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

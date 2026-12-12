@@ -84,8 +84,12 @@
           "description": "May add and change client organizations, their sites and contacts, and the portal access of their accounts. Every other staff role can only read them. A Laboratory supervisor can also withdraw a file from a record that carries files."
         },
         {
+          "label": "Laboratory supervisor and Administrator",
+          "description": "Can open Notification records and Reportable conditions. They can publish and retire the laboratory’s list entries and document prior notifications. A review capability alone does not grant access."
+        },
+        {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. They have no further destinations yet, because the application has no accessioning, testing or reporting pages yet."
+          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Notification records or Reportable conditions."
         },
         {
           "label": "Administrator",
@@ -147,6 +151,7 @@
     "core/form_surfaces.py",
     "static/js/sidebar.js",
     "core/preferences.py",
-    "attachments/services.py"
+    "attachments/services.py",
+    "conditions/permissions.py"
   ]
 }

@@ -61,13 +61,15 @@ orders, with its STAT, overdue and due-today parts. The Administrator dashboard 
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
 receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
+The Administrator and Laboratory supervisor dashboards both show **Matches without a
+notification**, the overdue portion and the oldest matching review.
 The other roles' dashboards are **Planned** in
 their own roadmap items, and show announcements and recently added organizations until then.
 
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Keeps reportable conditions and notification records. Planned: opens amendments; places holds |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
@@ -286,6 +288,19 @@ who did not correct them. The next version is released as an amended report, hea
 to the report it replaces, with the reason. The replaced version stays readable by staff and in the
 portal, marked as replaced.
 
+## Reportable conditions and notification records
+
+The laboratory supplies its own list. Supervisors and administrators publish each condition with
+a local code, list version, source, category, authority and target time. Each condition refers to
+one test line and exact values. Acceptance of an independent review records a match for each
+applicable condition. A return records none. A changed policy applies only to future reviews.
+
+Only these two roles can read the matches and document a notification already made. The record
+names the authority, person reached, person who notified them, channel, time, case class and
+follow-up. A separate account and timestamp identify the recorder. Corrections and withdrawals
+keep their reasons and the earlier entries. Nothing is sent or added to a report. The elapsed
+time since review is a local work measure. The laboratory decides what applies and when to act.
+
 ## Notifications
 
 Email goes through a durable outbox, retried by the scheduled jobs, and carries no record content.
@@ -335,8 +350,8 @@ and the product does not make a laboratory meet them. Read on the date given; th
 | Personnel authorized for reviewing and authorizing results | Can review and release results; reviewer not the entrant | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
 | The laboratory information system protected from unauthorized access, safeguarded against tampering and loss, failures recorded; validated by the laboratory before use | Roles, capabilities, audit, release notes and a visible version that support the laboratory's own validation | ISO/IEC 17025:2017 §7.11.2 and §7.11.3, in the white paper, 2026-12-08 |
 | Results are messaged to the national network when "final and verified"; a patient may be one animal or a group; species coded with SNOMED CT | Review before release; groups as subjects; stable local codes, which the built code maps point at | NAHLN Quick User Guide; NAHLN HL7 Implementation Guide, Results, v5.0 (2020), 2026-12-08 |
-| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff, reporting on timelines set at approval | Later items for official tests, staff authorization and notification records | 9 CFR §71.22, 2026-12-08 |
-| Reportable disease lists are set by each State; the national list is a proposed rule | No shipped list; the laboratory enters its own | APHIS National List of Reportable Animal Diseases page (modified 2026-11-16), 2026-12-08 |
+| Reporting timelines set at approval | The laboratory enters its targets for notification records | US federal 9 CFR §71.22(f), 2026-12-12 |
+| Programs and states use different reporting periods. The national list is a proposal. | Each laboratory keeps its own list, sources and targets | US federal 9 CFR §147.52(f)(2), APHIS proposal and Washington State WAC 16-70-015, 2026-12-12 |
 | Animal identification number of 15 digits; premises identification number of seven characters with a check character | Format checks on those identifiers only | APHIS Official Animal Identification Device Standards v3.1 (2024), 2026-12-08 |
 | Web content of state and local governments to WCAG 2.1 Level AA from April 26, 2027 or April 26, 2028 | WCAG 2.1 AA as the design target | 28 CFR §35.200, 2026-12-08 |
 

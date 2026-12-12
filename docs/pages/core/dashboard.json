@@ -316,6 +316,23 @@
         "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text.",
         "Receipt outcomes count workload and suboptimal samples (rejected, accepted with a deviation) monthly, which supports ASVCP Guidelines version 3.0 (2019) Section 2, Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h. They do not make a laboratory meet them, and the targets for the shares are the laboratory's."
       ]
+    },
+    {
+      "title": "Notification records",
+      "items": [
+        {
+          "label": "Matches without a notification",
+          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count."
+        },
+        {
+          "label": "Overdue",
+          "description": "Opens only pending matches past the target set by the laboratory at review. Targets run continuously, including weekends. Recording a prior notification removes that match from both counts. No message is sent."
+        },
+        {
+          "label": "Oldest review",
+          "description": "The earliest review still waiting in this count. The clock starts at the first matching acceptance for that condition and result revision. Reload for a fresh count."
+        }
+      ]
     }
   ],
   "sources": [
@@ -346,6 +363,8 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "conditions/dashboard.py",
+    "conditions/selectors.py"
   ]
 }

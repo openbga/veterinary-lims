@@ -22,7 +22,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
@@ -477,6 +477,10 @@ follow a count to the specimens behind it.
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
 
+Supervisors and administrators can open **Matches without a notification** under **At risk**.
+The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
+The oldest review is the earliest matching review still waiting for a notification record.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.
@@ -523,6 +527,28 @@ to change. A value after **<** or **>** is flagged only when every value it allo
 interval. If someone else saves the order, or a unit or list value is corrected in the catalog,
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
+
+## Record a notification
+
+Only Laboratory supervisors and Administrators can use **Reportable conditions** and
+**Notification records**. The laboratory decides which conditions belong on the list, what
+action to take and which channel to use. Saving an entry sends nothing.
+
+1. In **Reportable conditions**, choose **New condition** and select a test line. Enter the
+   laboratory's code and name, list version, category, authority, target in elapsed minutes and
+   source. Include the jurisdiction and date in the citation.
+2. Enter an exact text, select one or more choices, or give one number per line with its qualifier.
+   Choose **Publish condition**. An accepted review can now match this condition. Use **Revise
+   condition** or **Retire condition** with a reason to change future matching.
+3. Open **Notification records** and select **Pending** or **Overdue**. Check the reviewed
+   value, list version and authority on the match. Time runs from the first matching review,
+   including nights and weekends. A list change leaves pending matches in place.
+4. After a notification has been made, choose **Record notification**. Enter the authority,
+   person reached, person who notified them, time, channel, case class and follow-up. The system
+   separately records your account and the time you save.
+5. Use **Correct notification** to replace a mistaken entry or **Withdraw notification record**
+   if the record does not belong here. Give the reason. Withdrawal restores the pending match
+   with its original review time. Both actions leave all prior entries in history.
 
 ## Release a report
 
@@ -649,6 +675,9 @@ shared accounts and their password; `demo_admin` keeps a private password. A dai
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
 
+On a fresh demonstration, the supervisor's **Notification records** include two invented
+conditions, one with a prior notification recorded. Both use invented demonstration values.
+
 ## Planned journeys
 
 Nothing below works yet. Each journey names the [roadmap](roadmap.md) item that builds it; the
@@ -715,7 +744,6 @@ Built: see [Release a report](#release-a-report).
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
 ### Clients
 

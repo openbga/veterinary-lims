@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url 'conditions:match-list' as back %}{% breadcrumbs section="Notification records" section_url=back current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label=match.status tone=match.tone plain=True %}</li>
+  <li>{{ condition.name }}</li>
+  <li>{{ match.elapsed }} since review</li>
+  <li>Target {{ match.due_at|date:"Y-m-d H:i T" }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if match.is_current %}
+    {% if latest %}
+      <a class="btn btn-outline-danger" href="{% url 'conditions:notification-withdraw' match.pk %}">Withdraw notification record</a>
+      <a class="btn btn-primary" href="{% url 'conditions:notification-correct' match.pk %}">Correct notification</a>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'conditions:notification-record' match.pk %}">Record notification</a>
+    {% endif %}
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if not match.is_current %}
+  {% notice tone="neutral" label="Earlier review" %}This match is read-only. A notification stays with the reviewed value it was recorded for.{% endnotice %}
+{% elif not latest %}
+  {% notice tone="info" label="Pending" %}Record a notification already made through the laboratory’s own channel. Saving sends nothing.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Matched review" %}
+    <dl class="vr-facts">
+      {% fact label="Accession" %}<a href="{% url 'accessions:detail' match.review.order.accession_id %}">{{ match.review.order.accession.number }}</a>{% endfact %}
+      {% fact label="Specimen" value=match.review.order.specimen.display_code %}
+      {% fact label="Test" %}<a href="{% url 'results:order' match.review.order_id %}">{{ match.review.order.test_code }} · {{ match.review.order.test_name }}</a>{% endfact %}
+      {% fact label="Component" %}{{ match.reviewed_line.code }} · {{ match.reviewed_line.name }}{% endfact %}
+      {% fact label="Reviewed value" %}{{ value|linebreaksbr }} · Revision {{ match.result_revision.number }}{% endfact %}
+      {% fact label="Reviewed" %}{{ match.review.reviewed_at|date:"Y-m-d H:i:s T" }} by {{ match.review.reviewed_by.get_full_name|default:match.review.reviewed_by.username }}{% endfact %}
+      {% fact label="List version" %}<a href="{% url 'conditions:condition-detail' condition.pk %}">{{ condition.list_version }} · Revision {{ condition.revision }}</a>{% endfact %}
+      {% fact label="Category" value=condition.category %}
+      {% fact label="Authority to notify" value=condition.authority %}
+      {% fact label="Target time" %}{{ condition.target_minutes }} min from review{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% if latest %}
+  {% panel title="Recorded notification" %}
+    <dl class="vr-facts">
+      {% fact label="Authority notified" value=latest.authority %}
+      {% fact label="Person reached" value=latest.person %}
+      {% fact label="Notified by" value=latest.notified_by %}
+      {% fact label="Channel" value=latest.channel %}
+      {% fact label="Time notified" value=latest.notified_at|date:"Y-m-d H:i T" %}
+      {% fact label="Case class" value=latest.case_class %}
+      {% fact label="Follow-up" wide=True %}{{ latest.follow_up|linebreaksbr }}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endif %}
+  {% history_panel events=history empty_title="No notification recorded" empty_body="The record and any corrections or withdrawals appear here." %}
+    {% for entry in history %}
+      {% history_item title=entry.get_action_display at=entry.recorded_at actor=entry.recorded_by by="Recorded by" reason=entry.reason extra="conditions/_entry.html" %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

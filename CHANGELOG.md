@@ -8,6 +8,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Track matches without a notification (2026-12-12, Notification records)
+
+  Supervisors and administrators can check matches against the laboratory’s list and record notifications already made through its own channels.
+
+  <details><summary>Technical notes</summary>
+
+  Apply the conditions migration and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. The migration refuses reversal while records or their audit history exist. No messages are sent.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'conditions:condition-list' %}">Reportable conditions</a>{% endblock %}
+{% block content %}
+{% count_chips chips=count_chips label="Matches without a notification" %}
+{% panel title="Notification records" hidden_title=True table=True %}
+  {% grid_toolbar label="Filter matches" grid="conditions.matches" %}
+  {% list_results items=page_obj noun="matches" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the filter to see matching records." no_results_title="No matches for these filters" empty_title="No matches yet" empty_body="A match appears when an accepted review includes a value on the laboratory’s published list." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="conditions.matches" data-vr-grid-version="1" aria-label="Notification records">
+      <thead><tr>
+        {% sort_header label="Condition" asc="condition" desc="-condition" col="condition" locked=True %}
+        <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" %}
+        {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+        {% sort_header label="Authority" asc="authority" desc="-authority" col="authority" priority="low" %}
+        {% sort_header label="Reviewed" asc="review" desc="-review" col="review" %}
+        <th scope="col" data-vr-col="elapsed" data-vr-col-label="Elapsed">Elapsed</th>
+        {% sort_header label="Target" asc="due" desc="-due" col="due" %}
+      </tr></thead>
+      <tbody>
+      {% for match in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'conditions:match-detail' match.pk %}">{{ match.condition.name }}<span class="visually-hidden"> · {{ match.review.order.specimen.display_code }} · {{ match.pk }}</span></a><div class="vr-muted small">{{ match.code }} · {{ match.condition.list_version }}</div></th>
+          <td>{% status label=match.status tone=match.tone plain=True %}</td>
+          <td>
+            <div>
+              <div class="vr-id text-wrap">{{ match.review.order.accession.number }}</div>
+              <div class="vr-muted small">{{ match.review.order.specimen.display_code }}</div>
+            </div>
+          </td>
+          <td>{{ match.frozen_test }} · {{ match.condition.line.code }}</td>
+          <td>{{ match.condition.authority }}</td>
+          <td><time datetime="{{ match.review.reviewed_at|date:'c' }}">{{ match.review.reviewed_at|date:"Y-m-d H:i T" }}</time></td>
+          <td>{{ match.elapsed }}</td>
+          <td><time datetime="{{ match.due_at|date:'c' }}">{{ match.due_at|date:"Y-m-d H:i T" }}</time></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
