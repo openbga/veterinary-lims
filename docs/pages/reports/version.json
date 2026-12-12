@@ -25,6 +25,13 @@
         "Read [[Amendment to report]] for the earlier report number, the reason and the items changed.",
         "Open the earlier version under [[Versions of this report]] to compare the two copies."
       ]
+    },
+    {
+      "title": "Identify a comparison on the report",
+      "steps": [
+        "Under [[Earlier results]], check the collection date and specimen on the same row as the value.",
+        "Read the number, kind and date under [[Source report]]. They identify the version used at release."
+      ]
     }
   ],
   "good_to_know": [
@@ -76,6 +83,10 @@
         {
           "label": "Performed by",
           "description": "Each reviewed referred test keeps the name of the performing laboratory from the accepted source. A later rename, retirement or amendment leaves this version intact. The returned file is available to staff through the referral."
+        },
+        {
+          "label": "Earlier results",
+          "description": "If included at release, up to three earlier results per line appear under the test and in the PDF. They come from other accessions for the same animal, submitting organization and site. Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value. A correction to a source report leaves this version unchanged. Opening a version with earlier results is recorded."
         }
       ]
     },
@@ -104,6 +115,11 @@
     "reports/amendments.py",
     "referrals/evidence.py",
     "reports/content.py",
-    "referrals/services.py"
+    "referrals/services.py",
+    "reports/earlier.py",
+    "reports/display.py",
+    "reports/pdf.py",
+    "reports/templates/reports/_earlier_table.html",
+    "reports/templates/reports/_earlier_value.html"
   ]
 }

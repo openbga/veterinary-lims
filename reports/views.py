@@ -27,7 +27,7 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.models import AccessKind
 
-from . import amendments, display, recipients, services
+from . import amendments, display, earlier, recipients, services
 from .amendment_forms import AmendmentForm
 from .content import content_sha256, read_accession
 from .forms import ReleaseForm, claim_text, parse_claim
@@ -128,7 +128,9 @@ def amend(request, pk):
 def release(request, pk):
     """Release the accession's next version (reports.services.release_report)."""
     refusal = None
-    if request.method == "POST":
+    preview = request.POST.get("preview_earlier")
+    include_earlier = preview == "include"
+    if request.method == "POST" and preview is None:
         with one_reading():
             require_releaser(reading_account(request))
         posted = ReleaseForm(request.POST)
@@ -137,6 +139,7 @@ def release(request, pk):
         try:
             if claim is None:
                 raise ValidationError(services.SHOWN_MISSING)
+            include_earlier = bool(claim.earlier_accessions)
             done = services.release_report(actor=request.user, accession_id=pk, shown=claim)
         except ValidationError as exc:
             refusal = exc
@@ -164,7 +167,14 @@ def release(request, pk):
         delivery = recipients.preview(pk)
         if delivery.refusal:
             refusals.append(delivery.refusal)
-        claim = ReleaseClaim(content_sha256(reading.content), len(versions), delivery.digest)
+        selected = {}
+        if include_earlier and not refusals and not delivery.rows:
+            selected = earlier.attach(reading)
+            for version_id in selected.values():
+                access.note(request, AccessKind.HISTORY, target=ReportVersion(pk=version_id))
+        claim = ReleaseClaim(
+            content_sha256(reading.content), len(versions), delivery.digest, tuple(sorted(selected))
+        )
         form = ReleaseForm({"shown": claim_text(pk, claim)})
         form.is_valid()
         if refusal is not None:
@@ -180,6 +190,10 @@ def release(request, pk):
                 "form": form,
                 "refusals": refusals,
                 "recipients": delivery.rows,
+                "earlier_blocked": earlier.RECIPIENTS if delivery.rows else "",
+                "earlier_available": not (include_earlier or delivery.rows or refusals)
+                and earlier.available(reading),
+                "earlier_included": bool(selected),
                 "kind": reading.kind,
                 "kind_title": display.KIND_TITLES.get(reading.kind, ""),
                 "is_final": reading.kind == Kind.FINAL,
@@ -210,6 +224,9 @@ def version(request, pk):
             raise Http404
         found = reading.version
         release = reading.release
+        report = display.shown(reading.content)
+        if any(test["earlier"] for specimen in report["specimens"] for test in specimen["tests"]):
+            access.note(request, AccessKind.HISTORY, target=found)
         return render(
             request,
             "reports/version.html",
@@ -223,7 +240,7 @@ def version(request, pk):
                     found.kind, release["replaces"], release.get("replaced_kinds")
                 ),
                 "replaced_by": reading.replaced_by,
-                "report": display.shown(reading.content),
+                "report": report,
                 "versions": list(reversed(accession_versions(found.accession_id))),
                 "crumbs": _crumbs(found.accession, found.code),
                 **roles,

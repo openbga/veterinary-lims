@@ -1,0 +1,15 @@
+{% comment %}Earlier results from the source copies. Only entry and review link back to those reports.{% endcomment %}
+<div class="vr-table-wrap"><table class="table vr-table" aria-label="Earlier results{% if test %} for {{ test }} on {{ specimen }}{% endif %}">
+  <thead><tr><th scope="col">Line</th><th scope="col">Collected</th><th scope="col">Earlier result</th><th scope="col">Specimen</th><th scope="col">Source report</th></tr></thead>
+  <tbody>
+    {% for value in values %}
+    <tr>
+      <th scope="row">{{ value.line }}</th>
+      <td><time datetime="{{ value.collected_on }}">{{ value.collected_on }}</time></td>
+      <td><div>{% include "reports/_earlier_value.html" with value=value only %}</div></td>
+      <td>{{ value.specimen }}</td>
+      <td><div>{% if link %}<a class="vr-id" href="{% url 'reports:version' value.version_id %}">{{ value.report }}</a>{% else %}<span class="vr-id">{{ value.report }}</span>{% endif %}<div class="vr-muted small">{{ value.kind }} · <time datetime="{{ value.released_on }}">{{ value.released_on }}</time></div></div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>

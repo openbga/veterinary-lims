@@ -1,0 +1,41 @@
+{% load ui %}{% comment %}
+The animal's own accessions, with local results from each current report.
+reports.panels.animal_panel supplies the component filter and the page of accessions.
+{% endcomment %}
+{% panel title="Accessions and earlier results" heading_id="animal-accessions-heading" count=animal_accessions.paginator.count table=True flush=True class="mb-3" %}
+  {% if animal_accessions or history_filter.errors %}
+  {% panel_section %}
+    <form method="get" action="{{ history_clear_url }}" class="d-flex flex-wrap align-items-end gap-2">
+      {% if history_return %}<input type="hidden" name="list" value="{{ history_return }}">{% endif %}
+      <div class="flex-grow-1">{% field field=history_filter.component %}</div>
+      <button class="btn btn-outline-secondary" type="submit">Apply</button>
+      {% if history_filtered %}<a class="btn btn-link" href="{{ history_clear_url }}">Clear filters</a>{% endif %}
+    </form>
+    {% if history_filter.non_field_errors %}{% form_errors form=history_filter %}{% endif %}
+  {% endpanel_section %}
+  {% endif %}
+  {% list_results items=animal_accessions page_parameter="accessions_page" noun="accessions" filtered=history_filtered invalid=history_filter.errors clear_url=history_clear_url empty_title="No accessions yet" empty_body="Submissions that name this animal will appear here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="animal-accessions-heading">
+      <thead><tr><th scope="col">Accession</th><th scope="col">Status</th><th scope="col">Submitter</th><th scope="col">Report</th><th scope="col">Released results</th></tr></thead>
+      <tbody>
+      {% for item in animal_accessions %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' item.pk %}">{{ item.number }}</a><div class="vr-muted small">Received <time datetime="{{ item.received_at|date:'c' }}">{{ item.received_at|date:"Y-m-d" }}</time></div></th>
+          <td>{% include "accessions/_status.html" with accession=item plain=True only %}</td>
+          <td><div>{{ item.submitter.name }}<div class="vr-muted small">{{ item.submitter_site.name|default:"No submitting site" }}</div></div></td>
+          <td>{% with first=item.earlier_values|first %}{% if first %}<div><a class="vr-id" href="{% url 'reports:version' first.version_id %}">{{ first.report }}</a><div class="vr-muted small">{{ first.kind }}</div></div>{% else %}—{% endif %}{% endwith %}</td>
+          <td>{% if item.earlier_values %}
+            <ul class="list-unstyled mb-0">
+              {% for value in item.earlier_values %}
+              <li><strong>{{ value.test }} / {{ value.line }}</strong> · {% include "reports/_earlier_value.html" with value=value only %}
+                <div class="vr-muted small">{{ value.specimen }} · Collected <time datetime="{{ value.collected_on }}">{{ value.collected_on }}</time></div>
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}<span class="vr-muted">No eligible released values.</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}

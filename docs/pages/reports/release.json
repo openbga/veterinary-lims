@@ -39,15 +39,17 @@
       ]
     },
     {
-      "title": "When the page says it cannot be released",
+      "title": "Include earlier results for the submitter",
       "steps": [
-        "Read the reasons in the warning, fix what they name (a review, the laboratory's address), and open the page again."
+        "If offered, select [[Preview with earlier results]]. This does not release a report.",
+        "Check the dates, values and source reports under each test. Select [[Remove earlier results]] if you want to leave them out.",
+        "Check the preview, then select [[Release report]]. You choose again for each version."
       ]
     }
   ],
   "good_to_know": [
     "A new version needs new work or a supervisor’s amendment. Only an amendment can release a detail correction on its own. The earlier report never changes.",
-    "If the report or its recipients change while this page is open, the laboratory refuses release. Check the new preview before trying again.",
+    "Additional recipients rule out printing earlier results. If the report, earlier values or recipients change, check the new preview before trying again.",
     "A version reports something: a reviewed test, a cancelled order or a rejected specimen. The first, if preliminary, needs a reviewed test.",
     "Every report prints the laboratory's name and address: record them in the laboratory profile first.",
     "Review the client reference before release. Report emails to the submitter may include it. Messages to additional recipients leave it out."
@@ -81,7 +83,7 @@
         },
         {
           "label": "This report cannot be released now",
-          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release."
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release. Resolve the reasons shown and open the page again."
         },
         {
           "label": "Performed by",
@@ -94,8 +96,27 @@
       ]
     },
     {
+      "title": "Earlier results",
+      "paragraphs": [
+        "Each version starts with earlier results off. You can include them for this version only when matching values are available and there are no additional recipients. Their access covers only the version shared with them.",
+        "The same individual animal, submitting organization and site must match. If there is no site, only submissions with no site match. The line must be the same component of the test, with a compatible result type, unit and choice list for the test revision ordered.",
+        "Values come from other accessions with an earlier collection day. A derived specimen uses the collection day of the received specimen. Up to three values per line appear, latest collection first. Receipt time, release time and then record number break ties.",
+        "Only this laboratory’s results with a current accepted review on the latest preliminary, final or amended report qualify. Outside work, pending or returned results, cancelled work, lines marked as not done and reports under amendment are left out.",
+        "Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value.",
+        "Only the original values on a source report are copied. The new report and PDF keep them as shown at release even if the source is later corrected. A later release needs a fresh choice. Choosing earlier results alone never makes a new version available."
+      ]
+    },
+    {
       "title": "Actions",
       "items": [
+        {
+          "label": "Preview with earlier results",
+          "description": "Shows the matching values under each reviewed test. No version is issued. Access to the source history is recorded. If the selected results or recipients change before release, check the new preview and your choice again."
+        },
+        {
+          "label": "Remove earlier results",
+          "description": "Shows this version without comparisons. It changes neither the earlier reports nor the current results."
+        },
         {
           "label": "Release report",
           "description": "Releases the version shown, with an audit event, and opens its page; the accession's status follows (Preliminary or Final). Refused, with nothing saved and no number taken, when anything it shows changed since the page was drawn, another version was released meanwhile, or the PDF cannot be made."
@@ -145,6 +166,9 @@
     "referrals/evidence.py",
     "referrals/services.py",
     "reports/recipients.py",
-    "reports/delivery_models.py"
+    "reports/delivery_models.py",
+    "reports/earlier.py",
+    "reports/templates/reports/_earlier_table.html",
+    "reports/templates/reports/_earlier_value.html"
   ]
 }

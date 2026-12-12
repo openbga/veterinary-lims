@@ -11,6 +11,8 @@ order).
 from importlib import import_module
 
 PANELS = {
+    "animals.animal": (("reports.panels.animal_panel", "reports/_animal_panel.html"),),
+    "results.comparison": (("reports.panels.comparison_panel", "reports/_comparison.html"),),
     "accessions.accession": (
         ("results.panels.accession_panel", "results/_accession_panel.html"),
         ("reports.panels.accession_panel", "reports/_accession_panel.html"),

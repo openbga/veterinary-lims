@@ -286,6 +286,11 @@ review and release results accepts it or returns it with a reason. Nobody review
 they entered or changed a value; the server refuses it. A reviewed order is locked. Pathology is
 reviewed by the pathologist's sign-out, which asks for the password again.
 
+Staff can find an animal's accessions and released results on its record. At entry and review,
+they can [compare earlier results](workflows.md#compare-earlier-results) for the same line,
+animal, submitting organization and site. Only this laboratory's reviewed values on current
+reports qualify. An open amendment removes the source accession from comparisons until release.
+
 ### Reports and their versions
 
 A report version is released by a holder of Can review and release results. It is preliminary while
@@ -297,6 +302,10 @@ end of the report. Tests added after a final version reopen the accession. For a
 a final or complete amended report, the next release must be final and name the version it
 replaces. Cancelling all the new orders restores the previous status. Staff release any open
 amendment before placing an add-on and report or cancel new add-ons before opening an amendment.
+
+Each preview starts without earlier results. The releaser may include up to three per reviewed
+line if the version has no additional recipients. The PDF and the stored copy keep the selected
+values and source report numbers even if the laboratory later corrects a source report.
 
 ### Amendments
 

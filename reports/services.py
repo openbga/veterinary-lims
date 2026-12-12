@@ -11,7 +11,8 @@ account, the accession FOR UPDATE, then what belongs to it), never going back up
 1. the acting account (accounts.acting.holding);
 2. the additional recipient organizations, sites and contacts FOR SHARE, in the order
    used by accession changes (reports.recipients). Compare this set again at step 3.
-3. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
+3. the accession and any earlier accessions named by the preview FOR UPDATE, together in
+   ascending id order. Every writer of the accession's specimens (accessions.specimens),
    orders (accessions.orders), results, comments and reviews (results.services, results.reviews)
    and its cancellation (accessions.services) takes this row first, so none runs while a version
    is released, and the release reads every one of them as committed. Two releases of one
@@ -24,8 +25,9 @@ claim, below), so a version is never released with anything other than what the 
 
 What the page showed. The release page draws the copy a version would hold (reports.content.
 read_accession, in one snapshot) and carries a claim of it: the copy's SHA-256 and how many
-versions the accession had. A separate digest binds its additional recipients without ever
-putting an address in the report. Compare them all under lock. Any difference
+versions the accession had. An opt-in copy also binds the source versions, checksums and
+accepting reviews of its earlier values. A separate digest binds its additional recipients
+without ever putting an address in the report. Compare them all under lock. Any difference
 (a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
 release) refuses the release and saves nothing.
 
@@ -72,7 +74,7 @@ from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
-from . import notices, pdf, recipients
+from . import earlier, notices, pdf, recipients
 from .add_ons import FINAL_REQUIRED, new_add_ons
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
@@ -132,6 +134,7 @@ class ReleaseClaim(NamedTuple):
     content_sha256: str
     versions: int
     recipients: str = ""  # No grant on a previously drawn page.
+    earlier_accessions: tuple[int, ...] = ()  # No earlier values unless expressly previewed.
 
 
 class Released(NamedTuple):
@@ -160,6 +163,9 @@ def _claim(shown):
         or type(shown.content_sha256) is not str
         or type(shown.versions) is not int
         or type(shown.recipients) is not str
+        or type(shown.earlier_accessions) is not tuple
+        or any(type(pk) is not int or not 0 < pk < 2**63 for pk in shown.earlier_accessions)
+        or tuple(sorted(set(shown.earlier_accessions))) != shown.earlier_accessions
     ):
         raise ValidationError(SHOWN_MISSING)
     return shown
@@ -271,7 +277,14 @@ def release_report(*, actor, accession_id, shown):
         current = _held(current)
         _require_read_committed()
         held = recipients.hold_parties(accession_id)
-        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 3
+        # Never go back for a new source lock after taking the target. A changed set
+        # of winning accessions requires a new preview, even when the text agrees.
+        locked = {
+            row.pk: row
+            for row in Accession.objects.select_for_update()
+            .filter(pk__in=(accession_id, *shown.earlier_accessions))
+            .order_by("pk")
+        }.get(accession_id)
         if locked is None:
             raise ValidationError(NO_ACCESSION)
         delivery = recipients.preview(accession_id)
@@ -284,11 +297,19 @@ def release_report(*, actor, accession_id, shown):
             _add(errors, recipients.CHANGED)
         if delivery.refusal:
             _add(errors, delivery.refusal)
+        sources = {}
+        if shown.earlier_accessions:
+            if delivery.rows:
+                _add(errors, earlier.RECIPIENTS)
+            else:
+                sources = earlier.attach(reading)
+                if tuple(sorted(sources)) != shown.earlier_accessions:
+                    _add(errors, earlier.CHANGED)
         digest = content_sha256(reading.content)
         if shown.versions != len(versions):
             _add(errors, RELEASED_SINCE)
         elif shown.content_sha256 != digest:
-            _add(errors, CHANGED)
+            _add(errors, earlier.CHANGED if shown.earlier_accessions else CHANGED)
         if errors:
             raise ValidationError(errors)
 
@@ -361,6 +382,7 @@ def release_report(*, actor, accession_id, shown):
                 "orders": counts,
                 "report_ready": notice_count,
                 **({"deliveries": len(delivery.rows)} if delivery.rows else {}),
+                **({"earlier_versions": sorted(sources.values())} if sources else {}),
                 **({"amendment": amendment_id} if amendment_id else {}),
             },
         )

@@ -1,19 +1,101 @@
-"""The Reports panel of an accession's page (core.panels names it): the accession's released
-versions, the current one marked and the others marked as replaced, each to read and to download,
-and for a holder of Can review and release results a link to release the next version whenever
-one can be released (reports.services.refusals). Called
-inside the page's one reading, so the panel agrees with the rest of the page."""
+"""Reports on an accession and earlier results on staff animal, entry and review pages.
 
+core.panels calls each panel inside the page's one reading.
+"""
+
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.urls import reverse
 
+from accessions.models import Accession, SubjectKind
 from clients.permissions import MANAGE_ROLES
+from core import access
+from core.grids import GridRequest
+from core.models import AccessKind
 
+from . import earlier
 from .add_ons import new_add_ons
 from .amendments import open_instruction, selected_orders
 from .content import read_accession
+from .forms import AnimalResultFilter
+from .models import ReportVersion
 from .permissions import can_release
 from .selectors import accession_versions
 from .services import refusals
+
+
+def _note(request, animal, version_ids):
+    access.note(request, AccessKind.HISTORY, target=animal)
+    for key in set(version_ids):
+        access.note(request, AccessKind.HISTORY, target=ReportVersion(pk=key))
+
+
+def animal_panel(record, roles):
+    """Only direct individual subjects. Filter before paging, load copies for this page only."""
+    request, animal = record
+    if not roles["user_roles"]:
+        raise PermissionDenied
+    rows = earlier.eligible().filter(animal_id=animal.pk)
+    components = (
+        rows.values_list("component_id", "component__test__code", "component__code")
+        .order_by("component__test__code", "component__code")
+        .distinct()
+    )
+    form = AnimalResultFilter(request.GET, components=components)
+    accessions = Accession.objects.filter(
+        subjects__animal=animal, subjects__kind=SubjectKind.ANIMAL
+    ).select_related("submitter", "submitter_site")
+    if form.is_valid() and (component := form.cleaned_data["component"]):
+        rows = rows.filter(component_id=component)
+        accessions = accessions.filter(pk__in=rows.order_by().values("accession_id"))
+    try:
+        size = GridRequest.parse(request.GET, {"received": "received_at"}, "-received").per_page
+    except ValueError as exc:
+        form.add_error(None, str(exc))
+        size = 25
+    if form.errors:
+        accessions = accessions.none()
+    page = Paginator(accessions.order_by("-received_at", "-pk"), size).get_page(
+        request.GET.get("accessions_page", 1)
+    )
+    page.object_list = list(page.object_list)
+    values = earlier.animal_values(rows.filter(accession_id__in=[item.pk for item in page]))
+    for item in page:
+        item.earlier_values = values.get(item.pk, [])
+    _note(request, animal, (value["version_id"] for group in values.values() for value in group))
+    back = request.GET.get("list")
+    return {
+        "animal_accessions": page,
+        "history_filter": form,
+        "history_return": back,
+        "history_filtered": bool(form.cleaned_data.get("component")),
+        "history_clear_url": reverse(
+            "animal:detail",
+            args=[animal.pk],
+            query={"list": back} if back else {},
+            fragment="animal-accessions-heading",
+        ),
+    }
+
+
+def comparison_panel(record, roles):
+    """Entry and review have already checked the role and capability in this snapshot."""
+    request, order, lines, source = record
+    if not roles["user_roles"]:
+        raise PermissionDenied
+    subject = order.specimen.subject
+    if subject.kind != SubjectKind.ANIMAL or not subject.animal_id or source.record is not None:
+        return {}
+    selected, versions = earlier.recent(
+        order.accession, [(order, lines, order.specimen.collection_date)]
+    )
+    _note(request, subject.animal, versions.values())
+    return {
+        "comparison_animal": subject.animal,
+        "comparisons": [
+            value for line in lines for value in selected.get((order.pk, line.component.code), ())
+        ],
+    }
 
 
 def accession_panel(accession, roles):

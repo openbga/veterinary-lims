@@ -1,0 +1,3 @@
+{% comment %}One earlier value as reported, including its demonstration mark and any deviation.{% endcomment %}
+{{ value.value|linebreaksbr }}{% if value.unit %} {{ value.unit }}{% endif %}{% if value.demo %} <span class="vr-muted">(demonstration value)</span>{% endif %}
+{% if value.statement %}<div class="small">Deviation on receipt: {{ value.statement|linebreaksbr }}</div>{% endif %}

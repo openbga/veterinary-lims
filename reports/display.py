@@ -65,6 +65,11 @@ def tests_in(content, state):
     ]
 
 
+def earlier_values(test):
+    """The selected values in line order, with no reading of live records."""
+    return [value for line in test.get("lines", ()) for value in line.get("earlier", ())]
+
+
 def replaces_text(kind, replaced, kinds=None):
     """What a version of `kind` says of the versions it replaces (`replaced`, their codes oldest
     first, and `kinds`, theirs)."""
@@ -95,6 +100,7 @@ def shown(content):
                 {
                     **test,
                     "lines": lines,
+                    "earlier": earlier_values(test),
                     "reviewed": moment(test.get("reviewed_at")),
                     "panel_shown": panel_of(test),
                 }

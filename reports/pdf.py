@@ -55,6 +55,7 @@ from .display import (
     NUMBERS_DEMO,
     VALUE_DEMO,
     animal_name,
+    earlier_values,
     made_from,
     moment,
     panel_of,
@@ -456,6 +457,25 @@ def _test(test, styles, width):
         )
     )
     held = len(title) + 1  # the title, the panel it came from and the table, kept together
+    if previous := earlier_values(test):
+        parts.append(Paragraph("Earlier results", styles["h3"]))
+        rows = [("Line", "Collected", "Earlier result", "Specimen", "Source report")]
+        for source in previous:
+            result = " ".join(filter(None, (source["value"], source["unit"])))
+            if source["demo"]:
+                result += f" ({VALUE_DEMO})"
+            if source["statement"]:
+                result += f"\nDeviation on receipt: {source['statement']}"
+            rows.append(
+                (
+                    source["line"],
+                    source["collected_on"],
+                    result,
+                    source["specimen"],
+                    f"{source['report']}\n{source['kind']} · {source['released_on']}",
+                )
+            )
+        parts.append(_table(rows, [w * width for w in (0.14, 0.14, 0.28, 0.20, 0.24)], styles))
     return [KeepTogether(parts[:held]), *parts[held:]]
 
 

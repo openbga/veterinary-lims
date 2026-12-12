@@ -38,6 +38,7 @@ from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
+from core.panels import page_panels
 from turnaround.selectors import filter_deadline, scheduled_orders
 
 from . import corrections, display, sources
@@ -453,11 +454,13 @@ def enter(request, pk):
                 messages.success(request, f"Results saved for {order.test_code}.")
                 return redirect(order_url)
     with one_reading():
-        require_entrant(reading_account(request))
+        reader = reading_account(request)
+        require_entrant(reader)
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
-        if request.method != "POST" and not takes_results(order):
+        open_for_entry = takes_results(order)
+        if request.method != "POST" and not open_for_entry:
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
         data = request.POST if request.method == "POST" else None
@@ -468,7 +471,23 @@ def enter(request, pk):
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
-        return render(request, "results/entry_form.html", _entry_context(order, form, reading))
+        context = _entry_context(order, form, reading)
+        roles = menu_reading(request, reader)
+        if open_for_entry:
+            # Entry compares the units offered now, even for a previously saved
+            # value. Review and release compare the saved units instead.
+            targets = [
+                ResultLine(line.component, None)
+                for line in _with_current_symbols(reading["lines"], reading["symbols"])
+                if not line.result or not line.result.is_not_done
+            ]
+            record = (request, order, targets, context["source"])
+            context.update(page_panels("results.comparison", record, roles))
+        return render(
+            request,
+            "results/entry_form.html",
+            {**context, **roles},
+        )
 
 
 # --- The order's comment ------------------------------------------------------------------------

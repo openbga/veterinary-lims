@@ -10,7 +10,8 @@
     {
       "title": "Open the current report",
       "steps": [
-        "Select [[Open report]] at the top, or [[PDF]] on the row marked Current."
+        "Select [[Open report]] at the top, or [[PDF]] on the row marked Current.",
+        "If the PDF includes earlier results, check the collection date and source report number beside each one."
       ]
     },
     {
@@ -50,6 +51,10 @@
         {
           "label": "PDF",
           "description": "Opens or downloads the version's PDF, exactly as released."
+        },
+        {
+          "label": "Earlier results in the PDF",
+          "description": "For your own submission, the laboratory may include earlier results for the same animal, organization and submitting site. The date and source report number identify each value as it appeared at release. Reports for additional recipients leave these values out."
         }
       ]
     },
@@ -85,6 +90,9 @@
     "reports/templates/reports/portal/accession.html",
     "reports/portal.py",
     "reports/recipients.py",
-    "reports/tests/test_report_deliveries.py"
+    "reports/tests/test_report_deliveries.py",
+    "reports/earlier.py",
+    "reports/pdf.py",
+    "reports/services.py"
   ]
 }

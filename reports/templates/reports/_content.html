@@ -107,6 +107,10 @@ marked.
     </table></div>
     {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
     <p class="vr-muted small mb-0">Reviewed by {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
+    {% if test.earlier %}
+    <h4 class="h6 mt-3">Earlier results</h4>
+    {% include "reports/_earlier_table.html" with values=test.earlier test=test.code specimen=specimen.code only %}
+    {% endif %}
     {% endif %}
   </div>
   {% endfor %}
