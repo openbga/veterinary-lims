@@ -33,6 +33,7 @@ from core.forms import SearchFilter
 from core.lists import list_response
 from core.models import AccessKind
 
+from .downloads import export_response, frozen_copy
 from .models import ReportVersion
 from .portal import (
     has_access,
@@ -68,8 +69,8 @@ class PortalAccessionFilter(SearchFilter):
         required=False,
         choices=SHOW,
         label="Show",
-        help_text="New reports: the current report, released in the last 30 days and not opened "
-        "by this account. At the laboratory: neither cancelled nor final.",
+        help_text="New reports: the current report, released in the last 30 days and not "
+        "downloaded by this account. At the laboratory: neither cancelled nor final.",
     )
 
 
@@ -186,3 +187,14 @@ def version_pdf(request, pk):
     code, data, size = found
     access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
     return file_response(data, content_type="application/pdf", size=size, filename=f"{code}.pdf")
+
+
+@transaction.non_atomic_requests
+@never_cache
+@client_required
+@require_GET
+def version_export(request, pk, file_format):
+    """The requested version, scoped exactly as its PDF."""
+    with one_reading():
+        snapshot = frozen_copy(portal_versions(_reader(request)), pk)
+    return export_response(request, pk, snapshot, file_format)

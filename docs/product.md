@@ -278,6 +278,10 @@ changes. The PDF identifies the laboratory, carries the report number on every p
 end of the report. Tests added after a final version reopen the accession; the next final version
 names the one it replaces.
 
+Staff and clients with access to the report can download each released version as a PDF, a
+JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
+keep their own data files. [Report data format](report-data-v1.md)
+
 ### Amendments
 
 A supervisor opens an amendment of a released accession with a reason. The results it names are
@@ -400,7 +404,7 @@ Each requirement below is built by exactly one roadmap item.
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
-| 41 | A JSON and CSV copy of each report version | [Machine-readable copy of each report version](roadmap.md#machine-readable-copy-of-each-report-version) |
+| 41 | A JSON and CSV copy of each report version | Machine-readable copy of each report version ([built](roadmap.md#built), [format](report-data-v1.md)) |
 | 42 | Catalog and reference data import and export | [Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv) |
 | 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |
 

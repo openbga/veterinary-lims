@@ -1,0 +1,197 @@
+"""Version 1 of the JSON and results CSV for a released report."""
+
+import csv
+import io
+import json
+import unicodedata
+from datetime import datetime
+
+from .models import ReportedState
+
+SCHEMA = "vl.report-data/1"
+CSV_COLUMNS = (
+    "report_number",
+    "version",
+    "kind",
+    "released_at",
+    "accession_number",
+    "specimen",
+    "specimen_type",
+    "collected_on",
+    "received_at",
+    "parent_specimen",
+    "panel_code",
+    "panel_name",
+    "test_code",
+    "test_name",
+    "component_code",
+    "component_name",
+    "result",
+    "unit",
+    "reference_interval",
+    "flag",
+    "note",
+    "demonstration",
+    "comment",
+    "reviewed_by",
+    "reviewed_at",
+)
+
+
+def _pick(record, *fields):
+    return {field: record.get(field, "") for field in fields}
+
+
+def _line(line):
+    return {
+        **_pick(line, "code", "name", "value", "unit", "interval", "flag", "note"),
+        "demo": line.get("demo", False),
+    }
+
+
+def _test(test):
+    data = _pick(test, "code", "name", "state")
+    data["panel"] = (
+        {"code": test["panel"], "name": test["panel_name"]} if test.get("panel") else None
+    )
+    if test["state"] == ReportedState.REVIEWED:
+        data.update(
+            _pick(test, "comment", "reviewed_by", "reviewed_at"),
+            lines=[_line(line) for line in test["lines"]],
+        )
+    return data
+
+
+def _lineage(specimen):
+    if not specimen.get("derived"):
+        return None
+    deviation = None
+    if specimen["tests"] and specimen.get("received_statement"):
+        deviation = {"specimen": specimen["received"], "statement": specimen["received_statement"]}
+    return {
+        "kind": specimen["derived"],
+        **_pick(specimen, "parent", "made_on"),
+        "received_deviation": deviation,
+    }
+
+
+def _specimen(specimen):
+    return {
+        **_pick(specimen, "code", "animal", "type", "collected_on", "received_at"),
+        **_pick(specimen, "decision", "decision_label", "statement", "rejection_reason"),
+        "lineage": _lineage(specimen),
+        "tests": [_test(test) for test in specimen["tests"]],
+    }
+
+
+def project(content, release):
+    """Project only the report facts that the PDF presents, in frozen order."""
+    if content["format"] != 1:
+        raise ValueError("Unsupported frozen report content format.")
+    submitter = _pick(content["submitter"], "organization", "site", "veterinarian", "licence")
+    if not submitter["veterinarian"]:
+        submitter["licence"] = ""
+    premises = content.get("premises")
+    return {
+        "schema": SCHEMA,
+        "report": {
+            **_pick(release, "code", "number", "kind"),
+            "released_at": datetime.fromisoformat(release["released_at"]).isoformat(
+                timespec="seconds"
+            ),
+            "released_by": release["released_by"],
+            "replaces": [
+                {"code": code, "kind": kind}
+                for code, kind in zip(release["replaces"], release["replaced_kinds"], strict=True)
+            ],
+        },
+        "laboratory": _pick(content["laboratory"], "name", "address", "phone", "email"),
+        "accession": _pick(
+            content["accession"],
+            "number",
+            "client_reference",
+            "purpose",
+            "priority",
+            "collected_on",
+            "received_at",
+        ),
+        "submitter": submitter,
+        "owner": content["owner"],
+        "premises": (
+            _pick(premises, "site_name", "premises_number", "location_identifier", "demonstration")
+            if premises is not None
+            else None
+        ),
+        "animals": [
+            _pick(animal, "place", "number", "name", "species", "breed", "sex", "age")
+            for animal in content["animals"]
+        ],
+        "specimens": [_specimen(specimen) for specimen in content["specimens"]],
+    }
+
+
+def json_bytes(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def _result_rows(data):
+    report = data["report"]
+    common = (
+        report["code"],
+        report["number"],
+        report["kind"],
+        report["released_at"],
+        data["accession"]["number"],
+    )
+    for specimen in data["specimens"]:
+        specimen_cells = (
+            specimen["code"],
+            specimen["type"],
+            specimen["collected_on"],
+            specimen["received_at"],
+            specimen["lineage"]["parent"] if specimen["lineage"] else "",
+        )
+        for test in specimen["tests"]:
+            if test["state"] != ReportedState.REVIEWED:
+                continue
+            panel = test["panel"] or {}
+            test_cells = (panel.get("code", ""), panel.get("name", ""), test["code"], test["name"])
+            for line in test["lines"]:
+                yield (
+                    *common,
+                    *specimen_cells,
+                    *test_cells,
+                    line["code"],
+                    line["name"],
+                    line["value"],
+                    line["unit"],
+                    line["interval"],
+                    line["flag"],
+                    line["note"],
+                    "true" if line["demo"] else "false",
+                    test["comment"],
+                    test["reviewed_by"],
+                    test["reviewed_at"],
+                )
+
+
+def _spreadsheet_cell(value):
+    if not isinstance(value, str):
+        return value
+    visible = value.lstrip()
+    leading = value[: len(value) - len(visible) + 1]
+    if (
+        value.startswith("'")
+        or visible.startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))
+        or any(unicodedata.category(character) in {"Cc", "Cf"} for character in leading)
+    ):
+        return "'" + value
+    return value
+
+
+def csv_bytes(data):
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\r\n")
+    writer.writerow(CSV_COLUMNS)
+    writer.writerows(map(_spreadsheet_cell, row) for row in _result_rows(data))
+    return output.getvalue().encode("utf-8-sig")

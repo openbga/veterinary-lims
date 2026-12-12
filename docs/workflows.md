@@ -540,9 +540,10 @@ of its tests is reviewed.
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
-4. Each version's page shows what it reports, what it replaces and what replaced it; choose
-   **Download PDF**. Every staff role reads and downloads every version, and each download is
-   recorded.
+4. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
+   role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
+   CSV has one row per reviewed result line. Each download is recorded.
+   [Report data format](report-data-v1.md)
 
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
@@ -555,9 +556,9 @@ Reviewed, not yet released** finds accessions with a reviewed test no version re
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
-at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
-and not opened by the account) and what is **at the laboratory** (neither cancelled nor final, with
-the part that is preliminary); each count opens the Reports list filtered to it. Below, it shows the
+at the laboratory**, counts the **new reports** (current versions released in the last 30 days
+that the account has yet to download) and what is **at the laboratory** (neither cancelled nor
+final, with the part that is preliminary). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
@@ -569,8 +570,10 @@ see (all of them with access to the whole organization, or those sent from its s
 first, each with its number, your reference, the animals, the date received, its status and its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
-marked as replaced. Only released reports are shown, and results are read in the report. Each report
-opened is recorded by the laboratory. An account with no access in force sees no submission.
+marked as replaced. Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
+Each download is recorded.
+Downloading the current version in any format clears it from **New reports** for your account.
+An account with no access in force sees no submission.
 
 ## Announcements
 

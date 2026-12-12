@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for veterinary diagnostic laboratories. Staff can receive accessions, record specimens, order tests and enter results. Review, reports and billing are planned on a public roadmap.">
+  <meta name="description" content="OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for veterinary diagnostic laboratories. Staff can receive accessions, record specimens, order tests, review results and release reports. Clients can download released reports in the portal.">
   <meta name="theme-color" content="#f2ebe4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1d1815" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenBGA Veterinary LIMS">
   <meta property="og:title" content="OpenBGA Veterinary LIMS: a free, open-source LIMS for veterinary diagnostic laboratories">
-  <meta property="og:description" content="Staff can receive accessions, record specimens, order tests and enter results. Review, reports and billing are planned on a public roadmap.">
+  <meta property="og:description" content="Staff can receive accessions, record specimens, order tests, review results and release reports. Clients can download released reports in the portal.">
   <meta property="og:url" content="https://openbga.github.io/veterinary-lims/">
   <meta property="og:image" content="https://openbga.github.io/veterinary-lims/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "OpenBGA Veterinary LIMS",
-      "description": "Free, open-source laboratory information management system for veterinary diagnostic laboratories. Staff can receive accessions, record specimens, order tests and enter results. Review, reports and billing are planned.",
+      "description": "Free, open-source laboratory information management system for veterinary diagnostic laboratories. Staff can receive accessions, review results and release reports. Clients can download released reports in the portal.",
       "url": "https://openbga.github.io/veterinary-lims/",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "Laboratory information management system for veterinary diagnostic laboratories",
@@ -75,7 +75,7 @@
         <div class="hero-inner">
           <div class="hero-description">
             <h1 id="intro-title">A LIMS for veterinary<br>diagnostic laboratories.</h1>
-            <p>OpenBGA Veterinary LIMS is a laboratory information management system for veterinary diagnostic laboratories. Staff can receive submissions, record specimens, order tests and enter results. Review and reports come next.</p>
+            <p>OpenBGA Veterinary LIMS is a laboratory information management system for veterinary diagnostic laboratories. Staff can receive submissions, record specimens, order tests, and review and release results.</p>
             <p>One installation serves one laboratory and its clients: practices, producers, owners and agencies.</p>
             <div class="actions">
               <a class="button" href="https://openbga-veterinary-lims.onrender.com/">Try the demo</a>
@@ -110,7 +110,7 @@
         <h2 id="status-title">Project<br>status.</h2>
         <div class="prose">
           <p>Staff can set up the laboratory, receive accessions, record specimens, order tests, enter results and review them. The application also has sign-in, roles, client organizations with portal access, an audit trail, page help and a public demo with invented records.</p>
-          <p>Not built yet: reports, reports in the client portal, billing, microbiology and pathology. The <a href="roadmap/">roadmap</a> lists what is built, what comes next and what waits for a decision.</p>
+          <p>Staff and clients can download released report versions. Billing, microbiology and pathology are planned. The <a href="roadmap/">roadmap</a> lists what is built, what comes next and what waits for a decision.</p>
           <p>Nothing here makes a laboratory accredited or compliant. The software records what people did, and the laboratory answers for its own procedures.</p>
         </div>
       </div>
@@ -219,15 +219,15 @@
             <p>Someone who did not enter the results reviews each complete order. Accepting locks the results. Returning sends the order back to the entrant with a reason.</p>
           </li>
           <li>
-            <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Versioned reports</h3>
-            <p>Results are released only after they are reviewed. Each report version is numbered and kept as issued, and an amendment cites the version it replaces.</p>
-            <p class="more"><a href="roadmap/#amended-reports">Reports on the roadmap</a></p>
+            <p>Release numbered preliminary and final reports. Each version is kept as issued and can be downloaded as a PDF, a JSON copy or a results CSV.</p>
+            <p class="more"><a href="https://github.com/openbga/veterinary-lims/blob/main/docs/report-data-v1.md">Report data format</a></p>
           </li>
           <li>
-            <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Reports in the client portal</h3>
-            <p>Practices read and download their reports from a phone or desktop. An email tells them a report is ready and carries no results.</p>
+            <p>Clients download current and earlier versions of their released reports from a phone or desktop. Access follows the submitting organization and the account's site permissions.</p>
             <p class="more"><a href="roadmap/#report-ready-email-notices">Report-ready email on the roadmap</a></p>
           </li>
           <li>

@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-11)
+## December 2026 (2026-12-08 to 2026-12-12)
 
 ### High impact
 
@@ -701,6 +701,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

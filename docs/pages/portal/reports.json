@@ -17,7 +17,7 @@
     {
       "title": "See every version of a report",
       "steps": [
-        "Select the accession number. Its page lists every released version, the current one first."
+        "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version, starting with the current one."
       ]
     },
     {
@@ -30,7 +30,7 @@
   "good_to_know": [
     "Only released reports are shown. Results are read in the report, never on these pages.",
     "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
-    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "Downloading any format of the current version clears it from New reports for your account. The laboratory records each download.",
     "With no access set, or after its last day, no submission is shown: ask the laboratory."
   ],
   "sections": [
@@ -76,7 +76,7 @@
         },
         {
           "label": "Show",
-          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (status neither Cancelled nor Final); or those of them with status Preliminary. The home page's counts open these."
+          "description": "All submissions; New reports (the current report, released in the last 30 days with no PDF, JSON or CSV downloaded by this account); At the laboratory (status neither Cancelled nor Final); or those of them with status Preliminary. The home page's counts open these."
         }
       ]
     },
