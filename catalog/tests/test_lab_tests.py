@@ -617,9 +617,12 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
     heartworm = Test.objects.get(code="HW-AG")
     assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]
     assert not Test.objects.get(code="UA").species.exists()  # every species
-    # CHEM was changed after it was added: its earlier revision is kept and differs.
+    # CHEM was changed after it was added: its earlier revision is kept and differs. The
+    # catalog seed's revisions name no method (the method seed's approvals add later ones).
     chem = Test.objects.get(code="CHEM")
-    earlier = chem.revisions.get(number=chem.current_revision.number - 1)
+    seeded = chem.revisions.filter(method=None).order_by("-number")
+    earlier = seeded[1]
+    assert seeded[0].content == chem.current_revision.content
     assert earlier.content["test"]["turnaround"] == "1 business day"
     assert chem.current_revision.content["test"]["turnaround"] == CHANGES[1][2]["turnaround"]
     events = AuditEvent.objects.filter(

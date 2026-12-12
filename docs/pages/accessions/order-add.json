@@ -37,7 +37,7 @@
   "good_to_know": [
     "Client services staff, Technologists, Supervisors and Administrators can order tests. Other staff roles can read orders but not place them.",
     "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor.",
-    "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
+    "All selected tests need an approved method, even with an outside reason. If one fails the check, nothing is ordered and the form keeps what you entered.",
     "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
     "Each order keeps the test revision current when ordered. A derived specimen uses its own type and the animal's species. Each specimen keeps its own orders."
   ],
@@ -60,6 +60,10 @@
         {
           "label": "Other tests, outside the catalog's rule",
           "description": "A list in which you can choose several: the other active tests that report something, which the catalog does not offer for this species or specimen type. Ordering one needs the reason below. Tests already ordered and not cancelled are left out here too."
+        },
+        {
+          "label": "Needs an approved method",
+          "description": "The test cannot be ordered today under its current revision. Ask a supervisor to check the method on the test page. The form lists this warning for both sets of choices. Approval is checked again on save. A reason covers only a species or specimen type exception."
         },
         {
           "label": "Reason for ordering outside the catalog's rule",
@@ -124,6 +128,7 @@
   ],
   "sources": [
     "accessions/order_urls.py",
+    "catalog/methods.py",
     "accessions/order_views.py",
     "accessions/order_forms.py",
     "accessions/orders.py",

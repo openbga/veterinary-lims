@@ -19,6 +19,7 @@ from catalog.lab_tests import update_component
 from catalog.models import Component, TestRevision, Unit
 from catalog.models import Test as LabTest
 from catalog.services import create_unit, update_unit
+from catalog.tests.migration_helpers import predecessor_revisions
 from core.models import AuditEvent
 from results import seed as results_seed
 
@@ -49,7 +50,7 @@ def run_demo():
     output = StringIO()
     # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
     # unapplied with it; today's order seed writes that column, added for the seed alone.
-    with order_panel_column():
+    with order_panel_column(), predecessor_revisions():
         call_command("seed_demo", verbosity=0, stdout=output)
     return output.getvalue()
 
@@ -69,8 +70,13 @@ def upgraded_demo(monkeypatch, interval_release_seed):
             run_demo()
     finally:
         migrate("0006")
-    assert not ReferenceInterval.objects.exists()
-    assert not AuditEvent.objects.filter(object_type=INTERVAL_TYPE).exists()
+        try:
+            assert not ReferenceInterval.objects.exists()
+            assert not AuditEvent.objects.filter(object_type=INTERVAL_TYPE).exists()
+        finally:
+            # The following edits and seed use today's revision writer.
+            call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert not TestRevision.objects.exclude(method=None).exists()
     return User.objects.get(username="demo_supervisor")
 
 

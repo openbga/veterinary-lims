@@ -343,6 +343,7 @@ def order_detail(request, pk):
         context = {
             "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
+            "ordered_method": order.test_revision.method,
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),

@@ -67,9 +67,9 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, reference intervals and the method register. Approves methods written by others. Records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
-| Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
+| Pathologist | Approves methods written by others. Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
@@ -135,6 +135,8 @@ Accession >-- submitter (organization, site, veterinarian), owner or producer, b
 Accession --< Subject (an animal or a group, with species, breed, sex and age as at collection)
 Subject --< Specimen --< derived Specimen (aliquot, block, slide, isolate, extract)
 Specimen --< Ordered test >-- Test --< Component
+Test --< Method --< Method evidence
+Test revision >-- Method approved when the revision was made
 Ordered test --< Result (one per component) --< Result revision
 Component --< Reference interval (species, sex, age range, breed)
 Accession --< Report --< Report version (preliminary, final, amended)
@@ -153,6 +155,7 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Specimen | Identifier, subject and specimen type. Receipt records hold containers, collection date, coolant, container problems and decision. Derived records hold the parent, kind and date made | Built. A derived specimen extends its parent's identifier, stays with its animal and can take its own tests. The source must be accepted, including acceptance with a deviation. Corrections require a reason |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
 | Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
+| Method | Test, version, name, document reference, status, evidence and files, approval date and approver, retirement date and reason, corrections | Built. A supervisor or pathologist independent of the authors approves a method with current evidence. A test has at most one approved method. Prior versions and reasons for corrections stay in the register. |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Code map | The laboratory's record by kind and local code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), the external code system, the code, display text, release, first day, an optional end and a note | Built. At most one map of a record and system in use on any day; ended, never deleted; an end given or moved is today or later and never removed, and a new map may have both days past; what it points at and its first day never change; corrections need a reason and apply to every day the map is in use. The product ships no codes of any external system |
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
@@ -240,7 +243,9 @@ no tests. Corrections after receipt need a reason and keep the first values.
 ### Ordering
 
 Tests are ordered on accepted specimens from the catalog, as routine or STAT, recording who asked.
-Panels order several tests at once. An order is cancelled with a reason before it has results. Tests
+Each test needs an [approved method](workflows.md#test-methods), even with a species or specimen
+type exception. A panel orders all its tests or none. Earlier orders keep their test revision
+and its original method even after the method is retired. An order is cancelled with a reason before it has results. Tests
 added after receipt record who asked and how, and who checked that enough specimen is left. Each
 section has a worklist of its open orders.
 

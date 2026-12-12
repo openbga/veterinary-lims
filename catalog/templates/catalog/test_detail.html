@@ -5,7 +5,10 @@ One test: its details, the components its result reports, its revisions and its 
 (catalog.lab_test_views.test_detail, drawn from one reading): test (with its section and current
 revision), species and specimen_types (lists; no species means every species), components (active
 first, then by print order, each with its unit and choice list), active_components, revisions
-(newest first, each with created_by), can_keep_catalog, retired_notice, history (entries of the
+(newest first, each with created_by), can_keep_catalog, retired_notice, the Method section's
+test_methods (newest first, each with approved_by), approved_method, developing_method,
+ordering_note (why the test cannot be ordered without an approved method), can_record_method and
+method_demo_label (catalog.method_views.test_method_context), history (entries of the
 test's and its components' changes, oldest first: title, at, actor, reason, changes), list_url. A
 component has no page of its own: its name links to the edit form for those who may change it, and
 its changes are in this page's history.
@@ -37,6 +40,32 @@ its changes are in this page's history.
     </dl>
   {% endpanel %}
   {% endfill %}
+
+{% panel title="Method" heading_id="method-heading" count=test_methods|length table=True class="mb-3" %}
+  {% fill actions %}{% url 'catalog:method-list' as register_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ register_url }}?q={{ test.code|urlencode }}">Method register</a>{% if can_record_method %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:method-create' test.pk %}">Record a method</a>{% endif %}{% endfill %}
+  {% if approved_method %}
+  <p>Performed under <a href="{% url 'catalog:method-detail' approved_method.pk %}">{{ approved_method.label }}</a>{% if approved_method.is_demo %} {% status label=method_demo_label tone="warning" plain=True %}{% endif %}, approved on {{ approved_method.approved_on|date:"Y-m-d" }} by {{ approved_method.approved_by.get_full_name|default:approved_method.approved_by.username }}. Approval records the laboratory's own decision that this method may be used for the test.</p>
+  {% if ordering_note %}{% notice tone="warning" label="Cannot be ordered today" %}{{ ordering_note }}{% endnotice %}{% endif %}
+  {% else %}
+  {% notice tone="warning" label="No approved method" %}{{ ordering_note }}{% endnotice %}
+  {% endif %}
+  {% if developing_method and can_keep_catalog %}<p class="vr-muted small">{{ developing_method.label }}{% if developing_method.is_demo %} ({{ method_demo_label }}){% endif %} is in development: approve or retire it before recording another.</p>{% endif %}
+  {% list_results items=test_methods empty_title="No methods recorded" empty_body="A supervisor records the method the test is performed under; another supervisor or a pathologist approves it." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Method</th><th scope="col">Procedure document</th><th scope="col">Status</th><th scope="col">Approved on</th></tr></thead>
+      <tbody>
+        {% for item in test_methods %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:method-detail' item.pk %}">{{ item.label }}</a>{% if item.is_demo %} {% status label=method_demo_label tone="warning" plain=True %}{% endif %}</th>
+          <td>{{ item.procedure_ref }}</td>
+          <td>{% status label=item.get_status_display tone=item.status_tone plain=True %}</td>
+          <td class="vr-nowrap">{{ item.approved_on|date:"Y-m-d"|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
 
 {% panel title="Components" heading_id="components-heading" count=components|length table=True class="mb-3" %}
   {% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:interval-list' %}?test={{ test.pk }}">Reference intervals</a>{% if can_keep_catalog and test.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:component-create' test.pk %}">Add component</a>{% endif %}{% endfill %}

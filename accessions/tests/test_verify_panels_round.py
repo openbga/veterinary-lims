@@ -165,6 +165,8 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
 
     receive(animals=[rex])
     assert not Panel.objects.exists()
+    assert _leaf("catalog") == "0016_method_register_rules"
+    _migrate([("catalog", "0008_panel_rules")])
     leaves = _leaf("catalog"), _leaf("accessions")
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         _migrate([("catalog", "0006_reference_interval_rules")])
@@ -176,3 +178,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
             "0051_specimen_decided_at_index",  # Ruled (26): the supervisor item, after reports
         )
     )
+    _migrate()
+    assert _leaf("catalog") == "0016_method_register_rules"
+    assert _leaf("accessions") == leaves[1]

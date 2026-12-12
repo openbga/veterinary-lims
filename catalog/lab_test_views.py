@@ -34,6 +34,8 @@ from .lab_test_forms import (
     TestFilter,
     TestForm,
 )
+from .method_views import DEMO as METHOD_DEMO
+from .method_views import test_method_context
 from .models import (
     ChoiceList,
     ChoiceValue,
@@ -340,6 +342,7 @@ def test_detail(request, pk):
             "can_keep_catalog": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
             "retired_notice": RETIRED_TEST,
             "history": _test_history(test, components),
+            **test_method_context(test, roles),
             **roles,
         }
     return render(request, "catalog/test_detail.html", context)
@@ -353,7 +356,9 @@ def test_revision(request, pk, number):
         require_staff(reader)
         roles = menu_reading(request, reader)
         test = get_object_or_404(Test, pk=pk)
-        revision = test.revisions.select_related("created_by").filter(number=number).first()
+        revision = (
+            test.revisions.select_related("created_by", "method").filter(number=number).first()
+        )
         if revision is None:
             raise Http404("No such revision.")
         frozen = revision.content["test"]
@@ -371,6 +376,7 @@ def test_revision(request, pk, number):
             "in_force": test.current_revision_id == revision.pk,
             "revision_label": f"Revision {revision.number}",
             "test_url": reverse("catalog:test-detail", kwargs={"pk": test.pk}),
+            "method_demo_label": METHOD_DEMO,
             **roles,
         }
     return render(request, "catalog/test_revision.html", context)

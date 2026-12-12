@@ -347,6 +347,8 @@ def test_the_service_commits_under_the_rule_and_a_stray_revision_beside_it_is_re
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_and_applies_them_again(restore):
+    assert applied()[-1] == "0016_method_register_rules"
+    migrate([("catalog", "0008_panel_rules")])
     assert applied()[-2:] == ["0007_panels", "0008_panel_rules"]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
@@ -363,10 +365,12 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
     assert not tables()
     assert "catalog_test" in connection.introspection.table_names()  # nothing earlier went
 
-    migrate()
+    migrate([("catalog", "0008_panel_rules")])
     assert applied()[-2:] == ["0007_panels", "0008_panel_rules"]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
+    migrate()
+    assert applied()[-1] == "0016_method_register_rules"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -387,6 +391,7 @@ def test_the_rules_hold_again_after_a_reverse_and_an_apply(restore, keeper, gluc
 
 @pytest.mark.django_db(transaction=True)
 def test_reversing_0008_is_refused_while_a_panel_exists(restore, wellness):
+    migrate([("catalog", "0008_panel_rules")])
     before = applied()
     with pytest.raises(DatabaseError, match="0008_panel_rules cannot be unapplied") as error:
         migrate(BEFORE_RULES)
@@ -405,6 +410,7 @@ def test_reversing_0008_is_refused_while_a_panel_exists(restore, wellness):
 
 @pytest.mark.django_db(transaction=True)
 def test_reversing_is_refused_while_only_the_history_of_a_panel_exists(restore, keeper):
+    migrate([("catalog", "0008_panel_rules")])
     AuditEvent.objects.create(
         actor=keeper, action="panel.created", object_type="catalog.panel", object_id="1"
     )

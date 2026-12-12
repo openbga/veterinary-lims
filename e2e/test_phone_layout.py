@@ -143,6 +143,17 @@ STAFF = [
     "/intervals/{interval}/edit/",
     "/intervals/preview/",
     "/intervals/preview/?test={test}&species={species_dog}",
+    "/methods/",
+    "/methods/{method}/",
+    "/methods/{method_development}/",
+    "/tests/{test}/methods/new/",
+    "/methods/{method_development}/edit/",
+    "/methods/{method}/correct/",
+    "/methods/{method_development}/evidence/new/",
+    "/methods/{method_development}/evidence/{evidence}/withdraw/",
+    "/methods/{method_development}/approve/",
+    "/methods/{method}/retire/",
+    "/methods/files/{file}/withdraw/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -246,6 +257,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from method_fixtures import seeded_method_pages
+
+    methods = seeded_method_pages()
     from reports.models import ReportVersion
 
     report_version = ReportVersion.objects.order_by("pk").first().pk
@@ -289,6 +303,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 specimen=specimen,
                 rejection_reason=rejection_reason,
                 order=order.pk,
+                method=methods.approved,
+                method_development=methods.development,
+                evidence=methods.evidence,
+                file=methods.file,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -353,6 +371,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/methods/",
     "/clients/",
     "/lab/announcements/",
     "/species/",

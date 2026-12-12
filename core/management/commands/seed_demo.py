@@ -89,7 +89,7 @@ ANNOUNCED_ACCOUNTS = (
     (
         "demo_pathologist",
         "pathologist: results; reads client organizations, reference data and accessions; "
-        "reviews results",
+        "approves test methods others recorded; reviews results",
     ),
     ("demo_billing", "billing: reads client organizations, reference data and accessions"),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),

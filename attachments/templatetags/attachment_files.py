@@ -25,7 +25,9 @@ def record_files(owner, audience, user):
     the reader may open. The portal never gets a withdrawn file, nor the supervisor flag."""
     from attachments.selectors import files_of
 
-    files = list(files_of(owner))
+    files = getattr(owner, "_vr_file_metadata", None)
+    if files is None:
+        files = list(files_of(owner))
     if audience == "portal":
         return {"files": [item for item in files if item.withdrawn_at is None], "supervisor": False}
     return {"files": files, "supervisor": _supervisor(user)}

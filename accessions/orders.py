@@ -5,7 +5,7 @@ record's revision and records an attributed audit event in the same transaction.
 
 Lock order, fitted after the one accessions.specimens documents (the acting account, the accession
 FOR UPDATE, then what belongs to it) and into the catalog's (catalog.lab_tests: account, test,
-components, intervals, reference records):
+methods, components, intervals, reference records):
 
 1. the acting account (accounts.acting.holding);
 2. the accession FOR UPDATE: a cancellation or a correction of the accession, and every change to
@@ -18,6 +18,8 @@ components, intervals, reference records):
 4. the tests ordered, FOR SHARE, ascending id (the catalog's step 2): a change to a test, its
    species, specimen types or components takes the test FOR UPDATE, so it waits for the order or
    the order reads it as committed;
+4a. their methods, FOR SHARE, ascending id (the catalog's step 2a). Creating or changing
+    a method takes the test FOR UPDATE, even when it is the first method for that test;
 5. their sections, FOR SHARE, ascending id (the catalog's step 5, section first): retiring a
    section takes it FOR UPDATE, so it waits for the order, or the order reads it retired; a test
    of a retired section takes no new order (it is moved to an active section first).
@@ -59,6 +61,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from accounts.acting import holding
+from catalog.methods import method_refusals
 from catalog.models import Component, Panel, Section, Test
 from catalog.selectors import orderable_tests
 from core.audit import record_event
@@ -398,7 +401,7 @@ def follow_orders(accession, *, actor, cause, released=False):
 
 def _held_tests(test_ids, shown, *, species, specimen_type):
     """The tests ordered, FOR SHARE in ascending id (lock step 4) and read under that lock, each
-    active, reporting something and still at the revision the form showed. Returns (tests in the
+    active, with an approved method and still at the revision the form showed. Returns (tests in the
     order given, ids of those the catalog offers for this species and specimen type)."""
     share_lock(Test, test_ids)
     found = Test.objects.select_related("current_revision").in_bulk(test_ids)
@@ -417,6 +420,11 @@ def _held_tests(test_ids, shown, *, species, specimen_type):
         elif test.current_revision.number != shown[pk]:
             errors.append(TEST_CHANGED.format(name=test.name))
         tests.append(test)
+    if errors:
+        raise ValidationError({"tests": errors})
+    # Every selected test must have its own approved method, including those in a panel
+    # or outside the catalog's species and specimen rules. The whole order fails together.
+    errors = list(method_refusals(tests, for_order=True).values())
     if errors:
         raise ValidationError({"tests": errors})
     # Their sections FOR SHARE, ascending id (the catalog's step 5, after the tests): retiring a
@@ -584,7 +592,8 @@ def order_panel(
     form showed and `revisions_shown` maps each of its tests' ids to the revision number shown.
 
     The panel must be active and offered for the animal's species. Each of its tests is judged as
-    order_tests judges it: a retired test, one that reports nothing or one of a retired section
+    order_tests judges it. A retired test, one without an approved method or a reportable
+    component, or one of a retired section
     refuses the panel; a test the catalog does not offer for this species or specimen type is
     ordered only with `outside_reason`; a test already ordered on the specimen and not cancelled
     refuses the panel. Every test of the panel is ordered, or none. Returns the orders, in the

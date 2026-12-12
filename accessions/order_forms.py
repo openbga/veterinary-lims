@@ -27,6 +27,7 @@ from django.core import signing
 from django.db.models import Exists, OuterRef
 from django.utils.crypto import salted_hmac
 
+from catalog.methods import method_refusals
 from catalog.models import Component, Panel, Test
 from catalog.selectors import orderable_tests, panels_for_species
 from core.forms import (
@@ -102,7 +103,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         help_text="The active tests the catalog offers for the animal's species that accept this "
-        "specimen type.",
+        "specimen type. Each chosen test needs an approved method.",
     )
     other_tests = TestChoices(
         queryset=Test.objects.none(),
@@ -110,7 +111,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         required=False,
         widget=forms.SelectMultiple,
         help_text="Active tests the catalog does not offer for this species or specimen type. "
-        "Ordering one needs a reason.",
+        "Ordering one needs a reason and an approved method.",
     )
     outside_reason = forms.CharField(
         label="Reason for ordering outside the catalog's rule",
@@ -171,6 +172,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         )
         if not inside:
             self.fields["tests"].help_text = NONE_OFFERED
+        blocked = method_refusals([*inside, *outside])
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
             if self.is_bound:
@@ -180,7 +182,14 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
                 drawn = sorted([*drawn, *extra], key=lambda test: (test.name, test.pk))
             else:
                 field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
-            field.widget.choices = [(test.pk, field.label_from_instance(test)) for test in drawn]
+            field.widget.choices = [
+                (
+                    test.pk,
+                    field.label_from_instance(test)
+                    + (" · Needs an approved method" if test.pk in blocked else ""),
+                )
+                for test in drawn
+            ]
         if self.is_bound:
             # Drawn again, the page carries the claim of what it shows now.
             self.data = self.data.copy()
@@ -295,7 +304,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         empty_label=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
         help_text="The active panels the catalog offers for the animal's species, each with the "
-        "tests it orders. Every test of the panel is ordered, or none.",
+        "tests it orders. Every test must have an approved method or the whole panel is refused.",
         error_messages={"required": "Choose a panel."},
     )
     outside_reason = forms.CharField(
@@ -376,6 +385,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         if not drawn:
             field.help_text = NO_PANELS
         choices = []
+        blocked = method_refusals(tests.values())
         for panel in drawn:
             lines = []
             listed = [tests[pk] for pk in panel.current_revision.test_ids if pk in tests]
@@ -385,6 +395,8 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
                     note = NOT_ORDERABLE_NOTE.format(why=why)
                 elif test.pk in held:
                     note = HELD_NOTE
+                elif test.pk in blocked:
+                    note = blocked[test.pk]
                 elif test.pk not in inside:
                     note = OUTSIDE_NOTE
                 else:

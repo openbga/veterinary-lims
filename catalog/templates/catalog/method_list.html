@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The method register: every method of every test, by test name with each test's newest method
+first. Context (core.lists.list_response): page_obj (Method, each with its test and approved_by),
+filter_form (catalog.method_forms.MethodFilter: q, status), q, sort, per_page, active_filters and
+the toolbar context; demo_label. A method is recorded from its test's page, so the list has no
+New button. A method invented for the demonstration says "Demonstration value" beside its name.
+{% endcomment %}
+{% block page_intro %}<p class="vr-page-intro">Each test's methods and their approval status. Approval records the laboratory's own decision that a method may be used for its test.</p>{% endblock %}
+{% block content %}
+{% url 'catalog:test-list' as tests_url %}
+{% panel title="Method register" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter the method register" grid="catalog.methods" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="methods" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="No methods are listed until the highlighted filter above is corrected or cleared." no_results_title="No methods match these filters" empty_title="No methods recorded yet" empty_body="A supervisor records a test's method from the test's page, with Record a method. The method is approved by another supervisor or a pathologist once its evidence is recorded." action_url=tests_url action_label="Open tests" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.methods" data-vr-grid-version="1" aria-labelledby="method-register-heading">
+      <thead>
+        <tr>
+          <th scope="col" data-vr-col="method" data-vr-col-label="Method" data-vr-col-locked>Method</th>
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+          {% sort_header label="Approved on" asc="approved_on" desc="-approved_on" first="desc" col="approved_on" %}
+          <th scope="col" data-vr-col="approved_by" data-vr-col-label="Approved by" data-vr-col-priority="low">Approved by</th>
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for method in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:method-detail' method.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ method.label }}</a>{% if method.is_demo %} {% status label=demo_label tone="warning" plain=True %}{% endif %}</th>
+          <td><a href="{% url 'catalog:test-detail' method.test_id %}">{{ method.test.name }}</a> <span class="vr-id">{{ method.test.code }}</span></td>
+          <td>{% status label=method.get_status_display tone=method.status_tone plain=True %}</td>
+          <td class="vr-nowrap">{% if method.approved_on %}<time datetime="{{ method.approved_on|date:'Y-m-d' }}">{{ method.approved_on|date:"Y-m-d" }}</time>{% else %}—{% endif %}</td>
+          <td>{% if method.approved_by %}{{ method.approved_by.get_full_name|default:method.approved_by.username }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

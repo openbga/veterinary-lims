@@ -22,6 +22,7 @@ from catalog.models import (
     TestRevision,
     Unit,
 )
+from catalog.tests.migration_helpers import predecessor_revision_rows
 from core import demo, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
@@ -300,6 +301,7 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
     # (catalog 0006, results 0002) would otherwise refuse first: this test is about 0004's guard.
     import catalog.demo_intervals
 
+    monkeypatch.setattr("catalog.demo_methods.seed_methods", lambda ctx: None)
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
         # Only the catalog release's seed, so an order or turnaround guard cannot refuse first.
@@ -319,7 +321,13 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
         # before any trigger is dropped, so the guards stay and nothing is lost.
         with pytest.raises(DatabaseError, match="0004_test_catalog_rules cannot be unapplied"):
             executor.migrate(BEFORE_GUARDS)
-        assert stored_rows(TEST_CATALOG_MODELS) == seeded
+        # 0004 stores every revision column except the later, nullable method reference.
+        models = tuple(model for model in TEST_CATALOG_MODELS if model is not TestRevision)
+        previous = stored_rows(models)
+        previous[TestRevision._meta.db_table] = [
+            {**row, "method_id": None} for row in predecessor_revision_rows()
+        ]
+        assert previous == seeded
         assert stored_rows((AuditEvent,)) == audit
         reject_sql(rewrite, (chem.current_revision_id,), "never changes and is never deleted")
         reject_sql(

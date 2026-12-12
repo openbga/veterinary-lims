@@ -14,6 +14,9 @@ back up it (the coordinator's contract, docs/architecture.md):
 
 1. the acting account (accounts.acting.hold_actor);
 2. the test, FOR UPDATE, when the change belongs to a test;
+2a. that test's methods, ascending id (catalog.methods: FOR UPDATE for a change, FOR SHARE for the
+    question whether the test may be ordered, which holds the test FOR SHARE at step 2);
+2b. that method's evidence records, ascending id, FOR UPDATE (withdrawing one);
 3. that test's components, ascending id;
 4. reference intervals, ascending id (a later item);
 5. the reference records the change names or freezes, FOR SHARE, each taken once, by kind in this
@@ -29,7 +32,10 @@ it needs after its locks are held, out of order, is not locked: the change is re
 stale-form message (catalog.revisions.CHANGED_MEANWHILE), and a deadlock PostgreSQL still raises
 is answered the same way on the page (catalog.lab_test_views). Every change to a component takes
 its test's lock, so revisions are numbered one at a time and each freezes the test as the change
-left it.
+left it. Every change to a method's status holds its test FOR UPDATE too, so a freeze reads the
+test's approved method (catalog.revisions.approved_method_id) under the test's lock without
+locking a method; steps 2a and 2b are taken only by catalog.methods, which takes nothing at steps
+3 and 4.
 """
 
 import json

@@ -6746,6 +6746,13 @@ p.vr-entry-contact {
   text-decoration: line-through;
 }
 
+/* A file's name links to its download: the link itself is a whole touch target tall. */
+a.vr-entry-file-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--vr-touch-target);
+}
+
 /* ================================================================ Session warning
    The warning before automatic sign-out (includes/session_warning.html, static/js/session.js): a
    confirmation-sized alert dialog (.vr-confirm-dialog), which may open over the form dialog. The

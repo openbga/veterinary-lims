@@ -112,7 +112,7 @@
         },
         {
           "label": "Records and history",
-          "description": "Change history, Access records, Kept out of."
+          "description": "Change history, Access records, Kept out of, and Ordering a test without an approved method. Every new order requires an approved method for each test. Remove the obsolete ORDER_TESTS_WITHOUT_METHOD setting if shown as enabled."
         },
         {
           "label": "Connection",

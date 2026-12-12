@@ -14,6 +14,7 @@ from accessions.specimen_models import RejectionReason, Specimen
 from animals.models import Animal
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Coolant, ResultKind, Section, SpecimenType, Test
+from catalog.tests.method_helpers import approve_for_orders
 
 ORDERERS = ("admin", "supervisor", "client_services", "technologist")
 NOT_ORDERERS = ("pathologist", "billing")
@@ -112,7 +113,17 @@ def make_test(sup):
     """Make an active test through the catalog's services, with these components (code, order)
     of the text kind, and return it as it stands."""
 
-    def make(code, name, section, species, types, components=(("RESULT", None),), actor=None):
+    def make(
+        code,
+        name,
+        section,
+        species,
+        types,
+        components=(("RESULT", None),),
+        actor=None,
+        *,
+        approved=True,
+    ):
         actor = actor or sup
         test = create_test(
             actor=actor,
@@ -131,6 +142,8 @@ def make_test(sup):
                 kind=ResultKind.TEXT,
                 order=order,
             )
+        if approved:
+            return approve_for_orders(actor, test)
         return Test.objects.get(pk=test.pk)
 
     return make

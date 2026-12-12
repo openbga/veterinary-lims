@@ -79,8 +79,12 @@
           "description": "The note then, or None."
         },
         {
+          "label": "Method",
+          "description": "The method the test was performed under when the revision was made, as its number and name, which opens the method's page, or No method recorded when the test had no approved method then. Demonstration value appears beside a method invented for the demonstration. Approving a method writes a revision that names it. The name is the method's name as it reads now, so a later correction shows here."
+        },
+        {
           "label": "Reason",
-          "description": "The reason given with the change that made this revision, or None given. Adding a test or a component asks for no reason."
+          "description": "The reason given with the change that made this revision, or None given. Adding a test or a component asks for no reason. A revision written by approving a method carries the approval note, or Method N approved."
         }
       ]
     },
@@ -128,7 +132,10 @@
     "catalog/lab_test_views.py",
     "catalog/revisions.py",
     "catalog/models.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
     "catalog/migrations/0004_test_catalog_rules.py",
-    "catalog/templates/catalog/test_revision.html"
+    "catalog/templates/catalog/test_revision.html",
+    "catalog/tests/test_method_views.py"
   ]
 }

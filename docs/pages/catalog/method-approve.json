@@ -1,0 +1,102 @@
+{
+  "id": "catalog-method-approve",
+  "routes": [
+    "catalog:method-approve"
+  ],
+  "title": "Approve method",
+  "purpose": "Record the laboratory's decision that a method in development may be used for its test, after reviewing its evidence and the approved method it replaces.",
+  "summary": "Review a method and its current evidence, then approve it. Approval records the laboratory's own decision that the method may be used for the test and retires the test's approved method, if it has one.",
+  "tasks": [
+    {
+      "title": "Approve a method",
+      "steps": [
+        "Read the [[Method to approve]] and [[Current evidence]] panels, and [[Approved method it replaces]].",
+        "Write a [[Note]] if you want one, and select [[Approve method]]."
+      ]
+    },
+    {
+      "title": "Find out why you cannot approve",
+      "steps": [
+        "Read the notice at the top: you are an author of the method, it has no current evidence, or it is already approved or retired."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A Laboratory supervisor, Pathologist or Administrator approves. You cannot approve a method you recorded, changed in development or added or withdrew evidence for; the page refuses you and says so.",
+    "Approval needs at least one evidence record that is not withdrawn.",
+    "Approving retires the test's approved method, with its record, evidence and files kept, and writes the test's next revision naming this method.",
+    "If the test or its approved method changes while the page is open, the save is refused. The form keeps your note and shows the current details. Review them before approving again.",
+    "Approval records the laboratory's own decision. It does not make the laboratory accredited, compliant or validated."
+  ],
+  "sections": [
+    {
+      "title": "What the page shows",
+      "paragraphs": [
+        "Under the title the page says Approval records the laboratory's own decision that this method may be used for the test. It does not make the laboratory accredited, compliant or validated. It is recorded with your account and the laboratory's day, and the test's next revision names this method. A method invented for the demonstration shows a Demonstration value notice."
+      ],
+      "items": [
+        {
+          "label": "Method to approve",
+          "description": "The Test (name and code), the Method (number and name), the Procedure document, the Status and the Principle and scope (Not recorded when empty)."
+        },
+        {
+          "label": "Current evidence",
+          "description": "Each current report has its own heading, with Kind, Report, Completed on and What it shows. The most recently completed report appears first. Select an attached file to download it. A withdrawn file is marked and only supervisors or administrators can download it. With none the panel says No current evidence and that a method is approved only with at least one."
+        },
+        {
+          "label": "Approved method it replaces",
+          "description": "The test's approved method, other than this one, with the day and the person that approved it, and the statement that approving this method retires it with its record, evidence and files kept. When the test has none, it says the test has no approved method now: nothing is retired."
+        },
+        {
+          "label": "Cannot be approved",
+          "description": "A warning that leaves out the approval button. For an author: You recorded or changed this method or its evidence; another supervisor or pathologist approves it. With no current evidence: Record at least one piece of evidence that the method is fit for its intended use before approving it. For an approved method: This method is approved already. For a retired one: This method is retired and is kept as it was. The server refuses a post as well."
+        }
+      ]
+    },
+    {
+      "title": "Form and saving",
+      "items": [
+        {
+          "label": "Note",
+          "description": "Optional, up to 1000 characters. Kept with the approval and with the test revision it writes, as that revision's reason; without a note the revision's reason reads Method N approved. Do not put a person's details here."
+        },
+        {
+          "label": "Approve method",
+          "description": "Approves the method on the laboratory's day with your account, and returns to the method's page with the message naming the method and its test and the test revision that names it. The method becomes the test's approved method, and the test can be ordered under it from that day."
+        },
+        {
+          "label": "The method it replaces",
+          "description": "The approved method shown is retired in the same save, with the reason Replaced by method N, approved on that day. It stays in the register."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "Approved method changed meanwhile",
+          "description": "The form claims the approved method it showed, or that there was none. If another one has been approved or retired since, nothing is saved: the page is drawn again with The test's approved method changed while this page was open. Reload and review it, now showing the current one."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "The form checks the test and method revisions. If the test changed, review its current details before approving. If the method changed since, saving is refused with This method changed. Reload and review the current record. If your session ends while you type, the note is given back when you sign in again, with the method and the approved method it replaces as the page showed them. If the test or either method changed since, saving is refused and the note is kept, so you review the page again."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors, Pathologists and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "attachments/templates/attachments/_files.html",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/revisions.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_approve.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

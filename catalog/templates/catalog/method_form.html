@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Record a method of a test, change a method in development, or correct an approved one. Context
+(catalog.method_views.method_create and _change_page, drawn from one reading): page_title,
+submit_label, form (catalog.method_forms.MethodForm, MethodEditForm or MethodCorrectForm), test,
+method (editing and correcting), newest (recording: the test's newest method, which prefills the
+form), blocked (why the form cannot be saved in the method's or test's current state; the submit
+is then left out), mode ("new", "edit" or "correct"), keep and keep_id (accounts.kept), crumbs,
+cancel_url, demo_label, demo_notice.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if method.is_demo %}{% notice tone="warning" label=demo_label %}{{ demo_notice }}{% endnotice %}{% endif %}
+{% if blocked %}{% notice tone="warning" label="Cannot be saved" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% if mode == "new" %}
+<p class="vr-muted">A new method of {{ test.name }}, recorded in development{% if newest and not form.is_bound %} and filled in from {{ newest.label }}{% if newest.is_demo %} ({{ demo_label }}){% endif %}{% endif %}. Add its evidence next; another supervisor or a pathologist approves it. Approving it retires the test's approved method, if it has one.</p>
+{% elif mode == "edit" %}
+<p class="vr-muted">{{ method.label }} of {{ test.name }}{% if method.is_demo %} ({{ demo_label }}){% endif %}, in development. Its description can be changed until it is approved.</p>
+{% else %}
+<p class="vr-muted">{{ method.label }} of {{ test.name }}{% if method.is_demo %} ({{ demo_label }}){% endif %}, approved. A correction fixes how the method is described, keeps the values before it and leaves the approval as it is. A change to how the test is performed is a new method, not a correction: record a method from the test's page.</p>
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked keep=keep keep_id=keep_id %}
+  {% include "includes/grouped_fields.html" %}
+{% endform_page %}
+{% endblock %}

@@ -42,6 +42,7 @@ the collection date. The laboratory supplies its own limits.
 | Species and breeds | Setup loads 17 common species. The lab can add species, scientific names, taxonomic groups and breeds, and specify which sex values apply. Species codes stay fixed. Retired species and breeds remain on existing records. |
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
 | Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices or text appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
+| Method register with approval status | [Record methods and evidence](workflows.md#test-methods). An independent supervisor or pathologist approves a method. Staff see the approver and date, and can still read retired methods. New orders require an approved method for every test, including panel members. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
 
@@ -567,17 +568,6 @@ The lab can set a date for access to end.
   white paper (2022).
 - **Depends on:** Amended reports; Laboratory supervisor dashboard.
 - **Leaves out:** nonconformance and corrective action records ([open decision](#open-decisions) 10).
-
-### Method register with approval status
-
-- **Delivers:** a method behind each test with its approval status (in development, approved,
-  retired), the date approved and by whom, and its evidence attached. Ordering a test whose method is
-  not approved is refused. Retired methods' records are kept.
-- **Basis:** ISO/IEC 17025:2017 §7.2.1.5 and §7.2.2 (methods verified or validated before use), as
-  reproduced in the FDA and Vet-LIRN white paper (2022). Read the cited text again before building.
-- **Depends on:** Test catalog with result components.
-- **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
-- **Leaves out:** validation studies and their statistics.
 
 ### Earlier results for an animal
 

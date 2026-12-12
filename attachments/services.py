@@ -10,10 +10,10 @@ selector, attachments.owners) and used by the download view.
 """
 
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 
-from accounts.acting import acting_change
+from accounts.acting import acting_change, hold_actor
 from accounts.roles import has_role, require_staff
 from core.audit import record_event
 
@@ -32,6 +32,18 @@ def is_portal_account(user):
 
 def may_withdraw(user):
     return not is_portal_account(user) and has_role(user, *WITHDRAW_ROLES)
+
+
+def _current(user):
+    """`user` as the account reads now, held until the transaction ends (accounts.acting
+    .hold_actor: the access-change gate shared and the account's rows), never the caller's object:
+    a deactivation or a role taken away before counts, and one that starts during the decision
+    waits for it. PermissionDenied for an account that no longer exists or is inactive. Call it in
+    a transaction."""
+    current = hold_actor(user) if getattr(user, "pk", None) is not None else None
+    if current is None or not current.is_active:
+        raise PermissionDenied("Your account cannot do this.")
+    return current
 
 
 def check_batch(files):
@@ -76,6 +88,7 @@ def attach(*, actor, owner, files):
     if not files:
         return []
     kind = kind_of(label_of(owner))
+    actor = _current(actor)
     if not kind.attachable(actor, owner):
         raise PermissionDenied("You cannot add files to this record.")
     stored = []
@@ -107,6 +120,7 @@ def _owner_readable(user, attachment):
 def withdraw_attachment(*, actor, attachment_id, reason):
     """A supervisor withdraws a file with a reason. Clients no longer reach it; staff see it
     labelled; only supervisors can still download it."""
+    actor = _current(actor)  # held by acting_change; its status and roles as they are
     require_staff(actor)
     if not may_withdraw(actor):
         raise PermissionDenied("Only a supervisor can withdraw a file.")
@@ -139,6 +153,14 @@ def readable_attachment(user, attachment_id):
     Its owner must be among the records the owner kind's `readable` gives `user`. A portal account
     never reaches a withdrawn file (indistinguishable from a missing one); other staff than
     supervisors are refused one (PermissionDenied: they can see that it exists)."""
+    # One transaction for the decision, the caller's or one opened here (a direct call in
+    # autocommit): the account is held through it, so an access change waits for the decision.
+    with transaction.atomic():
+        return _readable(user, attachment_id)
+
+
+def _readable(user, attachment_id):
+    user = _current(user)  # the account as it reads now, not the caller's object
     if not is_portal_account(user):
         # The role check comes before any lookup, so an account without a role learns nothing
         # about which files exist.

@@ -294,6 +294,18 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing the obsolete method setting's detection restores the preceding release.
+    legacy = (
+        b"# Obsolete. Read only to tell administrators to remove it. "
+        b"Every new order requires approval.\n"
+        b'ORDER_TESTS_WITHOUT_METHOD = os.environ.get("ORDER_TESTS_WITHOUT_METHOD", '
+        b'"false").lower() == "true"\n'
+    )
+    assert contents.count(legacy) == 1
+    contents = contents.replace(legacy, b"")
+    assert sha256(contents).hexdigest() == (
+        "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
+    )
     # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
     # review lane (only an installed app added; no security fact changes).
     reports = b'    "reports",\n'

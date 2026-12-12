@@ -21,7 +21,8 @@ from catalog.demo_catalog import seed_test_catalog
 from catalog.interval_models import ReferenceInterval
 from catalog.intervals import interval_for, update_interval
 from catalog.lab_tests import update_component
-from catalog.models import Component, TestRevision
+from catalog.models import Component
+from catalog.tests.migration_helpers import predecessor_revision_rows, predecessor_revisions
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
@@ -59,12 +60,12 @@ def migrate(number):
 def seed():
     # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
     # unapplied with it; today's order seed writes that column, added for the seed alone.
-    with order_panel_column():
+    with order_panel_column(), predecessor_revisions():
         call_command("seed_demo", verbosity=0, stdout=StringIO())
 
 
 def reset():
-    with order_panel_column():
+    with order_panel_column(), predecessor_revisions():
         call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
 
 
@@ -90,7 +91,7 @@ def before_intervals(interval_release_seed):
 def catalog_state():
     return (
         list(Component.objects.order_by("pk").values()),
-        list(TestRevision.objects.order_by("pk").values()),
+        predecessor_revision_rows(),
     )
 
 
@@ -225,13 +226,14 @@ def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_
         previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
     component = Component.objects.get(test__code="CBC", code="WBC")
-    update_component(
-        actor=User.objects.get(username="demo_supervisor"),
-        component_id=component.pk,
-        expected_revision=component.revision,
-        reason="Synthetic edit before the reference interval release",
-        is_active=False,
-    )
+    with predecessor_revisions():
+        update_component(
+            actor=User.objects.get(username="demo_supervisor"),
+            component_id=component.pk,
+            expected_revision=component.revision,
+            reason="Synthetic edit before the reference interval release",
+            is_active=False,
+        )
     before_catalog = catalog_state()
     migrate("0006")
 

@@ -12,6 +12,10 @@ The content is JSON, schema `vl.test-revision/1`: the test's code, name, section
 means every species), specimen types, turnaround and note, and its active components in print order
 with their kind, unit, decimal places and choice list. Each record it names is given by id and code,
 which never change, with its name or symbol as it read when the revision was made.
+
+Beside the content, a revision names the method the test was performed under when it was written
+(TestRevision.method: the test's approved method then, or none; catalog.methods). Approving a new
+method writes a revision for that alone, with the same content.
 """
 
 from dataclasses import dataclass
@@ -23,6 +27,7 @@ from django.db.models import Max
 from animals.models import Breed, Species
 from jobs.locks import share_lock
 
+from .method_models import Method, MethodStatus
 from .models import ChoiceList, ChoiceValue, Section, SpecimenType, TestRevision, Unit
 
 SCHEMA = "vl.test-revision/1"
@@ -138,24 +143,43 @@ def _content(test, held):
     }
 
 
+def approved_method_id(test):
+    """The id of `test`'s approved method, or None (catalog.method_models). Read under the test's
+    row lock, which every change to a method's status holds (catalog.methods), so it needs no lock
+    of its own."""
+    return (
+        Method.objects.filter(test_id=test.pk, status=MethodStatus.APPROVED)
+        .values_list("pk", flat=True)
+        .first()
+    )
+
+
 def freeze(test, *, actor, reason="", held=None):
     """Write a new revision of `test` when what it is differs from its current revision, and make
     it current. Call it with `test` as read under its row lock (SELECT ... FOR UPDATE), after the
     change is saved, in the change's transaction. The current revision compared with is read here,
     after the lock, never from an earlier reading. `held` is the change's References (step 5 of
-    the lock order), so that no reference record is locked twice or out of order. Returns the new
-    revision, or None when nothing a result depends on changed."""
+    the lock order), so that no reference record is locked twice or out of order. The revision
+    names the test's approved method (TestRevision.method), and a change of that method alone
+    writes a revision too. Returns the new revision, or None when nothing a result depends on
+    changed."""
     now = content(test, held)
+    method_id = approved_method_id(test)
     current = (
         TestRevision.objects.filter(pk=test.current_revision_id).first()
         if test.current_revision_id is not None
         else None
     )
-    if current is not None and current.content == now:
+    if current is not None and current.content == now and current.method_id == method_id:
         return None
     last = test.revisions.aggregate(last=Max("number"))["last"] or 0
     revision = TestRevision.objects.create(
-        test=test, number=last + 1, content=now, reason=(reason or "").strip(), created_by=actor
+        test=test,
+        number=last + 1,
+        content=now,
+        reason=(reason or "").strip(),
+        created_by=actor,
+        method_id=method_id,
     )
     test.current_revision = revision
     test.save(update_fields=["current_revision"])

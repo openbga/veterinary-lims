@@ -44,7 +44,10 @@ def applied():
 
 # Reference intervals' trigger on catalog_component (0006), which the reverse to 0003 drops
 # first, as it may on an empty database: not one of 0004's rules.
-LATER_TRIGGERS = ("catalog_component_interval_unit",)
+LATER_TRIGGERS = (
+    "catalog_component_interval_unit",
+    "catalog_testrevision_names_own_method",  # the method register (0016)
+)
 
 
 def rules():

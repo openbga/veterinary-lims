@@ -433,6 +433,17 @@ class TestRevision(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
     )
+    # The method the test was performed under when the revision was written: its approved method
+    # then (catalog.method_models), or none. Written with the revision and never changed, so an
+    # order made against the revision says under which method its results were produced.
+    method = models.ForeignKey(
+        "catalog.Method",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="test_revisions",
+        editable=False,
+    )
 
     class Meta:
         ordering = ["test", "-number"]
@@ -546,6 +557,9 @@ class Component(models.Model):
 
 # Reference intervals, kept beside the catalog's own records (catalog.interval_models).
 from .interval_models import ReferenceInterval  # noqa: E402, F401
+
+# The method register.
+from .method_models import Method, MethodCorrection, MethodEvidence  # noqa: E402, F401
 
 # Panels of tests ordered together (catalog.panel_models).
 from .panel_models import Panel, PanelRevision  # noqa: E402, F401

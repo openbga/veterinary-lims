@@ -548,15 +548,39 @@ def test_question_0004_applied_over_tests_written_at_0003_does_not_check_them(
     the older one until the test's next change. The services always point at the newest."""
     try:
         migrate([("catalog", "0003_test_catalog")])
-        test = lab_tests.create_test(
-            actor=keeper, code="AT0003", name="Written at 0003", section=serology,
-            specimen_types=[serum],
-        )  # fmt: skip
-        TestRevision.objects.create(test=test, number=2, content={}, created_by=keeper)
+        # Written with SQL naming only the columns that exist at 0003: the services and models
+        # write today's (a revision's method column and the method register's tables come with
+        # 0015, which is not applied here).
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO catalog_test (code, name, turnaround, submitter_note, is_active, "
+                "revision, section_id) VALUES ('AT0003', 'Written at 0003', '', '', true, 1, %s) "
+                "RETURNING id",
+                [serology.pk],
+            )
+            test_id = cursor.fetchone()[0]
+            cursor.execute(
+                "INSERT INTO catalog_test_specimen_types (test_id, specimentype_id) "
+                "VALUES (%s, %s)",
+                [test_id, serum.pk],
+            )
+            first = None
+            for number in (1, 2):
+                cursor.execute(
+                    "INSERT INTO catalog_testrevision (test_id, number, content, reason, "
+                    "created_at, created_by_id) VALUES (%s, %s, '{}'::jsonb, '', now(), %s) "
+                    "RETURNING id",
+                    [test_id, number, keeper.pk],
+                )
+                first = first or cursor.fetchone()[0]
+            cursor.execute(
+                "UPDATE catalog_test SET current_revision_id = %s WHERE id = %s",
+                [first, test_id],
+            )
         migrate()
         assert "0004_test_catalog_rules" in applied()
         assert points_at_newest() == ["AT0003"]
-        test.refresh_from_db()
+        test = Test.objects.get(pk=test_id)
         assert test.current_revision.number == 1
         healed = change_test(keeper, test, turnaround="Next day")
         assert healed.revision_made.number == 3 and points_at_newest() == []

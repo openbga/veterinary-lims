@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import interval_views, lab_test_views, panel_views, views
+from . import interval_views, lab_test_views, method_views, panel_views, views
 
 app_name = "catalog"
 urlpatterns = [
@@ -63,4 +63,23 @@ urlpatterns = [
     path("intervals/preview/", interval_views.interval_preview, name="interval-preview"),
     path("intervals/<int:pk>/", interval_views.interval_detail, name="interval-detail"),
     path("intervals/<int:pk>/edit/", interval_views.interval_edit, name="interval-edit"),
+    path("methods/", method_views.method_list, name="method-list"),
+    path("tests/<int:pk>/methods/new/", method_views.method_create, name="method-create"),
+    path("methods/<int:pk>/", method_views.method_detail, name="method-detail"),
+    path("methods/<int:pk>/edit/", method_views.method_edit, name="method-edit"),
+    path("methods/<int:pk>/correct/", method_views.method_correct, name="method-correct"),
+    path("methods/<int:pk>/evidence/new/", method_views.evidence_create, name="evidence-create"),
+    path(
+        "methods/<int:pk>/evidence/<int:evidence_pk>/withdraw/",
+        method_views.evidence_withdraw,
+        name="evidence-withdraw",
+    ),
+    path("methods/<int:pk>/approve/", method_views.method_approve, name="method-approve"),
+    path("methods/<int:pk>/retire/", method_views.method_retire, name="method-retire"),
+    # attachments/_files.html reverses its withdraw route with the file's id alone.
+    path(
+        "methods/files/<int:file_pk>/withdraw/",
+        method_views.file_withdraw,
+        name="method-file-withdraw",
+    ),
 ]
