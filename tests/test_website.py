@@ -171,9 +171,17 @@ def test_overview_lists_the_next_items_in_the_roadmaps_order(site):
 def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_roadmap():
     tiles = re.findall(r"<li>\s*<span class=\"mark mark-(\w+)\">(.*?)</li>", OVERVIEW, re.S)
     assert {kind for kind, _ in tiles} == {"built", "planned"}
+    status = {re.search(r"<h3>(.*?)</h3>", tile)[1]: kind for kind, tile in tiles}
+    assert status["Versioned reports"] == "built"
+    assert status["Reports in the client portal"] == "built"
     for kind, tile in tiles:
         links = re.findall(r'href="roadmap/#[^"]+"', tile)
         assert (kind == "planned") == bool(links), tile
+
+
+def test_overview_links_to_the_demo_and_paid_hosting():
+    assert 'href="https://openbga-veterinary-lims.onrender.com/"' in OVERVIEW
+    assert 'href="https://bgasoft.com/openbga/#hosting"' in OVERVIEW
 
 
 def test_structured_data_says_the_software_is_free_and_agpl(site):
@@ -181,6 +189,9 @@ def test_structured_data_says_the_software_is_free_and_agpl(site):
     data = json.loads(block[1])
     assert data["@type"] == "SoftwareApplication" and data["name"] == "OpenBGA Veterinary LIMS"
     assert data["isAccessibleForFree"] is True
+    description = re.search(r'<meta name="description" content="([^"]+)">', OVERVIEW)[1]
+    assert data["description"] == html.unescape(description)
+    assert f'<meta property="og:description" content="{description}">' in OVERVIEW
     assert data["author"] == {
         "@type": "Organization",
         "name": "BGASoft Inc.",

@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-11)
+## December 2026 (2026-12-08 to 2026-12-12)
 
 ### High impact
 
@@ -857,6 +857,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Fixed:** Find released reports in the public demo (2026-12-12)
+
+  The project site shows where to compare preliminary and final reports in the demo client portal.
 
 - **Fixed:** Section rows' parts on one line (2026-12-11, Dashboard)
 
