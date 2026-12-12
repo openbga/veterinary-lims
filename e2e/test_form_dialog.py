@@ -6,7 +6,7 @@ import re
 import pytest
 from conftest import NARROW
 from django.urls import reverse
-from helpers import field
+from helpers import field, sign_out
 from PIL import Image
 from playwright.sync_api import Locator, Page, expect
 
@@ -296,6 +296,8 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from django.utils import timezone
+
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
@@ -304,6 +306,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from results.calls import record_call
+    from results.models import ResultRevision
+    from results.narrative_snippets import save_snippet
+    from results.order_images import add_file, claim
+    from results.tests.test_order_images_rendering import inspected
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -333,10 +340,35 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.order_models import OrderedTest
 
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    actor = User.objects.get(username="demo_admin")
+    image = add_file(
+        actor=actor,
+        order_id=order.pk,
+        shown=claim(actor, order, "add"),
+        upload=inspected(),
+        caption="A square and circle",
+    )
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    revision = ResultRevision.objects.filter(
+        result__order__test__code="CBC", result__component__code="WBC", critical_flag="high"
+    ).earliest("pk")
+    call = record_call(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=revision.result.order.accession_id,
+        revision_ids=[revision.pk],
+        recipient="Example recipient",
+        called_at=timezone.now(),
+        method="phone",
+        read_back=True,
+    )
+    snippet = save_snippet(
+        actor=User.objects.get(username="demo_admin"),
+        title="Dialog example",
+        text="Reusable example wording.",
+    )
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -405,9 +437,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
         "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
+        "reports:amend": reverse(
+            "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
+        ),
+        "results:snippet-create": reverse("results:snippet-create"),
+        "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
+        "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
+        "results:file-add": reverse("results:file-add", args=[order.pk]),
+        "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),
+        "results:file-withdraw": reverse("results:file-withdraw", args=[order.pk, image.file_id]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "results:record-call": reverse("results:record-call", args=[call.accession_id]),
+        "results:correct-call": reverse("results:correct-call", args=[call.accession_id, call.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
@@ -428,13 +471,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
+    portal_paths = {"portal_reports:preferences": reverse("portal_reports:preferences")}
+    assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
+        "A form route was added or removed. Update this test."
+    )
     dialog = page.locator("#vr-form-dialog")
-    for name, path in paths.items():
-        page.goto(path)
-        expect(dialog, name).to_be_visible()
-        expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
-        dialog.get_by_role("link", name="Cancel", exact=True).click()
-        expect(dialog, name).to_be_hidden()
-        expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+    for routes in (paths, portal_paths):
+        if routes is portal_paths:
+            sign_out(page)
+            sign_in_as("client")
+        for name, path in routes.items():
+            page.goto(path)
+            expect(dialog, name).to_be_visible()
+            expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
+            dialog.get_by_role("link", name="Cancel", exact=True).click()
+            expect(dialog, name).to_be_hidden()
+            expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
     assert page.console_errors == []

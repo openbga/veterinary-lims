@@ -5,13 +5,13 @@
   ],
   "title": "Returned results",
   "purpose": "List the orders a reviewer returned to the entrant, with the reason, so the values can be changed and the order marked complete again.",
-  "summary": "Orders a reviewer returned with a reason and that are not complete again. STAT orders come first, then the oldest return. Open one to change values and mark it complete.",
+  "summary": "Orders returned with a reason that still need completion. Open one to check the requested changes to values or images. STAT orders come first, then the oldest return.",
   "tasks": [
     {
       "title": "Work on a returned order",
       "steps": [
         "Read the [[Reason]], then select the accession number to open the order's results.",
-        "Select [[Enter results]] and change the values that need it, each with a reason.",
+        "Use [[Enter results]] for value corrections or [[Images and files]] to correct a picture or its caption. Give a reason for each change.",
         "Select [[Mark complete]] and confirm."
       ]
     },
@@ -30,7 +30,7 @@
   ],
   "good_to_know": [
     "Every staff role can read this list. Technologists, pathologists and supervisors change the values.",
-    "Returned to: You keeps the orders whose values you entered or changed.",
+    "Under [[Returned to]], You shows the orders where you entered or changed a value or image.",
     "An order leaves the list when it is marked complete again. It then waits for review again.",
     "Orders on a cancelled accession are not listed.",
     "The Technologist dashboard's Returned to you counts this list with Returned to: You, and gives the oldest return."
@@ -45,7 +45,7 @@
         },
         {
           "label": "Returned to",
-          "description": "Any entrant lists every returned order. You lists those whose values you entered or changed."
+          "description": "Any entrant lists every returned order. You lists those where you entered or changed a value or image."
         },
         {
           "label": "Priority",
@@ -62,7 +62,7 @@
         },
         {
           "label": "Animal",
-          "description": "The animal and its species."
+          "description": "The animal and its species. The name and species reflect corrections recorded on this accession."
         },
         {
           "label": "Specimen",
@@ -82,7 +82,7 @@
         },
         {
           "label": "Reason",
-          "description": "The reviewer's reason for returning it."
+          "description": "The reviewer's reason for returning it. If the order was reopened for an amendment, correct only selected lines or the printed images or captions on that order."
         }
       ]
     },
@@ -104,6 +104,8 @@
     "results/review_selectors.py",
     "results/forms.py",
     "results/templates/results/returned.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/corrections.py",
+    "results/order_images.py"
   ]
 }

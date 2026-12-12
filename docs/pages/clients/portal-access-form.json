@@ -34,7 +34,7 @@
     "Only Laboratory supervisors, Client services staff and Administrators can open this form. An account is only found under its own organization.",
     "Changing access that is already set needs a reason. If it changed since you opened the form, saving is refused and your input stays.",
     "After the last day ends, in the laboratory's time zone, the account sees only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it to give it again.",
-    "This form only sets what an account sees. It does not open, deactivate or change the account itself."
+    "An active account can get an email for each released report it may read. Account holders can turn these emails off in portal Preferences."
   ],
   "sections": [
     {
@@ -45,11 +45,11 @@
       "items": [
         {
           "label": "Linked contact",
-          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused."
+          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused. Linking a contact does not control report emails. A Results and reports contact can receive these separately."
         },
         {
           "label": "What this account sees",
-          "description": "Required. The whole organization: everything the portal shows of the organization. Listed sites only: what belongs to the sites checked under Listed sites. Besides these, the account always sees what it sent itself. The portal home page currently shows the organization's details, the account's sites and the contacts it may see."
+          "description": "Required. The whole organization: everything the portal shows of the organization. Listed sites only: what belongs to the sites checked under Listed sites. Besides these, the account always sees what it sent itself. The portal home page currently shows the organization's details, the account's sites and the contacts it may see. For reports, listed sites must include the active submitting site. Without a site on the submission, only whole-organization access applies."
         },
         {
           "label": "Listed sites",
@@ -104,6 +104,8 @@
     "clients/permissions.py",
     "clients/portal.py",
     "accounts/grant_ends.py",
-    "clients/templates/clients/portal_access_form.html"
+    "clients/templates/clients/portal_access_form.html",
+    "reports/notices.py",
+    "reports/portal.py"
   ]
 }

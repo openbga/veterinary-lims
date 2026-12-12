@@ -1,0 +1,79 @@
+{
+  "id": "results-image-edit",
+  "routes": [
+    "results:image-edit"
+  ],
+  "title": "Edit image",
+  "purpose": "Correct an image caption or change whether the picture belongs in the report.",
+  "summary": "Check the current picture and its caption. Change the wording or print choice and record a reason. The original stays unchanged.",
+  "tasks": [
+    {
+      "title": "Correct the words under a picture",
+      "steps": [
+        "Check the order, file name and preview. Update [[Caption]].",
+        "Check [[Print in report]] and explain the correction in [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Change who will see the picture",
+      "steps": [
+        "Choose [[Print in report]] to include the picture and caption with the released results. Clear it to keep both with staff.",
+        "Check for private details visible in the picture and caption.",
+        "Fill in [[Reason for change]] and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The picture above the fields shows the current saved caption. Compare it with any draft returned after you sign in again.",
+    "Someone who has never entered or changed a result or image on this order must review it.",
+    "Changing a released image needs an amendment and a fresh review. Earlier reports keep their approved pictures and captions."
+  ],
+  "sections": [
+    {
+      "title": "Current image",
+      "paragraphs": [
+        "The test, specimen and file name identify this picture. Print in report or Staff only shows its saved choice. The preview shows the copy prepared for print. This page leaves the pixels and original file unchanged."
+      ],
+      "items": [
+        {
+          "label": "Caption",
+          "description": "Required. Write one line of up to 240 characters. The caption also describes the picture to someone using a screen reader."
+        },
+        {
+          "label": "Print in report",
+          "description": "When selected, the image and caption go to independent review for the report. The original stays with staff. At most 12 images can print across the accession. Clearing this choice keeps the image and caption on the staff order."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required, up to 2,000 characters. Explain why the caption or print choice needs to change. The staff history keeps earlier captions, choices and reasons."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Save changes",
+          "description": "Change at least one field besides the reason. If the order or file changed, compare your draft with the current picture, check the print choice again and resubmit. A draft returned after sign-in is checked against the order as it was when you typed."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leaves the saved wording and print choice unchanged."
+        }
+      ],
+      "paragraphs": [
+        "Technologists, pathologists, laboratory supervisors and administrators can edit current images while the order takes results. Cancelled or reviewed orders are locked. A withdrawn image cannot be edited. To replace a picture, add a new file and remove the old one from the print choice.",
+        "To correct a released picture, a supervisor or administrator selects a result on this order in an amendment. A changed picture or printed caption counts as a correction. Editing only a staff caption or undoing the edit does not."
+      ]
+    }
+  ],
+  "sources": [
+    "results/order_image_views.py",
+    "results/order_images.py",
+    "results/templates/results/order_file_form.html",
+    "results/templates/results/_order_picture.html",
+    "results/tests/test_order_images.py",
+    "reports/amendments.py"
+  ]
+}

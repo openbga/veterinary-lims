@@ -1,0 +1,31 @@
+{% load ui attachment_files %}
+{% comment %}Order files from one staff reading. Original downloads always recheck access.{% endcomment %}
+{% panel title="Images and files" heading_id="files-heading" count=order_files|length flush=True class="mb-3" %}
+  {% fill actions %}{% if can_enter %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:file-add' order.pk %}">{% icon name="plus-lg" %}Add file</a>{% endif %}{% endfill %}
+  {% panel_section %}
+    {% if order_files %}<p class="vr-muted">Only images marked for the report and their captions go to clients. Originals stay with staff.</p>{% else %}<p class="vr-muted">No files on this order.</p>{% endif %}
+  {% endpanel_section %}
+  {% for row in order_files %}
+    {% panel_section rule=True %}
+    {% with file=row.attachment revision=row.revision %}
+      <div class="row g-3">
+        {% if row.picture %}<div class="col-md-4">{% include "results/_order_picture.html" with picture=row.picture only %}</div>{% endif %}
+        <div class="{% if row.picture %}col-md-8{% else %}col{% endif %}">
+          <dl class="vr-facts">
+            {% fact label="File" %}<span class="text-break">{{ file.original_name }}</span> <span class="vr-muted">{{ file.size|file_size }} · {{ file.get_scan_status_display }}</span>{% endfact %}
+            {% fact label="Report" %}{% if revision.withdrawn %}{% status label="Withdrawn" tone="neutral" plain=True %} {{ revision.reason }}{% elif revision.selected %}{% status label="Print in report" tone="success" plain=True %}{% else %}Staff only{% endif %}{% endfact %}
+            {% fact label="SHA-256" %}<span class="vr-id vr-id-wrap text-break">{{ file.sha256 }}</span>{% endfact %}
+          </dl>
+          <div class="d-flex flex-wrap gap-2">
+            {% if not revision.withdrawn or supervisor %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'attachments:download' file.pk %}" download>{% icon name="download" %}Download original<span class="visually-hidden"> {{ file.original_name }}</span></a>{% endif %}
+            {% if can_enter and not revision.withdrawn %}
+              {% if row.picture %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:image-edit' order.pk file.pk %}">Edit image<span class="visually-hidden"> {{ file.original_name }}</span></a>{% endif %}
+              {% if supervisor %}<a class="btn btn-sm btn-outline-danger" href="{% url 'results:file-withdraw' order.pk file.pk %}">Withdraw file<span class="visually-hidden"> {{ file.original_name }}</span></a>{% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endwith %}
+    {% endpanel_section %}
+  {% endfor %}
+{% endpanel %}

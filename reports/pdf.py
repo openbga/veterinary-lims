@@ -2,8 +2,8 @@
 
 render(content, release) lays out the copy (reports.content) and the release's details (its
 number, kind, time, who released it and the versions it replaces) on US Letter pages with
-ReportLab, which needs no system library and fetches nothing: no image, no remote font, no link
-is read. The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
+ReportLab, without external fetches. Images come from the frozen copy.
+The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
 subset. A character the font cannot draw as written (labels.fonts.drawable: a right-to-left
 script, a script the font lacks, an invisible formatting character) is printed as its code point
 (`[U+4E2D]`), never as an empty box or as nothing, and the frozen copy keeps it as written.
@@ -28,6 +28,8 @@ settings pinned (labels.pdf_settings, labels.render's fixed moment), so nothing 
 was drawn, the account or the host is written into the file.
 """
 
+import base64
+import hashlib
 import io
 import unicodedata
 from xml.sax.saxutils import escape
@@ -39,6 +41,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
+    Flowable,
     KeepTogether,
     Paragraph,
     SimpleDocTemplate,
@@ -58,6 +61,7 @@ from .display import (
     made_from,
     moment,
     panel_of,
+    pending_summary,
     received_deviation,
     replaces_text,
     tests_in,
@@ -201,6 +205,13 @@ def _story(content, release, styles, width):
     if contact:
         story.append(Paragraph(markup(contact), styles["body"]))
     story.append(Spacer(0, 8))
+    if amendment := content.get("amendment"):
+        story.append(Paragraph(markup(f"Amendment to report {amendment['base']}"), styles["title"]))
+        story.append(Paragraph(markup(f"Reason: {amendment['reason']}"), styles["body"]))
+        story.append(Paragraph("What changed", styles["h2"]))
+        for item in amendment["changes"]:
+            story.append(Paragraph(markup(item), styles["body"]))
+        story.append(Spacer(0, 8))
     story.append(
         Paragraph(markup(f"{KIND_TITLES[release['kind']]} {release['code']}"), styles["title"])
     )
@@ -216,16 +227,8 @@ def _story(content, release, styles, width):
     )
     pending = tests_in(content, "pending")
     reviewed = tests_in(content, "reviewed")
-    if release["kind"] == Kind.PRELIMINARY:
-        story.append(
-            Paragraph(
-                markup(
-                    "Preliminary: some of the tests ordered are not reviewed yet, or a specimen "
-                    "is not decided yet. A later version reports them."
-                ),
-                styles["body"],
-            )
-        )
+    if release["kind"] == Kind.PRELIMINARY and (summary := pending_summary(content)):
+        story.append(Paragraph(markup(summary), styles["body"]))
     story.append(Spacer(0, 4))
     story.append(
         _facts(
@@ -371,23 +374,16 @@ def _story(content, release, styles, width):
         for test in specimen["tests"]:
             story.extend(_test(test, styles, width))
 
-    if release["kind"] == Kind.PRELIMINARY:
+    if release["kind"] == Kind.PRELIMINARY and pending:
         story.append(Paragraph("Tests pending", styles["h2"]))
-        if pending:
-            story.append(
-                _table(
-                    [("Specimen", "Test")]
-                    + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
-                    [width * 0.25, width * 0.75],
-                    styles,
-                )
+        story.append(
+            _table(
+                [("Specimen", "Test")]
+                + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
+                [width * 0.25, width * 0.75],
+                styles,
             )
-        else:
-            story.append(
-                Paragraph(
-                    markup("No test is pending; a specimen is not decided yet."), styles["body"]
-                )
-            )
+        )
     story.append(Spacer(0, 6))
     story.append(
         Paragraph(
@@ -408,6 +404,36 @@ def _story(content, release, styles, width):
     return story
 
 
+class _ReportPicture(Flowable):
+    """Expose an in-memory JPEG with an unambiguous ReportLab resource name.
+
+    Canvas keys an ImageReader by decoded pixels alone. The same byte sequence
+    can depict different pictures at different widths. For a JPEG source with
+    jpeg_fh(), the canvas uses str(source) and embeds the JPEG unchanged.
+    """
+
+    def __init__(self, picture, available):
+        super().__init__()
+        self.jpeg = base64.b64decode(picture["jpeg"], validate=True)
+        digest = hashlib.sha256(self.jpeg).hexdigest()
+        if digest != picture["sha256"]:
+            raise ValueError("An image checksum differs from the approved copy.")
+        w, h = picture["width"], picture["height"]
+        self.name = f"report-image-{w}x{h}-{digest}"
+        self.hAlign = "LEFT"
+        scale = min(available / w, 3.75 * inch / h, 1)
+        self.width, self.height = w * scale, h * scale
+
+    def __str__(self):
+        return self.name
+
+    def jpeg_fh(self):
+        return io.BytesIO(self.jpeg)
+
+    def draw(self):
+        self.canv.drawImage(self, 0, 0, self.width, self.height)
+
+
 def _test(test, styles, width):
     title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
     if test.get("panel"):
@@ -415,12 +441,22 @@ def _test(test, styles, width):
     if test["state"] != "reviewed":
         state = Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])
         return [KeepTogether([*title, state])]
-    rows = [("Line", "Result", "Unit", "Reference interval", "Flag")]
+    parts = list(title)
+    header = ("Line", "Result", "Unit", "Reference interval", "Flag")
+    rows = []
+    widths = [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)]
     notes = []
     for line in test["lines"]:
         value = line["value"]
         if line.get("demo"):
             value = f"{value} ({VALUE_DEMO})"
+        if line.get("narrative"):
+            if rows:
+                parts.append(_table([header, *rows], widths, styles))
+                rows.clear()
+            parts.append(Paragraph(markup(f"{line['name']} ({line['code']})"), styles["h3"]))
+            parts.append(Paragraph(markup(value), styles["body"]))
+            continue
         rows.append(
             (
                 f"{line['name']} ({line['code']})",
@@ -432,17 +468,20 @@ def _test(test, styles, width):
         )
         if line.get("note"):
             notes.append(f"{line['name']}: {line['note']}")
-    parts = [
-        *title,
-        _table(rows, [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)], styles),
-    ]
+    if rows:
+        parts.append(_table([header, *rows], widths, styles))
     for note in notes:
         parts.append(Paragraph(markup(note), styles["small"]))
     if test.get("comment"):
         parts.append(Paragraph(markup(f"Comment: {test['comment']}"), styles["body"]))
+    for picture in test.get("images", ()):
+        image = _ReportPicture(picture, width)
+        caption = Paragraph(markup(picture["caption"]), styles["body"])
+        parts.append(KeepTogether([Spacer(0, 6), image, caption]))
+    by = "Signed out by pathologist" if test.get("signed_out") else "Reviewed by"
     parts.append(
         Paragraph(
-            markup(f"Reviewed by {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
+            markup(f"{by} {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
             styles["small"],
         )
     )

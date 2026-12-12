@@ -18,7 +18,8 @@
       "title": "Find a notice that did not go out",
       "steps": [
         "In the [[Email notices]] panel, read the counts, then the table below them.",
-        "Check [[Status]], [[Last error]] and [[Next attempt]] for the notice."
+        "Check [[Status]], [[Last error]] and [[Next attempt]] for the notice.",
+        "If [[Report ready]] says [[Not sent]], read the count and reason. These notices will not be retried."
       ]
     },
     {
@@ -32,7 +33,7 @@
     "Only Administrators can open this page. The page reads and changes nothing, and the jobs themselves are started by the deployment's scheduler, not from here.",
     "The page warns when no job has ever run, or none has started in the last 30 minutes.",
     "The attention table lists at most 25 notices: failed ones and those waiting to be retried, newest first.",
-    "A notice names its record and who it was for only when you may open that record. Notices about a person's own sign-in factors are labelled Account notice and never say whose account."
+    "Account notice and Report notice hide the recipient and record. The table never shows an email address."
   ],
   "sections": [
     {
@@ -88,8 +89,12 @@
           "description": "Counts over the last seven days of notices that were sent, and of notices that were not sent."
         },
         {
+          "label": "Report ready",
+          "description": "Shows report notices marked Not sent in the last seven days, counted by reason. Email is off on this deployment includes the demonstration and submissions with demonstration specimens. No longer applies includes a recipient whose address or access changed before delivery. These notices need no retry."
+        },
+        {
           "label": "Notices that need attention",
-          "description": "A table of failed notices and notices waiting to be retried, newest first, at most 25. Columns: Recorded (when), Record (the record's page for those you may open, Account notice for a person's own sign-in factor notices, or Not available to you), For (the recipient's name or username, never an email address, or a dash), Notice (what it was about, for example Password marked as compromised, Authenticator added, Authenticator removed, New recovery codes), Status (Failed or Waiting to retry), Attempts, Last error and Next attempt (for notices waiting to retry). Nothing needs attention is the empty state."
+          "description": "A table of failed notices and notices waiting to be retried, newest first, at most 25. Columns: Recorded (when), Record (the record's page for those you may open, Account notice for a person's own sign-in factor notices, Report notice for a release, or Not available to you), For (the recipient's name or username, never an email address, or a dash), Notice (what it was about, for example Password marked as compromised, Authenticator added, Authenticator removed, New recovery codes, Report ready), Status (Failed or Waiting to retry), Attempts, Last error and Next attempt (for notices waiting to retry). Nothing needs attention is the empty state."
         }
       ]
     }
@@ -100,6 +105,8 @@
     "jobs/registry.py",
     "jobs/selectors.py",
     "jobs/models.py",
-    "jobs/templates/jobs/overview.html"
+    "jobs/templates/jobs/overview.html",
+    "reports/notices.py",
+    "jobs/outbox.py"
   ]
 }

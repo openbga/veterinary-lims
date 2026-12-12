@@ -58,6 +58,10 @@
         {
           "label": "Reason for change",
           "description": "Required. Kept with the change in the interval's history. Saving without it is refused with A reason is required."
+        },
+        {
+          "label": "Critical limits",
+          "description": "Shown when the laboratory sets either limit. The same unit applies to both sets of limits. They are fixed for this interval and are independent of the ordinary Low and High flags. End the interval and add a replacement to change them."
         }
       ]
     },
@@ -122,6 +126,8 @@
     "catalog/templates/catalog/interval_form.html",
     "templates/core/record_form.html",
     "catalog/tests/test_intervals.py",
-    "catalog/tests/test_interval_views.py"
+    "catalog/tests/test_interval_views.py",
+    "catalog/interval_models.py",
+    "results/intervals.py"
   ]
 }

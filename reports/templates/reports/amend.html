@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+A supervisor selects results on the latest released version and optionally corrects the
+accession and its animals. The reason and every submitted change belong to one amendment.
+Context from reports.views.amend: form, base, accession, crumbs, cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>Report <span class="vr-id">{{ base.code }}</span></li>
+  <li>{{ base.kind_label }}</li>
+  <li>{{ accession.submitter.name }}</li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+<p>Choose the results to reopen or correct the details below. The selection and reason stay fixed. Clients see the changes only after release.</p>
+{% form_page form=form cancel_url=cancel_url submit_label="Open amendment" no_submit=form.stale %}
+  {{ form.shown }}{{ form.premises_claim }}
+  <fieldset class="vr-form-section">
+    <legend>Amendment to report <span class="vr-id">{{ base.code }}</span></legend>
+    {{ form.reason.as_field_group }}
+    {% if form.page.candidates %}
+      {{ form.results.as_field_group }}
+      <p class="vr-muted">To correct the report images or captions on an order, select a result on that order. You can leave its value unchanged.</p>
+    {% else %}<p class="vr-muted">There are no reviewed results to reopen. You can still correct report details.</p>{% endif %}
+  </fieldset>
+  {% if form.stale %}<p><a href="{{ request.path }}">Reopen with current details</a></p>{% endif %}
+  {% panel title="Accession details" heading_id="amend-accession" collapsible=True open=form.is_bound class="mb-3" %}
+    <p>Correct only what belongs on this report. The submitting organization and site stay the same.</p>
+    {% for fields in form.sections %}
+    <div class="row g-3">{% for field, css in fields %}<div class="{{ css }}">{{ field.as_field_group }}</div>{% endfor %}</div>
+    {% endfor %}
+  {% endpanel %}
+  {% for subject, row in form.animals %}
+  {% panel title=subject.animal_label heading_id=subject.animal.number collapsible=True open=form.is_bound class="mb-3" %}
+    {% fill title %}Animal <span class="vr-id">{{ subject.animal.number }}</span> · {{ subject.animal_label }}{% endfill %}
+    <p>These details apply only to this accession. Select every result affected by a change of species, breed, sex, age or collection date above.</p>
+    <div class="row g-3">{% for field, css in row %}<div class="{{ css }}">{{ field.as_field_group }}</div>{% endfor %}</div>
+  {% endpanel %}
+  {% endfor %}
+{% endform_page %}
+{% endblock %}

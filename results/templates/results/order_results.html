@@ -21,10 +21,15 @@ button).
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
+{% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
 {% elif order.is_cancelled %}
 {% notice tone="neutral" label="Order cancelled" %}This order is cancelled: it takes no results.{% endnotice %}
+{% elif order.status == "reviewed" and latest_review.sign_off %}
+{% with signature=latest_review.sign_off %}
+{% notice tone="success" label="Signed out" %}Approved by {{ signature.signer_name }} ({{ signature.signer_roles }}) on <time datetime="{{ signature.signed_at|date:'c' }}">{{ signature.signed_at|date:"Y-m-d H:i" }}</time>. Results can change only through an amendment.{% endnotice %}
+{% endwith %}
 {% elif order.status == "reviewed" %}
 {% notice tone="success" label="Reviewed" %}Reviewed{% if latest_review %} by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>{% endif %}: its results change only through an amendment.{% endnotice %}
 {% elif returned and order.status == "in_progress" %}
@@ -36,7 +41,7 @@ button).
   {% fill lead %}
   {% panel title="Animal and specimen" heading_id="subject-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.label }}</a>{% else %}—{% endif %}{% endfact %}
+      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal_label }}</a>{% else %}—{% endif %}{% endfact %}
       {% fact label="Species" value=subject.species.common_name %}
       {% fact label="Sex" value=subject.get_sex_display %}
       {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
@@ -49,7 +54,9 @@ button).
   {% endfill %}
 
 {% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
-  <p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
+  {% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:call-log' accession.pk %}">Call log</a>{% endfill %}
+  {% if has_numeric %}<p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>{% endif %}
+  {% if titre_hint %}<p class="vr-muted small">{{ titre_hint }}</p>{% endif %}
   {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="results-heading">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Entered</th></tr></thead>
@@ -57,8 +64,8 @@ button).
         {% for row in rows %}
         <tr>
           <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
-          <td>{% include "results/_value.html" %}</td>
-          <td class="vr-nowrap">{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</td>
+          <td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td>
+          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -68,10 +75,11 @@ button).
 {% endpanel %}
 
 {% panel title="Comment" heading_id="comment-heading" class="mb-3" %}
-  {% fill actions %}{% if can_enter %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>{% endif %}{% endfill %}
+  {% fill actions %}{% if can_enter and not correction %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>{% endif %}{% endfill %}
   {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
 {% endpanel %}
 
+{% include "results/_order_files.html" %}
 {% history_panel events=history empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}

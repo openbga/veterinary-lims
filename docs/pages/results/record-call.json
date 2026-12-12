@@ -1,0 +1,103 @@
+{
+  "id": "results-record-call",
+  "routes": [
+    "results:record-call"
+  ],
+  "title": "Record call",
+  "purpose": "Record the results you gave by telephone or in person.",
+  "summary": "Record one conversation about one or more saved results on this accession. Check the recipient and the exact revisions given before saving.",
+  "tasks": [
+    {
+      "title": "Record a conversation",
+      "steps": [
+        "Check the accession and caller. Enter the recipient in [[Spoke to]] and choose the [[Method]].",
+        "Set [[Call time]] to the actual time of the conversation and answer [[Did the recipient read the results back?]].",
+        "Under [[Select the results you gave]], check each revision you gave. Choose [[Record call]]."
+      ]
+    },
+    {
+      "title": "Check a changed selection",
+      "steps": [
+        "If a selected result changed, check the specimen, line, value and revision again.",
+        "Select only the revisions you gave. Use [[Cancel]] to return to the log without saving."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Your account is the caller. The log keeps the time you save separately from [[Call time]].",
+    "You can select several results on one accession. The form starts with none selected.",
+    "A call covers only the revisions you select. A new critical revision needs its own record."
+  ],
+  "sections": [
+    {
+      "title": "Conversation and results",
+      "items": [
+        {
+          "label": "Caller",
+          "description": "Your signed-in staff account. Only record conversations in which you gave the results."
+        },
+        {
+          "label": "Spoke to",
+          "description": "Required. Enter the name of the person who received the results, up to 200 characters. Surrounding spaces are removed."
+        },
+        {
+          "label": "Method",
+          "description": "Required. Choose Telephone or In person."
+        },
+        {
+          "label": "Call time",
+          "description": "Starts at the current time. Required. Enter the actual time in the laboratory’s time zone. It cannot be in the future or before the minute when a selected revision was saved. A clock time skipped when clocks change is refused."
+        },
+        {
+          "label": "Did the recipient read the results back?",
+          "description": "Required. Choose Yes or No. Either answer records the conversation."
+        },
+        {
+          "label": "Select the results you gave",
+          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Only current revisions are offered. Nothing starts selected. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Access",
+          "description": "Technologists, Pathologists, Laboratory supervisors and Administrators can record calls. Every laboratory staff role can read the log. Portal accounts have no access. Cancelled accessions are read only."
+        },
+        {
+          "label": "Record call",
+          "description": "Saves the call and all selected revisions together and opens the log. The log keeps the save time separately from the call time. A further conversation needs another record."
+        },
+        {
+          "label": "Changed result",
+          "description": "If a selection is no longer available, check the displayed revisions and select again. A newer result cannot take the place of a selected revision automatically."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the call log without saving."
+        },
+        {
+          "label": "When a result leaves the list",
+          "description": "A call must name the exact revision. One current record is enough, even if the recipient did not read the results back. Correcting or withdrawing the last call that covers a revision puts it back on the list. A later critical revision needs a new record, even if the displayed number is unchanged."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/templates/results/call_form.html",
+    "results/permissions.py",
+    "results/call_models.py",
+    "results/models.py",
+    "results/display.py",
+    "results/tests/test_call_views.py",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
+    "results/call_forms.py",
+    "accessions/forms.py",
+    "results/tests/test_critical_results.py",
+    "results/findings.py"
+  ]
+}

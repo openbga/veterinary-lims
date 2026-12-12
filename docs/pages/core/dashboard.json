@@ -175,6 +175,10 @@
         {
           "label": "Returned to you",
           "description": "Needs you now. Status Returned. Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again, with the oldest return. Opens Returned results filtered to Returned to: You."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
         }
       ]
     },
@@ -191,7 +195,7 @@
         },
         {
           "label": "Reviewed, not yet released",
-          "description": "Needs you now, on the same dashboards as Waiting for your review. Status Ready to release. Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those tests' reviews. Opens the Accessions list with Report set to Reviewed, not yet released; release each from its accession."
+          "description": "Needs you now, on the same dashboards as Waiting for your review. Counts active accessions with a reviewed test whose latest acceptance has not yet appeared in a released version. A fresh acceptance after an amendment counts. Oldest uses those reviews. Select the count to open the filtered Accessions list."
         }
       ]
     },
@@ -228,6 +232,10 @@
         {
           "label": "Counting by month",
           "description": "A specimen counts in the month of its current decision: a corrected decision counts once, in the month of the correction. Specimens of cancelled accessions count. Every count opens the Specimens list filtered to those decision dates, that decision and, for a reason, that reason."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
         }
       ]
     },
@@ -346,6 +354,9 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "results/call_selectors.py",
+    "results/call_views.py",
+    "reports/selectors.py"
   ]
 }

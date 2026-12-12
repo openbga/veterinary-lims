@@ -1,0 +1,162 @@
+{
+  "id": "reports-amend",
+  "routes": [
+    "reports:amend"
+  ],
+  "title": "Open amendment",
+  "purpose": "Authorize corrections to a released report and record the reason clients will read.",
+  "summary": "Correct details on this accession or select released results to reopen. Check the report number, reason and selection before saving. They stay fixed once you open the amendment.",
+  "tasks": [
+    {
+      "title": "Reopen results from a report",
+      "steps": [
+        "Check the report number and submitting organization. Explain the correction in [[Reason for amendment]].",
+        "Under [[Results to correct]], match the specimen, test and result code to the released report. Select only the lines to correct.",
+        "Select [[Open amendment]]. In the accession’s Reports panel, follow each selected order through correction, completion and independent review."
+      ]
+    },
+    {
+      "title": "Correct a report image",
+      "steps": [
+        "Under [[Results to correct]], select a result on the order with the picture. Explain the correction and select [[Open amendment]].",
+        "Open the order and change the print choice or caption in [[Images and files]]. You can leave the result value unchanged.",
+        "Mark the order complete for a fresh independent review. Check the picture and caption on the release preview."
+      ]
+    },
+    {
+      "title": "Correct an accession or an animal on this report",
+      "steps": [
+        "Write the reason. Expand [[Accession details]] or the panel for the animal’s number and correct the relevant fields.",
+        "If you change a reviewed collection date, species, breed, sex or age, select results on each affected order. Check orders on derived specimens too.",
+        "Select [[Open amendment]]. If the correction leaves every reviewed fact and result assessment unchanged, check the release preview."
+      ]
+    },
+    {
+      "title": "Recover after someone else makes a change",
+      "steps": [
+        "Select [[Reopen with current details]] if that link appears. Check the updated version and enter only the corrections still needed.",
+        "If an amendment is already open, follow its progress from the accession’s Reports panel."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The reason appears in the report, PDF and JSON. Leave out personal details and result values.",
+    "Changes to an animal apply to this accession alone. The animal’s own record and other accessions stay as they were.",
+    "Only one amendment can be open for the latest version. Clients continue to see the previous release until the new version is released.",
+    "Every selected order needs a correction and a new independent review. Other lines and the order comment stay locked.",
+    "A laboratory supervisor or administrator can open an amendment. Review and release each require the separate Can review and release results permission."
+  ],
+  "sections": [
+    {
+      "title": "Amendment to report",
+      "items": [
+        {
+          "label": "Reason for amendment",
+          "description": "Required, up to 2,000 characters. Explain what needs correction. Each later result edit keeps its own reason as well."
+        },
+        {
+          "label": "Results to correct",
+          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Select an input to correct a calculation. The amendment includes every calculation that uses the input, even through another calculation. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details. To record a later identification, select the released finding. The corrected line needs a reason and a fresh independent review. An identification still pending keeps the new report preliminary."
+        },
+        {
+          "label": "Narrative result",
+          "description": "Select the narrative to correct a section or the report choice. The amended order needs a fresh independent sign-out. Even an internal correction names the affected line in the amendment. Keep private wording out of the reason shown to clients."
+        },
+        {
+          "label": "Report images",
+          "description": "Select a result to reopen its order. Adding, removing or replacing a printed picture or changing its caption counts as a correction. A change to staff files alone or an edit undone before completion does not count. Earlier reports keep their approved images."
+        }
+      ]
+    },
+    {
+      "title": "Accession details",
+      "items": [
+        {
+          "label": "Client’s reference",
+          "description": "Optional, up to 60 characters. Clients may also receive this reference in report emails."
+        },
+        {
+          "label": "Submitting veterinarian and Licence or accreditation number",
+          "description": "Choose a contact of the submitter before entering a licence number. The submitting organization and site stay fixed."
+        },
+        {
+          "label": "Owner or producer organization and Owner’s name",
+          "description": "Choose an organization or write the individual owner’s name. Every animal must still belong to the submitter or owner organization."
+        },
+        {
+          "label": "Collection premises",
+          "description": "Choose a premises of the submitter or owner, keep the existing premises or clear the choice. Check the site details again if the laboratory has changed them."
+        },
+        {
+          "label": "Collection date and Received",
+          "description": "Use laboratory dates and local time. Collection must be on or before receipt. Check the collection dates on individual specimens too. The accession number stays the same."
+        },
+        {
+          "label": "Priority and Purpose of testing",
+          "description": "Select the correct priority and purpose for this accession."
+        }
+      ]
+    },
+    {
+      "title": "Animal on this accession",
+      "items": [
+        {
+          "label": "Animal name",
+          "description": "The name to show for this animal on this accession, up to 80 characters. The animal’s number stays the same."
+        },
+        {
+          "label": "Species, Breed, Breed as written and Sex",
+          "description": "Choose a species and compatible sex. Choose a breed of that species or enter the breed as written, up to 80 characters."
+        },
+        {
+          "label": "Date of birth",
+          "description": "Keep this blank if using an age estimate. A birth date must be on or before collection, including each specimen’s own collection date."
+        },
+        {
+          "label": "Estimated age, Age unit and Age given on",
+          "description": "For an estimate, enter a nonnegative age with up to two decimal places, its unit and the day it was given. That day cannot be in the future. Leave all three blank if the age is unknown."
+        }
+      ]
+    },
+    {
+      "title": "Actions and checks",
+      "items": [
+        {
+          "label": "Open amendment",
+          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available."
+        },
+        {
+          "label": "Affected results",
+          "description": "Select all affected numeric inputs and, for a species change, all affected titres. Review covers the specimen’s collection date too. If you change that date on an order with just a titre, select the titre for another review even if its interpretation stays the same. Finish and release any pending work the form names first."
+        },
+        {
+          "label": "Reopen with current details",
+          "description": "Loads a new form when the earlier copy is out of date. An outdated form cannot save any of its changes."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession without opening an amendment."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "reports/views.py",
+    "reports/amendment_forms.py",
+    "reports/amendments.py",
+    "reports/permissions.py",
+    "reports/templates/reports/amend.html",
+    "reports/templates/reports/_accession_panel.html",
+    "accessions/services.py",
+    "accessions/models.py",
+    "results/corrections.py",
+    "results/calculations.py",
+    "results/intervals.py",
+    "results/reviews.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py",
+    "results/order_images.py"
+  ]
+}

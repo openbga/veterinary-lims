@@ -42,7 +42,7 @@ from accessions.models import Priority, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import accession_orders, with_frozen_test, with_order_details
 
-from .models import Result, ResultRevision
+from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
 
 
@@ -55,6 +55,10 @@ def _authored_by(account):
     changed: a revision of one of its results by that account, the first entries included."""
     return Exists(
         ResultRevision.objects.filter(result__order_id=OuterRef("pk"), changed_by_id=_id(account))
+    ) | Exists(
+        OrderFileRevision.objects.filter(
+            file__order_id=OuterRef("pk"), file__rendition__isnull=False, changed_by_id=_id(account)
+        )
     )
 
 
@@ -88,9 +92,10 @@ def _latest_review(field):
 
 
 def _flagged():
+    """Count each line once, whether it has an ordinary mark, a critical mark or both."""
     return Subquery(
         Result.objects.filter(order_id=OuterRef("pk"))
-        .exclude(flag="")
+        .exclude(flag="", critical_flag="")
         .order_by()
         .values("order_id")
         .annotate(count=Count("pk"))
@@ -154,7 +159,7 @@ def review_figures(reader):
 
 def returned_orders(*, entrant=None, reader=None):
     """Orders returned to the entrant and not complete again (in progress, with a review, which
-    can only be a return: an accepted order stays reviewed) on accessions that are not cancelled,
+    must itself be a return, even in an amendment) on accessions that are not cancelled,
     each with `returned_at`, `returned_by_id` and `return_reason` (its latest return) and
     `flagged`. `entrant`: only those whose values that account entered or changed. `reader`:
     each with `authored`, whether that account entered or changed a value of it (the list's
@@ -163,10 +168,8 @@ def returned_orders(*, entrant=None, reader=None):
     queryset = with_frozen_test(
         with_order_details(
             _live(
-                OrderedTest.objects.filter(status=OrderStatus.IN_PROGRESS).filter(
-                    Exists(
-                        Review.objects.filter(order_id=OuterRef("pk"), decision=Decision.RETURNED)
-                    )
+                OrderedTest.objects.alias(last_decision=_latest_review("decision")).filter(
+                    status=OrderStatus.IN_PROGRESS, last_decision=Decision.RETURNED
                 )
             )
         )
@@ -218,10 +221,13 @@ def returned_url(*, mine=False, stat=False):
     return f"{url}?{urlencode(params)}" if params else url
 
 
+REVIEW_LINKS = ("reviewed_by", "sign_off")
+
+
 def order_reviews(order):
     """Every review of `order` (an OrderedTest or its id), oldest first, with the reviewer."""
     return list(
-        Review.objects.filter(order_id=_id(order)).select_related("reviewed_by").order_by("number")
+        Review.objects.filter(order_id=_id(order)).select_related(*REVIEW_LINKS).order_by("number")
     )
 
 
@@ -229,7 +235,7 @@ def latest_review(order):
     """The latest review of `order`, or None."""
     return (
         Review.objects.filter(order_id=_id(order))
-        .select_related("reviewed_by")
+        .select_related(*REVIEW_LINKS)
         .order_by("-number")
         .first()
     )
@@ -253,7 +259,10 @@ def reviewed_by(orders):
         review.order_id: review
         for review in Review.objects.filter(
             order_id__in=ids, decision=Decision.ACCEPTED, order__status=OrderStatus.REVIEWED
-        ).select_related("reviewed_by")
+        )
+        .select_related(*REVIEW_LINKS)
+        .order_by("order_id", "-number")
+        .distinct("order_id")
     }
 
 
