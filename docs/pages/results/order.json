@@ -12,7 +12,8 @@
       "steps": [
         "Select [[Enter results]].",
         "Type the values, then select [[Save results]]. A change to a saved value needs a reason.",
-        "To change a calculated result, correct the input and save it. Check the new result in [[Results]]."
+        "To change a calculated result, correct the input and save it. Check the new result in [[Results]].",
+        "For a narrative or necropsy order, check [[Case assignment]]. A supervisor can choose [[Assign pathologist]]. A pathologist can choose [[Take case]] on unassigned work."
       ]
     },
     {
@@ -37,7 +38,8 @@
     {
       "title": "See what a value was before",
       "steps": [
-        "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why."
+        "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why.",
+        "Check [[History]] for earlier assignments and the reasons for changes."
       ]
     }
   ],
@@ -254,6 +256,8 @@
     "reports/amendments.py",
     "results/case_selectors.py",
     "results/cases.py",
-    "results/templates/results/_case_link.html"
+    "results/templates/results/_case_link.html",
+    "results/pathology_views.py",
+    "results/templates/results/_assignment.html"
   ]
 }

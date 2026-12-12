@@ -1,0 +1,53 @@
+{
+  "id": "results-case-take",
+  "routes": [
+    "results:case-take"
+  ],
+  "title": "Take case",
+  "purpose": "Take responsibility for an unassigned pathology case.",
+  "summary": "An unassigned narrative or necropsy order moves into Your cases when you take it.",
+  "tasks": [
+    {
+      "title": "Take an unassigned case",
+      "steps": [
+        "Check the accession, order and specimen.",
+        "Enter a [[Reason for change]] if a supervisor cleared an earlier assignment.",
+        "Choose [[Take case]] and check the assignment on the record."
+      ]
+    },
+    {
+      "title": "Leave the case unassigned",
+      "steps": [
+        "Choose [[Cancel]] if you do not want to take the case.",
+        "Return to [[Pathology cases]] to find other work."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "This action needs the Pathologist role. Review and sign-out still need the separate review capability and independent authorship.",
+    "If another person takes the case first, their assignment stays in place.",
+    "The history records your account and when you took the case.",
+    "If your session expires while you type a reason, sign in again to recover it. Another person may have taken the case in the meantime."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Reason for change",
+          "description": "Shown when the case has an earlier saved assignment. The reason is kept with the change."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the order without taking it."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/pathology_views.py",
+    "results/pathology_forms.py",
+    "results/pathology_assignments.py",
+    "results/templates/results/pathology_assignment_form.html"
+  ]
+}

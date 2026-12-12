@@ -342,3 +342,48 @@ def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page,
         assert list_count(page) == expected, name
         fits(page, view)
     assert page.console_errors == []
+
+
+def test_pathologist_opens_filtered_case_lists_and_takes_a_case(page: Page, demo, view: View):
+    from django.urls import reverse
+
+    from accessions.order_models import OrderedTest
+    from results.pathology_models import CaseAssignment
+
+    sign_in(page, "demo_pathologist", demo.password)
+    expect(page.get_by_text("Open orders by section", exact=True)).to_have_count(0)
+    expect(page.get_by_text("Necropsies without a preliminary report", exact=True)).to_have_count(0)
+    expect(figure_row(page, "Waiting for your review")).to_be_visible()
+    fits(page, view)
+
+    waiting = figure_count(page, "Your cases waiting on other sections")
+    assert waiting > 0
+    part = page.get_by_role(
+        "link", name=re.compile(r"^Your cases waiting on other sections, Only one open:")
+    )
+    count = number(part.get_attribute("aria-label"))
+    assert count == waiting
+    part.click()
+    assert list_count(page) == count
+    expect(page.get_by_role("heading", name="Pathology cases", level=1)).to_be_visible()
+    fits(page, view)
+    page.go_back()
+
+    unassigned = figure_count(page, "Cases nobody has taken")
+    assert unassigned > 0
+    figure_row(page, "Cases nobody has taken").click()
+    assert list_count(page) == unassigned
+    order = OrderedTest.objects.get(test__code="DEMO-NARR")
+    page.get_by_role("rowheader").get_by_role(
+        "link", name=re.compile("Demonstration pathology report")
+    ).click()
+    expect(page).to_have_url(reverse("results:order", args=[order.pk]))
+    page.get_by_role("link", name="Take case", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="Take case", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(page.get_by_role("region", name="Case assignment")).to_contain_text("Demo Pathologist")
+    assert CaseAssignment.objects.get(order=order).pathologist.username == "demo_pathologist"
+    fits(page, view)
+    assert page.console_errors == []

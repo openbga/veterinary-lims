@@ -1194,6 +1194,19 @@ the signature for future releases. Release checks the current signature again an
 its identity on the reported order. [Case JSON](report-data-v7.md) omits internal identifiers,
 drafts and disposition. Earlier releases keep their original schemas and bytes.
 
+#### Pathology assignments and queues
+
+Each assignment keeps the order, pathologist, acting account and time in append-only history.
+A supervisor may assign, reassign or clear the current assignment. A pathologist may take an
+unassigned open case. Changes to a saved assignment require a reason. The service holds the
+acting account and prospective assignee before the accession and order, then rechecks eligibility,
+current sign-out and the assignment shown on the form. The assignment gives no review authority.
+
+The dashboard and Pathology cases list use one query for each queue. Outstanding other-section
+orders use the section recorded on each ordered test revision. An optional laboratory deadline
+uses elapsed hours from the first gross finding revision, with any released report on the
+accession clearing the alert. The deadline's changes also have an attributed history.
+
 #### Independent review
 
 `results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to

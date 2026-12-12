@@ -6,8 +6,8 @@
   filter is exactly those); needing the person now on every dashboard of a holder of the
   capability Can review and release results, whatever the role.
 - Returned to you: orders returned to the person who entered or changed their values and not
-  complete again, with the oldest return, opening Returned results filtered to them; on the
-  Technologist dashboard, and the Pathologist's while it shows the bench.
+  complete again, with the oldest return, opening Returned results filtered to them. Shown on
+  the Technologist and Pathologist dashboards.
 
 Waiting for your review counts through `measure`, from the same rows and filters, so that its
 oldest time is waited_since's least, as the queue orders them (ruling RI-02): an order whose
@@ -19,6 +19,7 @@ from django.db.models import Count, Min, Q
 
 from core.dashboards import Figure, Part, register
 
+from . import pathology_dashboard  # noqa: F401
 from .call_views import CRITICAL_RESULTS, CRITICAL_TITLE
 from .permissions import REVIEW_CAPABILITY
 from .review_selectors import UNRECORDED

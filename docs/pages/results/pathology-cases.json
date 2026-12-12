@@ -1,0 +1,65 @@
+{
+  "id": "results-pathology-cases",
+  "routes": [
+    "results:pathology-cases"
+  ],
+  "title": "Pathology cases",
+  "purpose": "Find open pathology work and the queues linked from the Pathologist dashboard.",
+  "summary": "Open an order from its accession number. The list puts STAT first, then the oldest receipt.",
+  "tasks": [
+    {
+      "title": "Find your assigned work",
+      "steps": [
+        "Choose [[Your cases]] under [[Cases]].",
+        "Choose [[STAT]], [[Overdue]] or [[Due today]] to narrow the list.",
+        "Select the accession number to open the order."
+      ]
+    },
+    {
+      "title": "Find cases to take",
+      "steps": [
+        "Choose [[Cases nobody has taken]] under [[Cases]].",
+        "Open an order and use [[Take case]] in its [[Case assignment]] section."
+      ]
+    },
+    {
+      "title": "Find cases close to finishing",
+      "steps": [
+        "Choose [[Your cases waiting on other sections]].",
+        "Under [[More filters]], choose [[Only one open]] in [[Other-section orders]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The list excludes cancelled work. Complete orders stay in Your cases until they are signed out.",
+    "A case with signed gross findings stays open while a current signed summary is pending.",
+    "When an assignee loses the Pathologist role or their account becomes inactive, the assignment remains visible. A supervisor can change it.",
+    "Supervisors use [[Preliminary report deadline]] to set the laboratory’s optional alert."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Assigned pathologist",
+          "description": "The latest responsible pathologist, or Unassigned. Assignment does not grant authority to review or sign."
+        },
+        {
+          "label": "Other-section orders",
+          "description": "Counts ordered and in-progress orders on the same accession in different sections, using the sections saved on the orders."
+        },
+        {
+          "label": "Necropsies without a preliminary report",
+          "description": "Cases with a first recording older than the configured hours and no released report on the accession. A laboratory without a deadline has no matching cases."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/pathology_views.py",
+    "results/pathology_forms.py",
+    "results/pathology_selectors.py",
+    "results/pathology_dashboard.py",
+    "results/templates/results/pathology_cases.html"
+  ]
+}

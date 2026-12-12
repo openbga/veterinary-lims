@@ -16,6 +16,10 @@ from accounts.models import User
 from accounts.roles import ROLES
 from clients.models import Client
 from core import dashboards
+from core.templatetags.navigation import ITEMS
+from results.pathology_assignments import set_preliminary_deadline
+from results.pathology_models import CaseAssignment
+from tests.test_icons import symbols
 
 pytestmark = pytest.mark.django_db
 
@@ -80,6 +84,9 @@ def _check(client, declared, shown):
 
 
 def test_every_declared_figure_counts_what_its_list_shows(client, staff, seeded):
+    set_preliminary_deadline(
+        actor=User.objects.get(username="demo_supervisor"), expected_number=0, hours=12
+    )
     reader = staff("figures-admin", "admin")  # every role's dashboard
     client.force_login(reader)
     seen = {}
@@ -210,3 +217,49 @@ def test_the_supervisor_dashboard_on_the_seed(client, seeded):
     assert data["current"]["rejected"] + data["previous"]["rejected"] >= 1
     assert data["previous"]["rejected"] >= 1
     assert figures["accessions.deviation_unconsulted"]["count"] >= 1
+
+
+def test_pathologist_dashboard_uses_cases_and_keeps_review_capability_separate(client, seeded):
+    pathologist = User.objects.get(username="demo_pathologist")
+    client.force_login(pathologist)
+    response = client.get(reverse("dashboard"))
+    assert response.context["dashboard"].key == "pathologist"
+    figures = {item["key"]: item for item in response.context["figures"]}
+    assert "accessions.sections" not in figures
+    assert figures["results.returned_to_you"]["count"] == 0
+    assert "results.critical_without_call" in figures
+    assert "results.late_preliminary_reports" not in figures
+    assignment = CaseAssignment.objects.select_related("order__accession").get(
+        pathologist=pathologist
+    )
+    yours = figures["results.your_cases"]
+    assert yours["count"] == 1 and yours["oldest_at"] == assignment.order.accession.received_at
+    assert {part["key"]: part["count"] for part in yours["parts"]} == {
+        "stat": 1,
+        "overdue": 0,
+        "due_today": 0,
+    }
+    assert figures["results.unassigned_cases"]["count"] >= 1
+    waiting = figures["results.cases_waiting_on_sections"]
+    assert waiting["count"] == waiting["parts"][0]["count"] == 1
+    assert "results.waiting_for_review" in figures
+    for item in figures.values():
+        _check(client, dashboards._FIGURES[item["key"]], item)
+
+    pathologist.user_permissions.clear()
+    refreshed = client.get(reverse("dashboard"))
+    keys = {item["key"] for item in refreshed.context["figures"]}
+    assert "results.waiting_for_review" not in keys
+    assert "results.your_cases" in keys
+
+
+def test_pathology_dashboard_and_menu_icons_have_installed_symbols():
+    icons = {ITEMS["pathology-cases"].icon}
+    icons.update(
+        figure.icon
+        for figure in dashboards.figures()
+        if getattr(figure, "url", None) == "results:pathology-cases"
+    )
+    assert len(icons) == 5
+    installed = symbols()
+    assert all(any(f'id="i-{name}"' in symbol for symbol in installed) for name in icons)

@@ -45,6 +45,7 @@ SIGNED_REPORTS = ("reports", "0007_narrative")
 ORDER_FILES = ("results", "0010_order_images")
 PRINT_IMAGES = ("reports", "0008_order_images")
 CASES = ("results", "0011_necropsy_cases")
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 CASE_REPORTS = ("reports", "0009_necropsy_cases")
 UPGRADE = (
     AFTER,
@@ -69,6 +70,7 @@ UPGRADE = (
     SIGNED_REPORTS,
     PRINT_IMAGES,
     CASE_REPORTS,
+    PATHOLOGY_ASSIGNMENTS,
 )
 
 
@@ -153,7 +155,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert graph.leaf_nodes("accessions") == [AMEND]
     assert graph.leaf_nodes("reports") == [CASE_REPORTS]
     assert graph.leaf_nodes("catalog") == [NARRATIVE]
-    assert graph.leaf_nodes("results") == [CASES]
+    assert graph.leaf_nodes("results") == [PATHOLOGY_ASSIGNMENTS]
     assert graph.leaf_nodes("jobs") == [JOBS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
@@ -193,6 +195,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "results_casesummary": 0,
         "results_casedisposition": 0,
         "results_caseapproval": 0,
+        "results_caseassignment": 0,
+        "results_preliminaryreportdeadline": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

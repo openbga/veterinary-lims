@@ -43,6 +43,7 @@ ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
 REPORTS_CASES = ("reports", "0009_necropsy_cases")
 RESULTS_CASES = ("results", "0011_necropsy_cases")
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 REPORTS_IMAGES = ("reports", "0008_order_images")
 RESULTS_IMAGES = ("results", "0010_order_images")
 REPORTS_NARRATIVE = ("reports", "0007_narrative")
@@ -275,6 +276,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         REPORTS_NOTICES,
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,
@@ -357,6 +359,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert start - applied_migrations() == {
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,
@@ -378,6 +381,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert start - applied_migrations() == {
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,

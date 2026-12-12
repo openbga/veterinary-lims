@@ -71,6 +71,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Pathologist dashboard and case assignments (2026-12-12)
+
+  Pathologists can take unassigned narrative and necropsy orders or open their assigned cases
+  filtered by urgency and due date. The dashboard links to cases waiting on other sections.
+  Supervisors can assign cases, record reasons for assignment changes and set an optional
+  alert for necropsies with recorded findings and no released report.
+
+  <details><summary>Technical notes</summary>
+
+  Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
+  Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
 - **Added:** Record and report titres (2026-12-12, Tests)
 
   Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and

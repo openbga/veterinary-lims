@@ -28,6 +28,13 @@
         "Read [[Body disposition]]. Use [[Record disposition]] to add or correct the date or choice.",
         "Look in [[History]] for earlier entries, reasons and signatures."
       ]
+    },
+    {
+      "title": "Check who has the case",
+      "steps": [
+        "In [[Case assignment]], check the assigned pathologist. A supervisor can choose [[Assign pathologist]] and a pathologist can choose [[Take case]] when it is unassigned.",
+        "Check [[History]] for earlier assignments and the reasons for changes."
+      ]
     }
   ],
   "good_to_know": [
@@ -98,6 +105,8 @@
     "results/templates/results/case_detail.html",
     "results/templates/results/_case_sections.html",
     "reports/case_records.py",
-    "reports/tests/test_necropsy_cases.py"
+    "reports/tests/test_necropsy_cases.py",
+    "results/pathology_views.py",
+    "results/templates/results/_assignment.html"
   ]
 }

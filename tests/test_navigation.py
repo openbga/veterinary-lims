@@ -245,9 +245,9 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size"},
+    "supervisor": COMMON_MENU | {"label-size", "pathology-cases"},
     "technologist": COMMON_MENU,
-    "pathologist": COMMON_MENU | {"my-snippets"},
+    "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},
     "client_services": COMMON_MENU,
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.

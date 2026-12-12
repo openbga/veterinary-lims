@@ -137,6 +137,13 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "pathology-cases",
+        "Pathology cases",
+        "results:pathology-cases",
+        "collection",
+        ("results:case-assign", "results:case-take", "results:preliminary-deadline"),
+    ),
+    NavItem(
         "my-snippets",
         "My snippets",
         "results:snippets",
@@ -375,6 +382,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "pathology-cases",
             "my-snippets",
             "critical-results",
             "result-review",
@@ -423,6 +431,7 @@ STAFF_MENU_ROLES = {
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
     "critical-results": ROLES,
+    "pathology-cases": ("supervisor", "pathologist"),
     "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)

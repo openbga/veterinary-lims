@@ -1,8 +1,8 @@
 """Turnaround's parts of each section's row on the bench dashboard (accessions.dashboard.sections):
 the open orders overdue and due today, counted as the Turnaround list counts them (the due day of
 turnaround.selectors on the same open orders) and opening that list filtered to the section and
-the deadline. These rows take the place of the Turnaround by section panel on the dashboards whose
-item moved it (core.dashboards: the Technologist dashboard, and the Pathologist's until its own)."""
+the deadline. These rows take the place of the Turnaround by section panel on the Technologist
+dashboard (core.dashboards)."""
 
 from urllib.parse import urlencode
 

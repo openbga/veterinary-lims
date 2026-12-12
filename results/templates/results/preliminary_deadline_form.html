@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">Show necropsies with gross findings and no released report on the Pathologist dashboard.</p>{% endblock %}
+{% block content %}
+  {% form_page form=form cancel_url=cancel_url submit_label="Save deadline" keep="results-preliminary-report-deadline" %}{% endform_page %}
+{% endblock %}

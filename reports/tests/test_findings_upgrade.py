@@ -33,6 +33,7 @@ AFTER = [
     ("reports", "0007_narrative"),
     ("reports", "0008_order_images"),
     ("reports", "0009_necropsy_cases"),
+    ("results", "0012_pathology_assignments"),
 ]
 
 

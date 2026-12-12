@@ -56,8 +56,10 @@ Each staff role has its own dashboard, and a person with several roles chooses w
 Client services dashboard counts receipt work: specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, and accessions received today. Each count opens its list with the same filters. The
-Technologist dashboard, which a Pathologist also sees, has a row for each section with open
-orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
+Technologist dashboard has a row for each section with open orders, with its STAT, overdue
+and due-today parts. The Pathologist dashboard shows assigned cases that still need sign-out,
+unassigned cases and assigned cases waiting on another section. The laboratory can set a
+deadline to flag necropsies with recorded findings and no released report. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
 receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
@@ -67,9 +69,9 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete and opens report amendments. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete and opens report amendments; assigns pathology cases and configures their preliminary report deadline. Holds are planned |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
-| Pathologist | Enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
+| Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |

@@ -654,6 +654,24 @@ for changes. To correct released wording, a supervisor selects the result or the
 summary in an amendment. Sign the corrected findings and check the summary again.
 A selected summary needs changed wording and a new signature before release.
 
+### Assign and find pathology cases
+
+On the **Pathologist** dashboard, select **Your cases** to find your open narrative and necropsy
+orders. The parts show **STAT**, **Overdue** and **Due today**. The oldest date uses the
+accession’s receipt. **Cases nobody has taken** opens unassigned work. Select **Only one open**
+under **Your cases waiting on other sections** to see cases with a single other-section order
+still ordered or in progress.
+
+In **Case assignment** on the order or case record, choose **Take case** to take unassigned work.
+A supervisor chooses **Assign pathologist** and selects an active pathologist. Supervisors can
+also reassign the case or select **Clear assignment**. Give a reason when changing an existing assignment.
+The case history keeps the past assignments, who made each change, and when. Independent review
+and sign-out continue to require **Can review and release results**.
+
+In **Pathology cases**, a supervisor may open **Preliminary report deadline** and set the number
+of elapsed hours from the first gross findings. Once the deadline is set, the dashboard shows
+cases beyond it with no released report on the accession. Clear the hours to hide the alert.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding

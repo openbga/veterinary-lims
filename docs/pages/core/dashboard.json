@@ -24,8 +24,10 @@
     {
       "title": "Find orders that need attention",
       "steps": [
-        "On the Technologist, Pathologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
-        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row."
+        "On the Technologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row.",
+        "On the [[Pathologist]] dashboard, choose [[Your cases]] or [[Cases nobody has taken]].",
+        "Under [[At risk]], choose [[Your cases waiting on other sections]] or its [[Only one open]] part."
       ]
     },
     {
@@ -47,7 +49,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Client services, Technologist, Laboratory supervisor and Administrator have their own figures; a Pathologist sees the Technologist ones. Billing sees announcements and two panels.",
+    "Client services, Technologist, Laboratory supervisor, Pathologist and Administrator have their own figures. Billing sees announcements and two panels.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -145,7 +147,7 @@
     {
       "title": "Technologist dashboard",
       "paragraphs": [
-        "What to pick up next and where work is piling up, for technologists and, until their own dashboard is built, pathologists. No performance figures."
+        "What to pick up next and where work is piling up for technologists."
       ],
       "items": [
         {
@@ -179,6 +181,27 @@
         {
           "label": "Critical results without a call",
           "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
+        }
+      ]
+    },
+    {
+      "title": "Pathologist dashboard",
+      "items": [
+        {
+          "label": "Your cases",
+          "description": "Open narrative and necropsy orders assigned to you. The count and its STAT, Overdue and Due today parts open matching rows. The oldest date uses receipt of the accession."
+        },
+        {
+          "label": "Cases nobody has taken",
+          "description": "Unassigned open narrative and necropsy orders. Open a case to take it."
+        },
+        {
+          "label": "Your cases waiting on other sections",
+          "description": "Your cases whose accession has ordered or in-progress work in a different section. Select Only one open to see the cases with exactly one such order."
+        },
+        {
+          "label": "Necropsies without a preliminary report",
+          "description": "Shown when the laboratory sets a deadline. Counts cases with gross findings recorded longer ago than the configured elapsed hours and no released report on the accession."
         }
       ]
     },
@@ -357,6 +380,8 @@
     "accessions/templates/accessions/_receipt_outcomes.html",
     "results/call_selectors.py",
     "results/call_views.py",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "results/pathology_dashboard.py",
+    "results/pathology_selectors.py"
   ]
 }

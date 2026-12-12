@@ -1,0 +1,53 @@
+{
+  "id": "results-preliminary-deadline",
+  "routes": [
+    "results:preliminary-deadline"
+  ],
+  "title": "Preliminary report deadline",
+  "purpose": "Set the laboratory’s elapsed-hour threshold for a staff alert.",
+  "summary": "A supervisor can show an alert for necropsies with recorded findings and no released report.",
+  "tasks": [
+    {
+      "title": "Set the alert",
+      "steps": [
+        "Open [[Pathology cases]], then [[Preliminary report deadline]].",
+        "Enter [[Hours after first gross findings]] and choose [[Save deadline]]."
+      ]
+    },
+    {
+      "title": "Change or hide the alert",
+      "steps": [
+        "Change the number of hours, or leave the field empty to hide the alert.",
+        "Enter the [[Reason for change]], then save."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The figure is absent until the laboratory sets hours. The deadline counts elapsed hours from the first gross findings.",
+    "Any released report on the accession clears the alert. Cancelled cases stay out of the list.",
+    "The alert appears on the Pathologist dashboard and opens a filtered list of cases.",
+    "If your session expires, sign in again to recover what you typed. If the setting changed meanwhile, check the current deadline before trying again."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Hours after first gross findings",
+          "description": "Enter 1 to 8760 elapsed hours or clear the field to hide the alert."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required when changing a saved setting. The laboratory keeps the time, author and reason."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/pathology_views.py",
+    "results/pathology_forms.py",
+    "results/pathology_assignments.py",
+    "results/pathology_selectors.py",
+    "results/templates/results/preliminary_deadline_form.html"
+  ]
+}

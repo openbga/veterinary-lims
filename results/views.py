@@ -275,6 +275,7 @@ def _order(pk):
 @login_required
 def order_page(request, pk):
     from .case_selectors import can_open
+    from .pathology_views import assignment_context
 
     with one_reading():
         reader = reading_account(request)
@@ -290,6 +291,12 @@ def order_page(request, pk):
         latest = latest_review(order)
         correction = corrections.correction_of(order)
         reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
+        assignment = assignment_context(reader, order, [line.component for line in lines])
+        history = _history(order)
+        if assignment.get("assignment_history"):
+            history = sorted(
+                [*history, *assignment["assignment_history"]], key=lambda entry: entry["at"]
+            )
         context = {
             "case_open": enters and can_open(order),
             "latest_review": latest,
@@ -314,8 +321,9 @@ def order_page(request, pk):
             and order.status == OrderStatus.IN_PROGRESS
             and not missing
             and (not correction or correction.changed),
-            "history": _history(order),
+            "history": history,
             "crumbs": _crumbs(order),
+            **assignment,
             **_subject_facts(order, lines),
             **roles,
         }

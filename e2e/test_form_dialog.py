@@ -447,6 +447,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
         ),
+        "results:case-assign": reverse("results:case-assign", args=[case.order_id]),
+        "results:case-take": reverse("results:case-take", args=[case.order_id]),
+        "results:preliminary-deadline": reverse("results:preliminary-deadline"),
         "results:case-open": reverse("results:case-open", args=[available.pk]),
         "results:case-summary": reverse("results:case-summary", args=[case.order_id]),
         "results:case-disposition": reverse("results:case-disposition", args=[case.order_id]),

@@ -35,6 +35,7 @@ def test_pre_case_image_report_preserves_all_downloads(
         ] == [
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
+            ("results", "0012_pathology_assignments", False),
         ]
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [

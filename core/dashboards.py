@@ -88,8 +88,7 @@ class Dashboard:
     turnaround_panel: bool = True
 
 
-# The roles whose own dashboard item is built, and what it moved off their page. A Pathologist
-# sees the Technologist dashboard until the Pathologist dashboard is built.
+# The roles whose own dashboard item is built, and what it moved off their page.
 _BUILT = {
     "admin": {"recent_organizations": False},
     "supervisor": {"recent_organizations": False, "turnaround_panel": False},
@@ -179,6 +178,7 @@ class Figure:
     oldest_label: str = "Oldest"  # how the date beside the count reads
     measure: Callable | None = None  # (user, today) -> the page's own counts; see above
     listed: Callable | None = None  # (response, part key or None) -> the number the page shows
+    enabled: Callable | None = None  # () -> whether the laboratory has enabled this figure
     kind = "figure"
 
     @property
@@ -501,6 +501,8 @@ def _count_figure(figure, user, today):
     }
     try:
         with _savepoint():
+            if figure.enabled is not None and not figure.enabled():
+                return None
             url = figure.link(figure.filters(today))
             totals, parts = _totals(figure, user, today)
     except Exception as error:  # one figure's failure must not take the page down
@@ -540,7 +542,11 @@ def counted(dashboard, user, roles, capabilities, today):
     blocks the page draws, see _blocks) and whether all are zero, in GROUPS' order; groups with
     no figure are left out. With the time counted."""
     at = timezone.now()
-    rows = [count(figure, user, today) for figure in shown_on(dashboard, roles, capabilities)]
+    rows = [
+        shown
+        for figure in shown_on(dashboard, roles, capabilities)
+        if (shown := count(figure, user, today)) is not None
+    ]
     groups = []
     for group in GROUPS:
         members = [row for row in rows if row["group"] == group.key]

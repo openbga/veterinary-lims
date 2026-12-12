@@ -34,6 +34,7 @@
     </dl>
   {% endpanel %}
   {% endfill %}
+  {% include "results/_assignment.html" %}
   {% panel title="Case summary" heading_id="summary-heading" class="mb-3" %}
     {% if page.summary %}
       <p class="vr-wrap">{{ page.summary.text|linebreaksbr }}</p>
@@ -58,7 +59,7 @@
       <ul>{% for specimen in page.specimens %}<li><a href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a> · {{ specimen.specimen_type.name }}</li>{% endfor %}</ul>
     {% endpanel %}
   {% endif %}
-  {% history_panel events=history heading_id="case-history" empty_title="No other entries yet" empty_body="Changes to the disposition, summary and signatures appear here. Results and history keeps the gross findings." %}
+  {% history_panel events=history heading_id="case-history" empty_title="No other entries yet" empty_body="Changes to the assignment, disposition, summary and signatures appear here. Results and history keeps the gross findings." %}
     {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail changes=None by=None extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

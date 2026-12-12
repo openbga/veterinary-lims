@@ -65,7 +65,8 @@ CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
 RESULTS_IMAGES = ("results", "0010_order_images")
-RESULTS_LEAF = ("results", "0011_necropsy_cases")
+RESULTS_CASES = ("results", "0011_necropsy_cases")
+RESULTS_LEAF = ("results", "0012_pathology_assignments")
 JOBS_LEAF = ("jobs", "0002_report_notices")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
@@ -213,6 +214,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CULTURE_FINDINGS,
             RESULTS_NARRATIVE,
             RESULTS_IMAGES,
+            RESULTS_CASES,
             RESULTS_LEAF,
         ],
         [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CULTURE_LISTS, CATALOG_LEAF],
