@@ -1,111 +1,106 @@
 # OpenBGA Veterinary LIMS roadmap
 
-This roadmap lists what OpenBGA Veterinary LIMS has built, what comes Next and Later in the order
-the project intends to build it, and what is only being explored. It has no dates, and the order can
-change as laboratories use the software. Reviewed 2026-12-08.
+When a practice calls about a pending test, you can find the submission by the practice's own
+reference. [Check the specimen](#accessioning-and-specimen-tracking) and see which
+[report version](#independent-review-and-reports) the practice can open in the client portal.
 
-[Product scope](product.md) describes what the application does and plans to do, and
-[workflows](workflows.md) how staff and clients use it.
-
-## What the planned work claims
-
-OpenBGA Veterinary LIMS records what people did and refuses steps taken out of order. It does not
-make a laboratory accredited, compliant, certified, approved or validated, and no planned item
-should be read, built or described that way. Where an item cites a standard or rule, it names the
-clause the record supports, never a claim that the laboratory meets it.
-
-Animal records are not human patient records. Animal owners, producers and submitting
-veterinarians are still people: hold only the contact details the work needs, and keep them out of
-email notices, logs and audit payloads. Everything in the repository, the demonstration, tests and
-screenshots is synthetic.
-
-Reference intervals, breakpoints, reportable-disease lists, retention periods, turnaround targets
-and prices are the laboratory's settings. The product ships none as a default, and the
-demonstration's values are marked as such. A proposal, or a rule not yet in force, is named as such.
-
-## How work is taken from this list
-
-Each item is one journey a person can complete. A Basis line names the rule or standard behind it,
-and [Sources](#sources) gives the texts and the dates they were read. Read the cited text again
-before building; items that say so rest on a text read only second-hand or in part.
-
-An item is ready when everything under "Depends on" is built and it has no "Skip until" line.
-
-- Take the first ready item in Next, then in Later. Never take an Exploring item.
-- "Skip until" means the item waits for something only the maintainers or a real laboratory can
-  supply: a decision, real-world input, a licence, new spending or new access. Skip it.
-- Where an [open decision](#open-decisions) has a default, build to the default.
-
-An item is done when what it delivers works on the public demonstration with synthetic data, at
-desktop and phone widths and in both themes. It also needs:
-
-- the server checking who may do each step, and an audit event for each change;
-- tests, a browser journey, page help, a changelog entry and demonstration records that show it.
-
-Things under "Leaves out" are not part of the item. Where a port is named, read the sibling's code
-from its Git ref, take the mechanism and rewrite the domain; do not copy another product's
-vocabulary or rules. When an item ships, move it to Built in the same change, and update
-[product scope](product.md) and [workflows](workflows.md) where they mark it planned.
+[Built](#built) covers what veterinary diagnostic labs can use today. [Next](#next) and
+[Later](#later) list planned features in priority order. The project needs feedback on the
+ideas under [Exploring](#exploring). Priorities can change and there are no promised dates.
 
 ## Built
 
-| Area | What is in place |
+Your laboratory sets its own policies. [References to standards](#what-the-planned-work-claims)
+explain which records the software supports. They do not establish accreditation or compliance.
+
+### Accessioning and specimen tracking
+
+When a practice sends several specimens for one animal, staff record one
+[accession](workflows.md#receive-an-accession) for the submission. Each specimen has its own
+identifier and receipt decision. If staff accept one with a deviation, its statement follows
+the affected results onto the report.
+
+| Feature | How it works |
 | --- | --- |
-| Application shell | Sidebar navigation, a dashboard frame, lists with filters, saved layouts and page sizes, dialogs and forms that work on a phone with a thumb bar and 44 px targets, and light and dark themes |
-| Laboratory profile | The laboratory's name, address, contacts, logo, certificates and a retention statement, kept by an administrator |
-| Accounts and sign-in | Staff and client portal accounts, with closed sign-up. Authenticator sign-in with recovery codes, which a rule can require. Password rules, limits on failed sign-ins, session limits with a warning, a list of each person's sessions, sign-in history and compromised-password marking. Deactivation records what the account held. Optional single sign-on through the laboratory's OpenID Connect provider for staff accounts their owner linked; the provider creates no account and gives no roles |
-| Roles and capabilities | Staff roles Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and Billing, checked on the server. Capabilities are explicit grants to a person or group, with an optional last day |
-| Client organizations | Organizations of a veterinary laboratory's kinds (practices, producers, animal owners, agencies, shelters, zoos, research institutions, referring laboratories), with account numbers, sites (clinics, premises, offices, collection sites), contacts with responsibilities, and a timeline |
-| Client portal | Portal accounts that belong to one organization, with access to the whole organization or to listed sites and an optional last day |
-| Species and breeds | The laboratory's species, each with a code that never changes once saved, a common and an optional scientific name, a taxonomic group and whether it uses the neutered sex values. Each species' breeds, with an optional code. The sex values (male, female, castrated male, spayed female, unknown) and age units (days, weeks, months, years). A starter list of seventeen common species loaded by `setup_lab`. Retired species and breeds stay on records and are not offered for new ones |
-| Sections, specimen types and units | The laboratory's sections, with an optional lead supervisor. Specimen types, with their container or tube, the coolant they travel on and whether they can be divided. Units, with the symbol printed on reports exactly as written, an optional UCUM code the laboratory fills in and a description. Each has a code that never changes once saved, and is retired instead of deleted and no longer offered for new records |
-| Animals and their identifiers | Animals kept under a client organization, numbered `AN-000123` from a counter that never reuses a number. Each has a name, species, breed, sex, a date of birth or an estimated age with the day it was given, colour and markings and, for a practice's patient, the owner's name. Any number of identifiers are stored exactly as written (microchip, official animal identification number checked to be 15 digits, NUES and other ear tags, tattoo, brand, registration number, the client's own). Search by name, number or identifier. A duplicate identifier within an organization asks for confirmation. The client's page lists its animals, which are deactivated, never deleted |
-| Test catalog | Orderable tests with a code that never changes, a name, a section, the species each is offered for (every species when none is chosen), the specimen types it accepts, a turnaround target as text and a note for submitters. Each test has components, the lines a result reports, in print order: numeric with a unit and decimal places, a choice from a list the laboratory keeps, or text. Every saved change is kept as a numbered revision that never changes, so orders and results keep what they were made against. Tests, components, choice lists and their values are retired instead of deleted. Every staff role can read the catalog, filtered by section, species and specimen type |
-| Accessions with their animals | Client services or a supervisor receives each submission as an accession and numbers it at once (`26-000123`: a two-digit year and a sequence that starts again each year, with an optional prefix of up to four letters an administrator sets) from a counter that never gives a number twice. It records the submitting organization, site and veterinarian with a licence or accreditation number, the owner or producer (an organization or a name), the bill-to organization, the client's reference, the purpose of testing, the collection date, when, how and by whom it was received, routine or STAT, and the clinical history. Its animals are chosen from the submitter's or the owner's, or recorded on the same page, each with a copy of its species, breed, sex and age at collection. The list has filters and search; corrections and cancellation need a reason |
-| Code maps | Maps from the laboratory's species, breeds, specimen types, tests, test components, units and result choices (and organisms, by code, until they have a list) to a code in an external code system (LOINC, SNOMED CT, UCUM, a NAHLN value set or any system the laboratory names). Each map has the display text, the release it comes from and the days it is in use. A map points at the record by its code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), so it can be added before the record exists and survives its retirement. At most one map of a record and system is in use on any day. Maps are ended, never deleted; an end can be given or moved only to today or later, and never removed. Corrections need a reason and apply to every day the map is in use. A CSV the laboratory prepares can be imported, previewed row by row, all rows or none. A list shows records not yet mapped in a system. Every staff role reads maps; supervisors and administrators keep them. The product ships no terminology content, and the demonstration's invented maps are marked |
-| Reference intervals | Reference intervals for numeric components, kept by a supervisor. Each has a species and, optionally, a sex (Male and Female include castrated and spayed animals), an age range from a lower age to under an upper age in days, weeks, months or years, and a breed. Low and high limits are kept exactly as typed, and either can be open. Each also has the component's unit, the source as the laboratory writes it, the first day in use and an optional end. The most specific matching interval applies, in a written order (breed, then age range, then sex). The database refuses two intervals that would match the same animal equally. A preview shows which interval applies for a species, sex, age, breed and day. Only the source and the end change, with a reason; intervals are ended, never deleted. The product ships none, and the demonstration's are invented and marked |
-| Specimens, condition on receipt and rejection | Client services, technologists or a supervisor record the specimens of an accession's animals. Each has its type, number of containers and, where it differs, its own collection date. It is identified as the accession number and its place (`26-000123-1`), never given again. The coolant as found and container problems on arrival are recorded. The receipt decision is one of: accepted; accepted with a deviation (the text, whether the client was consulted and asked for testing to go ahead, and the statement the report prints); rejected, with a reason from the laboratory's list (kept by a supervisor) and a note; or not decided yet. Corrections need a reason and keep every earlier value. A cancelled accession takes no specimens and keeps its own. The database keeps identifiers and places fixed and refuses deletion. They support ISO/IEC 17025:2017 §7.4.2 and §7.4.3 |
-| Order tests on specimens | Client services, technologists or a supervisor order tests from the catalog on an accepted specimen of an open accession. A test is offered where it applies to the animal's species and accepts the specimen type; outside that it needs a reason, kept for a supervisor. Each order is routine or STAT, records who asked (the submitter on the form, or the laboratory) and keeps the test revision it was made against. A specimen has one open order of a test at a time. Client services or a supervisor can cancel an order with a reason before results. A specimen with open orders cannot be rejected or retyped. Each section's worklist shows its open orders with the accession, animal, specimen, priority and days since receipt in the laboratory's zone, on a phone and a desktop. The accession's status follows its orders: received while tests are ordered, in progress once one has results |
-| External identifiers on accessions, animals and specimens | Identifiers that other systems give the laboratory's records (a practice's visit or requisition number, a referral laboratory's accession number, a state record number) on accessions, animals and specimens. Each has its system and scheme from the laboratory's list (kept by a supervisor, retired rather than deleted), is stored as written without surrounding spaces, and is compared ignoring capitals and spaces. The database holds one value from a system to one record of each kind at a time. The roles that change the record can add, correct (with a reason; the history keeps the earlier value) and end identifiers. A cancelled accession takes none. Records are found from the Accessions and Animals lists and a Find by identifier page. Nothing is fetched from the other system |
-| Premises on client sites | On a client site of kind premises: a premises identification number, checked as seven letters and digits with its check character (ISO 7064 MOD 37,36, as the APHIS technical reference works it), and a location identifier of six or eight characters starting with a State or Tribal code. Each is unique among the organization's active sites. The collection premises is chosen on an accession at receipt and through corrections with a reason. It is a premises site of the submitting or the owner organization, and fixed once the accession is cancelled. The report prints the site's name and both numbers (Release preliminary and final reports). The demonstration's invented numbers are marked wherever they are shown |
-| Specimen labels and scanning | A PDF of labels for an accession's specimens at the laboratory's label size (2 × 1 inches until a supervisor sets another), one label to a page. Each label has the specimen identifier as text, as a Code 128 barcode and as a QR code (the identifier only), the animal's name and number and the specimen type. The staff who record specimens print and reprint labels with a number of copies. Every print is recorded with who, when, which specimens and how many copies. A rejected specimen or a cancelled accession gets no label. A Scan page opens the specimen by its exact identifier from a keyboard-wedge scanner, from typing or, where the browser can read codes, from a phone's camera |
-| Turnaround targets and overdue work | A working week and named holidays for the laboratory, and business-day targets by test code. Overdue and due-today queues by section, with dashboard counts. Turnaround counts by test for each month of receipt. Supervisors and administrators maintain the calendar and targets. All staff can follow a dashboard count to its orders |
-| Enter results with species reference intervals | Technologists, pathologists and supervisors enter results from each section's list of open orders or the accession's page. An order has a line for each component of the test as ordered: a number kept exactly as typed with an optional `<` or `>`, a value from the component's list, text, or "not done" with a reason. A comment on the order has its own page and revision. A number is judged when saved against the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them, and keeps that interval's limits and unit with a low or high flag. A result with no matching interval says so, and one in another unit is not compared. The entrant marks the order complete when every line has a value or a reason, and turnaround counts that first completion. Every save of a line is kept as a numbered revision; a change needs a reason and keeps the earlier value in the order's history. The database keeps revisions append-only and a result equal to its latest revision |
-| Aliquots, blocks, slides and other derived specimens | Staff record an aliquot, tissue cassette, tissue block, slide, culture isolate or nucleic acid extract under the specimen it was made from. Each has its own specimen type, date made and permanent identifier that extends its parent's (`26-000123-1.2`). Each can take its own tests and have specimens made from it. The accession and specimen pages show the lineage, and reports can read it in print order |
-| Panels | A supervisor keeps panels, each with a code, a name, the tests it orders and the species it is offered for. Staff order a panel on a specimen, and all its tests are ordered at once or none are. Each order shows the panel it came from, as the panel stood then. A test of a panel is cancelled on its own with a reason |
-| Dashboards by role | One dashboard for each role. A person with several roles chooses one under the title; each choice has its own address and the last one is kept. Each app declares its figures once, with the list each opens. A count, its parts and its oldest date come from one query and equal what the list shows. A figure is counted only for people who may open its list. The Client services dashboard shows specimens not decided yet, accessions with no specimen, organizations without an active contact, deviations without client consultation and accessions received today. A Specimens list under Accessioning filters received specimens by decision, dates, client consultation and rejection reason. The Accessions list finds accessions with no specimen. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3 |
-| Bench dashboard for technologists | The Technologist dashboard, which a Pathologist also sees. Each section with open orders has a row. It counts the orders as its worklist does, with the oldest order's days since receipt. Its STAT, overdue and due-today parts each open their list. Rows with STAT orders come first, then the oldest. A retired section keeps its row until its open orders are done. Sections with nothing open fold into one line that opens Worklists. Specimens not decided yet follows. The rows take the place of the Turnaround by section panel there |
-| Administrator dashboard | Whether the scheduled jobs and email the laboratory relies on are running. Scheduled jobs that failed, with the oldest last success, and email notices that failed, with those waiting to be retried. Both open the Scheduled jobs page, which shows the same counts. Announcements showing now open the Announcements list filtered to Showing. Under At risk, the scheduler's state in words with its time. No performance figures |
-| Independent review of results | Holders of the capability Can review and release results review complete orders. No role gives the capability; it is granted to a person or a role group. The review queue lists the orders the person may review, STAT first and then the longest waiting. The review page shows the animal, the values, flags, intervals, the comment and the history. The reviewer accepts the order, which locks its results, or returns it to the entrant with a reason. The server and the database refuse a reviewer who entered or changed any value of the order, also one who changed a value while the page was open. While an order is reviewed, what its results were judged against is not corrected. Each review records who and when. Returned results lists the orders returned to their entrants until they are complete again. Waiting for your review is on the dashboard of each holder of the capability, and Returned to you on the Technologist dashboard |
-| Release preliminary and final reports | Holders of Can review and release results release an accession's report in numbered versions (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered is not reviewed or a specimen not decided, and lists the pending tests. It is final once every order is reviewed or cancelled and every specimen accepted or rejected. Each version names the versions it replaces, and a test ordered after the final version is reported by a next version. A version is a frozen copy of what it reports and a PDF made from it, with their SHA-256 checksums, kept as released by the database too. The PDF carries the laboratory's name and address, the report number and page number on every page, the submitter, owner and animals with species, breed, sex and age, the collection premises with its numbers, the specimens with collection and receipt dates (a derived specimen under the specimen it was made from, its results with the received specimen's deviation statement), rejected specimens and deviation statements, each test with its values, units, intervals, flags, comment and the panel it came from, who reviewed and released, and a clear end of report. The accession's status follows: Preliminary, then Final. Staff read and download every version from the accession, each download an access record. Reviewed, not yet released is on the dashboards that show Waiting for your review, opening the Accessions list filtered to those accessions, and Deviations without client consultation counts only accessions with no final version. The records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1 |
+| Client organizations | Keep an account number, sites, responsible contacts and a timeline for each client. Clients include practices, producers, animal owners, agencies, shelters, zoos, research institutions and referring laboratories. |
+| Animals and their identifiers | Find an animal by name, laboratory number (such as `AN-000123`), microchip, ear tag or the client's identifier. Staff confirm duplicates within an organization. The animal's record keeps its species, breed, sex, age or birth date, markings and owner details. Numbers are never reused, even after deactivation. |
+| Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
+| Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
+| Specimens, condition on receipt and rejection | Record the animal, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
+| Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal's name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
+| Aliquots, blocks, slides and other derived specimens | [Trace a slide to its block](workflows.md#record-a-derived-specimen) and back to the original specimen. Each aliquot, cassette, block, slide, isolate or extract has its own tests, date and identifier based on its parent, such as `26-000123-1.2`. |
+| External identifiers on accessions, animals and specimens | Look up a record by a practice's requisition number, a referral lab's accession number or a state identifier. Staff record the source and scheme. Searches ignore spaces and case. Corrections require a reason and keep the earlier value. The LIMS does not retrieve records from those systems. |
+
+### Test catalog and reference intervals
+
+A laboratory can use different [reference intervals](workflows.md#reference-intervals) for
+animals of the same species. A supervisor can preview which interval applies to an animal on
+the collection date. The laboratory supplies its own limits.
+
+| Feature | How it works |
+| --- | --- |
+| Species and breeds | Setup loads 17 common species. The lab can add species, scientific names, taxonomic groups and breeds, and specify which sex values apply. Species codes stay fixed. Retired species and breeds remain on existing records. |
+| Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
+| Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices or text appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
+| Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
+| Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
+
+### Worklists and result entry
+
+A technologist opens the section worklist to find urgent orders and see how long others have
+waited. Each order shows the specimen and the animal it belongs to. Staff can
+[enter results](workflows.md#enter-results) from the worklist or the accession.
+
+| Feature | How it works |
+| --- | --- |
+| Order tests on specimens | The catalog offers tests for the animal's species and the accepted specimen's type. Staff must explain exceptions. Each order records who requested it and whether it is routine or STAT. Only one order for the same test can be open per specimen. Staff can cancel it with a reason before result entry. |
+| Panels | Order a group of tests in one step. The LIMS places every order in the panel or none. Each order keeps the panel revision. Staff can cancel individual tests with a reason. |
+| Turnaround targets and overdue work | Supervisors and administrators set working days, holidays and business-day targets by test. Staff can open orders due today or overdue in a section and compare turnaround by test and receipt month. |
+| Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
+
+### Independent review and reports
+
+In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
+`demo_client` and search Reports for `CAH-8904`. The preliminary PDF shows the reviewed serum
+results and lists the second test as pending. The final PDF includes both tests. The practice
+can still open the preliminary version and see which report replaced it.
+
+| Feature | How it works |
+| --- | --- |
+| Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
+
+### Client portal and dashboards
+
+When a practice checks the portal, it can see which submissions are still at the laboratory.
+On the lab side, a supervisor can compare monthly rejection rates and follow a
+[dashboard](workflows.md#the-dashboard) link to the records behind the figures.
+
+| Feature | How it works |
+| --- | --- |
 | Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
 | Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
 | Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
-| Audit and access records | An attributed, append-only change history with request identifiers. Access records of what a person opened. Sign-offs that keep exactly what was signed, with a checksum |
-| Platform | Page help on every page, announcements, What's new and the changelog. Attachments are inspected and given a checksum. Scheduled jobs run by one command, with an email outbox that retries. A synthetic demonstration with a reset |
-| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or start them on GitHub. Security checks run weekly and on relevant changes. |
+| Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
+| Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
+| Administrator dashboard | Check when scheduled jobs last ran successfully, see failed and pending email notices, and open the current announcements. |
 
-## Why this order
+### Client access and audit records
 
-The demonstration already follows an accession through specimen receipt and testing to independent
-review and a versioned report in the client portal. An amendment will let the laboratory correct
-a released result while keeping the original report available.
+If a practice has two clinics, the lab can limit a portal user's access to one. That person sees
+[reports for submissions from that clinic](workflows.md#what-a-portal-account-sees).
+The lab can set a date for access to end.
 
-The dashboards by role come straight after result entry, because every person who signs in lands on
-the dashboard. After that, an item that records a new kind of work adds its figures to the
-dashboards of the roles that act on it. The portal home, laboratory indicators, and pathologist and
-billing dashboards follow the items whose work they count.
-
-Later widens the journey in the order the research found laboratories need it:
-
-- Shared ordering and specimen work: panels, add-ons and derived specimens.
-- Result kinds: titres, calculated values, critical results, microbiology, pathology and necropsy.
-- Bench work: runs, controls and instrument files.
-- Groups of animals and pooled specimens, referral, billing, delivery to more than the submitter,
-  and intake from clients. "Submission requests from the portal" completes the first version.
-- Regulatory and programme work: reportable conditions, official tests, staff authorization,
-  retention and custody.
-- Interfaces: the export outbox first, then the interfaces that wait for a partner.
+| Feature | How it works |
+| --- | --- |
+| Client portal | Each portal account belongs to one organization. The lab grants access to all its sites or only selected ones. Portal accounts have no staff roles. |
+| Accounts and sign-in | The lab creates staff and portal accounts and sets sign-in and session rules. Staff can link an existing account to the lab's OpenID Connect provider. The system supports authenticator apps, recovery codes, sign-in history, session lists and deactivation records. |
+| Roles and capabilities | The server checks staff roles for each action. Separate permissions, such as review and release, can go to a person or group. Personal grants can expire. |
+| Audit and access records | The change history records who did what and keeps earlier entries. Access records show what someone opened. Sign-offs preserve the signed content and its checksum. |
+| Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
+| Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
+| Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
+| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
 
@@ -141,11 +136,10 @@ Later widens the journey in the order the research found laboratories need it:
 
 ### Monthly laboratory indicators
 
-- **Delivers:** a Laboratory indicators page for Laboratory supervisors and Administrators, opened
-  from the supervisor dashboard, with the figures a laboratory brings to management review. Each
-  indicator is a table with a column for each of the last twelve whole months (the laboratory's
-  calendar months in its time zone) and one for the current month to date, with a line drawn from
-  the table. Every number opens the records behind it.
+- **Delivers:** Supervisors and administrators could check how often each section finished orders
+  on time and open the records behind any figure. A Laboratory indicators page on the supervisor
+  dashboard would show a table and line chart for each measure, with the last 12 full months and
+  the current month to date in the lab's time zone.
 - **Indicators:** Workload: accessions received, specimens decided and orders reviewed, by section
   where an order has one. Receipt outcomes, as the supervisor dashboard defines them; the dashboard
   then shows only the current month's rejected and deviation shares, each a link to this page.
@@ -175,10 +169,10 @@ Later widens the journey in the order the research found laboratories need it:
 
 ### Add-on tests after receipt
 
-- **Delivers:** a test added to an accepted specimen after receipt. The record shows who asked, how
-  (telephone, email, portal message) and when, and the staff member who checked that enough specimen
-  is left. An add-on on an accession whose final report is released reopens it, and the next version
-  is a final report that names the version it replaces.
+- **Delivers:** If a practice asks for another test on an accepted specimen, staff would record
+  who requested it, when and by which channel (phone, email or portal message). The record would
+  identify who checked that enough specimen remained. A request after final release would reopen
+  the accession. The new final report would name the version it replaces.
 - **Basis:** AAVLD Requirements, version 2018-07, §5.10.10 (a new report references the one it
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
@@ -345,10 +339,10 @@ Later widens the journey in the order the research found laboratories need it:
 
 ### Many animals on one accession
 
-- **Delivers:** many animals added to an accession at once from rows pasted or uploaded as CSV
-  (identifier or tube number, and optionally name, sex, age), all of one species, with one specimen
-  each and the same tests ordered for all. A preview names the refused rows, then the import is
-  committed. Results are entered down a column, and the report prints one row per animal.
+- **Delivers:** For a submission covering many animals of one species, staff could paste or upload
+  a CSV with one identifier or tube number per animal and optional name, sex and age. A preview
+  would identify rows to correct before import. Each animal would have one specimen and the same
+  tests. Staff could enter results down a column and print one row per animal on the report.
 - **Depends on:** Order tests on specimens.
 - **Port from:** OpenBGA Environmental LIMS `dataimport/importing.py` (a preview run inside a
   rolled-back transaction, then all rows or none).
@@ -356,9 +350,9 @@ Later widens the journey in the order the research found laboratories need it:
 
 ### Pooled specimens
 
-- **Delivers:** a pooled specimen made from specimens of several animals of one accession, up to the
-  pool size the test allows. A result is entered on the pool, and the report lists each pool with its
-  members.
+- **Delivers:** Staff could record which animals contributed to each pool on an accession, up to
+  the test's pool size limit. The result would belong to the pool. The report would list each
+  pool and its members.
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
@@ -475,11 +469,10 @@ Later widens the journey in the order the research found laboratories need it:
 
 ### Submission requests from the portal
 
-- **Delivers:** a submission request entered by a portal account, with its animals, specimens and
-  tests from the catalog offered for their species, and its history. A printable requisition carries a
-  QR code. Client services receives a request, which opens an accession from it with the values
-  checked and changed where the specimens differ. A request is a client's statement of intent and
-  never records receipt.
+- **Delivers:** A practice could list the animals and specimens, select tests offered for each
+  species and print a requisition with a QR code. The portal would keep the request history.
+  Receipt would still be a separate step. Client services would compare the shipment with the
+  request and correct any differences when opening the accession.
 - **Dashboard:** adds Requests waiting for receipt (submitted requests not yet received into an
   accession, with the oldest submission) to the Client services dashboard, and Requests not yet
   received (the same, for the requests the account may see) to the portal home. Each opens its list of
@@ -654,7 +647,8 @@ Later widens the journey in the order the research found laboratories need it:
 
 ## Exploring
 
-Not ready to build. Each waits for evidence that laboratories want it.
+The project needs input from labs on automatic result verification and orders from practice
+software. None of these ideas is scheduled.
 
 - Automatic verification of results inside limits the laboratory sets.
 - Reflex rules that order a test from a result.
@@ -673,15 +667,69 @@ Not ready to build. Each waits for evidence that laboratories want it.
 
 | Left out | Why |
 | --- | --- |
-| Practice management, appointments and medical records of a clinic | Practice software does this; the LIMS receives what a practice submits |
-| In-clinic analyzer software | Other products' work |
-| Surveillance and herd databases of animal health authorities | They belong to the authorities; the LIMS exports to them |
-| Payments, ledgers, statements and collections | They belong in the laboratory's accounting system; the LIMS exports invoices |
+| Practice management, appointments and medical records of a clinic | The LIMS tracks submissions to the lab. The clinic keeps its appointment book and medical records in its practice system. |
+| In-clinic analyzer software | The LIMS does not operate clinic analyzers. |
+| Surveillance and herd databases of animal health authorities | The authorities maintain these databases. Sending selected results is [planned](#nahln-results-message) and depends on a partner laboratory. |
+| Payments, ledgers, statements and collections | These stay in the lab's accounting system. An [invoice export](#accounting-export-of-issued-invoices) is planned. |
 | Document control, training records, internal audits and corrective action | OpenBGA Lab Ops keeps quality records for a laboratory |
 | Studies under Good Laboratory Practice and controlled-substance records | Different records with their own rules; not asked for by evidence |
 | AI features | Not asked for by evidence, and they add a data processor |
 | Several laboratories in one installation | One laboratory per installation |
 | Hosting, backups, network controls and physical safeguards | They belong to whoever deploys. See [operations](operations.md) |
+
+## Why this order
+
+The lab can already release reports to the submitting practice. A planned amendment would let
+staff correct a released result while preserving the original report. The plan covers this
+before adding more ways to send reports.
+
+Each new dashboard count follows the work it measures. For example, a monthly count of amended
+reports depends on the ability to issue an amendment. New workflows add counts to the dashboards
+of the people responsible for them.
+
+Later work includes more result types, instrument files, groups of animals and pooled specimens.
+Referral and billing precede requests from the client portal, which complete the first version.
+The plan then covers official testing, staff authorization, retention and custody. Interfaces
+depend on an export queue and, where specified, a partner laboratory.
+
+Roadmap priorities reviewed 2026-12-08.
+
+## What the planned work claims
+
+OpenBGA Veterinary LIMS records staff actions and blocks steps taken out of order. Today's
+features and planned work do not make a laboratory accredited, compliant, certified, approved or
+validated. Each citation identifies a clause that a particular record supports.
+
+The laboratory keeps animal records. Protect the people involved by collecting only the contact
+details the work requires. Keep those details out of email notices, logs and audit records. The
+repository, demo, tests and screenshots use invented records.
+
+Reference intervals, breakpoints, reportable-disease lists, retention periods, turnaround targets
+and prices are the laboratory's settings. The product ships none as a default, and the
+demonstration's values are marked as such. A proposal, or a rule not yet in force, is named as such.
+
+## How work is taken from this list
+
+Each item describes one task. "Basis" identifies the relevant rule or standard.
+[Sources](#sources) lists the texts and review dates. Read the cited text again before building,
+especially where the project has relied on excerpts or a secondary source.
+
+An item is ready when everything under "Depends on" is built and it has no "Skip until" line.
+
+- Take the first ready item in Next, then in Later. Never take an Exploring item.
+- Skip items marked "Skip until" while they need a decision, input from a laboratory, a licence,
+  new spending or access.
+- Where an [open decision](#open-decisions) has a default, build to the default.
+
+Before moving an item to Built, check it in the public demo with synthetic records on a phone and
+a desktop, in both themes. Verify that the server checks permissions for every step and records
+each change in the audit trail. Include tests, a browser journey, page help, a changelog entry
+and demonstration records.
+
+"Leaves out" sets the boundaries of the item. Where an item names another project's code, read it
+at the specified Git revision. Reuse the mechanism and keep the vocabulary and rules specific to
+veterinary laboratories. When an item ships, move it to the appropriate section of Built and
+update [product scope](product.md) and [workflows](workflows.md) in the same change.
 
 ## Open decisions
 
