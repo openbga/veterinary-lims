@@ -72,3 +72,41 @@ def test_lost_membership_wins_against_a_waiting_notification(match, sup, details
     )
     assert isinstance(error, PermissionDenied)
     assert not Notification.objects.exists()
+
+
+def test_cancellation_precedes_a_waiting_notification_and_prevents_more_writes(
+    cs, accession, sup, match, details
+):
+    from django.db import IntegrityError, transaction
+
+    from accessions.services import cancel_accession
+    from results.reviews import database_time
+
+    accession.refresh_from_db()
+    cancelled, error = race(
+        lambda: cancel_accession(
+            actor=cs,
+            accession_id=accession.pk,
+            expected_revision=accession.revision,
+            reason="Duplicate record",
+        ),
+        lambda: document(
+            actor=sup, action="record", match_id=match.pk, expected_entry=0, **details
+        ),
+    )
+    assert cancelled.is_cancelled and isinstance(error, ValidationError)
+    assert "changed" in str(error)
+    with pytest.raises(IntegrityError, match="active accession"), transaction.atomic():
+        Notification.objects.create(
+            match=match, recorded_by=sup, recorded_at=database_time(), action="record", **details
+        )
+    with pytest.raises(IntegrityError, match="active accession"), transaction.atomic():
+        Match.objects.create(
+            rule=match.rule,
+            code=match.code,
+            review=match.review,
+            result_revision=match.result_revision,
+            due_at=match.due_at,
+        )
+    assert not Notification.objects.exists()
+    assert not AuditEvent.objects.filter(object_type="conditions.notification").exists()

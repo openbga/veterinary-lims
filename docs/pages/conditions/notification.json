@@ -80,7 +80,7 @@
         },
         {
           "label": "Cancel",
-          "description": "If someone has changed the record, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
+          "description": "Cancellation of the accession makes the match read-only. If the record changes while the form is open, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
         }
       ]
     },
@@ -100,6 +100,7 @@
     "conditions/models.py",
     "conditions/services.py",
     "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
     "conditions/templates/conditions/form.html"
   ]
 }

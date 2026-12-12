@@ -10,4 +10,4 @@ Supervisors and administrators can check matches against the laboratory’s list
 
 ## Technical notes
 
-Apply the conditions migration and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. The migration refuses reversal while records or their audit history exist. No messages are sent.
+Apply the conditions migrations and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. Both migrations refuse reversal while records or their history exist. A cancelled accession keeps read-only matches. Demonstration specimens can match only in a sealed demonstration. Recording a notification sends no message.

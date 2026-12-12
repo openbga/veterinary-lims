@@ -4,6 +4,7 @@ from django.db.models import Exists, F, OuterRef, Q, Value
 from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.utils import timezone
 
+from accessions.models import Status
 from accessions.order_models import OrderStatus
 from catalog.models import ChoiceValue, Component
 from core.forms import ActiveFilter, SearchFilter
@@ -47,7 +48,8 @@ def matches(actor):
     ).annotate(
         as_of=Value(timezone.now()),
         has_notification=Exists(recorded),
-        is_current=Q(
+        is_current=~Q(review__order__accession__status=Status.CANCELLED)
+        & Q(
             review__order__status=OrderStatus.REVIEWED,
             result_revision__number=F("result_revision__result__revision"),
         ),

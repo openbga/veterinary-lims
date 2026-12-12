@@ -362,3 +362,93 @@ def test_choice_alternatives_and_an_unavailable_line(
     assert b"Unavailable test line" in client.get(added.url).content
     assert not client.get(url("component-list"), {"q": "HW"}).context["page_obj"].paginator.count
     assert client.post(path, {**data, "choices": options}).context["form"].non_field_errors()
+
+
+@pytest.mark.parametrize("role", ["supervisor", "admin"])
+def test_cancelled_accession_leaves_the_queue_and_keeps_only_readable_history(
+    role,
+    client,
+    make_user,
+    match,
+    cs,
+    accession,
+    details,
+    monkeypatch,
+    policy,
+    order,
+    complete_order_of,
+    reviewer,
+    receive,
+    rex,
+    add,
+    tech,
+):
+    from accessions.order_models import OrderStatus
+    from accessions.services import cancel_accession
+    from accessions.tests.order_fixtures import place
+    from conditions.models import Match
+    from results.tests.conftest import review
+
+    actor = make_user("reader", role)
+    client.force_login(actor)
+    other = receive(animals=[rex])
+    specimen = add(accession_id=other.pk, subject=other.subjects.get().pk, decision="accepted")
+    second = place(tech, specimen, order.test)[0]
+    policy(code="SECOND")
+    accepted = review(reviewer, complete_order_of(second)).review
+    kept = Match.objects.get(review=accepted, code=match.code)
+    recorded = Match.objects.get(review=accepted, code="SECOND")
+    entry = document(
+        actor=actor, action="record", match_id=recorded.pk, expected_entry=0, **details
+    )
+    monkeypatch.setattr(timezone, "now", lambda: kept.due_at + timedelta(seconds=1))
+
+    def figures(waiting, oldest):
+        response = client.get(reverse("dashboard"))
+        figure = next(
+            row for row in response.context["figures"] if row["key"] == "conditions.pending"
+        )
+        (overdue,) = figure["parts"]
+        assert not figure["failed"]
+        assert figure["oldest_at"] == oldest
+        for item in (figure, overdue):
+            assert item["count"] == len(waiting)
+            listing = client.get(item["url"])
+            assert set(listing.context["page_obj"]) == waiting
+            assert [part["count"] for part in listing.context["count_chips"]] == [len(waiting)] * 2
+
+    def cancel(target):
+        target.refresh_from_db()
+        cancelled = cancel_accession(
+            actor=cs,
+            accession_id=target.pk,
+            expected_revision=target.revision,
+            reason="Duplicate submission",
+        )
+        assert cancelled.is_cancelled
+
+    figures({match, kept}, match.review.reviewed_at)
+    cancel(accession)
+    order.refresh_from_db()
+    assert order.status == OrderStatus.REVIEWED
+    figures({kept}, accepted.reviewed_at)
+    cancel(other)
+    figures(set(), None)
+    assert not MATCHES.filtered(actor, {"status": "recorded"}).exists()
+    assert set(MATCHES.filtered(actor, {"status": "earlier"})) == {match, kept, recorded}
+    for row, action in ((match, "record"), (recorded, "correct"), (recorded, "withdraw")):
+        path = url(f"notification-{action}", row.pk)
+        assert client.get(path).status_code == 404
+        data = {
+            "expected_entry": entry.pk if row == recorded else 0,
+            **({} if action == "withdraw" else {**details, "notified_at": "2001-02-03T11:14"}),
+            **({} if action == "record" else {"reason": "Record changed"}),
+        }
+        refused = client.post(path, data)
+        assert refused.status_code == 200 and refused.context["form"].non_field_errors()
+        detail = client.get(url("match-detail", row.pk))
+        assert detail.status_code == 200 and b"read-only" in detail.content
+        assert path.encode() not in detail.content
+        if row == recorded:
+            assert entry.person.encode() in detail.content
+    assert Notification.objects.get() == entry

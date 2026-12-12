@@ -43,7 +43,7 @@
         },
         {
           "label": "Status",
-          "description": "All matches includes current and earlier reviews. Pending includes current matches without a notification. Overdue narrows Pending to those strictly past target. Recorded has a current entry. Earlier review shows history outside the current queue."
+          "description": "All matches includes current and earlier reviews. Pending includes current matches without a notification. Overdue narrows Pending to those strictly past target. Recorded has a current entry. Earlier review shows history outside the current queue, including cancelled accessions."
         },
         {
           "label": "Pending and Overdue",
@@ -55,7 +55,7 @@
         },
         {
           "label": "Empty list",
-          "description": "Only accepted reviews can create matches. Check the published list if no matches appear. For an empty search clear filters or change the query."
+          "description": "Only accepted reviews can create matches. Specimens marked as demonstrations can match only in the sealed demonstration. Check the published list if no matches appear. For an empty search clear filters or change the query."
         }
       ]
     },
@@ -111,6 +111,7 @@
     "conditions/models.py",
     "conditions/services.py",
     "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
     "conditions/templates/conditions/match_list.html",
     "core/lists.py",
     "core/grids.py",

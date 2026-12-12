@@ -3,8 +3,8 @@
 The account gate precedes all other locks. Publication holds the catalog rows in catalog order
 then takes the exclusive policy lock. An acceptance takes it shared after its order locks and
 before dating the review. Neither path needs a lock taken earlier by the other. READ COMMITTED
-gives the next statement the preceding writer's committed state. A notification holds the order
-and then the match, so a changed result or another entry on the same match is seen or waits.
+gives the next statement the preceding writer's committed state. A notification holds the accession,
+order and match in turn, so a cancellation, a changed result or another entry is seen or waits.
 """
 
 import json
@@ -16,10 +16,13 @@ from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
+from accessions.models import Accession
 from accessions.order_models import OrderedTest, OrderStatus
 from accounts.acting import holding
 from catalog.models import ChoiceList, ChoiceValue, Component, ResultKind, Test, Unit, code_format
+from core import demo
 from core.audit import record_event
+from core.models import Lab
 from jobs.locks import share_lock
 from results.models import Review
 from results.reviews import database_time
@@ -281,6 +284,12 @@ def record_matches(review):
     """Internal to results.reviews, under the review's account, order and policy locks."""
     if not connection.in_atomic_block or not isinstance(review, Review) or not review.is_accepted:
         raise RuntimeError("A match is recorded only during acceptance.")
+    # The specimen marker is immutable and was read under the review's locks. It also
+    # covers manual acceptance of examples after an unsealed seed has finished.
+    if review.order.specimen.is_demonstration:
+        lab = Lab.objects.filter(pk=1).first()
+        if lab is None or not demo.is_sealed(lab):
+            return
     with connection.cursor() as cursor:
         cursor.execute(
             """
@@ -330,17 +339,21 @@ def document(*, actor, match_id, expected_entry, action, reason="", **details):
     with holding(actor) as current:
         require_manager(current)
         _require_read_committed()
-        ids = Match.objects.filter(pk=match_id).values_list("review__order_id", flat=True)
-        share_lock(OrderedTest, ids)
+        accession_id, order_id = Match.objects.values_list(
+            "review__order__accession_id", "review__order_id"
+        ).get(pk=match_id)
+        share_lock(Accession, [accession_id])
+        share_lock(OrderedTest, [order_id])
         match = (
             Match.objects.select_for_update(of=("self",))
-            .select_related("review__order", "result_revision__result")
+            .select_related("review__order__accession", "result_revision__result")
             .get(pk=match_id)
         )
         last = match.entries.filter(successor__isnull=True).first()
         require_manager(current)
         if (
-            match.review.order.status != OrderStatus.REVIEWED
+            match.review.order.accession.is_cancelled
+            or match.review.order.status != OrderStatus.REVIEWED
             or match.result_revision.result.revision != match.result_revision.number
             or expected_entry != (last.pk if last else 0)
             or (action == Action.RECORD) != (last is None or last.action == Action.WITHDRAW)

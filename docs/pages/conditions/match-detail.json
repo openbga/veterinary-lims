@@ -39,7 +39,7 @@
       "items": [
         {
           "label": "Status",
-          "description": "Pending means there is no current notification. Overdue is the portion strictly past target. Recorded means an entry is in effect. An earlier review is read-only when the order is no longer reviewed or the result revision has changed."
+          "description": "Pending means there is no current notification. Overdue is the portion strictly past target. Recorded means an entry is in effect. An earlier review is read-only when the accession is cancelled, the order is no longer reviewed or the result revision has changed."
         },
         {
           "label": "Target time",
@@ -108,6 +108,7 @@
     "conditions/models.py",
     "conditions/services.py",
     "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
     "conditions/templates/conditions/match_detail.html",
     "conditions/templates/conditions/_entry.html",
     "results/display.py"

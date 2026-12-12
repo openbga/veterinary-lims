@@ -322,7 +322,7 @@
       "items": [
         {
           "label": "Matches without a notification",
-          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count."
+          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count. Cancelled accessions stay in history and leave both counts."
         },
         {
           "label": "Overdue",

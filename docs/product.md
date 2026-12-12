@@ -294,6 +294,8 @@ The laboratory supplies its own list. Supervisors and administrators publish eac
 a local code, list version, source, category, authority and target time. Each condition refers to
 one test line and exact values. Acceptance of an independent review records a match for each
 applicable condition. A return records none. A changed policy applies only to future reviews.
+Specimens marked as demonstrations can match only in the sealed demonstration.
+Cancelling an accession takes its matches out of the queue and preserves their history.
 
 Only these two roles can read the matches and document a notification already made. The record
 names the authority, person reached, person who notified them, channel, time, case class and

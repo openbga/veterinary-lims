@@ -1128,7 +1128,8 @@ and complete set of equality alternatives. Each published revision keeps the uni
 under lock, even if the symbol changes independently of the test. The target is measured in
 elapsed minutes from software review, independently of the working calendar. No list, authority or
 deadline is installed. The demonstration creates examples only around its own synthetic review
-in a sealed demonstration database.
+in a sealed demonstration database. Only there can a specimen marked as a demonstration
+create matches, including on a later manual review.
 
 At READ COMMITTED, publication holds the acting account and catalog rows in catalog order, then
 takes a transaction advisory lock exclusively. `results.reviews` lets installed apps hold their
@@ -1146,15 +1147,18 @@ revision keeps the first match for that code and its original clock. Another res
 gets its own matches. While a result no longer has that reviewed revision, its earlier matches
 stay readable outside the active queue. Policy changes never rewrite or close an earlier match.
 
-The notification service holds the actor, order and match before checking the latest entry.
+The notification service holds the actor, accession, order and match before checking the
+latest entry. Cancellation removes matches from the active queues and keeps their history
+read-only. Migration `conditions.0002` checks the accession under lock before either insert.
 A correction retains the previous entry and a reason. Withdrawal removes the current record from
 the count of recorded notifications, preserving the history. PostgreSQL enforces a single
 successor, immutable rows, complete publications and the links between these facts. Audit payloads
 carry record identifiers only. Opening a match records access to it and any notification history
 shown. The correction form also records access to the notification it displays. These notes omit
 contact details. No notification goes to the outbox or a released report. Apply migrations and
-update all review writers before publishing the first condition. Reversal is refused while any
-of these records, audit events or access records exist.
+update all review writers before publishing the first condition. Migration `conditions.0002`
+leaves prior records unchanged. Both migrations refuse reversal while any of these records,
+audit events or access records exist, so neither cancellation guard is dropped.
 
 ## Reports
 

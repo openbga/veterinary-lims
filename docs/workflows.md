@@ -550,6 +550,9 @@ action to take and which channel to use. Saving an entry sends nothing.
    if the record does not belong here. Give the reason. Withdrawal restores the pending match
    with its original review time. Both actions leave all prior entries in history.
 
+When an accession is cancelled, its matches become read-only under **Earlier review**.
+A specimen marked as a demonstration can match only in the sealed demonstration.
+
 ## Release a report
 
 A holder of **Can review and release results** releases an accession's report once at least one
