@@ -319,12 +319,14 @@ def _summary(section):
     if not names:
         opening = next((block[1] for block in section.blocks if block[0] == "p"), "")
         return f"<p>{escape(SENTENCE_END.split(plain(opening))[0])}</p>" if opening else ""
+    # The built headings are the index to the workflows available now.
+    limit = len(names) if section.slug == "built" and section.items else BOARD_LIMIT
     rows = [
         f'<li><a href="#{slug}">{escape(name)}</a></li>' if slug else f"<li>{escape(name)}</li>"
-        for name, slug in names[:BOARD_LIMIT]
+        for name, slug in names[:limit]
     ]
-    if len(names) > BOARD_LIMIT:
-        remaining = len(names) - BOARD_LIMIT
+    if len(names) > limit:
+        remaining = len(names) - limit
         rows.append(f'<li class="more"><a href="#{section.slug}">and {remaining} more</a></li>')
     return "<ul>\n" + "\n".join(rows) + "\n</ul>"
 
