@@ -58,11 +58,12 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
   <p class="vr-muted small">Species, breed, sex and age as they were on receipt; the age is at collection.</p>
   {% list_results items=animals empty_title="No animals" empty_body="An accession is received with its animals." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Animal</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Identifiers</th></tr></thead>
+      <thead><tr><th scope="col">Animal</th>{% if bulk_rows %}<th scope="col">Reference at receipt</th>{% endif %}<th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Identifiers</th></tr></thead>
       <tbody>
         {% for subject in animals %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.number }}</a>{% if subject.animal.name %} {{ subject.animal.name }}{% endif %}</th>
+          {% if bulk_rows %}<td>{{ subject.bulk_row.label }}<div class="vr-muted small">Original specimen {{ subject.bulk_row.specimen.display_code }}</div></td>{% endif %}
           <td>{{ subject.species.common_name }}</td>
           <td>{% if subject.breed %}{{ subject.breed.name }}{% elif subject.breed_text %}{{ subject.breed_text }} <span class="vr-muted">(as written)</span>{% else %}—{% endif %}</td>
           <td>{{ subject.get_sex_display }}</td>

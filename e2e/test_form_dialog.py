@@ -296,6 +296,8 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from test_bulk_animals import example_column
+
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, AnimalGroup, Species
@@ -385,6 +387,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "accessions:bulk-receive": reverse(
+            "accessions:bulk-receive", query={"submitter": client.pk}
+        ),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
@@ -409,6 +414,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
+        "results:bulk-entry": example_column(client, species),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),

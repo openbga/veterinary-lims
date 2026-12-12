@@ -26,6 +26,7 @@ the affected results onto the report.
 | Animals and their identifiers | Find an animal by name, laboratory number (such as `AN-000123`), microchip, ear tag or the client's identifier. Staff confirm duplicates within an organization. The animal's record keeps its species, breed, sex, age or birth date, markings and owner details. Numbers are never reused, even after deactivation. |
 | Herds, flocks, pens and tanks as subjects | [Record a group](workflows.md#record-a-group) at a client’s premises with a permanent number, kind, species and production class. At receipt, choose one group and record the numbers in the group, affected and dead. Blank means unknown. Each accession keeps its own copy of the group and premises details. Specimens and results belong to the group, which the report names alongside its counts. |
 | Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
+| Many animals on one accession | [Preview a list of up to 100 animals](workflows.md#receive-many-animals) of one species, pasted or uploaded as CSV. Check each identifier or tube number before receiving one accepted specimen per animal and the same tests for all. Staff enter results by column and read a row per animal on the report. |
 | Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
 | Specimens, condition on receipt and rejection | Record the animal or group, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
 | Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal or group name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
@@ -326,17 +327,6 @@ The lab can set a date for access to end.
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Many animals on one accession
-
-- **Delivers:** For a submission covering many animals of one species, staff could paste or upload
-  a CSV with one identifier or tube number per animal and optional name, sex and age. A preview
-  would identify rows to correct before import. Each animal would have one specimen and the same
-  tests. Staff could enter results down a column and print one row per animal on the report.
-- **Depends on:** Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `dataimport/importing.py` (a preview run inside a
-  rolled-back transaction, then all rows or none).
-- **Leaves out:** animals of several species in one upload.
 
 ### Pooled specimens
 

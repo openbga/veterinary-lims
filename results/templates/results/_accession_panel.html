@@ -7,6 +7,16 @@ reading): result_orders.
 {% endcomment %}
 {% panel title="Results" heading_id="results-heading" count=result_orders|length table=True class="mb-3" %}
   <p class="vr-muted small">Results are entered on each order by technologists, pathologists and supervisors. Flags compare a number with the reference interval for the animal or group on the collection day.</p>
+  {% if entry_columns %}
+  <div>
+    <p>Enter results by column</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% for test, line in entry_columns %}
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'results:bulk-entry' test.accession_id test.test_revision_id line.component_id %}">{{ test.test_code }} · {{ line.name }} ({{ line.code }})<span class="visually-hidden">, revision {{ test.test_revision.number }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
   {% list_results items=result_orders empty_title="No orders yet" empty_body="Order tests on an accepted specimen; their results are entered here." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="results-heading">
       <thead><tr><th scope="col">Test</th><th scope="col">Specimen</th><th scope="col">Lines entered</th><th scope="col">Flags</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>

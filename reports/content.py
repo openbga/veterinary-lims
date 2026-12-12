@@ -33,6 +33,7 @@ import hashlib
 import json
 from typing import NamedTuple
 
+from accessions.bulk_models import references_at_receipt
 from accessions.days import laboratory_zone
 from accessions.models import Accession
 from accessions.order_models import OrderStatus
@@ -51,6 +52,7 @@ from .models import Kind, ReportedState
 # and the pages draw each version by its own.
 FORMAT = 1
 GROUP_FORMAT = 2  # Only copies with a group need the additional facts and specimen link.
+BULK_FORMAT = 3  # Many-animal receipts keep the submitted reference and original specimen.
 DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
 
 
@@ -284,8 +286,14 @@ def read_accession(accession_id):
 
     subjects = list(accession_subjects(accession))
     animals, groups = _subjects(subjects)
+    layout = GROUP_FORMAT if groups else FORMAT
+    if references := references_at_receipt(accession.pk):
+        layout = BULK_FORMAT
+        for animal in animals:
+            if animal["place"] in references:
+                animal["receipt"] = references[animal["place"]]
     content = {
-        "format": GROUP_FORMAT if groups else FORMAT,
+        "format": layout,
         "laboratory": _laboratory(),
         "accession": {
             "number": accession.number,

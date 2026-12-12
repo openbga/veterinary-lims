@@ -7,6 +7,7 @@ from django.urls import reverse
 from accessions.order_models import OrderStatus
 
 from . import display
+from .bulk import available_columns
 from .permissions import ENTRY_ROLES
 from .selectors import accession_results, order_results
 
@@ -28,7 +29,8 @@ def accession_panel(accession, roles):
     result, its flags, and whether the reader may enter them."""
     enters = bool(roles["user_roles"].intersection(ENTRY_ROLES)) and not accession.is_cancelled
     orders = []
-    for order, lines in accession_results(accession):
+    readings = accession_results(accession)
+    for order, lines in readings:
         if order.status == OrderStatus.CANCELLED:
             continue
         orders.append(
@@ -41,7 +43,10 @@ def accession_panel(accession, roles):
                 **_summary(lines),
             }
         )
-    return {"result_orders": orders}
+    return {
+        "result_orders": orders,
+        "entry_columns": available_columns(accession, readings) if enters and orders else [],
+    }
 
 
 def order_panel(order, roles):

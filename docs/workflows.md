@@ -292,6 +292,37 @@ reason; the licence number and the owner's name are recorded as changed, never s
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
 
+## Receive many animals
+
+For one species, one accepted specimen per animal and the same tests on every specimen,
+choose **Receive many animals** after selecting the organizations on **Receive accession**.
+For separate decisions, deviations or different tests, use the ordinary receipt.
+
+1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
+   tests and confirm **Accepted for every specimen**.
+2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
+   Include column names and up to 100 animals, with a maximum of 128 KiB. For example
+
+   ```csv
+   identifier,tube,name,sex,age
+   AN-000123,,,,
+   ,003,Hazel,female,2 years
+   ```
+
+   An identifier must match one active animal of the submitter or owner. A tube creates a
+   new animal under the owner, or the submitter if no owner is named. Its reference belongs
+   to this accession alone. Name, sex and age at collection are optional. For an existing
+   animal they must agree with the register.
+3. Select **Preview rows**. Check matches and correct refused lines in **Animal rows**.
+   Preview again after changes. Within 15 minutes select **Receive accession** to save the
+   entire list. If any row fails, nothing is received.
+4. In **Results**, staff who enter results can choose a line under **Enter results by column**.
+   Match each completed reading to the reference and specimen. Enter new values down the
+   column and choose **Save results**. Blanks stay empty. A refused cell prevents every save
+   in that column until corrected.
+5. Complete each order and obtain independent review as usual. **Results by animal** on the
+   report keeps the receipt order and references. Later or reassigned specimens appear separately.
+
 ## Code maps to external terminologies
 
 Laboratory supervisors and Administrators keep **Code maps** under **Reference data**; every staff
@@ -737,7 +768,6 @@ Built: see [Release a report](#release-a-report).
 | --- | --- |
 | Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
-| Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |

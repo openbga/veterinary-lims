@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from accessions.bulk_models import has_bulk_register
 from accounts import kept
 from accounts.models import User
 from accounts.roles import require_staff
@@ -225,6 +226,7 @@ def _entry(event, names, marked=()):
     before, after = event.before or {}, event.after or {}
     title = {
         "accession.received": "Accession received",
+        "accession.animals_imported": "Animal rows received",
         "accession.corrected": "Details corrected",
         "accession.cancelled": "Accession cancelled",
         "accession.status_followed": "Status followed its orders",  # the order tests item
@@ -258,6 +260,8 @@ def _entry(event, names, marked=()):
         if after.get("ages_moved_by_days"):
             days = after["ages_moved_by_days"]
             detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
+    elif event.action == "accession.animals_imported":
+        detail = f"{after['rows']} animal rows and {len(after['orders'])} test orders."
     elif event.action == "accession.received":
         parts = []
         if after.get("animals"):
@@ -365,7 +369,9 @@ def accession_detail(request, pk):
         accession = get_object_or_404(
             with_parties(Accession.objects.select_related("cancelled_by", "created_by")), pk=pk
         )
-        subjects = list(accession_subjects(accession))
+        registered = has_bulk_register()
+        chosen = accession_subjects(accession)
+        subjects = list(chosen.select_related("bulk_row__specimen") if registered else chosen)
         context = {
             "page_title": accession.number,
             "list_url": reverse(
@@ -375,6 +381,7 @@ def accession_detail(request, pk):
             "subjects": subjects,
             "animals": [subject for subject in subjects if not subject.is_group],
             "group": next((subject for subject in subjects if subject.is_group), None),
+            "bulk_rows": registered and any(hasattr(subject, "bulk_row") for subject in subjects),
             "premises": collection_premises(accession, subjects=subjects),
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
@@ -545,6 +552,9 @@ def accession_receive(request):
             "owner": owner,
             "action": action,
             "can_add_row": formset.total_form_count() < MAX_NEW_ANIMALS,
+            "bulk_url": reverse("accessions:bulk-receive", query=query)
+            if has_bulk_register()
+            else None,
             "start_url": f"{reverse('accessions:receive')}?{urlencode(query)}&change=1",
             "restart_url": reverse("accessions:receive"),
             "holders": holders,

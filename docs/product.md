@@ -391,7 +391,7 @@ Each requirement below is built by exactly one roadmap item.
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Record a group](workflows.md#record-a-group) |
-| 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
+| 32 | Many animals on one accession | [Receive many animals](workflows.md#receive-many-animals) ([built](roadmap.md#built)) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
 | 34 | Referral to another laboratory | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | 35 | Price lists and charge lines | [Price lists and charges on accessions](roadmap.md#price-lists-and-charges-on-accessions) |

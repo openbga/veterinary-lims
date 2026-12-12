@@ -32,6 +32,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Receive many animals on one accession (2026-12-12, Accessions)
+
+  Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+
+  <details><summary>Technical notes</summary>
+
+  Run the accessions 0053 migration before use. It adds permanent links between receipt rows, animals and specimens. It leaves released copies unchanged. Reversal is refused once accession records or their history exist.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

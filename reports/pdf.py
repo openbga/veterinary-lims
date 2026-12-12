@@ -50,6 +50,7 @@ from reportlab.platypus import (
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 
+from .bulk import by_animal
 from .display import (
     KIND_TITLES,
     NUMBERS_DEMO,
@@ -385,10 +386,21 @@ def _story(content, release, styles, width):
             )
         )
 
-    story.append(Paragraph("Results", styles["h2"]))
+    animal_rows, details = by_animal(content)
+    if animal_rows:
+        story.append(Paragraph("Results by animal", styles["h2"]))
+        story.append(
+            _table(
+                [("Reference", "Animal", "Original specimen", "Results and review"), *animal_rows],
+                [w * width for w in (0.15, 0.18, 0.17, 0.50)],
+                styles,
+            )
+        )
+    if not animal_rows or any(s["tests"] for s in details):
+        story.append(Paragraph("Results", styles["h2"]))
     if not any(specimen["tests"] for specimen in content["specimens"]):
         story.append(Paragraph("No tests were ordered.", styles["body"]))
-    for specimen in content["specimens"]:
+    for specimen in details:
         if not specimen["tests"]:
             continue
         animal = specimen_subject(subjects, specimen)

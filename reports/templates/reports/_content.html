@@ -92,9 +92,19 @@ marked.
 </section>
 {% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-results-heading">
-  <h2 class="h6" id="{{ id_prefix }}-results-heading">Results</h2>
+  <h2 class="h6" id="{{ id_prefix }}-results-heading">{% if report.animal_rows %}Results by animal{% else %}Results{% endif %}</h2>
+  {% if report.animal_rows %}
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-results-heading">
+    <thead><tr><th scope="col">Reference</th><th scope="col">Animal</th><th scope="col">Original specimen</th><th scope="col">Results and review</th></tr></thead>
+    <tbody>
+      {% for reference, animal, specimen, results in report.animal_rows %}
+        <tr><th scope="row">{{ reference }}</th><td>{{ animal }}</td><td>{{ specimen }}</td><td>{{ results|linebreaksbr }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
   {% if not report.has_tests %}<p class="vr-muted mb-0">No tests were ordered.</p>{% endif %}
-  {% for specimen in report.specimens %}{% if specimen.tests %}
+  {% for specimen in report.detail_specimens %}{% if specimen.tests %}
   <h3 class="h6 mt-3">Specimen <span class="vr-id">{{ specimen.code }}</span> <span class="vr-muted">· {{ specimen.type }} · {{ specimen.animal_name }}{% if specimen.derived %} · {{ specimen.derived }} of {{ specimen.parent }}{% endif %}</span></h3>
   {% if specimen.received_deviation %}<p class="mb-2">{{ specimen.received_deviation|linebreaksbr }}</p>{% endif %}
   {% for test in specimen.tests %}

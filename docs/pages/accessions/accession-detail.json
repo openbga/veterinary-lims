@@ -182,6 +182,10 @@
         {
           "label": "Identifiers",
           "description": "The animal's active identifiers now, each with its scheme and value, one per line, or a dash. Unlike the other columns these are read from the animal's current record."
+        },
+        {
+          "label": "Reference at receipt",
+          "description": "For a list received together, each row keeps its original animal identifier or tube number and specimen code. A tube number belongs only to this accession."
         }
       ]
     },
@@ -289,6 +293,10 @@
         {
           "label": "Enter results",
           "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        },
+        {
+          "label": "Enter results by column",
+          "description": "On an accession received from a list, choose the test and line to enter new results for the original specimens. Only staff who may enter results see links for lines with empty cells on open orders."
         }
       ]
     },
@@ -323,6 +331,10 @@
         {
           "label": "History",
           "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receipt lists each animal and any group with its original counts. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+        },
+        {
+          "label": "Animal rows received",
+          "description": "Records who received the list and when. The Animals section shows its references in the submitted order."
         }
       ]
     },
@@ -363,6 +375,8 @@
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
     "reports/templates/reports/_accession_panel.html",
-    "accessions/templates/accessions/_group_facts.html"
+    "accessions/templates/accessions/_group_facts.html",
+    "accessions/bulk.py",
+    "results/bulk.py"
   ]
 }

@@ -460,5 +460,6 @@ class Subject(GroupSubjectFields):
 
 # Specimens and the laboratory's rejection reasons (the specimens item), and the tests ordered on
 # them (the order tests item).
+from .bulk_models import BulkReceipt, BulkRow  # noqa: E402, F401
 from .order_models import OrderedTest  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

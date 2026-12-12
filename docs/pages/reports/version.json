@@ -66,6 +66,12 @@
       ]
     },
     {
+      "title": "Results by animal",
+      "paragraphs": [
+        "For animals received together from a list, each row shows the original reference and specimen with the animal’s results. Pending tests have no values. The report lists later specimens and any reassigned specimens separately with their current animal."
+      ]
+    },
+    {
       "title": "Actions",
       "items": [
         {
@@ -86,6 +92,7 @@
     "reports/selectors.py",
     "reports/services.py",
     "reports/templates/reports/version.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/bulk.py"
   ]
 }

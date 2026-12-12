@@ -25,6 +25,7 @@ from .order_fixtures import place
 pytest_plugins = ["accessions.tests.order_fixtures"]
 
 WAIT = 15
+BULK_TABLES = {"accessions_bulkreceipt", "accessions_bulkrow"}
 BEFORE_ORDERS = ("accessions", "0004_specimen_database_rules")
 WITHOUT_RULES = ("accessions", "0005_ordered_tests")
 ORDER_RELEASE = ("accessions", "0006_ordered_test_database_rules")
@@ -146,14 +147,16 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0052_group_subjects"
-    assert applied()[-2] == "0051_specimen_decided_at_index"
+    assert applied()[-1] == leaf() == "0053_many_animals"
+    assert applied()[-3:-1] == ["0051_specimen_decided_at_index", "0052_group_subjects"]
+    assert BULK_TABLES <= tables()
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
 
     migrate([WITHOUT_RULES])  # through 0006: the order table stays, its rules go
     assert applied()[-1] == WITHOUT_RULES[1]
+    assert BULK_TABLES.isdisjoint(tables())
     assert "accessions_orderedtest" in tables()
     assert not ({*RULES, SPECIMEN_RULE} & triggers())
     assert not ({*RULES, SPECIMEN_RULE} & functions())
@@ -166,6 +169,7 @@ def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(r
 
     migrate()
     assert applied()[-1] == leaf()
+    assert BULK_TABLES <= tables()
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert {*RULES, SPECIMEN_RULE} <= functions()
@@ -239,6 +243,7 @@ def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_ORDERS])
     assert applied()[-1] == WITHOUT_RULES[1]
+    assert BULK_TABLES.isdisjoint(tables())
     assert "accessions_orderedtest" in tables() and OrderedTest.objects.count() == 1
 
 

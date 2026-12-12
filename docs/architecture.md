@@ -720,9 +720,20 @@ from that reading. The database verifies that copy and keeps it fixed. Three nul
 and reason. The service and database both check each count against a known group size.
 
 A report with a group uses format 2. It adds a list of groups, records counts as decimal strings
-or null and refers to the group on a specimen by its place on the accession. Animal-only reports
+or null and refers to the group on a specimen by its place on the accession. Ordinary animal reports
 keep format 1. Both pages and PDFs read the released copy, including the group’s original
 premises details, independently of the current register.
+
+A list received together has an immutable link between each reference, subject and original
+specimen. Tube numbers stay local to the accession. Preview runs the receipt, specimen and
+ordering services inside a transaction that rolls back. Receipt checks the signed preview
+against the same input and current records under lock, then commits every row and its audit
+events together. A unique receipt nonce prevents concurrent reuse. Entering a column uses
+normal result entry for each order in one transaction. Completion and review remain per order.
+
+Reports for those lists use format 3. Each animal carries its receipt reference and original
+specimen code. The table groups results only while that specimen belongs to that animal.
+Later and reassigned specimens retain their separate detail. Released copies are never rebuilt.
 
 Each individual animal subject points at the animal
 and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or

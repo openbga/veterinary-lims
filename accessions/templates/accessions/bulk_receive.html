@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One receipt for many animals. The preview is a rolled-back trial with row-specific refusals.
+Only an error-free trial offers receipt. Uploaded text stays editable in the same form.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form action=action cancel_url=cancel_url submit_label=submit_label multipart=True keep=keep %}
+  {% if preview %}
+  <fieldset class="vr-form-section">
+    <legend>Preview</legend>
+    {% if preview.refused %}
+      {% notice tone="warning" label="Check the rows" %}{{ preview.refused }} of {{ preview.rows|length }} refused. Nothing was saved. Edit Animal rows below, then preview again.{% endnotice %}
+    {% else %}
+      {% notice tone="info" label="Ready for receipt" %}All {{ preview.rows|length }} rows passed. Check each match before receiving. If you change anything, preview again.{% endnotice %}
+    {% endif %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Animal row preview">
+      <thead><tr><th scope="col">Line</th><th scope="col">Reference</th><th scope="col">Animal</th><th scope="col">Name</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        {% for row in preview.rows %}
+        <tr>
+          <th scope="row">{{ row.line }}</th>
+          <td>{% if row.is_tube %}Tube {% endif %}{{ row.reference|default:"—" }}</td>
+          <td>{% if row.animal %}{{ row.animal.number }}{% elif row.is_tube %}New animal{% else %}—{% endif %}</td>
+          <td>{{ row.name|default:"—" }}</td>
+          <td>{{ row.sex_label|default:"Unknown" }}</td>
+          <td>{{ row.age|default:"Not known" }}</td>
+          <td><div>{% if row.errors %}{% status label="Refused" tone="danger" plain=True %}{% for error in row.errors %}<div>{{ error }}</div>{% endfor %}{% else %}{% status label="Ready" tone="success" plain=True %}{% endif %}</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </fieldset>
+  {% endif %}
+  <fieldset class="vr-form-section">
+    <legend>Organizations</legend>
+    <dl class="vr-facts">
+      {% fact label="Submitting organization" value=submitter.name %}
+      {% fact label="Owner or producer organization" value=owner.name empty="None named" %}
+    </dl>
+    <p>Each tube adds a new animal under <strong>{{ owner.name|default:submitter.name }}</strong>. Its tube number belongs only to this accession. Use <a href="{{ ordinary }}">Receive accession</a> for individual decisions or a group.</p>
+    <p>Choose the columns you need. Keep separators for blank cells, as in this example.</p>
+    <pre>identifier,tube,name,sex,age
+AN-000125,,,,
+,003,Hazel,female,2 years</pre>
+  </fieldset>
+  {% include "includes/grouped_fields.html" with form=form only %}
+  {% fill actions %}{% if form.preview_token %}<button class="btn btn-outline-secondary" type="submit" name="recheck" value="1">Preview again</button>{% endif %}{% endfill %}
+{% endform_page %}
+{% endblock %}

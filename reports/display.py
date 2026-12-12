@@ -4,6 +4,7 @@ The PDF (reports.pdf) prints the same copy with the same wording of times."""
 
 import datetime
 
+from .bulk import by_animal
 from .models import Kind
 
 KIND_TITLES = {Kind.PRELIMINARY: "Preliminary report", Kind.FINAL: "Final report"}
@@ -119,10 +120,13 @@ def shown(content):
             }
         )
     accession = content["accession"]
+    animal_rows, details = by_animal({**content, "specimens": specimens})
     return {
         **content,
         "accession": {**accession, "received": moment(accession["received_at"])},
         "specimens": specimens,
+        "animal_rows": animal_rows,
+        "detail_specimens": details,
         "rejected": [s for s in specimens if s["decision"] == "rejected"],
         "deviations": [s for s in specimens if s["statement"]],
         "pending": tests_in(content, "pending"),

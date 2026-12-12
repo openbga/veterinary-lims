@@ -765,6 +765,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        ("accessions", "0053_many_animals"),
         ("accessions", "0052_group_subjects"),
         ("animals", "0006_animal_groups"),
         ("animals", "0005_species_and_breed_keep_their_ids"),
@@ -801,7 +802,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     assert _tables() == set()
     executor = _executor()
     executor.migrate(executor.loader.graph.leaf_nodes())
-    assert "accessions_subject" in _tables()
+    assert {"accessions_subject", "accessions_bulkreceipt", "accessions_bulkrow"} <= _tables()
 
 
 @pytest.mark.django_db(transaction=True)

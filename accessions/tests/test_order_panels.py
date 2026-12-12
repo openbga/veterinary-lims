@@ -1095,13 +1095,14 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
     # The app's own guard, as for 0030: a way down never leaves the app part-applied.
     order_from(cs, specimen, screen)
     before = applied()
-    # Ruled (26): the release reports item's 0050 follows them, and its guard refuses first.
-    assert before[-5:] == [
+    # The latest accession migration must refuse first, keeping both panel migrations.
+    assert before[-6:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_group_subjects",
+        "0053_many_animals",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1145,12 +1146,13 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-5:] == [
+    assert applied()[-6:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_group_subjects",
+        "0053_many_animals",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.
