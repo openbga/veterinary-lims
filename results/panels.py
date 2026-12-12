@@ -7,6 +7,7 @@ from django.urls import reverse
 from accessions.order_models import OrderStatus
 
 from . import display
+from .case_selectors import can_open
 from .permissions import ENTRY_ROLES
 from .selectors import accession_results, order_results
 
@@ -19,8 +20,19 @@ def _summary(lines):
         for line in lines
         if line.result is not None and line.result.flag
     ]
+    critical = [
+        f"{line.component.code} {display.critical_label(line.result)}"
+        for line in lines
+        if line.result is not None and line.result.critical_flag
+    ]
     demo = any(line.result is not None and line.result.is_demo for line in lines)
-    return {"entered": entered, "total": len(lines), "flagged": flagged, "demo": demo}
+    return {
+        "entered": entered,
+        "total": len(lines),
+        "flagged": flagged,
+        "critical": critical,
+        "demo": demo,
+    }
 
 
 def accession_panel(accession, roles):
@@ -41,24 +53,20 @@ def accession_panel(accession, roles):
                 **_summary(lines),
             }
         )
-    return {"result_orders": orders}
+    return {
+        "result_orders": orders,
+        "call_log_url": reverse("results:call-log", kwargs={"pk": accession.pk}),
+    }
 
 
 def order_panel(order, roles):
     """The order's lines with their values, flags and intervals, and the address of its results
     page."""
     lines = order_results(order)
+    by_id = {line.component.component_id: line for line in lines}
     return {
-        "result_rows": [
-            {
-                "line": line.component,
-                "value": display.value_label(line.result),
-                "flag": display.flag_label(line.result),
-                "limits": display.limits_label(line.result),
-                "note": display.judgement_note(line.result),
-            }
-            for line in lines
-        ],
+        "result_rows": [display.value_row(line, by_id) for line in lines],
+        "case_open": can_open(order) and bool(roles["user_roles"].intersection(ENTRY_ROLES)),
         "results_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_summary(lines),
     }

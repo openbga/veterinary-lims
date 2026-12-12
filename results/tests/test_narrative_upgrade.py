@@ -1,0 +1,92 @@
+"""Upgrade a released order from the preceding schema and refuse a destructive rollback."""
+
+import pytest
+from django.db import IntegrityError, connection
+from django.db.migrations.executor import MigrationExecutor
+
+from accessions.tests.test_order_upgrade import migrate
+from catalog.models import Component, TestRevision
+from core.models import AuditEvent, SignOff
+from reports.models import ReportedOrder, ReportVersion
+from reports.tests.conftest import laboratory, release  # noqa: F401
+from reports.tests.test_upgrade import rows
+from results.models import Result, ResultRevision, Review
+from results.narrative_snippets import save_snippet
+from results.tests.conftest import FULL_PANEL, complete, enter, review
+from results.tests.test_narrative import DRAFT, pathology  # noqa: F401
+from results.tests.titre_migrations import before_titre_results
+
+pytestmark = pytest.mark.django_db(transaction=True)
+BEFORE = ("catalog", "0012_culture_lists")
+
+
+def test_ordinary_releases_retain_every_original_column_without_a_backfilled_signature(
+    order, tech, reviewer, value, accession
+):
+    try:
+        migrate([BEFORE])
+        executor = MigrationExecutor(connection)
+        assert [
+            (step.app_label, step.name, backwards)
+            for step, backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())
+        ] == [
+            ("catalog", "0013_narrative", False),
+            ("results", "0009_narrative", False),
+            ("results", "0010_order_images", False),
+            ("results", "0011_necropsy_cases", False),
+            ("reports", "0007_narrative", False),
+            ("reports", "0008_order_images", False),
+            ("reports", "0009_necropsy_cases", False),
+        ]
+        old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
+        historical = [
+            old.get_model(model._meta.label)
+            for model in (
+                Component,
+                TestRevision,
+                Result,
+                ResultRevision,
+                Review,
+                ReportVersion,
+                ReportedOrder,
+                AuditEvent,
+            )
+        ]
+        with before_titre_results():
+            enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
+            complete(tech, order)
+            review(reviewer, order)
+            release(reviewer, accession)
+        saved = rows(*historical)
+        assert all(saved.values())
+    finally:
+        migrate()
+    assert rows(*historical) == saved
+    assert not SignOff.objects.exists() and not Review.objects.exclude(sign_off=None).exists()
+    for model in (Result, ResultRevision):
+        assert not model.objects.exclude(narrative__isnull=True).exists()
+
+
+@pytest.mark.parametrize(
+    ("stage", "message"),
+    [("catalog", "catalog.0013"), ("snippet", "results.0009"), ("entry", "reports.0007")],
+)
+def test_downgrade_refuses_to_drop_narrative_history(
+    stage,
+    message,
+    pathology,  # noqa: F811
+    tech,
+    pathologist,
+):
+    if stage == "snippet":
+        save_snippet(actor=pathologist, title="Original", text="Reusable wording.")
+    if stage == "entry":
+        enter(tech, pathology, {"NAR": DRAFT})
+    historical = [Component, TestRevision, Result, ResultRevision, AuditEvent]
+    saved = rows(*historical)
+    try:
+        with pytest.raises(IntegrityError, match=message):
+            migrate([BEFORE])
+    finally:
+        migrate()
+    assert rows(*historical) == saved

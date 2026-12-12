@@ -69,6 +69,10 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the specimen type's history. Saving without it is refused with A reason is required."
+        },
+        {
+          "label": "BODY",
+          "description": "Laboratories recording necropsy cases use BODY as the local specimen type code. Choose a clear name. Case orders use the code even after a name change. An ordinary order remains separate unless a result entrant records a case."
         }
       ]
     },
@@ -122,6 +126,8 @@
     "catalog/seed.py",
     "core/constraints.py",
     "catalog/templates/catalog/record_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

@@ -8,19 +8,34 @@ the next version. Context (reports.panels.accession_panel, in
 the page's reading): report_versions, report_release_url.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
-  {% fill actions %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
-  <p class="vr-muted small">A report is released in numbered versions by a holder of Can review and release results: preliminary while a test is not reviewed or a specimen not decided, final once every test is reviewed or cancelled and every specimen accepted or rejected. A released version never changes.</p>
-  {% list_results items=report_versions empty_title="No report released yet" empty_body="Once a test of this accession is reviewed, a preliminary report can be released; the final report once every test is reviewed or cancelled." action_url=report_release_url action_label="Release report" %}
+  {% fill actions %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
+  {% if report_amendment %}
+  {% notice tone="warning" label="Amendment open" %}
+    <p>Opened by {{ report_amendment.opened_by.get_full_name|default:report_amendment.opened_by.username }} on <time datetime="{{ report_amendment.opened_at|date:'c' }}">{{ report_amendment.opened_at|date:"Y-m-d H:i" }}</time> for <span class="vr-id">{{ report_amendment.base.code }}</span>.</p>
+    <p>{{ report_amendment.reason|linebreaksbr }}</p>
+    {% if amendment_orders %}
+      {% if report_amendment.target_count %}<p>Each selected order needs a correction, completion and independent review before release.</p>{% endif %}
+      {% if report_amendment.case_summaries %}<p>Correct each selected case summary and have an independent pathologist sign it before release.</p>{% endif %}
+      <ul class="mb-0">{% for order, codes in amendment_orders %}<li><a href="{% if codes == 'Case summary' %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}"><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></a> · {{ order.get_status_display }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="mb-0">Only report details changed. Check the preview before release.</p>
+    {% endif %}
+  {% endnotice %}
+  {% endif %}
+  <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A pending test, specimen decision, identification or case summary keeps the report preliminary. Each released version stays as it was.</p>
+  {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification or case summary." action_url=report_release_url action_label="Release report" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="reports-heading">
       <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Released by</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
       <tbody>
         {% for version in report_versions %}
         <tr>
           <th scope="row"><a class="vr-row-link" href="{% url 'reports:version' version.pk %}"><span class="vr-id">{{ version.code }}</span></a></th>
-          <td>{{ version.get_kind_display }}</td>
+          <td>{{ version.kind_label }}</td>
           <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_shown }}</time></td>
           <td>{{ version.released_by_name }}</td>
-          <td>{% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %} <span class="vr-muted small">by <span class="vr-id">{{ version.replaced_by }}</span></span>{% endif %}</td>
+          <td><div>
+            {% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %}<div class="vr-muted small">by <span class="vr-id vr-nowrap">{{ version.replaced_by }}</span></div>{% endif %}
+          </div></td>
           <td><a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a></td>
         </tr>
         {% endfor %}

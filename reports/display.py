@@ -65,6 +65,26 @@ def tests_in(content, state):
     ]
 
 
+def pending_summary(content):
+    """Explain the pending facts in this copy, including older copies without finding flags."""
+    reasons = []
+    if tests_in(content, "pending"):
+        reasons.append("At least one test is awaiting review.")
+    if any(s["decision"] == "pending" for s in content["specimens"]):
+        reasons.append("A specimen decision is pending.")
+    if any(
+        line.get("identification_pending")
+        for _, test in tests_in(content, "reviewed")
+        for line in test.get("lines", ())
+    ):
+        reasons.append("A reviewed finding has a pending identification.")
+    if any(
+        "case" in test and not test["case"]["summary"] for _, test in tests_in(content, "reviewed")
+    ):
+        reasons.append("A case summary is awaiting pathologist sign-out.")
+    return " ".join(reasons)
+
+
 def replaces_text(kind, replaced, kinds=None):
     """What a version of `kind` says of the versions it replaces (`replaced`, their codes oldest
     first, and `kinds`, theirs)."""
@@ -96,6 +116,10 @@ def shown(content):
                     **test,
                     "lines": lines,
                     "reviewed": moment(test.get("reviewed_at")),
+                    "summary_signed": moment(
+                        (test.get("case", {}).get("summary") or {}).get("signed_at")
+                    ),
+                    "first_recorded": moment(test.get("case", {}).get("first_recorded_at")),
                     "panel_shown": panel_of(test),
                 }
             )
@@ -110,6 +134,8 @@ def shown(content):
             }
         )
     accession = content["accession"]
+    if amendment := content.get("amendment"):
+        content = {**content, "amendment": {**amendment, "opened": moment(amendment["opened_at"])}}
     return {
         **content,
         "accession": {**accession, "received": moment(accession["received_at"])},
@@ -117,6 +143,7 @@ def shown(content):
         "rejected": [s for s in specimens if s["decision"] == "rejected"],
         "deviations": [s for s in specimens if s["statement"]],
         "pending": tests_in(content, "pending"),
+        "pending_summary": pending_summary(content),
         "counts": {
             state: len(tests_in(content, state)) for state in ("reviewed", "pending", "cancelled")
         },

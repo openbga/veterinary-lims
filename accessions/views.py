@@ -222,6 +222,7 @@ def _entry(event, names, marked=()):
     title = {
         "accession.received": "Accession received",
         "accession.corrected": "Details corrected",
+        "accession.amended": "Report details corrected",
         "accession.cancelled": "Accession cancelled",
         "accession.status_followed": "Status followed its orders",  # the order tests item
     }.get(event.action, event.action)
@@ -249,6 +250,8 @@ def _entry(event, names, marked=()):
         if after.get("ages_moved_by_days"):
             days = after["ages_moved_by_days"]
             detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
+    elif event.action == "accession.amended":
+        detail = "See Reports for the amendment and its reason."
     elif event.action == "accession.received" and after.get("animals"):
         detail = f"Animals: {', '.join(after['animals'])}."
     elif event.action == "accession.status_followed":  # the order tests item

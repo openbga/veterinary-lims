@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form multipart=upload cancel_url=cancel_url submit_label=submit_label destructive=withdraw no_submit=blocked keep=keep keep_id=keep_id %}
+  <fieldset class="vr-form-section">
+    <legend>{{ order.test_name }} on {{ order.specimen.display_code }}</legend>
+    {% if form.stale and not withdraw %}
+      <p class="vr-muted">{% if form.is_bound %}Check the print choice again before saving.{% else %}The order changed while you were away. Compare your earlier draft with the current details. Its first save will ask you to check again.{% endif %}</p>
+    {% endif %}
+    {% if upload %}
+      <p>Original files stay with staff. You can choose up to 12 images across this accession for the report.</p>
+      {% if form.is_bound %}<p class="vr-muted">Choose your file again before saving. The browser cleared it.</p>{% endif %}
+      {{ form.upload.as_field_group }}
+    {% else %}
+      <p class="text-break">{{ revision.file.attachment.original_name }} · {% if revision.withdrawn %}Withdrawn{% elif revision.selected %}Print in report{% else %}Staff only{% endif %}</p>
+      {% if picture %}<div class="col-md-6">{% include "results/_order_picture.html" with picture=picture only %}</div>{% endif %}
+      {% if withdraw %}<p>Only supervisors can download the withdrawn original. Its history and any reports already released stay unchanged.</p>{% endif %}
+    {% endif %}
+    {% if not withdraw %}{{ form.caption.as_field_group }}{{ form.selected.as_field_group }}{% endif %}
+    {% if form.reason %}{{ form.reason.as_field_group }}{% endif %}
+    {{ form.shown }}{{ form.expected_revision }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

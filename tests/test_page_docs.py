@@ -52,6 +52,10 @@ NON_PAGE_ROUTES = {
     "explains it",
     "reports:version-pdf": "PDF download of a released report version; the version's page and "
     "the accession's Reports panel explain it",
+    "reports:version-json": "JSON copy of a released report version, explained on its page",
+    "reports:version-csv": "Results CSV of a released report version, explained on its page",
+    "portal_reports:json": "JSON copy of a released report version, explained on the submission",
+    "portal_reports:csv": "Results CSV of a released report version, explained on the submission",
     "portal_reports:pdf": "PDF download of a released report version in the client portal; the "
     "portal's Reports pages explain it",
 }

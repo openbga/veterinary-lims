@@ -4,8 +4,8 @@
     "portal_reports:accession"
   ],
   "title": "Submission",
-  "purpose": "Read every released report version of one submission and open its PDFs.",
-  "summary": "One submission the laboratory received from your organization: its released report versions, the current one first, each to open as a PDF, and the submission's details.",
+  "purpose": "Find and download every released report version of one submission.",
+  "summary": "One submission the laboratory received from your organization. Find its details and download any released report version as PDF, JSON or CSV.",
   "tasks": [
     {
       "title": "Open the current report",
@@ -18,12 +18,20 @@
       "steps": [
         "Select [[PDF]] on its row. A replaced version is kept as it was released."
       ]
+    },
+    {
+      "title": "Download report data or results",
+      "steps": [
+        "Open [[Actions]] on the version's row.",
+        "Select [[JSON]] for the frozen report data or [[CSV]] for the reviewed result lines."
+      ]
     }
   ],
   "good_to_know": [
-    "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
+    "A preliminary report means a test, specimen decision, identification or case summary was pending at release. Earlier versions remain available.",
+    "An amended report corrects a previous version. Open its PDF or JSON for the reason and what changed. If work remains, the amended report is still preliminary.",
     "A replaced version says which version replaced it. Use the current one.",
-    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
   "sections": [
@@ -36,7 +44,7 @@
         },
         {
           "label": "Kind",
-          "description": "Preliminary or Final."
+          "description": "Preliminary or Final. Amended (preliminary) and Amended (final) identify a correction to an earlier release. Identification pending means the report includes a finding without an identification. Look for a newer version for any later update."
         },
         {
           "label": "Released",
@@ -49,6 +57,26 @@
         {
           "label": "PDF",
           "description": "Opens or downloads the version's PDF, exactly as released."
+        },
+        {
+          "label": "Open report",
+          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report. Open the PDF to see any pictures and captions released with the report."
+        },
+        {
+          "label": "Actions",
+          "description": "Offers the JSON and CSV downloads for this version."
+        },
+        {
+          "label": "JSON",
+          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests. A correction includes the earlier report number, reason and changed items. If the PDF contains pictures, the JSON includes their captions only."
+        },
+        {
+          "label": "CSV",
+          "description": "Downloads one row per reviewed result line and one for each signed case summary for the selected version. A version with no reviewed result lines has only the column headings. Pictures and captions are omitted."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -57,7 +85,7 @@
       "items": [
         {
           "label": "Accession number, Your reference, Submitting site",
-          "description": "As the laboratory recorded them on receipt."
+          "description": "The number and submitting site identify this submission. Once there is a report, the reference, collection and receipt dates and animal details follow the latest release."
         },
         {
           "label": "Collected and Received",
@@ -79,6 +107,13 @@
   "sources": [
     "reports/portal_views.py",
     "reports/selectors.py",
-    "reports/templates/reports/portal/accession.html"
+    "reports/templates/reports/portal/accession.html",
+    "reports/downloads.py",
+    "reports/report_data.py",
+    "reports/tests/test_culture_findings.py",
+    "reports/pdf.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

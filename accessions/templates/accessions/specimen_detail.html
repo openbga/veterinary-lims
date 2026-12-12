@@ -35,7 +35,7 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
     <dl class="vr-facts">
       {% fact label="Specimen identifier" class="vr-id vr-id-wrap" value=specimen.display_code %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
-      {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.animal.label }}</a> <span class="vr-muted">{{ specimen.subject.species.common_name }}</span>{% endfact %}
+      {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.animal_label }}</a> <span class="vr-muted">{{ specimen.subject.species.common_name }}</span>{% endfact %}
       {% fact label="Specimen type" %}<a href="{% url 'catalog:specimen-type-detail' specimen.specimen_type.pk %}">{{ specimen.specimen_type.name }}</a>{% if not specimen.specimen_type.is_active %} <span class="vr-muted">(retired)</span>{% endif %}{% endfact %}
       {% if specimen.parent_id %}
       {% fact label="Kind" value=specimen.get_kind_display %}

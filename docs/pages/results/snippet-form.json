@@ -1,0 +1,41 @@
+{
+  "id": "results-snippet-form",
+  "routes": ["results:snippet-create", "results:snippet-edit", "results:snippet-retire"],
+  "title": "New, edit or retire a snippet",
+  "purpose": "Keep personal wording for narrative results or retire it with a reason.",
+  "summary": "Create a personal snippet, revise the wording or stop offering it at result entry. A change or retirement keeps your earlier wording and the reason.",
+  "tasks": [
+    {"title": "Save a new phrase", "steps": [
+      "Give it a short [[Title]] you will recognize.",
+      "Write the reusable wording in [[Snippet text]].",
+      "Select [[Create snippet]]."
+    ]},
+    {"title": "Update the wording", "steps": [
+      "Edit the [[Title]] or [[Snippet text]].",
+      "Give a [[Reason]] and select [[Save changes]]."
+    ]},
+    {"title": "Retire the phrase", "steps": [
+      "Check the snippet named in the dialog.",
+      "Give a [[Reason]] and select [[Retire snippet]]."
+    ]}
+  ],
+  "good_to_know": [
+    "Avoid case details and personal information in reusable phrases.",
+    "Changing your snippet leaves all text already copied into results as it was.",
+    "A retired snippet stays in your history. You cannot edit it or use it again."
+  ],
+  "sections": [
+    {"title": "Fields", "items": [
+      {"label": "Title", "description": "Required for a new snippet or an edit. Give a single line of up to 80 characters. The title helps you find the phrase. Only the snippet text goes into a draft."},
+      {"label": "Snippet text", "description": "Required for a new snippet or an edit. Enter up to 2,000 characters. Internal line breaks are kept. Spaces at the beginning and end are removed."},
+      {"label": "Reason", "description": "Required only when editing or retiring a snippet. Enter up to 2,000 characters. The reason stays in your personal snippet history."}
+    ]},
+    {"title": "Actions", "items": [
+      {"label": "Create snippet", "description": "Save the first version to your account. Pathologists and administrators can keep snippets. Each has access only to their own."},
+      {"label": "Save changes", "description": "Change the title, wording or both. Saving unchanged text and title is refused. If another edit was saved while the page was open, open the current version and check it again."},
+      {"label": "Retire snippet", "description": "Confirm retirement of the named snippet. Only the reason is editable. The snippet disappears from result entry after retirement and cannot be restored."},
+      {"label": "Cancel", "description": "Leave without saving changes. Return to the list for a new snippet or to the existing snippet for an edit or retirement."}
+    ]}
+  ],
+  "sources": ["results/urls.py", "results/narrative_views.py", "results/narrative_forms.py", "results/narrative_snippets.py", "results/narrative.py", "results/templates/results/snippet_form.html", "templates/core/record_form.html"]
+}

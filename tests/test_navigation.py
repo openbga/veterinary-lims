@@ -76,9 +76,13 @@ NON_PAGE_ROUTES = {
     "account-sso-callback",
     # Attachments: a binary download
     "attachments:download",
-    # Reports: a released version's PDF
+    # Reports: downloads of a released version
     "reports:version-pdf",
+    "reports:version-json",
+    "reports:version-csv",
     "portal_reports:pdf",
+    "portal_reports:json",
+    "portal_reports:csv",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The
@@ -224,6 +228,7 @@ COMMON_MENU = {
     "worklists",
     "turnaround",
     "result-entry",
+    "critical-results",
     "species",
     "sections",
     "specimen-types",
@@ -242,7 +247,7 @@ COMMON_MENU = {
 ROLE_MENUS = {
     "supervisor": COMMON_MENU | {"label-size"},
     "technologist": COMMON_MENU,
-    "pathologist": COMMON_MENU,
+    "pathologist": COMMON_MENU | {"my-snippets"},
     "client_services": COMMON_MENU,
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.

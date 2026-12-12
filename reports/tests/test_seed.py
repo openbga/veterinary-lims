@@ -69,7 +69,19 @@ def test_the_seed_gives_the_farm_a_preliminary_report_from_its_premises(monkeypa
     run_seed(monkeypatch)
     farm = Accession.objects.get(client_reference="DF-0912")
     assert (farm.submitter.account_number, farm.submitter_site.code) == ("EXDAIRY", "NORTH")
-    (version,) = ReportVersion.objects.filter(accession=farm)
+    version, amended = ReportVersion.objects.filter(accession=farm).order_by("number")
+    assert amended.code == f"{farm.number}-R2" and amended.kind == Kind.PRELIMINARY
+    assert amended.amendment.base_id == version.pk
+    assert amended.amendment.opened_by.username == "demo_supervisor"
+    target = amended.amendment.targets.get()
+    assert target.original.result.component.code == "BVDV-NOTE"
+    assert target.original.result.revisions.count() == 2
+    assert target.reported.review_id != amended.reported_orders.get(state="reviewed").review_id
+    assert json.loads(version.content)["accession"]["client_reference"] == "DF-0921"
+    assert json.loads(amended.content)["accession"]["client_reference"] == "DF-0912"
+    assert json.loads(amended.release)["replaces"] == [version.code]
+    assert "Demonstration note checked" in amended.content
+    assert "Demonstration note checked" not in version.content
     assert (version.code, version.kind) == (f"{farm.number}-R1", Kind.PRELIMINARY)
     states = dict(
         ReportedOrder.objects.filter(version=version).values_list("order__test__code", "state")
@@ -108,3 +120,43 @@ def test_an_example_the_configuration_refuses_is_left_out_whole(monkeypatch):
     assert "Left out 2 example reports" in out  # both use the fecal flotation
     assert not ReportVersion.objects.exists()
     assert not Accession.objects.filter(client_reference="CAH-8904").exists()
+
+
+def test_manual_release_of_a_demo_specimen_stays_quiet_in_a_lab_without_a_seal(
+    monkeypatch, settings, django_capture_on_commit_callbacks, mailoutbox
+):
+    from accounts.models import User
+    from accounts.setup import setup_lab
+    from core import demo
+    from core.management.commands.seed_demo import DEMO_LAB_NAME
+    from core.models import Lab
+    from jobs.models import Notice, NoticeStatus, NotSentReason
+    from reports import notices
+    from reports.tests.conftest import release
+
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.PUBLIC_URL = "https://lab.example.invalid"
+    setup_lab(
+        lab_name=DEMO_LAB_NAME,
+        username="owner",
+        email="owner@example.invalid",
+        password=PASSWORD,
+    )
+    with django_capture_on_commit_callbacks(execute=True):
+        run_seed(monkeypatch)
+    assert not demo.is_sealed(Lab.objects.get())
+    assert notices.mail_enabled()  # Ordinary releases remain enabled on this installation.
+    assert not mailoutbox
+    first = Accession.objects.get(client_reference="CAH-8821")
+    assert first.specimens.filter(is_demonstration=True).exists()
+    with django_capture_on_commit_callbacks(execute=True):
+        version = release(User.objects.get(username="demo_pathologist"), first).version
+    rows = Notice.objects.filter(topic=notices.TOPIC, object_id=version.pk)
+    assert rows.exists()
+    assert all(
+        row.status == NoticeStatus.NOT_SENT
+        and row.not_sent_reason == NotSentReason.MAIL_OFF
+        and row.attempts == 0
+        for row in rows
+    )
+    assert not mailoutbox

@@ -630,6 +630,14 @@
     document.querySelectorAll("[data-formset-add]").forEach(initFormsetButton);
   });
 
+  // A download leaves the page open. Return keyboard focus to the menu's toggle on selection.
+  document.addEventListener("hidden.bs.dropdown", function (event) {
+    var click = event.clickEvent;
+    if (click && click.detail === 0 && click.target.closest(".dropdown-item[download]")) {
+      event.target.focus({preventScroll: true});
+    }
+  });
+
   // Print actions remain declarative so a strict script policy can stay enabled.
   document.addEventListener("click", function (event) {
     if (event.target.closest("[data-vr-print]")) {
