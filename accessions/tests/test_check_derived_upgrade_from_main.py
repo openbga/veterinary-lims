@@ -108,8 +108,10 @@ def table_counts():
 
 def historical_reports_schema(accessions, catalog):
     """Restore the actual pre-review, pre-reports app leaves before an archived seed."""
+    migrate([("indicators", None)])
     targets = (
         ("reports", None),
+        ("turnaround", "0001_initial"),
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("jobs", "0001_initial"),
@@ -121,8 +123,11 @@ def historical_reports_schema(accessions, catalog):
     loader = MigrationExecutor(connection).loader
     earlier = set(loader.applied_migrations)
     assert set(targets[1:]) <= earlier
-    assert not any(app == "reports" for app, _ in earlier)
+    assert not any(app in ("reports", "indicators") for app, _ in earlier)
+    assert ("turnaround", "0002_dated_demonstration") not in earlier
     with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regprocedure('turnaround_date_fresh_example()')")
+        assert cursor.fetchone() == (None,)
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
         assert "amended_name" not in {c.name for c in columns}
         notices = connection.introspection.get_table_description(cursor, "jobs_notice")
@@ -136,6 +141,8 @@ def counts_after_reviews(before, historical):
     added = {
         "results_ordercompletion": orders.objects.filter(status="complete").count(),
         "results_review": 0,
+        "indicators_monthlyrevision": 0,
+        "indicators_member": 0,
         "reports_reportversion": 0,
         "reports_reportedorder": 0,
         "reports_reportnoticeroute": 0,

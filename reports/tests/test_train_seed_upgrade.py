@@ -24,11 +24,14 @@ from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD,
 from accounts.models import User
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
+from indicators.models import Member, MonthlyRevision
+from jobs.actor import system_account_id
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
 from reports.tests.test_upgrade import rows
 from results.models import OrderCompletion, Result, ResultRevision, Review
 from results.tests.conftest import complete, enter, grant_review, review
+from turnaround.models import Completion
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -38,6 +41,10 @@ BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 BASE_JOBS = ("jobs", "0001_initial")
+BASE_TURNAROUND = ("turnaround", "0001_initial")
+TURNAROUND_LEAF = ("turnaround", "0002_dated_demonstration")
+NO_INDICATORS = ("indicators", None)
+INDICATORS_LEAF = ("indicators", "0001_monthly_indicators")
 NOTICE_JOBS = ("jobs", "0002_report_notices")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
@@ -104,8 +111,15 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    targets = (BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_JOBS, BASE_CATALOG)
-    for target in (NO_REPORTS, *targets):
+    targets = (
+        BASE_RESULTS,
+        BASE_ACCOUNTS,
+        BASE_ACCESSIONS,
+        BASE_JOBS,
+        BASE_CATALOG,
+        BASE_TURNAROUND,
+    )
+    for target in (NO_INDICATORS, NO_REPORTS, *targets):
         _migrate(target)
     assert set(targets) <= _applied()
     assert (
@@ -117,6 +131,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             REPORT_RULES,
             NOTICES,
             NOTICE_JOBS,
+            TURNAROUND_LEAF,
+            INDICATORS_LEAF,
             DASHBOARD,
             ACCESSIONS_LEAF,
             REPORTS_LEAF,
@@ -142,6 +158,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             Subject,
             Specimen,
             OrderedTest,
+            Completion,
             Result,
             ResultRevision,
             AuditEvent,
@@ -153,7 +170,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES, TURNAROUND_LEAF, INDICATORS_LEAF):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
         leaf = {ACCESSIONS: ACCESSIONS_LEAF, REPORT_RULES: REPORTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
@@ -161,6 +178,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert {DASHBOARD, NOTICES, NOTICE_JOBS} <= _applied()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.exists()
     assert not Review.objects.exists()
@@ -178,6 +197,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         )
     _seed()
     assert rows(*before) == saved and not ReportVersion.objects.exists()
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
 
     accession = Accession.objects.get(client_reference="CAH-8821")
     reviewer = grant_review(User.objects.get(username="demo_pathologist"))

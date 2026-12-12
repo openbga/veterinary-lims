@@ -55,7 +55,10 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
         migrate(ZERO)
         with monkeypatch.context() as before_reports:
             before_reports.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
+                seeding,
+                "SEED_APPS",
+                # The two dated indicator examples also require released reports.
+                tuple(app for app in seeding.SEED_APPS if app not in ("reports", "indicators")),
             )
             call_command("seed_demo", verbosity=0, stdout=io.StringIO())
         earlier = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, Review)
