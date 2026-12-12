@@ -58,7 +58,7 @@
         },
         {
           "label": "Animal, species, sex, breed",
-          "description": "As the accession copied them at receipt, not as the animal's record reads today."
+          "description": "As recorded on this accession, including any corrections made through an amendment. The animal’s separate record can differ."
         },
         {
           "label": "Age at collection",
@@ -79,7 +79,7 @@
         },
         {
           "label": "Result",
-          "description": "The saved value or the reason the line was not done. A number shows its saved reference interval or why none applied. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows its formula, rounding rule, decimal places and the exact inputs with their revision numbers. Waiting for identifies a missing input. If the calculation cannot give a number, the line shows Not done and the reason."
+          "description": "The saved value or the reason the line was not done. A number shows its saved reference interval or why none applied. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows its formula, rounding rule, decimal places and the exact inputs with their revision numbers. Waiting for identifies a missing input. If the calculation cannot give a number, the line shows Not done and the reason."
         },
         {
           "label": "Low, High",
@@ -104,7 +104,7 @@
         },
         {
           "label": "In progress",
-          "description": "Some results are entered; the accession is in progress too. A returned order is in progress again."
+          "description": "Results have been entered or the order was returned or reopened. A released report stays available while its correction is in progress."
         },
         {
           "label": "Complete",
@@ -123,6 +123,10 @@
     {
       "title": "Notices",
       "items": [
+        {
+          "label": "Selected results on this order",
+          "description": "Shows the earlier report number and the reason for amendment. Only the listed lines may change. After correction the order requires another completion and independent review."
+        },
         {
           "label": "Reviewed",
           "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
@@ -146,11 +150,11 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason."
+          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason. The comment stays locked during an amendment."
         },
         {
           "label": "Mark complete",
-          "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+          "description": "Shown when the order is in progress and every line has a value or a reason it was not done. An order reopened for amendment also needs a correction to a selected result or a new assessment based on corrected details."
         },
         {
           "label": "Review results",
@@ -194,6 +198,8 @@
     "results/tests/test_calculations.py",
     "results/call_views.py",
     "results/call_selectors.py",
-    "results/calls.py"
+    "results/calls.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html"
   ]
 }

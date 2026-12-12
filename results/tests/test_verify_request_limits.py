@@ -62,6 +62,7 @@ def test_only_named_results_routes_get_a_record_budget(settings, parser_budgets,
         "results:enter",
         "results:record-call",
         "results:correct-call",
+        "reports:amend",
     }
     body, observed = parser_budgets
     client = Client(enforce_csrf_checks=True)

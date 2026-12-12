@@ -8,6 +8,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Amend a released report (2026-12-12, Accessions)
+
+  Supervisors can reopen selected results or correct report details. Clients can read the amendment and download every earlier version.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before starting the updated application. The accessions and
+  reports migrations add the Amended status, accession-specific names, amendment history and
+  PostgreSQL checks on reopening, correction and release. The amendment includes calculations
+  that use a selected input. A corrected species requires a fresh assessment of affected titres.
+  Amended JSON uses `vl.report-data/2` for the earlier report number, reason and changed items.
+  Earlier JSON files, results CSV columns and released PDFs stay unchanged.
+  Keep these migrations once there are amendments. A rollback of the accessions migration requires
+  an empty accessions app and no accession history.
+
+  </details>
+
 - **Added:** Calculate results from two inputs (2026-12-12, Tests)
 
   Supervisors can set a formula and rounding rule. Saving either input recalculates the result
@@ -21,6 +38,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   No formulas ship with a new laboratory. Fresh and reset demonstrations include an invented
   ratio under **DEMO-CALC**.
+
+  </details>
+
+- **Added:** Get an email when reports are ready (2026-12-12, Reports)
+
+  Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
+
+  <details><summary>Technical notes</summary>
+
+  Stop the old scheduler before upgrading. Run `python manage.py migrate`, update the web service
+  and restart scheduled jobs on the same release. Old workers cannot handle report notices.
+  Stop the scheduler again before rolling back and keep the schema and existing notices.
+  The migrations add report notice routes and account preferences and allow a contact without
+  an account to receive a notice. Existing releases generate no email. Review contact responsibilities
+  and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
+  origin. Portal accounts start with report emails on and can turn them off in Preferences.
+  The demonstration keeps report emails off.
 
   </details>
 
@@ -743,6 +777,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

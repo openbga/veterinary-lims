@@ -31,8 +31,10 @@
     {
       "title": "Change a saved value",
       "steps": [
+        "For an amendment, check the report number and reason under [[Selected results on this order]]. Change only the listed lines. The other lines and the comment stay locked.",
         "Type the new value over the saved one.",
-        "Write why in [[Reason for changing saved values]] and select [[Save results]]."
+        "Write why in [[Reason for changing saved values]] and select [[Save results]].",
+        "Check all selected results, mark the order complete and leave it for independent review."
       ]
     },
     {
@@ -53,6 +55,10 @@
     {
       "title": "Fields",
       "items": [
+        {
+          "label": "Selected results on this order",
+          "description": "For an open amendment, the earlier report number, reason and line codes identify which results may be corrected. The selection includes dependent calculations. Change their inputs to update them. A real correction is required on the order before completion. Reverting to all the original values does not count."
+        },
         {
           "label": "Qualifier",
           "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed. One space may follow it; a tab, a line break or a second space is refused."
@@ -87,7 +93,7 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "Opens the comment's own page."
+          "description": "Opens the comment's own page. Unavailable on an order reopened for amendment."
         },
         {
           "label": "Reason for changing saved values",
@@ -140,7 +146,7 @@
     {
       "title": "Interpreting titres",
       "paragraphs": [
-        "The order keeps the laboratory's cutoffs as they were when ordered. The species is the one copied at receipt. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
+        "The order keeps the laboratory's cutoffs as they were when ordered. A correction to the species on this accession requires a new assessment of the titre. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
         "For a value with < or >, the result gives an interpretation only when the qualifier makes the outcome certain. If it could span outcomes, or the order has no cutoffs for that species, the saved result explains why there is no interpretation. Later catalog changes leave this order unchanged."
       ]
     },
@@ -164,6 +170,8 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/templates/results/_value.html",
-    "results/tests/test_calculations.py"
+    "results/tests/test_calculations.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html"
   ]
 }

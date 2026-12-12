@@ -29,6 +29,13 @@
       "steps": [
         "Select [[Cancel]]. Nothing is saved."
       ]
+    },
+    {
+      "title": "Review an amended result",
+      "steps": [
+        "Check [[Selected results on this order]] for the earlier report, reason and line codes. Read the result history and any corrected animal details.",
+        "Review the whole order. If you entered or changed a result, including a new assessment after correcting details, leave the review to someone else."
+      ]
     }
   ],
   "good_to_know": [
@@ -43,16 +50,20 @@
       "title": "Page content",
       "items": [
         {
+          "label": "Selected results on this order",
+          "description": "An earlier acceptance stays in the history. The current correction needs its own decision. If you return the order, only selected lines can be corrected."
+        },
+        {
           "label": "Returned before",
           "description": "Shown when the latest earlier review returned the order: who, when and the reason."
         },
         {
           "label": "Animal and specimen",
-          "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
+          "description": "The animal details and collection date on this accession, including any corrections, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -140,6 +151,8 @@
     "results/calculations.py",
     "results/services.py",
     "results/tests/test_calculations.py",
-    "results/intervals.py"
+    "results/intervals.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html"
   ]
 }

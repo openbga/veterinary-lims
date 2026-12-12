@@ -15,8 +15,9 @@ report version exists:
 
 - the dairy farm's own submission from its NORTH premises, received three days before the seed
   runs: a cow's serum and feces accepted, a BVDV PCR (reviewed) and a fecal flotation (still to
-  do), with the preliminary report R1. The farm's portal account, narrowed to NORTH, sees it as a
-  new report and as work at the laboratory with a preliminary report.
+  do). The supervisor corrects the farm's reference and reopens a note reported in R1. The
+  technologist changes just that note. An independent review and amended preliminary report R2
+  follow. The farm's portal account, narrowed to NORTH, can read both versions.
 
 The practice's first accession is left as the earlier seeds leave it: its chemistry profile is
 reviewed and no version reports it, so the Accessions list's filter Reviewed, not yet released
@@ -50,6 +51,7 @@ from results.models import Review
 from results.reviews import ReviewClaim, received_of, review_order
 from results.services import complete_order, save_results
 
+from .amendments import open_amendment, proposal
 from .content import content_sha256, read_accession
 from .models import ReportVersion
 from .services import ReleaseClaim, release_report
@@ -122,7 +124,7 @@ def _order(desk, specimen, code):
     return order
 
 
-def _finish(order, values, entrant, reviewer):
+def _finish(order, values, entrant, reviewer, *, reason=""):
     """Enter `values` on `order` as demonstration values, mark it complete and accept it."""
     order = OrderedTest.objects.select_related("test_revision").get(pk=order.pk)
     try:
@@ -135,6 +137,7 @@ def _finish(order, values, entrant, reviewer):
         expected_revision=order.revision,
         lines=lines,
         shown=shown,
+        reason=reason,
         demo=True,
     )
     complete_order(
@@ -213,7 +216,7 @@ def _dairy(ctx, accounts):
         actor=accounts[DESK],
         submitter_id=client.pk,
         submitter_site=site,
-        client_reference="DF-0912",
+        client_reference="DF-0921",
         purpose="diagnostic",
         collected_on=laboratory_date(received),
         received_at=received,
@@ -227,6 +230,25 @@ def _dairy(ctx, accounts):
     _order(accounts[DESK], feces, "FEC-FLOT")  # still to do: the report is preliminary
     _finish(pcr, BVDV, accounts[ENTRANT], accounts[PATHOLOGIST])
     _release(accounts[PATHOLOGIST], accession)  # R1, preliminary
+    page = proposal(accession.pk)
+    note = pcr.results.get(component__code="BVDV-NOTE")
+    open_amendment(
+        actor=accounts[SUPERVISOR],
+        accession_id=accession.pk,
+        shown=page.claim,
+        reason="The farm confirmed typing errors in its reference and the note.",
+        results=[note.pk],
+        details={"client_reference": "DF-0912"},
+    )
+    _finish(
+        pcr,
+        {"BVDV-NOTE": ("Demonstration note checked against the signed submission.", None)},
+        accounts[ENTRANT],
+        accounts[PATHOLOGIST],
+        reason="Corrected the note against the signed submission.",
+    )
+    _release(accounts[PATHOLOGIST], accession)  # R2, amended and still preliminary
+    accession.refresh_from_db()
     return accession
 
 

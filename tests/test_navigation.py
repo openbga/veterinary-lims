@@ -76,9 +76,13 @@ NON_PAGE_ROUTES = {
     "account-sso-callback",
     # Attachments: a binary download
     "attachments:download",
-    # Reports: a released version's PDF
+    # Reports: downloads of a released version
     "reports:version-pdf",
+    "reports:version-json",
+    "reports:version-csv",
     "portal_reports:pdf",
+    "portal_reports:json",
+    "portal_reports:csv",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The

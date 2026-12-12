@@ -155,7 +155,7 @@ def review_figures(reader):
 
 def returned_orders(*, entrant=None, reader=None):
     """Orders returned to the entrant and not complete again (in progress, with a review, which
-    can only be a return: an accepted order stays reviewed) on accessions that are not cancelled,
+    must itself be a return, even in an amendment) on accessions that are not cancelled,
     each with `returned_at`, `returned_by_id` and `return_reason` (its latest return) and
     `flagged`. `entrant`: only those whose values that account entered or changed. `reader`:
     each with `authored`, whether that account entered or changed a value of it (the list's
@@ -164,10 +164,8 @@ def returned_orders(*, entrant=None, reader=None):
     queryset = with_frozen_test(
         with_order_details(
             _live(
-                OrderedTest.objects.filter(status=OrderStatus.IN_PROGRESS).filter(
-                    Exists(
-                        Review.objects.filter(order_id=OuterRef("pk"), decision=Decision.RETURNED)
-                    )
+                OrderedTest.objects.alias(last_decision=_latest_review("decision")).filter(
+                    status=OrderStatus.IN_PROGRESS, last_decision=Decision.RETURNED
                 )
             )
         )
@@ -254,7 +252,10 @@ def reviewed_by(orders):
         review.order_id: review
         for review in Review.objects.filter(
             order_id__in=ids, decision=Decision.ACCEPTED, order__status=OrderStatus.REVIEWED
-        ).select_related("reviewed_by")
+        )
+        .select_related("reviewed_by")
+        .order_by("order_id", "-number")
+        .distinct("order_id")
     }
 
 

@@ -334,7 +334,7 @@ def text_digest(specimen, label):
         label.specimen_type,
         "name left out" if label.name_left_out else "",
         "type left out" if label.type_left_out else "",
-        animal.name if animal is not None else "",
+        subject.animal_name,
         animal.number if animal is not None else f"Animal {subject.sequence}",
         specimen.specimen_type.name,
         specimen.specimen_type.code,

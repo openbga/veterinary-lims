@@ -9,11 +9,16 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
+  {% if version.amendment_id %}<li>{% status label="Amended" tone="warning" plain=True %}</li>{% endif %}
   <li>{% if version.is_final %}{% status label="Final" tone="success" plain=True %}{% else %}{% status label="Preliminary" tone="hold" plain=True %}{% endif %}</li>
   <li>{% if replaced_by %}{% status label="Replaced" tone="neutral" plain=True %}{% else %}{% status label="Current" tone="success" plain=True %}{% endif %}</li>
   <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}<a class="btn btn-primary" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}Download PDF<span class="visually-hidden"> of {{ version.code }}</span></a>{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'reports:version-json' version.pk %}" download>{% icon name="download" %}Download JSON<span class="visually-hidden"> of {{ version.code }}</span></a>
+<a class="btn btn-outline-secondary" href="{% url 'reports:version-csv' version.pk %}" download>{% icon name="download" %}Download CSV<span class="visually-hidden"> of {{ version.code }}</span></a>
+<a class="btn btn-primary" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}Download PDF<span class="visually-hidden"> of {{ version.code }}</span></a>
+{% endblock %}
 {% block content %}
 {% if replaced_by %}
 {% notice tone="neutral" label="Replaced" %}This version is replaced by <span class="vr-id">{{ replaced_by }}</span>. It is kept as it was released.{% endnotice %}
@@ -26,6 +31,9 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
     {% fact label="Version" value=version.number %}
     {% fact label="Released" value=release.released %}
     {% fact label="Released by" value=release.released_by %}
+    {% if version.amendment_id %}
+    {% fact label="Amendment opened by" %}{{ report.amendment.opened_by }} on <time datetime="{{ report.amendment.opened_at }}">{{ report.amendment.opened }}</time>{% endfact %}
+    {% endif %}
     {% fact label="Replaces" %}{% for code in release.replaces %}<span class="vr-id">{{ code }}</span>{% if not forloop.last %}, {% endif %}{% empty %}Nothing{% endfor %}{% endfact %}
     {% fact label="Replaced by" %}{% if replaced_by %}<span class="vr-id">{{ replaced_by }}</span>{% else %}Nothing: this is the current version{% endif %}{% endfact %}
     {% fact label="PDF" %}{{ version.pdf_size|filesizeformat }} <div class="vr-muted small text-break">SHA-256 <span class="vr-id vr-id-wrap">{{ version.pdf_sha256 }}</span></div>{% endfact %}
@@ -40,9 +48,9 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
       {% for other in versions %}
       <tr{% if other.pk == version.pk %} aria-current="page"{% endif %}>
         <th scope="row">{% if other.pk == version.pk %}<span class="vr-id">{{ other.code }}</span> <span class="vr-muted small">(this page)</span>{% else %}<a class="vr-row-link" href="{% url 'reports:version' other.pk %}"><span class="vr-id">{{ other.code }}</span></a>{% endif %}</th>
-        <td>{{ other.get_kind_display }}</td>
+        <td>{{ other.kind_label }}</td>
         <td class="vr-nowrap"><time datetime="{{ other.released_at|date:'c' }}">{{ other.released_shown }}</time></td>
-        <td>{% if other.is_current %}Current{% else %}Replaced by <span class="vr-id">{{ other.replaced_by }}</span>{% endif %}</td>
+        <td><div>{% if other.is_current %}Current{% else %}Replaced by <span class="vr-id vr-nowrap">{{ other.replaced_by }}</span>{% endif %}</div></td>
       </tr>
       {% endfor %}
     </tbody>

@@ -1,30 +1,24 @@
-"""The client portal's reports: the accessions a portal account may see, each accession's released
-report versions, and the PDF of a version.
+"""Client portal accessions, released report versions, and PDF, JSON and CSV downloads.
 
-Every page is for client portal accounts (clients.portal.client_required: staff are refused, 403)
-and reads from the account's access as it stands in the page's one reading (core.concurrency.
-one_reading): reports.portal decides which accessions and versions it may see. Another
-organization's accession or version, or one outside the account's sites, answers 404, as does
-everything once the account's access has ended. Nothing unreleased is shown: only released
-versions exist, and no result is shown on a page.
+Each view requires a client account. In one database reading, reports.portal limits accessions
+and versions to the submitting organization and applies any site limits in the active grant.
+A request outside that scope returns 404.
 
-Each PDF served is an access record (core.access, kind File, the version as the record): written
-with the answer, never for a refusal or a HEAD request, never with the file's name or content. The
-PDF is sent as every download is (attachments.downloads.file_response): an attachment, which a
-phone opens in its viewer in one tap.
+Reports and the submission offer direct PDF downloads. A version's Actions menu offers its
+JSON copy and results CSV. Each successful download records one File access event on the
+version through core.access.
 """
 
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from accessions.models import Status
-from accessions.selectors import with_subjects
 from attachments.downloads import file_response
 from clients.portal import client_required
 from core import access
@@ -33,6 +27,7 @@ from core.forms import SearchFilter
 from core.lists import list_response
 from core.models import AccessKind
 
+from .downloads import export_response, frozen_copy
 from .models import ReportVersion
 from .portal import (
     has_access,
@@ -41,13 +36,15 @@ from .portal import (
     only_preliminary,
     portal_accessions,
     portal_versions,
+    public_details,
+    public_subjects,
 )
 from .selectors import accession_versions
 
 COLUMNS = {
     "number": "number",
-    "received": "received_at",
-    "reference": "client_reference",
+    "received": "public_received",
+    "reference": "public_reference",
     "status": "status",
 }
 
@@ -68,8 +65,9 @@ class PortalAccessionFilter(SearchFilter):
         required=False,
         choices=SHOW,
         label="Show",
-        help_text="New reports: the current report, released in the last 30 days and not opened "
-        "by this account. At the laboratory: neither cancelled nor final.",
+        help_text="New reports: the current report, released in the last 30 days and not "
+        "downloaded by this account. At the laboratory includes Received, In progress "
+        "and Preliminary.",
     )
 
 
@@ -109,12 +107,14 @@ def _refine(user):
 def _search(queryset, cleaned):
     text = (cleaned.get("q") or "").strip()
     if text:
+        animals = (
+            public_subjects()
+            .filter(accession_id=OuterRef("pk"))
+            .filter(Q(public_name__icontains=text) | Q(animal__number__icontains=text))
+        )
         queryset = queryset.filter(
-            Q(number__icontains=text)
-            | Q(client_reference__icontains=text)
-            | Q(subjects__animal__name__icontains=text)
-            | Q(subjects__animal__number__icontains=text)
-        ).distinct()
+            Q(number__icontains=text) | Q(public_reference__icontains=text) | Exists(animals)
+        )
     return queryset
 
 
@@ -125,8 +125,11 @@ def accession_list(request):
     report version to open in one tap."""
     with one_reading():
         reader = _reader(request)
-        rows = with_subjects(portal_accessions(reader)).annotate(
-            report_pk=_latest("pk"), report_code=_latest("code"), report_kind=_latest("kind")
+        rows = public_details(portal_accessions(reader)).annotate(
+            report_pk=_latest("pk"),
+            report_code=_latest("code"),
+            report_kind=_latest("kind"),
+            report_amendment=_latest("amendment_id"),
         )
         return list_response(
             request,
@@ -153,7 +156,7 @@ def accession(request, pk):
     with one_reading():
         reader = _reader(request)
         found = (
-            with_subjects(portal_accessions(reader))
+            public_details(portal_accessions(reader))
             .select_related("submitter_site")
             .filter(pk=pk)
             .first()
@@ -186,3 +189,14 @@ def version_pdf(request, pk):
     code, data, size = found
     access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
     return file_response(data, content_type="application/pdf", size=size, filename=f"{code}.pdf")
+
+
+@transaction.non_atomic_requests
+@never_cache
+@client_required
+@require_GET
+def version_export(request, pk, file_format):
+    """The requested version, scoped exactly as its PDF."""
+    with one_reading():
+        snapshot = frozen_copy(portal_versions(_reader(request)), pk)
+    return export_response(request, pk, snapshot, file_format)

@@ -468,7 +468,7 @@ def _check_collection(specimen, accession, subject):
     elif day > laboratory_date(accession.received_at):
         errors["collected_on"] = COLLECTED_AFTER_RECEIPT
     elif subject.birth_date is not None and day < subject.birth_date:
-        label = subject.animal.name or subject.animal.number
+        label = subject.animal_name or subject.animal.number
         errors["collected_on"] = BORN_AFTER.format(animal=label, born=subject.birth_date)
     if errors:
         raise ValidationError(errors)

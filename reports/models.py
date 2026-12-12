@@ -9,12 +9,12 @@ the frozen copy of what it reports (`content`, canonical JSON, reports.content) 
 what the release adds to it (`release`: its number, kind, time, who released it and the versions
 it replaces, canonical JSON) and the PDF made from both (reports.pdf) with its SHA-256 and size.
 Each version replaces every earlier version of its accession. A version may follow a final one
-when a test was ordered since; reviewed results change only through amendments (a later item).
+when a test was ordered since; reviewed results change only through amendments.
 
 A ReportedOrder says, for each order of the accession when the version was released, how the
 version reports it: reviewed (with the accepting review), pending or cancelled. The figure
-Reviewed, not yet released counts accessions with a reviewed order no version reports as
-reviewed (reports.selectors).
+Reviewed, not yet released counts accessions with a reviewed order whose latest acceptance
+no version reports (reports.selectors).
 
 Both are kept as written: never changed or deleted. The database holds that, the numbering,
 the checksums, and the agreement of a version's kind, number and replaced versions with its
@@ -25,6 +25,9 @@ accession may take a release now, and what the page showed are reports.services'
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
+
+from core.blank_text import NOT_BLANK_PATTERN
 
 # A report's PDF is at most this large (the database checks it too).
 MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -60,6 +63,9 @@ class ReportVersion(models.Model):
         on_delete=models.PROTECT,
         related_name="report_versions",
         editable=False,
+    )
+    amendment = models.OneToOneField(
+        "Amendment", on_delete=models.PROTECT, related_name="successor", null=True, editable=False
     )
     number = models.PositiveIntegerField(editable=False)
     code = models.CharField("Report number", max_length=40, unique=True, editable=False)
@@ -117,6 +123,11 @@ class ReportVersion(models.Model):
         return self.kind == Kind.FINAL
 
     @property
+    def kind_label(self):
+        kind = self.get_kind_display()
+        return f"Amended ({kind.lower()})" if self.amendment_id else kind
+
+    @property
     def filename(self):
         return f"{self.code}.pdf"
 
@@ -168,3 +179,103 @@ class ReportedOrder(models.Model):
 
     def __str__(self):
         return f"{self.version_id}/{self.order_id}"
+
+
+class Amendment(models.Model):
+    """A supervisor's immutable instruction. Open until the next release names it.
+
+    One per base version. Only the latest version may be amended. Detail changes are
+    recorded at opening, with their original and corrected values, outside the audit log.
+    """
+
+    base = models.OneToOneField(
+        ReportVersion, on_delete=models.PROTECT, related_name="correction", editable=False
+    )
+    opened_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", editable=False
+    )
+    opened_at = models.DateTimeField(default=timezone.now, editable=False)
+    reason = models.TextField(editable=False)
+    details = models.JSONField(default=dict, editable=False)
+    target_count = models.PositiveIntegerField(editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(reason__regex=NOT_BLANK_PATTERN), name="amendment_reason"
+            ),
+            models.CheckConstraint(
+                condition=Q(target_count__gt=0) | ~Q(details={}), name="amendment_has_changes"
+            ),
+        ]
+
+
+class AmendmentTarget(models.Model):
+    """A named line, pinned to its printed order, accepting review and starting revision."""
+
+    amendment = models.ForeignKey(
+        Amendment, on_delete=models.PROTECT, related_name="targets", editable=False
+    )
+    reported = models.ForeignKey(
+        ReportedOrder, on_delete=models.PROTECT, related_name="targets", editable=False
+    )
+    original = models.ForeignKey(
+        "results.ResultRevision", on_delete=models.PROTECT, related_name="+", editable=False
+    )
+    rejudged = models.BooleanField(default=False, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["amendment", "original"], name="amendment_line_once"),
+        ]
+
+
+class ReportNoticePreference(models.Model):
+    """A portal account's own email choice, independent of its access or contact record.
+
+    Until the first change there is no row. The default also serves as the form's original
+    state at revision zero.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        primary_key=True,
+        on_delete=models.PROTECT,
+        related_name="report_notice_preference",
+    )
+    enabled = models.BooleanField(default=True)
+    revision = models.PositiveIntegerField(default=0)
+
+
+class ReportNoticeRoute(models.Model):
+    """One original way to reach the address of a version's notice.
+
+    An account and a contact can share an address. Each remains an independent route, held by
+    id and checked again before sending. The keyed digest binds the route to its address at
+    release without keeping another copy of the address.
+    """
+
+    notice = models.ForeignKey("jobs.Notice", on_delete=models.PROTECT, related_name="+")
+    version = models.ForeignKey(ReportVersion, on_delete=models.PROTECT, related_name="+")
+    account = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    contact = models.ForeignKey(
+        "clients.ClientContact", null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    address_digest = models.CharField(max_length=64, editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(account__isnull=False, contact__isnull=True)
+                | Q(account__isnull=True, contact__isnull=False),
+                name="reportnotice_one_route",
+            ),
+            models.UniqueConstraint(
+                fields=["version", "account"], name="reportnotice_account_once"
+            ),
+            models.UniqueConstraint(
+                fields=["version", "contact"], name="reportnotice_contact_once"
+            ),
+        ]

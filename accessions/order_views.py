@@ -450,6 +450,7 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(specimen__subject__amended_name__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
             | Q(test__code__icontains=text)

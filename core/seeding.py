@@ -9,6 +9,7 @@ by reset_demo has lost rows that data migrations created, so a setup recreates w
 """
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from importlib import import_module
 from typing import Any
@@ -45,10 +46,32 @@ class SeedContext:
     day: Any = None
 
 
+_SEEDING = ContextVar("seeding", default=False)
+
+
+def demonstration():
+    """Suppress notices during every seed, even an unsealed one. After a seed, a public
+    demonstration stays quiet even if its laboratory is renamed or the signing key rotates.
+    The marker is enough to suppress mail. Only core.demo.is_sealed can authorize a reset."""
+    from core.demo import SEAL_ACTION
+    from core.models import AuditEvent
+
+    return (
+        _SEEDING.get()
+        or AuditEvent.objects.filter(
+            action=SEAL_ACTION, object_type="core.lab", object_id="1"
+        ).exists()
+    )
+
+
 def run_seed(ctx):
-    for phase in PHASES:
-        for app in SEED_APPS:
-            getattr(import_module(f"{app}.seed"), phase)(ctx)
+    token = _SEEDING.set(True)
+    try:
+        for phase in PHASES:
+            for app in SEED_APPS:
+                getattr(import_module(f"{app}.seed"), phase)(ctx)
+    finally:
+        _SEEDING.reset(token)
 
 
 @contextmanager
