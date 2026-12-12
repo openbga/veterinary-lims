@@ -157,6 +157,9 @@ STAFF = [
     "/lab/announcements/",
     "/lab/announcements/new/",
     "/lab/record-retention/",
+    "/lab/export-outbox/",
+    "/lab/export-outbox/targets/",
+    "/lab/export-outbox/targets/new/",
     "/lab/scheduled-jobs/",
     "/whats-new/",
     "/accounts/password/change/",
@@ -353,6 +356,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    # Demonstration releases never enter the outbox. test_export_outbox exercises
+    # populated dispatches on its own synthetic laboratory.
+    "/lab/export-outbox/targets/",
     "/clients/",
     "/lab/announcements/",
     "/species/",

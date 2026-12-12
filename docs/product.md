@@ -66,7 +66,7 @@ their own roadmap items, and show announcements and recently added organizations
 
 | Role | Work |
 | --- | --- |
-| Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
+| Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, local report exports, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
@@ -158,6 +158,7 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
+| Export dispatch | Released report version, local target and revision, message kind, files and checksums, status and attempts | Built. Administrators can enable local handoffs and request another copy with a reason. Each resend keeps the original files and adds its own history and receipt. |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
@@ -281,6 +282,11 @@ names the one it replaces.
 Staff and clients with access to the report can download each released version as a PDF, a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
 keep their own data files. [Report data format](report-data-v1.md)
+
+A laboratory can also keep a local export for each target an administrator enables. Each
+release queues its JSON file with a separate copy of the test and component code maps for that
+day. An administrator can download the files from a completed handoff. The outbox never
+contacts another system. [Export outbox](workflows.md#manage-local-report-exports)
 
 ### Amendments
 

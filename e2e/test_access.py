@@ -79,7 +79,7 @@ STAFF_ITEMS = [
     "Reference intervals",
     "Laboratory profile",
 ]
-ADMIN_ONLY = ["Record retention", "Scheduled jobs", "Announcements"]
+ADMIN_ONLY = ["Record retention", "Export outbox", "Scheduled jobs", "Announcements"]
 
 
 def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_as):
@@ -94,7 +94,13 @@ def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_
     )
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)
-    for path in ("/clients/", "/clients/new/", "/lab/profile/", "/lab/announcements/"):
+    for path in (
+        "/clients/",
+        "/clients/new/",
+        "/lab/profile/",
+        "/lab/announcements/",
+        "/lab/export-outbox/",
+    ):
         assert page.goto(path).status == 403, path
     assert page.goto("/").url.endswith("/portal/")
 

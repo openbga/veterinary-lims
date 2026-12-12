@@ -150,9 +150,10 @@ above to create the first administrator.
 
 Render's assigned HTTPS hostname is configured automatically. For a custom domain, set
 `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. Configure SMTP to enable password-reset and sign-in
-email. To retry notices and remove kept typing on time, run
-`python manage.py run_scheduled_jobs` every few minutes, for example from a Render cron job
-([Scheduled jobs](docs/operations.md#scheduled-jobs)). The process and database health endpoints
+email. Run `python manage.py run_scheduled_jobs` every few minutes, for example from a Render
+cron job ([Scheduled jobs](docs/operations.md#scheduled-jobs)). The scheduler handles the
+first local handoff of each report export and all retries. It also retries email notices and
+removes expired copies of kept typing. The process and database health endpoints
 are `/health/` and `/ready/`. Back up PostgreSQL and test a restore before storing laboratory
 records. For the separate, destructive demo reset
 job, see [Public demonstration](docs/operations.md#public-demonstration).

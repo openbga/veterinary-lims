@@ -31,6 +31,7 @@ what exists.
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
+| `exports` | Administrator configuration of local report exports, the transactional outbox, retry history and protected handoff files |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
 Views and forms handle HTTP input, display and validation. Domain services use the Django ORM,
@@ -395,8 +396,8 @@ signed records can show the name beside a signature. Naming a director gives no 
 
 `manage.py run_scheduled_jobs` runs every job in [the registry](../jobs/registry.py) once, in
 order, holding a PostgreSQL advisory lock so two runs never overlap. The registry holds
-`send_notices` (`jobs.outbox.deliver_due`) and `remove_kept_typing` (`accounts.kept.remove_expired`);
-jobs that record notices come before the one that sends them, and feature work adds its jobs and
+`send_notices` (`jobs.outbox.deliver_due`), `remove_kept_typing` (`accounts.kept.remove_expired`)
+and `dispatch_exports` (`exports.outbox.deliver_due`). Jobs that record notices come before the one that sends them, and feature work adds its jobs and
 its notice topics there. Each job works in short transactions and locks each record it changes the
 way the services do, skipping a record another transaction holds until the next run, so people
 working are never kept waiting. A job that fails is logged with its error's class and frames, and
@@ -1170,6 +1171,30 @@ the PDF header, the release details and the versions replaced, that the kind agr
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
+
+### Local report exports
+
+After recording the reported orders, the release calls `reports.services.RELEASED` handlers
+inside its transaction. The export handler holds the target list against configuration
+changes, then locks the code map keys in the same order as a map import. It freezes the
+[report JSON](report-data-v1.md) and, separately, the test and component mappings for the
+laboratory's release day. An absent map stays null. Display names and unit symbols cannot
+supply codes. A release that rolls back leaves no file or dispatch. The demonstration seed,
+a deployment with its demonstration marker, and an accession with a demonstration specimen
+are excluded.
+
+The scheduled job locks each due dispatch separately, rechecks the source, target revision
+and checksums and records the local receipt with its audit event. It uses the email job's
+retry intervals and attempt limit. A busy source is deferred one minute without counting a
+failure. A disabled or revised target stops outstanding handoffs for its previous revision.
+Administration requires the active Administrator role. A resend links to the previous dispatch
+and reuses its files. Confirmation binds to the latest report version as well, so release of
+another version while the form is open requires a fresh decision. Only a completed handoff
+offers downloads. A file read records access on its receipt.
+
+PostgreSQL protects the target revisions, files and receipts from changes and deletion and
+permits only a waiting dispatch to advance. Include the database in backups. The migration
+refuses reversal while exports, targets or their history exist.
 
 ### Reports in the client portal
 

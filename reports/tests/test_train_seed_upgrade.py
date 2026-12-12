@@ -24,6 +24,7 @@ from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD,
 from accounts.models import User
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
+from exports.models import Dispatch, Export, Target
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
 from reports.tests.test_upgrade import rows
@@ -43,6 +44,7 @@ RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 NO_REPORTS = ("reports", None)
+EXPORTS = ("exports", "0001_initial")
 SEED_REFERENCE = "CAH-8904"
 
 
@@ -113,7 +115,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES, EXPORTS):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
         leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
         assert graph.leaf_nodes(target[0]) == [leaf]
@@ -121,6 +123,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not ReportVersion.objects.exists()
+    assert not Target.objects.exists() and not Export.objects.exists()
     assert not Review.objects.exists()
     assert not Accession.objects.filter(client_reference=SEED_REFERENCE).exists()
     completed = list(OrderCompletion.objects.all())
@@ -187,6 +190,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+        # An empty outbox can reverse before the report history guard refuses.
+        # Restore it as the guard instructs, before retrying or resetting.
+        _migrate(EXPORTS)
+        assert not Target.objects.exists() and not Dispatch.objects.exists()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
@@ -226,6 +233,8 @@ def test_empty_reverse_and_history_only_guards(make_user):
 
 
 def _release_examples(client):
+    assert Target.objects.get().enabled is False
+    assert not Dispatch.objects.exists() and not Export.objects.exists()
     specimen_accession = Accession.objects.get(client_reference=SEED_REFERENCE)
     versions = list(ReportVersion.objects.all())
     assert [version.accession_id for version in versions] == [specimen_accession.pk] * 2

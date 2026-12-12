@@ -1,0 +1,124 @@
+{
+  "id": "exports-outbox",
+  "routes": [
+    "exports:outbox"
+  ],
+  "title": "Export outbox",
+  "purpose": "Find a local report dispatch and review its progress.",
+  "summary": "Administrators use Dispatches to follow each release and resend. The files stay in this installation until an administrator downloads a copy.",
+  "tasks": [
+    {
+      "title": "Track a report",
+      "steps": [
+        "Enter a report number or target code in [[Search]].",
+        "Select [[Apply]].",
+        "Open the [[Dispatch]] to inspect its history or download its files."
+      ]
+    },
+    {
+      "title": "Find a delay",
+      "steps": [
+        "Choose Waiting in [[Status]] and select [[Apply]].",
+        "Compare [[Attempts]], [[Next attempt]] and [[Last error]]."
+      ]
+    },
+    {
+      "title": "Set up future exports",
+      "steps": [
+        "Open [[Targets]].",
+        "Choose [[New target]] or open an existing target."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Each enabled target gets its own dispatch for each new report version. Earlier releases stay as they were.",
+    "[[Replaced]] marks an earlier version. Its dispatch still refers to the earlier files.",
+    "[[Handed off locally]] means administrators can download the files. No external delivery takes place."
+  ],
+  "sections": [
+    {
+      "title": "Find dispatches",
+      "items": [
+        {
+          "label": "Dispatches, Targets",
+          "description": "Switch between the dispatch list and setup of local targets."
+        },
+        {
+          "label": "Search, Status",
+          "description": "Match a report number or target code. All statuses includes originals and resends. Waiting includes retries. Clear the filters to restore the list, or correct an invalid selection."
+        },
+        {
+          "label": "Apply, Columns, Rows per page, Show",
+          "description": "Apply the search and filters. Use Columns to choose visible details. Select a heading to sort. Change Rows per page and choose Show to see more records at once. On a phone use Filter and sort."
+        },
+        {
+          "label": "No dispatches yet",
+          "description": "No export has been requested. Enable a target before the next release."
+        },
+        {
+          "label": "Demonstration",
+          "description": "Seeding never queues reports. Records from the demonstration laboratory stay out of the outbox even if someone enables a target."
+        }
+      ]
+    },
+    {
+      "title": "Dispatches",
+      "items": [
+        {
+          "label": "Dispatch",
+          "description": "Open its files, receipt and history. Resend marks a new request for the original files."
+        },
+        {
+          "label": "Report, Replaced by, Target",
+          "description": "Open the released report version or the target revision that applied to it. Replaced marks an earlier version. Replaced by links to the current report when there is a newer version."
+        },
+        {
+          "label": "Requested",
+          "description": "When the original version was released or the resend was requested. Newest requests appear first."
+        },
+        {
+          "label": "Attempts, Next attempt, Last error",
+          "description": "Number of tries, next due time and type of the most recent failure. A dash means no try is due or no error remains. Scheduled jobs shows the last run."
+        }
+      ]
+    },
+    {
+      "title": "Status",
+      "items": [
+        {
+          "label": "Waiting",
+          "description": "The scheduled job has yet to make the files available. A busy record delays the next attempt by one minute without counting a failure."
+        },
+        {
+          "label": "Waiting to retry",
+          "description": "The next attempt follows a failure. Retry delays are 5, 15, 30, 60, 120, 240 and 480 minutes. The scheduler must be running."
+        },
+        {
+          "label": "Handed off locally",
+          "description": "The files are available here to administrators. No outside system was contacted. A receipt does not show that anyone downloaded the files."
+        },
+        {
+          "label": "Failed",
+          "description": "Eight attempts failed. Check Last error and Scheduled jobs before requesting another dispatch."
+        },
+        {
+          "label": "Stopped",
+          "description": "The target was disabled or revised, the records are for demonstration, or file verification failed. This dispatch cannot be retried or resent."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/outbox.html",
+    "exports/outbox.py",
+    "exports/templates/exports/_status.html",
+    "jobs/outbox.py",
+    "core/lists.py"
+  ]
+}

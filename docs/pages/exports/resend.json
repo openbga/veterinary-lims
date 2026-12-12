@@ -1,0 +1,82 @@
+{
+  "id": "exports-resend",
+  "routes": [
+    "exports:resend"
+  ],
+  "title": "Resend export",
+  "purpose": "Request another local handoff of a specific pair of files.",
+  "summary": "An administrator can request another copy of the same report and code maps. Review the report number and target revision before giving a reason.",
+  "tasks": [
+    {
+      "title": "Request another handoff",
+      "steps": [
+        "Check the report number and target revision in the confirmation.",
+        "If the page shows [[Replaced]], check the linked current report first.",
+        "Give a [[Reason]] for another copy.",
+        "Select [[Resend export]]."
+      ]
+    },
+    {
+      "title": "Leave without resending",
+      "steps": [
+        "Select [[Cancel]] to return to the dispatch."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A resend keeps the original report and code maps, including any missing mappings.",
+    "Saving queues a new dispatch. The scheduled job creates its own receipt when the files are ready.",
+    "If the report changes while this form is open, reopen the dispatch and review the current version."
+  ],
+  "sections": [
+    {
+      "title": "Confirmation",
+      "items": [
+        {
+          "label": "Report and target",
+          "description": "The report number and target revision identify the original files. This installation keeps the copies locally. No address or other destination can be entered."
+        },
+        {
+          "label": "Replaced",
+          "description": "The link opens the latest release. A resend always uses the earlier version and the maps attached to this dispatch, even after a new release."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Explain the need for a new copy. The history includes this reason and your account. Leave out personal details and secrets."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Resend export",
+          "description": "Available after a local handoff or eight failed attempts. Only one new dispatch can follow each request. Its attempts start at zero. The previous receipt stays available."
+        },
+        {
+          "label": "Resend unavailable",
+          "description": "An earlier resend, an unfinished or stopped dispatch, a changed or disabled target, demonstration records or a failed file check block a new request. Follow the link to the next dispatch if there is one."
+        },
+        {
+          "label": "Changed record",
+          "description": "If someone changed the target or requested another copy, open the latest dispatch and review the details before continuing. A new report version also requires a fresh confirmation."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without making a request."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/resend.html",
+    "exports/outbox.py",
+    "exports/templates/exports/_replaced.html"
+  ]
+}

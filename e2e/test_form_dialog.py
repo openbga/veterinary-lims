@@ -295,6 +295,21 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
     assert page.console_errors == []
 
 
+# A sealed demonstration cannot have a handoff. test_export_outbox exercises this
+# route with an ordinary synthetic release and the same assertions as every other form.
+EXPORT_RESEND = "exports:resend"
+
+
+def assert_direct_form_dialog(page, name, path):
+    dialog = page.locator("#vr-form-dialog")
+    page.goto(path)
+    expect(dialog, name).to_be_visible()
+    expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
+    dialog.get_by_role("link", name="Cancel", exact=True).click()
+    expect(dialog, name).to_be_hidden()
+    expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+
+
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accessions.models import Accession
     from accounts.models import User
@@ -304,6 +319,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from exports.models import Target
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -337,6 +353,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    target = Target.objects.get(code="DEMO-LOCAL", enabled=False)
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -418,6 +435,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "external_ids:system-create": reverse("external_ids:system-create"),
         "external_ids:system-edit": reverse("external_ids:system-edit", args=[ext_system.pk]),
         "labels:size": reverse("labels:size"),
+        "exports:target-create": reverse("exports:target-create"),
+        "exports:target-edit": reverse("exports:target-edit", args=[target.pk]),
         "announcement-create": reverse("announcement-create"),
         "announcement-edit": reverse("announcement-edit", args=[announcement.pk]),
         "lab-profile-edit": reverse("lab-profile-edit"),
@@ -428,13 +447,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
-    dialog = page.locator("#vr-form-dialog")
+    assert set(paths) | {EXPORT_RESEND} == set(FORM_SURFACES), (
+        "A form route was added or removed: update this test."
+    )
     for name, path in paths.items():
-        page.goto(path)
-        expect(dialog, name).to_be_visible()
-        expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
-        dialog.get_by_role("link", name="Cancel", exact=True).click()
-        expect(dialog, name).to_be_hidden()
-        expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+        assert_direct_form_dialog(page, name, path)
     assert page.console_errors == []

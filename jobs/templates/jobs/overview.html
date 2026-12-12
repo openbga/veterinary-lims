@@ -13,9 +13,9 @@ may not open the record), mail_enabled.
 {% block page_intro %}<p class="vr-page-intro">The jobs that run in the background, and email notices that could not be sent.</p>{% endblock %}
 {% block content %}
 {% if scheduler == "never" %}
-{% notice tone="warning" label="Not running" class="mb-3" %}The scheduled jobs have never run on this deployment. Email notices are still sent right after each change, but retries and the removal of kept typing need a scheduler that runs <code>python manage.py run_scheduled_jobs</code> every few minutes. See the operations guide.{% endnotice %}
+{% notice tone="warning" label="Not running" class="mb-3" %}The scheduled jobs have never run on this deployment. Report exports need the scheduler for the first local handoff, resends and retries. Email notices are still sent right after each change. To retry notices and remove expired copies of kept typing too, run <code>python manage.py run_scheduled_jobs</code> every few minutes. See the operations guide.{% endnotice %}
 {% elif scheduler == "stale" %}
-{% notice tone="warning" label="Not running" class="mb-3" %}No scheduled job has run in the last 30 minutes. The last run started <time datetime="{{ latest_start|date:'c' }}">{{ latest_start|date:"Y-m-d H:i" }}</time>. Check that the scheduler still runs <code>python manage.py run_scheduled_jobs</code> every few minutes.{% endnotice %}
+{% notice tone="warning" label="Not running" class="mb-3" %}No scheduled job has run in the last 30 minutes. The last run started <time datetime="{{ latest_start|date:'c' }}">{{ latest_start|date:"Y-m-d H:i" }}</time>. New report exports and retries wait for the scheduler. Check that it still runs <code>python manage.py run_scheduled_jobs</code> every few minutes.{% endnotice %}
 {% endif %}
 
 {% panel title="Jobs" heading_id="jobs-heading" count=jobs|length table=True class="mb-3" %}

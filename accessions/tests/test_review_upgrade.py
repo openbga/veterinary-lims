@@ -79,8 +79,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        # Ruled (26): nor released reports, which came after results.
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
+        # Ruled (26): nor released reports and their later export outbox.
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("turnaround", "results", "reports", "exports")
+        ),
     )
     original_models = (
         Lab,
@@ -140,6 +144,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_review", "results_ordercompletion"}
         # Ruled (26): the release reports item's tables, built on accessions.
         specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        export_tables = {
+            "exports_target",
+            "exports_export",
+            "exports_dispatch",
+            "exports_handoff",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -148,7 +158,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "turnaround_workingweek",
         }
         assert added == (
-            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+            accession_tables
+            | specimen_tables
+            | external_tables
+            | label_tables
+            | turnaround_tables
+            | export_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

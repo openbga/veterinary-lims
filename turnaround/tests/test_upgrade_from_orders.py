@@ -38,7 +38,11 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
             previous.setattr(
                 seeding,
                 "SEED_APPS",
-                tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
+                tuple(
+                    app
+                    for app in seeding.SEED_APPS
+                    if app not in ("turnaround", "results", "exports")
+                ),
             )
             # Ruled (26): nor the derived specimens item's preparations and their order.
             previous.setattr("accessions.seed.seed_derived_specimens", lambda *_: None)
@@ -57,9 +61,10 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
         # rules make an order reviewed only through its review; the direct status writes below are
         # this test's walk through turnaround's completion record.
         # Ruled (26): nor the release reports item's, which stand on the review migrations.
-        without_review = [node for node in latest if node[0] not in ("results", "reports")] + [
-            ("results", "0002_result_database_rules")
-        ]
+        # Exports depend on reports and would restore both reports and review.
+        without_review = [
+            node for node in latest if node[0] not in ("results", "reports", "exports")
+        ] + [("results", "0002_result_database_rules")]
         MigrationExecutor(connection).migrate(without_review)
 
         assert rows(*original) == before

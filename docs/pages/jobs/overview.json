@@ -40,7 +40,7 @@
       "items": [
         {
           "label": "Not running",
-          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries and the removal of kept typing need a scheduler that runs the run_scheduled_jobs command every few minutes."
+          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries, local report handoffs and removal of kept typing need a scheduler that runs the run_scheduled_jobs command every few minutes."
         }
       ]
     },
@@ -52,7 +52,7 @@
       "items": [
         {
           "label": "Job, What it does",
-          "description": "Send email notices: sends email notices that are waiting and retries those that could not be sent. Remove kept typing: removes what people were typing when a session limit signed them out, 24 hours after the sign-out."
+          "description": "Send email notices sends waiting notices and retries failures. Remove kept typing removes saved typing 24 hours after a session limit signs someone out. Hand off report exports makes queued copies available to administrators in Export outbox. Files stay here."
         },
         {
           "label": "Last run",
@@ -64,7 +64,7 @@
         },
         {
           "label": "Last run did",
-          "description": "For a run that succeeded, the counts in words, such as 3 notices sent, notices to retry or failed, notices not sent, kept copies of typing removed, or left for the next run; Nothing to do when all counts are zero. A dash otherwise."
+          "description": "A successful run shows counts of notices, removed copies of typing or exports. Exports can be handed off locally, waiting to retry, failed, stopped or left for the next run. Check Dispatches in Export outbox for each outcome. Nothing to do means all counts are zero. A dash means there was no successful run to describe."
         }
       ]
     },
@@ -98,6 +98,7 @@
     "jobs/urls.py",
     "jobs/views.py",
     "jobs/registry.py",
+    "exports/outbox.py",
     "jobs/selectors.py",
     "jobs/models.py",
     "jobs/templates/jobs/overview.html"

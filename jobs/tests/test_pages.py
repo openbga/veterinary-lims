@@ -90,9 +90,10 @@ def test_never_run_notice_and_every_job_listed(signed_in):
     text = page_text(signed_in.get(reverse(OVERVIEW)))
     assert NEVER in text and "python manage.py run_scheduled_jobs" in text
     assert STALE_NOTICE not in text
-    for label in ("Send email notices", "Remove kept typing"):
+    labels = ["Send email notices", "Remove kept typing", "Hand off report exports"]
+    for label in labels:
         assert label in text
-    assert [job.label for job in JOBS] == ["Send email notices", "Remove kept typing"]
+    assert [job.label for job in JOBS] == labels
     assert text.count("Never") >= len(JOBS)
 
 
@@ -134,6 +135,9 @@ def test_a_running_job_is_shown_as_running(signed_in):
 
 
 def test_counts_in_words():
+    assert views.counts_text({"handed_off": 2, "exports_failed": 1}) == (
+        "2 exports handed off locally, 1 export failed"
+    )
     assert views.counts_text({}) == "Nothing to do"
     assert views.counts_text({"sent": 0}) == "Nothing to do"
     assert views.counts_text({"sent": 1, "retrying": 2}) == "1 notice sent, 2 notices to retry"

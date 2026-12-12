@@ -283,12 +283,17 @@ server delays a save by about one timeout, and the rest wait for the scheduled j
 ## Scheduled jobs
 
 Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
-same image, settings and database as the web service. One run sends waiting email notices and
-retries those that could not be sent (`send_notices`), and removes typing kept across a sign-out
-once 24 hours have passed since that sign-out (`remove_kept_typing`). Without it, notices are
-still sent once right after each change, and kept typing is no longer given back after its 24
-hours but stays in the database until a run removes it. Feature work adds its periodic jobs to
-`jobs/registry.py`.
+same image, settings and database as the web service. Each run handles the following jobs.
+
+- `dispatch_exports` makes queued report files available to administrators in **Export outbox**.
+  The first local handoff, resends and automatic retries all need the scheduler. Without it,
+  exports stay in the queue. The files stay in the laboratory's installation.
+- `send_notices` sends waiting email notices and retries failures. Without the scheduler, the
+  application still attempts to send a notice right after each change.
+- `remove_kept_typing` removes typing kept across a sign-out after 24 hours. After those 24
+  hours the application no longer offers it back, even if it remains in the database until a run.
+
+The jobs are registered in `jobs/registry.py`.
 
 - Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
   exits normally.

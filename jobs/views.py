@@ -31,6 +31,11 @@ COUNT_WORDS = {
     "retrying": ("notice to retry", "notices to retry"),
     "failed": ("notice failed", "notices failed"),
     "not_sent": ("notice not sent", "notices not sent"),
+    "handed_off": ("export handed off locally", "exports handed off locally"),
+    "exports_retrying": ("export to retry", "exports to retry"),
+    "exports_failed": ("export failed", "exports failed"),
+    "exports_stopped": ("export stopped", "exports stopped"),
+    "exports_left": ("export left for the next run", "exports left for the next run"),
     "kept_removed": ("kept copy of typing removed", "kept copies of typing removed"),
     "busy": ("left for the next run", "left for the next run"),
     "left_for_next_run": (

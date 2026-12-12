@@ -8,6 +8,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Track and resend local report exports (2026-12-12, Export outbox)
+
+  Administrators can enable local report exports, check each handoff and resend the original files with a reason.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving the new release. The exports migration adds protected
+  history and file storage in PostgreSQL. Reversal is refused once records or history exist.
+  Keep running `manage.py run_scheduled_jobs` for initial handoffs and retries. The new job is
+  `dispatch_exports`. Targets start disabled. Earlier reports and demonstration releases stay
+  out of the queue. No files are transmitted to another system.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

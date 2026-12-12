@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Export outbox" tab="Dispatches" tab_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "exports/_status.html" with dispatch=object only %}</li>
+  <li>{{ object.export.version.code }}</li>
+  <li>{{ object.export.target }}</li>
+  <li>{% if object.previous_id %}Resend{% else %}Original{% endif %}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if downloadable %}
+    <a class="btn btn-outline-secondary" href="{% url 'exports:maps' object.pk %}" download>{% icon name="download" %}Download code maps</a>
+    <a class="btn btn-outline-secondary" href="{% url 'exports:download' object.pk %}" download>{% icon name="download" %}Download JSON</a>
+  {% endif %}
+  {% if refusal %}<button class="btn btn-primary" type="button" disabled>Resend export</button>{% else %}<a class="btn btn-primary" href="{% url 'exports:resend' object.pk %}">Resend export</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% include "exports/_replaced.html" with dispatch=object only %}
+{% if refusal %}{% notice tone="neutral" label="Resend unavailable" %}{{ refusal }}{% if object.resend %} <a href="{% url 'exports:detail' object.resend.pk %}">{{ object.resend }}</a>{% endif %}{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Local handoff" %}
+    <dl class="vr-facts">
+      {% fact label="Report" %}<a href="{% url 'reports:version' object.export.version_id %}">{{ object.export.version.code }}</a> · {{ object.export.version.get_kind_display }}{% endfact %}
+      {% fact label="Target" %}<a href="{% url 'exports:target' object.export.target_id %}">{{ object.export.target }}</a>{% endfact %}
+      {% fact label="Requested" %}<time datetime="{{ object.requested_at|date:'c' }}">{{ object.requested_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% fact label="Requested by" value=object.requested_by.get_full_name|default:object.requested_by.get_username %}
+      {% if object.previous_id %}{% fact label="Resend of" %}<a href="{% url 'exports:detail' object.previous_id %}">Dispatch {{ object.previous_id }}</a>{% endfact %}{% endif %}
+      {% fact label="Attempts" value=object.attempts|stringformat:"d" %}
+      {% fact label="Last attempt" %}{% if object.last_attempt_at %}<time datetime="{{ object.last_attempt_at|date:'c' }}">{{ object.last_attempt_at|date:"Y-m-d H:i T" }}</time>{% endif %}{% endfact %}
+      {% fact label="Next attempt" %}{% if object.next_attempt_at %}<time datetime="{{ object.next_attempt_at|date:'c' }}">{{ object.next_attempt_at|date:"Y-m-d H:i T" }}</time>{% endif %}{% endfact %}
+      {% fact label="Last error" value=object.last_error empty="None" %}
+      {% if object.receipt %}
+        {% fact label="Local receipt" wide=True %}Receipt {{ object.receipt.pk }} · <time datetime="{{ object.receipt.handed_off_at|date:'c' }}">{{ object.receipt.handed_off_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% endif %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Original files" class="mb-3" %}
+    <dl class="vr-facts">
+      {% fact label="Message kind" value=object.export.get_kind_display %}
+      {% fact label="Report format" value=object.export.schema %}
+      {% fact label="Report size" %}{{ object.export.size }} bytes{% endfact %}
+      {% fact label="Code system" value=object.export.target.system %}
+      {% fact label="Report SHA-256" class="vr-id vr-id-wrap" wide=True value=object.export.sha256 %}
+      {% fact label="Code maps SHA-256" class="vr-id vr-id-wrap" wide=True value=object.export.maps_sha256 %}
+    </dl>
+    <p class="vr-muted">Files stay here for administrators. A local receipt records when they became available.</p>
+  {% endpanel %}
+  {% include "exports/_history.html" with history=history only %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}
