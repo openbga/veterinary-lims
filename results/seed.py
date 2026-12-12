@@ -31,7 +31,7 @@ catalog's seed keeps (catalog.demo_intervals), which has one for every number of
 profile and blood count and none for the urinalysis.
 """
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from accessions.order_models import OrderedTest, OrderStatus
@@ -174,7 +174,7 @@ def _enter(entrant, supervisor, order, values, complete, change):
                     order_id=order.pk,
                     expected_revision=OrderedTest.objects.get(pk=order.pk).revision,
                 )
-    except _LeftOut, ValidationError:
+    except _LeftOut, ValidationError, PermissionDenied:
         return False
     return True
 

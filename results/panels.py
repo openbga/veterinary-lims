@@ -4,7 +4,8 @@ one reading, so the panel agrees with the rest of the page."""
 
 from django.urls import reverse
 
-from accessions.order_models import OrderStatus
+from accessions.order_models import OrderedTest, OrderStatus
+from authorizations.permissions import covered
 
 from . import display
 from .permissions import ENTRY_ROLES
@@ -27,6 +28,13 @@ def accession_panel(accession, roles):
     """Each order of the accession that is not cancelled, with how many of its lines have a
     result, its flags, and whether the reader may enter them."""
     enters = bool(roles["user_roles"].intersection(ENTRY_ROLES)) and not accession.is_cancelled
+    authorized = set()
+    if enters and roles.get("reader"):
+        authorized = set(
+            OrderedTest.objects.filter(covered(roles["reader"], "entry"), accession=accession)
+            .order_by()
+            .values_list("pk", flat=True)
+        )
     orders = []
     for order, lines in accession_results(accession):
         if order.status == OrderStatus.CANCELLED:
@@ -36,7 +44,9 @@ def accession_panel(accession, roles):
                 "order": order,
                 "url": reverse("results:order", kwargs={"pk": order.pk}),
                 "enter_url": reverse("results:enter", kwargs={"pk": order.pk})
-                if enters and order.status != OrderStatus.REVIEWED and order.specimen.is_testable
+                if order.pk in authorized
+                and order.status != OrderStatus.REVIEWED
+                and order.specimen.is_testable
                 else "",
                 **_summary(lines),
             }

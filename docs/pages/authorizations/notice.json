@@ -1,0 +1,66 @@
+{
+  "id": "authorizations-notice",
+  "routes": [
+    "authorizations:notice"
+  ],
+  "title": "Edit notice period",
+  "purpose": "Set how far ahead supervisors see grants and certifications that will end.",
+  "summary": "Choose how many days ahead the Laboratory supervisor dashboard and the Ending soon filter should look.",
+  "tasks": [
+    {
+      "title": "Change the period",
+      "steps": [
+        "Enter a whole number of days in [[Notice period]].",
+        "Select [[Save notice period]]."
+      ]
+    },
+    {
+      "title": "See only today's endings",
+      "steps": [
+        "Set [[Notice period]] to 0 and select [[Save notice period]].",
+        "Use [[Ending soon]] on Staff authorizations to check the list."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The laboratory starts with 30 days of notice.",
+    "Both today and the last day of the period count. An upcoming record may end within the period.",
+    "Withdrawn and expired records and grants without an end stay out of the count.",
+    "This setting changes only which dates are highlighted. It leaves grants and certifications unchanged."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Notice period",
+          "description": "Required. The laboratory's current number of calendar days is shown. Enter a whole number from 0 through 3,652,058. Zero counts records ending today only."
+        },
+        {
+          "label": "Save notice period",
+          "description": "Saves a changed value for the whole laboratory and returns to Staff authorizations. If another manager changed the value since this form opened, reopen the form to compare the latest setting before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Staff authorizations without changing the period."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Only Laboratory supervisors and Administrators may open this page. Portal accounts and other staff cannot see these records."
+      ]
+    }
+  ],
+  "sources": [
+    "authorizations/views.py",
+    "authorizations/forms.py",
+    "authorizations/models.py",
+    "authorizations/services.py",
+    "authorizations/permissions.py",
+    "authorizations/templates/authorizations/form.html",
+    "authorizations/selectors.py",
+    "authorizations/dashboard.py"
+  ]
+}

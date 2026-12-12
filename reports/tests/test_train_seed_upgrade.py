@@ -22,6 +22,9 @@ from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
 from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
 from accounts.models import User
+from authorizations.models import Authorization
+from authorizations.tests.helpers import authorize
+from catalog.models import Section
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
@@ -141,7 +144,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert rows(*before) == saved and not ReportVersion.objects.exists()
 
     accession = Accession.objects.get(client_reference="CAH-8821")
+    assert not Authorization.objects.exists()
     reviewer = grant_review(User.objects.get(username="demo_pathologist"))
+    manager = User.objects.get(username="demo_supervisor")
+    for code in ("CLINPATH", "SEROLOGY"):
+        authorize(manager, reviewer, Section.objects.get(code=code), action="review")
+    authorize(
+        manager,
+        User.objects.get(username="demo_technologist"),
+        Section.objects.get(code="CLINPATH"),
+    )
     desk = User.objects.get(username="demo_client_services")
     review(reviewer, accession.orders.get(test__code="CHEM"))
     preliminary = release(reviewer, accession).version

@@ -1100,6 +1100,26 @@ holds never changes; its revision changes under the component's lock, which the 
 SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
 history exists.
 
+#### Personal staff authorization
+
+The acting account holds its access gate through entry, correction, comment, completion or
+review. The service checks the applicable personal grant after locking the order and records
+its identifier in the same audit event. Official orders also require the person's certification
+for that test. Eligibility uses the test and section on the order's saved revision, with the
+transaction's start date in the laboratory's time zone. Either boundary day counts. A withdrawal
+takes the recipient's gate exclusively, so a waiting writer sees the withdrawal and an existing
+writer finishes first. A supervisor changes a grant by recording a withdrawal and a new grant.
+These records and changes to the notice period are append-only.
+
+For the first upgrade, stop older writers and apply the additive migration with
+`python manage.py migrate`. Restrict the new application to managers while they record the
+laboratory's grants and certifications in **Staff authorizations**. No existing account receives
+access from this migration. Run `python manage.py check_authorizations` before reopening entry
+and review. It reads active tests and outstanding orders, checking current entry and independent
+review coverage, including value authors and official certifications. Complete orders need only
+review coverage. Resolve gaps against the laboratory's records and rerun the check. It grants
+nothing. Keep every writer on this release or later. Once records exist, fix forward.
+
 #### Independent review
 
 `results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to

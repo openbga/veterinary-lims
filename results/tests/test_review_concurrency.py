@@ -40,7 +40,6 @@ from results.tests.conftest import (
     claim_now,
     complete,
     enter,
-    grant_review,
     review_claim,
     write_comment,
 )
@@ -160,8 +159,8 @@ def test_a_correction_against_a_review_under_way_is_refused(done, reviewer, sup)
     assert OrderedTest.objects.get(pk=done.pk).status == OrderStatus.REVIEWED
 
 
-def test_two_reviewers_at_once_one_decides(done, reviewer, sup):
-    other = grant_review(sup)
+def test_two_reviewers_at_once_one_decides(authorize_review, done, reviewer, sup):
+    other = authorize_review(sup)
     first, outcome = race(reviewing(reviewer, done), reviewing(other, done))
     assert not isinstance(first, Exception), first
     assert isinstance(outcome, ValidationError)
@@ -171,8 +170,8 @@ def test_two_reviewers_at_once_one_decides(done, reviewer, sup):
     assert only.reviewed_by == reviewer
 
 
-def test_a_review_against_a_return_under_way(done, reviewer, sup):
-    other = grant_review(sup)
+def test_a_review_against_a_return_under_way(authorize_review, done, reviewer, sup):
+    other = authorize_review(sup)
     first, outcome = race(reviewing(other, done, "returned", RETURN_WHY), reviewing(reviewer, done))
     assert not isinstance(first, Exception), first
     assert isinstance(outcome, ValidationError)
@@ -183,19 +182,21 @@ def test_a_review_against_a_return_under_way(done, reviewer, sup):
     assert OrderedTest.objects.get(pk=done.pk).status == OrderStatus.IN_PROGRESS
 
 
-def test_a_return_against_an_acceptance_under_way(done, reviewer, sup):
-    other = grant_review(sup)
+def test_a_return_against_an_acceptance_under_way(authorize_review, done, reviewer, sup):
+    other = authorize_review(sup)
     _, outcome = race(reviewing(reviewer, done), reviewing(other, done, "returned", RETURN_WHY))
     assert isinstance(outcome, ValidationError)
     assert reviews.ALREADY_REVIEWED in messages(outcome)
     assert list(Review.objects.values_list("decision", flat=True)) == ["accepted"]
 
 
-def test_an_entrant_who_becomes_a_changer_after_opening_the_page_is_refused(done, sup):
+def test_an_entrant_who_becomes_a_changer_after_opening_the_page_is_refused(
+    authorize_review, done, sup
+):
     """The supervisor opens the review page while no value is theirs, then changes a value in
     another tab. Their review, whichever revision it carries, waits for the change and reads the
     authors under the order's lock once it has committed."""
-    changer = grant_review(sup)
+    changer = authorize_review(sup)
     drawn_before = reviewing(changer, done)
     after = OrderedTest.objects.get(pk=done.pk).revision + 1  # the change's revision
     drawn_after = reviewing(changer, done, expected_revision=after)
@@ -208,10 +209,10 @@ def test_an_entrant_who_becomes_a_changer_after_opening_the_page_is_refused(done
     assert not Review.objects.exists()
 
 
-def test_a_review_against_a_change_by_the_reviewer_under_way_reads_it(done, sup):
+def test_a_review_against_a_change_by_the_reviewer_under_way_reads_it(authorize_review, done, sup):
     """The same with the page drawn at the revision the change leaves: only the author rule
     refuses, decided from a reading taken after the wait."""
-    changer = grant_review(sup)
+    changer = authorize_review(sup)
     after = OrderedTest.objects.get(pk=done.pk).revision + 1
     _, outcome = race(
         correcting(changer, done, {"GLU": "5.40"}),
@@ -261,10 +262,10 @@ def test_a_completion_against_a_return_under_way(done, reviewer, tech):
     assert OrderedTest.objects.get(pk=done.pk).status == OrderStatus.IN_PROGRESS
 
 
-def test_raw_sql_changing_a_value_as_the_reviewer_refuses_the_review(done, sup):
+def test_raw_sql_changing_a_value_as_the_reviewer_refuses_the_review(authorize_review, done, sup):
     """Bypassing the service: a value changed by raw SQL in the reviewer's name, kept open, holds
     the order (the database's lock rule); the review waits and reads its author once committed."""
-    changer = grant_review(sup)
+    changer = authorize_review(sup)
     line = Result.objects.get(order=done, component__code="NOTE")
     statement = (
         "UPDATE results_result SET value_text = 'By hand.', revision = 2, changed_by_id = %s, "
@@ -331,15 +332,15 @@ def _is_deadlock(error):
 
 
 def test_entry_completion_comments_and_reviews_at_once_never_deadlock(
-    make_user, receive, rex, cs, sup, tech, serum, panel, value
+    authorize_review, make_result_user, receive, rex, cs, sup, tech, serum, panel, value
 ):
     from accessions.specimens import add_specimen
 
     seconds = float(os.environ.get("STRESS_SECONDS", "8"))
-    entrants = [tech, make_user("t2", "technologist")]
+    entrants = [tech, make_result_user("t2", "technologist")]
     reviewers = [
-        grant_review(make_user("r1", "pathologist")),
-        grant_review(make_user("r2", "supervisor")),
+        authorize_review(make_result_user("r1", "pathologist")),
+        authorize_review(make_result_user("r2", "supervisor")),
     ]
     for _ in range(4):
         accession = receive(animals=[rex])

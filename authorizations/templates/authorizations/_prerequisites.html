@@ -1,0 +1,12 @@
+{% comment %}
+Current account limits for a record on the register or detail page. Dates and withdrawal stay
+visible independently because a later role change leaves the original grant in the history.
+{% endcomment %}
+{% if record.state == "Current" or record.state == "Upcoming" %}
+  {% if not record.user.is_active %}<div>Account inactive</div>
+  {% elif not record.staff_role %}<div>No staff role</div>
+  {% else %}
+    {% if record.missing_entry %}<div>Entry role needed</div>{% endif %}
+    {% if record.missing_review %}<div>Review capability needed</div>{% endif %}
+  {% endif %}
+{% endif %}

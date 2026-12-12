@@ -73,6 +73,10 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     with monkeypatch.context() as before:
         before.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
         before.setattr("core.management.commands.seed_demo.DEMO_CAPABILITIES", {})
+        from authorizations.seed import EXAMPLES
+
+        for name in ("demo_supervisor", "demo_pathologist"):
+            before.setitem(EXAMPLES, name, ("entry", EXAMPLES[name][1]))
         call_command("seed_demo", verbosity=0, stdout=StringIO())
     with connection.cursor() as cursor:
         cursor.execute("TRUNCATE results_ordercompletion")

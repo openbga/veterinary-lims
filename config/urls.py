@@ -154,6 +154,7 @@ urlpatterns = [
     path("code-maps/", include("terminology.urls")),
     path("external-identifiers/", include("external_ids.urls")),
     path("turnaround/", include("turnaround.urls")),
+    path("authorizations/", include("authorizations.urls")),
     path("results/", include("results.urls")),
     path("portal/", include("clients.portal_urls")),
     path("portal/", include("reports.portal_urls")),

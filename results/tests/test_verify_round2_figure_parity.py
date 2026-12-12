@@ -14,6 +14,7 @@ from accessions.models import Priority
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.order_fixtures import place
 from accounts.roles import ROLES
+from authorizations.tests.helpers import authorize
 from results.permissions import REVIEW_CAPABILITY
 from results.tests.conftest import FULL_PANEL, complete, enter, grant_review, review
 
@@ -93,10 +94,10 @@ def _at(monkeypatch, instant, action, *args):
 
 
 def test_figures_track_each_readers_links_through_returns_and_reviews(
-    add, tech, panel, value, make_user, reviewer, monkeypatch
+    authorize_review, add, tech, panel, value, make_result_user, reviewer, monkeypatch
 ):
-    tech = grant_review(tech)
-    changer = grant_review(make_user("figure-changer", "pathologist"))
+    tech = authorize_review(tech)
+    changer = authorize_review(make_result_user("figure-changer", "pathologist"))
     entrant_browser, reviewer_browser, changer_browser = (Client() for _ in range(3))
     entrant_browser.force_login(tech)
     reviewer_browser.force_login(reviewer)
@@ -176,7 +177,7 @@ def test_figures_track_each_readers_links_through_returns_and_reviews(
 
 
 def test_figure_visibility_tracks_the_selected_dashboard_and_review_grant(
-    client, make_user, clinic, order, complete_order_of
+    authorize_review, client, make_user, clinic, order, complete_order_of, sup
 ):
     complete_order_of(order)
     review_group = Group.objects.create(name="Synthetic review capability")
@@ -192,9 +193,10 @@ def test_figure_visibility_tracks_the_selected_dashboard_and_review_grant(
         assert (RETURNED in denied) == (role in {"technologist", "pathologist"})
         assert client.get(reverse("results:review-queue")).status_code == 403
         user.groups.add(review_group)
+        authorize(sup, user, test=order.test, action="review")
         _parity(client, _board(client, role), WAITING, [(order.pk, completion)], completion)
 
-    user = grant_review(make_user("figure-multirole", "billing", "technologist"))
+    user = authorize_review(make_user("figure-multirole", "billing", "technologist"))
     client.force_login(user)
     for role in ("billing", "technologist"):
         board = _board(client, role)

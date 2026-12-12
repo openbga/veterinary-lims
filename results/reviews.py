@@ -51,6 +51,7 @@ from django.utils import timezone
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accounts.acting import holding
+from authorizations.permissions import require_evidence
 from jobs.locks import share_lock
 
 from .models import OrderComment
@@ -199,6 +200,7 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
         current = _held(current)
         _require_read_committed()
         order = _locked_order(order_id, errors=errors)  # steps 2 to 4
+        authorization = require_evidence(current, order, "review")
         found = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True)
         share_lock(OrderComment, list(found))  # step 5
         comment = OrderComment.objects.filter(order_id=order.pk).first()
@@ -244,6 +246,6 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
                 f"{'reviewed' if accepted else 'returned to the entrant'}"
             ),
             reason=reason,
-            more={"review": review.number, "reviewed_at": now.isoformat()},
+            more={"review": review.number, "reviewed_at": now.isoformat(), **authorization},
         )
         return Reviewed(order, review)

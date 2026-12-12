@@ -22,7 +22,9 @@ state and is refused:
 - a save that deactivates the account or moves a portal account to another organization
   (accounts.models.User.save takes the gate below, then the row FOR NO KEY UPDATE);
 - removing a role or a capability (a deletion);
-- changing portal access (clients.services locks the account FOR UPDATE first).
+- changing portal access (clients.services locks the account FOR UPDATE first)
+- withdrawing a personal result authorization or certification (authorizations.services takes
+  both accounts’ gates exclusively before it writes the withdrawal).
 
 Additions made on their own wait for nothing: a capability added to a role, a role added to an
 account in code only widens what the reading allows. (setup_lab,

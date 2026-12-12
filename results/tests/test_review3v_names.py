@@ -14,8 +14,8 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
-def admin(make_user):
-    return make_user("review3v2-admin", "admin")
+def admin(make_result_user):
+    return make_result_user("review3v2-admin", "admin")
 
 
 def rename_and_reuse(sup, panel, clinpath, dog, serum):

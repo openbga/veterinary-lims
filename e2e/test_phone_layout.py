@@ -90,6 +90,11 @@ STAFF = [
     "/turnaround/settings/holidays/new/",
     "/turnaround/settings/holidays/{holiday}/",
     "/turnaround/settings/targets/{test}/",
+    "/authorizations/",
+    "/authorizations/new/",
+    "/authorizations/notice/",
+    "/authorizations/{authorization}/",
+    "/authorizations/{authorization}/withdraw/",
     "/results/worklists/",
     "/results/worklists/{worklist_section}/",
     "/results/orders/{order}/",
@@ -219,12 +224,14 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from accessions.order_models import OrderedTest
     from accessions.specimen_models import Decision, RejectionReason, Specimen
     from animals.models import Animal, Species
+    from authorizations.models import Authorization
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
+    authorization = Authorization.objects.order_by("pk").first().pk
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
@@ -272,6 +279,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
         page.goto(
             url.format(
                 clinic=clinic,
+                authorization=authorization,
                 species=species,
                 section=section,
                 specimen_type=specimen_type,
@@ -354,6 +362,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/authorizations/",
     "/clients/",
     "/lab/announcements/",
     "/species/",

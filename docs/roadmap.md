@@ -68,6 +68,7 @@ can still open the preliminary version and see which report replaced it.
 
 | Feature | How it works |
 | --- | --- |
+| Staff authorization by section and test | Supervisors and administrators [record a person's authority](workflows.md#staff-authorizations) to enter results, review them or both. Official tests also require a current personal certification. The Technologist dashboard puts authorized work first. The Laboratory supervisor dashboard links to grants and certifications ending within the notice period, initially 30 days. |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 
@@ -503,21 +504,6 @@ The lab can set a date for access to end.
 - **Depends on:** Independent review of results; Laboratory supervisor dashboard.
 - **Leaves out:** a shipped list ([open decision](#open-decisions) 6); sending notices to
   authorities, which stay by the laboratory's channel.
-
-### Staff authorization by section and test
-
-- **Delivers:** authorizations per person for a section or a test, to enter results, to review them,
-  or both, with a start date, an optional end and, for official tests, the proficiency certification
-  and its expiry. Entry and review are refused without a current authorization. A list shows who is
-  authorized for what.
-- **Dashboard:** on the Technologist dashboard, the sections a person is authorized for come
-  first. It adds Authorizations ending (authorizations and proficiency certifications that end within
-  the notice period a supervisor sets, 30 days until changed, with the soonest end) as at risk on the
-  Laboratory supervisor dashboard, opening the list of authorizations filtered to them.
-- **Basis:** ISO/IEC 17025:2017 §6.2.5 and §6.2.6, as reproduced in the FDA and Vet-LIRN white paper
-  (2022); 9 CFR §71.22(e) and (h) (training and proficiency certification for official testing).
-- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
-- **Leaves out:** training records and competency assessments.
 
 ### Specimen storage, retention and disposal
 

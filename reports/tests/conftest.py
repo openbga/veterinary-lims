@@ -10,6 +10,7 @@ import pytest
 
 from accessions.order_models import OrderedTest
 from accessions.tests.order_fixtures import place
+from authorizations.tests.helpers import authorize
 from core.models import Lab
 from reports.content import content_sha256, read_accession
 from reports.models import ReportVersion
@@ -36,9 +37,19 @@ def laboratory(db):
 
 
 @pytest.fixture
-def releaser(make_user):  # noqa: F811
+def releaser(make_user, sup, clinpath, serology):  # noqa: F811
     """A pathologist holding the capability Can review and release results."""
-    return grant_review(make_user("releaser", "pathologist"))
+    reviewer = grant_review(make_user("releaser", "pathologist"))
+    for section in (clinpath, serology):
+        authorize(sup, reviewer, section, action="review")
+    return reviewer
+
+
+@pytest.fixture
+def tech(make_result_user, sup, serology):  # noqa: F811
+    entrant = make_result_user("tech", "technologist")
+    authorize(sup, entrant, serology)
+    return entrant
 
 
 @pytest.fixture

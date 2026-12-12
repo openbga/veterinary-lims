@@ -45,11 +45,12 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Technologists, pathologists and supervisors (and administrators)."
+        "Technologists, pathologists, supervisors and administrators need a current entry grant for this test or its section when ordered. An official order also requires current proficiency certification for this person and test. These checks apply when the page opens and when you save."
       ]
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "results/views.py",
     "results/services.py",
     "results/templates/results/complete_form.html"

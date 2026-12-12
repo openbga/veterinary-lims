@@ -136,8 +136,12 @@
       "title": "Actions",
       "items": [
         {
+          "label": "Authorization required",
+          "description": "Ask a supervisor to check your personal grant for the test or its section when ordered. For an official test, they must also check your proficiency certification for the test. The dates include the last day."
+        },
+        {
           "label": "Enter results",
-          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors while the order, its accession and its specimen take results."
+          "description": "Opens the entry form. Shown to authorized technologists, pathologists, supervisors and administrators while the order, its accession and its specimen take results."
         },
         {
           "label": "Write a comment, Change the comment",
@@ -145,11 +149,11 @@
         },
         {
           "label": "Mark complete",
-          "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+          "description": "Shown to those authorized to enter results when the order is in progress and every line has a value or a reason it was not done."
         },
         {
           "label": "Review results",
-          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order."
+          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role, a current review grant and the capability Can review and release results who did not enter or change any value of the order."
         }
       ]
     },
@@ -162,7 +166,7 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this page. Technologists, pathologists and supervisors (and administrators) enter results. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this page. Technologists, pathologists, supervisors and administrators need a current entry grant for values, comments and completion. Official tests also require current certification for both entry and review. Portal accounts and accounts without a laboratory role are refused."
       ]
     }
   ],
@@ -177,6 +181,7 @@
     "results/review_views.py",
     "results/reviews.py",
     "results/review_selectors.py",
-    "results/permissions.py"
+    "results/permissions.py",
+    "authorizations/permissions.py"
   ]
 }

@@ -299,6 +299,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
+    from authorizations.models import Authorization
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
@@ -406,6 +407,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
         "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
+        "authorizations:grant": reverse("authorizations:grant"),
+        "authorizations:withdraw": reverse(
+            "authorizations:withdraw", args=[Authorization.objects.order_by("pk").first().pk]
+        ),
+        "authorizations:notice": reverse("authorizations:notice"),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),

@@ -22,6 +22,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from accessions.order_models import OrderedTest
+from authorizations.permissions import covered
 from catalog.models import ResultKind
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
@@ -61,7 +62,7 @@ def posted_fields(request, pk):
         return None
     order = (
         OrderedTest.objects.select_related("accession", "specimen", "test_revision")
-        .filter(pk=pk)
+        .filter(covered(request.user, "entry"), pk=pk)
         .first()
     )
     if order is None or closure(order) is not None:

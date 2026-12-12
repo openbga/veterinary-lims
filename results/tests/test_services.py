@@ -279,8 +279,8 @@ def test_complete_needs_every_line(tech, order, value):
 
 
 @pytest.mark.parametrize("role", ENTRANTS)
-def test_entrants_enter(make_user, order, role):
-    enter(make_user(f"u-{role}", role), order, {"NOTE": "Seen."})
+def test_entrants_enter(make_result_user, order, role):
+    enter(make_result_user(f"u-{role}", role), order, {"NOTE": "Seen."})
 
 
 @pytest.mark.parametrize("role", NOT_ENTRANTS)

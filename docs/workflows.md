@@ -30,9 +30,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
-defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
-6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+defines one. **Can review and release results** lets a person with a staff role and a current
+[staff authorization](#staff-authorizations) review results others entered
+([journey 5](#5-review-results)). The capability also permits [report release](#release-a-report). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -528,9 +528,30 @@ time. Cancelled orders and orders on cancelled accessions leave the queues and t
 Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
 change an earlier month's figures.
 
+## Staff authorizations
+
+Supervisors and administrators open **Staff authorizations** to see who may enter or review
+results. Choose **New authorization**, the staff member and the work. Select a section or a
+test, give the first day and an evidence reference, and choose **Save authorization**. The last
+day is optional for a grant. Both dates count in the laboratory's time zone. For an official test,
+also record **Proficiency certification** for that person and test with a last day.
+
+A test grant follows the test if it moves. A section grant follows the section on the order.
+The worklist still groups orders by the test's current section. A grant applies only while the
+person has the required role and, for review, **Can review and release results**. Nobody can
+review an order whose values they entered or changed.
+
+**Ending soon** shows records ending from today through the notice period, including upcoming
+records. **Edit notice period** changes the 30-day default for that filter and **Authorizations
+ending** on the Laboratory supervisor dashboard. To end a grant immediately, open the person's
+record, choose **Withdraw authorization** and give a reason. Check for other applicable grants.
+To correct or renew a record, enter a new one. Withdraw an incorrect or overlapping record first.
+Past decisions keep the evidence under which they were made.
+
 ## Enter results
 
-Technologists, pathologists and laboratory supervisors (and administrators) enter results.
+Technologists, pathologists, laboratory supervisors and administrators need a current entry
+grant for the order, including for comments, corrections and completion.
 
 1. Under **Accessioning**, open **Result entry** and choose the section, or open the accession and
    use its **Results** panel. A section's list shows its open orders, STAT first and then the oldest
@@ -709,8 +730,9 @@ Built: see [Enter results](#enter-results).
 
 #### 5. Review results
 
-1. Holders of **Can review and release results** open **Review results**: complete orders whose
-   values they neither entered nor changed, STAT first and then the longest waiting. **Waiting
+1. Holders of **Can review and release results** open **Review results**. It shows complete
+   orders they are authorized to review whose values they neither entered nor changed, STAT
+   first and then the longest waiting. **Waiting
    for: Any reviewer** shows every complete order.
 2. Open an order: the animal, values, flags, intervals, the age each number was judged at, the
    comment, who entered the values and the history are on one page.

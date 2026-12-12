@@ -27,17 +27,17 @@ NOTE = "Synthetic note for the access review."
 
 
 @pytest.fixture(params=AUDIENCES)
-def audience(request, make_user, clinic, other):
+def audience(request, make_result_user, clinic, other):
     name = request.param
     if name == "anonymous":
         return name, AnonymousUser()
     if name == "inactive":
-        return name, make_user("review3-inactive", "technologist", is_active=False)
+        return name, make_result_user("review3-inactive", "technologist", is_active=False)
     if name == "own-portal":
-        return name, make_user("review3-own-portal", client=clinic)
+        return name, make_result_user("review3-own-portal", client=clinic)
     if name == "other-portal":
-        return name, make_user("review3-other-portal", client=other)
-    return name, make_user(f"review3-{name}", *((name,) if name in STAFF else ()))
+        return name, make_result_user("review3-other-portal", client=other)
+    return name, make_result_user(f"review3-{name}", *((name,) if name in STAFF else ()))
 
 
 @pytest.fixture
@@ -115,11 +115,11 @@ def test_every_results_address_for_every_audience(client, audience, started, cli
     assert snapshot(order) == before
 
 
-def test_an_entrant_saves_the_comment_and_a_reader_cannot(client, make_user, started):
+def test_an_entrant_saves_the_comment_and_a_reader_cannot(client, make_result_user, started):
     order = started
     url = reverse("results:comment", args=[order.pk])
     for role in ("billing", "client_services"):
-        client.force_login(make_user(f"review3-read-{role}", role))
+        client.force_login(make_result_user(f"review3-read-{role}", role))
         before = snapshot(order)
         response = client.post(
             url,
@@ -127,7 +127,7 @@ def test_an_entrant_saves_the_comment_and_a_reader_cannot(client, make_user, sta
         )
         assert response.status_code == 403
         assert snapshot(order) == before
-    client.force_login(make_user("review3-path", "pathologist"))
+    client.force_login(make_result_user("review3-path", "pathologist"))
     response = client.post(
         url, {"expected_revision": "1", "text": "Synthetic pathologist text.", "reason": "Why."}
     )

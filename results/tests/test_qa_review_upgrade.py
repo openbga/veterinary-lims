@@ -24,9 +24,9 @@ def restore():
 
 
 def test_the_backfill_takes_each_order_s_own_event_and_invents_nothing(
-    restore, add, tech, make_user, panel, value
+    restore, add, tech, make_result_user, panel, value
 ):
-    other = make_user("qa-tech2", "technologist")
+    other = make_result_user("qa-tech2", "technologist")
     orders = [place(tech, add(decision="accepted"), panel)[0] for _ in range(3)]
     full = dict(FULL_PANEL, HW=value("NEG").pk)
     enter(tech, orders[0], full)

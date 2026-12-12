@@ -84,8 +84,12 @@
           "description": "May add and change client organizations, their sites and contacts, and the portal access of their accounts. Every other staff role can only read them. A Laboratory supervisor can also withdraw a file from a record that carries files."
         },
         {
+          "label": "Staff authorizations",
+          "description": "Supervisors and administrators record grants for entry and independent review, proficiency certifications and withdrawals. Every person's entry and review work needs a current personal grant. Official tests also need a current personal certification."
+        },
+        {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. They have no further destinations yet, because the application has no accessioning, testing or reporting pages yet."
+          "description": "Read client organizations, worklists and order results. Technologists and pathologists with a current entry grant may enter results. Review results needs a separate capability and deciding an order also requires a current review grant."
         },
         {
           "label": "Administrator",
@@ -122,6 +126,7 @@
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "templates/includes/brand.html",
     "templates/layouts/document.html",
     "templates/layouts/portal.html",

@@ -74,7 +74,7 @@ ANNOUNCED_ACCOUNTS = (
         "laboratory supervisor: client organizations, sites, contacts, portal access, animals, "
         "specimens and their rejection reasons, species, breeds, sections, specimen types, "
         "units, tests, choice lists, accessions, code maps, working days, holidays, "
-        "turnaround targets and results, and reviews results",
+        "turnaround targets, staff authorizations and results, and reviews results",
     ),
     (
         "demo_client_services",
@@ -246,6 +246,7 @@ class Command(BaseCommand):
                 "will refuse to publish DEMO_PASSWORD. For a public demonstration, start from an "
                 "empty database."
             )
+        new_staff = {}
         for role in ROLES:
             group, _ = Group.objects.get_or_create(name=role)
             fields = staff_account_fields(role)
@@ -254,6 +255,7 @@ class Command(BaseCommand):
                 user.set_password(admin_password if role == "admin" else password)
                 user.save()
                 user.groups.add(group)
+                new_staff[user.username] = user
                 granted = DEMO_CAPABILITIES.get(role, ())
                 if granted:
                     user.user_permissions.add(
@@ -285,7 +287,9 @@ class Command(BaseCommand):
                 reason="Demonstration laboratory created by seed_demo",
             )
         self._seed_profile()
-        run_seed(SeedContext(password=password, stdout=self.stdout, day=later_today()))
+        context = SeedContext(password=password, stdout=self.stdout, day=later_today())
+        context.created["staff"] = new_staff
+        run_seed(context)
         if options.get("announce_accounts"):
             posted = self._announce_accounts(password)
             self.stdout.write(
@@ -557,6 +561,8 @@ def held_reach(user):
 
 def _authority_problems(user):
     """Why `user` may not be announced: any difference from seeded_authority, or not locked."""
+    from authorizations.seed import as_seeded
+
     expected = seeded_authority(user.username)
     held = held_authority(user)
     problems = [
@@ -572,6 +578,8 @@ def _authority_problems(user):
         for fact in expected_reach
         if reach.get(fact) != expected_reach[fact]
     ]
+    if not as_seeded(user):
+        problems.append(f"{user.username} has different personal result authorizations.")
     if user.is_staff or user.is_superuser:
         problems.append(f"{user.username} is a staff or superuser account.")
     portal_account = expected["portal"] is not None

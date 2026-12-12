@@ -57,10 +57,11 @@ Client services dashboard counts receipt work: specimens not decided yet, access
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, and accessions received today. Each count opens its list with the same filters. The
 Technologist dashboard, which a Pathologist also sees, has a row for each section with open
-orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
+orders, with its STAT, overdue and due-today parts. Sections with work the person is authorized to
+enter come first. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
-receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
+receipt, authorizations and certifications ending soon, and receipt outcomes by month.
 The other roles' dashboards are **Planned** in
 their own roadmap items, and show announcements and recently added organizations until then.
 
@@ -83,8 +84,11 @@ implies one, and nobody holds one until it is given. A grant to a person can hav
 | --- | --- | --- |
 | Can review and release results | Built | Accept or return complete orders of results others entered, and release report versions |
 
-Authorization by section or test, with dates and, for official tests, proficiency certification, is
-planned in [Staff authorization by section and test](roadmap.md#staff-authorization-by-section-and-test).
+For entry and independent review, each person also needs a current [staff authorization](workflows.md#staff-authorizations)
+for the test or its section when ordered. Official orders require the person's current proficiency
+certification for that test as well. Supervisors and administrators record these grants with dates
+and evidence references. The same checks apply to their own work. Report release keeps its
+separate capability check.
 
 ## Client records
 
@@ -333,10 +337,10 @@ and the product does not make a laboratory meet them. Read on the date given; th
 | Report title, laboratory name and address, unique identification on each page, clear end | Report PDF content | ISO/IEC 17025:2017 §7.8.2.1 and AAVLD Requirements 2021 §5.10.2, in the white paper, 2026-12-08 |
 | Interim reports uniquely identified and listing pending tests; the final report referencing the interim reports it replaces; supplements and new reports referencing the original | Preliminary, final and amended versions, each naming what it replaces | AAVLD Requirements, version 2018-07, §5.10.8 to §5.10.10, 2026-12-08 |
 | Amendments to an issued report only as a further document identified as an amendment | Amended versions; released versions never change | ISO/IEC 17025:2017 §7.8.8.2, in the white paper, 2026-12-08 |
-| Personnel authorized for reviewing and authorizing results | Can review and release results; reviewer not the entrant | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
+| Personnel authorized for reviewing and authorizing results | Current personal review grant, explicit capability and independent reviewer | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
 | The laboratory information system protected from unauthorized access, safeguarded against tampering and loss, failures recorded; validated by the laboratory before use | Roles, capabilities, audit, release notes and a visible version that support the laboratory's own validation | ISO/IEC 17025:2017 §7.11.2 and §7.11.3, in the white paper, 2026-12-08 |
 | Results are messaged to the national network when "final and verified"; a patient may be one animal or a group; species coded with SNOMED CT | Review before release; groups as subjects; stable local codes, which the built code maps point at | NAHLN Quick User Guide; NAHLN HL7 Implementation Guide, Results, v5.0 (2020), 2026-12-08 |
-| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff, reporting on timelines set at approval | The laboratory configures administrative paperwork on official tests. Staff authorization and notification records are separate items. | 9 CFR §71.22, 2026-12-08 |
+| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff, reporting on timelines set at approval | The laboratory configures administrative paperwork on official tests. A personal certification is required for entry and review. Notification records are planned. | 9 CFR §71.22, 2026-12-08 |
 | Reportable disease lists are set by each State; the national list is a proposed rule | No shipped list; the laboratory enters its own | APHIS National List of Reportable Animal Diseases page (modified 2026-11-16), 2026-12-08 |
 | Animal identification number of 15 digits; premises identification number of seven characters with a check character | Format checks on those identifiers only | APHIS Official Animal Identification Device Standards v3.1 (2024), 2026-12-08 |
 | Web content of state and local governments to WCAG 2.1 Level AA from April 26, 2027 or April 26, 2028 | WCAG 2.1 AA as the design target | 28 CFR §35.200, 2026-12-08 |
