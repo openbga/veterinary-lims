@@ -900,6 +900,13 @@ def rejudge_locked(*, actor, lines, reason):
             if line.component_id not in saved or line.calculation:
                 continue
             result = saved[line.component_id]
+            if line.kind == ResultKind.NARRATIVE and result.narrative is not None:
+                # The saved text contains only diagnoses. Keep all approved sections
+                # and the print choice when copying a value for a new collection day.
+                manual.append(
+                    _Wanted(line, None, result.value_text, None, "", narrative=result.narrative)
+                )
+                continue
             given = Line(result.choice_id or result.value_text, result.not_done_reason)
             manual.append(_read_line(line, given, errors))
         if errors:
