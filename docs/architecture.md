@@ -30,6 +30,7 @@ what exists.
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
+| `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -386,10 +387,25 @@ with sorted keys and no spaces. `checksum` is its SHA-256. The signer is kept by
 foreign key constraint, as for access records. Pages show who signed, with which roles and when,
 from the sign-off's own columns, and `intact()` compares those columns with the content and the
 content with the checksum. The trigger `sign_off_immutable` refuses `UPDATE` and `DELETE`, and
-`reset_demo`'s `TRUNCATE` is not seen by row triggers. The frame has no feature that signs yet. The
-laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
+`reset_demo`'s `TRUNCATE` is not seen by row triggers. The laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
 settings and the profile's contacts panel list, leaves it out, and `director()` reads it, so that
 signed records can show the name beside a signature. Naming a director gives no one any right.
+
+### Custody signatures
+
+The accession panel shows the designation to specimen recorders. Receivers mark a case and
+correct transfers. Each transfer and correction requires a fresh password check through the
+sign-in adapter. A browser confirmation cannot substitute for it. The write holds the acting
+account, verifies that the checked password still applies, then locks the accession and specimen.
+Each entry signs the stable identifiers, transfer facts, correction link and reason, and the
+preceding signature's checksum. The event, its signature and its audit event commit together.
+
+[Custody history](../custody/chain.py) verifies each signature against its entry and the ordering
+of transfers before drawing the page, preparing a new entry or generating the PDF. The PDF is
+a current reading of the record. Released reports remain separate. The history keeps the parties
+and seal, while the audit and access records identify the entries or case without those details.
+The database refuses updates and deletions. Reversing the migration is refused while records or
+their history exist.
 
 ## Scheduled jobs and the outbox
 

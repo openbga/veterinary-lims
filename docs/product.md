@@ -308,6 +308,12 @@ Results keep each earlier value with its reason. Released report versions never 
 Original import files are kept with their checksum. Retention periods for specimens are the
 laboratory's settings ([Specimen storage, retention and disposal](roadmap.md#specimen-storage-retention-and-disposal)).
 
+On an accession marked as a legal case, the laboratory keeps a separate
+[custody record](workflows.md#legal-cases-and-chain-of-custody) for staff who record specimens.
+It keeps each transfer and signed correction, including the original parties, seal, transfer time,
+signature and correction reason. Clients cannot see the designation or the custody record.
+The designation sets no retention period and leaves report versions unchanged.
+
 ## Personal data
 
 Animal records are not human patient records. The HIPAA Privacy Rule defines an individual as "the

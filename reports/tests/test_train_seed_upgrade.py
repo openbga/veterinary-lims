@@ -20,7 +20,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
-from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
+from accessions.tests.test_check_derived_upgrade_from_main import CUSTODY, DEMO_PASSWORD, run_main
 from accounts.models import User
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
@@ -183,11 +183,17 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert [row.pk for row in listed.context["page_obj"]] == [accession.pk]
 
     saved = rows(*before, ReportVersion, ReportedOrder)
+    whole = _applied()
+    assert CUSTODY in whole
     for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
+    # Ruled (34): only empty custody reverses before the accession guard. Restore it for reset.
+    assert _applied() == whole - {CUSTODY}
+    _migrate(CUSTODY)
+    assert _applied() == whole
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
     _release_examples(client)

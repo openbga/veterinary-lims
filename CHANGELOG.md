@@ -8,6 +8,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Sign specimen transfers for legal cases (2026-12-12, Accessions)
+
+  Mark an accession as a legal case, sign transfers and corrections, and download a private custody PDF.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving the new pages. The custody migration adds case and
+  event tables. Existing accessions start unmarked. The migration refuses reversal while custody
+  records or their history exist. Signing requires a usable account password.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

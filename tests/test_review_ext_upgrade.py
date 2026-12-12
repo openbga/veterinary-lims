@@ -209,6 +209,7 @@ def test_unapply_preserves_guard_order(
     external_removed,
 ):
     # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
@@ -293,6 +294,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Ruled (34): removing custody restores the exact release settings at 37d9f457.
+    custody = b'    "custody",\n'
+    assert contents.count(custody) == 1
+    contents = contents.replace(custody, b"")
+    assert sha256(contents).hexdigest() == (
+        "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
     )
     # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
     # review lane (only an installed app added; no security fact changes).

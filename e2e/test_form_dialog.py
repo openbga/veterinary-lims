@@ -304,6 +304,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from custody.tests.examples import demo_transfer
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -337,6 +338,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    transfer = demo_transfer(demo.password)
+    custody_args = [transfer.case_id, transfer.specimen_id]
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -384,6 +387,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:receive": reverse("accessions:receive"),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "custody:mark": reverse("custody:mark", args=[accession.pk]),
+        "custody:record": reverse("custody:record", args=custody_args),
+        "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),

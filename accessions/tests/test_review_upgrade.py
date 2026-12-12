@@ -140,6 +140,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_review", "results_ordercompletion"}
         # Ruled (26): the release reports item's tables, built on accessions.
         specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        # Ruled (34): legal cases and signed transfers depend on accessions.
+        specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

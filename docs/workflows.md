@@ -362,6 +362,26 @@ the wording the report prints, and is retired rather than deleted. The product s
    reason. The record keeps its parent and identifier. A received specimen with descendants
    cannot be rejected or reassigned to another animal.
 
+## Legal cases and chain of custody
+
+1. In **Accessions**, open the submission. Client services, Laboratory supervisors and
+   Administrators can choose **Mark as legal case** and confirm the permanent designation.
+2. In **Custody record**, those roles and Technologists can choose **Record transfer** for an
+   existing specimen. Enter both parties, the time in the laboratory's time zone and the seal
+   reference. The next transfer starts with the last recipient.
+3. Review the details and sign with your password. Each signature needs a fresh password entry.
+   The signature identifies the staff member recording the transfer. It does not authenticate
+   either party.
+4. To correct an entry, a staff member who can mark cases chooses **Correct transfer** in the
+   history, changes the details, gives a reason and signs again. The new entry keeps its place
+   between the same neighboring transfers. The signed original stays visible.
+5. **Download PDF** gives the current record with every signature and correction. The application
+   records who opened the record or downloaded the file. A cancelled accession cannot be
+   marked. Any existing custody record stays available to read and download after cancellation.
+
+The designation leaves retention, reporting and client access unchanged. Each received or
+derived specimen has its own history. The laboratory decides when to use this record.
+
 ## Order tests on specimens
 
 Client services, Technologists, Laboratory supervisors and Administrators order tests on an

@@ -18,6 +18,7 @@ from core.page_docs import (
 # Each exclusion is deliberately named: a newly mounted page must acquire help.
 # Actions/downloads are explained on their invoking page, not a second endpoint.
 NON_PAGE_ROUTES = {
+    "custody:pdf": "Private PDF download explained on the custody record",
     "attachments:download": "Binary file download of a stored file; the pages that list files "
     "explain it",
     "health": "JSON process health probe",

@@ -162,6 +162,7 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
 @pytest.mark.django_db(transaction=True)
 def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, monkeypatch):
     # Ruled (26): isolate the labels and accessions guards from other apps on this parent.
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("external_ids", "zero")

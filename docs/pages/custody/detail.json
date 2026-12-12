@@ -1,0 +1,68 @@
+{
+  "id": "custody-detail",
+  "routes": ["custody:detail"],
+  "title": "Custody record",
+  "purpose": "Read a legal case's custody history and record a transfer for one of its specimens.",
+  "summary": "See the last recipient of each specimen on a legal case. Check who signed every transfer and correction, or download the current record.",
+  "tasks": [
+    {
+      "title": "Record a transfer",
+      "steps": [
+        "Find the specimen by its identifier and check its last recipient.",
+        "Select [[Record transfer]], enter the parties, time and seal reference, then sign with your password."
+      ]
+    },
+    {
+      "title": "Check a correction",
+      "steps": [
+        "In [[Signed history]], find the specimen and transfer number.",
+        "Read the signed correction and its reason. Follow the entry numbers to compare it with the original."
+      ]
+    },
+    {
+      "title": "Save a copy",
+      "steps": ["Select [[Download PDF]]. The file includes all specimens and earlier entries."]
+    }
+  ],
+  "good_to_know": [
+    "Only staff who record specimens can open this page. Opening it or downloading the PDF leaves an access record.",
+    "Each specimen has its own transfer numbers. A correction gets a new entry number and keeps the transfer number.",
+    "Cancellation makes the record read-only. Existing entries remain available.",
+    "The signer approves what they recorded. The application does not verify either party's identity."
+  ],
+  "sections": [
+    {
+      "title": "Legal case",
+      "items": [
+        {"label": "Header", "description": "Accession status, legal designation, number of specimens and count of signed entries, including corrections. Accessions in the breadcrumb returns to the list."},
+        {"label": "Accession", "description": "The permanent accession number links to the submission. Marked by and Marked on show the person and time of the designation."},
+        {"label": "Download PDF", "description": "Generates a current copy with every signed entry in order for each specimen, including corrected entries, reasons, signatures and checksums. Characters outside the available font appear as Unicode codes. The copy is private. It does not replace a released report or appear in the client portal."},
+        {"label": "Access", "description": "Client services staff, Technologists, Laboratory supervisors and Administrators can read and record transfers. The same roles except Technologists can correct them. A cancelled accession allows reading and downloads only. The application records who read the case or its history and who downloaded the PDF."}
+      ]
+    },
+    {
+      "title": "Specimens",
+      "items": [
+        {"label": "Specimen", "description": "Select the identifier to read the specimen. Received and derived specimens have separate histories. A case without specimens shows an empty list."},
+        {"label": "Transfers", "description": "The number of handovers recorded for that specimen. A correction leaves the count unchanged."},
+        {"label": "Last recipient", "description": "The recipient of the most recent transfer after corrections, or No transfers yet."},
+        {"label": "Record transfer", "description": "Opens the signature form for the specimen in that row. The next transfer must start with the last recipient."}
+      ]
+    },
+    {
+      "title": "Signed history",
+      "items": [
+        {"label": "Entry and transfer", "description": "Entries are listed in signing order, oldest first. Each names a specimen, the entry and transfer numbers, the time signed, transfer time, both parties and seal. Corrections name the earlier entry and show the reason. Corrected entries are kept and marked Corrected."},
+        {"label": "Signature", "description": "Approved by shows the signer's name, username and roles when they signed. The signature number and SHA-256 checksum identify the signed copy. If a signature cannot be verified, the page and PDF are unavailable. Contact a laboratory administrator."},
+        {"label": "Correct transfer", "description": "Opens the current entry for a signed correction. The replacement must agree with the preceding and following transfers. Originals remain visible."},
+        {"label": "Record footer", "description": "The accession number, when this page was viewed and the viewer's name."}
+      ]
+    }
+  ],
+  "sources": [
+    "custody/urls.py", "custody/views.py", "custody/models.py", "custody/chain.py", "custody/services.py",
+    "custody/pdf.py", "custody/templates/custody/detail.html", "custody/templates/custody/_entry.html",
+    "custody/templates/custody/blocked.html", "accessions/specimen_permissions.py", "core/signoffs.py",
+    "custody/tests/test_custody.py", "custody/tests/test_pdf.py"
+  ]
+}

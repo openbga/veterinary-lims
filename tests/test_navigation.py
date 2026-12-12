@@ -78,6 +78,7 @@ NON_PAGE_ROUTES = {
     "attachments:download",
     # Reports: a released version's PDF
     "reports:version-pdf",
+    "custody:pdf",
     "portal_reports:pdf",
 }
 

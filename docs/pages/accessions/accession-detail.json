@@ -297,6 +297,19 @@
       ]
     },
     {
+      "title": "Legal case",
+      "items": [
+        {
+          "label": "Mark as legal case",
+          "description": "Client services staff, Laboratory supervisors and Administrators can permanently mark an accession unless it was cancelled. Marking starts a custody record for its specimens. It leaves reports, status and retention settings alone."
+        },
+        {
+          "label": "Custody record",
+          "description": "On a legal case, the same staff and Technologists can read the signed transfers for each specimen and download the custody PDF. Each transfer and correction needs a fresh password. After cancellation the record remains available to read. Opening a marked accession records a custody read when this panel is visible. Portal accounts have no access."
+        }
+      ]
+    },
+    {
       "title": "Clinical history and change history",
       "items": [
         {
@@ -345,6 +358,10 @@
     "results/panels.py",
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
-    "reports/templates/reports/_accession_panel.html"
+    "reports/templates/reports/_accession_panel.html",
+    "custody/panels.py",
+    "custody/templatetags/custody_panel.py",
+    "custody/templates/custody/_accession_panel.html",
+    "custody/services.py"
   ]
 }
