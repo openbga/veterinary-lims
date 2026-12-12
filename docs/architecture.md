@@ -1131,9 +1131,10 @@ the report number and page number on every page and an end of report) and the SH
 and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
 (reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
-counts against. Each download of a version's PDF is served by
-`attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
-record), never for a HEAD or a refusal.
+counts against. `reports.report_data` generates a [JSON copy and results CSV](report-data-v1.md)
+from the frozen release and content. The data download reads those two fields after checking the
+same scope as the PDF. Each download uses `attachments.downloads.file_response` and creates a
+`core.access` record of kind File on the version before serving the bytes.
 
 `reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
 and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
@@ -1177,9 +1178,8 @@ current_access` reads it: the accessions its organization submitted (`client_sco
 submitter), all of them with a whole-organization grant, those submitted from one of
 `portal_sites` with a site grant, none without an access in force; and the versions of those
 accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
-versions (`reports.selectors.accession_versions`) and serves a version's PDF through
-`attachments.downloads.file_response`, noting an access record of kind File with the version as the
-record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+versions (`reports.selectors.accession_versions`) and serves a version's PDF, JSON or results CSV.
+Each successful GET records a File access on the version. Anything outside the scope answers 404.
 `reports.portal.home_figures` gives the portal home its two counts (New reports: the current
 version, released on one of the laboratory's last 30 days, that the account has no File access
 record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part

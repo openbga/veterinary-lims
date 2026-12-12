@@ -13,7 +13,11 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
   <li>{% if replaced_by %}{% status label="Replaced" tone="neutral" plain=True %}{% else %}{% status label="Current" tone="success" plain=True %}{% endif %}</li>
   <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}<a class="btn btn-primary" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}Download PDF<span class="visually-hidden"> of {{ version.code }}</span></a>{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'reports:version-json' version.pk %}" download>{% icon name="download" %}Download JSON<span class="visually-hidden"> of {{ version.code }}</span></a>
+<a class="btn btn-outline-secondary" href="{% url 'reports:version-csv' version.pk %}" download>{% icon name="download" %}Download CSV<span class="visually-hidden"> of {{ version.code }}</span></a>
+<a class="btn btn-primary" href="{% url 'reports:version-pdf' version.pk %}" download>{% icon name="download" %}Download PDF<span class="visually-hidden"> of {{ version.code }}</span></a>
+{% endblock %}
 {% block content %}
 {% if replaced_by %}
 {% notice tone="neutral" label="Replaced" %}This version is replaced by <span class="vr-id">{{ replaced_by }}</span>. It is kept as it was released.{% endnotice %}

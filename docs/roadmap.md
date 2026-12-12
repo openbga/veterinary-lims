@@ -79,7 +79,8 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Feature | How it works |
 | --- | --- |
 | Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
-| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
+| Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
+| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not downloaded in any format, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
 | Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
 | Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
@@ -447,16 +448,6 @@ The lab can set a date for access to end.
 - **Depends on:** Amended reports; Dashboards by role, starting with client services.
 - **Leaves out:** sending fax or mail from the application; reports by email
   ([open decision](#open-decisions) 5).
-
-### Machine-readable copy of each report version
-
-- **Delivers:** a JSON copy of each released version, made from the same frozen copy as its PDF, in a
-  documented and versioned format (`vl.report-data/1`), and a CSV of its results. Staff and the portal
-  can download both.
-- **Depends on:** Release preliminary and final reports.
-- **Port from:** OpenBGA QM LIMS `reporting/certificate_data.py` (a data copy of the issued
-  certificate); OpenBGA Environmental LIMS `reporting/results_csv.py`.
-- **Leaves out:** codes from external terminologies (Code maps to external terminologies); an API.
 
 ### Catalog and reference data import from CSV
 

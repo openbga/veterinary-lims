@@ -702,6 +702,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
+
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 
   The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on

@@ -4,8 +4,8 @@
     "portal_reports:accession"
   ],
   "title": "Submission",
-  "purpose": "Read every released report version of one submission and open its PDFs.",
-  "summary": "One submission the laboratory received from your organization: its released report versions, the current one first, each to open as a PDF, and the submission's details.",
+  "purpose": "Find and download every released report version of one submission.",
+  "summary": "One submission the laboratory received from your organization. Find its details and download any released report version as PDF, JSON or CSV.",
   "tasks": [
     {
       "title": "Open the current report",
@@ -18,12 +18,19 @@
       "steps": [
         "Select [[PDF]] on its row. A replaced version is kept as it was released."
       ]
+    },
+    {
+      "title": "Download report data or results",
+      "steps": [
+        "Open [[Actions]] on the version's row.",
+        "Select [[JSON]] for the frozen report data or [[CSV]] for the reviewed result lines."
+      ]
     }
   ],
   "good_to_know": [
     "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
     "A replaced version says which version replaced it. Use the current one.",
-    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
   "sections": [
@@ -49,6 +56,22 @@
         {
           "label": "PDF",
           "description": "Opens or downloads the version's PDF, exactly as released."
+        },
+        {
+          "label": "Open report",
+          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report."
+        },
+        {
+          "label": "Actions",
+          "description": "Offers the JSON and CSV downloads for this version."
+        },
+        {
+          "label": "JSON",
+          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests."
+        },
+        {
+          "label": "CSV",
+          "description": "Downloads one row per reviewed result line for the selected version. A version with no reviewed result lines has only the column headings."
         }
       ]
     },
@@ -79,6 +102,8 @@
   "sources": [
     "reports/portal_views.py",
     "reports/selectors.py",
-    "reports/templates/reports/portal/accession.html"
+    "reports/templates/reports/portal/accession.html",
+    "reports/downloads.py",
+    "reports/report_data.py"
   ]
 }

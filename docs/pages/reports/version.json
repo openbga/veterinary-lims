@@ -4,13 +4,19 @@
     "reports:version"
   ],
   "title": "Report version",
-  "purpose": "Read a released report version as it was released and download its PDF.",
-  "summary": "One released version of an accession's report: what it reports, when and by whom it was released, what it replaces and what replaced it, and its PDF with the PDF's checksum.",
+  "purpose": "Read a released report version and download its PDF, JSON copy or results CSV.",
+  "summary": "One released version of an accession's report, including what it reports and the versions it replaces. Find its release details and download it in PDF, JSON or CSV.",
   "tasks": [
     {
       "title": "Download the PDF",
       "steps": [
         "Select [[Download PDF]]. The file is the one released, byte for byte."
+      ]
+    },
+    {
+      "title": "Download report data or results",
+      "steps": [
+        "Select [[Download JSON]] for the data copy or [[Download CSV]] for the reviewed result lines."
       ]
     },
     {
@@ -65,6 +71,14 @@
         {
           "label": "Download PDF",
           "description": "Downloads the PDF exactly as released; the download is an access record (who and when). A request that serves no file records nothing."
+        },
+        {
+          "label": "Download JSON",
+          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. The download is recorded."
+        },
+        {
+          "label": "Download CSV",
+          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded."
         }
       ]
     },
@@ -80,6 +94,8 @@
     "reports/selectors.py",
     "reports/services.py",
     "reports/templates/reports/version.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/downloads.py",
+    "reports/report_data.py"
   ]
 }
