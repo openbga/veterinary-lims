@@ -213,3 +213,20 @@ def test_the_supervisor_dashboard_on_the_seed(client, seeded):
     assert data["current"]["rejected"] + data["previous"]["rejected"] >= 1
     assert data["previous"]["rejected"] >= 1
     assert figures["accessions.deviation_unconsulted"]["count"] >= 1
+
+
+def test_billing_seed_shows_work_and_issued_documents_in_both_months(client, seeded):
+    client.force_login(User.objects.get(username="demo_billing"))
+    response = client.get(reverse("dashboard"))
+    assert response.context["dashboard"].key == "billing"
+    figures = {figure["key"]: figure for figure in response.context["figures"]}
+    assert all(not figure["failed"] for figure in figures.values())
+    ready = figures["billing.ready"]["data"]
+    assert ready["count"] == 4 and ready["payers"] == 2 and ready["oldest"] is not None
+    assert figures["billing.final_no_charges"]["count"] == 1
+    assert figures["billing.final_no_charges"]["oldest_at"] is not None
+    assert figures["billing.ready_without_contact"]["count"] == 1
+    for period in figures["billing.issued"]["data"]["periods"]:
+        invoice, credit_note = period["documents"]
+        assert invoice["count"] == credit_note["count"] == 1
+        assert invoice["total"] > 0 > credit_note["total"]

@@ -12,6 +12,7 @@ from django.utils import timezone
 from animals.forms import AnimalForm, offer_confirmation
 from clients.models import Client, ClientContact, ClientSite
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
+from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
@@ -709,6 +710,9 @@ def quiet_formset(formset):
     return formset
 
 
+SCOPED_LIST_FILTERS = ScopedFilters()
+
+
 class AccessionFilter(SearchFilter):
     date_ranges = ("received",)
 
@@ -739,10 +743,10 @@ class AccessionFilter(SearchFilter):
     received_from = forms.DateField(required=False, label="Received from", widget=DATE)
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)
 
-    def __init__(self, *args, **kwargs):
-        # The later apps' filters as the installed ones registered them (accessions.registry),
-        # before the form copies and styles its fields.
-        self.base_fields = LIST_FILTERS.form_fields(type(self).base_fields)
+    def __init__(self, *args, actor=None, requested=None, **kwargs):
+        # The later apps' installed filters, before the form copies and styles its fields.
+        installed = LIST_FILTERS.form_fields(type(self).base_fields)
+        self.base_fields = SCOPED_LIST_FILTERS.form_fields(actor, installed, requested)
         super().__init__(*args, **kwargs)
 
 

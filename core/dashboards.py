@@ -86,6 +86,7 @@ class Dashboard:
     # Turnaround by section, the panel the turnaround item put on the dashboard: on every staff
     # role's page until a role's own item moves its counts (the bench dashboard's section rows).
     turnaround_panel: bool = True
+    announcements: bool = True
 
 
 # The roles whose own dashboard item is built, and what it moved off their page. A Pathologist
@@ -95,6 +96,7 @@ _BUILT = {
     "supervisor": {"recent_organizations": False, "turnaround_panel": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
+    "billing": {"recent_organizations": False, "turnaround_panel": False, "announcements": False},
 }
 
 # In the order that picks a person's dashboard when they have not chosen one.
@@ -266,6 +268,7 @@ class Panel:
     order: int = 100
     listed: Callable | None = None
     links: Callable | None = None  # (data) -> [(url, count)]: every number it shows, with its link
+    linked_queries: tuple = ()  # additional lists that must also be readable
     kind = "panel"
 
     @property
@@ -312,7 +315,13 @@ def figures():
 def available(roles):
     """The dashboards a person holding `roles` (accounts.roles.effective_roles) may open, in
     DASHBOARDS' order."""
-    return [dashboard for dashboard in DASHBOARDS if dashboard.key in roles]
+    return [
+        Dashboard(dashboard.key, dashboard.title)
+        if dashboard.key == "billing" and not apps.is_installed("billing")
+        else dashboard
+        for dashboard in DASHBOARDS
+        if dashboard.key in roles
+    ]
 
 
 def chosen(requested, saved, roles):
@@ -335,6 +344,9 @@ def shown_on(dashboard, roles, capabilities):
         if (not figure.roles or dashboard.key in figure.roles)
         and (not figure.capability or figure.capability in capabilities)
         and figure.query.readable(roles, capabilities)
+        and all(
+            query.readable(roles, capabilities) for query in getattr(figure, "linked_queries", ())
+        )
     ]
 
 

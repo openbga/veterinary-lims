@@ -9,10 +9,10 @@ figures (all of them), counted_at, turnaround (turnaround.selectors.section_dead
 recent_clients (None when this dashboard does not show Recently added organizations).
 {% endcomment %}
 {% block page_dateline %}{% include "includes/dateline.html" with counted_at=counted_at %}{% endblock %}
-{% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_manage_clients and dashboard.key != "billing" %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
 {% block content %}
 {% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
-{% announcements %}
+{% if dashboard.announcements %}{% announcements %}{% endif %}
 <div class="vr-dashboard" data-dashboard="{{ dashboard.key }}">
   <div class="vr-dashboard-panels">
     {% for group in figure_groups %}

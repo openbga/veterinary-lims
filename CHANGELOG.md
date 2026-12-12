@@ -22,6 +22,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Billing dashboard (2026-12-12, Dashboard)
+
+  Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals.
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.

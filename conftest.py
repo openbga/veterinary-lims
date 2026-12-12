@@ -80,9 +80,10 @@ def seed_before_reports(monkeypatch):
 @pytest.fixture
 def seed_before_portal(monkeypatch):
     """Rule 26: tests written for the seed before the client portal's reports count the report
-    versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
-    which releases one more; its pages stay installed."""
+    versions the seed releases. They seed without the portal's farm example and the later
+    Billing dashboard examples; the pages stay installed."""
     monkeypatch.setattr("reports.seed._dairy", lambda ctx, accounts: None)
+    monkeypatch.setattr("billing.seed.seed_records", lambda ctx: None)
 
 
 @pytest.fixture

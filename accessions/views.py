@@ -34,6 +34,7 @@ from .days import laboratory_today, laboratory_zone, within_days
 from .forms import (
     LIST_FILTERS,
     NEW_ANIMALS_PREFIX,
+    SCOPED_LIST_FILTERS,
     AccessionFilter,
     CancelForm,
     CorrectForm,
@@ -285,7 +286,7 @@ def _history(accession):
 # --- Pages --------------------------------------------------------------------------------------
 
 
-def _refine(queryset, cleaned):
+def _refine(queryset, cleaned, *, actor):
     if cleaned.get("client"):
         client = cleaned["client"]
         queryset = queryset.filter(Q(submitter=client) | Q(owner=client))
@@ -305,7 +306,7 @@ def _refine(queryset, cleaned):
     for name, (_field, apply) in LIST_FILTERS.items():  # filters later apps add, while installed
         if cleaned.get(name):
             queryset = apply(queryset, cleaned[name])
-    return search_accessions(queryset, cleaned.get("q"))
+    return search_accessions(SCOPED_LIST_FILTERS.refine(queryset, cleaned, actor), cleaned.get("q"))
 
 
 # The Accessions list's rows and filters, which its dashboard figures count
@@ -317,6 +318,7 @@ ACCESSION_LIST = ListQuery(
     filter_fields={"status": "status", "priority": "priority"},
     date_fields=(),  # the laboratory's days, in _refine
     refine=_refine,
+    actor_form=True,
 )
 
 
@@ -335,6 +337,7 @@ def accession_list(request):
         inline=("status", "priority"),
         more=("client", "cancelled", "specimens", "received_from", "received_to")
         + tuple(LIST_FILTERS.keys()),
+        optional_more=SCOPED_LIST_FILTERS.keys(),
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),

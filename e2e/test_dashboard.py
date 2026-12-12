@@ -204,18 +204,54 @@ def test_a_person_with_several_roles_switches_dashboards_and_the_choice_is_kept(
     assert page.console_errors == []
 
 
-def test_a_role_with_no_figures_sees_the_directory_and_no_add_button(page: Page, demo, view: View):
-    # Billing's own dashboard is not built yet (the Technologist's is: see the bench journey).
+def test_billing_dashboard_figures_open_the_lists_they_count(page: Page, demo, view: View):
     sign_in(page, "demo_billing", demo.password)
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
-    expect(page.get_by_role("region", name="Recently added organizations")).to_be_visible()
-    for group in GROUPS:
-        expect(panel_of(page, group)).to_have_count(0)
-    expect(page.locator(".vr-queue-link")).to_have_count(0)
-    expect(page.get_by_role("button", name="Queue definitions")).to_have_count(0)
+    expect(page.get_by_role("region", name="Recently added organizations")).to_have_count(0)
+    expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
     expect(page.get_by_role("link", name="New organization")).to_have_count(0)
     expect(page.get_by_role("navigation", name="Dashboards")).to_have_count(0)
+    expect(panel_of(page, "Needs you now")).to_contain_text("USD 41.60")
+    expect(panel_of(page, "How the laboratory is doing")).to_contain_text("USD -2.15")
     fits(page, view)
+
+    links = (
+        ("Ready charge lines,", r"/billing/charges/\?state=ready$"),
+        ("Bill-to organizations with ready charges,", r"/clients/\?ready_charges=yes$"),
+        ("Final with no charges", r"/accessions/\?billing_charges=none$"),
+        ("Ready charges without a billing contact", r"/billing/charges/\?billing_contact=missing$"),
+        ("This month invoices,", r"/billing/invoices/\?kind=invoice&issued_from="),
+        ("This month credit notes,", r"/billing/invoices/\?kind=credit&issued_from="),
+        ("Previous month invoices,", r"/billing/invoices/\?kind=invoice&issued_from="),
+        ("Previous month credit notes,", r"/billing/invoices/\?kind=credit&issued_from="),
+    )
+    for label, address in links:
+        link = page.get_by_role("link", name=re.compile(rf"^{label}"))
+        expect(link).to_be_visible()
+        assert box(link)["height"] >= 44
+        expected = number(
+            link.inner_text() if "," in label else link.locator(".vr-queue-count").inner_text()
+        )
+        assert expected >= 1
+        link.click()
+        expect(page).to_have_url(re.compile(address))
+        assert list_count(page) == expected
+        fits(page, view)
+        page.goto("/")
+
+    control = panel_of(page, "Needs you now").get_by_role("button", name="Queue definitions")
+    control.click()
+    expect(page.get_by_role("dialog", name="Queue definitions")).to_contain_text(
+        "Ready charges without a billing contact"
+    )
+    page.keyboard.press("Escape")
+    expect(control).to_be_focused()
+    page.get_by_role("button", name="Help", exact=True).click()
+    help_drawer = page.locator('#vr-documentation [data-vr-documentation-id="core-dashboard"]')
+    expect(help_drawer).to_be_visible()
+    expect(help_drawer).to_contain_text("Check what is ready to invoice")
+    page.keyboard.press("Escape")
+    expect(help_drawer).not_to_be_visible()
     assert page.console_errors == []
 
 

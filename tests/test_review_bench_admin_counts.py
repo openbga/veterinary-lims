@@ -242,7 +242,7 @@ def test_a_supervisor_does_not_get_admin_figures_or_their_destinations(
         ("pathologist", False, False),
         ("technologist", False, False),
         ("client_services", True, True),
-        ("billing", True, True),
+        ("billing", False, False),
     ],
     ids=["admin", "supervisor", "pathologist", "technologist", "client-services", "billing"],
 )

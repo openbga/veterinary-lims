@@ -31,6 +31,7 @@ SEED_APPS = (
     "jobs",  # the Administrator dashboard's failed notice (jobs/seed.py)
     "reports",
     "referrals",
+    "billing",
 )
 PHASES = ("seed_setup", "seed_records")
 

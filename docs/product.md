@@ -61,8 +61,9 @@ orders, with its STAT, overdue and due-today parts. The Administrator dashboard 
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
 receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
-The other roles' dashboards are **Planned** in
-their own roadmap items, and show announcements and recently added organizations until then.
+The Billing dashboard shows ready charges, final reports with no charges and ready charges
+whose payer has no active Billing contact or is inactive. It also shows the count and signed
+amount of invoices and credit notes for this month to date and the previous calendar month.
 
 | Role | Work |
 | --- | --- |

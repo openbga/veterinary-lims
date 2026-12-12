@@ -84,8 +84,12 @@
           "description": "May add and change client organizations, their sites and contacts, and the portal access of their accounts. Every other staff role can only read them. A Laboratory supervisor can also withdraw a file from a record that carries files."
         },
         {
-          "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. They have no further destinations yet, because the application has no accessioning, testing or reporting pages yet."
+          "label": "Technologist and Pathologist",
+          "description": "Read accessions, orders, client organizations and the laboratory profile. Enter results and find open orders on the bench dashboard. Review and release require a separate capability."
+        },
+        {
+          "label": "Billing",
+          "description": "Use the Billing dashboard, Charges, Price lists and Invoices. Billing staff and Administrators can open the billing filters in Accessions and Client organizations."
         },
         {
           "label": "Administrator",

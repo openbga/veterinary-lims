@@ -525,6 +525,14 @@ follow a count to the specimens behind it.
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
 
+Billing staff start with **Ready to invoice**. Select the **Charge lines** count to see unissued
+lines that a final report made ready, or the **Bill-to organizations** count to see their current
+payers. Check **Final with no charges** for accessions that have a final report version and no
+recorded charge except credits. Under **At risk**, open ready charges for inactive payers or
+payers without an active contact who has the Billing responsibility. **Issued invoices and
+credit notes** shows counts and signed amounts by type for this month through today and the
+previous whole month. The months use the laboratory's local issue dates.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.
