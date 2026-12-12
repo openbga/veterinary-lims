@@ -14,6 +14,18 @@ Every journey works on a phone held in one hand: lists read as stacked rows, the
 each page sits in the thumb bar at the bottom, targets are at least 44 px, and nothing scrolls
 sideways. Both light and dark themes are supported.
 
+## Using the keyboard
+
+Press Tab to reach **Skip to main content**, then Enter to move past navigation. Use Tab and
+Shift+Tab to move between controls. In a choice list, use the arrows and Enter. When a form
+opens, focus moves inside it. If the form reports an error, check the message for the field
+that receives focus. Open **Help** for the current page or form and press Escape in the guide
+to return to the Help button.
+
+If a page or report is hard to use, contact your laboratory for assistance. The
+[accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html)
+covers the checks, limits and how to report an issue with an invented example.
+
 ## Roles
 
 A person's role decides what the menu shows and what the server allows. An account holds one or

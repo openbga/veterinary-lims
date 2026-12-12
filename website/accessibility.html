@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Keyboard access, browser checks, known limits and how to report an accessibility problem in OpenBGA Veterinary LIMS.">
+  <title>Accessibility statement · OpenBGA Veterinary LIMS</title>
+  <link rel="canonical" href="https://openbga.github.io/veterinary-lims/accessibility.html">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <!-- Shared OpenBGA project-site analytics -->
+  <script async src="https://plausible.io/js/pa-As5SrVpCQgama4d7wsW_9.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="./">
+        <img src="assets/mark.svg" alt="" width="40" height="40">
+        <span class="wordmark"><span class="wordmark-parent">OpenBGA</span> <span class="wordmark-name">Veterinary LIMS</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Overview</a>
+        <a href="roadmap/">Roadmap</a>
+        <a href="accessibility.html" aria-current="page">Accessibility</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="section" aria-labelledby="title">
+      <div class="wrap standing">
+        <div>
+          <p class="eyebrow">OpenBGA Veterinary LIMS</p>
+          <h1 id="title">Accessibility statement</h1>
+        </div>
+        <div class="prose">
+          <p>If you cannot use a page or read a report, contact your laboratory. Ask for help with the step that blocks you or for a copy in a format you can use.</p>
+          <p>On most pages, press Tab to reach <strong>Skip to main content</strong>, then Enter to move past navigation. Open <strong>Help</strong> for the current page or form. Press Escape in the guide to return to Help.</p>
+          <p><a class="text-link" href="#feedback">Report an accessibility problem</a></p>
+        </div>
+      </div>
+    </section>
+    <section class="section band" aria-labelledby="scope">
+      <div class="wrap standing">
+        <h2 id="scope">What we checked</h2>
+        <div class="prose">
+          <p>On <time datetime="2026-12-12">December 12, 2026</time> we reviewed a local build based on revision <code>9bae7c05</code> with portal submission requests and the accessibility fixes below. We used invented records and headless Chromium 156.0.8078.4 on macOS 27.2.1.</p>
+          <p>Automated checks opened all 197 named pages with Help, including 73 forms that open as dialogs. We counted each page once, even when several pages share a guide or a page can show many records. The review covered 135 staff pages, 28 sign-in and account pages, 28 administration pages and six client portal pages. The checks matched the displayed guide to each page and verified that the keyboard opened and closed Help and returned focus to its button.</p>
+          <p>We checked names and roles in Chromium’s accessibility tree, main landmarks, headings, form labels, links to descriptions, and selected color contrasts. We used light and dark themes at widths of 1,366 and 390 pixels and checked for horizontal overflow at 360 and 430 pixels too. We also tested examples of invalid forms, empty lists and error pages.</p>
+          <p>Using the keyboard, we signed in, submitted and received a request, corrected a saved result and marked the order complete. A separate account reviewed the result and released the report. Back in the client portal, we downloaded the report. In administration we opened a role and checked its controls and Help. We inspected the names and error messages Chromium exposes to assistive technology.</p>
+          <p>We fixed the name of the Client organizations table and connected the password summary in account administration to its explanation. Long field names in Help now wrap on narrow screens. This prevents sideways scrolling in the guides for Order tests and Order a panel.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="limits">
+      <div class="wrap standing">
+        <h2 id="limits">Known limits</h2>
+        <div class="prose">
+          <p>The portal lists report versions, but the report itself opens as a PDF. The portal has no equivalent plain-text view. If your PDF reader cannot present the contents, ask the laboratory for an accessible copy.</p>
+          <p>We inspected browser labels without running a screen reader. We did not test spoken output, physical phones, other browser engines, the contents of downloads, external sign-in providers or every combination of records and permissions. A laboratory’s own installation may differ.</p>
+          <p>This review does not establish conformance with an accessibility standard.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section band" aria-labelledby="feedback">
+      <div class="wrap standing">
+        <h2 id="feedback">Report a problem</h2>
+        <div class="prose">
+          <p>For help with your own records or account, contact your laboratory directly. To tell the maintainers about the software, <a href="https://github.com/openbga/veterinary-lims/issues">open an issue on GitHub</a>. Describe the page, what you tried, what went wrong and which browser and assistive technology you used.</p>
+          <p>Issues are public. Use invented examples. Leave out names, account details, private links and laboratory records.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>OpenBGA Veterinary LIMS</span>
+    <a href="https://github.com/openbga/veterinary-lims">Source code</a>
+    <a href="https://github.com/openbga/veterinary-lims/blob/main/LICENSE">AGPL-3.0-only</a>
+    <a href="assets/overpass-OFL.txt">Overpass font licence (OFL-1.1)</a>
+    <a href="assets/icons.LICENSE.txt">Icons licence (MIT)</a>
+  </footer>
+</body>
+</html>

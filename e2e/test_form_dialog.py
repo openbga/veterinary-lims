@@ -295,7 +295,8 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
     assert page.console_errors == []
 
 
-def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+def form_surface_paths():
+    """Each editing route with a real, editable example in the demonstration laboratory."""
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
@@ -308,7 +309,6 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
-    sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
     contact = ClientContact.objects.filter(client=client).first()
     announcement, _changed = save_announcement(
@@ -431,6 +431,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "second-factor-edit": reverse("second-factor-edit"),
     }
     paths["portal_submissions:new"] = reverse("portal_submissions:new")
+    return paths
+
+
+def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    sign_in_as("admin")
+    paths = form_surface_paths()
     assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
     dialog = page.locator("#vr-form-dialog")
     for name, path in paths.items():

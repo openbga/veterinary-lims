@@ -714,6 +714,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Fixed:** Clearer labels for assistive technology (2026-12-12)
+
+  The client table and password summary now have accessible labels. Help wraps long field names on phones and explains keyboard navigation and how to report a barrier.
+
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 
   The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on
