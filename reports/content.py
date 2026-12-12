@@ -40,7 +40,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display
+from results import display, sources
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -86,6 +86,8 @@ class Reading(NamedTuple):
     kind: str | None  # Kind.PRELIMINARY or Kind.FINAL; None when there is no specimen
     orders: list  # [(order id, ReportedState value, accepting review id or None)]
     reviewed: int  # how many orders are reported as reviewed
+    has_demonstration_specimen: bool  # suppress email even on an unsealed seed
+    amendment_ready: bool = False
 
 
 def _laboratory():
@@ -120,7 +122,7 @@ def _animals(accession):
             {
                 "place": subject.sequence,
                 "number": animal.number if animal is not None else "",
-                "name": animal.name if animal is not None else "",
+                "name": subject.animal_name,
                 "species": subject.species.common_name,
                 "breed": subject.breed_shown or "",
                 "sex": subject.get_sex_display(),
@@ -156,16 +158,18 @@ def _lineage(row):
 
 
 def _line(line):
-    result = line.result
+    return {"code": line.component.code, "name": line.component.name, **printed_result(line.result)}
+
+
+def printed_result(result):
+    """The public fields frozen from a saved result or one of its revisions."""
     if result is None:  # a reviewed order has every line; kept for a copy read otherwise
-        return {"code": line.component.code, "name": line.component.name, "value": ""}
+        return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
     else:
         value = result.value_text
     return {
-        "code": line.component.code,
-        "name": line.component.name,
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
@@ -208,6 +212,7 @@ def read_accession(accession_id):
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
+    performing = sources.performing_laboratories(accepted)
     comments = {
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
@@ -227,6 +232,8 @@ def read_accession(accession_id):
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
+            if review.pk in performing:
+                test["performing_laboratory"] = performing[review.pk]
             test.update(
                 {
                     "lines": [_line(line) for line in lines],
@@ -239,8 +246,10 @@ def read_accession(accession_id):
         reported.append((order.pk, state, review.pk if review is not None else None))
 
     specimens = []
+    has_demonstration_specimen = False
     for row in specimen_rows(accession):
         specimen = row.specimen
+        has_demonstration_specimen |= specimen.is_demonstration
         entry = {
             "code": specimen.display_code,
             "animal": specimen.subject.sequence,
@@ -283,8 +292,22 @@ def read_accession(accession_id):
         "animals": _animals(accession),
         "specimens": specimens,
     }
+    amendment_ready = False
+    if accession.is_reported:
+        from .amendments import open_instruction, summary
+
+        if instruction := open_instruction(accession.pk):
+            content["amendment"], amendment_ready = summary(instruction, reported)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
-    return Reading(accession, content, kind_of(content), reported, reviewed)
+    return Reading(
+        accession,
+        content,
+        kind_of(content),
+        reported,
+        reviewed,
+        has_demonstration_specimen,
+        amendment_ready,
+    )
 
 
 def content_sha256(content):

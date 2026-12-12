@@ -25,7 +25,7 @@
     "The order is refused while a line has neither a value nor a reason it was not done.",
     "If someone saves a value while this page is open, the completion is refused: open it again.",
     "A complete order leaves the section's result entry list and waits for review.",
-    "A returned order is marked complete again the same way, and waits for review again.",
+    "Mark a returned or reopened order complete again after checking it. For an amendment, the order needs a correction to a selected line or a new assessment of a selected result.",
     "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
@@ -34,11 +34,15 @@
       "items": [
         {
           "label": "Mark complete",
-          "description": "Sets the order complete and records who and when in its history. Each completion is recorded, so a returned order marked complete again adds a new one."
+          "description": "Sets the order complete and records who and when in its history. Each completion is recorded, so a returned order marked complete again adds a new one. An order reopened for amendment returns to the review queue. No affected result can be released until all selected orders have a new independent acceptance."
         },
         {
           "label": "Cancel",
           "description": "Returns to the order's results without changing anything."
+        },
+        {
+          "label": "Download returned report",
+          "description": "For a referral, check the outside report before completion. After a withdrawal, a replacement is required. After a replacement, save every earlier line against the new source with a reason before completing the order."
         }
       ]
     },
@@ -52,6 +56,9 @@
   "sources": [
     "results/views.py",
     "results/services.py",
-    "results/templates/results/complete_form.html"
+    "results/templates/results/complete_form.html",
+    "results/corrections.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

@@ -1,0 +1,75 @@
+{
+  "id": "referrals-laboratory-form",
+  "routes": [
+    "referrals:laboratory-create",
+    "referrals:laboratory-edit"
+  ],
+  "title": "New referral laboratory or edit laboratory",
+  "purpose": "Set the laboratory’s permanent code, report name and optional deadline.",
+  "summary": "Add a laboratory for new referrals or change how it appears in the register. A new deadline applies to outstanding referrals immediately.",
+  "tasks": [
+    {
+      "title": "Add a laboratory",
+      "steps": [
+        "Enter a short [[Code]] and the [[Name]] to use on reports. Check the spelling.",
+        "Set [[Calendar days after shipment]] or leave it blank. Select [[Create laboratory]]."
+      ]
+    },
+    {
+      "title": "Retire or restore a laboratory",
+      "steps": [
+        "Clear [[Active]] to retire it or select it to make it available again.",
+        "Enter a [[Reason for change]] and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can use this form.",
+    "A new laboratory starts active. Its code cannot be changed or reused, even after retirement.",
+    "Leave the deadline blank to turn off overdue reminders for this laboratory. Enter zero for reports due on the day of shipment.",
+    "An earlier referral keeps its recorded laboratory name even after a register correction."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Code",
+          "description": "Required on creation. Start with a letter or digit. Use up to 20 letters, digits, underscores and hyphens. The code is stored in capitals and must be unique."
+        },
+        {
+          "label": "Name",
+          "description": "Required, up to 160 characters. Active names must be unique even when the only difference is capital letters. A referral records this name for use on released results."
+        },
+        {
+          "label": "Calendar days after shipment",
+          "description": "Optional whole number from 0 to 32767. Count calendar days, including weekends and holidays. A report due today first appears as overdue tomorrow in the laboratory’s time zone."
+        },
+        {
+          "label": "Active",
+          "description": "Shown on edit. Retire a laboratory by clearing this box. Older referrals remain available for shipment, receipt and review."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required on edit, up to 2000 characters. The history keeps the reason and earlier values."
+        }
+      ]
+    },
+    {
+      "title": "Save and cancel",
+      "paragraphs": [
+        "Create laboratory or Save changes returns to the laboratory record. Cancel leaves the register unchanged. A duplicate code or active name is refused. If someone else has edited this laboratory, reopen the record and check the changes before trying again. Only supervisors and administrators have access."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/templates/referrals/form.html",
+    "animals/models.py",
+    "referrals/selectors.py"
+  ]
+}

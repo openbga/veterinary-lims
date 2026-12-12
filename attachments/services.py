@@ -66,7 +66,7 @@ def _audit_payload(attachment):
     }
 
 
-def attach(*, actor, owner, files):
+def attach(*, actor, owner, files, change_key=None):
     """Store `files` (from attachments.inspection) on `owner`, a saved record of a registered kind,
     in the caller's transaction: the change that the files come with. Refused outside a
     transaction, for a kind not registered, and when the kind's `attachable` refuses `actor`."""
@@ -76,7 +76,7 @@ def attach(*, actor, owner, files):
     if not files:
         return []
     kind = kind_of(label_of(owner))
-    if not kind.attachable(actor, owner):
+    if kind.change_key is not change_key or not kind.attachable(actor, owner):
         raise PermissionDenied("You cannot add files to this record.")
     stored = []
     for item in files:
@@ -100,11 +100,13 @@ def attach(*, actor, owner, files):
 
 def _owner_readable(user, attachment):
     kind = kind_of(attachment.owner_type)
+    if kind.staff_only and is_portal_account(user):
+        return False
     return kind.readable(user).filter(pk=attachment.owner_id).exists()
 
 
 @acting_change
-def withdraw_attachment(*, actor, attachment_id, reason):
+def withdraw_attachment(*, actor, attachment_id, reason, change_key=None):
     """A supervisor withdraws a file with a reason. Clients no longer reach it; staff see it
     labelled; only supervisors can still download it."""
     require_staff(actor)
@@ -116,6 +118,8 @@ def withdraw_attachment(*, actor, attachment_id, reason):
     attachment = Attachment.objects.select_for_update().get(pk=attachment_id)
     if not _owner_readable(actor, attachment):
         raise Attachment.DoesNotExist
+    if kind_of(attachment.owner_type).change_key is not change_key:
+        raise PermissionDenied("Withdraw this file from its record.")
     if attachment.withdrawn_at is not None:
         raise ValidationError("This file was already withdrawn.")
     attachment.withdrawn_at = timezone.now()

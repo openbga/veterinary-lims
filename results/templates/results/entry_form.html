@@ -13,11 +13,13 @@ collection day).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
+{% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
+<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {% if subject.animal %}{{ subject.animal_label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
 <section class="vr-form-section mb-3" aria-labelledby="entry-comment-heading">
   <h2 class="h6" id="entry-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-1" id="entry-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-1" id="entry-comment">No comment on this order.</p>{% endif %}
-  <p class="vr-muted small mb-0">The comment is saved on its own page, not with these results: <a href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>.</p>
+  {% if not correction %}<p class="vr-muted small mb-0">The comment is saved on its own page, not with these results: <a href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>.</p>{% endif %}
 </section>
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
   {% for entry, shown in rows %}

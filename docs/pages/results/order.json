@@ -57,7 +57,7 @@
         },
         {
           "label": "Animal, species, sex, breed",
-          "description": "As the accession copied them at receipt, not as the animal's record reads today."
+          "description": "As recorded on this accession, including any corrections made through an amendment. The animal’s separate record can differ."
         },
         {
           "label": "Age at collection",
@@ -99,7 +99,7 @@
         },
         {
           "label": "In progress",
-          "description": "Some results are entered; the accession is in progress too. A returned order is in progress again."
+          "description": "Results have been entered or the order was returned or reopened. A released report stays available while its correction is in progress."
         },
         {
           "label": "Complete",
@@ -119,6 +119,10 @@
       "title": "Notices",
       "items": [
         {
+          "label": "Selected results on this order",
+          "description": "Shows the earlier report number and the reason for amendment. Only the listed lines may change. After correction the order requires another completion and independent review."
+        },
+        {
           "label": "Reviewed",
           "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
         },
@@ -129,6 +133,10 @@
         {
           "label": "Complete",
           "description": "Shown on a complete order: it waits for review. A change before review needs a reason and keeps the earlier value."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Open the laboratory name to see the referral history. Entry waits for a current report. Staff can download it and check the referral laboratory’s accession number and revision. A replacement requires a fresh check of each saved line."
         }
       ]
     },
@@ -141,11 +149,11 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason."
+          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason. The comment stays locked during an amendment."
         },
         {
           "label": "Mark complete",
-          "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+          "description": "Shown when the order is in progress and every line has a value or a reason it was not done. An order reopened for amendment also needs a correction to a selected result or a new assessment based on corrected details."
         },
         {
           "label": "Review results",
@@ -177,6 +185,11 @@
     "results/review_views.py",
     "results/reviews.py",
     "results/review_selectors.py",
-    "results/permissions.py"
+    "results/permissions.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

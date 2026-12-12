@@ -1,0 +1,92 @@
+{
+  "id": "referrals-laboratory-list",
+  "routes": [
+    "referrals:laboratory-list"
+  ],
+  "title": "Referral laboratories",
+  "purpose": "Find the laboratories that perform tests for your laboratory.",
+  "summary": "Find a laboratory by name or code, check how many calendar days it has to return a report, or open its record to see its referrals.",
+  "tasks": [
+    {
+      "title": "Find a laboratory",
+      "steps": [
+        "Type part of the name or code in [[Search]] and select [[Apply]].",
+        "Select a name to see that laboratory’s details and history."
+      ]
+    },
+    {
+      "title": "Check a retired laboratory",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]].",
+        "Open the name and select [[Laboratory send-outs]] to see earlier referrals."
+      ]
+    },
+    {
+      "title": "Add a laboratory",
+      "steps": [
+        "Select [[New referral laboratory]]. Enter the name and a permanent code.",
+        "Choose a deadline if needed, then select [[Create laboratory]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "All staff can read this register. Only Laboratory supervisors and Administrators can add or change an entry.",
+    "Only active laboratories appear when you refer an order. Retired ones remain available for work already referred.",
+    "Zero days means the report is due on the shipping date. A blank deadline leaves those orders out of the overdue count."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches any part of the laboratory name or code, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Choose Active or Retired to narrow the list. All statuses includes both."
+        },
+        {
+          "label": "New referral laboratory",
+          "description": "Opens the register form for supervisors and administrators. On an empty register, use this action before referring the first order."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Name",
+          "description": "Opens the laboratory. The initial order is by name."
+        },
+        {
+          "label": "Code",
+          "description": "The short identifier fixed when the entry was created."
+        },
+        {
+          "label": "Calendar days after shipment",
+          "description": "The number added to a shipping date. No deadline means there is no overdue reminder."
+        },
+        {
+          "label": "Status",
+          "description": "Active entries are available for new referrals. Retired entries remain available for earlier ones."
+        }
+      ]
+    },
+    {
+      "title": "Using the list",
+      "paragraphs": [
+        "Apply combines the filters. Clear all restores the full list. A bad filter shows no rows until corrected. Choose a column heading to change the sort. On a phone, open Filter and sort. The footer gives the total and page controls. All staff roles can open this list. Portal accounts cannot."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/templates/referrals/laboratory_list.html",
+    "core/lists.py"
+  ]
+}

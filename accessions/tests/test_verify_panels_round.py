@@ -173,6 +173,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0008_panel_rules",
-            "0051_specimen_decided_at_index",  # Ruled (26): the supervisor item, after reports
+            "0053_add_on_tests",
         )
     )

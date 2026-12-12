@@ -22,6 +22,7 @@
   ],
   "good_to_know": [
     "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
+    "An amended report corrects a previous version. Open its PDF for the reason and what changed. If work remains, the amended report is still preliminary.",
     "A replaced version says which version replaced it. Use the current one.",
     "Each report you open is recorded by the laboratory with who opened it and when.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
@@ -36,7 +37,7 @@
         },
         {
           "label": "Kind",
-          "description": "Preliminary or Final."
+          "description": "Preliminary or Final. Amended (preliminary) and Amended (final) identify a correction to an earlier release."
         },
         {
           "label": "Released",
@@ -57,7 +58,7 @@
       "items": [
         {
           "label": "Accession number, Your reference, Submitting site",
-          "description": "As the laboratory recorded them on receipt."
+          "description": "The number and submitting site identify this submission. Once there is a report, the reference, collection and receipt dates and animal details follow the latest release."
         },
         {
           "label": "Collected and Received",

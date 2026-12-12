@@ -210,7 +210,7 @@
         },
         {
           "label": "Test, Priority, Asked for by, Ordered, Status",
-          "description": "The test's name, linked to the order's page, with its code, Panel and the panel's code when the test was ordered from a panel, and an Outside the catalog's rule mark when it was ordered outside the rule; Routine or STAT; The submitter or The laboratory; when it was ordered; and Ordered, In progress, Complete, Reviewed or Cancelled as a mark."
+          "description": "The test links to its order, with its code, the panel code where applicable and a mark for tests outside the catalog’s rule. The row shows Routine or STAT, who asked, when the test was ordered and its status. Asked for by shows The submitter, The laboratory or Add-on after receipt. Open an add-on order to read the request and the specimen check."
         },
         {
           "label": "Cancelling an order",
@@ -265,6 +265,8 @@
     "accessions/derived.py",
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_lineage_panel.html",
-    "accessions/order_forms.py"
+    "accessions/order_forms.py",
+    "accessions/order_models.py",
+    "accessions/add_ons.py"
   ]
 }

@@ -9,6 +9,7 @@ import pytest
 from django.core.management import call_command
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
@@ -53,9 +54,14 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     try:
         migrate(ZERO)
-        with monkeypatch.context() as before_reports:
+        with (
+            monkeypatch.context() as before_reports,
+            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+        ):
             before_reports.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
+                seeding,
+                "SEED_APPS",
+                tuple(app for app in seeding.SEED_APPS if app not in ("reports", "referrals")),
             )
             call_command("seed_demo", verbosity=0, stdout=io.StringIO())
         earlier = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, Review)

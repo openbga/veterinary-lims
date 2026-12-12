@@ -213,6 +213,8 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
             _add(errors, NON_FIELD_ERRORS, message)
         if order.status not in (OrderStatus.COMPLETE, OrderStatus.REVIEWED, OrderStatus.CANCELLED):
             _add(errors, NON_FIELD_ERRORS, NOT_COMPLETE)
+        if order.result_source.recheck:
+            _add(errors, NON_FIELD_ERRORS, order.result_source.recheck_message)
         if current.pk in value_authors(order):
             _add(errors, NON_FIELD_ERRORS, AUTHOR)
         if decision == Decision.RETURNED and not reason:

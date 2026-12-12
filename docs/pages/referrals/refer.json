@@ -1,0 +1,66 @@
+{
+  "id": "referrals-refer",
+  "routes": [
+    "referrals:refer"
+  ],
+  "title": "Refer order or correct referral",
+  "purpose": "Record which laboratory will perform the test on the original order.",
+  "summary": "Choose an active referral laboratory before results are entered. Correct the selection here until the report is recorded.",
+  "tasks": [
+    {
+      "title": "Refer a test",
+      "steps": [
+        "Check the order, specimen and accession at the top of the form.",
+        "Choose a [[Referral laboratory]] and select [[Refer order]]."
+      ]
+    },
+    {
+      "title": "Correct the laboratory",
+      "steps": [
+        "Choose the correct [[Referral laboratory]] and enter a [[Reason for correction]].",
+        "Select [[Correct referral]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Client services staff, Laboratory supervisors and Administrators can refer an order before any results are entered.",
+    "A supervisor must add an active laboratory to the register before it can be selected.",
+    "After a report has been recorded, use Replace report on the referral to correct the laboratory.",
+    "A reason is required for a correction. Earlier entries stay in the referral history."
+  ],
+  "sections": [
+    {
+      "title": "Assignment",
+      "items": [
+        {
+          "label": "Referral laboratory",
+          "description": "Choose the performing laboratory from active register entries. The name and code distinguish entries. Its recorded name is used for release. A change to the laboratory before you save requires a fresh selection."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "On a correction, explain why the new selection is needed in up to 2000 characters. Repeating the same name and laboratory is refused."
+        },
+        {
+          "label": "Refer order or Correct referral",
+          "description": "Records the assignment. Correcting a choice keeps the original referral time and any shipment details. After report receipt, a correction is made with a checked replacement."
+        }
+      ]
+    },
+    {
+      "title": "Access and limits",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators can use this action. A cancelled order or accession cannot be changed. If the order or source has changed, reopen the referral and check it before trying again. Cancel leaves the record as it was.",
+        "Only an ordered test on an accepted specimen can be referred. The LIMS keeps the order on its original accession. It sends no order or file to the other laboratory."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/form.html"
+  ]
+}

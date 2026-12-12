@@ -55,6 +55,17 @@ STAFF = [
     "/accessions/specimens/{orderable}/orders/panel/",
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
+    "/referrals/",
+    "/referrals/{received}/",
+    "/referrals/{unshipped}/",
+    "/referrals/{order}/refer/",
+    "/referrals/{unshipped}/ship/",
+    "/referrals/{received}/receive/",
+    "/referrals/{received}/withdraw/",
+    "/referrals/laboratories/",
+    "/referrals/laboratories/new/",
+    "/referrals/laboratories/{laboratory}/",
+    "/referrals/laboratories/{laboratory}/edit/",
     "/accessions/worklists/",
     "/accessions/worklists/{worklist_section}/",
     "/accessions/{ext_accession}/",
@@ -227,7 +238,14 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    from referral_examples import referral_examples
+
+    laboratory, unshipped, received = referral_examples()
+    order = (
+        OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
+        .order_by("pk")
+        .first()
+    )
     derived = Specimen.objects.filter(parent__isnull=False).first()
     orderable = order.specimen_id
     worklist_section = Section.objects.get(code="CLINPATH").pk
@@ -289,6 +307,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 specimen=specimen,
                 rejection_reason=rejection_reason,
                 order=order.pk,
+                unshipped=unshipped,
+                received=received,
+                laboratory=laboratory,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -353,6 +374,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/referrals/",
+    "/referrals/laboratories/",
     "/clients/",
     "/lab/announcements/",
     "/species/",

@@ -9,6 +9,7 @@ from django.core.management.base import CommandError
 from django.db import IntegrityError, connection
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions import order_seed, orders, seed, specimen_seed, specimens
@@ -124,6 +125,9 @@ def seed_previous_release(target, monkeypatch):
             outside_rule=bool(values.get("outside_reason")),
             **values,
         )
+        # The 0005 historical model predates both the add-on request and that property.
+        assert row.requested_by != "add_on"
+        row.is_add_on = False
         before = orders.audited(row)
         record_event(actor=actor, action="orderedtest.ordered", obj=row, after=before)
         if then is not None:  # The release's one withdrawn order.
@@ -156,7 +160,8 @@ def seed_previous_release(target, monkeypatch):
         else:
             previous.setattr(order_seed, "Specimen", historical_specimen)
             previous.setattr(order_seed, "seed_order", add_order)
-        seed_demo()
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}):
+            seed_demo()
     assert historical_specimen.objects.count() == 9
     return historical_specimen
 
@@ -207,7 +212,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
 ):
     old_apps = migrate(SPECIMENS).apps
     previous_models = [
-        old_apps.get_model("accessions", "Accession") if model is Accession else model
+        old_apps.get_model(model._meta.label) if model in (Accession, Subject) else model
         for model in OLD_MODELS
     ]
     assert OrderedTest._meta.db_table not in connection.introspection.table_names()
@@ -218,6 +223,9 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     historical_models = [
         historical_specimen if model is Specimen else model for model in previous_models
     ]
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "amended_name" not in {c.name for c in columns}
     before = rows(*historical_models, TestRevision, AuditEvent)
     assert all(before.values())
     assert demo.is_sealed(Lab.objects.get())
@@ -227,6 +235,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     assert rows(*historical_models, TestRevision, AuditEvent) == before
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert ORDER_TABLE in MigrationRecorder(connection).applied_migrations()
     assert ORDER_RULES in MigrationRecorder(connection).applied_migrations()
     assert rows(*historical_models, TestRevision, AuditEvent) == before
@@ -295,7 +304,11 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     orders_at_0006 = OrderedTest.objects.all().defer(
         "specimen__parent", "specimen__kind", "specimen__made_on", "specimen__is_demonstration"
     )
-    with order_panel_column(), monkeypatch.context() as previous:
+    with (
+        order_panel_column(),
+        monkeypatch.context() as previous,
+        modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+    ):
         previous.setattr(OrderedTest.objects, "get_queryset", orders_at_0006.all)
         previous.setattr(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS))
         cancelled = cancel_order(

@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
+from accessions.add_ons import add_on_state
 from accessions.days import laboratory_date, laboratory_zone
 from accessions.models import Accession, Status
 from accessions.order_forms import (
@@ -348,6 +349,7 @@ def test_the_form_offers_inside_tests_as_boxes_and_the_others_in_the_other_list(
     assert 'name="outside_reason"' in page and 'name="priority"' in page
     claim = signing.loads(hidden(page, "shown"), salt=SHOWN_SALT)
     assert claim == {
+        "a": add_on_state(specimen).digest,
         "s": specimen.revision,
         "t": {
             str(test.pk): test.current_revision.number

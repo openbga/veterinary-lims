@@ -21,6 +21,8 @@ button).
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
+{% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
 {% elif order.is_cancelled %}
@@ -36,7 +38,7 @@ button).
   {% fill lead %}
   {% panel title="Animal and specimen" heading_id="subject-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.label }}</a>{% else %}—{% endif %}{% endfact %}
+      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal_label }}</a>{% else %}—{% endif %}{% endfact %}
       {% fact label="Species" value=subject.species.common_name %}
       {% fact label="Sex" value=subject.get_sex_display %}
       {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
@@ -68,7 +70,7 @@ button).
 {% endpanel %}
 
 {% panel title="Comment" heading_id="comment-heading" class="mb-3" %}
-  {% fill actions %}{% if can_enter %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>{% endif %}{% endfill %}
+  {% fill actions %}{% if can_enter and not correction %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>{% endif %}{% endfill %}
   {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
 {% endpanel %}
 

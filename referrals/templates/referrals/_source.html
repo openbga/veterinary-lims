@@ -1,0 +1,11 @@
+{% load ui %}
+{% comment %}
+Current outside report on the original order. Context: source (results.sources.Source).
+{% endcomment %}
+{% notice tone=source.blocked|yesno:"warning,neutral" label="Referral laboratory" %}
+<a href="{% url 'referrals:detail' source.record.order_id %}">{{ source.record.laboratory_name }}</a>{% if source.record.outside_accession %} · Accession <span class="vr-id">{{ source.record.outside_accession }}</span>{% endif %} · Revision {{ source.record.number }}.
+{% if source.blocked %}{{ source.blocked }}{% else %}
+<a href="{% url 'attachments:download' source.document.pk %}">Download returned report</a>.
+{% if source.recheck %}{{ source.recheck_message }}{% endif %}
+{% endif %}
+{% endnotice %}
