@@ -105,6 +105,13 @@ marked.
       </tbody>
     </table></div>
     {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
+    {% if test.images %}
+      <div class="row g-3">
+        {% for picture in test.images %}
+          <div class="col-md-6">{% include "results/_order_picture.html" with picture=picture only %}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
     <p class="vr-muted small mb-0">{% if test.signed_out %}Signed out by pathologist{% else %}Reviewed by{% endif %} {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
     {% endif %}
   </div>

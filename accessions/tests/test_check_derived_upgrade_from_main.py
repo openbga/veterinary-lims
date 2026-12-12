@@ -139,6 +139,8 @@ def counts_after_reviews(before, historical):
         "results_callline": 0,
         "results_resultcall": 0,
         "results_narrativesnippet": 0,
+        "results_orderfile": 0,
+        "results_orderfilerevision": 0,
         "reports_reportversion": 0,
         "reports_reportedorder": 0,
         "reports_reportnoticeroute": 0,

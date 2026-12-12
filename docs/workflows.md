@@ -598,6 +598,29 @@ Anyone who entered or corrected any value on this order must leave sign-out to s
 The report shows the pathologist's name and the sign-out time. Correcting a released narrative
 requires an amendment, a reason and a new sign-out, even if only an internal description changes.
 
+### Choose images for a report
+
+1. On **Order results**, open **Images and files** and select **Add file**. Choose one
+   file within the size shown. An order can have up to 20 current files. For a still image
+   of up to 16 million pixels, write a one-line **Caption**. Leave the caption blank for
+   other files. The system checks the file type and records the original's SHA-256 checksum.
+2. Select **Print in report** for pictures clients should see. Check the picture itself
+   and the caption for private details. Up to 12 pictures can print across the accession.
+   Select **Add file**, then check the preview. A new demonstration's **DEMO-NARR** order
+   shows one diagram chosen for the report and one kept for staff.
+3. Before review, use **Edit image** to change the caption or choice with a reason.
+   A supervisor or administrator can **Withdraw file** with a reason. Staff can download
+   current originals. Withdrawn originals are available only to supervisors and administrators.
+4. An independent reviewer checks **Images for the report** before accepting the order or
+   signing out. Anyone who added, changed or withdrew an image on that order cannot review
+   it. Check the copies and captions again before release. The PDF includes both and the
+   [JSON includes captions](report-data-v5.md). The results CSV keeps its existing columns.
+
+To correct a released picture, open an amendment and select a result on the same order.
+Change the picture selection or caption, mark the order complete and obtain a fresh review.
+Changes to staff-only files alone do not count as a correction. Earlier reports stay available
+with their original pictures.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding

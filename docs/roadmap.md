@@ -83,6 +83,14 @@ An independent pathologist with **Can review and release results** enters their 
 to approve the whole order. The report shows the signer and time. A corrected result requires
 a new sign-out. Earlier copies keep the wording originally released.
 
+### Images on results and reports
+
+Staff can [attach files to an order](workflows.md#choose-images-for-a-report), caption each
+image and choose which pictures to include. An independent reviewer checks the copies and
+captions before release. The laboratory keeps the inspected originals and their checksums.
+Other files and unselected pictures stay with staff. Earlier reports keep the pictures
+approved for that version.
+
 ### Independent review and reports
 
 In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
@@ -191,14 +199,6 @@ The lab can set a date for access to end.
   veterinary breakpoints. Its tables are licensed and are not shipped.
 - **Depends on:** Cultures and isolates.
 - **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Images on results and reports
-
-- **Delivers:** images attached to an order (inspected and given a checksum, never changed), each
-  with a caption, and the ones chosen print in the report. Other files can be attached for staff only.
-- **Depends on:** Narrative pathology reports and pathologist sign-out.
-- **Port from:** the built attachments (`attachments/services.py`, `attachments/inspection.py`).
-- **Leaves out:** whole-slide images and viewers; image editing.
 
 ### Necropsy cases
 

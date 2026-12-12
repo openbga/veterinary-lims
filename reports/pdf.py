@@ -2,8 +2,8 @@
 
 render(content, release) lays out the copy (reports.content) and the release's details (its
 number, kind, time, who released it and the versions it replaces) on US Letter pages with
-ReportLab, which needs no system library and fetches nothing: no image, no remote font, no link
-is read. The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
+ReportLab, without external fetches. Images come from the frozen copy.
+The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
 subset. A character the font cannot draw as written (labels.fonts.drawable: a right-to-left
 script, a script the font lacks, an invisible formatting character) is printed as its code point
 (`[U+4E2D]`), never as an empty box or as nothing, and the frozen copy keeps it as written.
@@ -28,6 +28,8 @@ settings pinned (labels.pdf_settings, labels.render's fixed moment), so nothing 
 was drawn, the account or the host is written into the file.
 """
 
+import base64
+import hashlib
 import io
 import unicodedata
 from xml.sax.saxutils import escape
@@ -39,6 +41,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
+    Flowable,
     KeepTogether,
     Paragraph,
     SimpleDocTemplate,
@@ -401,6 +404,36 @@ def _story(content, release, styles, width):
     return story
 
 
+class _ReportPicture(Flowable):
+    """Expose an in-memory JPEG with an unambiguous ReportLab resource name.
+
+    Canvas keys an ImageReader by decoded pixels alone. The same byte sequence
+    can depict different pictures at different widths. For a JPEG source with
+    jpeg_fh(), the canvas uses str(source) and embeds the JPEG unchanged.
+    """
+
+    def __init__(self, picture, available):
+        super().__init__()
+        self.jpeg = base64.b64decode(picture["jpeg"], validate=True)
+        digest = hashlib.sha256(self.jpeg).hexdigest()
+        if digest != picture["sha256"]:
+            raise ValueError("An image checksum differs from the approved copy.")
+        w, h = picture["width"], picture["height"]
+        self.name = f"report-image-{w}x{h}-{digest}"
+        self.hAlign = "LEFT"
+        scale = min(available / w, 3.75 * inch / h, 1)
+        self.width, self.height = w * scale, h * scale
+
+    def __str__(self):
+        return self.name
+
+    def jpeg_fh(self):
+        return io.BytesIO(self.jpeg)
+
+    def draw(self):
+        self.canv.drawImage(self, 0, 0, self.width, self.height)
+
+
 def _test(test, styles, width):
     title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
     if test.get("panel"):
@@ -441,6 +474,10 @@ def _test(test, styles, width):
         parts.append(Paragraph(markup(note), styles["small"]))
     if test.get("comment"):
         parts.append(Paragraph(markup(f"Comment: {test['comment']}"), styles["body"]))
+    for picture in test.get("images", ()):
+        image = _ReportPicture(picture, width)
+        caption = Paragraph(markup(picture["caption"]), styles["body"])
+        parts.append(KeepTogether([Spacer(0, 6), image, caption]))
     by = "Signed out by pathologist" if test.get("signed_out") else "Reviewed by"
     parts.append(
         Paragraph(

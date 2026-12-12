@@ -40,7 +40,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display, narrative
+from results import display, narrative, order_images
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -222,6 +222,7 @@ def read_accession(accession_id):
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
+    images = order_images.approved_images(accepted)
     comments = {
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
@@ -244,6 +245,7 @@ def read_accession(accession_id):
             test.update(
                 {
                     "lines": [_line(line) for line in lines],
+                    **({"images": images[order.pk]} if order.pk in images else {}),
                     "comment": comments.get(order.pk, ""),
                     "reviewed_by": (
                         review.sign_off.signer_name

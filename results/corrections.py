@@ -7,7 +7,9 @@ from accessions.registry import Registry
 READERS = Registry()
 NEEDS_CORRECTION = Registry()
 LOCKED = "Only the result lines named in the open amendment can change. The comment stays locked."
-UNCHANGED = "Correct a selected result before marking this order complete again."
+UNCHANGED = (
+    "Correct a selected result or the report images before marking this order complete again."
+)
 
 
 class Correction(NamedTuple):

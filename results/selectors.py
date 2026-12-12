@@ -38,7 +38,7 @@ from accessions.order_selectors import accession_orders
 from catalog.revisions import revision_components
 from core.models import AuditEvent
 
-from .models import OrderComment, Result, ResultRevision
+from .models import OrderComment, OrderFileRevision, Result, ResultRevision
 
 
 def _id(record):
@@ -111,11 +111,18 @@ def value_authors(order):
     """The ids of the accounts that entered or changed any value of `order` (an OrderedTest or its
     id): the authors of its results' revisions, the first entries included. The comment is not a
     value. Independent review asks this to refuse a reviewer who is one of them."""
-    return set(
+    authors = set(
         ResultRevision.objects.filter(result__order_id=_id(order))
         .values_list("changed_by_id", flat=True)
         .distinct()
     )
+    authors.update(
+        OrderFileRevision.objects.filter(file__order_id=_id(order), file__rendition__isnull=False)
+        .order_by()
+        .values_list("changed_by_id", flat=True)
+        .distinct()
+    )
+    return authors
 
 
 def result_counts(queryset):
@@ -224,6 +231,35 @@ def order_history(order):
                 reason=revision.reason,
                 detail="",
                 sort=(revision.changed_at, 1, revision.result_id, revision.number),
+            )
+        )
+    files = (
+        OrderFileRevision.objects.filter(file__order=order)
+        .select_related("file__attachment", "changed_by")
+        .defer("file__rendition")
+    )
+    for row in files:
+        state = (
+            "Withdrawn" if row.withdrawn else "Print in report" if row.selected else "Staff only"
+        )
+        title = (
+            "File withdrawn"
+            if row.withdrawn
+            else "File added"
+            if row.number == 1
+            else "Image edited"
+        )
+        detail = " · ".join(filter(None, [row.file.attachment.original_name, row.caption, state]))
+        entries.append(
+            HistoryEntry(
+                row.changed_at,
+                row.changed_by,
+                title,
+                "",
+                None,
+                row.reason,
+                detail,
+                (row.changed_at, 1, row.file_id, row.number),
             )
         )
     comment = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True).first()

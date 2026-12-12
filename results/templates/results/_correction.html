@@ -4,5 +4,5 @@ results.corrections.correction_of, read in the page snapshot.
 {% endcomment %}
 {% notice tone="warning" label="Amendment" heading="Selected results on this order" %}
   <p>Amendment to report <span class="vr-id">{{ correction.base }}</span>. {{ correction.reason }}</p>
-  <p class="mb-0">Selected lines <span class="vr-id vr-id-wrap">{{ correction.components.values|join:", " }}</span>. All other lines and the comment stay locked.{% if not correction.changed %} Correct a selected result before marking this order complete.{% endif %}</p>
+  <p class="mb-0">Selected lines <span class="vr-id vr-id-wrap">{{ correction.components.values|join:", " }}</span>. All other lines and the comment stay locked.{% if not correction.changed %} Correct a selected result or the report images on this order before marking it complete.{% endif %}</p>
 {% endnotice %}

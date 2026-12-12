@@ -1155,7 +1155,7 @@ still changes the revision and needs independent approval. An inserted snippet i
 Its owner keeps a separate history of edits and retirement.
 
 On an order with any narrative component, sign-out is the acceptance. The pathologist must
-hold the review capability and be independent of all value authors. Each approval checks the
+hold the review capability and be independent of all value and image authors. Each approval checks the
 password once through the rate-limited account adapter. The review transaction holds the
 account's password and name stable and checks the age and binding of the proof. A keyed digest
 binds the page to the actor, order, subject, specimen, comment and exact result revisions.
@@ -1163,6 +1163,21 @@ A changed private section also invalidates that reading. The Approved sign-off a
 share a signer and timestamp. Database rules require the link and matching inputs. Review,
 order status and audit commit with the sign-off. History retains the signer's recorded name
 even after the account changes. The audit records the link without copying signed text.
+
+#### Order files and printed images
+
+Order files use the staff-only attachment owner. Changes take the result entry locks and
+then lock the order's attachments in key order. Every upload, caption or selection change
+and withdrawal advances the order revision and adds a file history entry. Original bytes
+and their checksum remain in the attachment store. A still image also has an immutable,
+bounded JPEG made from its oriented pixels on white. It carries no source file metadata.
+
+Each accepting review with pictures pins the selected file revisions, captions and
+checksums of both originals and JPEGs. The same selection forms part of narrative sign-out.
+The report stores only those approved JPEGs with their captions, dimensions and checksums.
+The PDF and staff report page use that frozen copy. The [JSON projection](report-data-v5.md)
+exposes only captions. A later withdrawal leaves released copies intact. During an amendment,
+only a difference in printed captions, picture bytes or their order counts as an image correction.
 
 #### Independent review
 
@@ -1173,7 +1188,7 @@ event on the order (`orderedtest.reviewed`, `orderedtest.returned`), and makes t
 status follow its orders. The reviewer has a staff role and the capability Can review and release
 results (`results.permissions.require_reviewer`; `accounts.roles.CAPABILITIES`, permission
 `accounts.review_results`), decided on the acting account as the change holds it, and is never an
-author of any revision of the order's results (`value_authors`), read under the order's lock. The
+author of any revision of the order's results or images (`value_authors`), read under the order's lock. The
 service takes the results lock order (account, accession FOR UPDATE, specimen FOR SHARE, order FOR
 UPDATE, then the comment FOR SHARE); the results are read, not locked, because every writer of
 one holds the order. The review page carries the order's revision and a claim of the accession's,

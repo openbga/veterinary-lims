@@ -10,9 +10,10 @@ the same version produces the same bytes after a correction or a subsequent rele
 For example, `26-000123-R1.json` and `26-000123-R1-results.csv` still describe R1 after
 R2 is released. Arrays and rows follow the order recorded at release.
 
-The version 1 JSON below describes ordinary releases. An [amended report](report-data-v2.md)
-uses version 2 of the JSON and the same results CSV. A later amendment leaves earlier files
-in their original formats.
+The version 1 JSON below describes ordinary releases without pictures. An [amended report](report-data-v2.md)
+without pictures uses version 2. A [report with pictures](report-data-v5.md) uses version 5
+and carries their captions. All versions use the same results CSV. A later amendment leaves
+earlier files in their original formats.
 
 ## JSON copy
 

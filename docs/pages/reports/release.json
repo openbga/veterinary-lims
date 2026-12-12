@@ -12,6 +12,7 @@
       "steps": [
         "Open the accession and select [[Release report]] in its Reports panel.",
         "Check the reviewed and pending tests under [[What the report holds]]. For a supplied finding, check each numbered reference and any [[Identification pending]] label.",
+        "Check each picture and caption for accuracy and private details. Only images approved with a reviewed order appear.",
         "Select [[Release report]]. The version's page opens."
       ]
     },
@@ -25,7 +26,7 @@
     {
       "title": "Release a correction",
       "steps": [
-        "Check [[Amendment to report]] against the earlier version. Review the reason, the changes and the corrected details or results.",
+        "Check [[Amendment to report]] against the earlier version. Review the reason and any changes to details, results, pictures or captions.",
         "After every affected test has a fresh independent review, select [[Release report]]. The new version replaces the earlier one."
       ]
     },
@@ -58,6 +59,10 @@
         {
           "label": "Signed out by pathologist",
           "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
+        },
+        {
+          "label": "Report images",
+          "description": "Each picture and caption matches the selection the reviewer accepted. The PDF includes the same copies. Staff-only files, original downloads and file details stay off the report. Changes after release need an amendment and a new review. Earlier versions keep their original pictures."
         }
       ]
     },
@@ -132,6 +137,9 @@
     "reports/amendments.py",
     "reports/tests/test_culture_findings.py",
     "results/narrative.py",
-    "results/tests/test_pathology_reports.py"
+    "results/tests/test_pathology_reports.py",
+    "results/order_images.py",
+    "reports/report_data.py",
+    "reports/tests/test_order_images.py"
   ]
 }

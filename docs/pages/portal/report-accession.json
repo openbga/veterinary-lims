@@ -60,7 +60,7 @@
         },
         {
           "label": "Open report",
-          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report."
+          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report. Open the PDF to see any pictures and captions released with the report."
         },
         {
           "label": "Actions",
@@ -68,11 +68,11 @@
         },
         {
           "label": "JSON",
-          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests. A correction includes the earlier report number, reason and changed items."
+          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests. A correction includes the earlier report number, reason and changed items. If the PDF contains pictures, the JSON includes their captions only."
         },
         {
           "label": "CSV",
-          "description": "Downloads one row per reviewed result line for the selected version. A version with no reviewed result lines has only the column headings."
+          "description": "Downloads one row per reviewed result line for the selected version. A version with no reviewed result lines has only the column headings. Pictures and captions are omitted."
         }
       ]
     },
@@ -106,6 +106,7 @@
     "reports/templates/reports/portal/accession.html",
     "reports/downloads.py",
     "reports/report_data.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "reports/pdf.py"
   ]
 }

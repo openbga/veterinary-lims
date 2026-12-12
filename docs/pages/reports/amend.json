@@ -16,6 +16,14 @@
       ]
     },
     {
+      "title": "Correct a report image",
+      "steps": [
+        "Under [[Results to correct]], select a result on the order with the picture. Explain the correction and select [[Open amendment]].",
+        "Open the order and change the print choice or caption in [[Images and files]]. You can leave the result value unchanged.",
+        "Mark the order complete for a fresh independent review. Check the picture and caption on the release preview."
+      ]
+    },
+    {
       "title": "Correct an accession or an animal on this report",
       "steps": [
         "Write the reason. Expand [[Accession details]] or the panel for the animal’s number and correct the relevant fields.",
@@ -53,6 +61,10 @@
         {
           "label": "Narrative result",
           "description": "Select the narrative to correct a section or the report choice. The amended order needs a fresh independent sign-out. Even an internal correction names the affected line in the amendment. Keep private wording out of the reason shown to clients."
+        },
+        {
+          "label": "Report images",
+          "description": "Select a result to reopen its order. Adding, removing or replacing a printed picture or changing its caption counts as a correction. A change to staff files alone or an edit undone before completion does not count. Earlier reports keep their approved images."
         }
       ]
     },
@@ -144,6 +156,7 @@
     "reports/content.py",
     "reports/tests/test_culture_findings.py",
     "results/narrative.py",
-    "results/tests/test_pathology_reports.py"
+    "results/tests/test_pathology_reports.py",
+    "results/order_images.py"
   ]
 }

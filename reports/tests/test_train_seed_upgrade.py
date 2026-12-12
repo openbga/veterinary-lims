@@ -63,7 +63,8 @@ TITRE_RESULTS = ("results", "0005_titre_results")
 CALCULATED_RESULTS = ("results", "0006_calculated_results")
 CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
-RESULTS_LEAF = ("results", "0009_narrative")
+RESULTS_NARRATIVE = ("results", "0009_narrative")
+RESULTS_LEAF = ("results", "0010_order_images")
 JOBS_LEAF = ("jobs", "0002_report_notices")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
@@ -71,7 +72,8 @@ NOTICES = ("reports", "0003_report_notices")
 AMENDMENTS = ("reports", "0004_amended_reports")
 INPUTS = ("reports", "0005_amendment_inputs")
 REPORTED_FINDINGS = ("reports", "0006_culture_findings")
-REPORTS_LEAF = ("reports", "0007_narrative")
+REPORTS_NARRATIVE = ("reports", "0007_narrative")
+REPORTS_LEAF = ("reports", "0008_order_images")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -143,6 +145,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
+        RESULTS_NARRATIVE,
         RESULTS_LEAF,
         CATALOG,
         CALCULATION_SETTINGS,
@@ -156,6 +159,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         AMENDMENTS,
         INPUTS,
         REPORTED_FINDINGS,
+        REPORTS_NARRATIVE,
         REPORTS_LEAF,
     }.isdisjoint(applied)
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
@@ -203,11 +207,21 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CALCULATED_RESULTS,
             CRITICAL_RESULTS,
             CULTURE_FINDINGS,
+            RESULTS_NARRATIVE,
             RESULTS_LEAF,
         ],
         [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CULTURE_LISTS, CATALOG_LEAF],
         [BASE_JOBS, JOBS_LEAF],
-        [REPORT_TABLES, REPORT_RULES, NOTICES, AMENDMENTS, INPUTS, REPORTED_FINDINGS, REPORTS_LEAF],
+        [
+            REPORT_TABLES,
+            REPORT_RULES,
+            NOTICES,
+            AMENDMENTS,
+            INPUTS,
+            REPORTED_FINDINGS,
+            REPORTS_NARRATIVE,
+            REPORTS_LEAF,
+        ],
     ):
         app, leaf = steps[0][0], steps[-1]
         assert graph.leaf_nodes(app) == [leaf]
@@ -439,9 +453,11 @@ FROM_AMENDMENTS = (
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
+        RESULTS_NARRATIVE,
         RESULTS_LEAF,
         INPUTS,
         REPORTED_FINDINGS,
+        REPORTS_NARRATIVE,
         REPORTS_LEAF,
     ),
 )
@@ -455,11 +471,13 @@ FROM_CALCULATIONS = (
         JOBS_LEAF,
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
+        RESULTS_NARRATIVE,
         RESULTS_LEAF,
         NOTICES,
         AMENDMENTS,
         INPUTS,
         REPORTED_FINDINGS,
+        REPORTS_NARRATIVE,
         REPORTS_LEAF,
     ),
 )

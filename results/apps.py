@@ -13,8 +13,10 @@ class ResultsConfig(AppConfig):
         from accessions.derived import register_kind_check
         from accessions.orders import register_judgement_inputs
 
+        from . import order_images
         from .findings import keep_reference_kind
         from .intervals import order_judgement_inputs
 
         register_kind_check(keep_reference_kind, app=self.name)
         register_judgement_inputs(order_judgement_inputs, app=self.name)
+        order_images.register()

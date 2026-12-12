@@ -79,6 +79,7 @@ button).
   {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
 {% endpanel %}
 
+{% include "results/_order_files.html" %}
 {% history_panel events=history empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}

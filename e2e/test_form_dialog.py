@@ -309,6 +309,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from results.calls import record_call
     from results.models import ResultRevision
     from results.narrative_snippets import save_snippet
+    from results.order_images import add_file, claim
+    from results.tests.test_order_images_rendering import inspected
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -338,6 +340,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accessions.order_models import OrderedTest
 
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    actor = User.objects.get(username="demo_admin")
+    image = add_file(
+        actor=actor,
+        order_id=order.pk,
+        shown=claim(actor, order, "add"),
+        upload=inspected(),
+        caption="A square and circle",
+    )
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
@@ -435,6 +445,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
+        "results:file-add": reverse("results:file-add", args=[order.pk]),
+        "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),
+        "results:file-withdraw": reverse("results:file-withdraw", args=[order.pk, image.file_id]),
         "results:complete": reverse("results:complete", args=[order.pk]),
         "results:record-call": reverse("results:record-call", args=[call.accession_id]),
         "results:correct-call": reverse("results:correct-call", args=[call.accession_id, call.pk]),

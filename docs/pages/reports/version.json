@@ -86,6 +86,10 @@
         {
           "label": "Signed out by pathologist",
           "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
+        },
+        {
+          "label": "Report images",
+          "description": "Each picture and caption matches the selection the reviewer accepted. The PDF includes the same copies. Staff-only files, original downloads and file details stay off the report. Changes after release need an amendment and a new review. Earlier versions keep their original pictures."
         }
       ]
     },
@@ -98,11 +102,11 @@
         },
         {
           "label": "Download JSON",
-          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. For an amendment it includes the earlier report number, reason and changed items. The download is recorded."
+          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. For an amendment it includes the earlier report number, reason and changed items. The download is recorded. For a report with pictures, the JSON includes captions only."
         },
         {
           "label": "Download CSV",
-          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded."
+          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded. Pictures and captions stay out of the CSV."
         }
       ]
     },
@@ -125,6 +129,8 @@
     "reports/tests/test_culture_findings.py",
     "reports/content.py",
     "results/narrative.py",
-    "results/tests/test_pathology_reports.py"
+    "results/tests/test_pathology_reports.py",
+    "results/order_images.py",
+    "reports/tests/test_order_images.py"
   ]
 }

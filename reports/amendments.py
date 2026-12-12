@@ -31,6 +31,7 @@ from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from core.audit import record_event
 from jobs.locks import share_lock
+from results import order_images
 from results.calculations import descendants
 from results.corrections import Correction
 from results.intervals import order_judgement_inputs
@@ -102,7 +103,10 @@ def amendment_orders(accession_id):
 
 def _targets():
     return AmendmentTarget.objects.select_related(
-        "original__result", "reported__order__test_revision", "reported__order__specimen"
+        "original__result",
+        "reported__order__test_revision",
+        "reported__order__specimen",
+        "reported__review",
     ).order_by("pk")
 
 
@@ -160,6 +164,12 @@ def changed(target):
     )
 
 
+def _images_changed(target):
+    before = target.reported.review.image_manifest
+    now = order_images.manifest(target.reported.order_id)
+    return order_images.print_identity(before) != order_images.print_identity(now)
+
+
 def correction_of(order_id):
     """Read in one snapshot, or under the accession and order locks."""
     targets = list(
@@ -180,7 +190,7 @@ def correction_of(order_id):
             for c in revision_components(targets[0].reported.order.test_revision)
             if c.component_id in selected
         },
-        any(changed(target) for target in targets),
+        any(changed(target) for target in targets) or _images_changed(targets[0]),
     )
 
 
@@ -672,6 +682,10 @@ def summary(instruction, reported):
     for target in _targets().filter(amendment=instruction):
         order = target.reported.order
         result = target.original.result
+        if order.pk not in selected and _images_changed(target):
+            changes.append(f"{order.specimen.display_code} — {order.test_code} / Images")
+            if reviews.get(order.pk) and reviews[order.pk] != target.reported.review_id:
+                corrected.add(order.pk)
         selected.add(order.pk)
         targets.append([result.pk, result.revision])
         # A genuine correction can read the same in print, for example a text value

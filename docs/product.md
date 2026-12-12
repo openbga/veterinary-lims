@@ -258,7 +258,7 @@ section has a worklist of its open orders.
 | Culture | A supplied finding of Growth or No growth. Each listed reference keeps its number, reported amount and identification or pending label. | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Narrative | Gross and microscopic descriptions, diagnoses and comment. Choose a full report or diagnoses alone. | [Pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) (built) |
-| Image | Captioned images, chosen ones printed in the report | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
+| Image | Attach images to an order, caption them and choose which copies to print. Originals stay with staff. | [Images on results and reports](roadmap.md#images-on-results-and-reports) (built) |
 
 Staff can record a reason when a line they enter was not done. A calculated line waits for both
 inputs and gives its own reason if it cannot produce a number. Every change keeps the earlier
@@ -277,7 +277,7 @@ it is critical. Call details stay with staff. The laboratory decides when to cal
 
 The entrant marks an order complete when every line has a value or "not done". A holder of Can
 review and release results accepts it or returns it with a reason. Nobody reviews an order in which
-they entered or changed a value. A reviewed order is locked. If any component is a narrative,
+they entered or changed a value or image. A reviewed order is locked. If any component is a narrative,
 only a pathologist with that capability can approve the order. Sign-out asks for the password
 again and serves as the review. An administrator can do a pathologist's work and still needs
 the separate capability.
@@ -295,7 +295,8 @@ names the one it replaces.
 
 Staff and clients with access to the report can download each released version as a PDF, a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
-keep their own data files. [Report data format](report-data-v1.md)
+keep their own data files. When the PDF includes pictures, the JSON carries their
+[captions](report-data-v5.md). The [results CSV](report-data-v1.md) keeps one row per reviewed line.
 
 ### Amendments
 
@@ -424,7 +425,7 @@ Each requirement below is built by exactly one roadmap item.
 | 22 | Supplied culture findings and identification history | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | 24 | Narrative pathology with pathologist sign-out | [Record and sign out a narrative](workflows.md#record-and-sign-out-a-narrative) (built) |
-| 25 | Images on results and in reports | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
+| 25 | Images on results and in reports | [Choose images for a report](workflows.md#choose-images-for-a-report) (built) |
 | 26 | Necropsy with gross findings, tissues routed to sections and body disposition | [Necropsy cases](roadmap.md#necropsy-cases) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
 | 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |

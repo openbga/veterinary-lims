@@ -10,6 +10,7 @@ from .models import ReportedState
 
 SCHEMA = "vl.report-data/1"
 AMENDMENT_SCHEMA = "vl.report-data/2"
+IMAGE_SCHEMA = "vl.report-data/5"
 CSV_COLUMNS = (
     "report_number",
     "version",
@@ -60,6 +61,8 @@ def _test(test):
             _pick(test, "comment", "reviewed_by", "reviewed_at"),
             lines=[_line(line) for line in test["lines"]],
         )
+        if test.get("images"):
+            data["images"] = [_pick(image, "caption") for image in test["images"]]
     return data
 
 
@@ -141,6 +144,8 @@ def project(content, release):
             raise ValueError("An amendment has text labels for its changes.")
         data["schema"] = AMENDMENT_SCHEMA
         data["report"]["amendment"] = _pick(amendment, "base", "reason", "changes")
+    if any(test.get("images") for row in data["specimens"] for test in row["tests"]):
+        data["schema"] = IMAGE_SCHEMA
     return data
 
 

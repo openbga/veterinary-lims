@@ -25,6 +25,7 @@ from core import signoffs
 from core.models import SignOffMeaning
 from jobs.locks import share_lock
 
+from . import order_images
 from .intervals import age_on
 from .permissions import require_reviewer
 from .selectors import order_results
@@ -88,6 +89,7 @@ def facts(order, comment, lines):
         "sex": subject.sex,
         "age": age.describe() if age else None,
         "lines": [_line(line) for line in lines],
+        "images": order_images.manifest(order.pk),
         "comment_revision": comment.revision if comment else 0,
         "comment": comment.text if comment else "",
     }

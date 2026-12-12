@@ -41,6 +41,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Choose images for reports (2026-12-12)
+
+  Attach files to an order, caption each image and choose which pictures to send for independent review and release.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate`. Once an order has a file, the image migrations cannot be reversed.
+  The database keeps originals, smaller copies for review and the pictures in each released report.
+  Reports with pictures use JSON schema `vl.report-data/5` for their captions. The results CSV and
+  previous releases keep their formats.
+
+  </details>
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.

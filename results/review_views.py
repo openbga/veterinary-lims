@@ -34,7 +34,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
 
-from . import corrections, reviews, signout
+from . import corrections, order_images, reviews, signout
 from . import services as entry
 from .forms import (
     ReturnedFilter,
@@ -105,6 +105,7 @@ def _review_reading(reader, order, lines):
     return {
         "pathology": pathology,
         "approval": approval,
+        "pictures": order_images.review_pictures(order),
         "comment": comment,
         "authors": _names(User.objects.filter(pk__in=authors).order_by("last_name", "username")),
         "refusal": reviews.refusal_of(order, reviewer_id=reader.pk, authors=authors),
