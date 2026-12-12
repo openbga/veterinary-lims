@@ -6,6 +6,7 @@ from io import StringIO
 import pytest
 from django.core.management import call_command
 from django.db import connection
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.tests.migration_helpers import order_panel_column
@@ -63,7 +64,8 @@ def upgraded_demo(monkeypatch, interval_release_seed):
     try:
         migrate("0004")
         assert ReferenceInterval._meta.db_table not in connection.introspection.table_names()
-        with monkeypatch.context() as legacy:
+        # The catalog 0004 seed places orders before the billing tables exist.
+        with monkeypatch.context() as legacy, modify_settings(INSTALLED_APPS={"remove": "billing"}):
             legacy.setattr(catalog_seed, "seed_records", seed_test_catalog)
             legacy.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
             run_demo()

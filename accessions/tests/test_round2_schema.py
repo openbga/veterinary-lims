@@ -253,7 +253,20 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
     try:
         ContentType.objects.clear_cache()
         # The release before accessions had none of the apps built on them.
-        later = ("accessions", "external_ids", "labels", "turnaround", "results", "reports")
+        later = (
+            "accessions",
+            "external_ids",
+            "labels",
+            "turnaround",
+            "results",
+            "reports",
+            "referrals",
+            "billing",
+        )
+        downstream = {
+            "referrals_referral",
+            "billing_charge",
+        }
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(
@@ -264,11 +277,13 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             call_command("seed_demo", verbosity=0)
             assert demo.is_sealed(Lab.objects.get())
             assert not ContentType.objects.filter(app_label="accessions").exists()
+            assert downstream.isdisjoint(connection.introspection.table_names())
             before = stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent)
 
         call_command("migrate", interactive=False, verbosity=0)
         assert (INITIAL in applied_migrations()) and (RULES in applied_migrations())
         assert ContentType.objects.filter(app_label="accessions", model="accession").exists()
+        assert downstream <= set(connection.introspection.table_names())
         assert stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent) == before
         assert not Accession.objects.exists()
 
