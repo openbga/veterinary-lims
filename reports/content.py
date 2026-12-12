@@ -25,8 +25,8 @@ writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
 specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
-rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
-same against the accession's rows when a version is written, reports migration 0002).
+rejected), every order is reviewed or cancelled and every reported identification is supplied.
+Reports migrations 0002 and 0006 check the same facts against the accession at release.
 """
 
 import hashlib
@@ -169,7 +169,7 @@ def printed_result(result):
         value = f"Not done: {result.not_done_reason}"
     else:
         value = result.value_text
-    return {
+    printed = {
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
@@ -177,6 +177,11 @@ def printed_result(result):
         "note": display.judgement_note(result),
         "demo": result.is_demo,
     }
+    # The released note is already the complete, printable text for all formats.
+    # Do not infer pending status from a label the laboratory can edit.
+    if result.findings and any(row["identification"] is None for row in result.findings):
+        printed["identification_pending"] = True
+    return printed
 
 
 def _state(order):
@@ -197,6 +202,7 @@ def kind_of(content):
     decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        and not any(line.get("identification_pending") for line in test.get("lines", ()))
         for specimen in specimens
         for test in specimen["tests"]
     )

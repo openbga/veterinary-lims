@@ -174,6 +174,7 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         ),
         ("Choice results", (("choice_list", "col-md-8"),)),
         ("Titre results", (("titre_series", "col-12"), ("titre_cutoffs", "col-12"))),
+        ("Culture results", (("amount_list", "col-md-6"), ("identification_list", "col-md-6"))),
         ("Status", (("is_active", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -189,6 +190,16 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         required=False,
         empty_label="No list",
         help_text=Component._meta.get_field("choice_list").help_text,
+    )
+    amount_list = forms.ModelChoiceField(
+        queryset=offered_choice_lists(),
+        required=False,
+        help_text=Component._meta.get_field("amount_list").help_text,
+    )
+    identification_list = forms.ModelChoiceField(
+        queryset=offered_choice_lists(),
+        required=False,
+        help_text=Component._meta.get_field("identification_list").help_text,
     )
     expected_test_revision = forms.IntegerField(required=False, widget=forms.HiddenInput)
     operation = forms.ChoiceField(
@@ -220,7 +231,17 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
 
     class Meta:
         model = Component
-        fields = ["name", "code", "kind", "order", "unit", "decimals", "choice_list"]
+        fields = [
+            "name",
+            "code",
+            "kind",
+            "order",
+            "unit",
+            "decimals",
+            "choice_list",
+            "amount_list",
+            "identification_list",
+        ]
         field_classes = {"code": CodeField}
 
     def __init__(self, *args, **kwargs):
@@ -250,6 +271,16 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
                 )
         self.fields["unit"].queryset = offered_units(component.unit_id)
         self.fields["choice_list"].queryset = offered_choice_lists(component.choice_list_id)
+        for name in ("amount_list", "identification_list"):
+            if component.pk and component.kind != ResultKind.CULTURE:
+                del self.fields[name]
+            else:
+                field = self.fields[name]
+                field.queryset = offered_choice_lists(getattr(component, f"{name}_id"))
+                field.empty_label = "No list"
+                field.disabled = bool(component.pk)
+                if component.pk:
+                    field.help_text = "This list is fixed once saved."
         if component.titre:
             self.initial.setdefault("titre_series", titres.series_text(component.titre))
             self.initial.setdefault("titre_cutoffs", titres.cutoff_text(component.titre))
@@ -265,9 +296,19 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
                 unit=data.get("unit"),
                 decimals=data.get("decimals"),
                 choice_list=data.get("choice_list"),
+                amount_list=data.get("amount_list"),
+                identification_list=data.get("identification_list"),
             )
             try:
                 _check_kind(probe)
+                if (
+                    kind == ResultKind.CULTURE
+                    and not self.instance.pk
+                    and not data.get("expected_test_revision")
+                ):
+                    raise forms.ValidationError(
+                        {"kind": "Reload to check the current test revision."}
+                    )
                 # Removing a formula is a deliberate selection of the blank options.
                 if self.instance.calculation and any(
                     field not in self.data
@@ -309,7 +350,17 @@ class ComponentEditForm(ComponentForm):
     reason = _reason_field()
 
     class Meta(ComponentForm.Meta):
-        fields = ["name", "kind", "order", "unit", "decimals", "choice_list", "is_active"]
+        fields = [
+            "name",
+            "kind",
+            "order",
+            "unit",
+            "decimals",
+            "choice_list",
+            "amount_list",
+            "identification_list",
+            "is_active",
+        ]
         help_texts = {
             "is_active": "Clear to retire the component. Results entered against it keep it; "
             "orders made from now on do not report it."
@@ -322,8 +373,7 @@ class ComponentEditForm(ComponentForm):
             field.disabled = True
         self.fields["kind"].help_text = "A component's result kind never changes."
         self.fields["choice_list"].help_text = "A component's choice list never changes."
-        if self.instance.kind == ResultKind.TITRE:
-            # Its kind cannot change. Only the titre settings can apply on this form.
+        if self.instance.kind in (ResultKind.TITRE, ResultKind.CULTURE):
             del self.fields["unit"], self.fields["decimals"], self.fields["choice_list"]
 
 

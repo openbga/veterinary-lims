@@ -129,6 +129,8 @@ def _value(row):
         return "not done", row.not_done_reason
     if row.kind == ResultKind.TITRE:
         return row.qualifier, row.titre_reciprocal
+    if row.kind == ResultKind.CULTURE:
+        return row.value_text, row.findings
     if row.value_decimal is not None:
         return row.qualifier, row.value_decimal
     return row.kind, row.choice_id or row.value_text

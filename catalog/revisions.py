@@ -99,7 +99,14 @@ def _content(test, held):
     species = held.hold(Species, species_ids)
     specimen_types = held.hold(SpecimenType, type_ids)
     units = held.hold(Unit, [line.unit_id for line in lines])
-    choice_lists = held.hold(ChoiceList, [line.choice_list_id for line in lines])
+    choice_lists = held.hold(
+        ChoiceList,
+        [
+            pk
+            for line in lines
+            for pk in (line.choice_list_id, line.amount_list_id, line.identification_list_id)
+        ],
+    )
     return {
         "schema": SCHEMA,
         "test": {
@@ -129,6 +136,18 @@ def _content(test, held):
                 "choice_list": _named(choice_lists.get(line.choice_list_id), "name"),
                 "order": line.order,
                 **({"titre": line.titre} if line.kind == ResultKind.TITRE else {}),
+                **(
+                    {
+                        "culture": {
+                            "amount": _named(choice_lists[line.amount_list_id], "name"),
+                            "identification": _named(
+                                choice_lists[line.identification_list_id], "name"
+                            ),
+                        }
+                    }
+                    if line.kind == ResultKind.CULTURE
+                    else {}
+                ),
                 **({"calculation": line.calculation} if line.calculation else {}),
             }
             for line in lines
@@ -177,6 +196,7 @@ class RevisionComponent:
     choice_list_code: str
     titre: dict | None = None
     calculation: dict | None = None
+    culture: dict | None = None
 
     @property
     def kind_label(self):
@@ -202,6 +222,7 @@ def revision_components(revision):
                 choice_list_code=choice_list.get("code", ""),
                 titre=line.get("titre"),
                 calculation=line.get("calculation"),
+                culture=line.get("culture"),
             )
         )
     return lines

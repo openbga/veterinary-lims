@@ -36,6 +36,19 @@ collection day).
     {% else %}
     {% field field=entry.value %}
     {% endif %}
+    {% if entry.line.component.culture %}
+    {% for record in entry.references %}
+    <fieldset>
+      <legend class="h6">Reference <span class="vr-id">{{ record.reference }}</span></legend>
+      <div class="row g-2">
+        <div class="col-md-6">{% field field=record.amount %}</div>
+        <div class="col-md-6">{% field field=record.identification %}</div>
+      </div>
+    </fieldset>
+    {% empty %}
+    <p class="vr-muted small">There are no numbered references for this order. Growth requires a reference.</p>
+    {% endfor %}
+    {% endif %}
     {% field field=entry.not_done %}
     {% if shown.result %}<div class="vr-muted small mb-0">Saved: {% include "results/_value.html" with row=shown %}</div>{% endif %}
     {% endif %}

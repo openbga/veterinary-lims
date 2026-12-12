@@ -28,6 +28,7 @@ from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
 
+from . import findings
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
 from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
@@ -67,9 +68,10 @@ def posted_fields(request, pk):
     )
     if order is None or closure(order) is not None:
         return None
-    return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(
-        order.test_revision.content.get("components") or ()
-    )
+    lines = order.test_revision.content.get("components") or ()
+    count = sum(line["kind"] == ResultKind.CULTURE for line in lines)
+    extra = 2 * count * findings.references(order).count() if count else 0
+    return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(lines) + extra
 
 
 def claim_text(units, values):
@@ -122,13 +124,14 @@ class EntryForm(StyledForm, forms.Form):
     )
     kept_revision = "expected_revision"
 
-    def __init__(self, *args, lines, offered, **kwargs):
+    def __init__(self, *args, lines, offered, references=(), **kwargs):
         """`lines`: results.selectors.ResultLine in print order; `offered`: a choice line's
         component id to the ChoiceValues it offers (catalog.selectors.offered_choice_values, and
         the value just posted for that line). Both read in the page's one reading."""
         super().__init__(*args, **kwargs)
         self.lines = lines
         self.rows = []
+        self.references = references
         for line in lines:
             component, result = line.component, line.result
             if component.calculation:
@@ -137,6 +140,7 @@ class EntryForm(StyledForm, forms.Form):
             name = f"line-{component.component_id}"
             not_done = f"{name}-not-done"
             qualifier = None
+            findings_rows = []
             if component.kind == ResultKind.NUMERIC:
                 qualifier = f"{name}-qualifier"
                 self.fields[qualifier] = forms.ChoiceField(
@@ -168,6 +172,21 @@ class EntryForm(StyledForm, forms.Form):
                     ),
                     widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
                 )
+            elif component.kind == ResultKind.CULTURE:
+                self.fields[name] = forms.ChoiceField(
+                    label=component.name,
+                    required=False,
+                    choices=[
+                        ("", "Not entered"),
+                        (findings.GROWTH, findings.GROWTH),
+                        (findings.NO_GROWTH, findings.NO_GROWTH),
+                    ],
+                    help_text=(
+                        "Copy the supplied finding. For Growth, include each listed reference "
+                        "with its amount. A missing identification keeps the report preliminary."
+                    ),
+                )
+                findings_rows = self._finding_fields(name, result, offered[component.component_id])
             elif component.kind == ResultKind.CHOICE:
                 choices = [("", "Not entered")] + [
                     (str(value.pk), value.label)
@@ -204,11 +223,52 @@ class EntryForm(StyledForm, forms.Form):
                     "value": self[name],
                     "qualifier": self[qualifier] if qualifier else None,
                     "not_done": self[not_done],
+                    "references": findings_rows,
                 }
             )
         for field in self.fields.values():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css)
+
+    def _finding_fields(self, name, result, offered):
+        rows = []
+        previous = findings.saved_rows(result)
+        for record in self.references:
+            saved = previous.get(record.pk, {})
+            row = {"reference": record.display_code}
+            for field in findings.FIELDS:
+                key = f"{name}-{record.pk}-{field}"
+                current = findings.selected(saved, field)
+                self.initial[key] = str(current) if current else ""
+                posted = whole_number(self.data.get(key))
+                empty = "Not listed" if field == "amount" else "Not supplied"
+                choices = [("", empty)]
+                for choice in offered[field]:
+                    if choice.is_active or choice.pk in (current, posted):
+                        text = f"{choice.label} ({choice.code})"
+                        if choice.pk == current and saved[field]["label"] != choice.label:
+                            text = f"{findings.label(saved[field])} · saved"
+                        if not choice.is_active:
+                            text += " · retired"
+                        choices.append((str(choice.pk), text))
+                self.fields[key] = forms.ChoiceField(
+                    label=field.capitalize(), required=False, choices=choices
+                )
+                row[field] = self[key]
+            rows.append(row)
+        return rows
+
+    def _references(self, component, data):
+        if component.kind != ResultKind.CULTURE:
+            return ()
+        rows = []
+        for record in self.references:
+            prefix = f"line-{component.component_id}-{record.pk}"
+            amount = whole_number(data.get(f"{prefix}-amount"))
+            identification = whole_number(data.get(f"{prefix}-identification"))
+            if amount or identification:
+                rows.append(findings.Reference(record.pk, amount, identification))
+        return tuple(rows)
 
     def clean(self):
         cleaned = super().clean()
@@ -222,6 +282,15 @@ class EntryForm(StyledForm, forms.Form):
             if any(key.split("-", 2)[1] in calculated for key in named):
                 raise ValidationError(CALCULATED)
             raise ValidationError(UNKNOWN_LINE)
+        for row in self.rows:
+            for reference in row.get("references", ()):
+                amount, identification = reference["amount"], reference["identification"]
+                if amount.name not in self.data or identification.name not in self.data:
+                    raise ValidationError(
+                        "The numbered references changed. Check the entry and save again."
+                    )
+                if cleaned.get(identification.name) and not cleaned.get(amount.name):
+                    self.add_error(amount.name, findings.AMOUNT_NEEDED)
         return cleaned
 
     def service_lines(self):
@@ -240,7 +309,9 @@ class EntryForm(StyledForm, forms.Form):
             elif component.kind == ResultKind.CHOICE:
                 value = whole_number(value) if value else ""
             lines[component.component_id] = Line(
-                value=value, not_done=self.cleaned_data.get(f"{name}-not-done") or ""
+                value=value,
+                not_done=self.cleaned_data.get(f"{name}-not-done") or "",
+                findings=self._references(component, self.cleaned_data),
             )
         return lines
 
@@ -259,7 +330,9 @@ class EntryForm(StyledForm, forms.Form):
             elif component.kind == ResultKind.CHOICE:
                 value = whole_number(value) or ""
             lines[component.component_id] = Line(
-                value=value, not_done=data.get(f"{name}-not-done") or ""
+                value=value,
+                not_done=data.get(f"{name}-not-done") or "",
+                findings=self._references(component, data),
             )
         return {
             "expected_revision": whole_number(data.get("expected_revision") or ""),

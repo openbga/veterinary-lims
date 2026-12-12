@@ -141,6 +141,8 @@ class ValueFields(models.Model):
     # The ordered formula and copies of both inputs, each linked by (result, revision).
     # A manual numeric value and every other result kind leave this empty.
     calculation = models.JSONField(blank=True, null=True, editable=False)
+    # Existing numbered records and their supplied local labels, frozen at entry.
+    findings = models.JSONField(blank=True, null=True, editable=False)
     # Separate from numeric results, which require a reference interval decision. Only a
     # reported titre carries these facts. The order retains the series and cutoff labels.
     titre_reciprocal = ExactDecimalField(
@@ -272,10 +274,26 @@ def value_rules(prefix):
                 Q(kind=ResultKind.CHOICE, value_decimal__isnull=True, qualifier="")
                 & (Q(choice__isnull=False) | not_blank)
             )
-            | Q(kind=ResultKind.TEXT, choice__isnull=True, value_decimal__isnull=True, qualifier="")
+            | Q(
+                kind__in=(ResultKind.TEXT, ResultKind.CULTURE),
+                choice__isnull=True,
+                value_decimal__isnull=True,
+                qualifier="",
+            )
             | Q(kind=ResultKind.TITRE, choice__isnull=True, value_decimal__isnull=True),
             name=f"{prefix}_value_of_its_kind",
             violation_error_message="Enter a value of this line's result kind.",
+        ),
+        models.CheckConstraint(
+            condition=(
+                Q(kind=ResultKind.CULTURE, value_text="Growth", findings__isnull=False)
+                | (
+                    Q(findings__isnull=True)
+                    & (~Q(kind=ResultKind.CULTURE) | Q(value_text="No growth") | not_blank)
+                )
+            ),
+            name=f"{prefix}_findings_for_growth",
+            violation_error_message="Only a growth finding has numbered references.",
         ),
         models.CheckConstraint(
             condition=(

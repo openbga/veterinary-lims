@@ -40,7 +40,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display
+from . import corrections, display, findings
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -196,6 +196,10 @@ def _history(order):
         changes, detail = [], entry.detail
         if entry.revision is not None:
             now = display.value_label(entry.revision)
+            if entry.revision.findings:
+                now = " · ".join(
+                    [now, *(findings.describe(row) for row in entry.revision.findings)]
+                )
             before = previous.get(entry.revision.result_id)
             if before is None:
                 detail = f"{entry.line}: {now}"
@@ -203,7 +207,7 @@ def _history(order):
                 changes = [(entry.line, before, now)]
             previous[entry.revision.result_id] = now
             limits = display.limits_label(entry.revision)
-            note = display.judgement_note(entry.revision)
+            note = "" if entry.revision.findings else display.judgement_note(entry.revision)
             if entry.revision.flag:
                 detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
@@ -319,8 +323,31 @@ def _entry_reading(order, lines, posted=None):
     if correction:
         lines = [line for line in lines if line.component.component_id in correction.components]
     offered, values = {}, []
+    references = ()
+    if any(line.component.kind == ResultKind.CULTURE for line in lines):
+        references = list(findings.references(order))
     for line in lines:
         component = line.component
+        if component.kind == ResultKind.CULTURE:
+            lists = {}
+            saved = findings.saved_rows(line.result)
+            for field in findings.FIELDS:
+                current = {findings.selected(row, field) for row in saved.values()}
+                if posted:
+                    current.update(
+                        whole_number(
+                            posted.get(f"line-{component.component_id}-{record.pk}-{field}")
+                        )
+                        for record in references
+                    )
+                lists[field] = list(
+                    ChoiceValue.objects.filter(
+                        Q(is_active=True) | Q(pk__in=current),
+                        choice_list_id=component.culture[field]["id"],
+                    ).order_by("order", "code", "pk")
+                )
+                values.extend(lists[field])
+            offered[component.component_id] = lists
         if component.kind == ResultKind.CHOICE:
             current = line.result.choice_id if line.result else None
             found = list(offered_choice_values(component.choice_list_id, current))
@@ -338,6 +365,7 @@ def _entry_reading(order, lines, posted=None):
         "correction": correction,
         "lines": lines,
         "offered": offered,
+        "references": references,
         "comment": comment_of(order),
         "claim": claim_text(units, values),
         "symbols": symbols,
@@ -351,6 +379,7 @@ def _entry_form(data, order, reading):
         data,
         lines=_with_current_symbols(reading["lines"], reading["symbols"]),
         offered=reading["offered"],
+        references=reading["references"],
         initial={"expected_revision": order.revision},
     )
     form.fields["expected_revision"].widget = Drawn(order.revision)

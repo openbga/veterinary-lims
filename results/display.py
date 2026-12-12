@@ -8,6 +8,7 @@ from animals.vocabulary import describe_days
 from catalog.calculations import describe, inputs
 from catalog.intervals import critical_label as thresholds_label
 
+from . import findings
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
@@ -70,8 +71,11 @@ def value_row(line, by_id):
         "critical": critical_label(result),
         "critical_limits": critical_limits(result),
         "limits": limits_label(result),
-        "note": judgement_note(result),
+        "note": "" if result and result.findings else judgement_note(result),
         "working": explanation,
+        "findings": [findings.describe(item) for item in result.findings]
+        if result and result.findings
+        else [],
     }
 
 
@@ -137,6 +141,8 @@ def judgement_note(values):
     found is in another unit and was not compared. "" otherwise."""
     if values is None:
         return ""
+    if values.findings:
+        return "\n".join(findings.describe(item) for item in values.findings)
     if values.titre_interpretation:
         label = values.get_titre_interpretation_display()
         mark = " (demonstration settings)" if values.titre_is_demo else ""

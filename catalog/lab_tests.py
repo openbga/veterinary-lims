@@ -71,6 +71,8 @@ COMPONENT_FIXED = {
     "kind": "A component's result kind never changes once saved. Retire it and add another.",
     "choice_list": "A component's choice list never changes once saved. Change the list's values, "
     "or retire the component and add another.",
+    "amount_list": "The amount list is fixed once saved.",
+    "identification_list": "The identification list is fixed once saved.",
 }
 TEST_CHANGED = "This test changed. Reload and review the current record."
 COMPONENT_CHANGED = "This component changed. Reload and review the current record."
@@ -115,11 +117,15 @@ def _references(test=None, *, section=None, species=(), specimen_types=(), units
         section_ids.add(test.section_id)
         species_ids.update(test.species.values_list("pk", flat=True))
         type_ids.update(test.specimen_types.values_list("pk", flat=True))
-        for unit_id, list_id in test.components.filter(is_active=True).values_list(
-            "unit_id", "choice_list_id"
-        ):
-            unit_ids.add(unit_id)
-            list_ids.add(list_id)
+        for component in test.components.filter(is_active=True):
+            unit_ids.add(component.unit_id)
+            list_ids.update(
+                (
+                    component.choice_list_id,
+                    component.amount_list_id,
+                    component.identification_list_id,
+                )
+            )
     held.hold(Section, section_ids)
     held.hold(Species, species_ids)
     held.hold(SpecimenType, type_ids)
@@ -328,6 +334,17 @@ def _check_kind(component):
             errors["choice_list"] = "Choose the list a choice result is chosen from."
         if component.kind != ResultKind.CHOICE and component.choice_list_id is not None:
             errors["choice_list"] = "Only a choice result has a choice list."
+    for name in ("amount_list", "identification_list"):
+        selected = getattr(component, f"{name}_id")
+        if component.kind == ResultKind.CULTURE and selected is None:
+            errors[name] = "Choose the laboratory's list for this field."
+        if component.kind != ResultKind.CULTURE and selected is not None:
+            errors[name] = "Only a culture result uses this list."
+    if (
+        component.amount_list_id is not None
+        and component.amount_list_id == component.identification_list_id
+    ):
+        errors["identification_list"] = "Choose a different list for identifications."
     if errors:
         raise ValidationError(errors)
 
@@ -349,6 +366,8 @@ def add_component(
     unit=None,
     decimals=None,
     choice_list=None,
+    amount_list=None,
+    identification_list=None,
     titre_series="",
     titre_cutoffs="",
     titre_demo=False,
@@ -378,13 +397,22 @@ def add_component(
         demo=titre_demo,
     )
     held = _references(
-        test, units=_ids([unit]), lists=_ids([choice_list]), species=titres.species_ids(titre)
+        test,
+        units=_ids([unit]),
+        lists=_ids([choice_list, amount_list, identification_list]),
+        species=titres.species_ids(titre),
     )
     titres.check_species(titre, held)
     if unit is not None:
         (unit,) = _chosen(held, Unit, [unit], field="unit")
     if choice_list is not None:
         (choice_list,) = _chosen(held, ChoiceList, [choice_list], field="choice_list")
+    if amount_list is not None:
+        (amount_list,) = _chosen(held, ChoiceList, [amount_list], field="amount_list")
+    if identification_list is not None:
+        (identification_list,) = _chosen(
+            held, ChoiceList, [identification_list], field="identification_list"
+        )
     component = Component(
         test=test,
         code=normalise_code(code),
@@ -393,6 +421,8 @@ def add_component(
         unit=unit,
         decimals=decimals,
         choice_list=choice_list,
+        amount_list=amount_list,
+        identification_list=identification_list,
         titre=titre,
         calculation=calculations.settings_for(
             kind=kind,
@@ -404,12 +434,13 @@ def add_component(
         order=next_order(test) if order is None else order,
     )
     _check_kind(component)
-    if component.calculation:
+    if component.calculation or component.kind == ResultKind.CULTURE:
         if (
             expected_test_revision is not None
             and test.current_revision_id != expected_test_revision
         ):
             raise ValidationError(TEST_CHANGED)
+    if component.calculation:
         calculations.check_change(test, component)
     component.full_clean()
     save_unique(component)
@@ -454,7 +485,9 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
         test,
         species=titres.species_ids(titre),
         units=_ids([data.get("unit"), component.unit_id]),
-        lists=_ids([component.choice_list_id]),
+        lists=_ids(
+            [component.choice_list_id, component.amount_list_id, component.identification_list_id]
+        ),
     )
     titres.check_species(titre, held, previous)
     if data.get("unit") is not None:
@@ -466,7 +499,7 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
         raise ValidationError({"code": CODE_FIXED})
     for name, message in COMPONENT_FIXED.items():
         if name in data and getattr(data[name], "pk", data[name]) != getattr(
-            component, f"{name}_id" if name == "choice_list" else name
+            component, f"{name}_id" if name.endswith("_list") else name
         ):
             raise ValidationError({name: message})
     if "unit" in data:  # reference intervals are in the component's unit (catalog.intervals)

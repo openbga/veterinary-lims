@@ -330,9 +330,9 @@ def test_detail(request, pk):
         roles = menu_reading(request, reader)
         test = get_object_or_404(Test.objects.select_related("section", "current_revision"), pk=pk)
         components = list(
-            test.components.select_related("unit", "choice_list").order_by(
-                "-is_active", "order", "code", "pk"
-            )
+            test.components.select_related(
+                "unit", "choice_list", "amount_list", "identification_list"
+            ).order_by("-is_active", "order", "code", "pk")
         )
         codes = {component.pk: component.code for component in components}
         for component in components:
@@ -570,7 +570,13 @@ def choice_list_detail(request, pk):
         choice_list = get_object_or_404(ChoiceList, pk=pk)
         values = list(choice_list.values.order_by("-is_active", "order", "code", "pk"))
         components = list(
-            choice_list.components.select_related("test").order_by("test__name", "order", "pk")
+            Component.objects.filter(
+                Q(choice_list=choice_list)
+                | Q(amount_list=choice_list)
+                | Q(identification_list=choice_list)
+            )
+            .select_related("test")
+            .order_by("test__name", "order", "pk")
         )
         context = {
             "page_title": choice_list.name,

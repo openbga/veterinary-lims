@@ -250,10 +250,9 @@ def _versions(accession_id):
 
 @transaction.atomic
 def release_report(*, actor, accession_id, shown):
-    """Release the accession's next report version: preliminary while a test ordered is not
-    reviewed or a specimen not decided, final once every order is reviewed or cancelled and
-    every specimen decided. It replaces every earlier version. Refused, with nothing saved, when
-    the actor may not release, the accession takes no release now (refusals), or it reads
+    """Release the accession's next report version, preliminary while a test, specimen decision
+    or identification is pending. It replaces every earlier version. Refused, with nothing saved,
+    when the actor may not release, the accession takes no release now (refusals), or it reads
     otherwise than the page showed (`shown`). Returns Released."""
     _held(actor)  # who asks, before anything is locked
     accession_id = _key(accession_id)
