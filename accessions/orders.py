@@ -287,16 +287,22 @@ def _instant(moment):
 def audited(order):
     """What the history keeps of an order: what was ordered (the test and the revision frozen),
     on which specimen, how urgently, who asked, the reason for ordering outside the catalog's rule
-    as written, and its status and cancellation, the instants to the microsecond; for an order
-    from a panel, the panel's code and the revision it was ordered from."""
+    as written, and its status and cancellation, the instants to the microsecond. An order from a
+    panel includes the panel's code and revision. An official order includes its declaration ID."""
     content = order.test_revision.content["test"]
     panel = (
         {"panel": order.panel_revision.code, "panel_revision": order.panel_revision.number}
         if getattr(order, "panel_revision_id", None) is not None
         else {}
     )
+    official = (
+        {"official_declaration": order.official_order.declaration_id}
+        if content.get("official_form") is not None
+        else {}
+    )
     return {
         **panel,
+        **official,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
         "test": order.test_id,
@@ -491,12 +497,9 @@ def _place(
             ordered_by=current,
         )
         save_unique(order)
-        after = audited(order)
         if test.pk in forms:
-            declaration = forms[test.pk]
-            OfficialOrder.objects.create(order=order, declaration=declaration)
-            after["official_declaration"] = declaration.pk
-        record_event(actor=current, action="orderedtest.ordered", obj=order, after=after)
+            OfficialOrder.objects.create(order=order, declaration=forms[test.pk])
+        record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
         orders.append(order)
     codes = ", ".join(order.test_code for order in orders)
     if panel_revision is not None:

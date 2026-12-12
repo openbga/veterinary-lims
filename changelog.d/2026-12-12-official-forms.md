@@ -18,3 +18,5 @@ Stop every older writer and report builder before enabling an official test. Kee
 on this release or later while official records exist. An older process can omit required
 checks or fail a save. Use a forward fix for existing history. The upgrade leaves previous
 test revisions and report files untouched.
+
+Audit entries for ordering and cancelling an official order keep the same declaration identifier.

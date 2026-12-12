@@ -8,6 +8,7 @@ from unittest.mock import patch
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, IntegrityError, connection, connections, transaction
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -298,6 +299,52 @@ def test_panels_are_atomic_when_paperwork_is_absent_changed_or_stale(
     link = OfficialOrder.objects.get()
     assert link.declaration == replacement and link.order.test == official
     assert link.order.panel_revision_id == panel.current_revision_id
+
+
+def test_cancelling_an_official_panel_member_keeps_the_ordered_declaration_in_history(
+    specimen, accession, cs, sup, official, make_test, clinpath, serum
+):
+    other = make_test("BASIC", "Other entry", clinpath, [], [serum])
+    panel = create_panel(actor=sup, code="PAIR", name="Two examples", tests=[other, official])
+    form = later(cs, accession, official)
+    orders = {
+        order.test_id: order
+        for order in order_from(cs, specimen, panel, official_shown={official.pk: form.pk})
+    }
+    accession.refresh_from_db()
+    later(cs, accession, official, previous_id=form.pk, serial="DEMO-0010")
+
+    ordered = AuditEvent.objects.filter(action="orderedtest.ordered")
+    cancelled = AuditEvent.objects.filter(action="orderedtest.cancelled")
+    target = orders[official.pk]
+    reason = "Request withdrawn"
+    withdrawn = cancel(cs, target, reason=reason)
+    placed = ordered.get(object_id=str(target.pk)).after
+    event = cancelled.get(object_id=str(target.pk))
+    assert placed["official_declaration"] == form.pk
+    assert event.before == placed
+    assert event.after == {
+        **placed,
+        "status": "cancelled",
+        "cancel_reason": reason,
+        "cancelled_at": withdrawn.cancelled_at.isoformat(),
+    }
+    assert (event.after["panel"], event.after["panel_revision"]) == ("PAIR", 1)
+    history = str((placed, event.before, event.after))
+    for private in ("DEMO-7", "Example A", "DEMO-0009", "DEMO-0010", DETAILS["description"]):
+        assert private not in history
+
+    ordinary = orders[other.pk]
+    ordinary.refresh_from_db()
+    assert ordinary.status == "ordered"
+    assert not cancelled.filter(object_id=str(ordinary.pk)).exists()
+    with CaptureQueriesContext(connection) as queries:
+        cancel(cs, ordinary)
+    assert not any("accessions_official" in query["sql"] for query in queries)
+    ordinary_event = cancelled.get(object_id=str(ordinary.pk))
+    assert ordinary_event.before == ordered.get(object_id=str(ordinary.pk)).after
+    assert "official_declaration" not in ordinary_event.before
+    assert "official_declaration" not in ordinary_event.after
 
 
 def test_ordered_form_and_corrections_are_append_only(cs, specimen, accession, official):
