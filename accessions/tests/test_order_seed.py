@@ -10,17 +10,41 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 
 import accessions.order_seed as order_seed
-from accessions.models import Accession
+from accessions.models import Accession, Priority
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_seed import OUTSIDE_REASON, WITHDRAWN
 from accessions.specimen_models import Specimen
-from catalog.models import Test, TestRevision
+from catalog.models import ResultKind, Test, TestRevision
+from catalog.revisions import revision_components
 from core.models import AuditEvent
 
 from .conftest import PASSWORD
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
+
+def audited_narrative_order():
+    """Verify the later narrative example before counting the original order seed."""
+    order = OrderedTest.objects.select_related("ordered_by", "test_revision").get(
+        test__code="DEMO-NARR"
+    )
+    assert order.test_code == "DEMO-NARR"
+    assert order.priority == Priority.ROUTINE
+    assert order.panel_revision_id is None
+    assert order.ordered_by.username == "demo_technologist"
+    (line,) = revision_components(order.test_revision)
+    assert (line.code, line.kind) == ("NARRATIVE", ResultKind.NARRATIVE)
+    assert order.results.get(component_id=line.component_id).kind == ResultKind.NARRATIVE
+    event = AuditEvent.objects.get(
+        action="orderedtest.ordered", object_type="accessions.orderedtest", object_id=str(order.pk)
+    )
+    assert event.actor_id == order.ordered_by_id
+    assert event.after["test_code"] == order.test_code
+    assert event.after["test_revision"] == order.test_revision.number
+    assert event.after["priority"] == Priority.ROUTINE
+    assert "panel" not in event.after
+    return order
 
 
 @pytest.fixture
@@ -148,10 +172,11 @@ def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     call_command("seed_demo", verbosity=1, stdout=out)
     assert not OrderedTest.objects.filter(test__code="BVDV-PCR").exists()
     assert not OrderedTest.objects.filter(status="cancelled").exists()
-    assert (
-        OrderedTest.objects.exclude(test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count()
-        == 4
+    narrative = audited_narrative_order()
+    original = OrderedTest.objects.exclude(pk=narrative.pk).exclude(
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
     )
+    assert original.count() == 4
     finding = OrderedTest.objects.get(test__code="DEMO-FIND")
     assert finding.panel_revision_id is None
     assert (
