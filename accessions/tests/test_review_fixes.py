@@ -772,6 +772,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("turnaround", "0001_initial"),
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
+        ("conditions", "0001_notification_records"),
         ("results", "0004_review_database_rules"),  # the independent review item
         ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item
