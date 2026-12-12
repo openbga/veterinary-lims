@@ -850,6 +850,8 @@ Built: see [Release a report](#release-a-report).
 
 #### 8. Later staff journeys
 
+Billing staff and administrators can [export the month's invoices and credit notes](#accounting-export).
+
 **Planned**, each in the roadmap item named:
 
 | Journey | Roadmap item |
@@ -858,7 +860,6 @@ Built: see [Release a report](#release-a-report).
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Export the month's invoices | [Accounting export](#accounting-export) |
 | Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
 ### Clients

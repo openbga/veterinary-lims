@@ -56,6 +56,7 @@ def test_choose_and_download_accounting_period(page: Page, sign_in_as, view):
     enter_day(dialog, "Issued through", end + timedelta(days=1))
     check.press("Enter")
     expect(dialog.get_by_text("No issued documents", exact=True)).to_be_visible()
+    expect(dialog.locator("#vr-form-content")).to_have_attribute("aria-busy", "false")
     dialog.get_by_role("link", name="Change dates", exact=True).press("Enter")
     expect(field(dialog, "Issued from")).to_be_focused()
     enter_day(dialog, "Issued from", start)
@@ -63,6 +64,7 @@ def test_choose_and_download_accounting_period(page: Page, sign_in_as, view):
     check.press("Enter")
     download = dialog.get_by_role("link", name="Download CSV", exact=True)
     expect(download).to_be_visible()
+    expect(dialog.locator("#vr-form-content")).to_have_attribute("aria-busy", "false")
     assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
 
     with page.expect_download() as saved:

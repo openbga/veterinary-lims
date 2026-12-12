@@ -613,7 +613,7 @@ software. None of these ideas is scheduled.
 | Practice management, appointments and medical records of a clinic | The LIMS tracks submissions to the lab. The clinic keeps its appointment book and medical records in its practice system. |
 | In-clinic analyzer software | The LIMS does not operate clinic analyzers. |
 | Surveillance and herd databases of animal health authorities | The authorities maintain these databases. Sending selected results is [planned](#nahln-results-message) and depends on a partner laboratory. |
-| Payments, ledgers, statements and collections | These stay in the lab's accounting system. An [invoice export](#accounting-export-of-issued-invoices) is planned. |
+| Payments, ledgers, statements and collections | These stay in the lab's accounting system. Billing staff and administrators can [export issued invoices and credit notes](#accounting-export-of-issued-invoices). |
 | Document control, training records, internal audits and corrective action | OpenBGA Lab Ops keeps quality records for a laboratory |
 | Studies under Good Laboratory Practice and controlled-substance records | Different records with their own rules; not asked for by evidence |
 | AI features | Not asked for by evidence, and they add a data processor |
