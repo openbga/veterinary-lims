@@ -8,10 +8,14 @@ capability for both steps. A client portal account reads nothing here (Reports i
 portal is a later item).
 """
 
-from accounts.roles import require_staff
+from accounts.roles import require_role, require_staff
 from results.permissions import REVIEW_CAPABILITY, can_review, require_reviewer
 
 RELEASE_CAPABILITY = REVIEW_CAPABILITY
+
+
+def require_supervisor(user):
+    require_role(user, "supervisor")
 
 
 def require_reader(user):

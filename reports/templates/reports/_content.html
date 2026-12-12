@@ -9,6 +9,16 @@ the tests pending. Context: report (reports.display.shown of the copy), id_prefi
 (heading ids, unique on the page). Values, limits and numbers from the demonstration seed are
 marked.
 {% endcomment %}
+{% if report.amendment %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-amendment-heading">
+  <h2 class="h6" id="{{ id_prefix }}-amendment-heading">Amendment to report <span class="vr-id">{{ report.amendment.base }}</span></h2>
+  <p>{{ report.amendment.reason|linebreaksbr }}</p>
+  {% if report.amendment.changes %}
+  <h3 class="h6">What changed</h3>
+  <ul class="mb-0">{% for change in report.amendment.changes %}<li>{{ change }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-lab-heading">
   <h2 class="h6" id="{{ id_prefix }}-lab-heading">Laboratory</h2>
   <p class="mb-0"><strong>{{ report.laboratory.name }}</strong></p>

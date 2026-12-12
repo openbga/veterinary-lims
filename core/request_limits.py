@@ -27,7 +27,10 @@ from django.utils.module_loading import import_string
 # By URL name, the dotted path of a function of (request, **the route's keyword arguments): the
 # most fields that record's form posts for that caller, or None (a caller who may not use the
 # form, or an unknown record: the setting applies).
-FIELD_LIMITS = {"results:enter": "results.forms.posted_fields"}
+FIELD_LIMITS = {
+    "results:enter": "results.forms.posted_fields",
+    "reports:amend": "reports.amendment_forms.posted_fields",
+}
 # Whatever a route's function says, no form is read with more fields than this.
 FIELDS_CAP = 20_000
 

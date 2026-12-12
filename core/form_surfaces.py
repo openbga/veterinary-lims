@@ -68,6 +68,7 @@ FORM_SURFACES = {
     "turnaround:holiday-create": "lg",
     "turnaround:holiday-edit": "lg",
     "turnaround:target-edit": "lg",
+    "reports:amend": "xl",
     "results:enter": "xl",
     "results:comment": "lg",
     "results:complete": "lg",

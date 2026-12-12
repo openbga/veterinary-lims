@@ -8,6 +8,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Amend a released report (2026-12-12, Accessions)
+
+  Supervisors can reopen selected results or correct report details. Clients can read the amendment and download every earlier version.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before starting the updated application. The accessions and
+  reports migrations add the Amended status, accession-specific names, amendment history and
+  PostgreSQL checks on reopening, correction and release. Existing reports and PDFs stay unchanged.
+  Keep these migrations once there are amendments. A rollback of the accessions migration requires
+  an empty accessions app and no accession history.
+
+  </details>
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.

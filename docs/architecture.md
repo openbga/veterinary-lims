@@ -1149,7 +1149,8 @@ the report number and page number on every page and an end of report) and the SH
 and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
 (reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
-counts against. Each download of a version's PDF is served by
+counts against. A later acceptance of the same order counts until a version names that
+review. Each download of a version's PDF is served by
 `attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
 record), never for a HEAD or a refusal.
 
@@ -1176,10 +1177,9 @@ reviews and its cancellation takes that row first), reads the copy under that lo
 kind from it (final when every specimen is decided and every order reviewed or cancelled) and
 compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
-and a copy equal to the latest version's. A version may follow a final one when a test was
-ordered since. In the same transaction the accession's status follows through its one status rule,
+and a copy equal to the latest version's. A version may follow a final one for an amendment or a later order. In the same transaction the accession's status follows through its one status rule,
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
-(`reports.selectors.reported_status`, Preliminary or Final; used only while reports is installed,
+(`reports.selectors.reported_status`, Preliminary, Final or Amended, used only while reports is installed,
 decided when it would be asked, as the judgement readers are) once a version exists; an accession with
 a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
 orders append-only, number versions without a gap, check the code, the checksums,
@@ -1187,6 +1187,24 @@ the PDF header, the release details and the versions replaced, that the kind agr
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
+
+### Amended reports
+
+A supervisor opens an amendment on the latest released version. The signed form and the
+transaction agree on that version, accession, animals, specimen and order revisions, and the
+accepting reviews and result revisions that may be selected. The service holds the acting
+account and referenced parties, then the accession, its subjects, specimens, orders and results.
+The reason, selected lines and private detail changes are immutable. Audit entries identify
+records and changed fields without copying names or values.
+
+An order reopens only for its selected lines. A change in judgement inputs also needs the
+affected results on descendant specimens. Those results get a fresh judgement and revision
+under the supervisor's account. All authors of values remain excluded from review.
+PostgreSQL checks the original acceptance and selection, the scope of detail and result
+writes and the new acceptance at release. The unique successor names its amendment.
+The release preview binds the reason, changes and new review and result revisions.
+Completeness remains preliminary or final. An amendment to a complete report with no pending
+work gives the accession status Amended.
 
 ### Reports in the client portal
 
@@ -1198,9 +1216,12 @@ accessions. `reports.portal_views` (`client_required`, one reading) lists them, 
 versions (`reports.selectors.accession_versions`) and serves a version's PDF through
 `attachments.downloads.file_response`, noting an access record of kind File with the version as the
 record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+After the first release the submission's reference, animal labels and dates come from the
+latest released copy. The list uses them for search and ordering and the home uses the same
+receipt time. Unreleased corrections stay private even when a reader filters the list.
 `reports.portal.home_figures` gives the portal home its two counts (New reports: the current
 version, released on one of the laboratory's last 30 days, that the account has no File access
-record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part
+record of; At the laboratory: excluding Cancelled, Final and Amended, with the part
 whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
 Show filter applies; the home draws them through `core.panels` ("portal.home").
 

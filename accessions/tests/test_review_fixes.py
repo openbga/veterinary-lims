@@ -770,6 +770,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
+        ("reports", "0004_amended_reports"),
         ("reports", "0003_report_notices"),
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
@@ -777,6 +778,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
+        ("accessions", "0052_amended_reports"),
         (
             "accessions",
             "0051_specimen_decided_at_index",

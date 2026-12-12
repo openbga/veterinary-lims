@@ -39,7 +39,7 @@
     }
   ],
   "good_to_know": [
-    "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
+    "New reports include amendments released in the last 30 days that are current and unopened by this account. At the laboratory covers Received, In progress and Preliminary.",
     "You see only your own organization: its whole work, or the work sent from the sites your account may see.",
     "The laboratory keeps your organization, sites and contacts. You can change your own report emails in [[Preferences]].",
     "With no access set, or after its last day, no work is counted, and you see no sites and only contacts for the whole organization.",
@@ -55,7 +55,7 @@
         },
         {
           "label": "At the laboratory",
-          "description": "Submissions whose status is neither Cancelled nor Final, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
+          "description": "Received, In progress and Preliminary submissions, including amended preliminary reports. The oldest receipt uses the latest released date if there is a report. Select the count to see these submissions."
         },
         {
           "label": "With a preliminary report",
@@ -72,7 +72,7 @@
       "items": [
         {
           "label": "Preferences",
-          "description": "Choose whether to get an email when a preliminary or final report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
+          "description": "Choose whether to get an email when a preliminary, final or amended report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
         }
       ]
     },

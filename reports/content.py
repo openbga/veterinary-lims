@@ -87,6 +87,7 @@ class Reading(NamedTuple):
     orders: list  # [(order id, ReportedState value, accepting review id or None)]
     reviewed: int  # how many orders are reported as reviewed
     has_demonstration_specimen: bool  # suppress email even on an unsealed seed
+    amendment_ready: bool = False
 
 
 def _laboratory():
@@ -121,7 +122,7 @@ def _animals(accession):
             {
                 "place": subject.sequence,
                 "number": animal.number if animal is not None else "",
-                "name": animal.name if animal is not None else "",
+                "name": subject.animal_name,
                 "species": subject.species.common_name,
                 "breed": subject.breed_shown or "",
                 "sex": subject.get_sex_display(),
@@ -286,9 +287,21 @@ def read_accession(accession_id):
         "animals": _animals(accession),
         "specimens": specimens,
     }
+    amendment_ready = False
+    if accession.is_reported:
+        from .amendments import open_instruction, summary
+
+        if instruction := open_instruction(accession.pk):
+            content["amendment"], amendment_ready = summary(instruction, reported)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
     return Reading(
-        accession, content, kind_of(content), reported, reviewed, has_demonstration_specimen
+        accession,
+        content,
+        kind_of(content),
+        reported,
+        reviewed,
+        has_demonstration_specimen,
+        amendment_ready,
     )
 
 

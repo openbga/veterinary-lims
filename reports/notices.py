@@ -199,14 +199,15 @@ def prepare(notice):
     content = json.loads(version.content)
     laboratory = content["laboratory"]["name"]
     details = content["accession"]
-    lines = [f"{laboratory} has released a report for accession {details['number']}."]
+    action = "amended" if version.amendment_id else "released"
+    lines = [f"{laboratory} has {action} a report for accession {details['number']}."]
     if reference := details["client_reference"]:
         lines.append(f"Your reference: {reference}")
     link = base + reverse("portal_reports:accession", kwargs={"pk": accession.pk})
     lines.extend(["", "Sign in to the client portal to read the report.", link])
     return outbox.Prepared(
         to=address,
-        subject="Report ready",
+        subject="Report amended" if version.amendment_id else "Report ready",
         body="\n".join(lines) + "\n",
         event=READY,
     )

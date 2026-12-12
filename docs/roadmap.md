@@ -65,10 +65,15 @@ In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
 results and lists the second test as pending. The final PDF includes both tests. The practice
 can still open the preliminary version and see which report replaced it.
 
+To compare a correction with the original, sign in as `demo_client_farm` and find `DF-0912`.
+The amended report corrects the farm’s reference and a note. It stays preliminary while another
+test is pending.
+
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
+| Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
 
 ### Client portal and dashboards
 
@@ -78,9 +83,9 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 
 | Feature | How it works |
 | --- | --- |
-| Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
-| Report-ready email notices | Each preliminary and final release records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. It carries no result, animal name, owner name or PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
-| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
+| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
+| Report-ready email notices | Each preliminary, final or amended report records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
+| Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to open, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
 | Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
@@ -104,23 +109,6 @@ The lab can set a date for access to end.
 | Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
-
-### Amended reports
-
-- **Delivers:** an amendment of a released accession, opened by a supervisor with a reason. The
-  results it names are reopened for correction, each correction keeping the original value. Details
-  of the accession and its animals can be corrected with a reason too. Corrected orders are reviewed
-  again by someone who did not correct them.
-- **The amended version:** the next version is released as an amended report, headed "Amendment to
-  report" with the number it replaces and the reason. The replaced version stays readable by staff and
-  in the portal, marked as replaced. The report-ready notice says a report was amended.
-- **Basis:** ISO/IEC 17025:2017 §7.5.2 (original and amended data kept, with the date, what changed
-  and who) and §7.8.8.2 (amendments to an issued report only as a further document identified as an
-  amendment), via the FDA and Vet-LIRN white paper (2022); AAVLD Requirements, version
-  2018-07, §5.10.9 (a supplement references the original report).
-- **Depends on:** Report-ready email notices.
-- **Leaves out:** telling recipients other than the submitter; lists of reports affected by a
-  problem (Holds on results and affected reports).
 
 ### Monthly laboratory indicators
 
@@ -667,13 +655,12 @@ software. None of these ideas is scheduled.
 
 ## Why this order
 
-The lab can already release reports to the submitting practice. A planned amendment would let
-staff correct a released result while preserving the original report. The plan covers this
-before adding more ways to send reports.
+Labs can now release a report, correct it and keep the original available to the submitting
+practice. The next step is to show how often reports need correction, alongside workload,
+receipt decisions and turnaround times.
 
-Each new dashboard count follows the work it measures. For example, a monthly count of amended
-reports depends on the ability to issue an amendment. New workflows add counts to the dashboards
-of the people responsible for them.
+Each new dashboard count follows the work it measures. New workflows add counts to the
+dashboards of the people responsible for them.
 
 Later work includes more result types, instrument files, groups of animals and pooled specimens.
 Referral and billing precede requests from the client portal, which complete the first version.

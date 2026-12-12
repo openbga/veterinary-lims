@@ -35,7 +35,7 @@
     }
   ],
   "good_to_know": [
-    "Only released reports are shown. Results are read in the report, never on these pages.",
+    "Only released reports are shown. An amended report corrects an earlier version. Open the current PDF for the reason, changes and results.",
     "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
     "Each report you open is recorded by the laboratory with who opened it and when.",
     "With no access set, or after its last day, no submission is shown: ask the laboratory.",
@@ -63,7 +63,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress, Preliminary (a report is released and some tests are still to come), Final (the final report is released) or Cancelled."
+          "description": "Received, In progress, Preliminary (including an amended report with work pending), Final, Amended (an amended final report) or Cancelled."
         },
         {
           "label": "Report",
@@ -85,7 +85,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Part of the accession number, your reference, or an animal's name or number."
+          "description": "Part of the accession number, your reference, or an animal's name or number. After release, searches use the latest released reference and animal name. The list uses the receipt date on that report."
         },
         {
           "label": "Status",
@@ -93,7 +93,7 @@
         },
         {
           "label": "Show",
-          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (status neither Cancelled nor Final); or those of them with status Preliminary. The home page's counts open these."
+          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (Received, In progress or Preliminary); or those of them with status Preliminary. The home page's counts open these."
         }
       ]
     },

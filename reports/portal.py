@@ -18,11 +18,29 @@ in the page's one reading with the account read in it.
 import datetime
 from typing import NamedTuple
 
-from django.db.models import CharField, Count, Exists, Min, OuterRef, Q
-from django.db.models.functions import Cast
+from django.db.models import (
+    Case,
+    CharField,
+    Count,
+    DateField,
+    DateTimeField,
+    Exists,
+    Func,
+    JSONField,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    Subquery,
+    TextField,
+    Value,
+    When,
+)
+from django.db.models.functions import Cast, Coalesce
+from django.db.models.lookups import Exact
 
 from accessions.days import laboratory_today, laboratory_zone
-from accessions.models import Accession, Status
+from accessions.models import Accession, Status, Subject
 from accounts.grant_ends import in_force
 from accounts.models import User
 from clients.models import ClientSite, PortalAccess
@@ -49,6 +67,78 @@ def portal_accessions(user, access=NO_ACCESS):
         pk__in=access.sites.values("pk")
     )
     return accessions.filter(submitter_site__in=sites)
+
+
+def _released(*path, outer="pk"):
+    """The latest public copy in this reading, including after a change to current records.
+
+    Select only the public scalar. The content includes results and never belongs in a
+    portal page's context. The correspondence of subjects and positions is permanent.
+    """
+    value = Func(
+        Cast("content", JSONField()),
+        *(Value(part) if isinstance(part, str) else part for part in path),
+        function="jsonb_extract_path_text",
+        output_field=TextField(),
+    )
+    return Subquery(
+        ReportVersion.objects.filter(accession_id=OuterRef(outer))
+        .order_by("-number")
+        .annotate(public_value=value)
+        .values("public_value")[:1]
+    )
+
+
+def public_subjects():
+    """Use the same labels for display and search, including during an amendment."""
+    index = Cast(OuterRef("sequence") - 1, TextField())
+    return (
+        Subject.objects.select_related("animal", "species")
+        .annotate(
+            public_name=Coalesce(
+                _released("animals", index, "name", outer="accession_id"),
+                "amended_name",
+                "animal__name",
+                output_field=TextField(),
+            ),
+            public_species=Coalesce(
+                _released("animals", index, "species", outer="accession_id"),
+                "species__common_name",
+                output_field=TextField(),
+            ),
+        )
+        .order_by("sequence")
+    )
+
+
+def _public_received():
+    # Released copies keep the timestamp to the second. Preserve the original receipt's
+    # precise position among simultaneous receipts while it agrees with the released one.
+    released = Cast(_released("accession", "received_at"), DateTimeField())
+    received = Func(
+        Value("second"), "received_at", function="date_trunc", output_field=DateTimeField()
+    )
+    return Case(
+        When(Exact(received, released), then="received_at"),
+        default=Coalesce(released, "received_at"),
+    )
+
+
+def public_details(accessions):
+    """Use released details for display, sorting and search. Before the first release
+    a submission has no amendment and the portal shows its receipt details as before.
+    """
+    return accessions.annotate(
+        public_received=_public_received(),
+        public_collected=Coalesce(
+            Cast(_released("accession", "collected_on"), DateField()), "collected_on"
+        ),
+        public_reference=Coalesce(
+            _released("accession", "client_reference"),
+            "client_reference",
+            output_field=TextField(),
+        ),
+    ).prefetch_related(Prefetch("subjects", queryset=public_subjects(), to_attr="listed_subjects"))
 
 
 def portal_readers(accession):
@@ -120,9 +210,9 @@ def only_new(accessions, user, today=None):
 
 def only_at_laboratory(accessions):
     """`accessions` narrowed to At the laboratory, by the accession's status (which the release
-    sets: accessions.orders.follow_orders): neither Cancelled nor Final. An accession reopened
-    after a final version (a test ordered since) is at the laboratory again."""
-    return accessions.exclude(status__in=(Status.CANCELLED, Status.FINAL))
+    sets through accessions.orders.follow_orders). Exclude Cancelled, Final and Amended.
+    An accession reopened by another order is at the laboratory again."""
+    return accessions.exclude(status__in=(Status.CANCELLED, Status.FINAL, Status.AMENDED))
 
 
 def only_preliminary(accessions):
@@ -150,6 +240,6 @@ def home_figures(user, today=None):
     waiting = only_at_laboratory(accessions).aggregate(
         count=Count("pk"),
         preliminary=Count("pk", filter=Q(status=Status.PRELIMINARY)),
-        oldest=Min("received_at"),
+        oldest=Min(_public_received()),
     )
     return HomeFigures(True, new, waiting["count"], waiting["preliminary"], waiting["oldest"])
