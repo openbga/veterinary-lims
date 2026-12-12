@@ -22,7 +22,16 @@ def before_titres(models, added):
     """
     with ExitStack() as scope, connection.cursor() as cursor:
         applied = MigrationRecorder(connection).applied_migrations()
+        if ("results", "0009_narrative") not in applied:
+            scope.enter_context(patch("results.narrative_seed.seed_narrative", return_value=None))
         for model in models:
+            if model._meta.label == "results.Review":
+                if ("results", "0003_review_and_completion") not in applied:
+                    continue
+                if ("results", "0009_narrative") not in applied:
+                    scope.enter_context(
+                        patch("results.review_selectors.REVIEW_LINKS", ("reviewed_by",))
+                    )
             if (
                 model is ReferenceInterval
                 and ("catalog", "0005_reference_intervals") not in applied
@@ -40,7 +49,10 @@ def before_titres(models, added):
                 continue
             # Every gap must match exactly the releases still to be applied.
             missing = set()
-            if model is ReferenceInterval:
+            if options.label == "results.Review":
+                assert ("results", "0009_narrative") not in applied
+                missing.add("sign_off_id")
+            elif model is ReferenceInterval:
                 assert ("catalog", "0011_critical_limits") not in applied
                 missing.update({"critical_low", "critical_high"})
                 scope.enter_context(patch("catalog.demo_intervals.DEMO_CRITICAL", {}))
@@ -51,6 +63,8 @@ def before_titres(models, added):
                     scope.enter_context(
                         patch("results.finding_seed.seed_findings", return_value=None)
                     )
+                if app == "results" and (app, "0009_narrative") not in applied:
+                    missing.add("narrative")
                 if app == "results" and (app, "0008_culture_findings") not in applied:
                     missing.add("findings")
                 if app == "results" and (app, "0007_critical_results") not in applied:

@@ -39,6 +39,9 @@ ENDPOINTS = ("results", "0005_titre_results")
 CALCULATIONS = ("results", "0006_calculated_results")
 CRITICAL = ("results", "0007_critical_results")
 FINDINGS = ("results", "0008_culture_findings")
+NARRATIVE = ("catalog", "0013_narrative")
+SIGN_OUT = ("results", "0009_narrative")
+SIGNED_REPORTS = ("reports", "0007_narrative")
 UPGRADE = (
     AFTER,
     AMEND,
@@ -46,15 +49,18 @@ UPGRADE = (
     FORMULAS,
     LIMITS,
     LISTS,
+    NARRATIVE,
     JOBS,
     ENDPOINTS,
     CALCULATIONS,
     CRITICAL,
     FINDINGS,
+    SIGN_OUT,
     NOTICES,
     REPORTS,
     INPUTS,
     REPORT_FINDINGS,
+    SIGNED_REPORTS,
 )
 
 
@@ -137,12 +143,16 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [AMEND]
-    assert graph.leaf_nodes("reports") == [REPORT_FINDINGS]
-    assert graph.leaf_nodes("catalog") == [LISTS]
-    assert graph.leaf_nodes("results") == [FINDINGS]
+    assert graph.leaf_nodes("reports") == [SIGNED_REPORTS]
+    assert graph.leaf_nodes("catalog") == [NARRATIVE]
+    assert graph.leaf_nodes("results") == [SIGN_OUT]
     assert graph.leaf_nodes("jobs") == [JOBS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
+    assert {parent.key for parent in graph.node_map[SIGNED_REPORTS].parents} == {
+        REPORT_FINDINGS,
+        SIGN_OUT,
+    }
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
@@ -163,6 +173,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "reports_amendmenttarget": 0,
         "results_resultcall": 0,
         "results_callline": 0,
+        "results_narrativesnippet": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

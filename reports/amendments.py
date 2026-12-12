@@ -136,6 +136,8 @@ def _value(row):
         return "not done", row.not_done_reason
     if row.kind == ResultKind.TITRE:
         return row.qualifier, row.titre_reciprocal
+    if row.kind == ResultKind.NARRATIVE:
+        return row.kind, row.narrative
     if row.kind == ResultKind.CULTURE:
         return row.value_text, [
             (

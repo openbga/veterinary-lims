@@ -246,6 +246,7 @@ class ResultKind(models.TextChoices):
     TEXT = "text", "Text"
     TITRE = "titre", "Titre"
     CULTURE = "culture", "Culture"
+    NARRATIVE = "narrative", "Narrative"
 
 
 class ChoiceList(models.Model):
@@ -550,7 +551,7 @@ class Component(models.Model):
                     decimals__isnull=True,
                 )
                 | Q(
-                    kind__in=(ResultKind.TEXT, ResultKind.CULTURE),
+                    kind__in=(ResultKind.TEXT, ResultKind.CULTURE, ResultKind.NARRATIVE),
                     titre__isnull=True,
                     choice_list__isnull=True,
                     unit__isnull=True,

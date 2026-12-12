@@ -73,6 +73,16 @@ A later identification on a released result goes through amendment and independe
 The earlier version remains available. This feature records findings supplied to the laboratory.
 It provides no identification methods, instrument imports or default organism list.
 
+### Narrative pathology reports and pathologist sign-out
+
+Staff can [record a narrative result](workflows.md#record-and-sign-out-a-narrative) and choose
+**Full report** or **Diagnosis only**. The second choice keeps the descriptions and narrative
+comment off every client copy. Pathologists can insert text from their own saved snippets.
+
+An independent pathologist with **Can review and release results** enters their password again
+to approve the whole order. The report shows the signer and time. A corrected result requires
+a new sign-out. Earlier copies keep the wording originally released.
+
 ### Independent review and reports
 
 In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
@@ -181,18 +191,6 @@ The lab can set a date for access to end.
   veterinary breakpoints. Its tables are licensed and are not shipped.
 - **Depends on:** Cultures and isolates.
 - **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Narrative pathology reports and pathologist sign-out
-
-- **Delivers:** a narrative result kind for cytology, histopathology and similar work. It has gross
-  description, microscopic description, diagnoses (one per line) and a comment, a choice between a
-  full report and a diagnosis only, and text snippets a pathologist keeps.
-- **Sign-out:** a pathologist signs out with a sign-off (meaning Approved, the password entered
-  again), which serves as the review. The section prints in the report with the pathologist's name.
-- **Depends on:** Release preliminary and final reports; Aliquots, blocks, slides and other derived
-  specimens.
-- **Port from:** the built sign-offs (`core/signoffs.py`).
-- **Leaves out:** coded diagnoses; images (next item); body diagrams; dictation.
 
 ### Images on results and reports
 

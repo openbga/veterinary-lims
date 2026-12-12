@@ -28,7 +28,7 @@ from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
 
-from . import findings
+from . import findings, narrative_forms
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
 from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
@@ -71,6 +71,8 @@ def posted_fields(request, pk):
     lines = order.test_revision.content.get("components") or ()
     count = sum(line["kind"] == ResultKind.CULTURE for line in lines)
     extra = 2 * count * findings.references(order).count() if count else 0
+    # Four sections, print choice, not-done reason and up to two local snippet controls.
+    extra += (8 - FIELDS_PER_LINE) * sum(line["kind"] == ResultKind.NARRATIVE for line in lines)
     return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(lines) + extra
 
 
@@ -141,6 +143,7 @@ class EntryForm(StyledForm, forms.Form):
             not_done = f"{name}-not-done"
             qualifier = None
             findings_rows = []
+            sections = []
             if component.kind == ResultKind.NUMERIC:
                 qualifier = f"{name}-qualifier"
                 self.fields[qualifier] = forms.ChoiceField(
@@ -159,6 +162,8 @@ class EntryForm(StyledForm, forms.Form):
                         attrs={"inputmode": "decimal", "autocomplete": "off", "spellcheck": "false"}
                     ),
                 )
+            elif component.kind == ResultKind.NARRATIVE:
+                sections = narrative_forms.add_narrative(self, name, result)
             elif component.kind == ResultKind.TITRE:
                 series = series_text(component.titre)
                 mark = "Demonstration settings. " if component.titre["is_demo"] else ""
@@ -224,6 +229,7 @@ class EntryForm(StyledForm, forms.Form):
                     "qualifier": self[qualifier] if qualifier else None,
                     "not_done": self[not_done],
                     "references": findings_rows,
+                    "narrative": sections,
                 }
             )
         for field in self.fields.values():
@@ -303,7 +309,9 @@ class EntryForm(StyledForm, forms.Form):
                 continue
             name = f"line-{component.component_id}"
             value = self.cleaned_data.get(name) or ""
-            if component.kind == ResultKind.NUMERIC:
+            if component.kind == ResultKind.NARRATIVE:
+                value = narrative_forms.entry(self.cleaned_data, name)
+            elif component.kind == ResultKind.NUMERIC:
                 qualifier = self.cleaned_data.get(f"{name}-qualifier") or ""
                 value = f"{qualifier}{value.strip()}"
             elif component.kind == ResultKind.CHOICE:
@@ -325,7 +333,9 @@ class EntryForm(StyledForm, forms.Form):
                 continue
             name = f"line-{component.component_id}"
             value = data.get(name) or ""
-            if component.kind == ResultKind.NUMERIC:
+            if component.kind == ResultKind.NARRATIVE:
+                value = narrative_forms.entry(data, name)
+            elif component.kind == ResultKind.NUMERIC:
                 value = f"{data.get(f'{name}-qualifier') or ''}{value.strip()}"
             elif component.kind == ResultKind.CHOICE:
                 value = whole_number(value) or ""

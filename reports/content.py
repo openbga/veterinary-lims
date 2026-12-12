@@ -40,7 +40,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display
+from results import display, narrative
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -167,6 +167,8 @@ def printed_result(result):
         return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
+    elif result.narrative:
+        value = narrative.printed(result.narrative)
     else:
         value = result.value_text
     printed = {
@@ -179,6 +181,8 @@ def printed_result(result):
     }
     # The released note is already the complete, printable text for all formats.
     # Do not infer pending status from a label the laboratory can edit.
+    if result.narrative:
+        printed["narrative"] = True
     if result.findings and any(row["identification"] is None for row in result.findings):
         printed["identification_pending"] = True
     return printed
@@ -241,7 +245,12 @@ def read_accession(accession_id):
                 {
                     "lines": [_line(line) for line in lines],
                     "comment": comments.get(order.pk, ""),
-                    "reviewed_by": person(review.reviewed_by),
+                    "reviewed_by": (
+                        review.sign_off.signer_name
+                        if review.sign_off_id
+                        else person(review.reviewed_by)
+                    ),
+                    **({"signed_out": True} if review.sign_off_id else {}),
                     "reviewed_at": instant(review.reviewed_at),
                 }
             )

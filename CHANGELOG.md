@@ -74,6 +74,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record and sign out narrative results (2026-12-12, My snippets)
+
+  Choose the full narrative or diagnoses alone for the report. An independent pathologist signs out the order with their password.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0013, results.0009 and reports.0007 with `manage.py migrate`. Stored narratives
+  and snippet history restrict rollback. Pathologists need the separate Can review and release
+  results capability to sign out.
+
+  </details>
+
 - **Added:** Record supplied culture findings (2026-12-12, Result entry)
 
   A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.

@@ -238,20 +238,34 @@ def order_history(order):
             object_id=str(comment),
             action__in=list(COMMENT_TITLES),
         )
+    # For a narrative, read any return reason and the frozen signer's name from
+    # the review itself. The audit event carries only the identifiers.
+    from .signout import required
+
+    approvals = {}
+    if required(order):
+        approvals = {row.number: row for row in order.reviews.select_related("sign_off")}
     for event in events.select_related("actor").order_by("occurred_at", "pk"):
         after = event.after or {}
         if event.action in COMMENT_TITLES:
             title, detail = COMMENT_TITLES[event.action], after.get("text", "")
         else:
             title, detail = ORDER_TITLES[event.action], ""
+        reason, actor = event.reason, event.actor
+        if review := approvals.get(after.get("review")):
+            reason = review.reason
+            if signature := review.sign_off:
+                title = "Signed out · Approved"
+                detail = f"{signature.signer_name} ({signature.signer_roles})"
+                actor = None
         entries.append(
             HistoryEntry(
                 at=event.occurred_at,
-                actor=event.actor,
+                actor=actor,
                 title=title,
                 line="",
                 revision=None,
-                reason=event.reason,
+                reason=reason,
                 detail=detail,
                 sort=(event.occurred_at, 2, 0, 0),
             )

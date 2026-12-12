@@ -69,7 +69,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete and opens report amendments. Holds are planned |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
-| Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
+| Pathologist | Enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
@@ -257,7 +257,7 @@ section has a worklist of its open orders.
 | Calculated | Sum, difference, product or ratio of two numbers on the same order, with the formula, input revisions and rounding rule | Calculated results ([built](roadmap.md#built)) |
 | Culture | A supplied finding of Growth or No growth. Each listed reference keeps its number, reported amount and identification or pending label. | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
-| Narrative | Gross and microscopic description, diagnoses, comment, signed out by a pathologist | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
+| Narrative | Gross and microscopic descriptions, diagnoses and comment. Choose a full report or diagnoses alone. | [Pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) (built) |
 | Image | Captioned images, chosen ones printed in the report | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
 
 Staff can record a reason when a line they enter was not done. A calculated line waits for both
@@ -277,8 +277,10 @@ it is critical. Call details stay with staff. The laboratory decides when to cal
 
 The entrant marks an order complete when every line has a value or "not done". A holder of Can
 review and release results accepts it or returns it with a reason. Nobody reviews an order in which
-they entered or changed a value; the server refuses it. A reviewed order is locked. Pathology is
-reviewed by the pathologist's sign-out, which asks for the password again.
+they entered or changed a value. A reviewed order is locked. If any component is a narrative,
+only a pathologist with that capability can approve the order. Sign-out asks for the password
+again and serves as the review. An administrator can do a pathologist's work and still needs
+the separate capability.
 
 ### Reports and their versions
 
@@ -421,7 +423,7 @@ Each requirement below is built by exactly one roadmap item.
 | 21 | Critical results and a call log | Critical results and the call log ([built](roadmap.md#built)) |
 | 22 | Supplied culture findings and identification history | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
-| 24 | Narrative pathology with pathologist sign-out | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
+| 24 | Narrative pathology with pathologist sign-out | [Record and sign out a narrative](workflows.md#record-and-sign-out-a-narrative) (built) |
 | 25 | Images on results and in reports | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
 | 26 | Necropsy with gross findings, tissues routed to sections and body disposition | [Necropsy cases](roadmap.md#necropsy-cases) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |

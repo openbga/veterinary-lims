@@ -24,8 +24,11 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BEFORE = ("catalog", "0011_critical_limits")
 AFTER = [
     ("catalog", "0012_culture_lists"),
+    ("catalog", "0013_narrative"),
     ("results", "0008_culture_findings"),
+    ("results", "0009_narrative"),
     ("reports", "0006_culture_findings"),
+    ("reports", "0007_narrative"),
 ]
 
 

@@ -21,6 +21,7 @@ collection day).
   {% if not correction %}<p class="vr-muted small mb-0">The comment is saved on its own page, not with these results: <a href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>.</p>{% endif %}
 </section>
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
+  {% if snippets %}{% include "results/_snippet_text.html" %}{% endif %}
   {% for entry, shown in rows %}
   <fieldset class="vr-form-section">
     <legend>{{ entry.line.component.name }} <span class="vr-id vr-muted">{{ entry.line.component.code }}</span></legend>
@@ -28,7 +29,9 @@ collection day).
     <p class="vr-muted small">Calculated when you save the inputs.{% if entry.line.component.unit_symbol %} Unit {{ entry.line.component.unit_symbol }}.{% endif %}</p>
     {% include "results/_value.html" with row=shown %}
     {% else %}
-    {% if entry.qualifier %}
+    {% if entry.narrative %}
+    {% include "results/_narrative_entry.html" %}
+    {% elif entry.qualifier %}
     <div class="row g-2">
       <div class="col-4 col-md-2">{% field field=entry.qualifier %}</div>
       <div class="col-8 col-md-10">{% field field=entry.value suffix=entry.line.component.unit_symbol %}</div>

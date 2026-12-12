@@ -1,0 +1,190 @@
+"""Independent approval of a complete order with a narrative component.
+
+The page carries a keyed digest of the exact reading, not the text. A password is checked once
+for this POST, outside the transaction so a failed attempt stays recorded. Inside review_order's
+transaction the acting account's row is also held FOR SHARE because password-only changes may
+proceed while the ordinary access gate is held. Approval rechecks the password binding and the
+page under lock. It never accepts or creates a reusable session confirmation.
+"""
+
+import json
+from dataclasses import dataclass
+from time import monotonic
+
+from allauth.account.adapter import get_adapter
+from allauth.core import context, ratelimit
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.utils.crypto import constant_time_compare, salted_hmac
+from django.views.decorators.debug import sensitive_variables
+
+from accounts import confirmation
+from accounts.roles import require_role
+from catalog.models import ResultKind
+from catalog.revisions import revision_components
+from core import signoffs
+from core.models import SignOffMeaning
+from jobs.locks import share_lock
+
+from .intervals import age_on
+from .permissions import require_reviewer
+from .selectors import order_results
+
+STALE = "The information for sign-out changed. Check the order and sign out again."
+PASSWORD = "Enter your password again to sign out this order."
+LIMIT = "Too many attempts to confirm it is you. Wait a minute, then try again."
+FIELD = confirmation.PASSWORD_FIELD
+
+
+def required(order):
+    """Even a narrative line marked Not done belongs to a pathology order."""
+    return any(c.kind == ResultKind.NARRATIVE for c in revision_components(order.test_revision))
+
+
+def _line(line):
+    """An immutable revision identifies all value fields, even in a mixed test."""
+    result = line.result
+    if result is None:
+        raise ValidationError(STALE)
+    return {
+        "component": line.component.component_id,
+        "code": line.component.code,
+        "kind": result.kind,
+        "result": result.pk,
+        "revision": result.revision,
+        "author": result.changed_by_id,
+        "value": result.value_text,
+        "not_done": result.not_done_reason,
+        "narrative": result.narrative,
+    }
+
+
+def facts(order, comment, lines):
+    """The review's order, specimen and subject, every result revision and the order comment."""
+    from .reviews import received_of
+
+    specimen = order.specimen
+    subject = specimen.subject
+    received = received_of(specimen)
+    day = specimen.collection_date
+    age = age_on(subject, day)
+    return {
+        "order_revision": order.revision,
+        "test_revision": order.test_revision_id,
+        "test_code": order.test_code,
+        "test_name": order.test_name,
+        "accession": order.accession_id,
+        "accession_number": order.accession.number,
+        "accession_revision": order.accession.revision,
+        "specimen": specimen.pk,
+        "specimen_code": specimen.code,
+        "specimen_revision": specimen.revision,
+        "received": received.pk,
+        "received_revision": received.revision,
+        "collected": day.isoformat() if day else None,
+        "subject": subject.pk,
+        "animal": subject.animal_label,
+        "species": subject.species.common_name,
+        "breed": subject.breed_shown,
+        "sex": subject.sex,
+        "age": age.describe() if age else None,
+        "lines": [_line(line) for line in lines],
+        "comment_revision": comment.revision if comment else 0,
+        "comment": comment.text if comment else "",
+    }
+
+
+def claim(actor, order, reading):
+    """Bind the shown facts to the record and the account that saw them."""
+    content = json.dumps(
+        [actor.pk, signoffs.name_of(actor), order.pk, reading],
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return salted_hmac("results.signout.shown", content, algorithm="sha256").hexdigest()
+
+
+@dataclass(frozen=True, repr=False)
+class _Checked:
+    actor_id: int
+    order_id: int
+    password_hash: str
+    checked_at: float
+    shown: str
+    token: object
+
+
+@sensitive_variables()
+def confirm(actor, order_id, request):
+    """Consume the password on this request. Only review_order calls this, before its locks."""
+    require_reviewer(actor)
+    require_role(actor, "pathologist")
+    if (
+        request is None
+        or request is not context.request
+        or request.method != "POST"
+        or request.user.pk != actor.pk
+        or getattr(request, "_signout_attempted", False)
+    ):
+        raise PermissionDenied
+    request._signout_attempted = True
+    confirmation.mark_sensitive(request)
+    password = request.POST.get(FIELD)
+    if not password:
+        raise ValidationError({FIELD: PASSWORD})
+    if not ratelimit.consume(request, action="reauthenticate", user=actor):
+        raise ValidationError({FIELD: LIMIT})
+    # A password accepted elsewhere in this same request cannot stand for this attempt.
+    request.__dict__.pop(confirmation.CHECKED, None)
+    try:
+        accepted = get_adapter(request).reauthenticate(actor, password)
+    except ValidationError as exc:
+        raise ValidationError({FIELD: exc.messages}) from exc
+    checked = request.__dict__.pop(confirmation.CHECKED, None)
+    if not accepted or not checked:
+        raise ValidationError({FIELD: "Incorrect password."})
+    # Keep only an opaque, single-use marker on the live request.
+    token = request._narrative_approval = object()
+    return _Checked(
+        actor.pk, order_id, checked, monotonic(), request.POST.get("approval", ""), token
+    )
+
+
+@sensitive_variables()
+def hold_signer(current):
+    """Before any order lock, keep the password and name stable through commit."""
+    share_lock(type(current), [current.pk])
+    current.refresh_from_db()
+    require_reviewer(current)
+    require_role(current, "pathologist")
+
+
+@sensitive_variables()
+def approve(*, current, order, comment, checked):
+    """In the review transaction, after checking the reviewer's independence and all claims."""
+    require_reviewer(current)
+    require_role(current, "pathologist")
+    request = context.request
+    if (
+        not isinstance(checked, _Checked)
+        or request is None
+        or request.user.pk != current.pk
+        or request.__dict__.pop("_narrative_approval", None) is not checked.token
+        or checked.actor_id != current.pk
+        or checked.order_id != order.pk
+        or not 0 <= monotonic() - checked.checked_at < confirmation.window()
+        or not current.has_usable_password()
+        or not constant_time_compare(current.password, checked.password_hash)
+    ):
+        raise ValidationError({FIELD: PASSWORD})
+    reading = facts(order, comment, order_results(order))
+    if not constant_time_compare(checked.shown, claim(current, order, reading)):
+        raise ValidationError(STALE)
+    return signoffs.sign(
+        signer=current,
+        meaning=SignOffMeaning.APPROVED,
+        record_type=order._meta.label_lower,
+        record_id=order.pk,
+        facts=reading,
+        request_ref=getattr(request, "request_id", ""),
+    )

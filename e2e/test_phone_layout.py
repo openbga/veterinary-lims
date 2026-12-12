@@ -376,6 +376,7 @@ LISTS = [
     "/results/worklists/{worklist_section}/",
     "/results/returned/",
     "/results/critical/",
+    "/results/snippets/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

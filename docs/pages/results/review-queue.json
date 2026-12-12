@@ -82,6 +82,10 @@
         {
           "label": "Flags",
           "description": "The number of lines with Low, High, Critical low or Critical high. A line with both an ordinary and a critical mark counts once. None means no lines are flagged."
+        },
+        {
+          "label": "Narrative orders",
+          "description": "Only an independent pathologist with Can review and release results can approve an order with a narrative line. Administrators with this capability can also sign out. Another independent reviewer can return the order with a reason."
         }
       ]
     },
@@ -104,6 +108,8 @@
     "results/forms.py",
     "results/permissions.py",
     "results/templates/results/review_queue.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/signout.py",
+    "results/narrative.py"
   ]
 }

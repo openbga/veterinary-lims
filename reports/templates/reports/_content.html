@@ -100,12 +100,12 @@ marked.
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Unit</th><th scope="col">Reference interval</th><th scope="col">Flag</th></tr></thead>
       <tbody>
         {% for line in test.lines %}
-        <tr><th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th><td>{{ line.shown }}{% if line.note %}<div class="vr-muted small">{{ line.note }}</div>{% endif %}</td><td>{{ line.unit }}</td><td>{{ line.interval|default:"—" }}</td><td>{% if line.flag %}{% status label=line.flag tone="warning" plain=True %}{% else %}—{% endif %}</td></tr>
+        <tr><th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th><td{% if line.narrative %} class="vr-wrap"{% endif %}>{% if line.narrative %}{{ line.shown|linebreaksbr }}{% else %}{{ line.shown }}{% endif %}{% if line.note %}<div class="vr-muted small">{{ line.note|linebreaksbr }}</div>{% endif %}</td><td>{{ line.unit }}</td><td>{{ line.interval|default:"—" }}</td><td>{% if line.flag %}{% status label=line.flag tone="warning" plain=True %}{% else %}—{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table></div>
     {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
-    <p class="vr-muted small mb-0">Reviewed by {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
+    <p class="vr-muted small mb-0">{% if test.signed_out %}Signed out by pathologist{% else %}Reviewed by{% endif %} {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
     {% endif %}
   </div>
   {% endfor %}

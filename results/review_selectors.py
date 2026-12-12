@@ -217,10 +217,13 @@ def returned_url(*, mine=False, stat=False):
     return f"{url}?{urlencode(params)}" if params else url
 
 
+REVIEW_LINKS = ("reviewed_by", "sign_off")
+
+
 def order_reviews(order):
     """Every review of `order` (an OrderedTest or its id), oldest first, with the reviewer."""
     return list(
-        Review.objects.filter(order_id=_id(order)).select_related("reviewed_by").order_by("number")
+        Review.objects.filter(order_id=_id(order)).select_related(*REVIEW_LINKS).order_by("number")
     )
 
 
@@ -228,7 +231,7 @@ def latest_review(order):
     """The latest review of `order`, or None."""
     return (
         Review.objects.filter(order_id=_id(order))
-        .select_related("reviewed_by")
+        .select_related(*REVIEW_LINKS)
         .order_by("-number")
         .first()
     )
@@ -253,7 +256,7 @@ def reviewed_by(orders):
         for review in Review.objects.filter(
             order_id__in=ids, decision=Decision.ACCEPTED, order__status=OrderStatus.REVIEWED
         )
-        .select_related("reviewed_by")
+        .select_related(*REVIEW_LINKS)
         .order_by("order_id", "-number")
         .distinct("order_id")
     }

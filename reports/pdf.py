@@ -408,12 +408,22 @@ def _test(test, styles, width):
     if test["state"] != "reviewed":
         state = Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])
         return [KeepTogether([*title, state])]
-    rows = [("Line", "Result", "Unit", "Reference interval", "Flag")]
+    parts = list(title)
+    header = ("Line", "Result", "Unit", "Reference interval", "Flag")
+    rows = []
+    widths = [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)]
     notes = []
     for line in test["lines"]:
         value = line["value"]
         if line.get("demo"):
             value = f"{value} ({VALUE_DEMO})"
+        if line.get("narrative"):
+            if rows:
+                parts.append(_table([header, *rows], widths, styles))
+                rows.clear()
+            parts.append(Paragraph(markup(f"{line['name']} ({line['code']})"), styles["h3"]))
+            parts.append(Paragraph(markup(value), styles["body"]))
+            continue
         rows.append(
             (
                 f"{line['name']} ({line['code']})",
@@ -425,17 +435,16 @@ def _test(test, styles, width):
         )
         if line.get("note"):
             notes.append(f"{line['name']}: {line['note']}")
-    parts = [
-        *title,
-        _table(rows, [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)], styles),
-    ]
+    if rows:
+        parts.append(_table([header, *rows], widths, styles))
     for note in notes:
         parts.append(Paragraph(markup(note), styles["small"]))
     if test.get("comment"):
         parts.append(Paragraph(markup(f"Comment: {test['comment']}"), styles["body"]))
+    by = "Signed out by pathologist" if test.get("signed_out") else "Reviewed by"
     parts.append(
         Paragraph(
-            markup(f"Reviewed by {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
+            markup(f"{by} {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
             styles["small"],
         )
     )

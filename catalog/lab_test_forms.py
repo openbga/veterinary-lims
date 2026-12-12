@@ -373,7 +373,7 @@ class ComponentEditForm(ComponentForm):
             field.disabled = True
         self.fields["kind"].help_text = "A component's result kind never changes."
         self.fields["choice_list"].help_text = "A component's choice list never changes."
-        if self.instance.kind in (ResultKind.TITRE, ResultKind.CULTURE):
+        if self.instance.kind in (ResultKind.TITRE, ResultKind.CULTURE, ResultKind.NARRATIVE):
             del self.fields["unit"], self.fields["decimals"], self.fields["choice_list"]
 
 

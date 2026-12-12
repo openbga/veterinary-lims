@@ -52,7 +52,8 @@ BASE_JOBS = ("jobs", "0001_initial")
 CATALOG = ("catalog", "0009_titre_settings")
 CALCULATION_SETTINGS = ("catalog", "0010_calculation_settings")
 CRITICAL_LIMITS = ("catalog", "0011_critical_limits")
-CATALOG_LEAF = ("catalog", "0012_culture_lists")
+CULTURE_LISTS = ("catalog", "0012_culture_lists")
+CATALOG_LEAF = ("catalog", "0013_narrative")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
 ACCESSIONS_LEAF = ("accessions", "0052_amended_reports")
@@ -61,14 +62,16 @@ RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
 CALCULATED_RESULTS = ("results", "0006_calculated_results")
 CRITICAL_RESULTS = ("results", "0007_critical_results")
-RESULTS_LEAF = ("results", "0008_culture_findings")
+CULTURE_FINDINGS = ("results", "0008_culture_findings")
+RESULTS_LEAF = ("results", "0009_narrative")
 JOBS_LEAF = ("jobs", "0002_report_notices")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 NOTICES = ("reports", "0003_report_notices")
 AMENDMENTS = ("reports", "0004_amended_reports")
 INPUTS = ("reports", "0005_amendment_inputs")
-REPORTS_LEAF = ("reports", "0006_culture_findings")
+REPORTED_FINDINGS = ("reports", "0006_culture_findings")
+REPORTS_LEAF = ("reports", "0007_narrative")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -139,10 +142,12 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         TITRE_RESULTS,
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
+        CULTURE_FINDINGS,
         RESULTS_LEAF,
         CATALOG,
         CALCULATION_SETTINGS,
         CRITICAL_LIMITS,
+        CULTURE_LISTS,
         CATALOG_LEAF,
         JOBS_LEAF,
         REPORT_TABLES,
@@ -150,6 +155,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NOTICES,
         AMENDMENTS,
         INPUTS,
+        REPORTED_FINDINGS,
         REPORTS_LEAF,
     }.isdisjoint(applied)
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
@@ -191,10 +197,17 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for steps in (
         [ACCESSIONS, DASHBOARD, ACCESSIONS_LEAF],
         [ACCOUNTS],
-        [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, CRITICAL_RESULTS, RESULTS_LEAF],
-        [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CATALOG_LEAF],
+        [
+            RESULTS,
+            TITRE_RESULTS,
+            CALCULATED_RESULTS,
+            CRITICAL_RESULTS,
+            CULTURE_FINDINGS,
+            RESULTS_LEAF,
+        ],
+        [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CULTURE_LISTS, CATALOG_LEAF],
         [BASE_JOBS, JOBS_LEAF],
-        [REPORT_TABLES, REPORT_RULES, NOTICES, AMENDMENTS, INPUTS, REPORTS_LEAF],
+        [REPORT_TABLES, REPORT_RULES, NOTICES, AMENDMENTS, INPUTS, REPORTED_FINDINGS, REPORTS_LEAF],
     ):
         app, leaf = steps[0][0], steps[-1]
         assert graph.leaf_nodes(app) == [leaf]
@@ -212,7 +225,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
         assert not model.objects.exclude(
-            critical_low=None, critical_high=None, critical_flag="", findings__isnull=True
+            critical_low=None,
+            critical_high=None,
+            critical_flag="",
+            findings__isnull=True,
+            narrative__isnull=True,
         ).exists()
         assert not model.objects.exclude(
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
@@ -416,12 +433,15 @@ FROM_AMENDMENTS = (
         CATALOG,
         CALCULATION_SETTINGS,
         CRITICAL_LIMITS,
+        CULTURE_LISTS,
         CATALOG_LEAF,
         TITRE_RESULTS,
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
+        CULTURE_FINDINGS,
         RESULTS_LEAF,
         INPUTS,
+        REPORTED_FINDINGS,
         REPORTS_LEAF,
     ),
 )
@@ -430,13 +450,16 @@ FROM_CALCULATIONS = (
     (
         ACCESSIONS_LEAF,
         CRITICAL_LIMITS,
+        CULTURE_LISTS,
         CATALOG_LEAF,
         JOBS_LEAF,
         CRITICAL_RESULTS,
+        CULTURE_FINDINGS,
         RESULTS_LEAF,
         NOTICES,
         AMENDMENTS,
         INPUTS,
+        REPORTED_FINDINGS,
         REPORTS_LEAF,
     ),
 )
@@ -497,7 +520,11 @@ def predecessor_upgrade(previous, upgrade):
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
         assert not model.objects.exclude(
-            critical_low=None, critical_high=None, critical_flag="", findings__isnull=True
+            critical_low=None,
+            critical_high=None,
+            critical_flag="",
+            findings__isnull=True,
+            narrative__isnull=True,
         ).exists()
     if AMENDMENTS not in upgrade:
         with pytest.raises(IntegrityError, match="Amendment records"):

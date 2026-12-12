@@ -1,10 +1,20 @@
 from django.urls import path
 
-from . import call_views, review_views, views
+from . import call_views, narrative_views, review_views, views
 
 app_name = "results"
 
 urlpatterns = [
+    path("snippets/", narrative_views.snippet_list, name="snippets"),
+    path("snippets/new/", narrative_views.snippet_form, name="snippet-create"),
+    path("snippets/<int:pk>/", narrative_views.snippet_detail, name="snippet"),
+    path("snippets/<int:pk>/edit/", narrative_views.snippet_form, name="snippet-edit"),
+    path(
+        "snippets/<int:pk>/retire/",
+        narrative_views.snippet_form,
+        {"retire": True},
+        name="snippet-retire",
+    ),
     path("worklists/", views.worklist_index, name="worklists"),
     path("worklists/<int:pk>/", views.worklist, name="worklist"),
     path("orders/<int:pk>/", views.order_page, name="order"),

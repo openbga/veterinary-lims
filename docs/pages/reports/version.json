@@ -82,6 +82,10 @@
         {
           "label": "Versions of this report",
           "description": "Every version of the accession's report, the current one first."
+        },
+        {
+          "label": "Signed out by pathologist",
+          "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
         }
       ]
     },
@@ -118,6 +122,9 @@
     "reports/downloads.py",
     "reports/report_data.py",
     "reports/amendments.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "reports/content.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py"
   ]
 }

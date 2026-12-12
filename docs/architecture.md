@@ -386,7 +386,7 @@ with sorted keys and no spaces. `checksum` is its SHA-256. The signer is kept by
 foreign key constraint, as for access records. Pages show who signed, with which roles and when,
 from the sign-off's own columns, and `intact()` compares those columns with the content and the
 content with the checksum. The trigger `sign_off_immutable` refuses `UPDATE` and `DELETE`, and
-`reset_demo`'s `TRUNCATE` is not seen by row triggers. The frame has no feature that signs yet. The
+`reset_demo`'s `TRUNCATE` is not seen by row triggers. Narrative result approval uses this record. The
 laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
 settings and the profile's contacts panel list, leaves it out, and `director()` reads it, so that
 signed records can show the name beside a signature. Naming a director gives no one any right.
@@ -1145,6 +1145,24 @@ value are read FOR SHARE whatever path writes; the interval row is read, not loc
 holds never changes; its revision changes under the component's lock, which the service holds FOR
 SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
 history exists.
+
+#### Narrative results and sign-out
+
+A narrative line keeps the section text, ordered diagnoses and report choice with each result
+revision. Its ordinary text value contains only the diagnoses. Only the sections selected for
+printing enter a report. The PDF, JSON and CSV use that saved projection. A private correction
+still changes the revision and needs independent approval. An inserted snippet is a copy.
+Its owner keeps a separate history of edits and retirement.
+
+On an order with any narrative component, sign-out is the acceptance. The pathologist must
+hold the review capability and be independent of all value authors. Each approval checks the
+password once through the rate-limited account adapter. The review transaction holds the
+account's password and name stable and checks the age and binding of the proof. A keyed digest
+binds the page to the actor, order, subject, specimen, comment and exact result revisions.
+A changed private section also invalidates that reading. The Approved sign-off and review
+share a signer and timestamp. Database rules require the link and matching inputs. Review,
+order status and audit commit with the sign-off. History retains the signer's recorded name
+even after the account changes. The audit records the link without copying signed text.
 
 #### Independent review
 

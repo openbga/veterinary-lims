@@ -308,6 +308,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from core.models import Announcement, LabCertificate
     from results.calls import record_call
     from results.models import ResultRevision
+    from results.narrative_snippets import save_snippet
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -352,6 +353,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         called_at=timezone.now(),
         method="phone",
         read_back=True,
+    )
+    snippet = save_snippet(
+        actor=User.objects.get(username="demo_admin"),
+        title="Dialog example",
+        text="Reusable example wording.",
     )
     paths = {
         "clients:client-create": reverse("clients:client-create"),
@@ -424,6 +430,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
         ),
+        "results:snippet-create": reverse("results:snippet-create"),
+        "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
+        "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),

@@ -66,7 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
-from . import calculations, corrections, findings
+from . import calculations, corrections, findings, narrative
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -382,6 +382,7 @@ class _Wanted(NamedTuple):
     choice_id: int | None
     not_done: str
     references: tuple[findings.Reference, ...] = ()
+    narrative: dict | None = None
 
 
 def _read_line(line, given, errors):
@@ -412,6 +413,11 @@ def _read_line(line, given, errors):
             return _Wanted(line, read_number(value, decimals=line.decimals or 0), "", None, "")
         if line.kind == ResultKind.TITRE:
             return _Wanted(line, read_titre(value, line.titre), "", None, "")
+        if line.kind == ResultKind.NARRATIVE:
+            sections = narrative.read_narrative(value)
+            return _Wanted(
+                line, None, "\n".join(sections["diagnoses"]), None, "", narrative=sections
+            )
         if line.kind == ResultKind.CULTURE:
             return _Wanted(line, None, value, None, "", given.findings)
         if line.kind == ResultKind.TEXT:
@@ -438,6 +444,8 @@ def _differs(wanted, result):
         return not same_number(wanted.reading, _SavedNumber(*saved))
     if wanted.choice_id is not None:
         return wanted.choice_id != result.choice_id
+    if wanted.line.kind == ResultKind.NARRATIVE:
+        return wanted.narrative != result.narrative
     if wanted.line.kind == ResultKind.CULTURE and findings.changed(wanted.references, result):
         return True
     return wanted.text != result.value_text
@@ -497,7 +505,7 @@ def _write_lines(
     """
     codes = {line.component_id: line.code for line in components}
     written = set()
-    private_reason = any(w.line.kind == ResultKind.CULTURE for w in wanted)
+    private_reason = any(w.line.kind in (ResultKind.CULTURE, ResultKind.NARRATIVE) for w in wanted)
     for w in wanted:
         pk = w.line.component_id
         original = saved.get(pk)
@@ -793,6 +801,7 @@ def _values(w, judged, units, choices, subject):
     """The value fields of the line's new state, as results.models.ValueFields names them."""
     values = {
         "value_text": "",
+        "narrative": w.narrative,
         "qualifier": Qualifier.NONE,
         "value_decimal": None,
         "titre_reciprocal": None,

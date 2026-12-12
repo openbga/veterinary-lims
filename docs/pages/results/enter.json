@@ -23,9 +23,11 @@
       ]
     },
     {
-      "title": "Say a line was not done",
+      "title": "Record a narrative or mark a line not done",
       "steps": [
-        "Leave the value empty and write why in [[Not done because]]."
+        "Enter [[Diagnoses]] one per line. Add any supplied descriptions and narrative comment.",
+        "Under [[Report content]], choose Full report or Diagnosis only. Select [[Save results]].",
+        "For a line with no result, leave the value and report choice blank. Enter [[Not done because]] instead."
       ]
     },
     {
@@ -108,6 +110,26 @@
         {
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
+        },
+        {
+          "label": "Gross description, Microscopic description",
+          "description": "Optional. Copy each supplied description into its own field. Each section takes up to 2,000 characters."
+        },
+        {
+          "label": "Diagnoses",
+          "description": "Required for a narrative value. Enter one diagnosis per line, up to 2,000 characters in all. Empty lines are skipped. The report keeps the order you enter."
+        },
+        {
+          "label": "Narrative comment",
+          "description": "Optional, up to 2,000 characters. This text belongs to the narrative and follows its report choice. The separate order comment always appears on the report."
+        },
+        {
+          "label": "Report content",
+          "description": "Required with a narrative. Full report includes all filled sections. Diagnosis only keeps the descriptions and narrative comment off the report, PDF and data downloads. Staff still see the full record. Changing this choice needs a reason."
+        },
+        {
+          "label": "My snippets, Insert into, Insert snippet",
+          "description": "Pathologists and administrators with active snippets can insert their own wording. Choose a snippet and a section. Select Insert snippet to copy text at the cursor. Edit the copy as needed and save the results. Changing a snippet later leaves saved results alone."
         }
       ]
     },
@@ -184,6 +206,10 @@
     "results/corrections.py",
     "results/templates/results/_correction.html",
     "results/findings.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "results/narrative.py",
+    "results/narrative_forms.py",
+    "results/templates/results/_narrative_entry.html",
+    "static/js/narrative.js"
   ]
 }

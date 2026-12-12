@@ -43,6 +43,10 @@
         {
           "label": "Identification pending",
           "description": "A supplied amount without an identification can go to independent review. Check each reference against the supplied record. A pending identification keeps the report preliminary."
+        },
+        {
+          "label": "Narrative",
+          "description": "Check the supplied wording, each diagnosis and the report choice. Full report includes all filled sections. Diagnosis only omits both descriptions and the narrative comment. Completing this order sends it for independent pathologist sign-out."
         }
       ]
     },
@@ -80,6 +84,9 @@
     "results/findings.py",
     "results/tests/test_findings.py",
     "reports/content.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "results/review_views.py"
   ]
 }

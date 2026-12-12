@@ -25,7 +25,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narrative orders entered by others. |
 | Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
@@ -572,6 +572,32 @@ in **History**. If the finding has already been released, a supervisor must
 The earlier version stays available. The fresh demonstration includes an open **DEMO-FIND**
 order with an invented **No growth** entry.
 
+### Record and sign out a narrative
+
+A supervisor or administrator chooses **Narrative** as the component's **Result kind**.
+A fresh demonstration includes an open **DEMO-NARR** order with invented text.
+
+1. On **Enter results**, copy the supplied wording into **Gross description**, **Microscopic
+   description**, **Diagnoses** and **Narrative comment**. Enter one diagnosis per line.
+   Only the diagnoses are required. An alternative is **Not done because** with the sections
+   and **Report content** left empty.
+2. Under **Report content**, choose **Full report** for all filled sections or **Diagnosis
+   only** to keep both descriptions and the narrative comment within the laboratory. The
+   separate order comment always prints. Save the results and mark the order complete.
+3. An independent pathologist with **Can review and release results** checks every section,
+   the print choice and any other results on the order. Choose **Sign out and approve**,
+   enter **Your password** and select **Save review**. This signs the complete order, even
+   when the narrative was marked **Not done**. A reviewer can instead return it with a reason.
+
+Pathologists and administrators can keep reusable wording in **My snippets**. When entering
+a narrative, choose a snippet and its destination in **Insert into**, then select **Insert
+snippet**. Edit the inserted text as needed. Changing or retiring a snippet leaves results
+already entered unchanged.
+
+Anyone who entered or corrected any value on this order must leave sign-out to someone else.
+The report shows the pathologist's name and the sign-out time. Correcting a released narrative
+requires an amendment, a reason and a new sign-out, even if only an internal description changes.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
@@ -837,7 +863,6 @@ Built: see [Release a report](#release-a-report).
 | Journey | Roadmap item |
 | --- | --- |
 | Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
-| Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |

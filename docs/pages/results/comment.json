@@ -44,6 +44,10 @@
         {
           "label": "The comment now reads",
           "description": "Shown when someone else changed the comment after this page was opened: their text, who saved it and when. Read it before saving again."
+        },
+        {
+          "label": "Order comment on a narrative order",
+          "description": "The order comment appears on released copies even when a narrative uses Diagnosis only. Keep wording meant only for staff in the appropriate narrative section."
         }
       ]
     },
@@ -89,6 +93,9 @@
     "results/forms.py",
     "results/services.py",
     "results/templates/results/comment_form.html",
-    "results/corrections.py"
+    "results/corrections.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "results/review_views.py"
   ]
 }

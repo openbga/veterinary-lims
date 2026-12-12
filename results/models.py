@@ -143,6 +143,8 @@ class ValueFields(models.Model):
     calculation = models.JSONField(blank=True, null=True, editable=False)
     # Existing numbered records and their supplied local labels, frozen at entry.
     findings = models.JSONField(blank=True, null=True, editable=False)
+    # Section text, ordered diagnoses and the print choice. Only diagnoses enter value_text.
+    narrative = models.JSONField(blank=True, null=True, editable=False)
     # Separate from numeric results, which require a reference interval decision. Only a
     # reported titre carries these facts. The order retains the series and cutoff labels.
     titre_reciprocal = ExactDecimalField(
@@ -275,7 +277,7 @@ def value_rules(prefix):
                 & (Q(choice__isnull=False) | not_blank)
             )
             | Q(
-                kind__in=(ResultKind.TEXT, ResultKind.CULTURE),
+                kind__in=(ResultKind.TEXT, ResultKind.CULTURE, ResultKind.NARRATIVE),
                 choice__isnull=True,
                 value_decimal__isnull=True,
                 qualifier="",
@@ -283,6 +285,12 @@ def value_rules(prefix):
             | Q(kind=ResultKind.TITRE, choice__isnull=True, value_decimal__isnull=True),
             name=f"{prefix}_value_of_its_kind",
             violation_error_message="Enter a value of this line's result kind.",
+        ),
+        models.CheckConstraint(
+            condition=Q(kind=ResultKind.NARRATIVE, not_done_reason="", narrative__isnull=False)
+            | (Q(narrative__isnull=True) & (~Q(kind=ResultKind.NARRATIVE) | not_blank)),
+            name=f"{prefix}_narrative_sections",
+            violation_error_message="Only a reported narrative keeps narrative sections.",
         ),
         models.CheckConstraint(
             condition=(
@@ -490,4 +498,5 @@ class OrderComment(models.Model):
 
 # Independent review of results and each completion of an order (the independent review item).
 from .call_models import CallLine, CallMethod, ResultCall  # noqa: E402, F401
+from .narrative_models import NarrativeSnippet  # noqa: E402, F401
 from .review_models import Decision, OrderCompletion, Review  # noqa: E402, F401
