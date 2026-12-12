@@ -17,14 +17,13 @@ phone opens in its viewer in one tap.
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from accessions.models import Status
-from accessions.selectors import with_subjects
 from attachments.downloads import file_response
 from clients.portal import client_required
 from core import access
@@ -41,13 +40,15 @@ from .portal import (
     only_preliminary,
     portal_accessions,
     portal_versions,
+    public_details,
+    public_subjects,
 )
 from .selectors import accession_versions
 
 COLUMNS = {
     "number": "number",
-    "received": "received_at",
-    "reference": "client_reference",
+    "received": "public_received",
+    "reference": "public_reference",
     "status": "status",
 }
 
@@ -69,7 +70,7 @@ class PortalAccessionFilter(SearchFilter):
         choices=SHOW,
         label="Show",
         help_text="New reports: the current report, released in the last 30 days and not opened "
-        "by this account. At the laboratory: neither cancelled nor final.",
+        "by this account. At the laboratory excludes cancelled and finished submissions.",
     )
 
 
@@ -109,12 +110,14 @@ def _refine(user):
 def _search(queryset, cleaned):
     text = (cleaned.get("q") or "").strip()
     if text:
+        animals = (
+            public_subjects()
+            .filter(accession_id=OuterRef("pk"))
+            .filter(Q(public_name__icontains=text) | Q(animal__number__icontains=text))
+        )
         queryset = queryset.filter(
-            Q(number__icontains=text)
-            | Q(client_reference__icontains=text)
-            | Q(subjects__animal__name__icontains=text)
-            | Q(subjects__animal__number__icontains=text)
-        ).distinct()
+            Q(number__icontains=text) | Q(public_reference__icontains=text) | Exists(animals)
+        )
     return queryset
 
 
@@ -125,8 +128,11 @@ def accession_list(request):
     report version to open in one tap."""
     with one_reading():
         reader = _reader(request)
-        rows = with_subjects(portal_accessions(reader)).annotate(
-            report_pk=_latest("pk"), report_code=_latest("code"), report_kind=_latest("kind")
+        rows = public_details(portal_accessions(reader)).annotate(
+            report_pk=_latest("pk"),
+            report_code=_latest("code"),
+            report_kind=_latest("kind"),
+            report_amendment=_latest("amendment_id"),
         )
         return list_response(
             request,
@@ -153,7 +159,7 @@ def accession(request, pk):
     with one_reading():
         reader = _reader(request)
         found = (
-            with_subjects(portal_accessions(reader))
+            public_details(portal_accessions(reader))
             .select_related("submitter_site")
             .filter(pk=pk)
             .first()

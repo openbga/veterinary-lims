@@ -48,7 +48,19 @@ class TabSet:
 
 
 STAFF_NAV = (
-    NavItem("dashboard", "Dashboard", "dashboard", "house"),
+    NavItem(
+        "dashboard",
+        "Dashboard",
+        "dashboard",
+        "house",
+        (
+            "indicators:overview",
+            "indicators:records",
+            "indicators:history",
+            "indicators:revision",
+            "indicators:recount",
+        ),
+    ),
     # Clients
     NavItem(
         "clients",
@@ -104,6 +116,7 @@ STAFF_NAV = (
             "accessions:order-cancel",
             "labels:accession",
             "reports:release",
+            "reports:amend",
             "reports:version",
         ),
     ),
@@ -328,6 +341,7 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record

@@ -22,6 +22,7 @@ EVENT_LABELS = {
     "authenticator_removed": "Authenticator removed",
     "authenticator_added": "Authenticator added",
     "recovery_codes_replaced": "New recovery codes",
+    "report_ready": "Report ready",
 }
 
 # A job's last-run counts in words: key -> (one, many). Keys not listed are left out.
@@ -32,6 +33,8 @@ COUNT_WORDS = {
     "failed": ("notice failed", "notices failed"),
     "not_sent": ("notice not sent", "notices not sent"),
     "kept_removed": ("kept copy of typing removed", "kept copies of typing removed"),
+    "closed": ("month closed", "months closed"),
+    "already_closed": ("month already closed", "months already closed"),
     "busy": ("left for the next run", "left for the next run"),
     "left_for_next_run": (
         "notice left for the next run (the mail server failed three times in a row)",
@@ -99,8 +102,9 @@ def _notice(notice):
         # A notice to a person about their own sign-in factors (accounts.security_notices): about
         # no record, and the page does not say whose account it was.
         "account": notice.topic == ACCOUNT_TOPIC,
+        "report": notice.topic == "reports.release",
         "reference": notice.reference if named else "",
-        "recipient": recipient_label(recipient) if named else "",
+        "recipient": recipient_label(recipient) if named and recipient else "",
         "events": ", ".join(EVENT_LABELS.get(code, "Other") for code in notice.events),
         "failed": notice.status == NoticeStatus.FAILED,
         "attempts": notice.attempts,
@@ -125,6 +129,7 @@ def overview(request):
             "latest_start": latest,
             "jobs": [_job(row) for row in rows],
             "counts": selectors.notice_counts(),
+            "unsent_reports": selectors.unsent_reports(),
             "notices": [_notice(n) for n in selectors.notices_needing_attention(request.user)],
             "mail_enabled": mail_enabled(),
         },

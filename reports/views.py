@@ -27,11 +27,12 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.models import AccessKind
 
-from . import display, services
+from . import amendments, display, services
+from .amendment_forms import AmendmentForm
 from .content import content_sha256, read_accession
 from .forms import ReleaseForm, claim_text, parse_claim
 from .models import CODE_SEPARATOR, Kind, ReportVersion
-from .permissions import require_reader, require_releaser
+from .permissions import require_reader, require_releaser, require_supervisor
 from .selectors import accession_versions, version_file, version_reading
 from .services import ReleaseClaim
 
@@ -55,6 +56,71 @@ def _put(form, exc):
         for error in errors:
             if error not in form.non_field_errors():
                 form.add_error(None, error)
+
+
+@transaction.non_atomic_requests
+@login_required
+def amend(request, pk):
+    """Open an amendment on a signed reading of the latest version."""
+    refusal = None
+    cancel_url = _accession_url(pk)
+    data = request.POST if request.method == "POST" else None
+    if data is not None:
+        with one_reading():
+            require_supervisor(reading_account(request))
+            page = amendments.proposal(pk)
+            if not page:
+                messages.error(request, amendments.NOT_AVAILABLE)
+                return redirect("accessions:detail", pk=pk)
+            form = AmendmentForm(data, page=page)
+            arguments = form.arguments() if form.is_valid() else None
+        if arguments:
+            try:
+                instruction = amendments.open_amendment(
+                    actor=request.user, accession_id=pk, **arguments
+                )
+            except ValidationError as exc:
+                refusal = exc
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                refusal = ValidationError(CONFLICT)
+            else:
+                messages.success(request, f"Amendment to report {instruction.base.code} opened.")
+                return redirect("accessions:detail", pk=pk)
+    with one_reading():
+        reader = reading_account(request)
+        require_supervisor(reader)
+        page = amendments.proposal(pk)
+        if not page:
+            if not ReportVersion.objects.filter(accession_id=pk).exists():
+                raise Http404
+            messages.error(request, amendments.NOT_AVAILABLE)
+            return redirect("accessions:detail", pk=pk)
+        form = AmendmentForm(data, page=page)
+        if form.is_bound:
+            form.is_valid()
+            if refusal:
+                errors = (
+                    refusal.message_dict
+                    if hasattr(refusal, "message_dict")
+                    else {None: refusal.messages}
+                )
+                for name, notes in errors.items():
+                    form.add_error(name if name in form.fields else None, notes)
+        return render(
+            request,
+            "reports/amend.html",
+            {
+                "page_title": "Open amendment",
+                "base": page.base,
+                "accession": page.accession,
+                "form": form,
+                "cancel_url": cancel_url,
+                "crumbs": _crumbs(page.accession, "Open amendment"),
+                **menu_reading(request, reader),
+            },
+        )
 
 
 @transaction.non_atomic_requests  # one_reading opens its own transaction
@@ -82,7 +148,7 @@ def release(request, pk):
             version = done.version
             messages.success(
                 request,
-                f"{version.code} is released as the {version.get_kind_display().lower()} report.",
+                f"{version.code} is released as the {version.kind_label.lower()} report.",
             )
             return redirect(reverse("reports:version", kwargs={"pk": version.pk}))
     with one_reading():

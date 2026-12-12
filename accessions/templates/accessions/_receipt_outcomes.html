@@ -1,64 +1,8 @@
-{% load ui %}{% comment %}
-Receipt outcomes on the Laboratory supervisor dashboard (accessions.dashboard.outcomes): `data` has
-current and previous (each: first, last, decided, rejected, deviation with their shares and urls,
-reasons), months (twelve whole months, oldest first) and chart (the rejected share as a line drawn
-from that table, or None). Every count is a link to the Specimens list showing those rows.
-{% endcomment %}
+{% comment %}Only the current laboratory month's shares. Each opens the corresponding series.{% endcomment %}
 <div class="vr-outcomes">
-  <h3 class="vr-outcomes-title">Receipt outcomes</h3>
-  <div class="vr-table-wrap">
-    <table class="table vr-table vr-outcomes-compare" aria-label="Receipt outcomes, this month and last">
-      <thead><tr>
-        <th scope="col">Outcome</th>
-        <th scope="col" class="text-end">This month <small class="d-block vr-muted"><time datetime="{{ data.current.first|date:'Y-m-d' }}">{{ data.current.first|date:"M j" }}</time> to <time datetime="{{ data.current.last|date:'Y-m-d' }}">{{ data.current.last|date:"M j" }}</time></small></th>
-        <th scope="col" class="text-end">{{ data.previous.first|date:"F Y" }}</th>
-      </tr></thead>
-      <tbody>
-        <tr>
-          <th scope="row">Specimens decided</th>
-          <td class="text-end"><a href="{{ data.current.decided_url }}" aria-label="Specimens decided this month: {{ data.current.decided }}">{{ data.current.decided }}</a></td>
-          <td class="text-end"><a href="{{ data.previous.decided_url }}" aria-label="Specimens decided in {{ data.previous.first|date:'F Y' }}: {{ data.previous.decided }}">{{ data.previous.decided }}</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Rejected</th>
-          <td class="text-end"><a href="{{ data.current.rejected_url }}" aria-label="Rejected this month: {{ data.current.rejected }}">{{ data.current.rejected }}</a> <small class="vr-muted">{% if data.current.rejected_share is not None %}{{ data.current.rejected_share }}%{% else %}no share{% endif %}</small></td>
-          <td class="text-end"><a href="{{ data.previous.rejected_url }}" aria-label="Rejected in {{ data.previous.first|date:'F Y' }}: {{ data.previous.rejected }}">{{ data.previous.rejected }}</a> <small class="vr-muted">{% if data.previous.rejected_share is not None %}{{ data.previous.rejected_share }}%{% else %}no share{% endif %}</small></td>
-        </tr>
-        <tr>
-          <th scope="row">Accepted with a deviation</th>
-          <td class="text-end"><a href="{{ data.current.deviation_url }}" aria-label="Accepted with a deviation this month: {{ data.current.deviation }}">{{ data.current.deviation }}</a> <small class="vr-muted">{% if data.current.deviation_share is not None %}{{ data.current.deviation_share }}%{% else %}no share{% endif %}</small></td>
-          <td class="text-end"><a href="{{ data.previous.deviation_url }}" aria-label="Accepted with a deviation in {{ data.previous.first|date:'F Y' }}: {{ data.previous.deviation }}">{{ data.previous.deviation }}</a> <small class="vr-muted">{% if data.previous.deviation_share is not None %}{{ data.previous.deviation_share }}%{% else %}no share{% endif %}</small></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <h3 class="vr-outcomes-title"><a href="{{ data.url }}">Laboratory indicators</a> · {{ data.today|date:"F Y" }} to date</h3>
   <div class="vr-outcomes-reasons">
-    <div>
-      <h4>Rejection reasons this month</h4>
-      {% if data.current.reasons %}<ol>{% for reason in data.current.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected this month for {{ reason.label }} ({{ reason.code }}): {{ reason.count }}">{{ reason.label }} <small class="vr-muted">({{ reason.code }})</small> <strong>{{ reason.count }}</strong></a></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
-    </div>
-    <div>
-      <h4>Rejection reasons in {{ data.previous.first|date:"F Y" }}</h4>
-      {% if data.previous.reasons %}<ol>{% for reason in data.previous.reasons %}<li><a href="{{ reason.url }}" aria-label="Rejected in {{ data.previous.first|date:'F Y' }} for {{ reason.label }} ({{ reason.code }}): {{ reason.count }}">{{ reason.label }} <small class="vr-muted">({{ reason.code }})</small> <strong>{{ reason.count }}</strong></a></li>{% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
-    </div>
-  </div>
-  <h4 id="outcomes-months">The last twelve whole months</h4>
-  {% if data.chart %}
-  {% include "includes/line_chart.html" with chart=data.chart title="Rejected share of specimens decided, by month, from the table below" caption="Rejected share, 0% at the line to the top value. A gap is a month with none decided." %}
-  {% endif %}
-  <div class="vr-table-wrap">
-    <table class="table vr-table vr-table-scroll" aria-labelledby="outcomes-months">
-      <thead><tr><th scope="col">Month</th><th scope="col" class="text-end">Decided</th><th scope="col" class="text-end">Rejected</th><th scope="col" class="text-end">Rejected share</th><th scope="col" class="text-end">With a deviation</th><th scope="col" class="text-end">Deviation share</th></tr></thead>
-      <tbody>{% for month in data.months %}
-        <tr>
-          <th scope="row"><time datetime="{{ month.first|date:'Y-m' }}">{{ month.first|date:"M Y" }}</time></th>
-          <td class="text-end"><a href="{{ month.decided_url }}" aria-label="{{ month.first|date:'F Y' }}: {{ month.decided }} decided">{{ month.decided }}</a></td>
-          <td class="text-end"><a href="{{ month.rejected_url }}" aria-label="{{ month.first|date:'F Y' }}: {{ month.rejected }} rejected">{{ month.rejected }}</a></td>
-          <td class="text-end">{% if month.rejected_share is not None %}{{ month.rejected_share }}%{% else %}—{% endif %}</td>
-          <td class="text-end"><a href="{{ month.deviation_url }}" aria-label="{{ month.first|date:'F Y' }}: {{ month.deviation }} with a deviation">{{ month.deviation }}</a></td>
-          <td class="text-end">{% if month.deviation_share is not None %}{{ month.deviation_share }}%{% else %}—{% endif %}</td>
-        </tr>
-      {% endfor %}</tbody>
-    </table>
+    <div><a href="{{ data.url }}#rejected">Rejected&nbsp; <strong>{% if data.current.rejected_share is not None %}{{ data.current.rejected_share }}%{% else %}no share{% endif %}</strong></a></div>
+    <div><a href="{{ data.url }}#deviation">Accepted with a deviation&nbsp; <strong>{% if data.current.deviation_share is not None %}{{ data.current.deviation_share }}%{% else %}no share{% endif %}</strong></a></div>
   </div>
 </div>

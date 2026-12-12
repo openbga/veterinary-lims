@@ -6,7 +6,7 @@ from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-JOBS = ("Send email notices", "Remove kept typing")
+JOBS = ("Send email notices", "Remove kept typing", "Close monthly indicators")
 
 
 @pytest.mark.usefixtures("seed_without_dashboards")

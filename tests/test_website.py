@@ -191,17 +191,39 @@ def test_broken_local_links_fail_the_check(tmp_path):
 def test_overview_lists_the_next_items_in_the_roadmaps_order(site):
     """The journey built next is the roadmap's Next section, in its order, each step a link to
     its card; the overview has no list of its own to keep in step."""
-    _, sections = builder.parse_roadmap((ROOT / "docs/roadmap.md").read_text())
-    upcoming = next(section for section in sections if section.slug == "next")
+    text = (ROOT / "docs/roadmap.md").read_text()
     page = (site / "index.html").read_text()
+    assert page == builder.render_next(OVERVIEW, text)
+    _, sections = builder.parse_roadmap(text)
+    upcoming = next(section for section in sections if section.slug == "next")
+    if not upcoming.items:
+        assert '<ol class="journey"' not in page
+        assert builder._summary(upcoming) in page
+        assert "<!-- roadmap:" not in page
+        # Preserve the populated roadmap contract even between development priorities.
+        _, sections = builder.parse_roadmap(ITEMS)
+        upcoming = next(section for section in sections if section.slug == "next")
+        page = builder.render_next(OVERVIEW, ITEMS)
     journey = page.split('<ol class="journey"')[1].split("</ol>")[0]
     assert re.findall(r'href="roadmap/#([^"]+)"', journey) == [item.slug for item in upcoming.items]
     assert "<!-- roadmap:" not in page
-    # Seven rows of two columns; the line of the first column ends at its seventh step.
+    # The line ends at the last step of the first column.
     rows = (len(upcoming.items) + 1) // 2
     assert f'style="--rows: {rows}"' in journey and journey.count('class="column-end"') == 1
     with pytest.raises(builder.SiteError, match="Next section with items"):
         builder.render_next(OVERVIEW, ITEMS.split("## Next")[0])
+
+
+def test_next_can_be_empty_or_explain_why_without_an_empty_list_or_unescaped_markup():
+    base = ITEMS.split("## Next")[0] + "## Next\n\n"
+    for explanation, expected in (
+        ("", "No further feature has been selected yet."),
+        ("Discussing checks & controls. See [Later](#later).", "Discussing checks &amp; controls."),
+    ):
+        page = builder.render_next(OVERVIEW, base + explanation)
+        assert f"<p>{expected}</p>" in page
+        assert '<ol class="journey"' not in page
+        assert "<!-- roadmap:" not in page
 
 
 def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_roadmap():
@@ -209,6 +231,7 @@ def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_road
     assert {kind for kind, _ in tiles} == {"built", "planned"}
     status = {re.search(r"<h3>(.*?)</h3>", tile)[1]: kind for kind, tile in tiles}
     assert status["Versioned reports"] == "built"
+    assert status["Monthly laboratory indicators"] == "built"
     assert status["Reports in the client portal"] == "built"
     for kind, tile in tiles:
         links = re.findall(r'href="roadmap/#[^"]+"', tile)

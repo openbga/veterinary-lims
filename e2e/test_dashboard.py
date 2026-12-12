@@ -299,8 +299,8 @@ def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, d
 
 def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page, demo, view: View):
     """The demo supervisor leads Clinical pathology and Serology: only their rows, with the part
-    ordered outside the rule; the outcomes compare this month and last, and each count opens the
-    Specimens list with it."""
+    ordered outside the rule. The two current shares open the historical indicators and
+    each count opens exactly its measured records."""
     sign_in(page, "demo_supervisor", demo.password)
     now = panel_of(page, "Needs you now")
     expect(now).not_to_contain_text("You lead no section")
@@ -326,19 +326,22 @@ def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page,
     expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")
     expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
     doing = panel_of(page, "How the laboratory is doing")
-    expect(doing.get_by_role("table", name="Receipt outcomes, this month and last")).to_be_visible()
-    expect(doing.get_by_role("img", name=re.compile("Rejected share"))).to_have_count(1)
+    expect(doing.get_by_role("table")).to_have_count(0)
+    expect(doing.get_by_role("img")).to_have_count(0)
+    for label in ("Rejected", "Accepted with a deviation"):
+        expect(doing.get_by_role("link", name=re.compile(label + r"\s+\d+\.\d%"))).to_be_visible()
     fits(page, view)
-
-    for name in (
-        r"^Specimens decided this month: (\d+)$",
-        r"^Rejected in [A-Z][a-z]+ \d{4}: (\d+)$",
-    ):
+    for row, col, title in (("Decisions", 0, "Receipt decisions"), ("Rejected", 1, "Rejected")):
         page.goto("/")
-        link = page.get_by_role("link", name=re.compile(name)).first
-        expected = number(link.get_attribute("aria-label").rsplit(":", 1)[1])
+        panel_of(page, "How the laboratory is doing").get_by_role(
+            "link", name=re.compile("^Rejected")
+        ).click()
+        expect(page.get_by_role("img", name=re.compile("^Rejected share"))).to_have_count(1)
+        table = page.get_by_role("table", name="Rejected share", exact=True)
+        link = table.get_by_role("row", name=re.compile("^" + row)).get_by_role("link").nth(col)
+        expected = number(link.inner_text())
         link.click()
-        expect(page.get_by_role("heading", level=1, name="Specimens")).to_be_visible()
-        assert list_count(page) == expected, name
+        expect(page.get_by_role("heading", level=1, name=title, exact=True)).to_be_visible()
+        assert list_count(page) == expected
         fits(page, view)
     assert page.console_errors == []

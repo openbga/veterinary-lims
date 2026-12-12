@@ -1,0 +1,57 @@
+{
+  "id": "indicators-recount",
+  "routes": [
+    "indicators:recount"
+  ],
+  "title": "Count again",
+  "purpose": "Save another count for a closed month after a correction.",
+  "summary": "Save another count for a closed month after a correction. Laboratory supervisors and Administrators can do this from the latest saved count.",
+  "tasks": [
+    {
+      "title": "Save a new count",
+      "steps": [
+        "Check the month and count number.",
+        "In [[Reason]], explain what changed.",
+        "Select [[Count again]] to save and check the new figures."
+      ]
+    },
+    {
+      "title": "Leave the count unchanged",
+      "steps": [
+        "Select [[Cancel]]. If asked, discard your changes to leave without saving."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The new count uses today’s records, calendar and targets. This can change several measures at once.",
+    "A correction can move a record to another month. Check both months and count each affected closed month again if needed.",
+    "If someone counted the same month while you worked, your form keeps its text. Compare the latest count before starting again."
+  ],
+  "sections": [
+    {
+      "title": "Saving a count",
+      "items": [
+        {
+          "label": "Reason",
+          "description": "Required. Explain why the laboratory needs a new count. Spaces alone are refused. Other supervisors and Administrators can see this text in Count history. Leave out personal details."
+        },
+        {
+          "label": "Count again",
+          "description": "Available from the latest count of a closed month. The application rechecks your role and the count number. A changed count or a loss of permission prevents saving. A successful save keeps the figures, records, time, counting account and reason together. Earlier counts and their links remain available."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. The dialog asks before discarding unsaved text."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "indicators/urls.py",
+    "indicators/views.py",
+    "indicators/models.py",
+    "indicators/templates/indicators/recount.html",
+    "indicators/forms.py",
+    "indicators/services.py"
+  ]
+}

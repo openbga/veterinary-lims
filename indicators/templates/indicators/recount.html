@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">Count {{ revision.month|date:"F Y" }} with the current records, calendar and targets, keeping count {{ revision.number }}.</p>{% endblock %}
+{% block content %}
+{% form_page form=form submit_label="Count again" cancel_url=cancel_url keep="indicators-recount" keep_id=revision.pk %}{% endform_page %}
+{% endblock %}

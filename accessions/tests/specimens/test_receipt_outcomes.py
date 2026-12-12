@@ -1,4 +1,4 @@
-"""Receipt outcomes on the Laboratory supervisor dashboard (accessions.dashboard.outcomes): counted
+"""Receipt outcomes on Laboratory indicators: counted
 by the laboratory's calendar month of each specimen's current decision, with shares to one decimal
 place, the five most used rejection reasons, twelve whole months, and every count equal to the
 Specimens list its link opens."""
@@ -14,7 +14,7 @@ from accessions.days import day_start
 from accessions.services import cancel_accession
 from accessions.specimen_models import RejectionReason
 from accessions.specimens import correct_specimen
-from core import dashboards
+from indicators.tests.receipt_tables import receipt_tables
 
 pytestmark = pytest.mark.django_db
 
@@ -84,7 +84,11 @@ def outcomes(client, make_user):
     assert response.context["dashboard"].key == "supervisor"
     (panel,) = [f for f in response.context["figures"] if f["key"] == "accessions.receipt_outcomes"]
     assert not panel["failed"]
-    return response, panel["data"]
+    page = client.get(panel["data"]["url"])
+    data = receipt_tables(page)
+    for key in ("rejected_share", "deviation_share"):
+        assert panel["data"]["current"][key] == data["current"][key]
+    return page, data
 
 
 def listed(client, url):
@@ -114,8 +118,11 @@ def test_this_month_and_last_by_the_laboratorys_calendar(client, make_user, deci
 
 def test_every_count_opens_the_specimens_list_with_the_same_number(client, make_user, decided):
     _, data = outcomes(client, make_user)
-    declared = dashboards._FIGURES["accessions.receipt_outcomes"]
-    links = declared.links(data)
+    links = []
+    for month in (data["current"], data["previous"], *data["months"]):
+        for key in ("decided", "rejected", "deviation"):
+            links.append((month[key + "_url"], month[key]))
+        links.extend((row["url"], row["count"]) for row in month["reasons"])
     assert len(links) >= 3 * 14
     for url, count in links:
         assert listed(client, url) == count, url
@@ -131,7 +138,7 @@ def test_twelve_whole_months_with_no_share_where_none_was_decided(client, make_u
     august = next(m for m in months if m["first"] == datetime.date(2026, 8, 1))
     assert august["decided"] == 0 and august["rejected_share"] is None
     chart = data["chart"]
-    assert len(chart["points"]) == 2  # July and November: the months with a share
+    assert len(chart["points"]) == 3  # July, November and the current December
     assert len(chart["lines"]) == 2  # a gap between them
 
 
@@ -188,8 +195,10 @@ def test_the_five_most_used_reasons(client, make_user, at, add, receive, rex):
 
 def test_a_month_with_none_decided_shows_no_share(client, make_user, at):
     response, data = outcomes(client, make_user)
-    assert data["count"] == 0
+    assert sum(col.totals["decisions"] for col in response.context["columns"]) == 0
     assert data["current"]["rejected_share"] is None and data["chart"] is None
+    assert b"No share" in response.content
+    response = client.get(reverse("dashboard"))
     assert b"no share" in response.content
     doing = next(g for g in response.context["figure_groups"] if g["key"] == "doing")
     assert doing["clear"] is True

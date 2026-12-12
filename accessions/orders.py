@@ -326,6 +326,17 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 # accession's lock. A rule is used only while its app is installed, decided each time it would be
 # used (accessions.registry), as the judgement readers are.
 REPORTED_STATUS = Registry()
+AMENDMENT_ORDERS = Registry()
+
+
+def amendment_orders(accession_id):
+    """Order IDs reopened on this accession, an empty set for a detail-only amendment,
+    or None if no amendment is in progress."""
+    for reader in AMENDMENT_ORDERS.values():
+        found = reader(accession_id)
+        if found is not None:
+            return found
+    return None
 
 
 def register_reported_status(rule, *, app):
@@ -355,7 +366,7 @@ def status_from_orders(statuses):
 
 # The statuses an accession has once a report version of it is released, and only then: the release
 # sets one in its own transaction (follow_orders with released=True).
-REPORTED = (Status.PRELIMINARY, Status.FINAL)
+REPORTED = (Status.PRELIMINARY, Status.FINAL, Status.AMENDED)
 
 
 def follow_orders(accession, *, actor, cause, released=False):
@@ -485,6 +496,7 @@ def _place(
             outside_rule=is_outside,
             outside_reason=outside_reason if is_outside else "",
             ordered_by=current,
+            ordered_at=timezone.now(),  # Respect the demonstration's dated receipt clock.
         )
         save_unique(order)
         record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
@@ -758,8 +770,13 @@ def reviewed_facts(accession_id):
     readers = _readers()
     if not readers:
         return {}
+    from django.db.models import Q
+
+    protected = Q(status=OrderStatus.REVIEWED)
+    if opened := amendment_orders(accession_id):
+        protected |= Q(pk__in=opened)
     orders = (
-        OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
+        OrderedTest.objects.filter(protected, accession_id=accession_id)
         .select_related("test_revision", "specimen__subject", "specimen__accession")
         .order_by("pk")
     )

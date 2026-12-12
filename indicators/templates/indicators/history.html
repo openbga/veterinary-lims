@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url "indicators:overview" as home %}{% breadcrumbs section="Laboratory indicators" section_url=home current=page_title %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">Open a count to see the recorded figures or count a closed month again.</p>{% endblock %}
+{% block content %}
+{% panel title="Closed months" table=True %}
+  {% list_results items=page_obj noun="counts" empty_title="No closed months yet" empty_body="The scheduled jobs save each month after it ends." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" aria-label="Closed months">
+      <thead><tr><th scope="col">Month and count</th><th scope="col">Type</th><th scope="col">Counted</th><th scope="col">Counted by</th><th scope="col">Reason</th></tr></thead>
+      <tbody>{% for item in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'indicators:revision' item.pk %}">{{ item.month|date:"M Y" }} · Count {{ item.number }}</a></th>
+          <td>{{ item.kind }}</td>
+          <td><time datetime="{{ item.counted_at|date:'c' }}">{{ item.counted_at|date:"Y-m-d H:i T" }}</time></td>
+          <td>{{ item.actor.get_full_name|default:item.actor.get_username }}</td>
+          <td class="vr-wrap">{{ item.reason|default:"—" }}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

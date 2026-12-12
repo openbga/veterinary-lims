@@ -9,6 +9,7 @@ by reset_demo has lost rows that data migrations created, so a setup recreates w
 """
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from importlib import import_module
 from typing import Any
@@ -29,6 +30,7 @@ SEED_APPS = (
     "accessions.dashboard",  # the dashboards item's examples (accessions/dashboard/seed.py)
     "jobs",  # the Administrator dashboard's failed notice (jobs/seed.py)
     "reports",
+    "indicators",
 )
 PHASES = ("seed_setup", "seed_records")
 
@@ -45,21 +47,44 @@ class SeedContext:
     day: Any = None
 
 
+_SEEDING = ContextVar("seeding", default=False)
+
+
+def demonstration():
+    """Suppress notices during every seed, even an unsealed one. After a seed, a public
+    demonstration stays quiet even if its laboratory is renamed or the signing key rotates.
+    The marker is enough to suppress mail. Only core.demo.is_sealed can authorize a reset."""
+    from core.demo import SEAL_ACTION
+    from core.models import AuditEvent
+
+    return (
+        _SEEDING.get()
+        or AuditEvent.objects.filter(
+            action=SEAL_ACTION, object_type="core.lab", object_id="1"
+        ).exists()
+    )
+
+
 def run_seed(ctx):
-    for phase in PHASES:
-        for app in SEED_APPS:
-            getattr(import_module(f"{app}.seed"), phase)(ctx)
+    token = _SEEDING.set(True)
+    try:
+        for phase in PHASES:
+            for app in SEED_APPS:
+                getattr(import_module(f"{app}.seed"), phase)(ctx)
+    finally:
+        _SEEDING.reset(token)
 
 
 @contextmanager
-def clock(moment):
+def clock(moment, *, fixed=False):
     """Seed only: within the block `django.utils.timezone.now()` reads `moment` and runs on from
     it, so a service records an example's past step (a decision made last month) with its audit
-    event at that time, as it would have been recorded then. Fields whose default captured the
+    event at that time, as it would have been recorded then. Use fixed for an exact scheduled
+    instant shared with a database trigger. Fields whose default captured the
     clock function (a record's created_at) keep the real time. Never used by a request."""
     real = timezone.now
     started = real()
-    timezone.now = lambda: moment + (real() - started)
+    timezone.now = (lambda: moment) if fixed else (lambda: moment + (real() - started))
     try:
         yield
     finally:
