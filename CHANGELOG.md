@@ -53,6 +53,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Share reports and record deliveries (2026-12-12, Report deliveries)
+
+  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving this release. Migration `reports.0006_report_recipients`
+  keeps existing versions and notices under their original access rules. It cannot be reversed
+  once recipient or delivery history exists. Update all release workers before adding recipients.
+
+  </details>
+
 - **Added:** Track referrals to other laboratories (2026-12-12, Send-outs)
 
   Follow referred orders through shipment and receipt, then release results with the performing laboratory’s name.

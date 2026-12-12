@@ -103,6 +103,10 @@ STAFF_NAV = (
             "accessions:order-detail",
             "accessions:order-cancel",
             "labels:accession",
+            "reports:recipients",
+            "reports:recipient-add",
+            "reports:recipient-replace",
+            "reports:recipient-revoke",
             "reports:release",
             "reports:amend",
             "reports:version",
@@ -132,6 +136,13 @@ STAFF_NAV = (
         "results:review-queue",
         "check2",
         ("results:review",),
+    ),
+    NavItem(
+        "report-deliveries",
+        "Report deliveries",
+        "reports:deliveries",
+        "file-earmark-text",
+        ("reports:delivery-record",),
     ),
     NavItem(
         "send-outs",
@@ -368,6 +379,7 @@ STAFF_SECTIONS = (
             "worklists",
             "result-entry",
             "result-review",
+            "report-deliveries",
             "send-outs",
             "external-identifiers",
             "scan",
@@ -427,6 +439,7 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "report-deliveries": ("supervisor", "client_services"),
     "send-outs": ROLES,
     "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them

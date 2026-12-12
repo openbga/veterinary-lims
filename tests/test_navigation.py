@@ -242,10 +242,10 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size"},
+    "supervisor": COMMON_MENU | {"label-size", "report-deliveries"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
-    "client_services": COMMON_MENU,
+    "client_services": COMMON_MENU | {"report-deliveries"},
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},

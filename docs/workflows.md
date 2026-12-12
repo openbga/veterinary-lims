@@ -229,8 +229,8 @@ with a reason; the panel's other orders stay.
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
-**Accessioning**, **Accessions**; every staff role reads them. A portal account sees no accession
-yet.
+**Accessioning**, **Accessions**. Every staff role reads them. [Portal access](#what-a-portal-account-sees)
+depends on the submitter and any additional report recipients.
 
 1. In **Accessions**, choose **Receive accession**. Choose the submitting organization and, when
    the animals belong to another organization the laboratory keeps (a farm a practice submits for),
@@ -508,6 +508,10 @@ with the STAT part. The **Specimens** list under **Accessioning** gives every st
 filters: decision, cancelled or not, received and decided dates, client consulted and the reason
 for rejecting.
 
+**Mail and fax not recorded** opens [Report deliveries](#report-recipients-and-delivery).
+The count includes each version once if any current mail or fax copy still needs a record.
+The dashboard shows the oldest such release.
+
 **Referred, not shipped** opens orders that still lack a shipping date, oldest referral
 first by default. **Referrals without results** appears once a referral laboratory has a deadline.
 It opens shipped orders without a current report when the laboratory date has passed
@@ -584,7 +588,8 @@ of its tests is reviewed.
    **final** (every test reviewed or cancelled and every specimen accepted or rejected), with the
    versions it replaces. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
-3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
+3. Check **Additional report recipients** when shown. If the recipients change, review the new
+   preview before releasing. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
@@ -601,8 +606,29 @@ released version is no longer cancelled. The **Accessions** list's filter **Repo
 Reviewed, not yet released** finds accessions whose latest accepting review has yet to be
 reported. It includes orders reviewed again for an amendment.
 
-Each release records [report emails](#report-emails) for the submitting organization.
-The report stays released even if delivery fails.
+Each release records [report emails](#report-emails) for eligible accounts and contacts.
+The report stays released even if email delivery fails.
+
+## Report recipients and delivery
+
+Client services, Laboratory supervisors and Administrators can manage recipients and record
+mail and fax deliveries. Releasing reports still requires **Can review and release results**.
+
+1. On the accession, open **Reports**, then **Report recipients**. Choose **Add recipient**.
+2. Select an active organization other than the submitter. You may name a site and a contact
+   who serves it. For **Portal**, a named contact restricts access to accounts linked to that
+   person. A site lets accounts limited to that site see the copy. Without a site, only accounts
+   with access to the whole organization can see it.
+3. For **Mail** or **Fax**, enter the full mailing address or fax number. Save the recipient.
+   This choice starts at the next release. Changing recipients alone does not release a version.
+4. To stop sharing, choose **Recipient actions** and **Revoke recipient** or **Replace recipient**.
+   Give the reason. The old recipient immediately loses access through this choice, including
+   earlier copies. Other valid routes still work. Replacing or adding the same recipient again
+   applies only to future releases.
+5. Open **Report deliveries** and filter **Show** to **Mail and fax not recorded**. Choose
+   **Delivery record** for the version. Verify the destination and send the copy outside the
+   application. Choose **Record delivery**, enter the time or leave it blank for now, and
+   confirm you sent it. The record keeps your account and the time. Record each copy once.
 
 ## What a portal account sees
 
@@ -618,18 +644,26 @@ shown. The portal has a top navigation bar and no sidebar.
 
 **Reports** lists the submissions the laboratory received from the organization that the account may
 see (all of them with access to the whole organization, or those sent from its sites), newest
-first, each with its number, your reference, the animals, the date received, its status and its
-current report, which opens in one tap. Search by your reference, the accession number or an
-animal. Tap an accession to see every released version, the current one first and the others
+first, each with its number, client reference, animals, receipt date, status and
+current report, which opens in one tap. Search by client reference, the accession number or an
+animal. Tap an accession to see the versions you can read, the current one first and the others
 marked as replaced. A report marked **Amended** explains the correction and names the version it
 replaces. Until release you still see the old reference, animal details and dates, even in search.
 Only released reports are shown, and results are read in the report. Each report
 opened is recorded by the laboratory. An account with no access in force sees no submission.
 
+The list and home counts also include versions shared with your organization through
+[portal delivery](#report-recipients-and-delivery). The list marks these **Shared with you**.
+The submitter’s reference, dates, animals and status come from the latest version shared with
+you. A change of access takes effect on the next request, including for a download link already
+open.
+
 ## Report emails
 
-When a preliminary, final or amended report is ready, the laboratory can email you its name, the
-accession number, your reference if supplied and a link to the submission in the portal.
+For each preliminary, final or amended version you can read at release, including as an
+additional recipient, the laboratory can email you its name, the accession number and a link
+to the submission in the portal. Notices for the submitter may include the client reference.
+The laboratory leaves it out for additional recipients, even when the address is shared.
 Sign in to open the PDF. The message says when a report was amended. It contains no correction
 reason, results, animal names, owner names or PDF.
 

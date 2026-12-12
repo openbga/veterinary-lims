@@ -343,8 +343,16 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    from reports.tests.delivery_examples import pending_delivery
+
     ext_system = ExternalSystem.objects.first()
+    delivery = pending_delivery()
+    recipient_args = [delivery.version.accession_id, delivery.recipient_id]
     paths = {
+        "reports:recipient-add": reverse("reports:recipient-add", args=recipient_args[:1]),
+        "reports:recipient-replace": reverse("reports:recipient-replace", args=recipient_args),
+        "reports:recipient-revoke": reverse("reports:recipient-revoke", args=recipient_args),
+        "reports:delivery-record": reverse("reports:delivery-record", args=[delivery.pk]),
         "referrals:laboratory-create": reverse("referrals:laboratory-create"),
         "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
         "referrals:refer": reverse("referrals:refer", args=[order.pk]),

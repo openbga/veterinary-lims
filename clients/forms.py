@@ -374,7 +374,8 @@ class PortalAccessForm(StyledForm, forms.Form):
         required=False,
         empty_label="No linked contact",
         label="Linked contact",
-        help_text="The contact this account belongs to.",
+        help_text="The contact this account belongs to. This link is required to read a shared "
+        "report addressed to that contact.",
     )
     scope = forms.ChoiceField(
         choices=SCOPE_CHOICES,

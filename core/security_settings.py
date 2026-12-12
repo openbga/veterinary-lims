@@ -1018,8 +1018,10 @@ def _records(facts):
             "Kept out of",
             "Email, logs and audit details",
             "release",
-            "Report emails give the laboratory, accession number, client reference if supplied "
-            "and a portal link. They contain no results, animal names, owner names or PDF. "
+            "Report emails give the laboratory, accession number and a portal link. The "
+            "submitter’s email may include the client reference. A notice for an additional "
+            "recipient omits it, even at a shared address. Report emails contain no results, "
+            "animal names, owner names or PDF. "
             "The request log and the sign-in log "
             "hold no record content, typed sign-in name or password. A file's audit details "
             "hold its size, type and checksum, never its name.",

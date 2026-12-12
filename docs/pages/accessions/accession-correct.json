@@ -55,7 +55,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "Optional, up to 60 characters. Report emails include this reference. Keep personal and clinical details out of it."
+          "description": "Optional, up to 60 characters. Report emails to the submitter can include this reference. Messages for additional recipients omit it, even at a shared address. Keep personal and clinical details out of it."
         },
         {
           "label": "Submitting veterinarian",

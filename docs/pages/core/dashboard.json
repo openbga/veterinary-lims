@@ -147,6 +147,10 @@
         {
           "label": "Referrals without results",
           "description": "Under At risk once at least one referral laboratory has a deadline. A shipment appears the day after its due date, counted in calendar days after shipment in the laboratory’s time zone. Longest overdue starts at midnight after the earliest due date. A returned report ends the wait. Withdrawal reopens it. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Mail and fax not recorded",
+          "description": "Under Needs you now, each released report version with outstanding mail or fax counts once, even if several copies are waiting. Oldest release uses the earliest release time among them. Select the count to open Report deliveries with the same filter, oldest first. Recording or revoking the last pending copy removes the version from this count."
         }
       ]
     },
@@ -357,6 +361,7 @@
     "accessions/templates/accessions/_receipt_outcomes.html",
     "reports/selectors.py",
     "referrals/dashboard.py",
-    "referrals/selectors.py"
+    "referrals/selectors.py",
+    "reports/deliveries.py"
   ]
 }

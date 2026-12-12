@@ -4,8 +4,8 @@
     "portal_reports:accession"
   ],
   "title": "Submission",
-  "purpose": "Read every released report version of one submission and open its PDFs.",
-  "summary": "One submission the laboratory received from your organization: its released report versions, the current one first, each to open as a PDF, and the submission's details.",
+  "purpose": "Read the versions of one report available to your account and open their PDFs.",
+  "summary": "Check this submission’s details and open a released PDF. Shared with you means another organization submitted the work.",
   "tasks": [
     {
       "title": "Open the current report",
@@ -23,7 +23,7 @@
   "good_to_know": [
     "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
     "An amended report corrects a previous version. Open its PDF for the reason and what changed. If work remains, the amended report is still preliminary.",
-    "A replaced version says which version replaced it. Use the current one.",
+    "The [[Current]] report is the newest version available to you. For a shared report, your list can omit earlier versions.",
     "Each report you open is recorded by the laboratory with who opened it and when.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
@@ -45,7 +45,7 @@
         },
         {
           "label": "Status",
-          "description": "Current, or Replaced by the version named."
+          "description": "Current marks the latest version available to you. Replaced names the next version you may read."
         },
         {
           "label": "PDF",
@@ -57,8 +57,8 @@
       "title": "Submission",
       "items": [
         {
-          "label": "Accession number, Your reference, Submitting site",
-          "description": "The number and submitting site identify this submission. Once there is a report, the reference, collection and receipt dates and animal details follow the latest release."
+          "label": "Accession number, Client reference, Submitting site",
+          "description": "The laboratory’s number, the submitter’s reference and the site that sent the work. Once there is a report, details come from the latest version you may read."
         },
         {
           "label": "Collected and Received",
@@ -73,13 +73,18 @@
     {
       "title": "Who sees what",
       "paragraphs": [
-        "Only client portal accounts that may see the submission: its organization's accounts with access to the whole organization or to the site it was sent from. Any other address answers as not found."
+        "You can follow submissions from your whole organization or the sites the laboratory has given you access to.",
+        "Shared with you marks a report submitted by another organization. You can read only the versions the laboratory shared. You need current access to the whole recipient organization or the recipient site named on the copy. Without a named site, only whole-organization access applies. If the laboratory named a contact, your account must also be linked to that contact.",
+        "When sharing ends, the affected copies disappear unless you have another way to read them. Adding the same recipient again covers future releases only. If you cannot find a report you expect, ask the laboratory."
       ]
     }
   ],
   "sources": [
     "reports/portal_views.py",
     "reports/selectors.py",
-    "reports/templates/reports/portal/accession.html"
+    "reports/templates/reports/portal/accession.html",
+    "reports/portal.py",
+    "reports/recipients.py",
+    "reports/tests/test_report_deliveries.py"
   ]
 }

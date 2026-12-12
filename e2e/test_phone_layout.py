@@ -108,6 +108,9 @@ STAFF = [
     "/results/orders/{order}/complete/",
     "/results/returned/",
     "/reports/versions/{report_version}/",
+    "/reports/deliveries/",
+    "/reports/accessions/{accession}/recipients/",
+    "/reports/accessions/{accession}/recipients/add/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -374,6 +377,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/reports/deliveries/",
     "/referrals/",
     "/referrals/laboratories/",
     "/clients/",
@@ -463,7 +467,10 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     """Owner requirement: on a phone the rows come first. The toolbar and the sort row collapse
     behind one "Filter and sort" button that opens a bottom sheet holding the whole toolbar and
     the sort links."""
+    from reports.tests.delivery_examples import pending_delivery
+
     post_announcement()
+    pending_delivery()
     page.set_viewport_size(phone)
     signed_in = None
     problems = []

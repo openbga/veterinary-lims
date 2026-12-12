@@ -124,7 +124,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "The submitter's own number for the submission, as written, or Not given. Report emails include this reference. Keep personal and clinical details out of it."
+          "description": "The submitter’s own number for this submission, or Not given. The laboratory may include this reference in report emails to the submitter. Keep personal and clinical details out of it."
         },
         {
           "label": "Collection date",
@@ -302,6 +302,10 @@
         {
           "label": "Amendment open",
           "description": "Shows who opened it, when and why, the earlier report and any selected orders with their status. Follow these links for corrections. Every selected order needs completion and a fresh independent review before release."
+        },
+        {
+          "label": "Report recipients",
+          "description": "Client services staff, Laboratory supervisors and Administrators can name additional recipients for future releases, stop sharing and record mail or fax deliveries. Check the delivery record for earlier versions. A cancelled accession allows no changes."
         }
       ]
     },
@@ -358,6 +362,8 @@
     "reports/notices.py",
     "reports/amendments.py",
     "accessions/add_ons.py",
-    "reports/add_ons.py"
+    "reports/add_ons.py",
+    "reports/delivery_views.py",
+    "reports/recipients.py"
   ]
 }

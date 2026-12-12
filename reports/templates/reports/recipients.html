@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Additional recipients for future releases, each frozen delivery and the changes staff made.
+Context from reports.delivery_views.recipient_list: accession, recipients, copies, history, crumbs.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "accessions/_status.html" with plain=True %}</li>
+  <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
+  <li>{{ accession.submitter.name }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'reports:deliveries' %}">Report deliveries</a>
+{% if accession.is_cancelled %}<button class="btn btn-primary" type="button" disabled aria-describedby="cancelled">Add recipient</button>{% else %}<a class="btn btn-primary" href="{% url 'reports:recipient-add' accession.pk %}">{% icon name="plus-lg" %}Add recipient</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}{% notice tone="neutral" label="Cancelled" %}<span id="cancelled">You cannot change recipients on a cancelled accession.</span>{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Additional recipients" heading_id="recipients-heading" count=recipients|length table=True class="mb-3" %}
+    <p>The submitter keeps its usual access. These recipients apply to future releases only.</p>
+    {% list_results items=recipients empty_title="No additional recipients" empty_body="Only the submitter receives reports for this accession." %}
+      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="recipients-heading">
+        <thead><tr><th scope="col">Organization</th><th scope="col">Site</th><th scope="col">Contact</th><th scope="col">Method</th><th scope="col">Destination</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>{% for row in recipients %}
+          <tr>
+            <th scope="row"><a class="vr-row-link" href="{% url 'clients:client-detail' row.organization_id %}">{{ row.organization_label }}</a>{% if not row.available %}<div>{% status label="Unavailable" tone="warning" plain=True %} Replace or revoke before release.</div>{% endif %}</th>
+            <td>{{ row.site_label|default:"—" }}</td>
+            <td>{{ row.contact_label|default:"—" }}</td>
+            <td>{{ row.get_method_display }}</td>
+            <td>{{ row.destination|default:"—"|linebreaksbr }}</td>
+            <td>{% if not accession.is_cancelled %}
+              {% more_actions label="Recipient actions" small=True %}
+                <li><a class="dropdown-item" href="{% url 'reports:recipient-replace' accession.pk row.pk %}">Replace recipient<span class="visually-hidden"> {{ row.label }} {{ row.get_method_display }}</span></a></li>
+                <li><a class="dropdown-item" href="{% url 'reports:recipient-revoke' accession.pk row.pk %}">Revoke recipient<span class="visually-hidden"> {{ row.label }} {{ row.get_method_display }}</span></a></li>
+              {% endmore_actions %}
+            {% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Delivery record" heading_id="delivery-heading" count=copies|length table=True class="mb-3" %}
+    <p>Send mail and fax outside the application. Record each copy after sending it.</p>
+    {% list_results items=copies empty_title="No copies for additional recipients" empty_body="Each release keeps the recipients named at that time." %}
+      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="delivery-heading">
+        <thead><tr><th scope="col">Report</th><th scope="col">Recipient</th><th scope="col">Method</th><th scope="col">Destination</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>{% for row in copies %}
+          <tr{% ifchanged row.version_id %} id="version-{{ row.version_id }}"{% endifchanged %}>
+            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' row.version_id %}">{{ row.version.code }}</a><div class="vr-muted small">{{ row.version.kind_label }}</div></th>
+            <td>{{ row.label }}</td>
+            <td>{{ row.recipient.get_method_display }}</td>
+            <td>{{ row.recipient.destination|default:"—"|linebreaksbr }}</td>
+            <td>
+              {% if row.dispatch %}
+                {% status label="Sent" tone="success" plain=True %}
+                <div>{{ row.dispatch.sent_by.get_full_name|default:row.dispatch.sent_by.username }} · <time datetime="{{ row.dispatch.sent_at|date:'c' }}">{{ row.dispatch.sent_at|date:"Y-m-d H:i T" }}</time></div>
+              {% elif row.recipient.revocation %}{% status label="Revoked" tone="neutral" plain=True %}
+              {% elif not row.available %}{% status label="Unavailable" tone="warning" plain=True %} Do not send. Check the recipient.
+              {% elif row.recipient.method == "portal" %}{% status label="Shared in portal" tone="info" plain=True %}
+              {% else %}{% status label="Not recorded" tone="warning" plain=True %}{% endif %}
+            </td>
+            <td>{% if row.recipient.method != "portal" and not row.dispatch and row.available %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reports:delivery-record' row.pk %}">Record delivery<span class="visually-hidden"> of {{ row.version.code }} by {{ row.recipient.get_method_display }} to {{ row.label }}</span></a>{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% history_panel events=history empty_title="No recipient changes yet" empty_body="Additions, replacements and revocations appear here." %}
+    {% for event in history %}{% history_item title=event.title at=event.at actor=event.actor reason=event.reason detail=event.detail %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

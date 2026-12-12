@@ -27,7 +27,7 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.models import AccessKind
 
-from . import amendments, display, services
+from . import amendments, display, recipients, services
 from .amendment_forms import AmendmentForm
 from .content import content_sha256, read_accession
 from .forms import ReleaseForm, claim_text, parse_claim
@@ -161,7 +161,10 @@ def release(request, pk):
         accession = reading.accession
         versions = accession_versions(pk)
         refusals = services.refusals(reading, versions)
-        claim = ReleaseClaim(content_sha256(reading.content), len(versions))
+        delivery = recipients.preview(pk)
+        if delivery.refusal:
+            refusals.append(delivery.refusal)
+        claim = ReleaseClaim(content_sha256(reading.content), len(versions), delivery.digest)
         form = ReleaseForm({"shown": claim_text(pk, claim)})
         form.is_valid()
         if refusal is not None:
@@ -176,6 +179,7 @@ def release(request, pk):
                 "accession": accession,
                 "form": form,
                 "refusals": refusals,
+                "recipients": delivery.rows,
                 "kind": reading.kind,
                 "kind_title": display.KIND_TITLES.get(reading.kind, ""),
                 "is_final": reading.kind == Kind.FINAL,

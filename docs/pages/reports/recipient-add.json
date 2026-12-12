@@ -1,0 +1,113 @@
+{
+  "id": "reports-recipient-add",
+  "routes": [
+    "reports:recipient-add"
+  ],
+  "title": "Add recipient",
+  "purpose": "Name an additional recipient for future releases on this accession.",
+  "summary": "Name an additional recipient for future releases on this accession. Choose who can read the report in the portal or where staff should send it.",
+  "tasks": [
+    {
+      "title": "Check who should receive reports",
+      "steps": [
+        "Check the accession and submitter. Search for the recipient under [[Organization]].",
+        "Use [[Recipient site]] to name an active site. Choose [[Contact]] to limit a portal copy to accounts linked to one person."
+      ]
+    },
+    {
+      "title": "Share in the portal",
+      "steps": [
+        "Choose [[Portal]] under [[Delivery method]]. Leave [[Mailing address or fax number]] blank."
+      ]
+    },
+    {
+      "title": "Arrange a physical copy",
+      "steps": [
+        "Choose [[Mail]] or [[Fax]] under [[Delivery method]].",
+        "Enter the complete [[Mailing address or fax number]]. Check the destination before saving."
+      ]
+    },
+    {
+      "title": "Save the new instructions",
+      "steps": [
+        "Check the recipient and method. Select [[Add recipient]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A new instruction starts at the next release. It never opens earlier reports.",
+    "Leaving the contact blank can give several accounts access. Check the site and contact before saving.",
+    "Mail and fax require a separate delivery record for every released version."
+  ],
+  "sections": [
+    {
+      "title": "Recipient and method",
+      "items": [
+        {
+          "label": "Organization",
+          "description": "Required. Search for an active organization other than the submitter. Check the account code or record number to distinguish similar names."
+        },
+        {
+          "label": "Recipient site",
+          "description": "Optional. Choose a site of that organization to include accounts limited to that site. With No site, portal readers must have whole-organization access."
+        },
+        {
+          "label": "Contact",
+          "description": "Optional. Organization means no named person. Choose a matching active contact to limit portal access to accounts linked to that contact. A contact with a list of sites must serve the selected site."
+        },
+        {
+          "label": "Delivery method",
+          "description": "Required. Portal shares released versions with eligible readers. Mail and Fax require staff to send each copy separately and record the delivery. These methods give no portal access."
+        },
+        {
+          "label": "Mailing address or fax number",
+          "description": "Enter the entire destination for Mail or Fax, up to 500 characters. The laboratory must check the address or number. Leave blank for Portal."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Add recipient",
+          "description": "Saves instructions only for the next and later releases. You cannot add the same method twice for the same organization, site and contact. A replacement must change a selection or destination."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Report recipients without saving."
+        },
+        {
+          "label": "Cannot save changes",
+          "description": "If someone changed the accession or its recipients, the form keeps your draft but cannot save it. Reopen the recipient list and compare the current instructions before trying again. A cancelled accession or revoked entry cannot be changed."
+        }
+      ]
+    },
+    {
+      "title": "Who can read a portal copy",
+      "paragraphs": [
+        "Readers need active portal access to the recipient organization. Whole-organization access covers a named site. A site-limited account needs that particular active site. Without a site, readers need whole-organization access.",
+        "A named contact also requires an account linked to that active contact. The contact must serve the selected site. Each request checks the account, recipient and access again.",
+        "Only versions released with this recipient are shared. Adding the same recipient again starts with the next release. Other valid ways to read the report remain in effect."
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators. Releasing a report requires separate permission."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/delivery_views.py",
+    "reports/delivery_models.py",
+    "reports/recipients.py",
+    "clients/permissions.py",
+    "reports/tests/test_report_deliveries.py",
+    "reports/templates/reports/recipient_form.html",
+    "reports/delivery_forms.py",
+    "reports/tests/test_delivery_forms.py",
+    "accounts/kept.py",
+    "reports/portal.py"
+  ]
+}

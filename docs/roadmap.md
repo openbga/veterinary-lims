@@ -75,7 +75,19 @@ test is pending.
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
-| Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+| Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+
+### Report recipients and the delivery record
+
+Client services, supervisors and administrators can [name additional recipients](workflows.md#report-recipients-and-delivery)
+for future versions of an accession’s report. Each release keeps the organization, optional site
+and contact, and delivery method. Portal accounts can open only the versions shared with them.
+Revoking a recipient ends that access immediately. Adding the recipient again starts with the
+next release.
+
+Staff send mail and fax outside the application and record who sent each copy and when.
+**Mail and fax not recorded** on the Client services dashboard counts versions with a copy
+still waiting, shows the oldest release and opens the same list.
 
 ### Client portal and dashboards
 
@@ -85,8 +97,8 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 
 | Feature | How it works |
 | --- | --- |
-| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
-| Report-ready email notices | Each preliminary, final or amended report records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
+| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the current and replaced versions. Each download leaves an access record. An additional portal recipient sees only its shared versions. Records outside the account’s access appear missing. |
+| Report-ready email notices | Each preliminary, final or amended report records one notice per address for portal accounts with access, including additional recipients, and the submitter’s active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number and a portal link. The submitter’s email can include the client reference. A notice for an additional recipient omits it, even when the address also serves the submitter. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to open, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
@@ -383,20 +395,6 @@ The lab can set a date for access to end.
   filtered to them.
 - **Depends on:** Invoices; Client portal home with work and reports.
 - **Leaves out:** paying online.
-
-### Report recipients and the delivery record
-
-- **Delivers:** recipients on an accession besides the submitter (the owner or producer, a third
-  party, another practice). Each is an organization or contact with a delivery method (portal, mail,
-  fax). Recipients with portal delivery see the accession in their portal and get the notice. A
-  delivery record per version and recipient lets staff record mail and fax sent by hand, with who and
-  when.
-- **Dashboard:** adds Mail and fax not recorded (released versions with a mail or fax
-  recipient and no delivery recorded, with the oldest release) to the Client services dashboard,
-  opening the list of deliveries filtered to them.
-- **Depends on:** Amended reports; Dashboards by role, starting with client services.
-- **Leaves out:** sending fax or mail from the application; reports by email
-  ([open decision](#open-decisions) 5).
 
 ### Machine-readable copy of each report version
 

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Record the signed-in sender's manual dispatch of one version. Context: delivery, form, kept, blocked,
+cancel_url and crumbs from reports.delivery_views.record_delivery.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% panel title=delivery.version.code heading_id="copy-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Released" %}{{ delivery.version.kind_label }} · <time datetime="{{ delivery.version.released_at|date:'c' }}">{{ delivery.version.released_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+    {% fact label="Recipient" %}{{ delivery.label }}{% endfact %}
+    {% fact label=delivery.recipient.get_method_display %}{{ delivery.recipient.destination|linebreaksbr }}{% endfact %}
+    {% fact label="Sent by" value=request.user.get_full_name|default:request.user.username %}
+  </dl>
+{% endpanel %}
+{% if blocked %}{% notice tone="warning" label="Cannot record delivery" blocking=True %}{{ blocked }}{% endnotice %}{% else %}<p>This records a delivery you already made. The application sends no mail or fax.</p>{% endif %}
+{% form_page form=form kept=kept cancel_url=cancel_url submit_label="Record delivery" no_submit=blocked times=True %}{% endform_page %}
+{% endblock %}

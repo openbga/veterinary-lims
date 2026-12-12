@@ -15,6 +15,14 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
   {% if kind %}<li>{% if is_final %}{% status label="Final" tone="success" plain=True %}{% else %}{% status label="Preliminary" tone="hold" plain=True %}{% endif %}</li>{% endif %}
 {% endpage_meta %}{% endblock %}
 {% block content %}
+{% if recipients %}
+{% panel title="Additional report recipients" heading_id="recipients-heading" count=recipients|length class="mb-3" %}
+  <p>Check who will receive this version. Portal access starts at release. Staff handle mail and fax separately.</p>
+  <ul class="mb-0">
+    {% for row in recipients %}<li>{{ row.label }} · {{ row.get_method_display }}{% if not row.available %} · {% status label="Unavailable" tone="warning" plain=True %}{% endif %}</li>{% endfor %}
+  </ul>
+{% endpanel %}
+{% endif %}
 {% if refusals %}
 {% notice tone="warning" label="Not released" heading="This report cannot be released now" %}
 <ul class="mb-0">{% for message in refusals %}<li>{{ message }}</li>{% endfor %}</ul>

@@ -9,12 +9,14 @@ Lock order, fitted after the one results.services and results.reviews document (
 account, the accession FOR UPDATE, then what belongs to it), never going back up:
 
 1. the acting account (accounts.acting.holding);
-2. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
+2. the additional recipient organizations, sites and contacts FOR SHARE, in the order
+   used by accession changes (reports.recipients). Compare this set again at step 3.
+3. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
    orders (accessions.orders), results, comments and reviews (results.services, results.reviews)
    and its cancellation (accessions.services) takes this row first, so none runs while a version
    is released, and the release reads every one of them as committed. Two releases of one
    accession take turns here, so its versions are numbered one after the other.
-Nothing else is locked. The laboratory's profile, the organizations, sites, people's names and the
+The laboratory's profile, other organizations, sites, people's names and the
 catalog's wording a version copies are read as committed: each is a copy of what that record said
 when the version was released; their writers lock them before any accession, so locking them here
 could wait in a cycle. Whatever the page showed is compared with the copy made under the lock (the
@@ -22,7 +24,8 @@ claim, below), so a version is never released with anything other than what the 
 
 What the page showed. The release page draws the copy a version would hold (reports.content.
 read_accession, in one snapshot) and carries a claim of it: the copy's SHA-256 and how many
-versions the accession had. Both are compared with the copy read under the lock; any difference
+versions the accession had. A separate digest binds its additional recipients without ever
+putting an address in the report. Compare them all under lock. Any difference
 (a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
 release) refuses the release and saves nothing.
 
@@ -69,7 +72,7 @@ from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
-from . import notices, pdf
+from . import notices, pdf, recipients
 from .add_ons import FINAL_REQUIRED, new_add_ons
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
@@ -128,6 +131,7 @@ class ReleaseClaim(NamedTuple):
 
     content_sha256: str
     versions: int
+    recipients: str = ""  # No grant on a previously drawn page.
 
 
 class Released(NamedTuple):
@@ -155,6 +159,7 @@ def _claim(shown):
         not isinstance(shown, ReleaseClaim)
         or type(shown.content_sha256) is not str
         or type(shown.versions) is not int
+        or type(shown.recipients) is not str
     ):
         raise ValidationError(SHOWN_MISSING)
     return shown
@@ -265,14 +270,20 @@ def release_report(*, actor, accession_id, shown):
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
-        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 2
+        held = recipients.hold_parties(accession_id)
+        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 3
         if locked is None:
             raise ValidationError(NO_ACCESSION)
+        delivery = recipients.preview(accession_id)
         reading = read_accession(accession_id)
         versions = _versions(accession_id)
         errors = {}
         for message in refusals(reading, versions):
             _add(errors, message)
+        if delivery.ids != held or shown.recipients != delivery.digest:
+            _add(errors, recipients.CHANGED)
+        if delivery.refusal:
+            _add(errors, delivery.refusal)
         digest = content_sha256(reading.content)
         if shown.versions != len(versions):
             _add(errors, RELEASED_SINCE)
@@ -329,6 +340,7 @@ def release_report(*, actor, accession_id, shown):
             state: sum(1 for _order, found, _review in reading.orders if found == state)
             for state in ReportedState.values
         }
+        recipients.freeze(version, delivery)
         notice_count = notices.record(
             version, has_demonstration_specimen=reading.has_demonstration_specimen
         )
@@ -348,6 +360,7 @@ def release_report(*, actor, accession_id, shown):
                 "pdf_size": version.pdf_size,
                 "orders": counts,
                 "report_ready": notice_count,
+                **({"deliveries": len(delivery.rows)} if delivery.rows else {}),
                 **({"amendment": amendment_id} if amendment_id else {}),
             },
         )

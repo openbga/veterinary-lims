@@ -29,6 +29,14 @@ from django.utils import timezone
 
 from core.blank_text import NOT_BLANK_PATTERN
 
+from .delivery_models import (  # noqa: F401 - registered with this app and exported here
+    DeliveryMethod,
+    RecipientRevocation,
+    ReportDelivery,
+    ReportDispatch,
+    ReportRecipient,
+)
+
 # A report's PDF is at most this large (the database checks it too).
 MAX_PDF_BYTES = 20 * 1024 * 1024
 # Every SHA-256 is kept as 64 lowercase hexadecimal digits.
@@ -263,6 +271,9 @@ class ReportNoticeRoute(models.Model):
     contact = models.ForeignKey(
         "clients.ClientContact", null=True, on_delete=models.PROTECT, related_name="+"
     )
+    delivery = models.ForeignKey(
+        ReportDelivery, null=True, on_delete=models.PROTECT, related_name="+"
+    )
     address_digest = models.CharField(max_length=64, editable=False)
 
     class Meta:
@@ -273,7 +284,14 @@ class ReportNoticeRoute(models.Model):
                 name="reportnotice_one_route",
             ),
             models.UniqueConstraint(
-                fields=["version", "account"], name="reportnotice_account_once"
+                fields=["version", "account", "delivery"],
+                condition=Q(account__isnull=False),
+                nulls_distinct=False,
+                name="reportnotice_account_delivery_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(delivery__isnull=True) | Q(account__isnull=False),
+                name="reportnotice_delivery_account",
             ),
             models.UniqueConstraint(
                 fields=["version", "contact"], name="reportnotice_contact_once"

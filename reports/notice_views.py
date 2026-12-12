@@ -18,8 +18,8 @@ class NoticePreferenceForm(StyledForm, forms.Form):
     enabled = forms.BooleanField(
         label="Email me when a report is ready",
         required=False,
-        help_text="Get a link to the portal for each preliminary and final report you can read. "
-        "The email includes the laboratory, accession number and your reference, if given.",
+        help_text="Get a portal link when a report you can read is released or amended. "
+        "For shared reports, the email leaves out the client reference.",
     )
 
 
