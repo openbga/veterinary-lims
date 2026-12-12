@@ -3173,6 +3173,33 @@ a.vr-navlink[aria-current="page"]:hover {
   }
 }
 
+/* Without Bootstrap's script, keep the GET form and all filters inline at every width. */
+@media screen and (scripting: none) {
+  .vr-grid-filter .vr-filter-bar,
+  .vr-grid-sheet .vr-sheet-header,
+  .vr-grid-toolbar [data-bs-toggle="collapse"],
+  .vr-grid-toolbar .vr-grid-tools {
+    display: none;
+  }
+
+  .vr-sheet.vr-grid-sheet.offcanvas-sm {
+    position: static;
+    visibility: visible;
+    height: auto;
+    max-height: none;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .vr-grid-toolbar .vr-grid-more.collapse {
+    display: grid;
+  }
+
+  .vr-grid-filter .vr-chips {
+    display: flex;
+  }
+}
+
 /* Active filter chips: selection-tinted pills, each removable; text states field and value. */
 .vr-chips {
   display: flex;

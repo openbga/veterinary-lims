@@ -647,7 +647,8 @@ becomes ready when recorded.
 3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
    the parties changed, preview again. Overlapping periods pick up only unissued lines.
 4. Open an invoice number to **Download PDF**. Each download leaves an access record.
-   The laboratory handles delivery, payments and statements separately.
+   Eligible billing contacts can also [download the issued PDF](#download-invoices-and-credit-notes)
+   in the portal. Issue sends no email. The laboratory handles payments and statements separately.
 5. To reduce an issued amount, open the invoice and select **Issue credit note**. Enter a
    positive amount for each affected line and give a reason suitable for printing. Leave
    unaffected lines blank. The note can cover part or all of the amount left on each line,
@@ -675,6 +676,26 @@ marked as replaced. A report marked **Amended** explains the correction and name
 replaces. Until release you still see the old reference, animal details and dates, even in search.
 Only released reports are shown, and results are read in the report. Each report
 opened is recorded by the laboratory. An account with no access in force sees no submission.
+
+## Download invoices and credit notes
+
+For staff setting up access, check **Billing** under the contact's **Responsibilities**.
+On the organization's page choose **Set access** for the account. Select that person as
+**Linked contact** and choose **The whole organization**. The organization, account and
+contact must all be active. The contact's **Sites served** describe their work. An account
+limited to **Listed sites only** cannot open a document that may cover multiple sites.
+
+1. On **Home**, choose **New invoices** to find invoices and credit notes this account has
+   never downloaded, including older ones. Choose **Invoices** to see all documents issued
+   to your organization as payer, even when another organization submitted the work.
+2. Search by document number. An invoice number also finds its credit notes. Use **Type**
+   to choose only invoices or only credit notes. Under **More filters**, set either or
+   both issue dates. Select **Apply**.
+3. Select a document number to download its original PDF. Each download leaves an access
+   record. Refresh the page to see the updated count. Another account's count stays the same.
+
+The invoice keeps its issued total. A later credit note has its own PDF and negative amount.
+Contact the laboratory about payment or a correction.
 
 ## Report emails
 
@@ -861,9 +882,12 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 Built. See [Report emails](#report-emails).
 
-#### 11. Later client journeys
+#### 11. Download an invoice
 
-**Planned:** read and download invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)), and submit a request
+See [Download invoices and credit notes](#download-invoices-and-credit-notes).
+
+#### 12. Later client journeys
+
+**Planned.** Submit a request
 with animals, specimens and tests, then print its requisition to send with the specimens
 ([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).

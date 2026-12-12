@@ -21,7 +21,7 @@ from django.urls.resolvers import URLResolver
 from django.views.defaults import bad_request
 
 from accounts.models import User
-from clients.models import Client
+from clients.models import Client, ClientContact, PortalAccess, Responsibility
 from core.templatetags.navigation import (
     ACCOUNT_ROUTES,
     ITEMS,
@@ -80,6 +80,7 @@ NON_PAGE_ROUTES = {
     "reports:version-pdf",
     "billing:invoice-pdf",
     "portal_reports:pdf",
+    "portal_billing:pdf",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The
@@ -118,6 +119,30 @@ def client_user(db):
         "test-password-729!",
         client=Client.objects.create(name="Example Clinic"),
     )
+
+
+@pytest.fixture
+def item_reader(admin_user, client_user):
+    """Only the Invoices destination needs a linked Billing contact."""
+    user = User.objects.create_user(
+        "nav-invoices", "nav-invoices@example.invalid", client=client_user.client
+    )
+    contact = ClientContact.objects.create(
+        client=user.client,
+        name="Example contact",
+        email=user.email,
+        responsibilities=[Responsibility.BILLING],
+    )
+    PortalAccess.objects.create(
+        user=user, client=user.client, whole_organization=True, contact=contact
+    )
+
+    def reader(key):
+        if key == "portal-invoices":
+            return user
+        return client_user if key in PORTAL_KEYS else admin_user
+
+    return reader
 
 
 def route_names(resolver=None, namespace=None):
@@ -361,14 +386,14 @@ def test_staff_menu_respects_account_boundaries(staff, kind):
     assert links == ([reverse("admin:index")] if kind == "owner" else [])
 
 
-def test_pages_without_arguments_mark_their_declared_item(client, admin_user, client_user):
+def test_pages_without_arguments_mark_their_declared_item(client, item_reader):
     rendered = 0
     for name, key in ROUTE_ITEMS.items():
         url = no_argument_url(name) if not name.startswith("admin:") else None
         if url is None:
             continue  # needs a record: covered by the declaration test above
         portal = key in PORTAL_KEYS
-        client.force_login(client_user if portal else admin_user)
+        client.force_login(item_reader(key))
         response = client.get(url)
         assert response.status_code == 200, (name, response.status_code)
         current = portal_current(response) if portal else sidebar_current(response)
@@ -377,12 +402,12 @@ def test_pages_without_arguments_mark_their_declared_item(client, admin_user, cl
     assert rendered >= 8  # every list, overview and create form; fewer means routes went missing
 
 
-def test_item_labels_equal_their_page_titles(client, admin_user, client_user):
+def test_item_labels_equal_their_page_titles(client, item_reader):
     problems = []
     for item in STAFF_NAV + PORTAL_NAV:
         if item.url_name.startswith("admin:"):
             continue
-        client.force_login(client_user if item.key in PORTAL_KEYS else admin_user)
+        client.force_login(item_reader(item.key))
         title = heading(client.get(reverse(item.url_name)))
         expected = TITLE_MISMATCHES.get(item.key, item.label)
         if title != expected:

@@ -92,6 +92,13 @@ for one bill-to organization over the dates its charges became ready. Issue keep
 (`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
 with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
 
+### Invoices in the client portal
+
+Portal accounts with whole-organization access linked to an active Billing contact can
+[download the invoices and credit notes](workflows.md#download-invoices-and-credit-notes)
+issued to their organization as payer. **New invoices** on Home opens the documents this
+account has yet to download, regardless of age. Each download leaves an access record.
+
 ### Client portal and dashboards
 
 When a practice checks the portal, it can see which submissions are still at the laboratory.
@@ -367,16 +374,6 @@ The lab can set a date for access to end.
 - **Depends on:** Invoices.
 - **Port from:** OpenBGA Environmental LIMS `commercial/invoice_csv.py`.
 - **Leaves out:** formats of particular accounting packages.
-
-### Invoices in the client portal
-
-- **Delivers:** a portal list of the organization's issued invoices with their PDFs, for portal
-  accounts the laboratory marks as billing contacts.
-- **Dashboard:** adds New invoices (issued invoices and credit notes that this account has not
-  downloaded, by its access records) to the portal home of those accounts, opening the invoice list
-  filtered to them.
-- **Depends on:** Invoices; Client portal home with work and reports.
-- **Leaves out:** paying online.
 
 ### Report recipients and the delivery record
 

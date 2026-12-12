@@ -1,0 +1,11 @@
+{% load ui %}
+{% if portal_billing_access %}
+{% panel title="Invoices and credit notes" heading_id="portal-invoices-heading" class="mb-3" %}
+  {% if new_invoices %}
+  <a class="btn btn-outline-secondary w-100 text-start" href="{{ new_invoices_url }}">{% icon name="file-earmark-text" %}New invoices <strong>{{ new_invoices }}</strong></a>
+  {% else %}
+  <p class="vr-muted">No new invoices</p>
+  {% endif %}
+  <p class="vr-muted small">Includes every invoice and credit note this account has yet to download.</p>
+{% endpanel %}
+{% endif %}

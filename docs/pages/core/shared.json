@@ -36,11 +36,11 @@
         },
         {
           "label": "Menus",
-          "description": "Select a menu destination to change pages. The current destination is marked when it appears in your menu, and keyboard focus has a visible outline. The staff sidebar shows the destinations your roles can use and omits empty sections. Related record pages and direct links keep their own access checks, so a readable record may have no sidebar destination for your role; no sidebar item is marked on that page. The client portal has a Home destination."
+          "description": "Select a menu destination to change pages. The current destination is marked when it appears in your menu, and keyboard focus has a visible outline. The staff sidebar shows the destinations your roles can use and omits empty sections. Related record pages and direct links keep their own access checks, so a readable record may have no sidebar destination for your role; no sidebar item is marked on that page. In the portal, Home returns to your organization. Invoices appears for linked Billing contacts with whole-organization access at an active organization."
         },
         {
           "label": "On a phone",
-          "description": "On screens narrower than 576 pixels a bar along the bottom of staff pages holds Menu, which opens the navigation drawer, Find, which opens the Client organizations list, and the page's main action, such as New organization. In the client portal the portal's own links are in the top bar. Tables show each row as a card: the row's name first, then each column's heading beside its value. Sort by, above the cards, sorts the list as the column headings do on a wide screen; filters, Columns and the pager work as usual."
+          "description": "On screens narrower than 576 pixels a bar along the bottom of staff pages holds Menu, which opens the navigation drawer, Find, which opens the Client organizations list, and the page's main action, such as New organization. The portal’s navigation also moves to the bottom on a phone. Tables show each row as a card: the row's name first, then each column's heading beside its value. Sort by, above the cards, sorts the list as the column headings do on a wide screen; filters, Columns and the pager work as usual."
         },
         {
           "label": "Collapse menu / Expand menu",
@@ -106,7 +106,7 @@
       "items": [
         {
           "label": "Search and filters",
-          "description": "Apply narrows the server query, not only visible rows. The page-specific sections describe the searchable fields. Removing a filter chip clears that filter; Clear all resets the filter selection."
+          "description": "Apply searches the entire list. Each page’s guide shows which fields you can search. On a phone, choose Filter and sort to open the controls. More filters shows any extra fields. With JavaScript disabled, all filters appear above the list. Remove one filter with its chip or choose Clear all to remove them all."
         },
         {
           "label": "Sort and pages",
@@ -132,6 +132,8 @@
     "templates/includes/client_lookup.html",
     "templates/includes/session_warning.html",
     "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "static/css/app.css",
     "static/js/grid.js",
     "static/js/app.js",
     "static/js/form-dialog.js",
@@ -151,6 +153,7 @@
     "core/form_surfaces.py",
     "static/js/sidebar.js",
     "core/preferences.py",
-    "attachments/services.py"
+    "attachments/services.py",
+    "billing/portal.py"
   ]
 }

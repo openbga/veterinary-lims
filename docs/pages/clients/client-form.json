@@ -98,7 +98,7 @@
         },
         {
           "label": "Active",
-          "description": "Edit only. Clear it to stop working with the organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+          "description": "Edit only. Clear it to stop working with the organization. Its records and history stay readable, and its portal accounts keep their own Active setting. While this organization is inactive, its portal accounts cannot list or download invoices or credit notes."
         },
         {
           "label": "Reason for change",
@@ -142,6 +142,7 @@
     "core/forms.py",
     "core/lookups.py",
     "templates/core/record_form.html",
-    "templates/includes/grouped_fields.html"
+    "templates/includes/grouped_fields.html",
+    "billing/portal.py"
   ]
 }

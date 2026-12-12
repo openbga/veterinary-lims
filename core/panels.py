@@ -10,6 +10,8 @@ order).
 
 from importlib import import_module
 
+from django.apps import apps
+
 PANELS = {
     "accessions.accession": (
         ("results.panels.accession_panel", "results/_accession_panel.html"),
@@ -21,7 +23,10 @@ PANELS = {
         ("results.panels.order_panel", "results/_order_panel.html"),
     ),
     # The client portal's home (record: the signed-in portal account).
-    "portal.home": (("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),),
+    "portal.home": (
+        ("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),
+        ("billing.portal.home_panel", "billing/portal/_home_panel.html"),
+    ),
 }
 
 
@@ -29,6 +34,8 @@ def page_panels(page, record, roles):
     """The context of every panel registered for `page`, and `extra_panels`, their templates."""
     context, templates = {}, []
     for path, template in PANELS.get(page, ()):
+        if not apps.is_installed(path.partition(".")[0]):
+            continue
         module, name = path.rsplit(".", 1)
         context.update(getattr(import_module(module), name)(record, roles))
         templates.append(template)

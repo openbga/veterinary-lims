@@ -72,7 +72,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
-| Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
+| Client portal account | Reads its organization's work and released reports within its portal access. Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Submission requests are planned. |
 
 ## Capabilities
 
@@ -113,11 +113,18 @@ A portal account sees the accessions its organization submitted, narrowed to its
 each was submitted from) when its access is narrowed; an accession with no site needs access to the
 whole organization. It sees only released report versions, never results that are not yet
 released. Another organization's accession answers as not found. Each report download is an access
-record. **Planned.** An organization named on
-an accession as a recipient with portal delivery sees that accession too
+record.
+
+A portal account with whole-organization access linked to an active contact there with Billing
+responsibility can download [invoices and credit notes](roadmap.md#invoices-in-the-client-portal)
+issued to its organization as payer. The organization must be active. A single PDF can cover
+several sites. Listed-site access cannot open it. **New invoices** counts all issued copies
+this account has yet to download.
+
+**Planned.** An organization named on an accession as a recipient with portal delivery sees
+that accession too
 ([Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record)).
-Billing contacts see their organization's issued invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)). Portal accounts submit
+Portal accounts submit
 requests that client services receive into accessions
 ([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
 
@@ -332,7 +339,7 @@ It includes no results, animal names, owner names or report attachment
 
 ## Prices and charges
 
-Only Billing staff and administrators see amounts. One published currency applies throughout
+Among staff, only Billing and administrators see amounts. One published currency applies throughout
 the laboratory. A zero price is explicit. A missing price waits for a decision and leaves
 clinical work open. Referral and add-on orders use ordinary pricing. A final report, including
 an amended final, makes each priced line ready once. Later work waits for its own final.
@@ -441,7 +448,7 @@ Each requirement below is built by exactly one roadmap item.
 | 35 | Price lists and charge lines | Price lists and charges on accessions ([built](roadmap.md#built)) |
 | 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) ([built](roadmap.md#built)) |
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
+| 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) ([built](roadmap.md#built)) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | [Machine-readable copy of each report version](roadmap.md#machine-readable-copy-of-each-report-version) |

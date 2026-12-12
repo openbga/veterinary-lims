@@ -22,6 +22,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
@@ -781,6 +785,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 
