@@ -78,6 +78,7 @@ FORM_SURFACES = {
     "billing:add": "lg",
     "billing:resolve": "lg",
     "billing:new-invoice": "lg",
+    "billing:invoice-export": "lg",
     "billing:credit": "lg",
     "reports:amend": "xl",
     "results:enter": "xl",

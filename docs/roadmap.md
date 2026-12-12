@@ -92,6 +92,13 @@ for one bill-to organization over the dates its charges became ready. Issue keep
 (`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
 with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
 
+### Accounting export of issued invoices
+
+Billing staff and administrators can [download the accounting CSV](workflows.md#accounting-export)
+for an inclusive period of laboratory issue dates. It has one row per issued invoice or credit
+note line, with the payer and source references as issued, the currency and the signed amount.
+The download leaves an audit record.
+
 ### Client portal and dashboards
 
 When a practice checks the portal, it can see which submissions are still at the laboratory.
@@ -359,14 +366,6 @@ The lab can set a date for access to end.
 - **Depends on:** Invoices; Dashboards by role, starting with client services.
 - **Leaves out:** balances, ageing and payments, which stay in the laboratory's accounting system;
   revenue by client or test; forecasts.
-
-### Accounting export of issued invoices
-
-- **Delivers:** a CSV of issued invoices and credit notes for a period, one line per charge, for the
-  laboratory's accounting system.
-- **Depends on:** Invoices.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoice_csv.py`.
-- **Leaves out:** formats of particular accounting packages.
 
 ### Invoices in the client portal
 

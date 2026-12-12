@@ -1306,6 +1306,12 @@ Drain old billing writers before first issue. A code rollback leaves the migrati
 Older billing screens can show invoiced work as ready. Restore the current version before
 resuming billing. Reversal is refused while issued documents or their history exist.
 
+The accounting CSV selects by the stored laboratory issue date. The export reads the current
+staff role and the frozen document lines in one PostgreSQL snapshot. It reads neither the PDFs
+nor current payer details. The private attachment carries one access record per included document
+and one period audit event with the dates and document and line counts, including for an empty
+export. The response is sent once its history is recorded. [CSV format](accounting-csv.md)
+
 ## Turnaround
 
 Each order uses the code in its frozen test revision to find the laboratory's numeric target.

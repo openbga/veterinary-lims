@@ -4,8 +4,8 @@
     "billing:invoices"
   ],
   "title": "Invoices",
-  "purpose": "Find an issued invoice or credit note and start a new invoice.",
-  "summary": "Billing staff and administrators can open a numbered document, download its original PDF or start a new invoice for one organization.",
+  "purpose": "Find an issued invoice or credit note, start a new invoice or export an issue period.",
+  "summary": "Billing staff and administrators can open issued documents, download their PDFs, start an invoice or export an issue period.",
   "tasks": [
     {
       "title": "Find a document",
@@ -28,12 +28,21 @@
         "Under [[More filters]], enter the first day in [[Issued from]] and the last in [[Issued through]].",
         "Choose [[Apply]]."
       ]
+    },
+    {
+      "title": "Export an issue period",
+      "steps": [
+        "Choose [[Export accounting CSV]].",
+        "Enter the first and last issue dates, then choose [[Check period]].",
+        "Select [[Download CSV]]."
+      ]
     }
   ],
   "good_to_know": [
     "The date filters use the day of issue. A new invoice uses the days the charges became ready.",
     "Search uses the name and account code on the issued copy. A later rename leaves them unchanged.",
-    "Credit notes have their own numbers and negative totals. They leave the original invoice unchanged."
+    "Credit notes have their own numbers and negative totals. They leave the original invoice unchanged.",
+    "The CSV covers all payers for its selected dates, even when this list is filtered."
   ],
   "sections": [
     {
@@ -42,6 +51,10 @@
         {
           "label": "New invoice",
           "description": "Choose the payer and a readiness period. If the list is empty, start here to check for ready charges."
+        },
+        {
+          "label": "Export accounting CSV",
+          "description": "Choose an inclusive period of laboratory issue dates. Download all invoices and credit notes issued on those days, one row per charge."
         },
         {
           "label": "Search / Type",
@@ -91,6 +104,8 @@
     "billing/invoices.py",
     "billing/templates/billing/invoices.html",
     "core/lists.py",
-    "core/grids.py"
+    "core/grids.py",
+    "billing/invoice_csv.py",
+    "billing/invoice_csv_views.py"
   ]
 }

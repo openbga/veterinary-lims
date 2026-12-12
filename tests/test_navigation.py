@@ -79,6 +79,7 @@ NON_PAGE_ROUTES = {
     # Reports: a released version's PDF
     "reports:version-pdf",
     "billing:invoice-pdf",
+    "billing:invoice-csv",
     "portal_reports:pdf",
 }
 

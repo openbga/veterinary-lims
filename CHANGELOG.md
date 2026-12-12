@@ -22,6 +22,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
