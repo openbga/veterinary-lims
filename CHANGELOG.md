@@ -104,7 +104,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
 
-  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person.
+  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person. On a phone, the order links in the call log have larger tap targets.
 
   <details><summary>Technical notes</summary>
 

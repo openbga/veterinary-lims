@@ -40,7 +40,7 @@
       "items": [
         {
           "label": "Accession",
-          "description": "The number returns to the accession. A cancelled accession keeps its log for reading only."
+          "description": "Select the accession number in the breadcrumb above Call log to return to the accession. A cancelled accession keeps its log for reading only."
         },
         {
           "label": "Critical results without a call",

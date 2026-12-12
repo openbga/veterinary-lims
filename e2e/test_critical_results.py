@@ -5,9 +5,10 @@ import re
 import pytest
 from conftest import View
 from helpers import field, pick, sign_in
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 from test_calculated_results import help_for
 from test_catalog import no_sideways_scroll, submit
+from test_phone_layout import PHONES, check
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -46,7 +47,19 @@ def assert_card_text(page, view, selector):
     page.set_viewport_size(view.viewport)
 
 
+def assert_order_link_target(page: Page, view: View, link: Locator):
+    expect(link).to_be_visible()
+    if view.phone:
+        for phone in PHONES:
+            page.set_viewport_size(phone)
+            box = link.bounding_box()
+            assert box is not None and box["height"] >= 44 and box["width"] >= 44, (phone, box)
+        page.set_viewport_size(view.viewport)
+
+
 def test_technologist_records_and_corrects_a_call(page: Page, demo, view: View):
+    from django.urls import reverse
+
     from results.models import ResultCall
 
     sign_in(page, "demo_technologist", demo.password)
@@ -63,6 +76,8 @@ def test_technologist_records_and_corrects_a_call(page: Page, demo, view: View):
     expect(page.get_by_role("heading", level=1, name="Call log")).to_be_visible()
     help_for(page, page.locator(".vr-topbar"), "Check which results were given")
     expect(page.get_by_text("No calls recorded", exact=True)).to_be_visible()
+    pending = page.get_by_role("region", name=QUEUE)
+    assert_order_link_target(page, view, pending.get_by_role("link", name=re.compile(r"\bWBC\b")))
     page.get_by_role("link", name="Record call", exact=True).first.click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
@@ -84,6 +99,8 @@ def test_technologist_records_and_corrects_a_call(page: Page, demo, view: View):
     expect(page.locator("main")).to_contain_text("Example Morgan West")
     expect(page.locator("main")).to_contain_text("No critical results are waiting")
     no_sideways_scroll(page, view)
+    history = page.get_by_role("region", name=re.compile("History"))
+    assert_order_link_target(page, view, history.get_by_role("link", name=re.compile(r"\bWBC\b")))
     page.get_by_role("link", name=re.compile("Correct call")).click()
     expect(dialog).to_be_visible()
     expect(spoken).to_be_checked()
@@ -91,7 +108,6 @@ def test_technologist_records_and_corrects_a_call(page: Page, demo, view: View):
     help_for(page, dialog, "Correct the recorded conversation")
     field(dialog, "Reason for correction").fill("Corrected the read-back entry.")
     submit(page, "Save correction")
-    history = page.get_by_role("region", name=re.compile("History"))
     expect(history).to_contain_text("Read back yes")
     expect(history).to_contain_text("Read back no")
     expect(history).to_contain_text("Superseded")
@@ -101,6 +117,13 @@ def test_technologist_records_and_corrects_a_call(page: Page, demo, view: View):
     original, correction = ResultCall.objects.filter(recipient="Example Morgan West")
     assert correction.replaces_id == original.pk
     assert original.lines.get().revision_id == correction.lines.get().revision_id
+    breadcrumb = page.get_by_role("navigation", name="Breadcrumb")
+    accession_link = breadcrumb.get_by_role("link", name=original.accession.number, exact=True)
+    breadcrumb.get_by_role("link", name="Accessions", exact=True).focus()
+    page.keyboard.press("Tab")
+    expect(accession_link).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(re.compile(reverse("accessions:detail", args=[original.accession_id])))
     page.goto("/results/critical/")
     expect(page.get_by_text("No critical results waiting for a call", exact=True)).to_be_visible()
     assert page.console_errors == []
@@ -150,4 +173,11 @@ def test_direct_call_pages_keep_the_caller_and_accession_visible(page: Page, dem
             expect(intro).to_have_text(expected)
             expect(field(dialog, "Spoke to")).to_be_visible()
             no_sideways_scroll(page, view)
+        if view.phone:
+            problems = []
+            for phone in PHONES:
+                page.set_viewport_size(phone)
+                check(page, f"{title} at {phone['width']}px", problems)
+            assert not problems, "\n".join(problems)
+            page.set_viewport_size(view.viewport)
     assert page.console_errors == []
