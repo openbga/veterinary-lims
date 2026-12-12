@@ -136,6 +136,8 @@ def counts_after_reviews(before, historical):
     added = {
         "results_ordercompletion": orders.objects.filter(status="complete").count(),
         "results_review": 0,
+        "results_callline": 0,
+        "results_resultcall": 0,
         "reports_reportversion": 0,
         "reports_reportedorder": 0,
         "reports_reportnoticeroute": 0,
