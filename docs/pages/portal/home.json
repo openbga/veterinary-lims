@@ -41,7 +41,7 @@
   "good_to_know": [
     "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
     "You see only your own organization: its whole work, or the work sent from the sites your account may see.",
-    "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
+    "The laboratory keeps your organization, sites and contacts. You can change your own report emails in [[Preferences]].",
     "With no access set, or after its last day, no work is counted, and you see no sites and only contacts for the whole organization.",
     "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
   ],
@@ -64,6 +64,15 @@
         {
           "label": "No access",
           "description": "Without an access in force, neither count is shown: the panel says the laboratory has not given this account access to any work."
+        }
+      ]
+    },
+    {
+      "title": "Report emails",
+      "items": [
+        {
+          "label": "Preferences",
+          "description": "Choose whether to get an email when a preliminary or final report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
         }
       ]
     },
@@ -178,6 +187,9 @@
     "templates/layouts/portal.html",
     "reports/portal.py",
     "reports/portal_panels.py",
-    "reports/templates/reports/portal/_home_panel.html"
+    "reports/templates/reports/portal/_home_panel.html",
+    "reports/notice_views.py",
+    "reports/notices.py",
+    "reports/portal_urls.py"
   ]
 }

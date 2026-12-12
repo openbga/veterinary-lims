@@ -168,3 +168,54 @@ class ReportedOrder(models.Model):
 
     def __str__(self):
         return f"{self.version_id}/{self.order_id}"
+
+
+class ReportNoticePreference(models.Model):
+    """A portal account's own email choice, independent of its access or contact record.
+
+    Until the first change there is no row. The default also serves as the form's original
+    state at revision zero.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        primary_key=True,
+        on_delete=models.PROTECT,
+        related_name="report_notice_preference",
+    )
+    enabled = models.BooleanField(default=True)
+    revision = models.PositiveIntegerField(default=0)
+
+
+class ReportNoticeRoute(models.Model):
+    """One original way to reach the address of a version's notice.
+
+    An account and a contact can share an address. Each remains an independent route, held by
+    id and checked again before sending. The keyed digest binds the route to its address at
+    release without keeping another copy of the address.
+    """
+
+    notice = models.ForeignKey("jobs.Notice", on_delete=models.PROTECT, related_name="+")
+    version = models.ForeignKey(ReportVersion, on_delete=models.PROTECT, related_name="+")
+    account = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    contact = models.ForeignKey(
+        "clients.ClientContact", null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    address_digest = models.CharField(max_length=64, editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(account__isnull=False, contact__isnull=True)
+                | Q(account__isnull=True, contact__isnull=False),
+                name="reportnotice_one_route",
+            ),
+            models.UniqueConstraint(
+                fields=["version", "account"], name="reportnotice_account_once"
+            ),
+            models.UniqueConstraint(
+                fields=["version", "contact"], name="reportnotice_contact_once"
+            ),
+        ]
