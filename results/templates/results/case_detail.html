@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if not active %}{% status label="Cancelled" tone="neutral" plain=True %}{% elif page.signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</li>
+  <li>{{ order.specimen.subject.animal_label }}</li>
+  <li>{{ order.specimen.subject.species.common_name }}</li>
+  <li>{{ order.test_code }}</li>
+  <li>{{ order.accession.get_status_display }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if enters %}<a class="btn btn-outline-secondary" href="{% url 'results:case-disposition' order.pk %}">Record disposition</a>{% endif %}
+  {% if enters and not page.locked %}<a class="btn btn-outline-secondary" href="{% url 'results:case-summary' order.pk %}">Record summary</a>{% endif %}
+  {% if signer and not blocked %}
+    <a class="btn btn-primary" href="{% url 'results:case-sign' order.pk %}">Sign case summary</a>
+  {% elif reviews %}
+    <a class="btn btn-primary" href="{% url 'results:review' order.pk %}">Review results</a>
+  {% elif enters and order.status == "in_progress" %}
+    <a class="btn btn-primary" href="{% url 'results:complete' order.pk %}">Mark complete</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% page_toc items=toc %}
+{% if not active %}{% notice tone="neutral" label="Cancelled" %}This case is closed to changes.{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Gross findings" heading_id="findings-heading" %}
+    <p class="vr-wrap">{{ gross.value_text|linebreaksbr }}{% if gross.is_demo %} (demonstration value){% endif %}</p>
+    <dl class="vr-facts">
+      {% fact label="First recorded" %}<time datetime="{{ page.case.first_recorded_at|date:'c' }}">{{ page.case.first_recorded_at|date:"Y-m-d H:i T" }}</time> by {{ page.case.first_finding.changed_by.get_full_name|default:page.case.first_finding.changed_by.username }}{% endfact %}
+      {% fact label="Order" %}<a href="{% url 'results:order' order.pk %}">Results and history</a>{% endfact %}
+      {% fact label="Accession" %}<a href="{% url 'accessions:detail' order.accession_id %}#reports-heading">{{ order.accession.number }}</a>{% endfact %}
+      {% if releaser %}{% fact label="Report" %}<a href="{% url 'reports:release' order.accession_id %}">Release report</a>{% endfact %}{% endif %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% include "results/_assignment.html" %}
+  {% panel title="Case summary" heading_id="summary-heading" class="mb-3" %}
+    {% if page.summary %}
+      <p class="vr-wrap">{{ page.summary.text|linebreaksbr }}</p>
+      {% if page.signed %}
+        {% with signature=page.approval.sign_off %}
+          <p>Signed by {{ signature.signer_name }} ({{ signature.signer_roles }}) on <time datetime="{{ signature.signed_at|date:'c' }}">{{ signature.signed_at|date:"Y-m-d H:i T" }}</time>.</p>
+        {% endwith %}
+      {% else %}
+        <p class="vr-muted">The summary stays off the report until an independent pathologist signs it with the current section results.</p>
+        {% if signer and blocked %}<button type="button" class="btn btn-outline-secondary" disabled>Sign case summary</button><p>{{ blocked }}</p>{% endif %}
+      {% endif %}
+      {% if page.locked and enters %}<p class="vr-muted">A supervisor must select the released summary in an amendment before you can change its wording.</p>{% endif %}
+    {% else %}<p class="vr-muted">No summary recorded. A report with signed gross findings stays preliminary until the summary is signed.</p>{% endif %}
+  {% endpanel %}
+  {% panel title="Body disposition" heading_id="disposition-heading" class="mb-3" %}
+    {% if page.disposition %}<p>{{ page.disposition.get_disposition_display }} · <time datetime="{{ page.disposition.date|date:'Y-m-d' }}">{{ page.disposition.date|date:"Y-m-d" }}</time></p>{% else %}<p>No disposition recorded.</p>{% endif %}
+    <p class="vr-muted small">Staff only. This record does not affect release.</p>
+  {% endpanel %}
+  {% include "results/_case_sections.html" with page=page only %}
+  {% if page.specimens %}
+    {% panel title="Derived specimens" heading_id="case-specimens" class="mb-3" %}
+      <ul>{% for specimen in page.specimens %}<li><a href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a> · {{ specimen.specimen_type.name }}</li>{% endfor %}</ul>
+    {% endpanel %}
+  {% endif %}
+  {% history_panel events=history heading_id="case-history" empty_title="No other entries yet" empty_body="Changes to the assignment, disposition, summary and signatures appear here. Results and history keeps the gross findings." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail changes=None by=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=order.specimen.code %}{% endblock %}

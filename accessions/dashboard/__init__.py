@@ -31,8 +31,7 @@ from ..views import ACCESSION_LIST
 from .outcomes import outcome_links, receipt_outcomes
 from .sections import led_section_rows, section_rows
 
-# The bench: technologists, and pathologists until the Pathologist dashboard is built.
-BENCH = ("technologist", "pathologist")
+BENCH = ("technologist",)
 
 NOT_CANCELLED = {"cancelled": "no"}
 

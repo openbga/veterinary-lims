@@ -4,8 +4,8 @@
     "accessions:detail"
   ],
   "title": "Accession",
-  "purpose": "See one received submission: who sent it and for whom, how it was received, its animals as they were on receipt, its specimens and their receipt decisions, the history the submitter gave, and every correction.",
-  "summary": "One received submission with its number, who sent it, its animals as they were on receipt, its specimens and their decisions, the submitter's history and every later change with its reason.",
+  "purpose": "See a submission, its animals and specimens, the orders and results on it, its released reports and the history of corrections.",
+  "summary": "Check one submission and follow each specimen, order and result through review and release. See earlier reports and any open amendment in the Reports panel.",
   "tasks": [
     {
       "title": "Check what was received",
@@ -27,7 +27,8 @@
       "title": "Correct the details",
       "steps": [
         "Select [[Correct details]].",
-        "Change what was entered wrongly, write the reason and select [[Save corrections]]."
+        "Change what was entered wrongly, write the reason and select [[Save corrections]].",
+        "For a released report, a supervisor can select [[Open amendment]] under [[Reports]] to correct published details or reopen selected results."
       ]
     },
     {
@@ -48,7 +49,7 @@
   "good_to_know": [
     "Every staff role reads this page. Client services staff, Supervisors and Administrators see [[Correct details]] until it is cancelled, and [[Cancel accession]] until a report is released.",
     "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
-    "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
+    "A report amendment can correct the animal details kept on this accession. It leaves the animal’s own record and other accessions unchanged.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
   ],
@@ -66,7 +67,7 @@
         },
         {
           "label": "Cancel accession",
-          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled and no report version of it is released (its status is then Preliminary or Final)."
+          "description": "Opens the cancellation form. Available to the same roles before cancellation or the first report release."
         },
         {
           "label": "Cancelled notice",
@@ -83,7 +84,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress once one of its orders has results, or Cancelled once it has been cancelled. Ordering and cancelling tests leave it Received."
+          "description": "Received, In progress after entry begins, or Cancelled. A released report can make the accession Preliminary, Final or Amended. An amended preliminary report still leaves work pending."
         },
         {
           "label": "Priority",
@@ -123,7 +124,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "The submitter's own number for the submission, as written, or Not given."
+          "description": "The submitter's own number for the submission, as written, or Not given. Report emails include this reference. Keep personal and clinical details out of it."
         },
         {
           "label": "Collection date",
@@ -152,15 +153,15 @@
         },
         {
           "label": "Animal",
-          "description": "The animal's number, linked to its page, with its name when it has one."
+          "description": "The animal's number, linked to its page, with its name when it has one. A name corrected on this accession can differ from the name on the animal’s own record."
         },
         {
           "label": "Species, Breed, Sex",
-          "description": "Copied when the accession was received. A breed written by the submitter shows with (as written); a dash means none."
+          "description": "Copied on receipt and corrected only through a report amendment. A breed written by the submitter shows with (as written). A dash means none."
         },
         {
           "label": "Age at collection",
-          "description": "The age on the collection date, worked out from the animal's date of birth or estimate as copied on receipt; an estimated age says so. Not recorded when the animal had neither, or when the collection date comes before it. A corrected collection date works the age again from that copy."
+          "description": "Age on the collection date, based on the birth date or estimate held on this accession. A corrected date or age updates this figure. An estimate is marked as such. Missing information reads Not recorded."
         },
         {
           "label": "Identifiers",
@@ -272,6 +273,14 @@
         {
           "label": "Enter results",
           "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Call log",
+          "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
         }
       ]
     },
@@ -280,7 +289,7 @@
       "items": [
         {
           "label": "Reports panel",
-          "description": "The accession's released report versions, the current one first, each with its number (the accession number, R and the version's number), preliminary or final, when and by whom it was released as the version records it, and whether it is current or replaced and by which version. Every staff role sees it."
+          "description": "All staff can see the released versions, current first, with the number, kind, release time and releaser. An amended version names the report it corrects. Replaced versions lead to their replacements."
         },
         {
           "label": "Report number",
@@ -292,7 +301,19 @@
         },
         {
           "label": "Release report",
-          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule)."
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site."
+        },
+        {
+          "label": "Open amendment",
+          "description": "A supervisor or administrator can correct reported details and select results from the latest release. The reason appears in the amended report. Only one amendment can be open."
+        },
+        {
+          "label": "Amendment open",
+          "description": "Shows who opened it, when and why, the earlier report and any selected orders with their status. Follow these links for corrections. Every selected order needs completion and a fresh independent review before release."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -345,6 +366,14 @@
     "results/panels.py",
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
-    "reports/templates/reports/_accession_panel.html"
+    "reports/templates/reports/_accession_panel.html",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
+    "reports/notices.py",
+    "reports/amendments.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

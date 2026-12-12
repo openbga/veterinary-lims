@@ -1,0 +1,12 @@
+{% load ui %}
+{% if entry.snippets %}
+<div data-narrative-snippets hidden>
+  <div class="row g-2">
+    <div class="col-12 col-md-6">{% field field=entry.snippets.snippet %}</div>
+    <div class="col-12 col-md-6">{% field field=entry.snippets.section %}</div>
+  </div>
+  <button type="button" class="btn btn-outline-secondary" data-insert-snippet>Insert snippet</button>
+  <div class="vr-muted small" role="status" data-snippet-message></div>
+</div>
+{% endif %}
+{% for section in entry.narrative %}{% field field=section %}{% endfor %}

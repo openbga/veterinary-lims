@@ -53,6 +53,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accounts.acting import holding
 from jobs.locks import share_lock
 
+from . import order_images, signout
 from .models import OrderComment
 from .permissions import require_reviewer
 from .review_models import Decision, Review
@@ -181,8 +182,9 @@ def claim_changes(order, comment, shown):
     return changed
 
 
-@transaction.atomic
-def review_order(*, actor, order_id, expected_revision, shown, decision, reason=""):
+def review_order(
+    *, actor, order_id, expected_revision, shown, decision, reason="", signing_request=None
+):
     """Accept the results of a complete order (`decision` "accepted"), which makes it reviewed and
     locks them, or return it to the entrant ("returned") with `reason`, which puts it back in
     progress. Refused, with nothing saved, when the actor may not review, entered or changed a
@@ -195,12 +197,19 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
     decision = _decision(decision)
     errors = {}  # every error is gathered and said together
     reason = _optional_text(reason, "reason", errors)
-    with holding(actor) as current:
+    accepted = decision == Decision.ACCEPTED
+    checked = None
+    if accepted and signing_request is not None:
+        checked = signout.confirm(actor, order_id, signing_request)
+    with transaction.atomic(), holding(actor) as current:
         current = _held(current)
         _require_read_committed()
+        if checked is not None:
+            signout.hold_signer(current)
         order = _locked_order(order_id, errors=errors)  # steps 2 to 4
         found = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True)
         share_lock(OrderComment, list(found))  # step 5
+        order_images.lock_files(order)
         comment = OrderComment.objects.filter(order_id=order.pk).first()
         if NON_FIELD_ERRORS in errors and REVIEWED in errors[NON_FIELD_ERRORS]:
             errors[NON_FIELD_ERRORS] = [
@@ -222,7 +231,15 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
         if errors:
             raise ValidationError(errors)
 
-        now = timezone.now()
+        pathology = signout.required(order)
+        signature = None
+        if pathology and accepted:
+            signature = signout.approve(
+                current=current, order=order, comment=comment, checked=checked
+            )
+        elif checked is not None:
+            raise ValidationError(signout.STALE)
+        now = signature.signed_at if signature else timezone.now()
         last = order.reviews.order_by("-number").values_list("number", flat=True).first()
         review = Review.objects.create(
             order=order,
@@ -230,10 +247,11 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
             decision=decision,
             reason=reason,
             order_revision=order.revision,
+            image_manifest=order_images.manifest(order.pk) or None,
             reviewed_at=now,
             reviewed_by=current,
+            sign_off=signature,
         )
-        accepted = decision == Decision.ACCEPTED
         _move_status(
             order,
             OrderStatus.REVIEWED if accepted else OrderStatus.IN_PROGRESS,
@@ -243,7 +261,11 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
                 f"{order.test_code} on {order.specimen.code} "
                 f"{'reviewed' if accepted else 'returned to the entrant'}"
             ),
-            reason=reason,
-            more={"review": review.number, "reviewed_at": now.isoformat()},
+            reason="" if pathology else reason,
+            more={
+                "review": review.number,
+                "reviewed_at": now.isoformat(),
+                **({"sign_off": signature.pk} if signature else {}),
+            },
         )
         return Reviewed(order, review)

@@ -1,7 +1,7 @@
 """The Technologist dashboard (bench): one row per section with open orders, counted as its
 worklist counts them, with the STAT, overdue and due-today parts each opening its own list, STAT
 rows first then the oldest; sections with none folded into one line; then Specimens not decided
-yet. A Pathologist sees the same. The rows take the place of the Turnaround by section panel."""
+yet. The rows take the place of the Turnaround by section panel."""
 
 from datetime import UTC, datetime
 
@@ -110,19 +110,28 @@ def test_cancelled_accessions_and_retired_sections(client, make_user, cs, bench,
     assert shown["folded"]["count"] == 2
 
 
-def test_a_pathologist_sees_the_bench_and_the_panel_has_moved(client, make_user, bench):
-    for role in ("technologist", "pathologist"):
+def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_user, bench):
+    expected = {
+        "technologist": [
+            "accessions.sections",
+            "accessions.undecided",
+            "results.returned_to_you",
+            "results.critical_without_call",
+        ],
+        "pathologist": [
+            "results.your_cases",
+            "results.unassigned_cases",
+            "results.returned_to_you",
+            "results.cases_waiting_on_sections",
+            "results.critical_without_call",
+        ],
+    }
+    for role in expected:
         client.force_login(make_user(f"bench-{role}-page", role))
         response = client.get(reverse("dashboard"))
         assert response.context["dashboard"].key == role
         keys = [f["key"] for f in response.context["figures"]]
-        # Ruled (rule 26: independent review): that item declares Returned to you for the two
-        # bench roles; Waiting for your review needs the capability, which these accounts lack.
-        assert keys == [
-            "accessions.sections",
-            "accessions.undecided",
-            "results.returned_to_you",
-        ], role
+        assert keys == expected[role]
         assert response.context["turnaround"] is None
         assert response.context["recent_clients"] is None
         html = response.content.decode()

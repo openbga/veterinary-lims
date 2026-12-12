@@ -65,6 +65,7 @@ from .orders import (
     refuse_changing_what_was_reviewed,
     reviewed_facts,
 )
+from .receipt_checks import RECEIPT_CHECKS
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -468,7 +469,7 @@ def _check_collection(specimen, accession, subject):
     elif day > laboratory_date(accession.received_at):
         errors["collected_on"] = COLLECTED_AFTER_RECEIPT
     elif subject.birth_date is not None and day < subject.birth_date:
-        label = subject.animal.name or subject.animal.number
+        label = subject.animal_name or subject.animal.number
         errors["collected_on"] = BORN_AFTER.format(animal=label, born=subject.birth_date)
     if errors:
         raise ValidationError(errors)
@@ -779,6 +780,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
             }
         )
     if received > laboratory_date(before.received_at):
+        for check in RECEIPT_CHECKS.values():
+            check(accession, before)
         earlier = (
             Specimen.objects.filter(accession=accession, made_on__lt=received)
             .order_by("made_on", "pk")

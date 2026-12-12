@@ -1,0 +1,56 @@
+{
+  "id": "results-case-assign",
+  "routes": [
+    "results:case-assign"
+  ],
+  "title": "Assign pathologist",
+  "purpose": "Assign, reassign or clear responsibility for an open pathology order.",
+  "summary": "Supervisors assign an open narrative or necropsy order to an active pathologist.",
+  "tasks": [
+    {
+      "title": "Assign a case",
+      "steps": [
+        "Check the accession, order and specimen.",
+        "Select an active [[Pathologist]], then choose [[Assign pathologist]]."
+      ]
+    },
+    {
+      "title": "Change an assignment",
+      "steps": [
+        "Choose another pathologist or select [[Clear assignment]].",
+        "Enter the [[Reason for change]] and save."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The order keeps the person who assigned it, the assignee and the time. Earlier assignments stay in History.",
+    "If the case was signed out or the assignment changed, return to the record to check the current details.",
+    "A pathologist who is no longer eligible stays in the history. Assign the case to another account to transfer responsibility.",
+    "If your session expires while you type a reason, sign in again to recover it and any eligible choice. Review both before saving."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Pathologist",
+          "description": "Select an active account with the Pathologist role."
+        },
+        {
+          "label": "Clear assignment",
+          "description": "Available on assigned cases. Select this box to return the case to the unassigned list."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required after the first assignment. Leave personal details out of the reason."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/pathology_views.py",
+    "results/pathology_forms.py",
+    "results/pathology_assignments.py",
+    "results/templates/results/pathology_assignment_form.html"
+  ]
+}

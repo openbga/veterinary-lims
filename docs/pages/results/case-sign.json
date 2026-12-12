@@ -1,0 +1,79 @@
+{
+  "id": "results-case-sign",
+  "routes": [
+    "results:case-sign"
+  ],
+  "title": "Sign case summary",
+  "purpose": "Independently approve the wording together with the current section results.",
+  "summary": "Read the summary, findings and approved section results together. Your signature covers the wording and the specific reviews shown. A releaser chooses when to issue a report.",
+  "tasks": [
+    {
+      "title": "Sign the current summary",
+      "steps": [
+        "Read [[Case summary]]. Check each order in [[Section results]].",
+        "Enter [[Your password]] again.",
+        "Select [[Sign case summary]]. Check the signer and time on the case."
+      ]
+    },
+    {
+      "title": "Leave without signing",
+      "steps": [
+        "Choose [[Cancel]] if the text or results need attention.",
+        "Check the case and the order histories before trying again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Ask another pathologist to sign if you entered or changed a result, image or summary covered here.",
+    "A new order or changed review can require another signature.",
+    "A password is never restored. After a session ends, check the current wording and results again."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Case summary",
+          "description": "The full wording that will appear on the report with the signer and time."
+        },
+        {
+          "label": "Section results",
+          "description": "The approved findings and results on linked orders in other sections. Open an order for its full history and images."
+        },
+        {
+          "label": "Your password",
+          "description": "Required each time. After too many attempts, wait before trying again."
+        },
+        {
+          "label": "Sign case summary",
+          "description": "Signs the summary and its reviews together. Each case on the accession needs its own signed summary before a final report."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave the form without saving."
+        }
+      ]
+    },
+    {
+      "title": "Access and changes",
+      "paragraphs": [
+        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/case_views.py",
+    "results/case_forms.py",
+    "results/case_models.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/permissions.py",
+    "results/signout.py",
+    "results/templates/results/case_form.html",
+    "results/templates/results/_case_sections.html",
+    "reports/case_records.py",
+    "reports/tests/test_necropsy_cases.py"
+  ]
+}

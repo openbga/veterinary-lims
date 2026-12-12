@@ -5,7 +5,10 @@ were typed with. An interval whose limits are demonstration values says so where
 """
 
 from animals.vocabulary import describe_days
+from catalog.calculations import describe, inputs
+from catalog.intervals import critical_label as thresholds_label
 
+from . import findings
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
@@ -15,6 +18,67 @@ FLAG_DEMO_MARK = "demonstration limits"
 
 def number_text(value):
     return "" if value is None else format(value, "f")
+
+
+def _formula(formula, codes, decimals):
+    places = "decimal place" if decimals == 1 else "decimal places"
+    return f"{describe(formula, codes)} · {decimals} {places}"
+
+
+def _input_label(row):
+    if row["not_done"]:
+        value = f"Not done ({row['not_done']})"
+    else:
+        value = f"{row['value']} {row['unit']}".strip()
+    if row["is_demo"]:
+        value += f" ({VALUE_DEMO_MARK})"
+    return f"{row['code']} = {value} (revision {row['revision']})"
+
+
+def working(copy):
+    """Working from this revision alone, including the original scale of each input."""
+    codes = {row["component"]: row["code"] for row in copy["inputs"]}
+    formula = _formula(copy["formula"], codes, copy["decimals"])
+    return " · ".join([formula, *(_input_label(row) for row in copy["inputs"])])
+
+
+def _pending_calculation(line, lines):
+    """Show available inputs and name missing ones while a calculation is pending."""
+    pair = inputs(line.calculation)
+    codes = {pk: lines[pk].component.code for pk in pair}
+    parts = [_formula(line.calculation, codes, line.decimals)]
+    for pk in pair:
+        result = lines[pk].result
+        if result is None:
+            parts.append(f"Waiting for {codes[pk]}")
+        else:
+            parts.append(f"{codes[pk]} = {value_label(result)} (revision {result.revision})")
+    return " · ".join(parts)
+
+
+def value_row(line, by_id):
+    """The same value, interpretation and working on all staff order pages."""
+    result = line.result
+    explanation = ""
+    if line.component.calculation:
+        explanation = (
+            working(result.calculation) if result else _pending_calculation(line.component, by_id)
+        )
+    return {
+        "line": line.component,
+        "value": value_label(result),
+        "narrative": result.narrative if result else None,
+        "is_demo": bool(result and result.is_demo),
+        "flag": flag_label(result),
+        "critical": critical_label(result),
+        "critical_limits": critical_limits(result),
+        "limits": limits_label(result),
+        "note": "" if result and result.findings else judgement_note(result),
+        "working": explanation,
+        "findings": [findings.describe(item) for item in result.findings]
+        if result and result.findings
+        else [],
+    }
 
 
 def value_label(values):
@@ -60,11 +124,31 @@ def flag_label(values):
     return f"{text} ({FLAG_DEMO_MARK})" if values.interval_is_demo else text
 
 
+def critical_label(values):
+    if values is None or not values.critical_flag:
+        return ""
+    label = f"Critical {values.critical_flag}"
+    return f"{label} ({FLAG_DEMO_MARK})" if values.interval_is_demo else label
+
+
+def critical_limits(values):
+    if values is None:
+        return ""
+    label = thresholds_label(values.critical_low, values.critical_high, values.interval_unit_symbol)
+    return f"{label} ({DEMO_MARK})" if label and values.interval_is_demo else label
+
+
 def judgement_note(values):
     """What a number's comparison says beyond its flag: that no interval matched, or that the one
     found is in another unit and was not compared. "" otherwise."""
     if values is None:
         return ""
+    if values.findings:
+        return "\n".join(findings.describe(item) for item in values.findings)
+    if values.titre_interpretation:
+        label = values.get_titre_interpretation_display()
+        mark = " (demonstration settings)" if values.titre_is_demo else ""
+        return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
         return "No reference interval matches this animal."
     if values.judgement == Judgement.OTHER_UNIT:

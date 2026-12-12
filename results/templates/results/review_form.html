@@ -19,13 +19,14 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
   <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block content %}
+{% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% with last=earlier|last %}{% if last and last.decision == "returned" %}
 {% notice tone="neutral" label="Returned before" %}Returned to the entrant by {{ last.reviewed_by.get_full_name|default:last.reviewed_by.username }} on <time datetime="{{ last.reviewed_at|date:'c' }}">{{ last.reviewed_at|date:"Y-m-d H:i" }}</time>: {{ last.reason }}{% endnotice %}
 {% endif %}{% endwith %}
 <section class="vr-form-section mb-3" aria-labelledby="review-subject-heading">
   <h2 class="h6" id="review-subject-heading">Animal and specimen</h2>
   <dl class="vr-facts mb-0">
-    {% fact label="Animal" %}{% if subject.animal %}{{ subject.animal.label }}{% else %}—{% endif %}{% endfact %}
+    {% fact label="Animal" %}{% if subject.animal %}{{ subject.animal_label }}{% else %}—{% endif %}{% endfact %}
     {% fact label="Species" value=subject.species.common_name %}
     {% fact label="Sex" value=subject.get_sex_display %}
     {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
@@ -38,14 +39,15 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 </section>
 <section class="vr-form-section mb-3" aria-labelledby="review-results-heading">
   <h2 class="h6" id="review-results-heading">Results to review</h2>
-  <p class="vr-muted small">Each number was judged when it was saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval.</p>
+  {% if has_numeric %}<p class="vr-muted small">Each number was judged when it was saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval.</p>{% endif %}
+  {% if titre_hint %}<p class="vr-muted small">{{ titre_hint }}</p>{% endif %}
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="review-results-heading">
     <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Judged at</th></tr></thead>
     <tbody>
       {% for row in rows %}
       <tr>
         <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
-        <td>{% include "results/_value.html" %}{% if row.result.is_demo %}<div class="vr-muted small">Demonstration value</div>{% endif %}</td>
+        <td class="vr-wrap"><div>{% include "results/_value.html" %}{% if row.result.is_demo %}<div class="vr-muted small">Demonstration value</div>{% endif %}</div></td>
         <td>{% firstof row.age "—" %}</td>
       </tr>
       {% endfor %}
@@ -56,15 +58,27 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
   <h2 class="h6" id="review-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-0" id="review-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0" id="review-comment">No comment on this order.</p>{% endif %}
 </section>
+{% if pictures %}
+<section class="vr-form-section mb-3" aria-labelledby="review-images-heading">
+  <h2 class="h6" id="review-images-heading">Images for the report</h2>
+  <p>Check each picture and caption for accuracy and private details before approving.</p>
+  <div class="row g-3">
+    {% for picture in pictures %}
+      <div class="col-md-6">{% include "results/_order_picture.html" with picture=picture only %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% history_panel events=history title="History of the results" heading_id="review-history-heading" empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id %}
   <fieldset class="vr-form-section">
-    <legend>Review</legend>
-    <p class="vr-muted">Accept the results when the values, flags, intervals and comment are right. Return them when something must be checked or corrected: the entrant changes what is needed and marks the order complete again.</p>
+    <legend>{% if pathology %}Pathologist sign-out{% else %}Review{% endif %}</legend>
+    {% if not pathology %}<p class="vr-muted">Accept the results when the values, flags, intervals and comment are right. Return them when something must be checked or corrected: the entrant changes what is needed and marks the order complete again.</p>{% endif %}
     {{ form.decision.as_field_group }}
     {{ form.reason.as_field_group }}
+    {% if pathology %}{% include "results/_signout.html" %}{% endif %}
   </fieldset>
   {{ form.expected_revision }}{{ form.shown }}
 {% endform_page %}

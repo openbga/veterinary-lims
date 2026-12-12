@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{{ order.specimen.display_code }} · {{ order.specimen.subject.animal_label }} · {{ order.test_name }}</p>{% endblock %}
+{% block content %}
+{% if action == "sign" %}
+  {% panel title="Case summary" heading_id="summary-heading" class="mb-3" %}
+    <p class="vr-wrap">{{ page.summary.text|linebreaksbr }}</p>
+    <p>Signing approves this summary with the section results below. Any change to those approvals requires a new signature.</p>
+  {% endpanel %}
+  {% include "results/_case_sections.html" with page=page only %}
+{% elif action == "open" %}
+  {% notice tone="info" label="Gross findings" %}This records the first result on an order with one text component on a received specimen with code BODY. The case stays with the order.{% endnotice %}
+{% elif action == "summary" and page.summary %}
+  {% notice tone="neutral" label="Current summary" %}{{ page.summary.text|linebreaksbr }}{% endnotice %}
+{% elif action == "disposition" and page.disposition %}
+  {% notice tone="neutral" label="Current disposition" %}{{ page.disposition.get_disposition_display }} · {{ page.disposition.date|date:"Y-m-d" }}{% endnotice %}
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked %}{% endform_page %}
+{% endblock %}

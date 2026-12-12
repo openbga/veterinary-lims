@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}
+  {% if can_manage %}<a class="btn btn-outline-secondary" href="{% url 'results:preliminary-deadline' %}">Preliminary report deadline</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% grid_toolbar label="Filter pathology cases" grid="results.pathology_cases" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filters to see matching cases." no_results_title="No cases match these filters" empty_title="No open pathology cases" empty_body="Open narrative and necropsy orders appear here." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="results.pathology_cases" data-vr-grid-version="1" aria-label="Pathology cases">
+      <thead><tr>
+        {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+        {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+        <th scope="col" data-vr-col="pathologist" data-vr-col-label="Assigned pathologist">Assigned pathologist</th>
+        <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        {% sort_header label="Due date" asc="due" desc="-due" col="due" %}
+        {% sort_header label="Received" asc="received" desc="-received" col="received" priority="low" %}
+        <th scope="col" data-vr-col="other_orders" data-vr-col-label="Other-section orders" data-vr-col-priority="low">Other-section orders</th>
+        <th scope="col" data-vr-col="first_recorded" data-vr-col-label="First gross findings" data-vr-col-priority="low">First gross findings</th>
+      </tr></thead>
+      <tbody>
+        {% for order in page_obj %}
+        {% with urgency=order.due_day|urgency:today %}
+        <tr{% if urgency %} data-vr-urgency="{{ urgency }}"{% endif %}>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% if order.necropsy_case %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}">{{ order.accession.number }}<span class="visually-hidden"> · {{ order.test_name }} · {{ order.specimen.display_code }}</span></a></th>
+          <td><div>{{ order.test_name }} <span class="vr-muted vr-id">{{ order.specimen.display_code }}</span></div></td>
+          <td><div>{% firstof order.pathologist_name "Unassigned" %}{% if order.current_pathologist_id and not order.pathologist_eligible %} <span class="vr-muted">(no longer eligible)</span>{% endif %}</div></td>
+          <td><div>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %} {% endif %}{% if order.case_summary_signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.necropsy_case and order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</div></td>
+          <td><div>{% if order.due_day %}<time datetime="{{ order.due_day|date:'Y-m-d' }}">{{ order.due_day|date:"Y-m-d" }}</time> {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}<span class="vr-muted">No due date</span>{% endif %}</div></td>
+          <td class="vr-nowrap"><time datetime="{{ order.accession.received_at|date:'c' }}">{{ order.accession.received_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{{ order.outside_section_count }}</td>
+          <td class="vr-nowrap">{% if order.necropsy_case %}<time datetime="{{ order.necropsy_case.first_recorded_at|date:'c' }}">{{ order.necropsy_case.first_recorded_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">—</span>{% endif %}</td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

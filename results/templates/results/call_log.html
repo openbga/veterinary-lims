@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{{ accession.get_status_display }}</li>
+  <li><a class="vr-id" href="{% url 'accessions:detail' accession.pk %}">{{ accession.number }}</a></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_enter %}{% if available %}<a class="btn btn-primary" href="{% url 'results:record-call' accession.pk %}">{% icon name="plus-lg" %}Record call</a>{% else %}<button type="button" class="btn btn-primary" disabled>Record call</button>{% endif %}{% endif %}{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}
+{% notice tone="neutral" label="Accession cancelled" %}The call log stays available to read. No further calls can be recorded.{% endnotice %}
+{% elif not available %}
+{% notice tone="neutral" label="No results to give" %}Record a call once a result has been saved. A line marked not done has no result to give.{% endnotice %}
+{% endif %}
+{% panel title="Critical results without a call" heading_id="pending-heading" count=pending|length class="mb-3" %}
+  {% if pending %}
+  <ul>
+    {% for result in pending %}{% with order=result.order %}
+    <li>
+      <a href="{% url 'results:order' order.pk %}">{{ order.specimen.display_code }} · {{ order.test_code }} · {{ result.ordered_component.code }}</a>
+      · revision {{ result.revision }} · {{ result.value_text }} {{ result.unit_symbol }}{% if result.is_demo %} (demonstration value){% endif %}
+      {% status label=result.get_critical_flag_display tone="danger" plain=True %}{% if result.interval_is_demo %} (demonstration limits){% endif %}
+      · <time datetime="{{ result.changed_at|date:'c' }}">{{ result.changed_at|date:"Y-m-d H:i" }}</time>
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% else %}<p class="vr-muted">No critical results are waiting for a call on this accession.</p>{% endif %}
+{% endpanel %}
+{% history_panel events=history empty_title="No calls recorded" empty_body="The log keeps the results given by telephone or in person, including earlier revisions and corrections." %}
+  {% for item in history %}{% with call=item.call %}
+    {% if call.withdrawn %}{% history_item title="Call withdrawn" at=call.recorded_at actor=call.recorded_by by="Withdrawn by" reason=call.reason extra="results/_call_details.html" %}
+    {% elif call.replaces_id %}{% history_item title="Call corrected" at=call.recorded_at actor=call.recorded_by by="Corrected by" reason=call.reason extra="results/_call_details.html" %}
+    {% else %}{% history_item title="Call recorded" at=call.recorded_at actor=call.recorded_by by="Recorded by" extra="results/_call_details.html" %}{% endif %}
+  {% endwith %}{% endfor %}
+{% endhistory_panel %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

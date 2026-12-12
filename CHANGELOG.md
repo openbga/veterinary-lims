@@ -8,6 +8,147 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Amend a released report (2026-12-12, Accessions)
+
+  Supervisors can reopen selected results or correct report details. Clients can read the amendment and download every earlier version.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before starting the updated application. The accessions and
+  reports migrations add the Amended status, accession-specific names, amendment history and
+  PostgreSQL checks on reopening, correction and release. The amendment includes calculations
+  that use a selected input. A corrected species requires a fresh assessment of affected titres.
+  Amended JSON uses `vl.report-data/2` for the earlier report number, reason and changed items.
+  Earlier JSON files, results CSV columns and released PDFs stay unchanged.
+  Keep these migrations once there are amendments. A rollback of the accessions migration requires
+  an empty accessions app and no accession history.
+
+  </details>
+
+- **Added:** Calculate results from two inputs (2026-12-12, Tests)
+
+  Supervisors can set a formula and rounding rule. Saving either input recalculates the result
+  and keeps the working in the order's history.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. Catalog 0010 and results 0006 refuse reversal while their
+  respective calculations or history exist.
+
+  No formulas ship with a new laboratory. Fresh and reset demonstrations include an invented
+  ratio under **DEMO-CALC**.
+
+  </details>
+
+- **Added:** Choose images for reports (2026-12-12)
+
+  Attach files to an order, caption each image and choose which pictures to send for independent review and release.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate`. Once an order has a file, the image migrations cannot be reversed.
+  The database keeps originals, smaller copies for review and the pictures in each released report.
+  Reports with pictures use JSON schema `vl.report-data/5` for their captions. The results CSV and
+  previous releases keep their formats.
+
+  </details>
+
+- **Added:** Get an email when reports are ready (2026-12-12, Reports)
+
+  Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
+
+  <details><summary>Technical notes</summary>
+
+  Stop the old scheduler before upgrading. Run `python manage.py migrate`, update the web service
+  and restart scheduled jobs on the same release. Old workers cannot handle report notices.
+  Stop the scheduler again before rolling back and keep the schema and existing notices.
+  The migrations add report notice routes and account preferences and allow a contact without
+  an account to receive a notice. Existing releases generate no email. Review contact responsibilities
+  and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
+  origin. Portal accounts start with report emails on and can turn them off in Preferences.
+  The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Pathologist dashboard and case assignments (2026-12-12)
+
+  Pathologists can take unassigned narrative and necropsy orders or open their assigned cases
+  filtered by urgency and due date. The dashboard links to cases waiting on other sections.
+  Supervisors can assign cases, record reasons for assignment changes and set an optional
+  alert for necropsies with recorded findings and no released report.
+
+  <details><summary>Technical notes</summary>
+
+  Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
+  Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
+- **Added:** Record and report titres (2026-12-12, Tests)
+
+  Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and
+  its interpretation under the laboratory's species cutoffs.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. The catalog and results migrations refuse reversal
+  while their respective titre records or history exist.
+
+  No series or cutoffs ship with a new laboratory. Fresh and reset demonstrations include
+  an invented example under **DEMO-TITRE**.
+
+  </details>
+
+- **Added:** Record and sign necropsy cases (2026-12-12, Results)
+
+  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. Use specimen type code `BODY` and an order with one text component. Existing orders stay unchanged. Case versions use `vl.report-data/7`. Rollback is blocked once a case exists.
+
+  </details>
+
+- **Added:** Record and sign out narrative results (2026-12-12, My snippets)
+
+  Choose the full narrative or diagnoses alone for the report. An independent pathologist signs out the order with their password.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0013, results.0009 and reports.0007 with `manage.py migrate`. Stored narratives
+  and snippet history restrict rollback. Pathologists need the separate Can review and release
+  results capability to sign out.
+
+  </details>
+
+- **Added:** Record supplied culture findings (2026-12-12, Result entry)
+
+  A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Update all entry
+  and release processes before using the new result kind. Existing orders and reports keep
+  their original copies. The migrations refuse to discard findings, their history or the
+  catalog entries they use.
+
+  The laboratory supplies separate amount and identification lists. Fresh and reset
+  demonstrations include invented local codes and an open **DEMO-FIND** order.
+
+  </details>
+
+- **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
+
+  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0011_critical_limits and results.0007_critical_results first. Existing intervals have no critical limits and earlier results keep their flags. Replace every older result writer before enabling critical limits. PostgreSQL refuses incomplete comparisons even for an unflagged value. After activation, roll back only to a compatible application version. Reversal cannot discard limits, saved comparisons or call history.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that
@@ -701,6 +842,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

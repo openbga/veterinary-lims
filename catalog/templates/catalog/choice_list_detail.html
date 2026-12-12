@@ -59,7 +59,7 @@ who may change it.
         {% for component in components %}
         <tr>
           <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' component.test.pk %}">{{ component.test.name }}</a></th>
-          <td>{{ component.name }}</td>
+          <td>{{ component.name }}{% if component.amount_list_id == choice_list.pk %} · Amount{% elif component.identification_list_id == choice_list.pk %} · Identification{% endif %}</td>
           <td>{% if component.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}{% if not component.test.is_active %} <span class="vr-muted small">(test retired)</span>{% endif %}</td>
         </tr>
         {% endfor %}

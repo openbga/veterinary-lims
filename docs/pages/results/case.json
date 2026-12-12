@@ -1,0 +1,112 @@
+{
+  "id": "results-case",
+  "routes": [
+    "results:case"
+  ],
+  "title": "Necropsy case",
+  "purpose": "Follow the case from first findings to release and see the private disposition history.",
+  "summary": "Check the supplied findings, related section results and summary. Each case belongs to one order. A final report needs an independent signature on each case summary.",
+  "tasks": [
+    {
+      "title": "Check what is ready for release",
+      "steps": [
+        "Read [[Gross findings]]. Open [[Results and history]] for earlier wording and any returns.",
+        "Check [[Section results]] for orders awaiting review. Open an order to check its images and history.",
+        "After approval of the findings, use [[Release report]] for a preliminary version while the summary is pending."
+      ]
+    },
+    {
+      "title": "Complete a summary",
+      "steps": [
+        "Choose [[Record summary]] and save the supplied wording.",
+        "An independent pathologist checks the approved results and uses [[Sign case summary]]."
+      ]
+    },
+    {
+      "title": "Check the private record",
+      "steps": [
+        "Read [[Body disposition]]. Use [[Record disposition]] to add or correct the date or choice.",
+        "Look in [[History]] for earlier entries, reasons and signatures."
+      ]
+    },
+    {
+      "title": "Check who has the case",
+      "steps": [
+        "In [[Case assignment]], check the assigned pathologist. A supervisor can choose [[Assign pathologist]] and a pathologist can choose [[Take case]] when it is unassigned.",
+        "Check [[History]] for earlier assignments and the reasons for changes."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every case keeps the original time and author of the findings.",
+    "New section work can require a fresh signature on the same wording.",
+    "The disposition stays with staff and does not affect release."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Gross findings",
+          "description": "Current supplied text. First recorded identifies the first entry, including after corrections. Results and history opens the order. The accession number opens the reports panel."
+        },
+        {
+          "label": "Section results",
+          "description": "The case order and other sections’ orders on derived specimens of this body and animal under the same accession. Only approved values appear. Cancelled orders are excluded."
+        },
+        {
+          "label": "Derived specimens",
+          "description": "Links to existing related records when present. Each case follows its own specimen’s links."
+        },
+        {
+          "label": "Mark complete",
+          "description": "Sends the gross findings to review. A reviewer can return them with a reason."
+        },
+        {
+          "label": "Review results",
+          "description": "The independent reviewer checks the order. Gross findings need pathologist sign-out before release."
+        },
+        {
+          "label": "Record summary",
+          "description": "Save a draft or give a reason for a change. To change released wording, ask a supervisor to select the summary in an amendment."
+        },
+        {
+          "label": "Sign case summary",
+          "description": "Available to an independent signer once the current findings and linked orders have approval. A changed approval needs another signature."
+        },
+        {
+          "label": "Record disposition",
+          "description": "Save the supplied choice and date, including after a final report. Earlier entries stay in History."
+        },
+        {
+          "label": "Release report",
+          "description": "Check what the next version will include. Other pending work can keep the report preliminary after the summary is signed."
+        }
+      ]
+    },
+    {
+      "title": "Access and changes",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/case_views.py",
+    "results/case_forms.py",
+    "results/case_models.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/permissions.py",
+    "results/signout.py",
+    "results/templates/results/case_detail.html",
+    "results/templates/results/_case_sections.html",
+    "reports/case_records.py",
+    "reports/tests/test_necropsy_cases.py",
+    "results/pathology_views.py",
+    "results/templates/results/_assignment.html"
+  ]
+}

@@ -26,7 +26,8 @@
     "If someone else changes the comment while this page is open, nothing is saved: the comment as it reads now is shown above the box, which keeps what you typed.",
     "A line break typed is kept as one; saving the text as it is saved is refused as nothing changed.",
     "Results entry never changes the comment, and saving the comment never refuses results being entered.",
-    "If your session ends while this page is open, what you typed is offered back when you open the page again in this browser."
+    "If your session ends while this page is open, what you typed is offered back when you open the page again in this browser.",
+    "An amendment reopens only the selected results. The order comment stays locked, including after a return for correction."
   ],
   "sections": [
     {
@@ -43,6 +44,10 @@
         {
           "label": "The comment now reads",
           "description": "Shown when someone else changed the comment after this page was opened: their text, who saved it and when. Read it before saving again."
+        },
+        {
+          "label": "Order comment on a narrative order",
+          "description": "The order comment appears on released copies even when a narrative uses Diagnosis only. Keep wording meant only for staff in the appropriate narrative section."
         }
       ]
     },
@@ -72,7 +77,7 @@
         },
         {
           "label": "Cancelled, reviewed or rejected",
-          "description": "A cancelled order or accession, a reviewed order, and a specimen that may not take tests take no comment."
+          "description": "A cancelled order or accession, a reviewed order, and a specimen that may not take tests take no comment. An amendment also keeps the comment locked."
         }
       ]
     },
@@ -87,6 +92,10 @@
     "results/views.py",
     "results/forms.py",
     "results/services.py",
-    "results/templates/results/comment_form.html"
+    "results/templates/results/comment_form.html",
+    "results/corrections.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "results/review_views.py"
   ]
 }

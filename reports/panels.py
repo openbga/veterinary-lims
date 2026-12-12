@@ -6,6 +6,7 @@ inside the page's one reading, so the panel agrees with the rest of the page."""
 
 from django.urls import reverse
 
+from .amendments import open_instruction, selected_orders
 from .content import read_accession
 from .permissions import can_release
 from .selectors import accession_versions
@@ -15,6 +16,10 @@ from .services import refusals
 def accession_panel(accession, roles):
     versions = accession_versions(accession)
     may = can_release(None, roles=roles["user_roles"], capabilities=roles["user_capabilities"])
+    amendment = open_instruction(accession.pk) if versions else None
+    start = ""
+    if versions and not amendment and "supervisor" in roles["user_roles"]:
+        start = reverse("reports:amend", kwargs={"pk": accession.pk})
     url = ""
     if may and not accession.is_cancelled:
         # Offered exactly when a version can be released now (reports.services.refusals, the one
@@ -25,4 +30,7 @@ def accession_panel(accession, roles):
     return {
         "report_versions": list(reversed(versions)),  # the current one first
         "report_release_url": url,
+        "report_amend_url": start,
+        "report_amendment": amendment,
+        "amendment_orders": list(selected_orders(amendment)) if amendment else [],
     }

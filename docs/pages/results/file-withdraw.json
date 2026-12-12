@@ -1,0 +1,68 @@
+{
+  "id": "results-file-withdraw",
+  "routes": [
+    "results:file-withdraw"
+  ],
+  "title": "Withdraw file",
+  "purpose": "Remove an order file from current use and keep its original and history.",
+  "summary": "Only laboratory supervisors and administrators can withdraw an order file. Check the file and record why it should leave current use. Earlier reports stay unchanged.",
+  "tasks": [
+    {
+      "title": "Withdraw the file",
+      "steps": [
+        "Check the test, specimen and file name. For an image, check the preview and print choice.",
+        "Explain why the file should be withdrawn in [[Reason for withdrawal]].",
+        "Select [[Withdraw file]]."
+      ]
+    },
+    {
+      "title": "Keep a picture available to staff",
+      "steps": [
+        "Select [[Cancel]] to keep the file current.",
+        "On the order, select [[Edit image]] and clear [[Print in report]] if the picture should stay with staff."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Withdrawal removes an image from the report selection and the preview. The history still shows the name and reason.",
+    "Only laboratory supervisors and administrators can download a withdrawn original.",
+    "Withdrawal is permanent. If you need a replacement, add it as a new file."
+  ],
+  "sections": [
+    {
+      "title": "File and reason",
+      "paragraphs": [
+        "The heading identifies the test and specimen. The file name and current report choice identify the file. Only images have a preview and caption. Withdrawing an image counts as changing it, so another person must review the order."
+      ],
+      "items": [
+        {
+          "label": "Reason for withdrawal",
+          "description": "Required. Use up to 2,000 characters. The staff record keeps the reason, who withdrew the file and when, alongside the unchanged original and its checksum."
+        },
+        {
+          "label": "Withdraw file",
+          "description": "Ends current use and returns to the order. If the order or file changed since you opened this page, check the current details and reason before trying again. A file already withdrawn cannot be withdrawn again."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns without changing the file or any print choice."
+        }
+      ]
+    },
+    {
+      "title": "Access and earlier reports",
+      "paragraphs": [
+        "Laboratory supervisors and administrators can withdraw files while the order takes results. Cancelled and reviewed orders are locked. To withdraw an image on a released order, reopen a result on that order through an amendment.",
+        "Removing a printed image counts as a correction. Withdrawing a staff-only file alone does not. A corrected order needs a fresh review before release. Older versions still show the image approved for each version."
+      ]
+    }
+  ],
+  "sources": [
+    "results/order_image_views.py",
+    "results/order_images.py",
+    "results/templates/results/order_file_form.html",
+    "results/tests/test_order_images.py",
+    "attachments/services.py",
+    "reports/tests/test_order_images.py"
+  ]
+}
