@@ -131,6 +131,15 @@
           "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
       ]
+    },
+    {
+      "title": "Existing pools",
+      "items": [
+        {
+          "label": "Pool member limit",
+          "description": "Optional. Enter the laboratory’s maximum number of member records for an existing pool as a whole number. Leave blank to exclude the test from new pool orders. Changes apply to new orders. Earlier orders keep their limits."
+        }
+      ]
     }
   ],
   "sources": [

@@ -48,7 +48,7 @@ class ShownField(forms.CharField):
 
 class SubjectChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, subject):
-        parts = [subject.animal.number, subject.animal.name, subject.species.common_name]
+        parts = [subject.number, subject.name, subject.species_name]
         return " · ".join(part for part in parts if part)
 
 
@@ -189,16 +189,29 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             if name not in self.fields_used and name != "shown":
                 del self.fields[name]
         if "subject" in self.fields:
-            self.fields["subject"].queryset = Subject.objects.filter(
-                accession_id=accession.pk
-            ).select_related("animal", "species")
-            if self.fields["subject"].queryset.count() == 1 and not self.is_bound:
-                self.initial.setdefault("subject", self.fields["subject"].queryset.first().pk)
+            subjects = Subject.objects.filter(accession_id=accession.pk)
+            if specimen and specimen.subject.is_pool:
+                subjects = subjects.filter(pk=specimen.subject_id)
+                self.fields["subject"].label = "Pool"
+                self.fields["subject"].disabled = True
+                self.fields["subject"].help_text = "The external pool identifier stays fixed."
+            else:
+                subjects = subjects.exclude(kind="pool")
+            self.fields["subject"].queryset = subjects.select_related("animal", "species")
+            field = self.fields["subject"]
+            choices = list(field.queryset)
+            if any(subject.is_group for subject in choices):
+                field.label = "Animal or group"
+                field.empty_label = "Choose the animal or group"
+                field.help_text = "One animal or group on this accession."
+            if len(choices) == 1 and not self.is_bound:
+                self.initial.setdefault("subject", choices[0].pk)
         if self.is_bound:
             # A retirement since drawing gets the service's specific refusal under lock.
             if "specimen_type" in self.fields:
                 self.fields["specimen_type"].queryset = SpecimenType.objects.all()
-            self.fields["rejection_reason"].queryset = RejectionReason.objects.all()
+            if "rejection_reason" in self.fields:
+                self.fields["rejection_reason"].queryset = RejectionReason.objects.all()
         else:
             self.draw_offer()
         self.order_fields([name for _legend, layout in self.groups for name, _css in layout])
@@ -224,7 +237,9 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             "a": self.accession.pk,
             "c": self.accession.collected_on.isoformat() if "collected_on" in self.fields else None,
             "t": {},
-            "r": choices("rejection_reason", offered_rejection_reasons(stored_reason), "label"),
+            "r": choices("rejection_reason", offered_rejection_reasons(stored_reason), "label")
+            if "rejection_reason" in self.fields
+            else {},
         }
         if "specimen_type" in self.fields:
             stored_type = self.specimen.specimen_type_id if self.specimen else None
@@ -364,7 +379,14 @@ class CorrectSpecimenForm(SpecimenForm):
 
     def __init__(self, *args, accession, specimen, **kwargs):
         super().__init__(*args, accession=accession, specimen=specimen, **kwargs)
-        if not specimen.is_pending:
+        if specimen.subject.is_pool:
+            self.fields["decision"].choices = [
+                choice
+                for choice in Decision.choices
+                if choice[0] in (Decision.ACCEPTED, Decision.DEVIATION)
+            ]
+            del self.fields["rejection_reason"], self.fields["rejection_note"]
+        elif not specimen.is_pending:
             self.fields["decision"].choices = [
                 choice for choice in Decision.choices if choice[0] != Decision.PENDING
             ]

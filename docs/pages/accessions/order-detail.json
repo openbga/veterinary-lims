@@ -4,13 +4,13 @@
     "accessions:order-detail"
   ],
   "title": "Ordered test",
-  "purpose": "See one ordered test: the test and revision ordered, its specimen and animal, priority, status and result lines, and its history with the reason for any cancellation.",
+  "purpose": "See one ordered test: the test and revision ordered, its specimen and animal or group, priority, status and result lines, and its history with the reason for any cancellation.",
   "summary": "One ordered test: which test and revision, on which specimen, how urgent, who asked, where it stands, the panel it came from, the result lines it lists, and the history of its ordering and cancellation.",
   "tasks": [
     {
       "title": "Check what was ordered and where it stands",
       "steps": [
-        "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
+        "Read the [[Order]] panel for the test, its revision, the specimen, the animal or group, the priority and the [[Status]].",
         "Read [[Result lines]] for the lines the revision ordered lists."
       ]
     },
@@ -36,9 +36,9 @@
       ]
     },
     {
-      "title": "Open the specimen, the animal or the accession",
+      "title": "Open the specimen, the animal, group or accession",
       "steps": [
-        "Select the identifier, the animal or the accession number in the [[Order]] panel, or use the breadcrumb."
+        "Select the identifier, the animal, group or accession number in the [[Order]] panel, or use the breadcrumb."
       ]
     }
   ],
@@ -71,7 +71,7 @@
         },
         {
           "label": "Outside the catalog's rule notice",
-          "description": "Shown when the order was placed for a test the catalog did not offer for the animal's species or this specimen type. It repeats the reason given."
+          "description": "Shown when the order was placed for a test the catalog did not offer for the recorded species or this specimen type. It repeats the reason given."
         }
       ]
     },
@@ -115,8 +115,8 @@
           "description": "The specimen's identifier, linked to its page, with its type."
         },
         {
-          "label": "Animal",
-          "description": "The animal's number or name, linked to its page, with its species as copied when the accession was received."
+          "label": "Animal or group",
+          "description": "The animal or group, linked to its page, with its species as recorded at receipt."
         },
         {
           "label": "Accession",
@@ -168,6 +168,19 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused, and an order that does not exist shows the page-not-found page. The facts and the history are read together, so they agree with each other. An order is never deleted: it is cancelled."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier for this order. Open the specimen to check its members."
+        },
+        {
+          "label": "Pool member limit",
+          "description": "The laboratory’s maximum number of member records on the test revision ordered. Later changes to the test do not change this order."
+        }
+      ]
     }
   ],
   "sources": [
@@ -182,6 +195,7 @@
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
     "results/templates/results/_order_panel.html",
-    "catalog/panel_models.py"
+    "catalog/panel_models.py",
+    "catalog/models.py"
   ]
 }

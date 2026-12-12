@@ -22,17 +22,17 @@
       ]
     },
     {
-      "title": "Move a specimen to another animal",
+      "title": "Correct the animal or group",
       "steps": [
-        "Choose another [[Animal]] of the accession, write the reason and select [[Save corrections]].",
-        "A specimen with derived material keeps its animal. To review the relationship, open Lineage on the specimen’s page."
+        "Choose another animal or group on the same accession, write the reason and select [[Save corrections]].",
+        "A specimen with derived material keeps its animal or group. To review the relationship, open Lineage on the specimen’s page."
       ]
     }
   ],
   "good_to_know": [
     "The identifier and the accession never change here. A specimen is never deleted.",
     "A correction needs a reason and at least one changed detail. Saving with nothing changed is refused.",
-    "A decided specimen is not put back to not decided; one not decided yet can be decided here. With a test ordered and not cancelled, rejecting it or changing its type or animal is refused.",
+    "A decided specimen is not put back to not decided; one not decided yet can be decided here. With a test ordered and not cancelled, rejecting it or changing its type, animal or group is refused.",
     "Changing the decision records you and the time as the person who decided it. The history keeps the earlier decision.",
     "A cancelled accession's specimens cannot be corrected. If the specimen changed after you opened the form, saving is refused and what you typed is kept."
   ],
@@ -41,12 +41,12 @@
       "title": "Page and fields",
       "paragraphs": [
         "A line above the form gives the specimen identifier, the accession number, its collection date and when it was received. Seeded specimens carry a demonstration label beside the identifier. The form shows the specimen as recorded and is grouped as Specimen, On arrival, Receipt decision, Accepted with a deviation, Rejected and Change record. Surrounding spaces are removed from the text fields. The page opens from Correct specimen on the specimen's page, and Cancel returns to that page.",
-        "The fields of Animal, Specimen type, Containers, Collection date, Coolant on arrival, Container problems and the decision fields are the same as on the add form, with the same rules and refusals. Changing the decision uses the same rules as deciding: a deviation needs its text and the statement for the report, a rejection its reason and its note. What is typed in the section of another decision is left out of the record."
+        "The fields of Animal or group, Specimen type, Containers, Collection date, Coolant on arrival, Container problems and the decision fields are the same as on the add form, with the same rules and refusals. Changing the decision uses the same rules as deciding: a deviation needs its text and the statement for the report, a rejection its reason and its note. What is typed in the section of another decision is left out of the record."
       ],
       "items": [
         {
-          "label": "Animal",
-          "description": "Required. One of the accession's animals. Choosing another moves the specimen to that animal. The collection date is then checked against that animal's date of birth as copied on receipt. Once the specimen has derived material, changing the animal is refused."
+          "label": "Animal or group",
+          "description": "Required. Choose an animal or group from this accession. On an animal-only accession this field is Animal. For an animal, the collection date is checked against the copied birth date. Derived material or a test that has not been cancelled prevents a change."
         },
         {
           "label": "Specimen type",
@@ -126,6 +126,19 @@
           "description": "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Technologists and other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external pool identifier is fixed. Use Correct pool membership on the pool specimen for changes to the member list. A report release locks the pool record."
+        },
+        {
+          "label": "Current members",
+          "description": "A current member must keep its animal, specimen type and eligibility. Correct the member list first if needed and still permitted."
+        }
+      ]
     }
   ],
   "sources": [
@@ -138,6 +151,7 @@
     "accessions/templates/accessions/specimen_form.html",
     "templates/core/record_form.html",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_verify_recovery.py"
+    "accessions/tests/specimens/test_verify_recovery.py",
+    "accessions/pool_rules.py"
   ]
 }

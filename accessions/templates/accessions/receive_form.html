@@ -20,7 +20,8 @@ cancel_url.
     {% fact label="Submitting organization" value=submitter.name %}
     {% fact label="Owner or producer organization" value=owner.name empty="None named" %}
   </dl>
-  <p class="mb-0"><a href="{{ start_url }}">Change organizations</a></p>
+  <p><a href="{{ start_url }}">Change organizations</a></p>
+  {% if bulk_url %}<p class="mb-0"><a href="{{ bulk_url }}">Receive many animals</a> to paste rows or upload a CSV for one species with the same tests. This opens a new form for these organizations.</p>{% endif %}
 </fieldset>
 {% for legend, fields in form.grouped %}
 <fieldset class="vr-form-section">

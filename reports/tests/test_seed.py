@@ -105,6 +105,10 @@ def test_an_example_the_configuration_refuses_is_left_out_whole(monkeypatch):
     )
     out = run_seed(monkeypatch)
     assert not Test.objects.filter(code="FEC-FLOT").exists()
-    assert "Left out 2 example reports" in out  # both use the fecal flotation
+    assert "Left out 3 example reports" in out  # both original reports and the group use this test
+    assert not Accession.objects.filter(client_reference__in=["DF-0912", "GR-DEMO-17"]).exists()
+    from animals.models import AnimalGroup, GroupNumberCounter
+
+    assert not AnimalGroup.objects.exists() and not GroupNumberCounter.objects.exists()
     assert not ReportVersion.objects.exists()
     assert not Accession.objects.filter(client_reference="CAH-8904").exists()

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One frozen line on the received specimens. A column posts new values for open orders only.
+Saved entries stay readable. Completion, correction and independent review remain per order.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form submit_label="Save results" cancel_url=cancel_url no_required_note=True no_submit=not_editable keep=keep %}
+  <fieldset class="vr-form-section">
+    <legend>{{ column.accession.number }} · {{ column.test.test_name }} ({{ column.test.test_code }})</legend>
+    <p><strong>{{ column.component.name }} ({{ column.component.code }})</strong> · Revision {{ column.test.test_revision.number }}{% if form.hint %} · {{ form.hint }}{% endif %}</p>
+    {% if form.names %}
+    <p>Enter completed results down the column. Blank cells stay empty. Use each order to change a saved value, record a reason for a missing result or mark the order complete.</p>
+    {% else %}
+      {% notice tone="neutral" label="No empty cells" %}Use the individual orders for corrections and completion.{% endnotice %}
+    {% endif %}
+    <div class="vr-table-wrap">
+      <table class="table vr-table" aria-label="Results by animal">
+        <thead><tr><th scope="col">Reference</th><th scope="col">Animal</th><th scope="col">Specimen</th><th scope="col">{{ column.component.name }}{% if column.component.unit_symbol %} ({{ column.component.unit_symbol }}){% endif %}</th></tr></thead>
+        <tbody>
+        {% for row in form.rows %}
+          {% with order=row.cell.order %}
+          <tr>
+            <th scope="row">{{ row.cell.reference }}</th>
+            <td>{{ row.cell.original.subject.number }} {{ row.cell.original.subject.name }}</td>
+            <td>{{ order.specimen.display_code }}</td>
+            <td>{% if row.field %}{{ row.field.as_field_group }}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>
+          </tr>
+          {% endwith %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </fieldset>
+  {{ form.shown }}
+{% endform_page %}
+{% endblock %}

@@ -8,6 +8,54 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Receive and report on animal groups (2026-12-12, Groups)
+
+  Under **Clients**, open **Groups** to record a herd, flock, pen, tank, lot or other group
+  at a client’s premises. Give it one species and, if known, a production class. Changes need
+  a reason. Earlier accessions keep the group and premises details recorded at receipt.
+
+  On **Receive accession**, select the group and its collection premises. Record the numbers in
+  the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
+  **Correct details** can change those counts before the accession's first report is released.
+  Choose the group when recording a specimen. Its number and name identify the group on labels,
+  worklists and reports. Portal access still follows the submitting organization and site.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migration
+  `animals.0006_animal_groups` adds client groups. Migration `accessions.0052_group_subjects`
+  adds a group choice and exact counts to accession subjects. Existing animal records and
+  released report copies need no conversion. Replace all application workers before recording
+  groups. Once group records exist, roll back only to a build that can read group subjects and
+  format 2 reports. The accessions migration refuses reversal while
+  accession records or history exist. The animals migration also protects group records,
+  numbers and history.
+
+  </details>
+
+- **Added:** Receive many animals on one accession (2026-12-12, Accessions)
+
+  Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+
+  <details><summary>Technical notes</summary>
+
+  Run the accessions 0053 migration before use. It adds permanent links between receipt rows, animals and specimens. It leaves released copies unchanged. Reversal is refused once accession records or their history exist.
+
+  </details>
+
+- **Added:** Record existing pools and their members (2026-12-12, Accessions)
+
+  Record an external pool identifier and its members on an accession, then report the pool’s result once.
+
+  <details><summary>Technical notes</summary>
+
+  Run accessions migration 0054 and update all application workers before using pool records.
+  Reversal is refused while accession records or their history exist. The laboratory sets each
+  test’s pool member limit. A blank excludes new pool orders. Report copies containing pools
+  use format 4. Earlier test revisions, report copies and PDFs remain unchanged.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

@@ -87,6 +87,7 @@ def _test_state(test):
             cls=DjangoJSONEncoder,
         )
     )
+    state["pool_member_limit"] = test.pool_member_limit
     state["species"] = sorted(test.species.values_list("pk", flat=True))
     state["specimen_types"] = sorted(test.specimen_types.values_list("pk", flat=True))
     return state
@@ -187,6 +188,7 @@ def create_test(
     specimen_types,
     species=(),
     turnaround="",
+    pool_member_limit=None,
     submitter_note="",
     reason="",
 ):
@@ -216,7 +218,9 @@ def create_test(
     test.species.set(species)
     test.specimen_types.set(specimen_types)
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason, held=held)
+    revision = freeze(
+        test, actor=actor, reason=reason, held=held, pool_member_limit=pool_member_limit
+    )
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -271,6 +275,8 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     _strip_test(test)
     test.full_clean()
     after = {**_test_state(test), **{name: _ids(chosen) for name, chosen in lists.items()}}
+    if "pool_member_limit" in data:
+        after["pool_member_limit"] = data["pool_member_limit"]
     changed = {name for name in after if after[name] != before.get(name)}
     if not changed:
         raise ValidationError(NO_CHANGE)
@@ -281,7 +287,15 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     # The status is not part of a revision: retiring or reactivating a test alone never writes
     # one, even when a reference's label has changed since the last revision.
     revision = (
-        None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason, held=held)
+        None
+        if changed == {"is_active"}
+        else freeze(
+            test,
+            actor=actor,
+            reason=reason,
+            held=held,
+            pool_member_limit=after["pool_member_limit"],
+        )
     )
     test.revision_made = revision
     record_event(

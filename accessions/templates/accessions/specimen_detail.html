@@ -35,7 +35,13 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
     <dl class="vr-facts">
       {% fact label="Specimen identifier" class="vr-id vr-id-wrap" value=specimen.display_code %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
-      {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.animal.label }}</a> <span class="vr-muted">{{ specimen.subject.species.common_name }}</span>{% endfact %}
+      {% if specimen.subject.is_pool %}
+      {% fact label="External pool identifier" %}<span class="vr-id vr-id-wrap">{{ specimen.subject.number }}</span> <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endfact %}
+      {% elif specimen.subject.is_group %}
+      {% fact label="Group" %}<a href="{% url 'animal:group-detail' specimen.subject.group_id %}">{{ specimen.subject.label }}</a> <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endfact %}
+      {% else %}
+      {% fact label="Animal" %}<a href="{% url 'animal:detail' specimen.subject.animal.pk %}">{{ specimen.subject.label }}</a> <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endfact %}
+      {% endif %}
       {% fact label="Specimen type" %}<a href="{% url 'catalog:specimen-type-detail' specimen.specimen_type.pk %}">{{ specimen.specimen_type.name }}</a>{% if not specimen.specimen_type.is_active %} <span class="vr-muted">(retired)</span>{% endif %}{% endfact %}
       {% if specimen.parent_id %}
       {% fact label="Kind" value=specimen.get_kind_display %}
@@ -50,6 +56,19 @@ crumbs, cancelled_notice, history (entries oldest first: title, at, actor, reaso
     </dl>
   {% endpanel %}
   {% endfill %}
+
+{% if pool_history %}
+{% panel title="Pool membership" heading_id="pool-heading" count=pool_history.0.member_count class="mb-3" %}
+  {% fill actions %}{% if can_correct_pool %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'accessions:pool-correct' specimen.pk %}">Correct pool membership</a>{% endif %}{% endfill %}
+  {% for revision in pool_history %}
+    <div>
+      <p><strong>Membership {{ revision.number }}{% if forloop.first %} (current){% endif %}</strong> · {{ revision.created_by.get_full_name|default:revision.created_by.username }} · <time datetime="{{ revision.created_at|date:'c' }}">{{ revision.created_at|date:"Y-m-d H:i" }}</time></p>
+      {% if revision.reason %}<p>{{ revision.reason|linebreaksbr }}</p>{% endif %}
+      {% include "accessions/_pool_members.html" with revision=revision only %}
+    </div>
+  {% endfor %}
+{% endpanel %}
+{% endif %}
 
 {% if not specimen.parent_id %}
 {% panel title="On arrival" heading_id="arrival-heading" class="mb-3" %}

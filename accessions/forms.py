@@ -1,4 +1,5 @@
 import datetime
+from copy import copy
 from urllib.parse import urlencode
 
 from django import forms
@@ -14,6 +15,7 @@ from clients.models import Client, ClientContact, ClientSite
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
+from .group_forms import GROUP_FIELDS, add_counts, add_group_choice, clean_group, extract_group
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .registry import Registry
 from .selectors import animal_option, offered_animals
@@ -287,6 +289,7 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         ),
         ("Clinical history", (("history", "col-12"),)),
+        ("Group at collection", GROUP_FIELDS),
         ("Animals", (("animals", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -472,12 +475,23 @@ class ReceiveForm(AccessionDetailsForm):
                 label=label,
             )
         clients = [self.submitter, self.owner]
+        add_group_choice(self, clients)
         field = self.fields["animals"]
         field.queryset = offered_animals(clients).select_related("species", "breed")
         field.widget = AnimalSelect(clients)
         field.widget.choices = field.choices
         field.widget.attrs["class"] = "form-select"
         offer_confirmation(self, duplicates)
+
+    def redraw(self):
+        """Keep unfinished fields quiet on a row change, but flag a lost group selection."""
+        quiet(self)
+        if "group" in self.fields:
+            try:
+                self.fields["group"].clean(self["group"].data)
+            except forms.ValidationError as exc:
+                self.add_error("group", exc)
+        return self
 
     def grouped(self):
         """The visible sections; the organizations are hidden facts drawn with the hidden
@@ -487,6 +501,11 @@ class ReceiveForm(AccessionDetailsForm):
             for legend, fields in super().grouped()
             if any(not field.is_hidden for field, _css in fields)
         ]
+
+    def clean(self):
+        data = super().clean()
+        clean_group(self, data)
+        return data
 
     def clean_submitter(self):
         client = self.cleaned_data.get("submitter")
@@ -513,7 +532,7 @@ class ReceiveForm(AccessionDetailsForm):
         ):
             data.pop(name, None)
         data["owner"] = self.owner
-        return self._with_claim(data)
+        return self._with_claim(extract_group(self, data))
 
 
 class CorrectForm(AccessionDetailsForm):
@@ -542,6 +561,21 @@ class CorrectForm(AccessionDetailsForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, submitter=kwargs["instance"].submitter, **kwargs)
         stored = self.instance
+        self.group_subject = stored.subjects.filter(kind="group").first()
+        if self.group_subject:
+            add_counts(self, self.group_subject, locked=stored.is_reported)
+            # Show the same name and numbers as the group receipt even after a site rename.
+            saved = self.group_subject.group_snapshot["premises"]
+            site = copy(stored.collection_premises)
+            site.name = saved["name"]
+            site.premises_number = saved["premises_number"]
+            site.location_identifier = saved["location_identifier"]
+            site.premises_demo = saved["demonstration"]
+            field = self.fields["collection_premises"]
+            field.drawn = [site]
+            field.empty_label = None
+            field.disabled = True
+            field.help_text = "The group keeps the premises named at receipt."
         owner = self.fields["owner"]
         owner.queryset = Client.objects.filter(is_active=True) | Client.objects.filter(
             pk=stored.owner_id
@@ -555,6 +589,8 @@ class CorrectForm(AccessionDetailsForm):
     def ask_for_premises_again(self):
         """The recovered typing has no premises claim. Require a fresh choice, including a
         deliberate choice to clear the association, before saving the recovered form."""
+        if self.group_subject:
+            return
         self.reselect_premises = True
         field = self.fields["collection_premises"]
         self.initial["collection_premises"] = None
@@ -574,6 +610,7 @@ class CorrectForm(AccessionDetailsForm):
 
     def clean(self):
         data = super().clean()  # the premises claim (AccessionDetailsForm.clean)
+        clean_group(self, data, correction=True)
         if self.reselect_premises and not self.data.get(self.add_prefix("collection_premises")):
             self.add_error(
                 "collection_premises",
@@ -589,7 +626,7 @@ class CorrectForm(AccessionDetailsForm):
         data = dict(self.cleaned_data)
         for name in ("expected_revision", "reason"):
             data.pop(name, None)
-        return self._with_claim(data)
+        return self._with_claim(extract_group(self, data, correction=True))
 
 
 class CancelForm(GroupedForm, StyledForm, forms.Form):

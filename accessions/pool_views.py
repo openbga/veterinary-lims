@@ -1,0 +1,99 @@
+"""Staff forms for the external identifier and its membership history."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from core.concurrency import one_reading, reading_account
+
+from .models import Accession, Specimen
+from .pool_forms import CorrectPoolForm, RecordPoolForm
+from .pool_rules import RELEASED
+from .pool_selectors import member_choices, membership_open
+from .pools import HAS_RESULTS, correct_pool, record_pool
+from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
+from .specimen_views import _accession_url, _call
+from .specimens import CANCELLED
+
+
+def _read(request, pk, correcting):
+    actor = reading_account(request)
+    (require_specimen_corrector if correcting else require_specimen_recorder)(actor)
+    if correcting:
+        specimen = get_object_or_404(
+            Specimen.objects.select_related("accession", "subject__pool"),
+            pk=pk,
+            subject__kind="pool",
+        )
+        accession = specimen.accession
+    else:
+        specimen = None
+        accession = get_object_or_404(Accession, pk=pk)
+    options = member_choices(actor=actor, accession=accession, pool_specimen=specimen)
+    data = request.POST if request.method == "POST" else None
+    if correcting:
+        form = CorrectPoolForm(data, options=options)
+    else:
+        form = RecordPoolForm(data, accession=accession, options=options)
+    return accession, specimen, form
+
+
+@transaction.non_atomic_requests
+@login_required
+def pool_form(request, pk, correcting=False):
+    previous = None
+    if request.method == "POST":
+        with one_reading():
+            accession, specimen, previous = _read(request, pk, correcting)
+            valid = previous.is_valid()
+        if valid:
+            saved = _call(
+                previous,
+                correct_pool if correcting else record_pool,
+                actor=request.user,
+                accession_id=accession.pk,
+                **({"specimen_id": specimen.pk} if correcting else {}),
+                **previous.values(),
+            )
+            if saved:
+                messages.success(request, f"Pool membership recorded for {saved.display_code}.")
+                return redirect("accessions:specimen-detail", pk=saved.pk)
+    with one_reading():
+        accession, specimen, form = _read(request, pk, correcting)
+        record = _accession_url(accession)
+        crumbs = [("Accessions", reverse("accessions:list")), (accession.number, record)]
+        title = "Record pool"
+        if correcting:
+            record = reverse("accessions:specimen-detail", args=[specimen.pk])
+            title = "Correct pool membership"
+            crumbs.append((specimen.display_code, record))
+        if previous is None:
+            if accession.is_cancelled or accession.is_reported:
+                messages.error(request, CANCELLED if accession.is_cancelled else RELEASED)
+                return redirect(record)
+            if specimen and not membership_open(specimen):
+                messages.error(request, HAS_RESULTS)
+                return redirect(record)
+        else:
+            if not correcting:
+                form.draw_offer()
+            if form.is_valid():
+                for name, errors in previous.errors.as_data().items():
+                    form.add_error(name if name in form.fields else None, errors)
+        return render(
+            request,
+            "accessions/pool_form.html",
+            {
+                "page_title": title,
+                "submit_label": "Save correction" if correcting else title,
+                "form": form,
+                "specimen": specimen,
+                "accession": accession,
+                "keep": "pool-correct" if correcting else "pool-add",
+                "keep_id": pk,
+                "crumbs": [*crumbs, (title, None)],
+                "cancel_url": record,
+            },
+        )

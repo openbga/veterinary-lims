@@ -60,12 +60,16 @@ def flag_label(values):
     return f"{text} ({FLAG_DEMO_MARK})" if values.interval_is_demo else text
 
 
-def judgement_note(values):
+def judgement_note(values, subject):
     """What a number's comparison says beyond its flag: that no interval matched, or that the one
     found is in another unit and was not compared. "" otherwise."""
     if values is None:
         return ""
     if values.judgement == Judgement.NO_INTERVAL:
+        if subject.is_pool:
+            return "No individual reference interval applies to this pool."
+        if subject.is_group:
+            return "No reference interval matches this group."
         return "No reference interval matches this animal."
     if values.judgement == Judgement.OTHER_UNIT:
         return "The reference interval is in another unit: not compared."

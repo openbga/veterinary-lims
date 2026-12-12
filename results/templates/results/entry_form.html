@@ -13,7 +13,13 @@ collection day).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
+<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {{ subject.label }}, {{ subject.species_name }}{% if subject.animal_id %}, {{ subject.get_sex_display|lower }}{% endif %}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}.{% if subject.is_pool %} The result belongs to the pool.{% else %} Each number is judged when saved against the reference interval for {% if subject.is_group %}this group’s species{% else %}this animal{% endif %} on the collection day.{% endif %} A saved value is changed only with a reason, and the earlier one is kept.</p>
+{% if pool_revision %}
+<section class="vr-form-section mb-3" aria-labelledby="entry-pool-heading">
+  <h2 class="h6" id="entry-pool-heading">Pool membership {{ pool_revision.number }}</h2>
+  {% include "accessions/_pool_members.html" with revision=pool_revision only %}
+</section>
+{% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="entry-comment-heading">
   <h2 class="h6" id="entry-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-1" id="entry-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-1" id="entry-comment">No comment on this order.</p>{% endif %}

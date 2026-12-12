@@ -46,6 +46,18 @@
       ]
     },
     {
+      "title": "Group at collection",
+      "paragraphs": [
+        "For a group, the report prints the group number, name, kind, species, production class, premises and counts for this accession. Unknown means the count was left blank. Check the group counts before releasing the first report, because Correct details locks those fields after release. The specimen list and results name the group. Later changes to the register leave the released version unchanged."
+      ]
+    },
+    {
+      "title": "Results by animal",
+      "paragraphs": [
+        "For animals received together from a list, each row shows the original reference and specimen with the animal’s results. Pending tests have no values. The report lists later specimens and any reassigned specimens separately with their current animal."
+      ]
+    },
+    {
       "title": "What the page shows",
       "items": [
         {
@@ -54,7 +66,7 @@
         },
         {
           "label": "What the report holds",
-          "description": "The copy the version will keep, drawn at the same moment as the form: laboratory, accession, collection premises, animals, specimens, rejected specimens, deviations, results by specimen and tests pending. Values, limits and numbers invented by the demonstration say so."
+          "description": "The copy the version will keep, drawn at the same moment as the form: laboratory, accession, collection premises, animals or group, specimens, rejected specimens, deviations, results by specimen and tests pending. Values, limits and numbers invented by the demonstration say so."
         },
         {
           "label": "This report cannot be released now",
@@ -86,9 +98,33 @@
       "paragraphs": [
         "The versions support AAVLD Requirements (2018-07) §5.10.8 (interim reports uniquely identified, listing tests completed and pending; the final report referencing the interim reports it replaces), ISO/IEC 17025:2017 §7.8.2.1 (report content) and AAVLD Requirements (2021) §5.10.2.3 (identification on each page and a clear end of report). They record what the laboratory released; they do not make a laboratory meet those texts."
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier, species and membership version. The pool result appears once, separate from individual results."
+        },
+        {
+          "label": "Member specimen",
+          "description": "Each member specimen with its animal number, in the supplied order. Reference at receipt appears only for the exact original specimen and animal."
+        },
+        {
+          "label": "Subject",
+          "description": "In a report with pools, the specimen list identifies each animal, group or pool."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "Releasing a report locks all pool membership lists on the accession. The released copy keeps its member references."
+      ]
     }
   ],
   "sources": [
+    "accessions/services.py",
     "reports/views.py",
     "reports/services.py",
     "reports/content.py",
@@ -96,6 +132,8 @@
     "reports/forms.py",
     "reports/permissions.py",
     "reports/templates/reports/release.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/bulk.py",
+    "reports/pools.py"
   ]
 }

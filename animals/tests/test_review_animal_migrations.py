@@ -6,6 +6,7 @@ from django.core.management.base import CommandError
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
 
+from accessions.tests.migration_helpers import current_subject_columns
 from accounts.models import User
 from animals.models import Animal, AnimalIdentifier, AnimalNumberCounter, Species
 from animals.services import create_animal
@@ -80,13 +81,22 @@ def test_populated_previous_schema_upgrades_without_changing_records():
         migrate(RULES)
 
 
+def _seed_before_groups():
+    # Exercise the 0005 reversal guard with its own schema. Restore the original
+    # columns before attempting reversal and use the current demo on reset.
+    migrate(RULES)
+    with pytest.MonkeyPatch.context() as prior, current_subject_columns():
+        prior.setattr("reports.group_seed.example", lambda ctx, accounts: None)
+        call_command("seed_demo", verbosity=0)
+
+
 def test_sealed_demo_can_reverse_restore_and_reset(demo_env):
     assert not demo.nonempty_tables()
-    call_command("seed_demo", verbosity=0)
+    _seed_before_groups()
     state = seed_state()
     assert all(state)
     count = AuditEvent.objects.count()
-    call_command("seed_demo", verbosity=0)
+    _seed_before_groups()
     assert seed_state() == state and AuditEvent.objects.count() == count
     try:
         # Ruling AN-04 and round two, ruling 3: with animals recorded, every unapply (to 0003, to
@@ -101,6 +111,8 @@ def test_sealed_demo_can_reverse_restore_and_reset(demo_env):
         migrate(RULES)
     assert demo.is_sealed(Lab.objects.get())
     Command()._require_demo_laboratory()
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
     call_command("reset_demo", interactive=False, verbosity=0)
     assert seed_state() == state
     assert demo.is_sealed(Lab.objects.get())
@@ -108,7 +120,7 @@ def test_sealed_demo_can_reverse_restore_and_reset(demo_env):
 
 @pytest.mark.django_db(transaction=True, reset_sequences=True)
 def test_reapplied_schema_keeps_old_audit_history_off_new_patient(demo_env):
-    call_command("seed_demo", verbosity=0)
+    _seed_before_groups()
     # Ruling AN-04: the reverse is refused (at 0005, round two), so the earlier patients and
     # their events stay.
     try:
@@ -141,7 +153,7 @@ def test_seed_after_setup_keeps_existing_lab_and_custom_catalog(demo_env):
     assert Species.objects.exists() and not Animal.objects.exists()
     dog = Species.objects.get(code="DOG")
     original = (dog.pk, dog.common_name, dog.revision)
-    call_command("seed_demo", verbosity=0)
+    _seed_before_groups()
     dog.refresh_from_db()
     assert (dog.pk, dog.common_name, dog.revision) == original
     assert not demo.is_sealed(Lab.objects.get())

@@ -1,0 +1,6 @@
+{% comment %}Ordered member references using the immutable subject on each row.{% endcomment %}
+<ol class="vr-link-list vr-break-anywhere mb-0">
+  {% for member in revision.rows %}
+    <li><a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' member.specimen_id %}">{{ member.specimen.display_code }}</a> · {{ member.subject.number }}{% if member.receipt_row %} · {{ member.receipt_row.label }}{% endif %}</li>
+  {% endfor %}
+</ol>

@@ -1298,7 +1298,12 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
-    assert applied()[-1] == "0051_specimen_decided_at_index"  # the supervisor item's leaf
+    assert applied()[-4:] == [
+        "0051_specimen_decided_at_index",
+        "0052_group_subjects",
+        "0053_many_animals",
+        "0054_pool_records",
+    ]
     assert has_trigger() and has_column()
 
 

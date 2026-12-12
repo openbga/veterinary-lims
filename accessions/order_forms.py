@@ -1,7 +1,7 @@
 """Forms of the order pages: order tests on a specimen, order a panel on one (OrderPanelForm,
 whose claim works as this one's), cancel an order, and filter a section's worklist.
 
-The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
+The order form offers, as boxes to tick, the tests the catalog offers for the recorded species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
 active tests, which need a reason. Tests already ordered on the specimen, and tests of a retired
 section, are not offered.
@@ -42,6 +42,7 @@ from core.ids import whole_number
 from .models import PERSON_NOTE, Priority
 from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
 from .order_selectors import active_test_ids, offered_tests
+from .pool_rules import allows_members
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = (
@@ -49,7 +50,7 @@ SHOWN_STALE = (
     "choices as they are now and save again; nothing was saved."
 )
 NONE_OFFERED = (
-    "The catalog offers no other test for this animal's species that accepts this specimen type. "
+    "The catalog offers no other test for this species that accepts this specimen type. "
     "Choose from the other tests below, with a reason."
 )
 DIGEST_MAX = 2_147_483_647  # what a kept copy stores as a revision (accounts.kept.REVISION_MAX)
@@ -98,10 +99,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
 
     tests = TestChoices(
         queryset=Test.objects.none(),
-        label="Tests offered for this animal and specimen",
+        label="Tests offered for this species and specimen",
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="The active tests the catalog offers for the animal's species that accept this "
+        help_text="The active tests the catalog offers for the recorded species that accept this "
         "specimen type.",
     )
     other_tests = TestChoices(
@@ -160,6 +161,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         outside = [test for test in outside if test.pk not in held]
         claim = {
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
         self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
@@ -169,7 +171,11 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             .exclude(status=OrderStatus.CANCELLED)
             .values_list("test__code", flat=True)
         )
-        if not inside:
+        if specimen.subject.is_pool:
+            self.fields[
+                "tests"
+            ].help_text = "Only tests with a recorded limit covering this pool are listed."
+        elif not inside:
             self.fields["tests"].help_text = NONE_OFFERED
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
@@ -200,6 +206,8 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
             return None
         if not isinstance(claim.get("t"), dict):
             return None
@@ -244,10 +252,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
 
 
 PANEL_SALT = "accessions.order-panel-form.shown"
-NO_PANELS = "The catalog offers no panel for this animal's species."
+NO_PANELS = "The catalog offers no panel for this species."
 HELD_NOTE = "Already ordered on this specimen and not cancelled: the panel is refused while it is."
 OUTSIDE_NOTE = (
-    "Outside the catalog's rule for this animal and specimen type: ordered only with the reason "
+    "Outside the catalog's rule for this species and specimen type: ordered only with the reason "
     "below."
 )
 NOT_ORDERABLE_NOTE = (
@@ -294,7 +302,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         label="Panel",
         empty_label=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="The active panels the catalog offers for the animal's species, each with the "
+        help_text="The active panels the catalog offers for the recorded species, each with the "
         "tests it orders. Every test of the panel is ordered, or none.",
         error_messages={"required": "Choose a panel."},
     )
@@ -304,7 +312,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         max_length=NARRATIVE_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Only when a test of the chosen panel is outside the catalog's rule for this "
-        "animal and specimen type. Kept with each such order for a supervisor to read. "
+        "species and specimen type. Kept with each such order for a supervisor to read. "
         f"{PERSON_NOTE}",
     )
     priority = forms.ChoiceField(
@@ -354,6 +362,18 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             )
             .in_bulk(ids)
         )
+        if specimen.subject.is_pool:
+            count = specimen.subject.pool.revisions.latest("number").member_count
+            drawn = [
+                panel
+                for panel in drawn
+                if all(
+                    pk in tests
+                    and tests[pk].current_revision
+                    and allows_members(tests[pk].current_revision, count)
+                    for pk in panel.current_revision.test_ids
+                )
+            ]
         inside = set(
             orderable_tests(
                 species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
@@ -364,6 +384,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         held = active_test_ids(specimen)
         claim = {
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "p": {str(panel.pk): panel.current_revision.number for panel in drawn},
             "t": {
                 str(test.pk): test.current_revision.number if test.current_revision else 0
@@ -374,7 +395,11 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         digest = claim_digest(claim)
         field = self.fields["panel"]
         if not drawn:
-            field.help_text = NO_PANELS
+            field.help_text = (
+                "No panel has a recorded limit covering this pool for every test."
+                if specimen.subject.is_pool
+                else NO_PANELS
+            )
         choices = []
         for panel in drawn:
             lines = []
@@ -412,6 +437,8 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
             return None
         if not isinstance(claim.get("p"), dict) or not isinstance(claim.get("t"), dict):
             return None

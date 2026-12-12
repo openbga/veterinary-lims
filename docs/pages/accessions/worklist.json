@@ -5,7 +5,7 @@
   ],
   "title": "Section worklist",
   "purpose": "See the open orders of one section's tests, STAT first and then the oldest received, and open an order.",
-  "summary": "The tests one section still has to work, STAT first and then the oldest received, each with its accession, animal, specimen and days since receipt. Search, filter or sort the list, then open an order.",
+  "summary": "The tests one section still has to work, STAT first and then the oldest received, each with its accession, animal or group, specimen and days since receipt. Search, filter or sort the list, then open an order.",
   "tasks": [
     {
       "title": "Work the section's queue",
@@ -17,7 +17,7 @@
     {
       "title": "Find an order",
       "steps": [
-        "Type an accession number, specimen identifier, animal number or name, or a test's code or name in [[Search]] and select [[Apply]]."
+        "Type an accession number, specimen identifier, animal or group number or name, or a test's code or name in [[Search]] and select [[Apply]]."
       ]
     },
     {
@@ -45,7 +45,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name, ignoring capitals. The test's name and code match as the Test column shows them (frozen when the test was ordered) and also as the catalog has them now. An order is listed once."
+          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name, ignoring capitals. The test's name and code match as the Test column shows them (frozen when the test was ordered) and also as the catalog has them now. An order is listed once. Search also matches part of an external pool identifier."
         },
         {
           "label": "Priority",
@@ -53,7 +53,7 @@
         },
         {
           "label": "Catalog's rule",
-          "description": "Any order, or Ordered outside the rule, which keeps only orders placed for a test the catalog did not offer for the animal's species or the specimen type. Shown next to the search."
+          "description": "Any order, or Ordered outside the rule, which keeps only orders placed for a test the catalog did not offer for the recorded species or the specimen type. Shown next to the search."
         },
         {
           "label": "Apply",
@@ -73,8 +73,8 @@
           "description": "The accession number, linked to the order's page. Always shown. Sortable."
         },
         {
-          "label": "Animal",
-          "description": "The animal's number or name with its species as copied when the accession was received. Not sortable."
+          "label": "Subject",
+          "description": "The animal or group number or name with its species as copied when the accession was received. Not sortable. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -139,6 +139,7 @@
     "accessions/order_selectors.py",
     "accessions/order_models.py",
     "accessions/templates/accessions/worklist.html",
-    "accessions/templates/accessions/_order_status.html"
+    "accessions/templates/accessions/_order_status.html",
+    "accessions/group_models.py"
   ]
 }

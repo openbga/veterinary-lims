@@ -765,6 +765,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        ("accessions", "0054_pool_records"),
+        ("accessions", "0053_many_animals"),
+        ("accessions", "0052_group_subjects"),
+        ("animals", "0006_animal_groups"),
         ("animals", "0005_species_and_breed_keep_their_ids"),
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
@@ -799,14 +803,24 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     assert _tables() == set()
     executor = _executor()
     executor.migrate(executor.loader.graph.leaf_nodes())
-    assert "accessions_subject" in _tables()
+    assert {"accessions_subject", "accessions_bulkreceipt", "accessions_bulkrow"} <= _tables()
 
 
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_animals_with_an_accession_is_refused_before_anything_is_dropped(cs, rex, today):
-    receive_accession(
-        actor=cs, submitter_id=rex.client_id, animals=[rex.pk], collected_on=today, route="courier"
-    )
+    from .migration_helpers import current_subject_columns
+
+    # Exercise 0005's guard on its predecessor schema. With 0052 in place the
+    # accession guard refuses even earlier, before animals can be reached.
+    _executor().migrate([("animals", "0005_species_and_breed_keep_their_ids")])
+    with current_subject_columns():
+        receive_accession(
+            actor=cs,
+            submitter_id=rex.client_id,
+            animals=[rex.pk],
+            collected_on=today,
+            route="courier",
+        )
     with pytest.raises(IntegrityError, match="animals.0005"):
         _executor().migrate([("animals", "0002_database_rules")])
     assert "accessions_subject" in _tables() and Accession.objects.count() == 1

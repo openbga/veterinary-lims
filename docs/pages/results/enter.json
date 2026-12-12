@@ -39,7 +39,7 @@
     "Type numbers as reported: digits 0 to 9, a zero before the point (0.5, not .5), no comma, plus sign or exponent, and no more decimal places than the line reports.",
     "Lines left empty stay as they are; a saved line cannot be emptied.",
     "If someone else saves this order or corrects a unit or list value, nothing is saved, your typing is kept and each changed line says what it reads now.",
-    "The line above the form gives the animal's age on the collection day, the age each number is judged at, and the panel's code when the order came from a panel.",
+    "Check the animal or group and collection date. Age is shown for the animal on that day. Groups have one species and no individual age, sex or breed. Orders from a panel show its code.",
     "If your session ends while this page is open, what you typed is not kept: sign in again and enter it again."
   ],
   "sections": [
@@ -108,7 +108,7 @@
     {
       "title": "Judging numbers",
       "paragraphs": [
-        "When a number is saved it is compared with the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them. The interval, its limits and unit are kept with the value and do not change if the interval is ended later. A value below the low limit is low, above the high limit high; a value equal to a limit lies within. A value after < is low only when the number is at or below the low limit, and a value after > high only when the number is at or above the high limit. An interval in another unit is not compared.",
+        "When a number is saved it is compared with the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them. For a group only intervals that apply to its species without an individual age, sex or breed can match. The interval, its limits and unit are kept with the value and do not change if the interval is ended later. A value below the low limit is low, above the high limit high; a value equal to a limit lies within. A value after < is low only when the number is at or below the low limit, and a value after > high only when the number is at or above the high limit. An interval in another unit is not compared.",
         "The first save starts the order (in progress) and the accession follows. Each save of a line keeps a numbered revision of it."
       ]
     },
@@ -116,6 +116,21 @@
       "title": "Who may use it",
       "paragraphs": [
         "Technologists, pathologists and supervisors (and administrators). Other staff roles are refused this page."
+      ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the member list before saving. The first saved result locks this list. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
       ]
     }
   ],
@@ -125,6 +140,8 @@
     "results/services.py",
     "results/values.py",
     "results/intervals.py",
-    "results/templates/results/entry_form.html"
+    "results/templates/results/entry_form.html",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

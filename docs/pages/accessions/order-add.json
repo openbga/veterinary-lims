@@ -5,12 +5,12 @@
   ],
   "title": "Order tests",
   "purpose": "Order one or more tests on an accepted specimen, with their priority and who asked for them.",
-  "summary": "Order tests on one accepted specimen. You tick the tests the catalog offers for the animal's species and the specimen type, choose the priority and say who asked. Each order keeps the test revision current now.",
+  "summary": "Order tests on one accepted specimen. You tick the tests the catalog offers for the recorded species and the specimen type, choose the priority and say who asked. Each order keeps the test revision current now.",
   "tasks": [
     {
       "title": "Order tests the catalog offers",
       "steps": [
-        "Tick the tests you need under [[Tests offered for this animal and specimen]].",
+        "Tick the tests you need under [[Tests offered for this species and specimen]].",
         "Check [[Priority]] and [[Asked for by]], then select [[Order tests]]. The accession's page shows the new orders in its [[Orders]] panel."
       ]
     },
@@ -39,13 +39,13 @@
     "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor.",
     "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
     "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
-    "Each order keeps the test revision current when ordered. A derived specimen uses its own type and the animal's species. Each specimen keeps its own orders."
+    "Each order keeps the test revision current when ordered. A derived specimen uses its own type and the recorded species. Each specimen keeps its own orders."
   ],
   "sections": [
     {
       "title": "Page and who can use it",
       "paragraphs": [
-        "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that each order keeps the test as the catalog describes it now, and that a test the catalog does not offer for this species or specimen type is ordered only with a reason. When tests are already ordered on the specimen it lists their codes as Already ordered on this specimen, so not offered again.",
+        "A line above the form gives the specimen's identifier, its type, the animal or group and its species as copied when the accession was received, the accession number and when it was received. It says that each order keeps the test as the catalog describes it now, and that a test the catalog does not offer for this species or specimen type is ordered only with a reason. When tests are already ordered on the specimen it lists their codes as Already ordered on this specimen, so not offered again.",
         "The form is grouped as Tests and Order. The page opens from Order tests on the specimen's page or from Order tests on followed by the specimen's identifier in the accession's Orders panel. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order tests. Cancel returns to the specimen's page.",
         "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
       ]
@@ -54,8 +54,8 @@
       "title": "Tests",
       "items": [
         {
-          "label": "Tests offered for this animal and specimen",
-          "description": "Checkboxes, one per test, shown as the test's name, its code and its section. They are the active tests the catalog offers for the animal's species (as copied on the accession) that accept this specimen type and report at least one result line. A test the catalog offers for every species counts for any species. Tests already ordered on the specimen and not cancelled are left out. When none is left it says the catalog offers no other test and points to the other tests below."
+          "label": "Tests offered for this species and specimen",
+          "description": "Checkboxes, one per test, shown as the test's name, its code and its section. They are the active tests the catalog offers for the recorded species (as copied on the accession) that accept this specimen type and report at least one result line. A test the catalog offers for every species counts for any species. Tests already ordered on the specimen and not cancelled are left out. When none is left it says the catalog offers no other test and points to the other tests below."
         },
         {
           "label": "Other tests, outside the catalog's rule",
@@ -63,7 +63,7 @@
         },
         {
           "label": "Reason for ordering outside the catalog's rule",
-          "description": "Only with a test from the other list. Required then, up to 2000 characters, and kept with the order as written. Left empty with such a test it is refused, naming the tests. Written when every test chosen is offered, it is refused with Only for a test the catalog does not offer for this animal and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
+          "description": "Only with a test from the other list. Required then, up to 2000 characters, and kept with the order as written. Left empty with such a test it is refused, naming the tests. Written when every test chosen is offered, it is refused with Only for a test the catalog does not offer for this species and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
         }
       ]
     },
@@ -120,6 +120,12 @@
           "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
         }
       ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "The test must have a recorded pool member limit that covers this pool. An exception to the usual specimen or species rules does not override that limit. If membership changed while this page was open, check the current list and choose again."
+      ]
     }
   ],
   "sources": [
@@ -131,6 +137,7 @@
     "accessions/order_permissions.py",
     "accessions/order_selectors.py",
     "accessions/templates/accessions/order_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accessions/pool_rules.py"
   ]
 }

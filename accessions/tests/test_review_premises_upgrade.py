@@ -23,7 +23,7 @@ from core.audit import record_event
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
-from .migration_helpers import specimen_at_specimen_schema
+from .migration_helpers import current_subject_columns, specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
@@ -34,6 +34,10 @@ ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
 ACCESSIONS_DERIVED = ("accessions", "0030_derived_specimens")  # the derived specimens item
 ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
+ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
+ACCESSIONS_MANY = ("accessions", "0053_many_animals")
+ACCESSIONS_POOLS = ("accessions", "0054_pool_records")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
 ACCESSIONS_DECIDED_INDEX = (
     "accessions",
@@ -214,7 +218,8 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    migrate(ACCESSIONS_BEFORE)
+    # Neither accession premises nor group tables should still depend on the site columns.
+    migrate(ACCESSIONS_BEFORE, ("animals", "0005_species_and_breed_keep_their_ids"))
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -258,6 +263,10 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_MANY,
+        ACCESSIONS_GROUPS,
+        ANIMAL_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -329,6 +338,9 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_MANY,
+        ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -339,6 +351,9 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_MANY,
+        ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -347,6 +362,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_RULE,
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
+        ANIMAL_GROUPS,
     }
     migrate()
     assert accession_schema() == (True, True)
@@ -375,6 +391,7 @@ def test_seed_is_idempotent_and_reset_restores_the_demonstration_premises(demo_e
     assert demo.is_sealed(Lab.objects.get())
     expected = [
         ("AMB-2207", "EXDAIRY", "EXDAIRY", "NORTH", "ZZ0001A", "ZZ1001", True),
+        ("GR-DEMO-17", None, "EXDAIRY", "NORTH", "ZZ0001A", "ZZ1001", True),
         ("SURV-26-031", "EXDAIRY", "EXDAIRY", "SOUTH", "ZZ00028", "", True),
     ]
     assert seeded_premises() == expected
@@ -446,7 +463,8 @@ def test_rule_installation_accounts_for_rows_committed_after_0020(
     restore_schema, receive, rex, other
 ):
     migrate(ACCESSIONS_FIELD)
-    record = receive(animals=[rex])
+    with current_subject_columns():
+        record = receive(animals=[rex])
     elsewhere = ClientSite.objects.create(
         client=other, name="Synthetic other yard", kind="premises"
     )

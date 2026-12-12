@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed.",
+        "Check the values listed. For an individual animal, a number shows the age used for comparison when known. Group orders have no individual age.",
         "Select [[Mark complete]]."
       ]
     },
@@ -47,11 +47,29 @@
       "paragraphs": [
         "Technologists, pathologists and supervisors (and administrators)."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the pool identifier, membership version and member list before marking the order complete. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
     "results/views.py",
     "results/services.py",
-    "results/templates/results/complete_form.html"
+    "results/templates/results/complete_form.html",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py",
+    "results/intervals.py"
   ]
 }

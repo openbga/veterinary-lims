@@ -31,6 +31,7 @@ its changes are in this page's history.
       {% fact label="Code" class="vr-id" value=test.code %}
       {% fact label="Section" value=test.section.name %}
       {% fact label="Turnaround target" value=test.turnaround empty="Not recorded" %}
+      {% fact label="Pool member limit" value=test.pool_member_limit empty="No pool orders" %}
       {% fact label="Offered for species" wide=True %}{% for item in species %}{{ item.common_name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
       {% fact label="Specimen types accepted" wide=True %}{% for item in specimen_types %}{{ item.name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endfact %}
       {% fact label="Note for submitters" value=test.submitter_note empty="None" wide=True %}

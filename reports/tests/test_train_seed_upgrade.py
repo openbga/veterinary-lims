@@ -15,7 +15,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 from django.utils import timezone
 
-from accessions.models import Accession, Status
+from accessions.models import Accession, Status, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
@@ -37,7 +37,11 @@ BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 ACCESSIONS = ("accessions", "0050_report_statuses")
-ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
+DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
+BASE_ANIMALS = ("animals", "0005_species_and_breed_keep_their_ids")
+ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
+ACCESSIONS_MANY = ("accessions", "0053_many_animals")
+ACCESSIONS_LEAF = ("accessions", "0054_pool_records")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
@@ -96,28 +100,58 @@ def _seed():
     assert "Left out 1 example report" not in output.getvalue()
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
+    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_ANIMALS):
         _migrate(target)
-    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
+    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_ANIMALS} <= _applied()
+    assert not {DASHBOARD, ACCESSIONS_GROUPS, ACCESSIONS_MANY, ACCESSIONS_LEAF} & _applied()
+    receipt_tables = {
+        "accessions_bulkreceipt",
+        "accessions_bulkrow",
+        "accessions_pool",
+        "accessions_poolmember",
+        "accessions_poolrevision",
+    }
+    assert receipt_tables.isdisjoint(connection.introspection.table_names())
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "group_id" not in {column.name for column in columns}
     assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
-    before = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, AuditEvent)
+    historical = MigrationExecutor(connection).loader.project_state(list(_applied())).apps
+    before = (
+        Lab,
+        Accession,
+        historical.get_model("accessions.Subject"),
+        Specimen,
+        OrderedTest,
+        Result,
+        ResultRevision,
+        AuditEvent,
+    )
     saved = rows(*before)
     assert OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
-        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
+        # The receipt register follows group subjects and the supervisor dashboard index.
         leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
         assert graph.leaf_nodes(target[0]) == [leaf]
-        assert target in _applied()
+        assert {target, leaf} <= _applied()
+    assert {DASHBOARD, ACCESSIONS_GROUPS} <= _applied()
+    assert receipt_tables <= set(connection.introspection.table_names())
+    assert {parent.key for parent in graph.node_map[ACCESSIONS_LEAF].parents} == {
+        ACCESSIONS_MANY,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[ACCESSIONS_MANY].parents} == {ACCESSIONS_GROUPS}
+    assert not Subject.objects.filter(group_id__isnull=False).exists()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not ReportVersion.objects.exists()
@@ -283,7 +317,7 @@ def _release_examples(client):
     assert specimen_accession.received_at <= first.released_at <= final.released_at <= now
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_past(client, settings):
     # Pick a zone that is on a different calendar date from UTC for this run.
     settings.TIME_ZONE = "Pacific/Kiritimati" if timezone.now().hour >= 10 else "Pacific/Pago_Pago"

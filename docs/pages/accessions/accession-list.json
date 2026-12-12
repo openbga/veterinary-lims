@@ -4,13 +4,13 @@
     "accessions:list"
   ],
   "title": "Accessions",
-  "purpose": "Find the submissions the laboratory has received by number, the client's reference or an animal, and open one to see its animals and history.",
-  "summary": "Every submission the laboratory has received, newest first, each with its accession number. Search by number, client's reference or animal, then open one. Client services staff receive new ones here.",
+  "purpose": "Find the submissions the laboratory has received by number, the client's reference, an animal or a group, and open the submission’s history.",
+  "summary": "Every submission the laboratory has received, newest first, each with its accession number. Search by number, client's reference, animal or group, then open one. Client services staff receive new ones here.",
   "tasks": [
     {
       "title": "Find an accession",
       "steps": [
-        "Type an accession number, the client's reference, or an animal's name, number or identifier in [[Search]] and select [[Apply]].",
+        "Type an accession number, the client's reference, an animal’s name, number or identifier, or a group’s name or number in [[Search]] and select [[Apply]].",
         "Select the accession number to open it."
       ]
     },
@@ -18,7 +18,7 @@
       "title": "Receive a submission",
       "steps": [
         "Select [[Receive accession]], choose the submitting organization and select [[Continue]].",
-        "Fill in the details and the animals, then select [[Receive accession]]. The accession gets its number then."
+        "Fill in the details and choose the animals or group, then select [[Receive accession]]. The accession gets its number then."
       ]
     },
     {
@@ -53,7 +53,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match."
+          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. A group matches by its name or number at receipt. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match. Search also matches part of an external pool identifier."
         },
         {
           "label": "Status",
@@ -117,8 +117,8 @@
           "description": "The organization that sent the submission. It never changes. Sortable."
         },
         {
-          "label": "Animals",
-          "description": "Each animal on the accession, by name or number, with its species, one per line. A dash when there is none. Not sortable."
+          "label": "Subjects",
+          "description": "Each animal, group or pool on the accession with its species, one per line. Pools show the external identifier. A dash when there is none. Not sortable."
         },
         {
           "label": "Client's reference",
@@ -181,6 +181,7 @@
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
     "accessions/templates/accessions/_status.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "accessions/group_models.py"
   ]
 }

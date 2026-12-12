@@ -10,7 +10,7 @@
     {
       "title": "Check how a specimen arrived and what was decided",
       "steps": [
-        "Read the [[Specimen]] panel for the animal, type, containers and collection date.",
+        "Read the [[Specimen]] panel for the animal or group, type, containers and collection date.",
         "Read [[On arrival]] for the coolant and any container problems, and [[Receipt decision]] for the decision and what goes with it."
       ]
     },
@@ -46,8 +46,8 @@
   "good_to_know": [
     "Every staff role can read this page. Only Client services staff, Technologists, Supervisors and Administrators see [[Record decision]], and only while the specimen is not decided yet.",
     "Only Client services staff, Supervisors and Administrators see [[Correct specimen]]. A cancelled accession's specimens cannot be decided or corrected.",
-    "A derived specimen keeps its own type, identifier and orders. Its animal and eligibility for testing come from the specimen received.",
-    "A rejected or undecided specimen takes no tests. Once a specimen has derived material, staff cannot reject it or change its animal.",
+    "A derived specimen keeps its own type, identifier and orders. Its animal or group and eligibility for testing come from the specimen received.",
+    "A rejected or undecided specimen takes no tests. Once a specimen has derived material, staff cannot reject it or change its animal or group.",
     "A correction keeps the earlier values and your reason in the history. A decided specimen is not put back to not decided."
   ],
   "sections": [
@@ -103,8 +103,8 @@
           "description": "The accession number, linked to the accession's page."
         },
         {
-          "label": "Animal",
-          "description": "The animal's number, linked to its page, with its species as copied when the accession was received."
+          "label": "Animal or group",
+          "description": "The animal or group, linked to its page, and its species as recorded when the accession was received."
         },
         {
           "label": "Specimen type",
@@ -202,7 +202,7 @@
         },
         {
           "label": "Order tests",
-          "description": "Opens the order form for this specimen. Client services staff, Technologists, Laboratory supervisors and Administrators can order on an open accession if the received specimen was accepted, including with a deviation. A derived specimen has its own orders, using its own specimen type and its animal’s species."
+          "description": "Opens the order form for this specimen. Client services staff, Technologists, Laboratory supervisors and Administrators can order on an open accession if the received specimen was accepted, including with a deviation. A derived specimen has its own orders, using its own specimen type and the species on the accession."
         },
         {
           "label": "Order a panel",
@@ -218,7 +218,7 @@
         },
         {
           "label": "Orders and corrections",
-          "description": "While a test is ordered on the specimen and not cancelled, correcting it to Rejected, or changing its type or animal, is refused until the order is cancelled."
+          "description": "While a test is ordered on the specimen and not cancelled, correcting it to Rejected, or changing its type, animal or group, is refused until the order is cancelled."
         }
       ]
     },
@@ -249,6 +249,29 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A specimen is never deleted: the database refuses it."
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "External pool identifier",
+          "description": "The supplied identifier and species of this pool. The pool has its own specimen number."
+        },
+        {
+          "label": "Pool membership",
+          "description": "Check the member specimens in the supplied order. Each line links to the specimen and keeps its animal number. A reference at receipt appears only for the original specimen and animal. Earlier lists, the recorder, time and reason for each correction remain visible."
+        },
+        {
+          "label": "Correct pool membership",
+          "description": "Client services staff, Laboratory supervisors and Administrators can correct the list with a reason on an open accession before the first result on the pool or any report release. Orders keep their original test limits."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool has its own result. Individual results stay with their specimens. You cannot add a derived specimen to a pool."
+      ]
     }
   ],
   "sources": [
@@ -265,6 +288,9 @@
     "accessions/derived.py",
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_lineage_panel.html",
-    "accessions/order_forms.py"
+    "accessions/order_forms.py",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py",
+    "accessions/pools.py"
   ]
 }

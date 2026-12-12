@@ -10,7 +10,7 @@
     {
       "title": "Accept the results",
       "steps": [
-        "Check the animal, the values, the flags and the comment.",
+        "Check the animal or group, the values, the flags and the comment.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
       ]
@@ -50,8 +50,12 @@
           "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
+          "label": "Group and specimen",
+          "description": "For a group, check the group number, name, kind, species, production class and counts on the accession. Unknown means no count was given. A group has no individual sex, breed or age."
+        },
+        {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value and, for an individual animal, the age used to judge it. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
         },
         {
           "label": "Comment on the order",
@@ -118,6 +122,21 @@
       "paragraphs": [
         "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the membership version and member list shown with the result. Saving a review records which membership you saw. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -127,6 +146,9 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py",
+    "results/intervals.py"
   ]
 }

@@ -60,6 +60,10 @@
           "description": "As the accession copied them at receipt, not as the animal's record reads today."
         },
         {
+          "label": "Group and specimen",
+          "description": "For a group, the group number, name, kind, species, production class and counts on the accession. Unknown means the count was left blank. Only intervals that apply without an individual age, sex or breed can match."
+        },
+        {
           "label": "Age at collection",
           "description": "Worked from the copied date of birth or estimate on the specimen's collection day (about when estimated): the age each number is judged at, not the age on the day of receipt. Not known when neither was given."
         },
@@ -164,6 +168,21 @@
       "paragraphs": [
         "Every staff role reads this page. Technologists, pathologists and supervisors (and administrators) enter results. Portal accounts and accounts without a laboratory role are refused."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Read the membership version, then follow a specimen link to check that record. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -177,6 +196,8 @@
     "results/review_views.py",
     "results/reviews.py",
     "results/review_selectors.py",
-    "results/permissions.py"
+    "results/permissions.py",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

@@ -22,7 +22,7 @@ context.
       <thead>
         <tr>
           {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
-          <th scope="col" data-vr-col="animal" data-vr-col-label="Animal">Animal</th>
+          <th scope="col" data-vr-col="animal" data-vr-col-label="Subject">Subject</th>
           {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
           {% sort_header label="Test" asc="test" desc="-test" col="test" %}
           {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
@@ -34,7 +34,7 @@ context.
         {% for order in page_obj %}
         <tr>
           <th scope="row">{% if order.authored %}<a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: results of {{ order.test_code }} on {{ order.specimen.display_code }}</span></a><div class="vr-muted small">You entered or changed a value: someone else reviews it</div>{% else %}<a class="vr-row-link vr-id" href="{% url 'results:review' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: review {{ order.test_code }} on {{ order.specimen.display_code }}</span></a>{% endif %}</th>
-          <td><div>{{ order.specimen.subject.animal.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span></div></td>
+          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
           <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
           <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>

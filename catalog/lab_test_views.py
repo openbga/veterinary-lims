@@ -81,6 +81,7 @@ TEST_LABELS = {
     "name": "Name",
     "section": "Section",
     "turnaround": "Turnaround target",
+    "pool_member_limit": "Pool member limit",
     "submitter_note": "Note for submitters",
     "species": "Offered for species",
     "specimen_types": "Specimen types accepted",

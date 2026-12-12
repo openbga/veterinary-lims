@@ -4,14 +4,14 @@
     "accessions:receive"
   ],
   "title": "Receive accession",
-  "purpose": "Receive a submission in two steps: choose who sent it and who owns the animals, then enter its details and its animals. The accession is numbered when it is received.",
-  "summary": "Record a submission as it arrives. First choose the submitting organization and, if the animals belong to another organization, the owner. Then enter the details and choose or record the animals.",
+  "purpose": "Receive a submission in two steps: choose who sent it and who owns the animals, then enter its details and choose its animals or group. The accession is numbered when it is received.",
+  "summary": "Record a submission as it arrives. First choose the submitting organization and, if the animals belong to another organization, the owner. Then enter the details and choose one group, individual animals or both.",
   "tasks": [
     {
       "title": "Receive a submission",
       "steps": [
         "Choose the [[Submitting organization]] and select [[Continue]].",
-        "Check the collection date, the time received and how it came. Add the animals and select [[Receive accession]].",
+        "Check the collection date, the time received and how it came. Add the group or animals and select [[Receive accession]].",
         "The accession is numbered, for example 26-000123, and its page opens."
       ]
     },
@@ -19,7 +19,7 @@
       "title": "Receive animals that belong to another organization",
       "steps": [
         "Choose the [[Submitting organization]], for example a practice, and the [[Owner or producer organization]], for example a farm. Select [[Continue]].",
-        "Choose animals from either organization in [[Animals]]."
+        "Choose a group or animals from either organization."
       ]
     },
     {
@@ -47,8 +47,8 @@
     "Only Client services staff, Laboratory supervisors and Administrators can receive accessions. The number is given when you save, and a refused form uses no number.",
     "A new animal gets its own AN- number. An estimated age is the age on the collection date. A practice's new patient takes the owner's name from the accession.",
     "If an animal of the same organization already holds an identifier you entered, you are asked to confirm: tick [[These are different animals: save anyway]] and save again.",
-    "The submitting organization and the animals cannot be changed after receiving. Correct the other details later with a reason.",
-    "The collection premises is optional. Only an active site of kind Farm, ranch or premises of the submitter or the owner organization can be chosen."
+    "The submitter and subjects stay fixed. For a group, the collection premises stay fixed too. Correct counts with a reason.",
+    "The collection premises is required for a group and optional for individual animals. Only an active site of kind Farm, ranch or premises of the submitter or the owner organization can be chosen."
   ],
   "sections": [
     {
@@ -56,7 +56,7 @@
       "items": [
         {
           "label": "Submitting organization",
-          "description": "Required. The practice, farm, agency or owner that sent the submission. Only active organizations are offered. It never changes once received. The next step offers this organization's sites, contacts and animals."
+          "description": "Required. The practice, farm, agency or owner that sent the submission. Only active organizations are offered. It never changes once received. The next step offers this organization's sites, contacts, groups and animals."
         },
         {
           "label": "Owner or producer organization",
@@ -90,6 +90,10 @@
         {
           "label": "Licence or accreditation number",
           "description": "Optional, up to 40 characters. The submitting veterinarian's number, where given. It needs a veterinarian to be chosen; otherwise it is refused with A licence or accreditation number is the submitting veterinarian's: choose the veterinarian too. Not shown in the change history."
+        },
+        {
+          "label": "Receive many animals",
+          "description": "Opens a new form with the same organizations. Choose it before filling in the details to paste rows or upload a CSV. Each animal must have one accepted specimen of the same type and the same tests."
         }
       ]
     },
@@ -106,7 +110,7 @@
         },
         {
           "label": "Collection premises",
-          "description": "Optional. The farm, ranch or premises where the specimens were collected: an active site of kind Farm, ranch or premises of the submitting organization or of the owner organization chosen in step 1. Each option reads the site's name, then its PIN and LID when it has them, for example North Barn · PIN ZZ0001A · LID ZZ1001. It adds (demonstration values) when the numbers are invented, and, when two organizations are involved, a dash and the organization's name. No collection premises named when blank. Any other site is refused with Choose an active site of kind Farm, ranch or premises of the submitting or the owner organization. If the site's name, PIN or LID changed after the page was drawn, saving is refused with This premises changed after the page was drawn: it now reads followed by the site as it reads now, and Check it against the submission and save again; what you typed is kept. A page that did not say which premises it showed is refused with This page did not say which premises it showed. Reload the page and choose the collection premises again. If a session limit signs you out, what you typed is put back without the collection premises: choose it again, as the site may have changed meanwhile. The accession's page shows the name, PIN and LID. Reports are meant to print them as the site holds them, but no report does yet."
+          "description": "Required for a group, optional for individual animals. The farm, ranch or premises where the specimens were collected: an active site of kind Farm, ranch or premises of the submitting organization or of the owner organization chosen in step 1. Each option reads the site's name, then its PIN and LID when it has them, for example North Barn · PIN ZZ0001A · LID ZZ1001. It adds (demonstration values) when the numbers are invented, and, when two organizations are involved, a dash and the organization's name. No collection premises named when blank. Any other site is refused with Choose an active site of kind Farm, ranch or premises of the submitting or the owner organization. If the site's name, PIN or LID changed after the page was drawn, saving is refused with This premises changed after the page was drawn: it now reads followed by the site as it reads now, and Check it against the submission and save again; what you typed is kept. A page that did not say which premises it showed is refused with This page did not say which premises it showed. Reload the page and choose the collection premises again. If a session limit signs you out, what you typed is put back without the collection premises: choose it again, as the site may have changed meanwhile. The accession's page shows the name, PIN and LID. For a group, the report keeps the details recorded at receipt. For other submissions it prints the site as it reads at release."
         }
       ]
     },
@@ -144,15 +148,39 @@
       ]
     },
     {
+      "title": "Group at collection",
+      "paragraphs": [
+        "Shown when a group is available for either organization. A submission can be for one group alone, for individual animals or for both. Counts describe the group on this submission. Leave an unknown count blank."
+      ],
+      "items": [
+        {
+          "label": "Group",
+          "description": "Choose one active group by number, name or premises. Check its organization, kind, species and production class. Choose the same site as Collection premises. If the group changed while the form was open, choose it again and check the counts. If it is no longer available, choose another group or clear the selection and all three counts before receiving individual animals alone."
+        },
+        {
+          "label": "Number in group",
+          "description": "The group size, if known. Give a positive whole number of up to 19 digits."
+        },
+        {
+          "label": "Number affected",
+          "description": "A whole number from zero up to the group size when known. Enter 0 if none were affected."
+        },
+        {
+          "label": "Number dead",
+          "description": "A whole number from zero up to the group size when known. Enter 0 if none died. Enter the two counts separately as supplied."
+        }
+      ]
+    },
+    {
       "title": "Step 2: Animals",
       "items": [
         {
           "label": "Animals",
-          "description": "Search the active animals of the submitting organization and of the owner organization by name, number or identifier and choose any number of them. Choose at least one animal here or record a new one; otherwise the form is refused with Choose at least one animal, or record a new one."
+          "description": "Search the active animals of the submitting organization and of the owner organization by name, number or identifier and choose any number of them. Choose at least one animal or group, or record a new animal."
         },
         {
           "label": "Add new animal",
-          "description": "Adds a row for an animal the laboratory does not have yet, up to 20 rows. It does not save. When the organization has no animals to choose, one row is already open. A row left blank is skipped."
+          "description": "Adds a row for an animal the laboratory does not have yet, up to 20 rows. It does not save. When the organizations have no animals or groups to choose, one row is already open. A row left blank is skipped."
         },
         {
           "label": "Remove",
@@ -180,7 +208,7 @@
         },
         {
           "label": "Receive accession",
-          "description": "Saves the accession, records the new animals, numbers the accession and puts every animal on it, in one step: all of it, or none. An audit event records it. Cancel returns to the Accessions list."
+          "description": "Saves the accession, records the new animals, numbers the accession and puts every animal or group on it, in one step: all of it, or none. An audit event records it. Cancel returns to the Accessions list."
         }
       ]
     },
@@ -207,6 +235,9 @@
     "accessions/templates/accessions/receive_start.html",
     "accessions/templates/accessions/receive_form.html",
     "animals/forms.py",
-    "animals/templates/animals/_duplicate_notice.html"
+    "animals/templates/animals/_duplicate_notice.html",
+    "accessions/group_forms.py",
+    "accessions/group_subjects.py",
+    "accessions/bulk_views.py"
   ]
 }
