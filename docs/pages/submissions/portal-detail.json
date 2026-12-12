@@ -1,0 +1,88 @@
+{
+  "id": "submissions-portal-detail",
+  "routes": [
+    "portal_submissions:detail"
+  ],
+  "title": "Submission request",
+  "purpose": "Read the original request and download its printable requisition.",
+  "summary": "Read the original request and download its printable requisition.",
+  "tasks": [
+    {
+      "title": "Print the original request",
+      "steps": [
+        "Check the request number and [[As submitted]].",
+        "Select [[Print requisition]] and print the downloaded PDF."
+      ]
+    },
+    {
+      "title": "Check progress",
+      "steps": [
+        "Read [[History]] for the submission and receipt times.",
+        "If you see [[Accession]], open its number to see reports available to your account."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Printing again always gives you the original requisition.",
+    "The QR code contains only the request number.",
+    "Access to the request alone does not give you access to the accession."
+  ],
+  "sections": [
+    {
+      "title": "Request details",
+      "items": [
+        {
+          "label": "Request number and status",
+          "description": "Waiting for receipt means the laboratory has yet to open an accession from this request. Received means it has done so once. A later cancellation leaves the request received. The header also shows the original organization, site when given, and submission time."
+        },
+        {
+          "label": "Submitted by, Reference, Collection date",
+          "description": "The sender at submission, optional sender’s reference and the collection date declared for this request."
+        },
+        {
+          "label": "As submitted",
+          "description": "Each row pairs the animal number within this request, its name if given, species and optional identifier with one specimen. The row shows its type, container count, requested tests and panels, codes, versions and panel members. The original sender, organization, site, animal details and requested work stay as submitted. Changes at receipt leave this copy intact."
+        },
+        {
+          "label": "Print requisition",
+          "description": "Downloads the original PDF again. The QR code holds only the public request number. Each download is recorded. Characters the font cannot print appear as bracketed Unicode codes."
+        },
+        {
+          "label": "Accession",
+          "description": "Opens the accession created at receipt. Shown only if your current access permits it, based on the actual submitting site."
+        },
+        {
+          "label": "History",
+          "description": "The original submission and any receipt in time order."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "items": [
+        {
+          "label": "Who can open this request",
+          "description": "You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one."
+        },
+        {
+          "label": "Requests",
+          "description": "Return to the list with its filters."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "submissions/portal_urls.py",
+    "submissions/views.py",
+    "submissions/selectors.py",
+    "submissions/models.py",
+    "submissions/tests/test_views.py",
+    "submissions/templates/submissions/detail.html",
+    "submissions/templates/submissions/_status.html",
+    "submissions/templates/submissions/_animals.html",
+    "submissions/pdf.py",
+    "submissions/comparison.py",
+    "reports/portal.py",
+    "submissions/tests/test_services.py"
+  ]
+}

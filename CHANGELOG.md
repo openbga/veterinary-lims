@@ -8,6 +8,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Submit requests through the client portal (2026-12-12, Submission requests)
+
+  Clients can print a numbered requisition. Client services can compare the request with what arrived and record differences at receipt.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the new pages. The submissions migration adds
+  a request counter, the original requests and PDFs, and their separate receipt records. Reversal
+  is refused while these records or their audit history exist.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

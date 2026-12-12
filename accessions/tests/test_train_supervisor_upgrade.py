@@ -25,6 +25,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
+SUBMISSIONS = ("submissions", "0001_initial")
 
 
 @pytest.fixture
@@ -86,9 +87,15 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
+    ] == [(*AFTER, False), (*SUBMISSIONS, False)]
+    # Stop at the supervisor release to exercise its exact schema before the later app.
+    assert [
+        (migration.app_label, migration.name, backwards)
+        for migration, backwards in executor.migration_plan([AFTER])
     ] == [(*AFTER, False)]
 
-    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    call_command("migrate", *AFTER, interactive=False, verbosity=0, stdout=StringIO())
+    assert SUBMISSIONS not in MigrationExecutor(connection).loader.applied_migrations
     index = _index()
     assert index is not None
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index

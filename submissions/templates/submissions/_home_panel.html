@@ -1,0 +1,9 @@
+{% load ui %}
+{% panel title="Requests" heading_id="portal-requests-heading" class="mb-3" %}
+  {% fill actions %}{% if client.is_active %}<a class="btn btn-outline-secondary" href="{% url 'portal_submissions:new' %}">New request</a>{% endif %}{% endfill %}
+  <a class="btn btn-outline-secondary w-100 flex-wrap py-2" href="{{ waiting_requests_url }}">
+    <span>{% icon name="inbox" %} <strong>{{ waiting_requests }}</strong> request{{ waiting_requests|pluralize }} not yet received</span>
+    {% if oldest_request %}<span class="vr-muted small">Oldest submission <time datetime="{{ oldest_request|date:'c' }}">{{ oldest_request|date:"Y-m-d H:i" }}</time></span>{% endif %}
+  </a>
+  <p class="mb-0"><a href="{% url 'portal_submissions:list' %}">All requests</a></p>
+{% endpanel %}

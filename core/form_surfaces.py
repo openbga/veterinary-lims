@@ -40,6 +40,8 @@ FORM_SURFACES = {
     "catalog:choice-value-create": "lg",
     "catalog:choice-value-edit": "lg",
     "accessions:receive": "xl",
+    "submissions:receive": "xl",
+    "portal_submissions:new": "xl",
     "accessions:correct": "lg",
     "accessions:cancel": "lg",
     "accessions:numbering": "lg",

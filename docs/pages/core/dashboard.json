@@ -133,6 +133,10 @@
           "description": "Needs you now. Status Incomplete. Counts active client organizations that have no active contact (an organization with no contacts at all counts). Opens the Client organizations list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
         },
         {
+          "label": "Requests waiting for receipt",
+          "description": "Portal requests the laboratory has yet to receive. Oldest submission gives the earliest time one of those requests was sent. Open the count to see Submission requests with Status set to Waiting for receipt."
+        },
+        {
           "label": "Deviations without client consultation",
           "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled and have no final report released, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No, Accession set to Not cancelled and Final report set to No final report."
         },
@@ -346,6 +350,8 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "submissions/dashboard.py",
+    "submissions/selectors.py"
   ]
 }

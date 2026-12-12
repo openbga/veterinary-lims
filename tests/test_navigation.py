@@ -79,6 +79,9 @@ NON_PAGE_ROUTES = {
     # Reports: a released version's PDF
     "reports:version-pdf",
     "portal_reports:pdf",
+    # Submission requests: frozen printable requisitions
+    "submissions:pdf",
+    "portal_submissions:pdf",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The
@@ -240,10 +243,10 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size"},
+    "supervisor": COMMON_MENU | {"label-size", "submissions"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
-    "client_services": COMMON_MENU,
+    "client_services": COMMON_MENU | {"submissions"},
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},

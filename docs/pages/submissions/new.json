@@ -1,0 +1,128 @@
+{
+  "id": "submissions-new",
+  "routes": [
+    "portal_submissions:new"
+  ],
+  "title": "New request",
+  "purpose": "Send the laboratory a list of animals, specimens and requested tests.",
+  "summary": "Send the laboratory a list of animals, specimens and requested tests. You can print the requisition after you submit.",
+  "tasks": [
+    {
+      "title": "Describe a submission",
+      "steps": [
+        "Enter the [[Collection date]] and, if known, the [[Submitting site]].",
+        "Give the [[Animal name]] or an identifier, and choose the [[Species]].",
+        "Choose the [[Specimen type]] and enter the number of [[Containers]].",
+        "Select [[Show tests and panels]] and choose the work you want."
+      ]
+    },
+    {
+      "title": "Include another animal",
+      "steps": [
+        "Select [[Add animal]].",
+        "Enter its details and choose the work for each specimen."
+      ]
+    },
+    {
+      "title": "Send and print",
+      "steps": [
+        "Check all rows and select [[Submit request]].",
+        "On the request page select [[Print requisition]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "You can only choose a site your account can see.",
+    "The laboratory records receipt separately. Sending a request does not place orders.",
+    "The original request cannot be edited after submission."
+  ],
+  "sections": [
+    {
+      "title": "Request details",
+      "items": [
+        {
+          "label": "Submitting site",
+          "description": "Optional. Choose an active site your account can see or leave No site. Access to the resulting accession without a site requires whole-organization access."
+        },
+        {
+          "label": "Reference",
+          "description": "Optional practice or client reference of up to 60 characters."
+        },
+        {
+          "label": "Collection date",
+          "description": "Required for the request. Use YYYY-MM-DD. It cannot follow today in the laboratory’s time zone."
+        },
+        {
+          "label": "Animal name",
+          "description": "Up to 80 characters. Give a name, an identifier or both."
+        },
+        {
+          "label": "Species",
+          "description": "Choose an active species for each animal. The species and specimen type determine the available tests and panels."
+        },
+        {
+          "label": "Identifier scheme, Identifier",
+          "description": "Optional pair. Choose the scheme used on the animal’s record and enter up to 60 characters with at least one letter or digit. Official animal identification numbers use 15 digits and microchips 9 to 15, with spaces allowed between digits."
+        },
+        {
+          "label": "Specimen type, Containers",
+          "description": "Choose an active specimen type. Enter a whole number of containers from 1 to 99 for this specimen. The default is one."
+        },
+        {
+          "label": "Show tests and panels",
+          "description": "Refresh the list after choosing a species and specimen type. Only active tests available for both appear. A panel appears only if all its tests qualify. An empty list means the laboratory currently offers no matching selection."
+        },
+        {
+          "label": "Tests and panels",
+          "description": "Choose one to 25 entries for each specimen. A test may appear only once, including through a panel. Each panel lists its members."
+        },
+        {
+          "label": "Add specimen for animal, Add animal",
+          "description": "Add a specimen to the named animal or add another animal with its own first specimen. Keep one to 12 animals, at least one specimen for each and no more than 22 specimens in all."
+        },
+        {
+          "label": "Remove specimen, Remove animal",
+          "description": "Remove a row from this form. Removing an animal also removes its specimen rows. You cannot remove the only remaining animal or the last specimen for an animal. The other row numbers stay the same."
+        },
+        {
+          "label": "Changed choices",
+          "description": "Check the highlighted fields if a record or catalog selection changed. Unavailable choices need to be selected again. If your session ends by a limit, sign back in and open the form to recover available entries in the same browser."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without saving. If the dialog asks, keep editing or discard your changes."
+        }
+      ]
+    },
+    {
+      "title": "Sending the request",
+      "items": [
+        {
+          "label": "Submit request",
+          "description": "Only portal accounts of active organizations can submit. The laboratory assigns one request number and keeps the original sender, details and printable requisition. Repeating the same submission returns that request. The laboratory receives it separately."
+        },
+        {
+          "label": "Requests",
+          "description": "Return to the request list. You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "submissions/portal_urls.py",
+    "submissions/views.py",
+    "submissions/selectors.py",
+    "submissions/models.py",
+    "submissions/tests/test_views.py",
+    "submissions/templates/submissions/form.html",
+    "submissions/forms.py",
+    "submissions/choices.py",
+    "submissions/declarations.py",
+    "submissions/services.py",
+    "submissions/tests/test_services.py",
+    "clients/portal.py",
+    "accounts/kept.py",
+    "animals/models.py",
+    "catalog/selectors.py"
+  ]
+}

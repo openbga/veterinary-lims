@@ -5,7 +5,7 @@
   ],
   "title": "Portal access",
   "purpose": "Set which contact a client portal account is linked to, what the account may see of its organization, and the last day of that access.",
-  "summary": "Set what a portal account sees of its organization: the whole organization or only listed sites, until an optional last day. It always sees what it sent itself.",
+  "summary": "Set which sites or organization a portal account can see and when that access ends. The account can still read its own requests for its current organization.",
   "tasks": [
     {
       "title": "Set access for a new portal account",
@@ -49,7 +49,7 @@
         },
         {
           "label": "What this account sees",
-          "description": "Required. The whole organization: everything the portal shows of the organization. Listed sites only: what belongs to the sites checked under Listed sites. Besides these, the account always sees what it sent itself. The portal home page currently shows the organization's details, the account's sites and the contacts it may see."
+          "description": "Required. Whole-organization access includes all requests for this organization. Listed sites add requests from those active sites. A person can still read requests they sent for their current organization after access ends. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization."
         },
         {
           "label": "Listed sites",
@@ -104,6 +104,9 @@
     "clients/permissions.py",
     "clients/portal.py",
     "accounts/grant_ends.py",
-    "clients/templates/clients/portal_access_form.html"
+    "clients/templates/clients/portal_access_form.html",
+    "submissions/selectors.py",
+    "submissions/views.py",
+    "reports/portal.py"
   ]
 }

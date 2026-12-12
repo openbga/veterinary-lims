@@ -4,8 +4,8 @@
     "portal:home"
   ],
   "title": "Client portal home",
-  "purpose": "See what the laboratory has on file for your organization, the sites and contacts your account may see, and how to reach the laboratory.",
-  "summary": "What is new from the laboratory and what is still there, then what the laboratory has on file for your organization: its details, the sites and contacts your account may see, and how to reach the laboratory.",
+  "purpose": "Send and track your requests, check for new reports and find contact details.",
+  "summary": "Send a request, check which requests the laboratory has received and open new reports. See the details and contacts on file for your organization.",
   "tasks": [
     {
       "title": "Open your new reports",
@@ -26,26 +26,45 @@
       ]
     },
     {
-      "title": "Contact the laboratory",
+      "title": "Contact the laboratory about a correction",
       "steps": [
-        "Read the [[Your laboratory]] panel and use its phone number, email or address."
+        "Read the [[Your laboratory]] panel and use its phone number, email or address.",
+        "Ask the laboratory to correct any details or contacts that have changed."
       ]
     },
     {
-      "title": "Correct a detail or a contact",
+      "title": "Follow a request",
       "steps": [
-        "Contact the laboratory using the details in [[Your laboratory]]. It makes the change."
+        "In [[Requests]], select the count of requests not yet received.",
+        "Open a request number to read the original request or print its requisition."
       ]
     }
   ],
   "good_to_know": [
     "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
-    "You see only your own organization: its whole work, or the work sent from the sites your account may see.",
+    "You can see your own requests for your current organization. Access to other requests depends on your organization or site access.",
     "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
-    "With no access set, or after its last day, no work is counted, and you see no sites and only contacts for the whole organization.",
+    "With no access in force, you see no reports or sites and only contacts for the whole organization. You can still read your own requests.",
     "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
   ],
   "sections": [
+    {
+      "title": "Requests",
+      "items": [
+        {
+          "label": "New request",
+          "description": "For an active organization, list animals and specimens and choose from the catalog. Sending a request does not open an accession."
+        },
+        {
+          "label": "Requests not yet received",
+          "description": "The count includes only visible requests the laboratory has yet to receive. Oldest submission gives the date and time of the earliest visible waiting request. Open the count to see the matching list, even if it is empty."
+        },
+        {
+          "label": "All requests",
+          "description": "View waiting and received requests. Whole-organization access includes all requests for the organization. Site access adds requests from the listed active sites. You can always see your own requests for your current organization. A move to another organization ends access to the previous one."
+        }
+      ]
+    },
     {
       "title": "Your work at the laboratory",
       "items": [
@@ -63,7 +82,7 @@
         },
         {
           "label": "No access",
-          "description": "Without an access in force, neither count is shown: the panel says the laboratory has not given this account access to any work."
+          "description": "Without access in force, this panel shows no accession or report counts. You can still use the Requests panel."
         }
       ]
     },
@@ -178,6 +197,9 @@
     "templates/layouts/portal.html",
     "reports/portal.py",
     "reports/portal_panels.py",
-    "reports/templates/reports/portal/_home_panel.html"
+    "reports/templates/reports/portal/_home_panel.html",
+    "submissions/panels.py",
+    "submissions/selectors.py",
+    "submissions/templates/submissions/_home_panel.html"
   ]
 }

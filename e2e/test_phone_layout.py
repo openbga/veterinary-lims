@@ -30,6 +30,7 @@ STAFF = [
     "/animals/{animal}/identifiers/new/",
     "/animals/{animal}/identifiers/{identifier}/",
     "/accessions/",
+    "/submissions/",
     "/accessions/?status=received&specimens=none",
     "/accessions/specimens/",
     "/accessions/specimens/?decision=pending&cancelled=no",
@@ -166,7 +167,13 @@ STAFF = [
 # The client portal's pages: the portal account's home, and the home of an account narrowed to
 # the sites of its organization.
 PORTAL = {
-    "demo_client": ["/portal/", "/portal/accessions/", "/portal/accessions/{portal_accession}/"],
+    "demo_client": [
+        "/portal/",
+        "/portal/requests/",
+        "/portal/requests/new/",
+        "/portal/accessions/",
+        "/portal/accessions/{portal_accession}/",
+    ],
     "demo_client_farm": ["/portal/", "/portal/accessions/"],
 }
 # Pages of an account that holds the capability to review and release results (the admin role
@@ -353,6 +360,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/submissions/",
     "/clients/",
     "/lab/announcements/",
     "/species/",

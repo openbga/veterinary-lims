@@ -457,6 +457,9 @@ another under the title; the choice has its own address and is kept for the next
 dashboard answers what needs the person now, then what is at risk. Every count, and every part of
 one (STAT, received before today), opens its list with the same filters and the same number.
 
+**Requests waiting for receipt** on the Client services dashboard shows the oldest submission
+and opens the list of requests that still need [receipt](#receive-a-portal-request).
+
 Client services start the day from **Needs you now**: decide the specimens not decided yet
 (oldest first; the part received before today has waited longest), record the specimens of
 accessions that have none, and add a contact to active organizations that lack one. Under
@@ -570,7 +573,32 @@ first, each with its number, your reference, the animals, the date received, its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
 marked as replaced. Only released reports are shown, and results are read in the report. Each report
-opened is recorded by the laboratory. An account with no access in force sees no submission.
+opened is recorded by the laboratory. An account without current access sees no accessions.
+
+### Submit a request
+
+1. On the portal home, select **New request**. Give the collection date and, if available,
+   a reference and submitting site.
+2. Give an animal name or identifier, choose the species and enter the specimen details. Select
+   **Show tests and panels** and choose from the current offering. Add specimens or animals as needed.
+3. Select **Submit request** once. Open **Print requisition** for the original PDF. The QR code
+   contains only the request number. Submission creates no animal, accession, specimen or order.
+
+**Requests not yet received** opens the waiting list. **Requests** includes received requests
+too. You can always read your own requests for your current organization. Other requests require
+access to the whole organization or to the request's active site. The accession link depends on
+your current access to the accession itself.
+
+### Receive a portal request
+
+1. In **Submission requests**, search by the requisition number. Open the request and select
+   **Receive request**. Client services, Laboratory supervisors and Administrators can do this.
+2. Compare the original with what arrived. For each animal, search the submitting organization's
+   records and choose a match or record a new animal. Update the actual details as needed.
+3. Give a **Reason for differences** if anything changed, then select **Receive request**.
+   This opens one accession with specimens awaiting decisions. The original request stays as
+   submitted. The accession links back to the request for the requested tests and panels.
+   Staff make receipt decisions and place orders separately.
 
 ## Announcements
 
@@ -733,7 +761,5 @@ Turn the notice off under **Preferences**.
 
 #### 11. Later client journeys
 
-**Planned:** read and download invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)), and submit a request
-with animals, specimens and tests, then print its requisition to send with the specimens
-([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
+[Submit a request](#submit-a-request) and print its requisition.
+Reading and downloading [invoices](roadmap.md#invoices-in-the-client-portal) is planned.

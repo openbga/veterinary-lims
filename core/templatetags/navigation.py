@@ -82,6 +82,13 @@ STAFF_NAV = (
     ),
     # Accessioning: submissions as they arrive
     NavItem(
+        "submissions",
+        "Submission requests",
+        "submissions:list",
+        "journal-text",
+        ("submissions:detail", "submissions:receive"),
+    ),
+    NavItem(
         "accessions",
         "Accessions",
         "accessions:list",
@@ -322,6 +329,13 @@ STAFF_NAV = (
 PORTAL_NAV = (
     NavItem("portal-home", "Home", "portal:home"),
     NavItem(
+        "portal-requests",
+        "Requests",
+        "portal_submissions:list",
+        "journal-text",
+        ("portal_submissions:detail", "portal_submissions:new"),
+    ),
+    NavItem(
         "portal-reports",
         "Reports",
         "portal_reports:accessions",
@@ -341,6 +355,7 @@ STAFF_SECTIONS = (
         "desk",
         "Accessioning",
         (
+            "submissions",
             "accessions",
             "specimens",
             "worklists",
@@ -387,6 +402,7 @@ STAFF_MENU_ROLES = {
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
+    "submissions": ("client_services", "supervisor"),
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,

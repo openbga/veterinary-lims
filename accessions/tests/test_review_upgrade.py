@@ -80,7 +80,11 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         seeding,
         "SEED_APPS",
         # Ruled (26): nor released reports, which came after results.
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("turnaround", "results", "reports", "submissions")
+        ),
     )
     original_models = (
         Lab,
@@ -140,6 +144,11 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_review", "results_ordercompletion"}
         # Ruled (26): the release reports item's tables, built on accessions.
         specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        specimen_tables |= {
+            "submissions_submission",
+            "submissions_receipt",
+            "submissions_requestcounter",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

@@ -144,6 +144,15 @@
       ]
     },
     {
+      "title": "Submission request",
+      "items": [
+        {
+          "label": "Request number",
+          "description": "For an accession opened from a portal request, Client services staff, Laboratory supervisors and Administrators can open the request number to compare the original declaration with what arrived and read the reason for any differences."
+        }
+      ]
+    },
+    {
       "title": "Animals",
       "items": [
         {
@@ -345,6 +354,8 @@
     "results/panels.py",
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
-    "reports/templates/reports/_accession_panel.html"
+    "reports/templates/reports/_accession_panel.html",
+    "submissions/panels.py",
+    "submissions/templates/submissions/_accession_panel.html"
   ]
 }
