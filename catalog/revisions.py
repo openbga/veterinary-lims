@@ -23,7 +23,7 @@ from django.db.models import Max
 from animals.models import Breed, Species
 from jobs.locks import share_lock
 
-from .models import ChoiceList, ChoiceValue, Section, SpecimenType, TestRevision, Unit
+from .models import ChoiceList, ChoiceValue, ResultKind, Section, SpecimenType, TestRevision, Unit
 
 SCHEMA = "vl.test-revision/1"
 
@@ -94,16 +94,12 @@ def content(test, held=None):
 def _content(test, held):
     species_ids = list(test.species.values_list("pk", flat=True))
     type_ids = list(test.specimen_types.values_list("pk", flat=True))
-    lines = list(
-        test.components.filter(is_active=True)
-        .order_by("order", "code", "pk")
-        .values("pk", "code", "name", "kind", "unit_id", "decimals", "choice_list_id", "order")
-    )
+    lines = list(test.components.filter(is_active=True).order_by("order", "code", "pk"))
     section = held.hold(Section, [test.section_id])[test.section_id]
     species = held.hold(Species, species_ids)
     specimen_types = held.hold(SpecimenType, type_ids)
-    units = held.hold(Unit, [line["unit_id"] for line in lines])
-    choice_lists = held.hold(ChoiceList, [line["choice_list_id"] for line in lines])
+    units = held.hold(Unit, [line.unit_id for line in lines])
+    choice_lists = held.hold(ChoiceList, [line.choice_list_id for line in lines])
     return {
         "schema": SCHEMA,
         "test": {
@@ -124,14 +120,15 @@ def _content(test, held):
         },
         "components": [
             {
-                "id": line["pk"],
-                "code": line["code"],
-                "name": line["name"],
-                "kind": line["kind"],
-                "unit": _named(units.get(line["unit_id"]), "symbol"),
-                "decimals": line["decimals"],
-                "choice_list": _named(choice_lists.get(line["choice_list_id"]), "name"),
-                "order": line["order"],
+                "id": line.pk,
+                "code": line.code,
+                "name": line.name,
+                "kind": line.kind,
+                "unit": _named(units.get(line.unit_id), "symbol"),
+                "decimals": line.decimals,
+                "choice_list": _named(choice_lists.get(line.choice_list_id), "name"),
+                "order": line.order,
+                **({"titre": line.titre} if line.kind == ResultKind.TITRE else {}),
             }
             for line in lines
         ],
@@ -177,6 +174,11 @@ class RevisionComponent:
     unit_symbol: str
     choice_list_id: int | None
     choice_list_code: str
+    titre: dict | None = None
+
+    @property
+    def kind_label(self):
+        return ResultKind(self.kind).label
 
 
 def revision_components(revision):
@@ -196,6 +198,7 @@ def revision_components(revision):
                 unit_symbol=unit.get("symbol", ""),
                 choice_list_id=choice_list.get("id"),
                 choice_list_code=choice_list.get("code", ""),
+                titre=line.get("titre"),
             )
         )
     return lines

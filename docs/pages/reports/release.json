@@ -42,7 +42,8 @@
       "paragraphs": [
         "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
         "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. A version after the first needs new laboratory work since the last: a test reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a specimen it lists as not decided now decided so that the report can be final.",
-        "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number."
+        "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
+        "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species copied at receipt, or the reason no interpretation applied."
       ]
     },
     {
@@ -89,6 +90,7 @@
     }
   ],
   "sources": [
+    "results/display.py",
     "reports/views.py",
     "reports/services.py",
     "reports/content.py",

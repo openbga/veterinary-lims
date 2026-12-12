@@ -65,6 +65,10 @@ def judgement_note(values):
     found is in another unit and was not compared. "" otherwise."""
     if values is None:
         return ""
+    if values.titre_interpretation:
+        label = values.get_titre_interpretation_display()
+        mark = " (demonstration settings)" if values.titre_is_demo else ""
+        return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
         return "No reference interval matches this animal."
     if values.judgement == Judgement.OTHER_UNIT:

@@ -40,7 +40,7 @@ test_url, revision_label. Nothing here reads the test as it is now, apart from i
           <td>{{ line.order }}</td>
           <th scope="row">{{ line.name }}</th>
           <td class="vr-id">{{ line.code }}</td>
-          <td>{{ line.kind_label }}</td>
+          <td>{{ line.kind_label }}{% if line.titre_label %}<div class="small vr-muted">{{ line.titre_label }}</div>{% endif %}</td>
           <td>{% if line.unit %}{{ line.unit.symbol }}{% elif line.choice_list %}{{ line.choice_list.name }}{% else %}—{% endif %}</td>
           <td>{% if line.decimals is not None %}{{ line.decimals }}{% else %}—{% endif %}</td>
         </tr>

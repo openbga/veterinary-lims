@@ -5,7 +5,7 @@
     "catalog:component-edit"
   ],
   "title": "Component form",
-  "purpose": "Add a component to a test, or change a component's name, unit, decimal places, print order and whether it is active.",
+  "purpose": "Add or change a test component, including its reporting settings, print order and status.",
   "summary": "Add a line a test's result reports, or change one. Each saved change freezes the test's next revision. Only Laboratory supervisors and Administrators can open this form.",
   "tasks": [
     {
@@ -21,6 +21,15 @@
       "steps": [
         "Enter the [[Name]] and [[Code]], and set [[Result kind]] to Choice from a list.",
         "Choose the [[Choice list]] and select [[Add component]]."
+      ]
+    },
+    {
+      "title": "Set up a titre line",
+      "steps": [
+        "Enter the [[Name]] and [[Code]] and choose Titre under [[Result kind]].",
+        "Enter your laboratory's [[Dilution series]] in increasing order, with a space between dilutions.",
+        "In [[Species cutoffs]], give one species code per line followed by the last negative and first positive dilutions. Leave this blank to report values without interpretation.",
+        "Select [[Add component]]."
       ]
     },
     {
@@ -48,7 +57,7 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Component, Numeric results, Choice results and, when editing, Status and Change record. A component has no page of its own: saving returns to the test's page. A component's test never changes. When adding, the page says to fill in a unit and decimal places for a numeric result, or a choice list for a choice result, and that a text result needs neither. When editing, it shows the code with the line A component's code, result kind and choice list never change."
+        "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page."
       ],
       "items": [
         {
@@ -61,7 +70,7 @@
         },
         {
           "label": "Result kind",
-          "description": "What the result is: Numeric, Choice from a list or Text. Chosen when adding. When editing it is shown and cannot be changed (A component's result kind never changes.), and the database refuses a change too. Retire the component and add another instead."
+          "description": "Choose Numeric, Choice from a list, Text or Titre. Once saved, the result kind stays fixed. To change it, retire this component and add another."
         },
         {
           "label": "Print order",
@@ -78,6 +87,14 @@
         {
           "label": "Choice list",
           "description": "Choice results only; required for them. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.). Any other kind refuses a list with Only a choice result has a choice list; a choice result without one is refused with Choose the list a choice result is chosen from."
+        },
+        {
+          "label": "Dilution series",
+          "description": "Required for a titre. Enter each reported dilution once in increasing order, separated by spaces. Use 1: followed by a whole number from 1 to 12 digits, without leading zeros. The ordered test keeps this series for entry and corrections."
+        },
+        {
+          "label": "Species cutoffs",
+          "description": "Optional for a titre. Use the laboratory's own rules. Enter the species code, last negative dilution and first positive dilution, separated by spaces. Both limits are inclusive. Dilutions between them are suspect. Each new code must name an active species. Use one line per species. Earlier orders keep their own rules. No rules come with a new laboratory. Demonstration settings are invented."
         },
         {
           "label": "Active",
@@ -106,7 +123,7 @@
         },
         {
           "label": "Revision made",
-          "description": "The revision holds the test's active components, so adding, renaming, re-ordering, changing the unit or decimal places of, retiring or reactivating a component freezes the next revision. A change to a component that is retired and stays retired alters nothing a revision holds, so it makes none, and the message says so."
+          "description": "Adding, retiring or reactivating a component, or changing an active component's name, print order, unit, decimal places, titre series or cutoffs, makes a new revision. An edit to a component that stays retired makes none."
         },
         {
           "label": "Test retired notice",
@@ -143,6 +160,8 @@
     "catalog/permissions.py",
     "catalog/migrations/0004_test_catalog_rules.py",
     "catalog/templates/catalog/component_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "catalog/titres.py",
+    "catalog/migrations/0009_titre_settings.py"
   ]
 }

@@ -4,8 +4,8 @@
     "results:order"
   ],
   "title": "Order results",
-  "purpose": "Read an order's results with their flags and reference intervals, its comment and the history of every value.",
-  "summary": "An order's lines with their values, flags and the reference interval each number was judged against, the comment, and the history of every value saved, with the reason for each change and each review.",
+  "purpose": "Read an order's values, flags, reference intervals and titre interpretations, its comment and the history of every value.",
+  "summary": "Read saved results, including numeric flags and intervals and titre interpretations. The order keeps the history of each value, the reasons for changes and the reviews.",
   "tasks": [
     {
       "title": "Enter or change results",
@@ -78,7 +78,7 @@
         },
         {
           "label": "Result",
-          "description": "The value as typed with its unit, the value chosen, the text, or Not done with its reason. Below a number: the interval it was judged against (limits and unit as kept when saved) or that no interval matches."
+          "description": "The saved value or the reason the line was not done. A number shows its saved reference interval or why none applied. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
         },
         {
           "label": "Low, High",
