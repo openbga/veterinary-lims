@@ -417,7 +417,7 @@ The notification hooks record one notice per recipient in the outbox inside the 
 transaction, holding ids, event codes and a record's number only. After commit each notice gets its
 first attempt. At every attempt the topic's handler (`NOTICE_TOPICS`) takes shared locks on the rows
 its decision rests on, decides from that reading whether the notice still applies, and builds the
-email from fixed event text, the laboratory name and a sign-in URL. The notices one transaction
+email from the fields the topic allows, with a link to the deployment. The notices one transaction
 records get their first attempt together after it commits, sharing one wait for the mail server and
 stopping at its first refusal; a savepoint that rolls back takes its notices with it. The locks hold
 until the notice is sent, so a change to those rows waits; rows are taken without waiting where
@@ -425,7 +425,7 @@ possible ([jobs/locks.py](../jobs/locks.py)), so an attempt never waits while ho
 writer needs. A failed attempt is counted and retried later; delivery is at least once. [The
 outbox](../jobs/outbox.py)
 
-The one notice topic today is `accounts.security`: the compromised mark, the admin console's
+For `accounts.security`, the compromised mark, the admin console's
 authenticator removal and the person's own two-factor pages record one notice per change, with
 event codes, the actor kind, factor types and the time. allauth's Activate, Generate and Deactivate
 views are served by `accounts.mfa_views` at allauth's paths and names (`accounts/mfa_urls.py`,
@@ -434,6 +434,24 @@ row first and records the audit event and the notice with it. At each attempt th
 account's row shared and sends only while it exists, is active and has an email address, worded
 from a fixed allow-list with the security contact read then. [Security
 notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
+
+For `reports.release`, [report notices](../reports/notices.py) group the addresses of the
+submitting organization's eligible portal accounts and contacts, ignoring case and surrounding
+spaces. A notice refers to the version and carries only the accession number and event code.
+A contact needs no sign-in account. Each original route keeps a protected account or contact
+id and a keyed digest of the address scoped to the version. Before sending, the handler takes
+shared locks without waiting on the accession, site and original recipients, their grants,
+preferences and site links. An account access change also closes the account's gate. An attempt
+deferred by a busy row or gate costs no retry. At least one original route must still qualify
+with the same address. The message takes the laboratory, accession number and client reference
+from the frozen copy and links to the accession's authorized page in the portal. Seeding,
+a demonstration marker or any demonstration specimen on the accession suppresses report mail.
+The check runs when recording a notice and again before sending.
+
+`ReportNoticePreference` belongs to the portal account. No row means enabled at revision zero.
+The service locks the acting account even for a first change, checks the form's original state,
+and records the change with its audit event. Presentation settings and security notices do not
+read this choice.
 
 ## Reference data
 
@@ -1131,7 +1149,8 @@ the report number and page number on every page and an end of report) and the SH
 and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
 (reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
-counts against. Each download of a version's PDF is served by
+counts against. A later acceptance of the same order counts until a version names that
+review. Each download of a version's PDF is served by
 `attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
 record), never for a HEAD or a refusal.
 
@@ -1158,10 +1177,9 @@ reviews and its cancellation takes that row first), reads the copy under that lo
 kind from it (final when every specimen is decided and every order reviewed or cancelled) and
 compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
-and a copy equal to the latest version's. A version may follow a final one when a test was
-ordered since. In the same transaction the accession's status follows through its one status rule,
+and a copy equal to the latest version's. A version may follow a final one for an amendment or a later order. In the same transaction the accession's status follows through its one status rule,
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
-(`reports.selectors.reported_status`, Preliminary or Final; used only while reports is installed,
+(`reports.selectors.reported_status`, Preliminary, Final or Amended, used only while reports is installed,
 decided when it would be asked, as the judgement readers are) once a version exists; an accession with
 a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
 orders append-only, number versions without a gap, check the code, the checksums,
@@ -1169,6 +1187,24 @@ the PDF header, the release details and the versions replaced, that the kind agr
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
+
+### Amended reports
+
+A supervisor opens an amendment on the latest released version. The signed form and the
+transaction agree on that version, accession, animals, specimen and order revisions, and the
+accepting reviews and result revisions that may be selected. The service holds the acting
+account and referenced parties, then the accession, its subjects, specimens, orders and results.
+The reason, selected lines and private detail changes are immutable. Audit entries identify
+records and changed fields without copying names or values.
+
+An order reopens only for its selected lines. A change in judgement inputs also needs the
+affected results on descendant specimens. Those results get a fresh judgement and revision
+under the supervisor's account. All authors of values remain excluded from review.
+PostgreSQL checks the original acceptance and selection, the scope of detail and result
+writes and the new acceptance at release. The unique successor names its amendment.
+The release preview binds the reason, changes and new review and result revisions.
+Completeness remains preliminary or final. An amendment to a complete report with no pending
+work gives the accession status Amended.
 
 ### Reports in the client portal
 
@@ -1180,9 +1216,12 @@ accessions. `reports.portal_views` (`client_required`, one reading) lists them, 
 versions (`reports.selectors.accession_versions`) and serves a version's PDF through
 `attachments.downloads.file_response`, noting an access record of kind File with the version as the
 record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+After the first release the submission's reference, animal labels and dates come from the
+latest released copy. The list uses them for search and ordering and the home uses the same
+receipt time. Unreleased corrections stay private even when a reader filters the list.
 `reports.portal.home_figures` gives the portal home its two counts (New reports: the current
 version, released on one of the laboratory's last 30 days, that the account has no File access
-record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part
+record of; At the laboratory: excluding Cancelled, Final and Amended, with the part
 whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
 Show filter applies; the home draws them through `core.panels` ("portal.home").
 

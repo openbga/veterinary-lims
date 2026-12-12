@@ -30,7 +30,8 @@
     "Every staff role can read this page; technologists, pathologists and supervisors enter results.",
     "A section counts open orders (ordered or in progress) on accessions that are not cancelled.",
     "A retired section is listed while it still has open orders.",
-    "A line above the table counts the orders a reviewer returned to the entrant, and how many were returned to you."
+    "A line above the table counts the orders a reviewer returned to the entrant, and how many were returned to you.",
+    "Orders reopened for amendment return to this list until they are complete again. The separate Returned results list covers orders that a reviewer sent back."
   ],
   "sections": [
     {
@@ -74,6 +75,7 @@
     "results/views.py",
     "results/templates/results/worklist_index.html",
     "accessions/order_selectors.py",
-    "results/review_selectors.py"
+    "results/review_selectors.py",
+    "results/corrections.py"
   ]
 }

@@ -15,7 +15,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 from django.utils import timezone
 
-from accessions.models import Accession, Status
+from accessions.models import Accession, Status, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
@@ -36,12 +36,18 @@ BASE = "5b08fdb"
 BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
+BASE_CATALOG = ("catalog", "0008_panel_rules")
+BASE_JOBS = ("jobs", "0001_initial")
+NOTICE_JOBS = ("jobs", "0002_report_notices")
 ACCESSIONS = ("accessions", "0050_report_statuses")
-ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
+DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
+ACCESSIONS_LEAF = ("accessions", "0052_amended_reports")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
+NOTICES = ("reports", "0003_report_notices")
+REPORTS_LEAF = ("reports", "0004_amended_reports")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -98,28 +104,64 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
+    targets = (BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_JOBS, BASE_CATALOG)
+    for target in (NO_REPORTS, *targets):
         _migrate(target)
-    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
-    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
-    assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
+    assert set(targets) <= _applied()
+    assert (
+        not {
+            ACCESSIONS,
+            ACCOUNTS,
+            RESULTS,
+            REPORT_TABLES,
+            REPORT_RULES,
+            NOTICES,
+            NOTICE_JOBS,
+            DASHBOARD,
+            ACCESSIONS_LEAF,
+            REPORTS_LEAF,
+        }
+        & _applied()
+    )
+    assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "amended_name" not in {c.name for c in columns}
+        notices = connection.introspection.get_table_description(cursor, "jobs_notice")
+        assert next(c for c in notices if c.name == "recipient_id").null_ok is False
 
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
-    before = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, AuditEvent)
+    historical = MigrationExecutor(connection).loader.project_state(list(_applied())).apps
+    before = tuple(
+        historical.get_model(m._meta.label)
+        for m in (
+            Lab,
+            Accession,
+            Subject,
+            Specimen,
+            OrderedTest,
+            Result,
+            ResultRevision,
+            AuditEvent,
+        )
+    )
     saved = rows(*before)
-    assert OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
+    old_order = historical.get_model("accessions.OrderedTest")
+    assert old_order.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
-        leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
+        leaf = {ACCESSIONS: ACCESSIONS_LEAF, REPORT_RULES: REPORTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
-        assert target in _applied()
-    assert {"preliminary", "final"} <= set(_status_check().split("'"))
+        assert {target, leaf} <= _applied()
+    assert {DASHBOARD, NOTICES, NOTICE_JOBS} <= _applied()
+    assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.exists()
     assert not Review.objects.exists()
     assert not Accession.objects.filter(client_reference=SEED_REFERENCE).exists()
@@ -187,7 +229,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
-    assert rows(*before, ReportVersion, ReportedOrder) == saved
+        # A different app's migration can have reversed before the refusal.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+        assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
     _release_examples(client)

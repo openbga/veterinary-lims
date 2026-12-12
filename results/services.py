@@ -66,6 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
+from . import corrections
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -519,6 +520,12 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         else:
             order.revision += 1
             order.save(update_fields=["revision"])
+        if order.status == OrderStatus.COMPLETE:
+            # A complete order can still be edited while awaiting review. Do not let
+            # that last edit remove the correction the reviewer is about to accept.
+            correction = corrections.correction_of(order)
+            if correction and not correction.changed:
+                raise ValidationError(corrections.UNCHANGED)
         return Saved(order, results)
 
 
@@ -527,6 +534,9 @@ def _locked_lines(order_id, given, errors):
     its test revision's lines given (a line of another test is said in `errors` and left out, so
     the lines of this order are still compared) and its results FOR UPDATE, ascending id."""
     order = _locked_order(order_id, errors=errors)
+    correction = corrections.correction_of(order)
+    if correction and given.keys() - correction.components.keys():
+        _add(errors, NON_FIELD_ERRORS, corrections.LOCKED)
     components = revision_components(order.test_revision)  # in print order
     known = {line.component_id for line in components}
     if any(pk not in known for pk in given):
@@ -645,6 +655,8 @@ def save_comment(*, actor, order_id, expected_revision, text, reason=""):
         current = _held(current)
         _require_read_committed()
         order = _locked_order(order_id, errors=errors)
+        if corrections.correction_of(order):
+            _add(errors, NON_FIELD_ERRORS, corrections.LOCKED)
         held = OrderComment.objects.select_for_update().filter(order=order).first()  # step 5
         if expected_revision != (held.revision if held else 0):
             _add(errors, NON_FIELD_ERRORS, COMMENT_CHANGED)
@@ -710,6 +722,63 @@ def _values(w, judged, units, choices):
     elif not w.not_done:
         values.update(value_text=w.text)
     return values
+
+
+def rejudge_locked(*, actor, lines, reason):
+    """Copy the named values to new revisions when an amendment changes their inputs.
+
+    The amendment holds the acting account, accession, specimens, orders and results.
+    Hold all catalog rows in the same order as a save, across the entire selection.
+    Use the exact stored text and the test revision on the order. The author of these
+    revisions cannot review the order, even where the interval and flag stay the same.
+    """
+    require_entrant(actor)
+    share_lock(Component, [result.component_id for _, result, _ in lines])
+    pending = []
+    units, choices = set(), set()
+    errors = {}
+    for order, result, component in lines:
+        line = Line(result.choice_id or result.value_text, result.not_done_reason)
+        wanted = _read_line(component, line, errors)
+        if errors:
+            raise ValidationError(errors)
+        judged = {}
+        if wanted.reading is not None:
+            found = judge(
+                wanted.reading,
+                component_id=component.component_id,
+                unit_id=component.unit_id,
+                subject=order.specimen.subject,
+                collected_on=order.specimen.collection_date,
+            )
+            judged[component.component_id] = found
+            if component.unit_id:
+                units.add(component.unit_id)
+            if found.interval and found.interval.unit_id:
+                units.add(found.interval.unit_id)
+        if result.choice_id:
+            choices.add(result.choice_id)
+        pending.append((order, result, wanted, judged))
+    share_lock(Unit, units)
+    share_lock(ChoiceValue, choices)
+    units = Unit.objects.in_bulk(units)
+    choices = ChoiceValue.objects.in_bulk(choices)
+    now = timezone.now()
+    for order, result, wanted, judged in pending:
+        values = _values(wanted, judged, units, choices)
+        if values["value_text"] != result.value_text or values["unit_symbol"] != result.unit_symbol:
+            raise ValidationError(
+                "Catalog wording or unit changed. Check the order before correcting its details."
+            )
+        _write(
+            order,
+            wanted,
+            result,
+            {**values, "is_demo": result.is_demo},
+            actor=actor,
+            at=now,
+            reason=reason,
+        )
 
 
 def _write(order, w, result, values, *, actor, at, reason):
@@ -791,6 +860,9 @@ def complete_order(*, actor, order_id, expected_revision):
         order = _locked_order(order_id, expected_revision)
         if order.status == OrderStatus.COMPLETE:
             raise ValidationError(ALREADY_COMPLETE)
+        correction = corrections.correction_of(order)
+        if correction and not correction.changed:
+            raise ValidationError(corrections.UNCHANGED)
         entered = set(
             Result.objects.select_for_update()
             .filter(order=order)

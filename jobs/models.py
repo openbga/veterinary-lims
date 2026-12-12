@@ -1,6 +1,6 @@
 """Scheduled jobs and the notification outbox (docs/product.md "Notifications").
 
-- `Notice`: one email notice to one account, recorded in the transaction of the change that raised
+- `Notice`: one email notice to one address, recorded in the transaction of the change that raised
   it and kept from then to its delivery. It holds ids, codes and the record's number only; what
   it says is decided again when it is sent (jobs.outbox).
 - `JobState`: the last run of each scheduled job, so administrators can see whether the
@@ -26,8 +26,10 @@ class NotSentReason(models.TextChoices):
 
 
 class Notice(models.Model):
+    # Report notices can go to a contact without an account. Their original routes are
+    # protected by reports.ReportNoticeRoute, including any accounts at the same address.
     recipient = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True
     )
     # Which handler in jobs.registry.NOTICE_TOPICS checks and words this notice.
     topic = models.CharField(max_length=40)
@@ -63,6 +65,10 @@ class Notice(models.Model):
             models.Index(fields=["status", "-created_at"], name="notice_status_created"),
         ]
         constraints = [
+            models.CheckConstraint(
+                condition=Q(recipient__isnull=False) | Q(topic="reports.release"),
+                name="notice_account_or_report",
+            ),
             models.CheckConstraint(
                 condition=Q(status="sent", sent_at__isnull=False)
                 | (~Q(status="sent") & Q(sent_at__isnull=True)),
