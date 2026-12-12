@@ -1,0 +1,110 @@
+{
+  "id": "results-correct-call",
+  "routes": [
+    "results:correct-call"
+  ],
+  "title": "Correct call",
+  "purpose": "Correct a call or withdraw a record entered in error.",
+  "summary": "Correct the recorded conversation or withdraw it if it was entered in error. Give a reason so the original call and the correction can be traced.",
+  "tasks": [
+    {
+      "title": "Correct a conversation",
+      "steps": [
+        "Check the call number and caller. Update the fields that were wrong.",
+        "Check [[Select the results you gave]]. Keep the exact revisions given, even if the order now shows a newer value.",
+        "Enter a [[Reason for correction]] and choose [[Save correction]]."
+      ]
+    },
+    {
+      "title": "Withdraw an incorrect entry",
+      "steps": [
+        "Select [[Withdraw this call]] if the entire entry was made in error.",
+        "Give a [[Reason for correction]] and choose [[Save correction]]. Check the waiting results in [[Call log]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The caller stays the same. The log records who corrected the call, when and why.",
+    "An earlier revision already on this call can stay selected. Only one revision of each line may be given.",
+    "If this was the last call covering a critical revision, withdrawing it puts the revision back on the list."
+  ],
+  "sections": [
+    {
+      "title": "Conversation and results",
+      "items": [
+        {
+          "label": "Caller",
+          "description": "The original caller stays on a correction. The log names you as the person making the correction."
+        },
+        {
+          "label": "Spoke to",
+          "description": "Required. Enter the name of the person who received the results, up to 200 characters. Surrounding spaces are removed."
+        },
+        {
+          "label": "Method",
+          "description": "Required. Choose Telephone or In person."
+        },
+        {
+          "label": "Call time",
+          "description": "Starts at the recorded call time. Required. Enter the actual time in the laboratory’s time zone. It cannot be in the future or before the minute when a selected revision was saved. A clock time skipped when clocks change is refused."
+        },
+        {
+          "label": "Did the recipient read the results back?",
+          "description": "Required. Choose Yes or No. Either answer records the conversation."
+        },
+        {
+          "label": "Select the results you gave",
+          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Earlier revisions already on this call can be kept. A withdrawal clears all links on the replacement."
+        },
+        {
+          "label": "Withdraw this call",
+          "description": "Optional. Select only when the whole call was recorded in error. The withdrawal keeps the original conversation details and covers no results. An earlier call about another revision still stands."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required for every correction or withdrawal. Give up to 2,000 characters. Keep names and contact details out of the reason. The staff log retains it."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Access",
+          "description": "Only the original caller who can still enter results, or a supervisor, can correct a current call. Administrators have supervisor access. A withdrawn or superseded call is closed. Cancelled accessions are read only."
+        },
+        {
+          "label": "Save correction",
+          "description": "Appends the correction or withdrawal, including who saved it and when, and opens the log. Change at least one detail or withdraw the entry. If someone already corrected it, check the log before proceeding."
+        },
+        {
+          "label": "Changed result",
+          "description": "If a selection is no longer available, check the displayed revisions and select again. A newer result cannot take the place of a selected revision automatically."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the call log without saving."
+        },
+        {
+          "label": "When a result leaves the list",
+          "description": "A call must name the exact revision. One current record is enough, even if the recipient did not read the results back. Correcting or withdrawing the last call that covers a revision puts it back on the list. A later critical revision needs a new record, even if the displayed number is unchanged."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/templates/results/call_form.html",
+    "results/permissions.py",
+    "results/call_models.py",
+    "results/models.py",
+    "results/display.py",
+    "results/tests/test_call_views.py",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
+    "results/call_forms.py",
+    "accessions/forms.py",
+    "results/tests/test_critical_results.py"
+  ]
+}

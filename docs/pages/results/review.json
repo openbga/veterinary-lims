@@ -5,12 +5,13 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the values, flags, intervals, titre interpretations, calculations and comment. Accept the results or return them to the entrant. You can review only if you never entered or changed a value on this order.",
   "tasks": [
     {
       "title": "Accept the results",
       "steps": [
         "Check the animal, the values, the flags and the comment.",
+        "Under [[Results to review]], check each calculated result against its formula, rounding and saved inputs.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
       ]
@@ -51,7 +52,7 @@
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -59,7 +60,11 @@
         },
         {
           "label": "History of the results",
-          "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+          "description": "Every value saved with who, when and why, the completions and the earlier reviews. Each recalculation keeps the exact inputs used, even if the rounded result stayed the same."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -127,6 +132,14 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/services.py",
+    "results/tests/test_calculations.py",
+    "results/intervals.py"
   ]
 }

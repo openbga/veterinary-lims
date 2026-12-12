@@ -70,6 +70,8 @@ FORM_SURFACES = {
     "results:enter": "xl",
     "results:comment": "lg",
     "results:complete": "lg",
+    "results:record-call": "lg",
+    "results:correct-call": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

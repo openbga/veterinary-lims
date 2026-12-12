@@ -8,6 +8,48 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Calculate results from two inputs (2026-12-12, Tests)
+
+  Supervisors can set a formula and rounding rule. Saving either input recalculates the result
+  and keeps the working in the order's history.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. Catalog 0010 and results 0006 refuse reversal while their
+  respective calculations or history exist.
+
+  No formulas ship with a new laboratory. Fresh and reset demonstrations include an invented
+  ratio under **DEMO-CALC**.
+
+  </details>
+
+- **Added:** Record and report titres (2026-12-12, Tests)
+
+  Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and
+  its interpretation under the laboratory's species cutoffs.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. The catalog and results migrations refuse reversal
+  while their respective titre records or history exist.
+
+  No series or cutoffs ship with a new laboratory. Fresh and reset demonstrations include
+  an invented example under **DEMO-TITRE**.
+
+  </details>
+
+- **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
+
+  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0011_critical_limits and results.0007_critical_results first. Existing intervals have no critical limits and earlier results keep their flags. Replace every older result writer before enabling critical limits. PostgreSQL refuses incomplete comparisons even for an unflagged value. After activation, roll back only to a compatible application version. Reversal cannot discard limits, saved comparisons or call history.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

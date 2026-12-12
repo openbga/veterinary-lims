@@ -5,14 +5,21 @@
   ],
   "title": "Enter results",
   "purpose": "Enter or change an order's results and say a line was not done.",
-  "summary": "One section per line of the test ordered: type a number, choose a value or write text, or say why the line was not done. Give a reason for any change to a saved value, then save. The comment has its own page.",
+  "summary": "Enter or correct results for this order. Calculated lines show their formula and the inputs last saved. Changing a saved value requires a reason.",
   "tasks": [
     {
       "title": "Enter a number",
       "steps": [
         "Type the number in the line's field, in the unit shown beside it.",
         "For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
-        "Select [[Save results]]."
+        "Select [[Save results]]. Check any calculated lines that use the number you entered."
+      ]
+    },
+    {
+      "title": "Enter a reported titre",
+      "steps": [
+        "Type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
+        "Select [[Save results]] and check the saved dilution and interpretation."
       ]
     },
     {
@@ -37,7 +44,7 @@
   ],
   "good_to_know": [
     "Type numbers as reported: digits 0 to 9, a zero before the point (0.5, not .5), no comma, plus sign or exponent, and no more decimal places than the line reports.",
-    "Lines left empty stay as they are; a saved line cannot be emptied.",
+    "A calculated line updates when you save its inputs. Correct the input to change the result. A saved line cannot be cleared.",
     "If someone else saves this order or corrects a unit or list value, nothing is saved, your typing is kept and each changed line says what it reads now.",
     "The line above the form gives the animal's age on the collection day, the age each number is judged at, and the panel's code when the order came from a panel.",
     "If your session ends while this page is open, what you typed is not kept: sign in again and enter it again."
@@ -55,6 +62,10 @@
           "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused. A minus sign on zero is kept as typed and read as 0."
         },
         {
+          "label": "Value of a titre line",
+          "description": "Enter a dilution exactly as shown in the order's series. Include a reported < or > with at most one space after it. The dilution, qualifier and exact reciprocal are kept. A value outside the series is refused."
+        },
+        {
           "label": "Value of a choice line",
           "description": "A value of the line's list: the active values, and the value this line holds if it was retired since. A retired value held or just chosen on one line is offered on that line only."
         },
@@ -64,11 +75,11 @@
         },
         {
           "label": "Not done because",
-          "description": "Fill in instead of a value when the line was not done. Do not repeat a person's details."
+          "description": "Use this instead of a value on a line you enter yourself. Keep personal details out of the reason. Calculated lines show their own reason if the inputs prevent a calculation."
         },
         {
           "label": "Saved",
-          "description": "Under a line already saved: its value as saved, with its flag and interval."
+          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line."
         },
         {
           "label": "Comment on the order",
@@ -82,6 +93,14 @@
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
         }
+      ]
+    },
+    {
+      "title": "Check a calculated result",
+      "paragraphs": [
+        "A calculated line has no entry box. It shows the input codes in formula order, the rounding rule, decimal places and each saved input with its revision. The formula comes from the ordered test. An input can itself be calculated. Its rounded result feeds the next calculation.",
+        "Waiting for names an input that still needs a result. Once both inputs are saved, a missing measurement marked Not done, a < or > qualifier, a zero divisor or a rounded result with more than 12 digits before the point gives Not done with the reason. Check and correct the inputs as needed.",
+        "Saving a changed input updates all the calculations that use it. The order keeps each previous calculation, even when rounding gives the same answer again. The new result is compared with its own reference interval when saved."
       ]
     },
     {
@@ -110,6 +129,19 @@
       "paragraphs": [
         "When a number is saved it is compared with the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them. The interval, its limits and unit are kept with the value and do not change if the interval is ended later. A value below the low limit is low, above the high limit high; a value equal to a limit lies within. A value after < is low only when the number is at or below the low limit, and a value after > high only when the number is at or above the high limit. An interval in another unit is not compared.",
         "The first save starts the order (in progress) and the accession follows. Each save of a line keeps a numbered revision of it."
+      ],
+      "items": [
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        }
+      ]
+    },
+    {
+      "title": "Interpreting titres",
+      "paragraphs": [
+        "The order keeps the laboratory's cutoffs as they were when ordered. The species is the one copied at receipt. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
+        "For a value with < or >, the result gives an interpretation only when the qualifier makes the outcome certain. If it could span outcomes, or the order has no cutoffs for that species, the saved result explains why there is no interpretation. Later catalog changes leave this order unchanged."
       ]
     },
     {
@@ -125,6 +157,13 @@
     "results/services.py",
     "results/values.py",
     "results/intervals.py",
-    "results/templates/results/entry_form.html"
+    "results/templates/results/entry_form.html",
+    "catalog/titres.py",
+    "results/models.py",
+    "results/display.py",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/templates/results/_value.html",
+    "results/tests/test_calculations.py"
   ]
 }

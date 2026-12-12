@@ -1,9 +1,10 @@
 """Results of ordered tests: one line per component of the order's frozen test revision.
 
-A Result is the line as it stands: the value as typed (`value_text`), with, for a numeric line, the
-qualifier (`<` or `>`) and the number read from it exactly (`value_decimal`, a Decimal, never a
-float); for a choice line the value chosen (`choice`) with its label as it read when chosen; for a
-text line the text. A line not done keeps the reason instead of a value. A numeric value keeps the
+A Result keeps the value as typed (`value_text`). A numeric line keeps its qualifier (`<` or `>`)
+and exact Decimal (`value_decimal`). A titre keeps the reported dilution, qualifier, reciprocal
+and interpretation under the ordered test's cutoffs for the copied species. A choice keeps the
+chosen value (`choice`) and its label at entry. A text line keeps the text. A line not done
+keeps the reason instead of a value. A numeric value keeps the
 reference interval it was judged against when it was saved (`interval`, the catalog's
 ReferenceInterval, and a copy of its revision, limits, unit and whether its limits are
 demonstration values, which agrees with the interval when written: migration 0002), how it was
@@ -29,6 +30,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from animals.models import CODE_MAX
 from catalog.models import DECIMALS_MAX, ResultKind
 from core.blank_text import NOT_BLANK_PATTERN
 
@@ -53,11 +55,19 @@ PERSON_NOTE = (
 
 
 class Qualifier(models.TextChoices):
-    """What a numeric value says of the true value: it is the number, below it or above it."""
+    """A numeric result or titre can report an exact value or an upper or lower bound."""
 
     NONE = "", "Exact"
     BELOW = "<", "Less than"
     ABOVE = ">", "Greater than"
+
+
+class TitreInterpretation(models.TextChoices):
+    NEGATIVE = "negative", "Negative"
+    SUSPECT = "suspect", "Suspect"
+    POSITIVE = "positive", "Positive"
+    NO_RULE = "no_rule", "No interpretation. No cutoffs for this species."
+    AMBIGUOUS = "ambiguous", "No interpretation. The qualified value spans more than one outcome."
 
 
 class Judgement(models.TextChoices):
@@ -128,6 +138,26 @@ class ValueFields(models.Model):
         max_length=1, choices=Qualifier.choices, blank=True, default="", editable=False
     )
     value_decimal = _number("Number")
+    # The ordered formula and copies of both inputs, each linked by (result, revision).
+    # A manual numeric value and every other result kind leave this empty.
+    calculation = models.JSONField(blank=True, null=True, editable=False)
+    # Separate from numeric results, which require a reference interval decision. Only a
+    # reported titre carries these facts. The order retains the series and cutoff labels.
+    titre_reciprocal = ExactDecimalField(
+        max_digits=WHOLE_DIGITS, decimal_places=0, null=True, blank=True, editable=False
+    )
+    titre_species = models.CharField(
+        max_length=CODE_MAX, blank=True, default="", db_default="", editable=False
+    )
+    titre_interpretation = models.CharField(
+        max_length=12,
+        choices=TitreInterpretation.choices,
+        blank=True,
+        default="",
+        db_default="",
+        editable=False,
+    )
+    titre_is_demo = models.BooleanField(default=False, db_default=False, editable=False)
     choice = models.ForeignKey(
         "catalog.ChoiceValue",
         on_delete=models.PROTECT,
@@ -179,6 +209,11 @@ class ValueFields(models.Model):
     interval_revision = models.PositiveIntegerField(null=True, blank=True, editable=False)
     interval_low = _number("Low limit")
     interval_high = _number("High limit")
+    critical_low = _number("Critical low limit")
+    critical_high = _number("Critical high limit")
+    critical_flag = models.CharField(
+        max_length=10, choices=Flag.choices, blank=True, default="", db_default="", editable=False
+    )
     interval_unit_symbol = models.CharField(max_length=40, blank=True, editable=False)
     interval_is_demo = models.BooleanField(default=False, editable=False)
     flag = models.CharField(
@@ -202,9 +237,15 @@ class ValueFields(models.Model):
 def value_rules(prefix):
     """The database's CHECK constraints on a line's values, named with `prefix` (result or
     resultrevision): a value or a reason for not doing it, never both; a value of the line's kind;
-    a qualifier only on a number; an interval's copy only with a number judged against it, and a
-    flag only on a number compared with one."""
+    a qualifier only on a number or titre. Only numbers keep an interval and only a number
+    compared with one can have a flag."""
     not_blank = Q(not_done_reason__regex=NOT_BLANK)
+    no_titre = Q(
+        titre_reciprocal__isnull=True,
+        titre_species="",
+        titre_interpretation="",
+        titre_is_demo=False,
+    )
     no_interval = Q(
         interval_revision__isnull=True,
         interval_low__isnull=True,
@@ -231,12 +272,27 @@ def value_rules(prefix):
                 Q(kind=ResultKind.CHOICE, value_decimal__isnull=True, qualifier="")
                 & (Q(choice__isnull=False) | not_blank)
             )
-            | Q(
-                kind=ResultKind.TEXT, choice__isnull=True, value_decimal__isnull=True, qualifier=""
-            ),
+            | Q(kind=ResultKind.TEXT, choice__isnull=True, value_decimal__isnull=True, qualifier="")
+            | Q(kind=ResultKind.TITRE, choice__isnull=True, value_decimal__isnull=True),
             name=f"{prefix}_value_of_its_kind",
-            violation_error_message="A numeric line holds a number, a choice line a value of its "
-            "list and a text line text.",
+            violation_error_message="Enter a value of this line's result kind.",
+        ),
+        models.CheckConstraint(
+            condition=(
+                Q(
+                    kind=ResultKind.TITRE,
+                    not_done_reason="",
+                    titre_reciprocal__isnull=False,
+                    titre_reciprocal__gt=0,
+                    titre_species__regex=NOT_BLANK,
+                    titre_interpretation__in=TitreInterpretation.values,
+                )
+                | ((~Q(kind=ResultKind.TITRE) | not_blank) & no_titre)
+            ),
+            name=f"{prefix}_titre_details",
+            violation_error_message=(
+                "Only a reported titre keeps a reciprocal, species and interpretation."
+            ),
         ),
         models.CheckConstraint(
             condition=Q(qualifier__in=Qualifier.values),
@@ -281,7 +337,7 @@ def value_rules(prefix):
         models.CheckConstraint(
             condition=Q(kind__in=ResultKind.values),
             name=f"{prefix}_kind_value",
-            violation_error_message="A line is numeric, a choice or text.",
+            violation_error_message="Choose a supported result kind.",
         ),
         models.CheckConstraint(
             condition=Q(interval__isnull=True, interval_revision__isnull=True)
@@ -317,6 +373,13 @@ class Result(ValueFields):
     class Meta:
         verbose_name = "result"
         ordering = ["order", "pk"]
+        indexes = [
+            models.Index(
+                fields=["changed_at", "id"],
+                condition=~Q(critical_flag=""),
+                name="result_critical_marked",
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["order", "component"],
@@ -326,6 +389,12 @@ class Result(ValueFields):
             models.CheckConstraint(condition=Q(revision__gte=1), name="result_revision_positive"),
             *value_rules("result"),
         ]
+
+    @property
+    def ordered_component(self):
+        from .call_selectors import component_of
+
+        return component_of(self)
 
     def __str__(self):
         return f"{self.order_id}/{self.component_id}"
@@ -402,4 +471,5 @@ class OrderComment(models.Model):
 
 
 # Independent review of results and each completion of an order (the independent review item).
+from .call_models import CallLine, CallMethod, ResultCall  # noqa: E402, F401
 from .review_models import Decision, OrderCompletion, Review  # noqa: E402, F401

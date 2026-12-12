@@ -296,6 +296,8 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from django.utils import timezone
+
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
@@ -304,6 +306,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from results.calls import record_call
+    from results.models import ResultRevision
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -337,6 +341,18 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    revision = ResultRevision.objects.filter(
+        result__order__test__code="CBC", result__component__code="WBC", critical_flag="high"
+    ).earliest("pk")
+    call = record_call(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=revision.result.order.accession_id,
+        revision_ids=[revision.pk],
+        recipient="Example recipient",
+        called_at=timezone.now(),
+        method="phone",
+        read_back=True,
+    )
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -408,6 +424,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "results:record-call": reverse("results:record-call", args=[call.accession_id]),
+        "results:correct-call": reverse("results:correct-call", args=[call.accession_id, call.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]

@@ -31,7 +31,8 @@
     "Every staff role can read this page. Nothing on it can be edited. To change the test, edit it on its own page, which freezes a new revision.",
     "The page shows the test as it was, not as it is now. Names are those at the time, even if the section, species, specimen type, unit or choice list has been renamed since.",
     "A revision lists only the components that were active when it was made, so a retired component is missing from revisions made after it was retired.",
-    "Orders, once they exist, are made against the revision in force, and their results keep it. A later revision never changes an earlier one."
+    "Orders, once they exist, are made against the revision in force, and their results keep it. A later revision never changes an earlier one.",
+    "Each calculated line keeps the two input codes, operation and rounding rule used by orders placed against this revision."
   ],
   "sections": [
     {
@@ -104,7 +105,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list or Text."
+          "description": "Numeric, Choice from a list, Text or Titre. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
         },
         {
           "label": "Unit or list",
@@ -129,6 +130,10 @@
     "catalog/revisions.py",
     "catalog/models.py",
     "catalog/migrations/0004_test_catalog_rules.py",
-    "catalog/templates/catalog/test_revision.html"
+    "catalog/templates/catalog/test_revision.html",
+    "catalog/titres.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py"
   ]
 }

@@ -92,10 +92,12 @@ STAFF = [
     "/results/worklists/",
     "/results/worklists/{worklist_section}/",
     "/results/orders/{order}/",
+    "/results/accessions/{accession}/calls/",
     "/results/orders/{order}/enter/",
     "/results/orders/{order}/comment/",
     "/results/orders/{order}/complete/",
     "/results/returned/",
+    "/results/critical/",
     "/reports/versions/{report_version}/",
     "/species/",
     "/species/{species}/",
@@ -373,6 +375,7 @@ LISTS = [
     "/turnaround/",
     "/results/worklists/{worklist_section}/",
     "/results/returned/",
+    "/results/critical/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"

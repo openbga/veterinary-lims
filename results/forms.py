@@ -23,13 +23,14 @@ from django.core.exceptions import ValidationError
 
 from accessions.order_models import OrderedTest
 from catalog.models import ResultKind
+from catalog.titres import series_text
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
 
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
-from .services import UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
+from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
 
 NOT_DONE_HELP = f"Fill in only when the line was not done, instead of a value. {PERSON_NOTE}"
 REASON_HELP = (
@@ -130,6 +131,9 @@ class EntryForm(StyledForm, forms.Form):
         self.rows = []
         for line in lines:
             component, result = line.component, line.result
+            if component.calculation:
+                self.rows.append({"line": line})
+                continue
             name = f"line-{component.component_id}"
             not_done = f"{name}-not-done"
             qualifier = None
@@ -150,6 +154,19 @@ class EntryForm(StyledForm, forms.Form):
                     widget=forms.TextInput(
                         attrs={"inputmode": "decimal", "autocomplete": "off", "spellcheck": "false"}
                     ),
+                )
+            elif component.kind == ResultKind.TITRE:
+                series = series_text(component.titre)
+                mark = "Demonstration settings. " if component.titre["is_demo"] else ""
+                self.fields[name] = forms.CharField(
+                    label=component.name,
+                    required=False,
+                    max_length=16,
+                    help_text=(
+                        f"{mark}Enter a dilution from the ordered series ({series}). "
+                        "Include < or > before the dilution when reported."
+                    ),
+                    widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
                 )
             elif component.kind == ResultKind.CHOICE:
                 choices = [("", "Not entered")] + [
@@ -197,6 +214,13 @@ class EntryForm(StyledForm, forms.Form):
         cleaned = super().clean()
         named = {key for key in self.data if key.startswith("line-") and key not in self.fields}
         if named:
+            calculated = {
+                str(line.component.component_id)
+                for line in self.lines
+                if line.component.calculation
+            }
+            if any(key.split("-", 2)[1] in calculated for key in named):
+                raise ValidationError(CALCULATED)
             raise ValidationError(UNKNOWN_LINE)
         return cleaned
 
@@ -206,6 +230,8 @@ class EntryForm(StyledForm, forms.Form):
         lines = {}
         for line in self.lines:
             component = line.component
+            if component.calculation:
+                continue
             name = f"line-{component.component_id}"
             value = self.cleaned_data.get(name) or ""
             if component.kind == ResultKind.NUMERIC:
@@ -224,6 +250,8 @@ class EntryForm(StyledForm, forms.Form):
         data, lines = self.data, {}
         for line in self.lines:
             component = line.component
+            if component.calculation:
+                continue
             name = f"line-{component.component_id}"
             value = data.get(name) or ""
             if component.kind == ResultKind.NUMERIC:

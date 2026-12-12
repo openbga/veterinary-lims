@@ -272,6 +272,14 @@
         {
           "label": "Enter results",
           "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Call log",
+          "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
         }
       ]
     },
@@ -345,6 +353,9 @@
     "results/panels.py",
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
-    "reports/templates/reports/_accession_panel.html"
+    "reports/templates/reports/_accession_panel.html",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py"
   ]
 }

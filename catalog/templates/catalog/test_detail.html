@@ -50,7 +50,7 @@ its changes are in this page's history.
           <td>{{ component.order }}</td>
           <th scope="row">{% if can_keep_catalog %}<a class="vr-row-link" href="{% url 'catalog:component-edit' test.pk component.pk %}">{{ component.name }}</a>{% else %}{{ component.name }}{% endif %}</th>
           <td class="vr-id">{{ component.code }}</td>
-          <td>{{ component.get_kind_display }}</td>
+          <td class="vr-wrap"><div>{% if component.calculation_label %}Calculated<div class="small vr-muted">{{ component.calculation_label }}</div>{% else %}{{ component.get_kind_display }}{% if component.titre_label %}<div class="small vr-muted">{{ component.titre_label }}</div>{% endif %}{% endif %}</div></td>
           <td>{% if component.unit %}{{ component.unit.symbol }}{% elif component.choice_list %}<a href="{% url 'catalog:choice-list-detail' component.choice_list.pk %}">{{ component.choice_list.name }}</a>{% else %}—{% endif %}</td>
           <td>{% if component.decimals is not None %}{{ component.decimals }}{% else %}—{% endif %}</td>
           <td>{% if component.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>

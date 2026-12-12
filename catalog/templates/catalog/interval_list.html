@@ -39,7 +39,7 @@ the demonstration says "Demonstration values" beside its limits.
           <td>{{ interval.sex_display }}</td>
           <td>{{ interval.age_display }}</td>
           <td>{{ interval.breed_display }}</td>
-          <td><span class="vr-nowrap">{{ interval.limits_display }}</span>{% if interval.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</td>
+          <td><div><span class="vr-nowrap">{{ interval.limits_display }}</span>{% if interval.critical_display %}<div>{{ interval.critical_display }}</div>{% endif %}{% if interval.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</div></td>
           <td class="vr-nowrap">{{ interval.valid_from|date:"Y-m-d" }}</td>
           <td class="vr-nowrap">{{ interval.valid_to|date:"Y-m-d"|default:"—" }}</td>
           <td>{% status label=interval.state_label tone=interval.state_tone plain=True %}</td>

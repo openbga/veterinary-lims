@@ -5,8 +5,8 @@ also bound bodies with missing or inaccurate lengths before passing them to Djan
 A non-empty length containing anything but ASCII digits is refused with HTTP 400.
 
 Django's DATA_UPLOAD_MAX_NUMBER_FIELDS is one number for every form. A form whose field count
-follows its record (an order's result entry: fields per line of its test revision) names, in
-FIELD_LIMITS, a function of the request and the route's keyword arguments giving the most fields
+follows its record (lines on an order, selected revisions in a call) names in FIELD_LIMITS
+a function of the request and the route's keyword arguments giving the most fields
 that record's form posts for that caller: None unless the caller may use the form (a cheap access
 decision on the signed-in account, first) and the record takes that form now (an order open for
 entry), and never above FIELDS_CAP. For a URL-encoded POST to such a
@@ -27,7 +27,11 @@ from django.utils.module_loading import import_string
 # By URL name, the dotted path of a function of (request, **the route's keyword arguments): the
 # most fields that record's form posts for that caller, or None (a caller who may not use the
 # form, or an unknown record: the setting applies).
-FIELD_LIMITS = {"results:enter": "results.forms.posted_fields"}
+FIELD_LIMITS = {
+    "results:enter": "results.forms.posted_fields",
+    "results:record-call": "results.call_forms.posted_fields",
+    "results:correct-call": "results.call_forms.posted_fields",
+}
 # Whatever a route's function says, no form is read with more fields than this.
 FIELDS_CAP = 20_000
 

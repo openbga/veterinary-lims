@@ -10,7 +10,8 @@
     {
       "title": "See what a test reports",
       "steps": [
-        "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list."
+        "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list.",
+        "For a calculated line, check the two codes and rounding rule under [[Result kind]] against the [[Decimal places]]."
       ]
     },
     {
@@ -44,7 +45,7 @@
   "good_to_know": [
     "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit test]], [[Add component]] and the component links; the server refuses other roles.",
     "Each saved change to the test or a component freezes a new numbered revision that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test makes none.",
-    "Orders, once they exist, are made against the revision in force, and their results keep that revision. Later changes never alter it.",
+    "A change to a calculation affects future orders. To retire an input, change or retire every active calculation that uses it first.",
     "A test's code never changes, and neither does a component's code, result kind or choice list. To change a kind, retire the component and add another.",
     "A retired test keeps its components and history. You cannot add or reactivate its components until the test is active again."
   ],
@@ -135,7 +136,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list or Text. It never changes once saved."
+          "description": "Numeric, Choice from a list, Text or Titre. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
         },
         {
           "label": "Unit or list",
@@ -203,6 +204,10 @@
     "catalog/models.py",
     "catalog/permissions.py",
     "catalog/migrations/0004_test_catalog_rules.py",
-    "catalog/templates/catalog/test_detail.html"
+    "catalog/templates/catalog/test_detail.html",
+    "catalog/titres.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py"
   ]
 }
