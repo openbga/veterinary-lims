@@ -482,7 +482,7 @@ as the stable records: an interval, an order or a result points at them by id. E
 to a test or one of its components ends, under the test's row lock, with `catalog.revisions.freeze`:
 when what the test is (its code, name, section, species, specimen types, turnaround, note, and its
 active components in print order with their kind, unit, decimal places, choice list and
-any titre settings) differs
+any titre settings or numeric calculation) differs
 from its current revision, read after that lock, a `TestRevision` with the next number is written
 as JSON (schema `vl.test-revision/1`) and becomes `Test.current_revision`. Retiring or reactivating
 a test alone never writes one: its status is not part of a revision. Keeping an earlier revision
@@ -1065,6 +1065,19 @@ mark. Missing rules and ambiguous qualified values have distinct outcomes. Catal
 the settings and their frozen copy. Results 0005 checks the saved value and interpretation against
 the order and extends the revision equality check. The existing reviewed-order lock still applies.
 Each migration refuses reversal while its corresponding titre records or history exist.
+
+An optional `calculation` on a numeric component specifies two numeric component IDs from the
+same test, an operation and a rounding rule. Catalog 0010 checks the graph and the frozen copy.
+Under the order lock, result entry finds affected components in dependency order before taking
+the component and unit locks. Missing inputs leave a line pending. Each available calculation
+rounds once to the ordered precision and goes through the same interval comparison as an entered
+number. Each output revision keeps a versioned formula and copies of its two inputs, linked by
+result ID and revision number. `results.calculations.replay` uses that copy alone.
+
+Results 0006 checks the copy against both input revisions on the same order, verifies rounding
+with an exact quotient and remainder, and checks at commit that every available calculation uses
+the latest inputs. A changed input creates a new output revision even for an identical displayed
+number. Neither migration reverses while its respective calculations or history exist.
 
 `results.selectors` gives the next items an order's lines in print order with their results
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and

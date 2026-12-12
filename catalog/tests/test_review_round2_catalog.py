@@ -531,13 +531,27 @@ def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
     settings.MEDIA_ROOT = str(tmp_path)
     call_command("seed_demo", verbosity=0)
-    assert Test.objects.exclude(code="DEMO-TITRE").count() == 9 and points_at_newest() == []
+    assert (
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        and points_at_newest() == []
+    )
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
     call_command("seed_demo", verbosity=0)
     assert points_at_newest() == []
     call_command("reset_demo", interactive=False, verbosity=0)
-    assert Test.objects.exclude(code="DEMO-TITRE").count() == 9 and points_at_newest() == []
+    assert (
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        and points_at_newest() == []
+    )
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
 
 
 @pytest.mark.django_db(transaction=True)

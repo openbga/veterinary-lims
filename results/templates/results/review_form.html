@@ -46,7 +46,7 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
       {% for row in rows %}
       <tr>
         <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
-        <td>{% include "results/_value.html" %}{% if row.result.is_demo %}<div class="vr-muted small">Demonstration value</div>{% endif %}</td>
+        <td class="vr-wrap"><div>{% include "results/_value.html" %}{% if row.result.is_demo %}<div class="vr-muted small">Demonstration value</div>{% endif %}</div></td>
         <td>{% firstof row.age "—" %}</td>
       </tr>
       {% endfor %}

@@ -5,14 +5,14 @@
   ],
   "title": "Enter results",
   "purpose": "Enter or change an order's results and say a line was not done.",
-  "summary": "Enter a number, titre, choice or text for each line, or say why the line was not done. A change to a saved value needs a reason. The comment has its own page.",
+  "summary": "Enter or correct results for this order. Calculated lines show their formula and the inputs last saved. Changing a saved value requires a reason.",
   "tasks": [
     {
       "title": "Enter a number",
       "steps": [
         "Type the number in the line's field, in the unit shown beside it.",
         "For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
-        "Select [[Save results]]."
+        "Select [[Save results]]. Check any calculated lines that use the number you entered."
       ]
     },
     {
@@ -44,7 +44,7 @@
   ],
   "good_to_know": [
     "Type numbers as reported: digits 0 to 9, a zero before the point (0.5, not .5), no comma, plus sign or exponent, and no more decimal places than the line reports.",
-    "Lines left empty stay as they are; a saved line cannot be emptied.",
+    "A calculated line updates when you save its inputs. Correct the input to change the result. A saved line cannot be cleared.",
     "If someone else saves this order or corrects a unit or list value, nothing is saved, your typing is kept and each changed line says what it reads now.",
     "The line above the form gives the animal's age on the collection day, the age each number is judged at, and the panel's code when the order came from a panel.",
     "If your session ends while this page is open, what you typed is not kept: sign in again and enter it again."
@@ -75,7 +75,7 @@
         },
         {
           "label": "Not done because",
-          "description": "Fill in instead of a value when the line was not done. Do not repeat a person's details."
+          "description": "Use this instead of a value on a line you enter yourself. Keep personal details out of the reason. Calculated lines show their own reason if the inputs prevent a calculation."
         },
         {
           "label": "Saved",
@@ -93,6 +93,14 @@
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
         }
+      ]
+    },
+    {
+      "title": "Check a calculated result",
+      "paragraphs": [
+        "A calculated line has no entry box. It shows the input codes in formula order, the rounding rule, decimal places and each saved input with its revision. The formula comes from the ordered test. An input can itself be calculated. Its rounded result feeds the next calculation.",
+        "Waiting for names an input that still needs a result. Once both inputs are saved, a missing measurement marked Not done, a < or > qualifier, a zero divisor or a rounded result with more than 12 digits before the point gives Not done with the reason. Check and correct the inputs as needed.",
+        "Saving a changed input updates all the calculations that use it. The order keeps each previous calculation, even when rounding gives the same answer again. The new result is compared with its own reference interval when saved."
       ]
     },
     {
@@ -146,6 +154,10 @@
     "results/templates/results/entry_form.html",
     "catalog/titres.py",
     "results/models.py",
-    "results/display.py"
+    "results/display.py",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/templates/results/_value.html",
+    "results/tests/test_calculations.py"
   ]
 }

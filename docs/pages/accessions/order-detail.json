@@ -146,7 +146,7 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
         },
         {
           "label": "Results and history",

@@ -31,7 +31,20 @@ def before_titres(models, added):
             current = {field.column for field in options.concrete_fields}
             if columns == current:
                 continue
-            assert columns == current - added
+            # The immediately following release adds only the calculation copy.
+            # Check all columns exactly on each side of the titre release.
+            applied = MigrationRecorder(connection).applied_migrations()
+            titre_migration = {
+                "catalog": "0009_titre_settings",
+                "results": "0005_titre_results",
+            }[options.app_label]
+            missing = {"calculation"}
+            if (options.app_label, titre_migration) not in applied:
+                missing.update(added)
+            assert columns == current - missing
+            # Components read back from an old revision have no calculation.
+            # A deferred descriptor would try to fetch that absent column.
+            scope.enter_context(patch.object(model, "calculation", None))
             for name in ("concrete_fields", "local_concrete_fields", "db_returning_fields"):
                 fields = tuple(f for f in getattr(options, name) if f.column in columns)
                 scope.enter_context(patch.object(options, name, fields))

@@ -208,6 +208,19 @@ choice list each have a code that never changes once saved, and each is retired 
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
+### Set up a calculated result
+
+Add the two numeric inputs to the same test first. Add another **Numeric** component and set
+its unit and **Decimal places**. Under **Calculated numeric results**, choose the **Operation**,
+**First input**, **Second input** and **Rounding**. Difference subtracts the second input from
+the first. Ratio divides the first by the second. A sum or difference needs matching units on
+all three lines. The laboratory chooses the unit for a product or ratio. No units are converted.
+
+For a tie such as 0.625 at two decimal places, **Half to even** gives 0.62 and **Half away from
+zero** gives 0.63. A calculated line can feed another calculation, which uses the rounded
+number. A line cannot depend on itself. Before retiring an input, change or retire the lines
+that use it. Existing orders keep the original settings.
+
 ## Panels
 
 Laboratory supervisors and Administrators keep panels under **Reference data**, **Panels**. Every
@@ -535,6 +548,18 @@ below the negative cutoff is **Negative**. A value at or above the positive cuto
 A value between them is **Suspect**. A qualified value gets an interpretation only if the
 qualifier makes it certain. If the value could span outcomes or the order has no rule for that
 species, the result says why. Review, history and reports show the dilution and the saved outcome.
+
+### Check a calculated result
+
+Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
+and the saved inputs with their revision numbers. **Waiting for** identifies a missing input.
+When both are saved, the line shows **Not done** and a reason if either was not done, either has
+a qualifier, the divisor is zero or the rounded answer exceeds 12 digits before the decimal point.
+
+To correct a calculation, change its input and give the reason. Every calculation that uses that
+input updates in the same save. Review the formula and inputs on **Review results**. The order's
+history keeps each calculation even if the rounded value stayed the same. The demonstration's
+**DEMO-CALC** order has an invented ratio to try.
 
 ## Release a report
 

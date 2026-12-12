@@ -429,8 +429,15 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     finally:
         MigrationExecutor(connection).migrate(latest)
     call_command("reset_demo", interactive=False, verbosity=0)
-    assert (Test.objects.exclude(code="DEMO-TITRE").count(), ChoiceList.objects.count()) == (9, 4)
+    assert (
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count(),
+        ChoiceList.objects.count(),
+    ) == (9, 4)
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == "titre"
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
     assert demo.is_sealed(Lab.objects.get())
     seeded = stored_rows(TEST_CATALOG_MODELS)
     events = stored_rows((AuditEvent,))

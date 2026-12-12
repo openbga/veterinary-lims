@@ -58,8 +58,8 @@ button).
         {% for row in rows %}
         <tr>
           <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
-          <td>{% include "results/_value.html" %}</td>
-          <td class="vr-nowrap">{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</td>
+          <td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td>
+          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</div></td>
         </tr>
         {% endfor %}
       </tbody>

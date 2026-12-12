@@ -148,7 +148,14 @@ def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     call_command("seed_demo", verbosity=1, stdout=out)
     assert not OrderedTest.objects.filter(test__code="BVDV-PCR").exists()
     assert not OrderedTest.objects.filter(status="cancelled").exists()
-    assert OrderedTest.objects.exclude(test__code="DEMO-TITRE").count() == 4
+    assert OrderedTest.objects.exclude(test__code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 4
+    calculation = OrderedTest.objects.get(test__code="DEMO-CALC")
+    assert (
+        AuditEvent.objects.filter(
+            action="orderedtest.ordered", object_id=str(calculation.pk)
+        ).count()
+        == 1
+    )
     titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
     assert (
         AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(titre.pk)).count()

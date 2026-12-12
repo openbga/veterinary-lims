@@ -5,13 +5,14 @@
   ],
   "title": "Order results",
   "purpose": "Read an order's values, flags, reference intervals and titre interpretations, its comment and the history of every value.",
-  "summary": "Read saved results, including numeric flags and intervals and titre interpretations. The order keeps the history of each value, the reasons for changes and the reviews.",
+  "summary": "Read saved results, numeric flags and intervals, titre interpretations and calculations. The history keeps the inputs used each time, the reasons for changes and the reviews.",
   "tasks": [
     {
       "title": "Enter or change results",
       "steps": [
         "Select [[Enter results]].",
-        "Type the values, then select [[Save results]]. A change to a saved value needs a reason."
+        "Type the values, then select [[Save results]]. A change to a saved value needs a reason.",
+        "To change a calculated result, correct the input and save it. Check the new result in [[Results]]."
       ]
     },
     {
@@ -78,7 +79,7 @@
         },
         {
           "label": "Result",
-          "description": "The saved value or the reason the line was not done. A number shows its saved reference interval or why none applied. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
+          "description": "The saved value or the reason the line was not done. A number shows its saved reference interval or why none applied. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows its formula, rounding rule, decimal places and the exact inputs with their revision numbers. Waiting for identifies a missing input. If the calculation cannot give a number, the line shows Not done and the reason."
         },
         {
           "label": "Low, High",
@@ -156,7 +157,8 @@
     {
       "title": "History",
       "paragraphs": [
-        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Nothing is deleted: a value is changed, never removed."
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Nothing is deleted: a value is changed, never removed.",
+        "Each recalculation keeps its own input values and revision numbers. A correction can leave the rounded answer unchanged. Compare the two sets of inputs to see what changed."
       ]
     },
     {
@@ -177,6 +179,10 @@
     "results/review_views.py",
     "results/reviews.py",
     "results/review_selectors.py",
-    "results/permissions.py"
+    "results/permissions.py",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/services.py",
+    "results/tests/test_calculations.py"
   ]
 }

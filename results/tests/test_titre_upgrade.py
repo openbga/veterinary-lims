@@ -11,6 +11,7 @@ from core.models import AuditEvent
 from results.models import Result, ResultRevision
 from results.tests.conftest import enter
 from results.tests.test_titres import endpoint, ordered  # noqa: F401
+from results.tests.titre_migrations import before_titre_results
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -52,10 +53,13 @@ def test_a_kept_result_stops_reversal_before_the_rules_change(ordered, tech):  #
     enter(tech, ordered, {"END": ">1:83"})
     with pytest.raises(DatabaseError, match="0005_titre_results cannot be unapplied"):
         migrate([BEFORE_RESULTS])
-    saved = ordered.results.get()
-    assert saved.titre_reciprocal == 83 and saved.revisions.get().titre_interpretation == "positive"
-    enter(tech, ordered, {"END": "1:37"}, reason="Check after refusal.")
-    assert saved.revisions.get(number=2).titre_interpretation == "suspect"
+    # The later calculation migration reversed first. Exercise the titre rules as installed.
+    with before_titre_results():
+        saved = ordered.results.get()
+        assert saved.titre_reciprocal == 83
+        assert saved.revisions.get().titre_interpretation == "positive"
+        enter(tech, ordered, {"END": "1:37"}, reason="Check after refusal.")
+        assert saved.revisions.get(number=2).titre_interpretation == "suspect"
 
 
 @pytest.mark.parametrize("history_only", [False, True])

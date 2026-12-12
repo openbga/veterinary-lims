@@ -489,6 +489,7 @@ class Component(models.Model):
         "once saved.",
     )
     titre = models.JSONField("Titre settings", blank=True, null=True)
+    calculation = models.JSONField("Calculation", blank=True, null=True)
     order = models.PositiveSmallIntegerField(
         "Print order", help_text="Where the line is printed: lower numbers first."
     )
