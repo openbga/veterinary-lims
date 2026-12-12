@@ -13,7 +13,7 @@ collection day).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}. Each number is judged when saved against the reference interval for this animal on the collection day. A saved value is changed only with a reason, and the earlier one is kept.</p>
+<p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span>{% if order.panel_revision_id %} (panel <span class="vr-id">{{ order.panel_code }}</span>){% endif %} on <span class="vr-id">{{ order.specimen.display_code }}</span>, {% if subject.animal %}{{ subject.animal.label }}, {% endif %}{{ subject.species.common_name }}, {{ subject.get_sex_display|lower }}{% if age_text %}, {{ age_text }} old on the collection day{% endif %}, collected {{ collected_on|date:"Y-m-d" }}.{% if has_numeric %} Each number is judged when saved against the reference interval for this animal on the collection day.{% endif %}{% if titre_hint %} {{ titre_hint }}{% endif %} A saved value is changed only with a reason, and the earlier one is kept.</p>
 <section class="vr-form-section mb-3" aria-labelledby="entry-comment-heading">
   <h2 class="h6" id="entry-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-1" id="entry-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-1" id="entry-comment">No comment on this order.</p>{% endif %}
@@ -23,6 +23,10 @@ collection day).
   {% for entry, shown in rows %}
   <fieldset class="vr-form-section">
     <legend>{{ entry.line.component.name }} <span class="vr-id vr-muted">{{ entry.line.component.code }}</span></legend>
+    {% if entry.line.component.calculation %}
+    <p class="vr-muted small">Calculated when you save the inputs.{% if entry.line.component.unit_symbol %} Unit {{ entry.line.component.unit_symbol }}.{% endif %}</p>
+    {% include "results/_value.html" with row=shown %}
+    {% else %}
     {% if entry.qualifier %}
     <div class="row g-2">
       <div class="col-4 col-md-2">{% field field=entry.qualifier %}</div>
@@ -32,7 +36,8 @@ collection day).
     {% field field=entry.value %}
     {% endif %}
     {% field field=entry.not_done %}
-    {% if shown.result %}<p class="vr-muted small mb-0">Saved: {% include "results/_value.html" with row=shown %}</p>{% endif %}
+    {% if shown.result %}<div class="vr-muted small mb-0">Saved: {% include "results/_value.html" with row=shown %}</div>{% endif %}
+    {% endif %}
   </fieldset>
   {% endfor %}
   <fieldset class="vr-form-section">

@@ -152,12 +152,12 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built for animals (groups are planned). A copy taken when the accession is received, so later edits to the animal do not change it; a corrected collection date works the age again from the copied date of birth or estimate |
 | Specimen | Identifier, subject and specimen type. Receipt records hold containers, collection date, coolant, container problems and decision. Derived records hold the parent, kind and date made | Built. A derived specimen extends its parent's identifier, stays with its animal and can take its own tests. The source must be accepted, including acceptance with a deviation. Corrections require a reason |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
-| Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
+| Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text, titre), unit, decimal places and optional calculation for numeric, choice list for choice, dilution series and optional species cutoffs for titre, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Code map | The laboratory's record by kind and local code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), the external code system, the code, display text, release, first day, an optional end and a note | Built. At most one map of a record and system in use on any day; ended, never deleted; an end given or moved is today or later and never removed, and a new map may have both days past; what it points at and its first day never change; corrections need a reason and apply to every day the map is in use. The product ships no codes of any external system |
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
-| Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
+| Result | Ordered test, component, value as typed, qualifier, choice or text, titre reciprocal and interpretation, calculation and its input revisions, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
@@ -188,7 +188,7 @@ A retired species or breed stays on the records that use it and is not offered f
 `setup_lab` loads a starter list of seventeen common species by name and never changes a species
 that exists. Every staff role reads the Species page.
 
-Species shapes every step. Built: the first two points below; **Planned:** the rest.
+Species shapes each step from ordering to the report.
 
 - An animal and each subject on an accession carry a species, and a subject keeps the breed, sex and
   age as they were at collection.
@@ -200,13 +200,16 @@ Species shapes every step. Built: the first two points below; **Planned:** the r
   does not change a reported flag. The intervals themselves are built: the laboratory keeps them
   under **Reference data**, and **Which interval applies** shows the choice the results will make
   ([workflows](workflows.md#reference-intervals)).
-- Titre interpretation cutoffs and susceptibility breakpoints are set by species.
+- A titre uses the species copied at receipt and the laboratory's cutoffs kept with the ordered
+  test revision. A result with no rule for that species or an uncertain qualified value explains
+  why there is no interpretation.
 - Reports print species, breed, sex and age with every subject.
+- **Planned** susceptibility results will use breakpoints set by species.
 
-The product ships common species names. It ships no breed list, reference intervals or breakpoints
+The product ships common species names. It ships no breed list, reference intervals, titre settings or breakpoints
 ([open decisions](roadmap.md#open-decisions) 2 and 7): the laboratory enters its own, or imports
 them ([Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv)).
-The demonstration's intervals are invented and marked as demonstration values wherever they appear.
+The demonstration's intervals and titre settings are invented and marked as examples.
 
 ## Life cycle of an accession
 
@@ -251,15 +254,16 @@ section has a worklist of its open orders.
 | Numeric | Value as typed with an optional qualifier, unit, interval applied, low or high flag | Enter results with species reference intervals ([built](roadmap.md#built)) |
 | Choice | A value from the component's list (for example positive, negative, suspect) | same |
 | Text | Free text | same |
-| Titre | Endpoint dilution kept as its reciprocal, interpretation from cutoffs by species | [Titre results](roadmap.md#titre-results) |
-| Calculated | Worked from other components by a stated formula, inputs shown | [Calculated results](roadmap.md#calculated-results) |
+| Titre | Reported dilution with any `<` or `>`, exact reciprocal, species and interpretation from the ordered cutoffs | Titre results ([built](roadmap.md#built)) |
+| Calculated | Sum, difference, product or ratio of two numbers on the same order, with the formula, input revisions and rounding rule | Calculated results ([built](roadmap.md#built)) |
 | Culture | Growth or no growth, isolates with amount of growth and identification | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Narrative | Gross and microscopic description, diagnoses, comment, signed out by a pathologist | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Image | Captioned images, chosen ones printed in the report | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
 
-Any line can be "not done" with a reason. Every change to a value keeps the earlier one with who,
-when and why.
+Staff can record a reason when a line they enter was not done. A calculated line waits for both
+inputs and gives its own reason if it cannot produce a number. Every change keeps the earlier
+value with who changed it, when and why.
 
 ### Review and release
 
@@ -378,8 +382,8 @@ Each requirement below is built by exactly one roadmap item.
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
 | 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |
-| 19 | Titre results | [Titre results](roadmap.md#titre-results) |
-| 20 | Calculated results with formula and inputs shown | [Calculated results](roadmap.md#calculated-results) |
+| 19 | Titre results | Titre results ([built](roadmap.md#built)) |
+| 20 | Calculated results with formula and inputs shown | Calculated results ([built](roadmap.md#built)) |
 | 21 | Critical results and a call log | [Critical results and the call log](roadmap.md#critical-results-and-the-call-log) |
 | 22 | Cultures with isolates and identifications | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |

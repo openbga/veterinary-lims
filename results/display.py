@@ -5,6 +5,7 @@ were typed with. An interval whose limits are demonstration values says so where
 """
 
 from animals.vocabulary import describe_days
+from catalog.calculations import describe, inputs
 
 from .models import Judgement
 
@@ -15,6 +16,60 @@ FLAG_DEMO_MARK = "demonstration limits"
 
 def number_text(value):
     return "" if value is None else format(value, "f")
+
+
+def _formula(formula, codes, decimals):
+    places = "decimal place" if decimals == 1 else "decimal places"
+    return f"{describe(formula, codes)} · {decimals} {places}"
+
+
+def _input_label(row):
+    if row["not_done"]:
+        value = f"Not done ({row['not_done']})"
+    else:
+        value = f"{row['value']} {row['unit']}".strip()
+    if row["is_demo"]:
+        value += f" ({VALUE_DEMO_MARK})"
+    return f"{row['code']} = {value} (revision {row['revision']})"
+
+
+def working(copy):
+    """Working from this revision alone, including the original scale of each input."""
+    codes = {row["component"]: row["code"] for row in copy["inputs"]}
+    formula = _formula(copy["formula"], codes, copy["decimals"])
+    return " · ".join([formula, *(_input_label(row) for row in copy["inputs"])])
+
+
+def _pending_calculation(line, lines):
+    """Show available inputs and name missing ones while a calculation is pending."""
+    pair = inputs(line.calculation)
+    codes = {pk: lines[pk].component.code for pk in pair}
+    parts = [_formula(line.calculation, codes, line.decimals)]
+    for pk in pair:
+        result = lines[pk].result
+        if result is None:
+            parts.append(f"Waiting for {codes[pk]}")
+        else:
+            parts.append(f"{codes[pk]} = {value_label(result)} (revision {result.revision})")
+    return " · ".join(parts)
+
+
+def value_row(line, by_id):
+    """The same value, interpretation and working on all staff order pages."""
+    result = line.result
+    explanation = ""
+    if line.component.calculation:
+        explanation = (
+            working(result.calculation) if result else _pending_calculation(line.component, by_id)
+        )
+    return {
+        "line": line.component,
+        "value": value_label(result),
+        "flag": flag_label(result),
+        "limits": limits_label(result),
+        "note": judgement_note(result),
+        "working": explanation,
+    }
 
 
 def value_label(values):
@@ -65,6 +120,10 @@ def judgement_note(values):
     found is in another unit and was not compared. "" otherwise."""
     if values is None:
         return ""
+    if values.titre_interpretation:
+        label = values.get_titre_interpretation_display()
+        mark = " (demonstration settings)" if values.titre_is_demo else ""
+        return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
         return "No reference interval matches this animal."
     if values.judgement == Judgement.OTHER_UNIT:

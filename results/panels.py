@@ -48,17 +48,9 @@ def order_panel(order, roles):
     """The order's lines with their values, flags and intervals, and the address of its results
     page."""
     lines = order_results(order)
+    by_id = {line.component.component_id: line for line in lines}
     return {
-        "result_rows": [
-            {
-                "line": line.component,
-                "value": display.value_label(line.result),
-                "flag": display.flag_label(line.result),
-                "limits": display.limits_label(line.result),
-                "note": display.judgement_note(line.result),
-            }
-            for line in lines
-        ],
+        "result_rows": [display.value_row(line, by_id) for line in lines],
         "results_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_summary(lines),
     }

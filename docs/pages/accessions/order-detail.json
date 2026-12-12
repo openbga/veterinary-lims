@@ -137,7 +137,7 @@
       "items": [
         {
           "label": "Result lines panel",
-          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list or Text; the unit is a dash when there is none. With none it says No result lines."
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text or Titre. The unit is a dash when there is none. With none it says No result lines."
         }
       ]
     },
@@ -146,7 +146,7 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
         },
         {
           "label": "Results and history",
@@ -173,6 +173,8 @@
   "sources": [
     "accessions/order_urls.py",
     "accessions/order_views.py",
+    "catalog/revisions.py",
+    "results/display.py",
     "accessions/order_models.py",
     "accessions/orders.py",
     "accessions/order_permissions.py",

@@ -66,6 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
+from . import calculations
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -77,7 +78,7 @@ from .models import (
     ResultRevision,
 )
 from .permissions import require_entrant
-from .values import read_number, read_text, same_number, storable
+from .values import interpret_titre, read_number, read_text, read_titre, same_number, storable
 
 ISOLATION = (
     "Results are saved only at READ COMMITTED isolation: at a stricter level a reading under the "
@@ -93,6 +94,7 @@ ORDER_CHANGED = (
     "was saved."
 )
 UNKNOWN_LINE = "Enter results only on the lines of this order."
+CALCULATED = "A calculated result changes when you save its inputs. Enter only the inputs."
 BOTH = "Give a value or say why the line was not done, not both."
 KEEP_LINE = (
     "A saved line keeps a value or the reason it was not done: change it rather than empty it."
@@ -122,6 +124,7 @@ INCOMPLETE = (
     "Every line needs a value or the reason it was not done before the order is complete. Still "
     "to enter: {codes}."
 )
+MISSING_CALCULATION = "A calculated result is missing. Ask a supervisor to check the order."
 ALREADY_COMPLETE = "This order is already complete."
 CONFLICT = (
     "Another change to these records was being saved at the same moment. Nothing was saved; "
@@ -155,7 +158,9 @@ def from_reading(message):
 # results and the completion take one) or the comment's own revision, so a page drawn again after
 # a refusal keeps these only while its own reading is at the revision the page posted, and leaves
 # them out otherwise; it then says the record changed (results.views).
-_ORDER_STATE = frozenset({NOTHING_CHANGED, REASON_NEEDED, REASON_UNUSED, ALREADY_COMPLETE})
+_ORDER_STATE = frozenset(
+    {NOTHING_CHANGED, REASON_NEEDED, REASON_UNUSED, ALREADY_COMPLETE, MISSING_CALCULATION}
+)
 _ORDER_STATE_SHAPES = (_shape(INCOMPLETE),)
 _COMMENT_STATE = frozenset({COMMENT_UNCHANGED, COMMENT_REASON_NEEDED, COMMENT_REASON_UNUSED})
 
@@ -302,7 +307,7 @@ def _locked_order(order_id, expected_revision=None, errors=None):
     accession = Accession.objects.select_for_update().filter(pk=accession_id).first()
     specimen_id = OrderedTest.objects.filter(pk=order_id).values_list("specimen_id", flat=True)[0]
     share_lock(Specimen, [specimen_id])
-    specimen = Specimen.objects.select_related("subject").get(pk=specimen_id)
+    specimen = Specimen.objects.select_related("subject__species").get(pk=specimen_id)
     specimen.accession = accession
     order = (
         OrderedTest.objects.select_for_update(of=("self",))
@@ -399,6 +404,8 @@ def _read_line(line, given, errors):
             if not isinstance(value, str):
                 raise ValidationError("Enter the number as text.")
             return _Wanted(line, read_number(value, decimals=line.decimals or 0), "", None, "")
+        if line.kind == ResultKind.TITRE:
+            return _Wanted(line, read_titre(value, line.titre), "", None, "")
         if line.kind == ResultKind.TEXT:
             if not isinstance(value, str):
                 raise ValidationError("Enter the result as text.")
@@ -416,7 +423,10 @@ def _differs(wanted, result):
     if wanted.not_done or result.not_done_reason:
         return wanted.not_done != result.not_done_reason
     if wanted.reading is not None:
-        saved = (result.qualifier, result.value_decimal)
+        number = (
+            result.titre_reciprocal if result.kind == ResultKind.TITRE else result.value_decimal
+        )
+        saved = (result.qualifier, number)
         return not same_number(wanted.reading, _SavedNumber(*saved))
     if wanted.choice_id is not None:
         return wanted.choice_id != result.choice_id
@@ -429,6 +439,16 @@ class _SavedNumber(NamedTuple):
 
 
 # --- Saving -------------------------------------------------------------------------------------
+
+
+def _with_calculations(components, manual, saved):
+    """Write new inputs first, then each affected calculation, including rounded ties."""
+    wanted = list(manual)
+    changed = {w.line.component_id: w.reading for w in wanted if w.line.kind == ResultKind.NUMERIC}
+    if changed:
+        for line, answer in calculations.recalculated(components, changed, saved):
+            wanted.append(_Wanted(line, answer.reading, "", None, answer.not_done))
+    return wanted
 
 
 @transaction.atomic
@@ -451,7 +471,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
-        order, given_lines, saved = _locked_lines(order_id, given, errors)
+        order, components, given_lines, saved = _locked_lines(order_id, given, errors)
         if order.revision != expected_revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
         read = {}
@@ -462,7 +482,8 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                 read[pk] = reading
             elif pk in saved and f"line-{pk}" not in errors:
                 _add(errors, f"line-{pk}", KEEP_LINE)
-        wanted = [w for w in read.values() if _differs(w, saved.get(w.line.component_id))]
+        manual = [w for w in read.values() if _differs(w, saved.get(w.line.component_id))]
+        wanted = _with_calculations(components, manual, saved)
 
         # Step 6: the catalog. Components of the lines that change first, then the units and the
         # values compared or copied, each FOR SHARE.
@@ -478,12 +499,15 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                     collected_on=order.specimen.collection_date,
                 )
                 for w in wanted
-                if w.reading is not None
+                if w.line.kind == ResultKind.NUMERIC and w.reading is not None
             }
         interval_units = {
             j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
         }
-        units, choices = _compare_claims(given_lines, given, saved, shown, errors, interval_units)
+        calculated = [w.line for w in wanted if w.line.calculation and w.reading is not None]
+        units, choices = _compare_claims(
+            given_lines, given, saved, shown, errors, interval_units, calculated
+        )
         if errors:
             raise ValidationError(errors)
 
@@ -496,18 +520,26 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
             raise ValidationError({"reason": REASON_UNUSED})
 
         now = timezone.now()
-        results = []
+        written = set()
+        codes = {line.component_id: line.code for line in components}
         for w in wanted:
+            values = _values(w, judged, units, choices, order.specimen.subject)
+            values["is_demo"] = demo
+            if w.line.calculation:
+                copy = calculations.snapshot(w.line, saved, codes)
+                values["calculation"] = copy
+                values["is_demo"] = demo or any(row["is_demo"] for row in copy["inputs"])
             result = _write(
                 order,
                 w,
                 saved.get(w.line.component_id),
-                {**_values(w, judged, units, choices), "is_demo": demo},
+                values,
                 actor=current,
                 at=now,
                 reason=reason,
             )
-            results.append(result)
+            saved[w.line.component_id] = result
+            written.add(w.line.component_id)
         if order.status == OrderStatus.ORDERED:
             _move_status(
                 order,
@@ -519,7 +551,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         else:
             order.revision += 1
             order.save(update_fields=["revision"])
-        return Saved(order, results)
+        return Saved(order, [saved[pk] for pk in codes if pk in written])
 
 
 def _locked_lines(order_id, given, errors):
@@ -531,11 +563,14 @@ def _locked_lines(order_id, given, errors):
     known = {line.component_id for line in components}
     if any(pk not in known for pk in given):
         _add(errors, NON_FIELD_ERRORS, UNKNOWN_LINE)
+    if any(line.calculation and line.component_id in given for line in components):
+        _add(errors, NON_FIELD_ERRORS, CALCULATED)
     saved = {
         result.component_id: result
         for result in Result.objects.select_for_update().filter(order=order).order_by("pk")
     }
-    return order, [line for line in components if line.component_id in given], saved
+    manual = [line for line in components if line.component_id in given and not line.calculation]
+    return order, components, manual, saved
 
 
 def _typed(given):
@@ -558,7 +593,7 @@ def _chosen(line, given):
     return value if type(value) is int else None
 
 
-def _compare_claims(given_lines, given, saved, shown, errors, more_units=()):
+def _compare_claims(given_lines, given, saved, shown, errors, more_units=(), calculated=()):
     """Step 6's catalog step 5 and the comparison of what the form showed, independent of every
     other error: the units of the numbers given (and `more_units`, the intervals' units) FOR
     SHARE, then the values chosen FOR SHARE, each ascending id; the unit beside each number given,
@@ -569,6 +604,7 @@ def _compare_claims(given_lines, given, saved, shown, errors, more_units=()):
         for line in given_lines
         if line.kind == ResultKind.NUMERIC and line.unit_id and _typed(given[line.component_id])
     }
+    claimed_units.update({line.component_id: line.unit_id for line in calculated if line.unit_id})
     unit_ids = set(claimed_units.values()) | set(more_units)
     share_lock(Unit, unit_ids)
     units = Unit.objects.in_bulk(unit_ids)
@@ -618,10 +654,13 @@ def compare_claims(*, actor, order_id, expected_revision, lines, shown):
     with holding(actor) as current:
         _held(current)
         _require_read_committed()
-        order, given_lines, saved = _locked_lines(order_id, given, errors)
+        order, components, given_lines, saved = _locked_lines(order_id, given, errors)
         if type(expected_revision) is int and expected_revision != order.revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
-        _compare_claims(given_lines, given, saved, shown, errors)
+        affected = calculations.descendants(
+            components, (pk for pk, line in given.items() if _typed(line))
+        )
+        _compare_claims(given_lines, given, saved, shown, errors, calculated=affected)
         return errors
 
 
@@ -659,12 +698,16 @@ def save_comment(*, actor, order_id, expected_revision, text, reason=""):
         return _write_comment(order, held, text, actor=current, at=timezone.now(), reason=reason)
 
 
-def _values(w, judged, units, choices):
+def _values(w, judged, units, choices, subject):
     """The value fields of the line's new state, as results.models.ValueFields names them."""
     values = {
         "value_text": "",
         "qualifier": Qualifier.NONE,
         "value_decimal": None,
+        "titre_reciprocal": None,
+        "titre_species": "",
+        "titre_interpretation": "",
+        "titre_is_demo": False,
         "choice_id": None,
         "not_done_reason": w.not_done,
         "unit_id": None,
@@ -680,7 +723,17 @@ def _values(w, judged, units, choices):
         "interval_is_demo": False,
         "flag": "",
     }
-    if w.reading is not None:
+    if w.reading is not None and w.line.kind == ResultKind.TITRE:
+        code = subject.species.code
+        values.update(
+            value_text=w.reading.text,
+            qualifier=w.reading.qualifier,
+            titre_reciprocal=w.reading.number,
+            titre_species=code,
+            titre_interpretation=interpret_titre(w.reading, w.line.titre, code),
+            titre_is_demo=w.line.titre["is_demo"],
+        )
+    elif w.reading is not None:
         found = judged[w.line.component_id]
         unit = units.get(w.line.unit_id) if w.line.unit_id else None
         values.update(
@@ -798,12 +851,15 @@ def complete_order(*, actor, order_id, expected_revision):
             .values_list("component_id", flat=True)
         )
         missing = [
-            line.code
+            line
             for line in revision_components(order.test_revision)
             if line.component_id not in entered
         ]
         if missing:
-            raise ValidationError(INCOMPLETE.format(codes=", ".join(missing)))
+            manual = [line.code for line in missing if not line.calculation]
+            if not manual:
+                raise ValidationError(MISSING_CALCULATION)
+            raise ValidationError(INCOMPLETE.format(codes=", ".join(manual)))
         now = timezone.now()
         last = order.completions.order_by("-number").values_list("number", flat=True).first()
         _move_status(

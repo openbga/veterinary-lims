@@ -147,13 +147,21 @@ def _crumbs(order, *last):
     return crumbs
 
 
-def _subject_facts(order):
+def _subject_facts(order, lines):
     """The animal as the accession copied it, and its age on the specimen's collection day: the
     age a number is judged at (results.intervals), not the age on the day of receipt."""
     subject, specimen = order.specimen.subject, order.specimen
     collected_on = specimen.collection_date
     age = age_on(subject, collected_on)
+    kinds = {line.component.kind for line in lines}
     return {
+        "has_numeric": ResultKind.NUMERIC in kinds,
+        "titre_hint": (
+            "Titres use the laboratory's cutoffs saved with the order for the species copied "
+            "at receipt."
+            if ResultKind.TITRE in kinds
+            else ""
+        ),
         "subject": subject,
         "collected_on": collected_on,
         "age_days": None if age is None else age.days,
@@ -166,16 +174,13 @@ def _rows(lines, subject=None):
     (the animal as the accession copied it) also the age its number was judged at, which a
     correction of the collection day after it was saved does not change."""
     rows = []
+    by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
         rows.append(
             {
-                "line": line.component,
+                **display.value_row(line, by_id),
                 "result": result,
-                "value": display.value_label(result),
-                "limits": display.limits_label(result),
-                "note": display.judgement_note(result),
-                "flag": display.flag_label(result),
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
                 "age": display.judged_age(result, subject) if subject is not None else "",
             }
@@ -205,6 +210,9 @@ def _history(order):
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
             if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
+            if entry.revision.calculation:
+                working = display.working(entry.revision.calculation)
+                detail = f"{detail + ' · ' if detail else ''}{working}"
         entries.append(
             {
                 "title": entry.title,
@@ -219,7 +227,11 @@ def _history(order):
 
 
 def _missing(lines):
-    return [line.component.code for line in lines if line.result is None]
+    return [
+        line.component.code
+        for line in lines
+        if line.result is None and not line.component.calculation
+    ]
 
 
 def _read(pk):
@@ -274,7 +286,7 @@ def order_page(request, pk):
             "can_complete": enters and order.status == OrderStatus.IN_PROGRESS and not missing,
             "history": _history(order),
             "crumbs": _crumbs(order),
-            **_subject_facts(order),
+            **_subject_facts(order, lines),
             **roles,
         }
         return render(request, "results/order_results.html", context)
@@ -365,7 +377,11 @@ def _read_now(form, order, reading):
         if component.unit_id and component.unit_id in reading["units"]:
             unit = reading["units"][component.unit_id]
             if claim.units.get(unit.pk) not in (None, unit.revision):
-                _add_once(form, name, UNIT_CHANGED.format(symbol=unit.symbol))
+                message = UNIT_CHANGED.format(symbol=unit.symbol)
+                if component.calculation:
+                    _add_once(form, None, f"{component.code}. {message}")
+                else:
+                    _add_once(form, name, message)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))
@@ -405,7 +421,7 @@ def _entry_context(order, lines, form, reading):
         "rows": list(zip(form.rows, _rows(lines), strict=True)),
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
-        **_subject_facts(order),
+        **_subject_facts(order, lines),
     }
 
 
@@ -616,7 +632,7 @@ def complete(request, pk):
                 "rows": _rows(lines, order.specimen.subject),
                 "missing": _missing(lines),
                 "crumbs": _crumbs(order, "Mark complete"),
-                **_subject_facts(order),
+                **_subject_facts(order, lines),
                 "cancel_url": order_url,
             },
         )
