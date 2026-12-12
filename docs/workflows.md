@@ -226,6 +226,33 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Catalog CSV files
+
+Laboratory supervisors and Administrators can move the current catalog to another installation
+under **Reference data**, **Catalog CSV files**. Each file covers one kind of record. The transfer
+leaves earlier revisions, audit history, animals, accessions, results and reports where they are.
+
+1. Choose **Export** for each kind you need, or **Starter** for a file with an invented row.
+   Replace the example and its file source with your own. Keep the header, version, exact unit
+   symbols and decimal places. The Help drawer for each import explains its columns.
+2. At the destination, set up sections and choice lists with the same codes and check their
+   meaning. Load species before breeds, then specimen types and units, tests with all their
+   components, panels and reference intervals. Test and panel lists are JSON arrays in a cell.
+3. Choose the import for that kind, select the UTF-8 **CSV file** and choose **Preview**.
+   Review additions, changes and unchanged rows. Fix any refused lines and preview again.
+   Omitted rows stay in the catalog. A test row must include its retired components too.
+4. Give a **Reason for changes** when correcting records. Choose **Import file** within
+   30 minutes. Each file saves all changes together or none. If a record or reference changed
+   meanwhile, review the new preview before importing. The history keeps a checksum and counts.
+   Keep the files you need.
+
+Exports include retired records and ended intervals. A new active record can require an active
+reference even if the original record kept a retired one. An interval in a component's former
+unit cannot be added under its new unit. Never relabel limits to bypass a refusal. A withdrawn
+interval and its replacement can share a first day. Preserve their occurrence numbers and order.
+For a large export, follow the warning before downloading the complete file. Split only between
+whole CSV records, copying the header to each part. Save each part separately and in order.
+
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under

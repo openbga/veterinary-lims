@@ -19,6 +19,7 @@ FORM_SURFACES = {
     "animals:species-edit": "lg",
     "animals:breed-create": "lg",
     "animals:breed-edit": "lg",
+    "catalog:csv-import": "xl",
     "catalog:section-create": "lg",
     "catalog:section-edit": "lg",
     "catalog:specimen-type-create": "lg",

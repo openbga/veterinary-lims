@@ -541,6 +541,26 @@ a seed or an import names it by its exact symbol, refused when unknown or retire
 one is refused, never rounded. A choice list's values are not part of a revision: a value added is
 offered at once, and a result will keep the value it chose.
 
+## Catalog CSV files
+
+The format moves the current setup by local code, breed name within a species (PostgreSQL
+`lower`) and exact unit symbol. Each file has one versioned shape. A test row includes all
+components, including retired ones. New tests freeze the supplied lines together in their first
+revision. Intervals with the same subject and first day use their occurrence in creation order
+to retain withdrawn records alongside replacements. Ended or withdrawn rows can name retired
+records, but the component unit and overlap checks still apply. Earlier revisions and history
+stay in the source installation. [Operator workflow](workflows.md#catalog-csv-files)
+
+A preview runs the same domain services as confirmation, inside a transaction rolled back after
+the reading. Both hold the acting account, then the catalog import advisory lock (19581, 0),
+then the targets and dependencies of the whole file in the catalog order above, including
+unchanged rows. The advisory lock orders imports even where the target records do not yet exist.
+Single-record changes still take their own row locks and new codes have database uniqueness
+checks. Confirmation checks a signed, expiring claim of the actor, kind, file digest and locked
+reading before the first change. All row events and the summary commit together. The original
+file travels back in the form and is discarded. [Import](../catalog/importing.py),
+[locks](../catalog/csv_state.py), [format](../catalog/csv_format.py)
+
 ## Code maps
 
 A code map (`terminology.models.CodeMap`) says that from its first day (`valid_from`) until its end

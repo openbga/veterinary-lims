@@ -284,6 +284,7 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
+    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -366,6 +367,7 @@ STAFF_SECTIONS = (
             "reference-intervals",
             "rejection-reasons",
             "external-systems",
+            "catalog-csv",
         ),
     ),
     (
@@ -402,6 +404,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them

@@ -8,6 +8,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Move catalog records with CSV files (2026-12-12, Catalog CSV files)
+
+  Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

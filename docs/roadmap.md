@@ -43,6 +43,7 @@ the collection date. The laboratory supplies its own limits.
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
 | Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices or text appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
+| Catalog and reference data import from CSV | Supervisors and administrators can [preview, import and export](workflows.md#catalog-csv-files) species, breeds, specimen types, units, tests with components, panels and reference intervals. Each file saves all its changes together. The starter files identify their invented examples. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
 
 ### Worklists and result entry
@@ -457,15 +458,6 @@ The lab can set a date for access to end.
 - **Port from:** OpenBGA QM LIMS `reporting/certificate_data.py` (a data copy of the issued
   certificate); OpenBGA Environmental LIMS `reporting/results_csv.py`.
 - **Leaves out:** codes from external terminologies (Code maps to external terminologies); an API.
-
-### Catalog and reference data import from CSV
-
-- **Delivers:** species, breeds, specimen types, units, tests with components, panels and reference
-  intervals loaded from one CSV per kind, all rows or none, with a preview. Starter files name their
-  sources. The same files can be exported, so a laboratory can move its setup between installations.
-- **Depends on:** Panels; Reference intervals by species, sex and age.
-- **Port from:** OpenBGA Environmental LIMS `dataimport/importing.py` and `dataimport/starter.py`.
-- **Leaves out:** shipped content that needs a licence; importing animals or accessions.
 
 ### Submission requests from the portal
 

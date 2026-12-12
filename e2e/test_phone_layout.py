@@ -131,6 +131,8 @@ STAFF = [
     "/choice-lists/new/",
     "/choice-lists/{choice_list}/edit/",
     "/choice-lists/{choice_list}/values/new/",
+    "/catalog-csv/",
+    "/catalog-csv/species/import/",
     "/code-maps/",
     "/code-maps/{code_map}/",
     "/code-maps/new/",

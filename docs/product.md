@@ -205,7 +205,7 @@ Species shapes every step. Built: the first two points below; **Planned:** the r
 
 The product ships common species names. It ships no breed list, reference intervals or breakpoints
 ([open decisions](roadmap.md#open-decisions) 2 and 7): the laboratory enters its own, or imports
-them ([Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv)).
+them through [Catalog CSV files](workflows.md#catalog-csv-files).
 The demonstration's intervals are invented and marked as demonstration values wherever they appear.
 
 ## Life cycle of an accession
@@ -305,7 +305,8 @@ checksum. The laboratory states its retention policy on its profile; nothing is 
 application.
 
 Results keep each earlier value with its reason. Released report versions never change.
-Original import files are kept with their checksum. Retention periods for specimens are the
+Catalog and code map imports keep a checksum and counts. The laboratory keeps its own files.
+Retention periods for specimens are the
 laboratory's settings ([Specimen storage, retention and disposal](roadmap.md#specimen-storage-retention-and-disposal)).
 
 ## Personal data
@@ -401,7 +402,7 @@ Each requirement below is built by exactly one roadmap item.
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | [Machine-readable copy of each report version](roadmap.md#machine-readable-copy-of-each-report-version) |
-| 42 | Catalog and reference data import and export | [Catalog and reference data import from CSV](roadmap.md#catalog-and-reference-data-import-from-csv) |
+| 42 | Catalog and reference data import and export | Catalog and reference data import from CSV ([built](roadmap.md#built)) |
 | 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |
 
 Already in place for the first version: accounts with roles, capabilities and second factors,
