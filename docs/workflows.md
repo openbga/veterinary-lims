@@ -31,8 +31,8 @@ more roles. Client portal accounts belong to one organization and hold no role.
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
 defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
-6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+others entered ([journey 5](#5-review-results)) and release reports
+([journey 6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -552,6 +552,9 @@ again from a test ordered after the final version until a version reports it. An
 released version is no longer cancelled. The **Accessions** list's filter **Report:
 Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
 
+Each release records [report emails](#report-emails) for the submitting organization.
+The report stays released even if delivery fails.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
@@ -571,6 +574,26 @@ current report, which opens in one tap. Search by your reference, the accession 
 animal. Tap an accession to see every released version, the current one first and the others
 marked as replaced. Only released reports are shown, and results are read in the report. Each report
 opened is recorded by the laboratory. An account with no access in force sees no submission.
+
+## Report emails
+
+When a preliminary or final report is ready, the laboratory can email you its name, the
+accession number, your reference if supplied and a link to the submission in the portal.
+Sign in to open the PDF. The message contains no results, animal names, owner names or PDF.
+
+1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
+2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
+3. Select **Save preferences**. You return to Home. Your portal access and security emails stay
+   the same.
+
+The laboratory also sends notices to active contacts with an email address and the **Results
+and reports** responsibility at the submitting organization. A contact with no sites listed
+receives notices for the whole organization. Otherwise the submission must come from an active
+site they serve. Ask the laboratory to change this contact if you still receive emails.
+
+An address shared by a contact and an account gets one notice per version. Before each attempt
+the laboratory checks that at least one original account or contact still qualifies at the same
+address. Changing your address does not forward an old notice.
 
 ## Announcements
 
@@ -602,12 +625,16 @@ after, never a password.
 
 Forms and pages use the deployment's time zone (`TIME_ZONE`). The laboratory profile records the
 zone selected at setup; an administrator can align the profile's copy with
-`setup_lab --sync-timezone`. Email notices identify the change and tell the recipient to sign in;
-they never carry record content. A notice is recorded with the change and sent after it commits;
-a failure leaves the change in place and the scheduled jobs retry it. With email off, notices are
-recorded as not sent.
+`setup_lab --sync-timezone`. The application records each email notice with the change and
+sends it after the change commits. A failure leaves the change in place and the scheduled jobs
+retry it. With email off, notices stay **Not sent**.
 
 ## The public demonstration
+
+As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
+and look for **Report ready** under **Email notices**. The demonstration records six notices
+as **Not sent** for the practice's two releases and the farm's preliminary report. A separate
+example shows a failed account notice.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -725,11 +752,7 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 
-**Planned** ([Report-ready email notices](roadmap.md#report-ready-email-notices)).
-
-When a version is released you get an email naming the laboratory, the accession number and your
-reference, with a link to the portal. It carries no results. Sign in to read the report (journey 9).
-Turn the notice off under **Preferences**.
+Built. See [Report emails](#report-emails).
 
 #### 11. Later client journeys
 

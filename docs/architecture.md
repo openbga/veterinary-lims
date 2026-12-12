@@ -417,7 +417,7 @@ The notification hooks record one notice per recipient in the outbox inside the 
 transaction, holding ids, event codes and a record's number only. After commit each notice gets its
 first attempt. At every attempt the topic's handler (`NOTICE_TOPICS`) takes shared locks on the rows
 its decision rests on, decides from that reading whether the notice still applies, and builds the
-email from fixed event text, the laboratory name and a sign-in URL. The notices one transaction
+email from the fields the topic allows, with a link to the deployment. The notices one transaction
 records get their first attempt together after it commits, sharing one wait for the mail server and
 stopping at its first refusal; a savepoint that rolls back takes its notices with it. The locks hold
 until the notice is sent, so a change to those rows waits; rows are taken without waiting where
@@ -425,7 +425,7 @@ possible ([jobs/locks.py](../jobs/locks.py)), so an attempt never waits while ho
 writer needs. A failed attempt is counted and retried later; delivery is at least once. [The
 outbox](../jobs/outbox.py)
 
-The one notice topic today is `accounts.security`: the compromised mark, the admin console's
+For `accounts.security`, the compromised mark, the admin console's
 authenticator removal and the person's own two-factor pages record one notice per change, with
 event codes, the actor kind, factor types and the time. allauth's Activate, Generate and Deactivate
 views are served by `accounts.mfa_views` at allauth's paths and names (`accounts/mfa_urls.py`,
@@ -434,6 +434,24 @@ row first and records the audit event and the notice with it. At each attempt th
 account's row shared and sends only while it exists, is active and has an email address, worded
 from a fixed allow-list with the security contact read then. [Security
 notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
+
+For `reports.release`, [report notices](../reports/notices.py) group the addresses of the
+submitting organization's eligible portal accounts and contacts, ignoring case and surrounding
+spaces. A notice refers to the version and carries only the accession number and event code.
+A contact needs no sign-in account. Each original route keeps a protected account or contact
+id and a keyed digest of the address scoped to the version. Before sending, the handler takes
+shared locks without waiting on the accession, site and original recipients, their grants,
+preferences and site links. An account access change also closes the account's gate. An attempt
+deferred by a busy row or gate costs no retry. At least one original route must still qualify
+with the same address. The message takes the laboratory, accession number and client reference
+from the frozen copy and links to the accession's authorized page in the portal. Seeding,
+a demonstration marker or any demonstration specimen on the accession suppresses report mail.
+The check runs when recording a notice and again before sending.
+
+`ReportNoticePreference` belongs to the portal account. No row means enabled at revision zero.
+The service locks the acting account even for a first change, checks the form's original state,
+and records the change with its audit event. Presentation settings and security notices do not
+read this choice.
 
 ## Reference data
 

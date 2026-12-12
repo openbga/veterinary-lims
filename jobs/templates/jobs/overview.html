@@ -8,7 +8,7 @@ outcome, tone, error, failures, did), counts (waiting, retrying, failed, sent, n
 (created_at, url (the record's page when the reader may open it), reference, recipient, events,
 failed, attempts, last_error, next_attempt_at, account (a notice about a person's sign-in factors:
 "Account notice", whose account not shown); reference and recipient are blank when the reader
-may not open the record), mail_enabled.
+may not open the record), mail_enabled, unsent_reports (counts by reason, last seven days).
 {% endcomment %}
 {% block page_intro %}<p class="vr-page-intro">The jobs that run in the background, and email notices that could not be sent.</p>{% endblock %}
 {% block content %}
@@ -51,6 +51,12 @@ may not open the record), mail_enabled.
       {% fact label="Failed" value=counts.failed %}
       {% fact label="Sent in the last 7 days" value=counts.sent %}
       {% fact label="Not sent in the last 7 days" value=counts.not_sent %}
+      {% if unsent_reports %}
+        {% fact label="Report ready" wide=True %}
+          {% status label="Not sent" tone="neutral" plain=True %}
+          {% for group in unsent_reports %}<span class="vr-sub">{{ group.count }} in the last 7 days · {{ group.reason }}</span>{% endfor %}
+        {% endfact %}
+      {% endif %}
     </dl>
   {% endpanel_section %}
   {% list_results items=notices empty_title="Nothing needs attention" empty_body="No email notice has failed or is waiting to be retried." %}
@@ -69,7 +75,7 @@ may not open the record), mail_enabled.
       {% for notice in notices %}
       <tr>
         <th scope="row" class="vr-nowrap"><time datetime="{{ notice.created_at|date:'c' }}">{{ notice.created_at|date:"Y-m-d H:i" }}</time></th>
-        <td class="vr-nowrap">{% if notice.url %}<a class="vr-id" href="{{ notice.url }}">{{ notice.reference }}</a>{% elif notice.account %}<span class="vr-muted">Account notice</span>{% else %}<span class="vr-muted">Not available to you</span>{% endif %}</td>
+        <td class="vr-nowrap">{% if notice.url %}<a class="vr-id" href="{{ notice.url }}">{{ notice.reference }}</a>{% elif notice.account %}<span class="vr-muted">Account notice</span>{% elif notice.report %}<span class="vr-muted">Report notice</span>{% else %}<span class="vr-muted">Not available to you</span>{% endif %}</td>
         <td>{% if notice.url %}{{ notice.recipient }}{% else %}<span class="vr-muted">—</span>{% endif %}</td>
         <td>{{ notice.events }}</td>
         <td class="vr-nowrap">{% if notice.failed %}{% status label="Failed" tone="danger" plain=True %}{% else %}{% status label="Waiting to retry" tone="progress" plain=True %}{% endif %}</td>

@@ -108,3 +108,43 @@ def test_an_example_the_configuration_refuses_is_left_out_whole(monkeypatch):
     assert "Left out 2 example reports" in out  # both use the fecal flotation
     assert not ReportVersion.objects.exists()
     assert not Accession.objects.filter(client_reference="CAH-8904").exists()
+
+
+def test_manual_release_of_a_demo_specimen_stays_quiet_in_a_lab_without_a_seal(
+    monkeypatch, settings, django_capture_on_commit_callbacks, mailoutbox
+):
+    from accounts.models import User
+    from accounts.setup import setup_lab
+    from core import demo
+    from core.management.commands.seed_demo import DEMO_LAB_NAME
+    from core.models import Lab
+    from jobs.models import Notice, NoticeStatus, NotSentReason
+    from reports import notices
+    from reports.tests.conftest import release
+
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.PUBLIC_URL = "https://lab.example.invalid"
+    setup_lab(
+        lab_name=DEMO_LAB_NAME,
+        username="owner",
+        email="owner@example.invalid",
+        password=PASSWORD,
+    )
+    with django_capture_on_commit_callbacks(execute=True):
+        run_seed(monkeypatch)
+    assert not demo.is_sealed(Lab.objects.get())
+    assert notices.mail_enabled()  # Ordinary releases remain enabled on this installation.
+    assert not mailoutbox
+    first = Accession.objects.get(client_reference="CAH-8821")
+    assert first.specimens.filter(is_demonstration=True).exists()
+    with django_capture_on_commit_callbacks(execute=True):
+        version = release(User.objects.get(username="demo_pathologist"), first).version
+    rows = Notice.objects.filter(topic=notices.TOPIC, object_id=version.pk)
+    assert rows.exists()
+    assert all(
+        row.status == NoticeStatus.NOT_SENT
+        and row.not_sent_reason == NotSentReason.MAIL_OFF
+        and row.attempts == 0
+        for row in rows
+    )
+    assert not mailoutbox
