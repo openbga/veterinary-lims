@@ -105,6 +105,7 @@ REPORT_RELEASED = (
     "A report of this accession is released: an accession is cancelled only before its first "
     "report version. Nothing was changed."
 )
+GROUP_COUNTS_RELEASED = "A report has been released. Group counts are locked in this form."
 
 ALREADY_CANCELLED = "This accession is already cancelled."
 NO_ANIMALS = "Choose at least one animal or group, or record a new animal."
@@ -695,7 +696,8 @@ def correct_accession(
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
     organization and the animals never change; a corrected collection date works each animal's
     age again from the basis copied at receipt. A newly chosen collection premises needs
-    `premises_shown`, as on receipt. The history keeps every earlier value, except
+    `premises_shown`, as on receipt. Group counts can change here until the first report is
+    released. The history keeps every earlier value, except
     the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
@@ -747,6 +749,8 @@ def correct_accession(
                 raise ValidationError(GROUP_REQUIRED)
             supplied = check_group_counts(group_counts)
             if supplied != counts_of(group):
+                if locked.is_reported:
+                    raise ValidationError(GROUP_COUNTS_RELEASED)
                 counts = supplied
         if counts is None and _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)

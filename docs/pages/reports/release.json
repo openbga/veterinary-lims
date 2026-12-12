@@ -48,7 +48,7 @@
     {
       "title": "Group at collection",
       "paragraphs": [
-        "For a group, the report prints the group number, name, kind, species, production class, premises and counts for this accession. Unknown means the count was left blank. The specimen list and results name the group. Later changes to the register leave the released version unchanged."
+        "For a group, the report prints the group number, name, kind, species, production class, premises and counts for this accession. Unknown means the count was left blank. Check the group counts before releasing the first report, because Correct details locks those fields after release. The specimen list and results name the group. Later changes to the register leave the released version unchanged."
       ]
     },
     {
@@ -101,6 +101,7 @@
     }
   ],
   "sources": [
+    "accessions/services.py",
     "reports/views.py",
     "reports/services.py",
     "reports/content.py",
