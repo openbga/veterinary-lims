@@ -22,13 +22,14 @@ from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
 from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
 from accounts.models import User
+from catalog.interval_models import ReferenceInterval
 from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
 from reports.tests.test_upgrade import rows
-from results.models import OrderCompletion, Result, ResultRevision, Review
+from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
 from results.tests.conftest import complete, enter, grant_review, review
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -39,13 +40,15 @@ BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 CATALOG = ("catalog", "0009_titre_settings")
-CATALOG_LEAF = ("catalog", "0010_calculation_settings")
+CALCULATION_SETTINGS = ("catalog", "0010_calculation_settings")
+CATALOG_LEAF = ("catalog", "0011_critical_limits")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
-RESULTS_LEAF = ("results", "0006_calculated_results")
+CALCULATED_RESULTS = ("results", "0006_calculated_results")
+RESULTS_LEAF = ("results", "0007_critical_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 NO_REPORTS = ("reports", None)
@@ -112,8 +115,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
+        CALCULATED_RESULTS,
         RESULTS_LEAF,
         CATALOG,
+        CALCULATION_SETTINGS,
         CATALOG_LEAF,
         REPORT_TABLES,
         REPORT_RULES,
@@ -124,7 +129,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
     # Compare every field the predecessor had using its own models, then verify the
-    # added titre and calculation fields separately after the upgrade.
+    # added titre, calculation and critical fields separately after the upgrade.
     historical = (
         MigrationExecutor(connection).loader.project_state([BASE_RESULTS, BASE_CATALOG]).apps
     )
@@ -134,6 +139,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         Specimen,
         OrderedTest,
         historical.get_model("catalog", "Component"),
+        historical.get_model("catalog", "ReferenceInterval"),
         TestRevision,
         historical.get_model("results", "Result"),
         historical.get_model("results", "ResultRevision"),
@@ -147,8 +153,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for steps in (
         [ACCESSIONS, ACCESSIONS_LEAF],
         [ACCOUNTS],
-        [RESULTS, TITRE_RESULTS, RESULTS_LEAF],
-        [CATALOG, CATALOG_LEAF],
+        [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, RESULTS_LEAF],
+        [CATALOG, CALCULATION_SETTINGS, CATALOG_LEAF],
         [REPORT_RULES],
     ):
         app, leaf = steps[0][0], steps[-1]
@@ -158,10 +164,15 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert set(steps) <= _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
+    assert not ResultCall.objects.exists()
     assert not Component.objects.filter(titre__isnull=False).exists()
     for model in (Component, Result, ResultRevision):
         assert not model.objects.filter(calculation__isnull=False).exists()
     for model in (Result, ResultRevision):
+        assert not model.objects.exclude(
+            critical_low=None, critical_high=None, critical_flag=""
+        ).exists()
         assert not model.objects.exclude(
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
         ).exists()

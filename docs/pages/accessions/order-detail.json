@@ -151,6 +151,10 @@
         {
           "label": "Results and history",
           "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -184,6 +188,8 @@
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
     "results/templates/results/_order_panel.html",
-    "catalog/panel_models.py"
+    "catalog/panel_models.py",
+    "results/intervals.py",
+    "results/templates/results/_value.html"
   ]
 }

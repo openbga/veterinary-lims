@@ -321,7 +321,9 @@ ships none: each is the laboratory's own.
    page. Choose a numeric component, the species and, where the laboratory has a separate interval,
    a sex, an age range (from a lower age, included, to under an upper age, in days, weeks, months
    or years) and a breed. Give a low limit, a high limit or both, as the laboratory writes them,
-   the source and the first day in use. The interval is in the component's unit.
+   the source and the first day in use. The interval is in the component's unit. To mark critical
+   results, enter the laboratory's **Critical low limit**, **Critical high limit** or both.
+   Leave both blank if the laboratory uses neither. These limits are separate from Low and High.
 2. The most specific interval that matches an animal applies: one for its breed first, then one
    with an age range, then by sex (Castrated male or Spayed female before Male or Female, which
    include castrated and spayed animals, before every sex). An animal whose sex, age or breed is
@@ -560,6 +562,30 @@ To correct a calculation, change its input and give the reason. Every calculatio
 input updates in the same save. Review the formula and inputs on **Review results**. The order's
 history keeps each calculation even if the rounded value stayed the same. The demonstration's
 **DEMO-CALC** order has an invented ratio to try.
+
+## Record a call
+
+Every staff role can read **Critical results without a call** and the accession's **Call log**.
+Technologists, Pathologists, Laboratory supervisors and Administrators can record calls.
+
+1. Open **Critical results without a call** from the menu or the bench or supervisor dashboard.
+   The count is for current result revisions. **Marked** shows when each was saved, oldest first.
+   A number must be strictly past a critical limit in the same unit. With `<` or `>`, every
+   possible value must be past that limit. A critical mark can appear alongside Low or High.
+2. Choose the accession to open **Call log**. You can also open it from the accession's **Results**
+   or from **Order results**, including for results without a critical mark.
+3. For a conversation that took place, choose **Record call**. Give the recipient, choose
+   **Telephone** or **In person**, enter the actual call time in the laboratory's time zone,
+   and say whether the recipient read the results back. Select each revision given and save.
+   Your account is the caller. If a selected result changed, check the new revision before saving.
+4. For another conversation, record another call. To fix an error, the caller with entry access
+   or a supervisor can choose **Correct call**, make the correction and give a reason. Choose
+   **Withdraw this call** for a whole record entered in error. The history keeps every version.
+
+The list clears a result once a current call record names that revision. Removing the last such
+link puts it back. A new critical revision appears even if its rounded value is unchanged. The
+laboratory sets its own deadlines. Recording a call sends no message and leaves review, release
+and reports unchanged.
 
 ## Release a report
 

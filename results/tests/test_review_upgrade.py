@@ -54,11 +54,12 @@ def demo_env(monkeypatch):
 
 
 def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(restore):
-    assert applied()[-4:] == [
+    assert applied()[-5:] == [
         "0003_review_and_completion",
         "0004_review_database_rules",
         "0005_titre_results",
         "0006_calculated_results",
+        "0007_critical_results",
     ]
     migrate([BEFORE_REVIEW])
     assert applied()[-1] == BEFORE_REVIEW[1]
@@ -77,6 +78,7 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     # records no completion (those rows are this item's: emptied as reset_demo empties them, before
     # the item's migrations are taken down). Its audit trail is the one the upgrade reads.
     with monkeypatch.context() as before:
+        before.setattr("catalog.demo_intervals.DEMO_CRITICAL", {})
         before.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
         before.setattr("results.titre_seed.seed_titre", lambda ctx, **actors: None)
         before.setattr("results.calculation_seed.seed_calculation", lambda ctx, **actors: None)

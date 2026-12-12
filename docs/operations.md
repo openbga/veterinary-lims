@@ -83,6 +83,21 @@ supply an isolated restored database.
    serves `/ready/`. Sign in and open a known client organization. Record the result of the
    drill.
 
+## Enable critical limits after an upgrade
+
+1. Run `python manage.py migrate` first. Confirm that `catalog.0011_critical_limits` and
+   `results.0007_critical_results` are applied. Existing intervals start with no critical
+   limits. Leave those fields empty during the rollout.
+2. Replace every process that can write results, including web instances, workers and
+   scheduled or manual commands. Let any in-flight work on the older release finish.
+3. Only then let supervisors add intervals with critical limits. Each matching result must
+   now save the limits it used, even when the number is inside the ordinary interval and
+   carries no flag. PostgreSQL rejects an older writer that omits those limits.
+
+After activation, keep the migrated database and use an application version that supports
+critical limits and the call log for any rollback. Reversing these migrations is blocked
+where it would discard limits, saved comparisons or call history.
+
 ## Recover production
 
 For a bad application release, check whether the previous revision works with the current

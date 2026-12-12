@@ -66,6 +66,8 @@ DEMO_INTERVALS = (
     ("CHEM", "TP", "CAT", "6.0", "8.2", {}),
     ("CHEM", "ALB", "CAT", "2.4", "3.9", {}),
 )
+# The invented upper endpoint also demonstrates a result waiting for a call.
+DEMO_CRITICAL = {("CBC", "WBC", "CAT"): {"critical_high": "18.50"}}
 # The unit each component's demonstration limits are written in, by the symbol a report prints.
 # When the laboratory has since given the component another unit, its intervals are left out:
 # the numbers are not for that unit.
@@ -142,6 +144,7 @@ def seed_reference_intervals(ctx):
                     valid_to=valid_to,
                     is_demo=True,
                     reason=REASON,
+                    **DEMO_CRITICAL.get((test, code, animal), {}),
                     **subject,
                 )
         except ValidationError:

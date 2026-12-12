@@ -59,6 +59,7 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
 | Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
+| Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The bench and supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
 
 ### Independent review and reports
 
@@ -179,17 +180,6 @@ The lab can set a date for access to end.
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Critical results and the call log
-
-- **Delivers:** critical limits on reference intervals. A result past one is marked critical at entry
-  and listed until a call is recorded. A call log on the accession covers any result given by
-  telephone or in person: to whom, by whom, when, what was given and whether it was read back.
-- **Dashboard:** adds Critical results without a call (results marked critical with no call
-  recorded, with the oldest time marked) as at risk on the Technologist and Laboratory supervisor
-  dashboards, opening the list of critical results.
-- **Depends on:** Enter results with species reference intervals; Laboratory supervisor dashboard.
-- **Leaves out:** paging or text alerts; deadlines for calls, which are the laboratory's procedure.
 
 ### Cultures and isolates
 

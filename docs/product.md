@@ -265,6 +265,15 @@ Staff can record a reason when a line they enter was not done. A calculated line
 inputs and gives its own reason if it cannot produce a number. Every change keeps the earlier
 value with who changed it, when and why.
 
+### Critical results and the call log
+
+The laboratory can set a critical low limit, a critical high limit or both on a numeric
+reference interval. Each saved number keeps these limits alongside its ordinary flags. Staff can
+see which current critical results still need a call recorded. The [accession call log](workflows.md#record-a-call)
+keeps who gave which result revisions to whom, when, how and whether the recipient read them
+back. It also covers results without a critical mark. A changed value needs its own record if
+it is critical. Call details stay with staff. The laboratory decides when to call.
+
 ### Review and release
 
 The entrant marks an order complete when every line has a value or "not done". A holder of Can
@@ -384,7 +393,7 @@ Each requirement below is built by exactly one roadmap item.
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |
 | 19 | Titre results | Titre results ([built](roadmap.md#built)) |
 | 20 | Calculated results with formula and inputs shown | Calculated results ([built](roadmap.md#built)) |
-| 21 | Critical results and a call log | [Critical results and the call log](roadmap.md#critical-results-and-the-call-log) |
+| 21 | Critical results and a call log | Critical results and the call log ([built](roadmap.md#built)) |
 | 22 | Cultures with isolates and identifications | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | 24 | Narrative pathology with pathologist sign-out | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |

@@ -61,6 +61,10 @@
         {
           "label": "History of the results",
           "description": "Every value saved with who, when and why, the completions and the earlier reviews. Each recalculation keeps the exact inputs used, even if the rounded result stayed the same."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -135,6 +139,7 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/services.py",
-    "results/tests/test_calculations.py"
+    "results/tests/test_calculations.py",
+    "results/intervals.py"
   ]
 }

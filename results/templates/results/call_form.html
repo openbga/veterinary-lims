@@ -1,0 +1,2 @@
+{% extends "core/record_form.html" %}
+{% block page_intro %}<p class="vr-page-intro">Accession {{ accession.number }} · Caller {{ caller.get_full_name|default:caller.username }}{% if previous %} · Correcting call {{ previous.pk }}{% endif %}</p>{% endblock %}

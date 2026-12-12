@@ -6,6 +6,7 @@ were typed with. An interval whose limits are demonstration values says so where
 
 from animals.vocabulary import describe_days
 from catalog.calculations import describe, inputs
+from catalog.intervals import critical_label as thresholds_label
 
 from .models import Judgement
 
@@ -66,6 +67,8 @@ def value_row(line, by_id):
         "line": line.component,
         "value": value_label(result),
         "flag": flag_label(result),
+        "critical": critical_label(result),
+        "critical_limits": critical_limits(result),
         "limits": limits_label(result),
         "note": judgement_note(result),
         "working": explanation,
@@ -113,6 +116,20 @@ def flag_label(values):
         return ""
     text = values.get_flag_display()
     return f"{text} ({FLAG_DEMO_MARK})" if values.interval_is_demo else text
+
+
+def critical_label(values):
+    if values is None or not values.critical_flag:
+        return ""
+    label = f"Critical {values.critical_flag}"
+    return f"{label} ({FLAG_DEMO_MARK})" if values.interval_is_demo else label
+
+
+def critical_limits(values):
+    if values is None:
+        return ""
+    label = thresholds_label(values.critical_low, values.critical_high, values.interval_unit_symbol)
+    return f"{label} ({DEMO_MARK})" if label and values.interval_is_demo else label
 
 
 def judgement_note(values):

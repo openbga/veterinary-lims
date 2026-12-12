@@ -129,6 +129,12 @@
       "paragraphs": [
         "When a number is saved it is compared with the reference interval for the animal's species, sex, breed and age on the collection day, as the accession copied them. The interval, its limits and unit are kept with the value and do not change if the interval is ended later. A value below the low limit is low, above the high limit high; a value equal to a limit lies within. A value after < is low only when the number is at or below the low limit, and a value after > high only when the number is at or above the high limit. An interval in another unit is not compared.",
         "The first save starts the order (in progress) and the accession follows. Each save of a line keeps a numbered revision of it."
+      ],
+      "items": [
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        }
       ]
     },
     {
