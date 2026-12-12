@@ -25,8 +25,8 @@ writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
 specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
-rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
-same against the accession's rows when a version is written, reports migration 0002).
+rejected), every order is reviewed or cancelled and every reported identification is supplied.
+Reports migrations 0002 and 0006 check the same facts against the accession at release.
 """
 
 import hashlib
@@ -40,7 +40,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display
+from results import display, narrative
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -86,6 +86,8 @@ class Reading(NamedTuple):
     kind: str | None  # Kind.PRELIMINARY or Kind.FINAL; None when there is no specimen
     orders: list  # [(order id, ReportedState value, accepting review id or None)]
     reviewed: int  # how many orders are reported as reviewed
+    has_demonstration_specimen: bool  # suppress email even on an unsealed seed
+    amendment_ready: bool = False
 
 
 def _laboratory():
@@ -120,7 +122,7 @@ def _animals(accession):
             {
                 "place": subject.sequence,
                 "number": animal.number if animal is not None else "",
-                "name": animal.name if animal is not None else "",
+                "name": subject.animal_name,
                 "species": subject.species.common_name,
                 "breed": subject.breed_shown or "",
                 "sex": subject.get_sex_display(),
@@ -156,16 +158,20 @@ def _lineage(row):
 
 
 def _line(line):
-    result = line.result
+    return {"code": line.component.code, "name": line.component.name, **printed_result(line.result)}
+
+
+def printed_result(result):
+    """The public fields frozen from a saved result or one of its revisions."""
     if result is None:  # a reviewed order has every line; kept for a copy read otherwise
-        return {"code": line.component.code, "name": line.component.name, "value": ""}
+        return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
+    elif result.narrative:
+        value = narrative.printed(result.narrative)
     else:
         value = result.value_text
-    return {
-        "code": line.component.code,
-        "name": line.component.name,
+    printed = {
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
@@ -173,6 +179,13 @@ def _line(line):
         "note": display.judgement_note(result),
         "demo": result.is_demo,
     }
+    # The released note is already the complete, printable text for all formats.
+    # Do not infer pending status from a label the laboratory can edit.
+    if result.narrative:
+        printed["narrative"] = True
+    if result.findings and any(row["identification"] is None for row in result.findings):
+        printed["identification_pending"] = True
+    return printed
 
 
 def _state(order):
@@ -193,6 +206,7 @@ def kind_of(content):
     decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        and not any(line.get("identification_pending") for line in test.get("lines", ()))
         for specimen in specimens
         for test in specimen["tests"]
     )
@@ -231,7 +245,12 @@ def read_accession(accession_id):
                 {
                     "lines": [_line(line) for line in lines],
                     "comment": comments.get(order.pk, ""),
-                    "reviewed_by": person(review.reviewed_by),
+                    "reviewed_by": (
+                        review.sign_off.signer_name
+                        if review.sign_off_id
+                        else person(review.reviewed_by)
+                    ),
+                    **({"signed_out": True} if review.sign_off_id else {}),
                     "reviewed_at": instant(review.reviewed_at),
                 }
             )
@@ -239,8 +258,10 @@ def read_accession(accession_id):
         reported.append((order.pk, state, review.pk if review is not None else None))
 
     specimens = []
+    has_demonstration_specimen = False
     for row in specimen_rows(accession):
         specimen = row.specimen
+        has_demonstration_specimen |= specimen.is_demonstration
         entry = {
             "code": specimen.display_code,
             "animal": specimen.subject.sequence,
@@ -283,8 +304,22 @@ def read_accession(accession_id):
         "animals": _animals(accession),
         "specimens": specimens,
     }
+    amendment_ready = False
+    if accession.is_reported:
+        from .amendments import open_instruction, summary
+
+        if instruction := open_instruction(accession.pk):
+            content["amendment"], amendment_ready = summary(instruction, reported)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
-    return Reading(accession, content, kind_of(content), reported, reviewed)
+    return Reading(
+        accession,
+        content,
+        kind_of(content),
+        reported,
+        reviewed,
+        has_demonstration_specimen,
+        amendment_ready,
+    )
 
 
 def content_sha256(content):

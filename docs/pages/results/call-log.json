@@ -1,0 +1,104 @@
+{
+  "id": "results-call-log",
+  "routes": [
+    "results:call-log"
+  ],
+  "title": "Call log",
+  "purpose": "Check the calls about results on one accession and see which critical revisions still have no call.",
+  "summary": "Check which results were given, who spoke to whom and whether the recipient read them back. Earlier calls and corrections stay in the history.",
+  "tasks": [
+    {
+      "title": "Check a result before a call",
+      "steps": [
+        "Read [[Critical results without a call]] for this accession.",
+        "Follow the specimen and line link to check the order results and the saved revision."
+      ]
+    },
+    {
+      "title": "Record another conversation",
+      "steps": [
+        "Choose [[Record call]] for a new conversation, even about a result already given.",
+        "Enter the details, select the revisions given and select [[Record call]]."
+      ]
+    },
+    {
+      "title": "Fix an entry",
+      "steps": [
+        "In [[History]], find the current call and choose [[Correct call]].",
+        "Correct the details or select [[Withdraw this call]] if the whole entry was a mistake. Give a reason and choose [[Save correction]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The log covers any saved result given by telephone or in person. A line marked Not done has no value to give.",
+    "Only the caller with entry access or a supervisor can correct a call. Every correction keeps the original caller.",
+    "The call log stays with laboratory staff. It does not appear on reports or in the portal."
+  ],
+  "sections": [
+    {
+      "title": "This accession",
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The number returns to the accession. A cancelled accession keeps its log for reading only."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Each current critical revision without a call on this accession. Check the specimen, test, line, revision, value, unit, mark and save time. The link opens the order. An empty list means no current critical results are waiting here."
+        },
+        {
+          "label": "When a result leaves the list",
+          "description": "A call must name the exact revision. One current record is enough, even if the recipient did not read the results back. Correcting or withdrawing the last call that covers a revision puts it back on the list. A later critical revision needs a new record, even if the displayed number is unchanged."
+        },
+        {
+          "label": "Record call",
+          "description": "Opens a form for the accession. Select each revision you gave, including any ordinary results. Technologists, Pathologists, Laboratory supervisors and Administrators can record calls. Every laboratory staff role can read the log. Portal accounts have no access."
+        },
+        {
+          "label": "No results to give",
+          "description": "Recording is unavailable until the accession has a saved value. Cancelled work and lines marked Not done cannot be selected."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "Call recorded",
+          "description": "The call number, staff member who saved it and when they saved it. The conversation shows the caller, recipient, method, actual call time in laboratory time and whether the recipient read the results back. An empty history means no calls have been recorded."
+        },
+        {
+          "label": "Results given",
+          "description": "Each specimen, test, component, revision and value as recorded, including its critical mark if any. The order link may now show a later revision. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
+        },
+        {
+          "label": "Correct call",
+          "description": "Available on a current call to its caller with entry access or to a supervisor. It opens the saved details and results. A correction requires a reason."
+        },
+        {
+          "label": "Call corrected",
+          "description": "A new record with the original caller, who corrected it, when, why and the call it replaces. Superseded identifies the original and points to its replacement."
+        },
+        {
+          "label": "Call withdrawn",
+          "description": "A record entered in error, with who withdrew it, when and why. The earlier details remain visible. No withdrawn entry counts as a call or accepts a further correction."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/templates/results/call_log.html",
+    "results/permissions.py",
+    "results/call_models.py",
+    "results/models.py",
+    "results/display.py",
+    "results/tests/test_call_views.py",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
+    "results/templates/results/_call_details.html",
+    "results/tests/test_critical_results.py",
+    "results/findings.py"
+  ]
+}

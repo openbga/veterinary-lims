@@ -239,12 +239,14 @@ DECIMALS_MAX = 6
 
 
 class ResultKind(models.TextChoices):
-    """What a component's result is. Titres, calculated values, organisms and narrative reports
-    arrive with their own items."""
+    """What a component's result is."""
 
     NUMERIC = "numeric", "Numeric"
     CHOICE = "choice", "Choice from a list"
     TEXT = "text", "Text"
+    TITRE = "titre", "Titre"
+    CULTURE = "culture", "Culture"
+    NARRATIVE = "narrative", "Narrative"
 
 
 class ChoiceList(models.Model):
@@ -488,6 +490,24 @@ class Component(models.Model):
         help_text="Choice results only: the list the result is chosen from. It never changes "
         "once saved.",
     )
+    amount_list = models.ForeignKey(
+        ChoiceList,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="amount_components",
+        help_text="Local codes for the amount on a supplied finding.",
+    )
+    identification_list = models.ForeignKey(
+        ChoiceList,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="identification_components",
+        help_text="Local codes for the supplied identification. Choose a separate list.",
+    )
+    titre = models.JSONField("Titre settings", blank=True, null=True)
+    calculation = models.JSONField("Calculation", blank=True, null=True)
     order = models.PositiveSmallIntegerField(
         "Print order", help_text="Where the line is printed: lower numbers first."
     )
@@ -518,25 +538,52 @@ class Component(models.Model):
             models.CheckConstraint(
                 condition=Q(
                     kind=ResultKind.NUMERIC,
+                    titre__isnull=True,
                     choice_list__isnull=True,
                     decimals__isnull=False,
                     decimals__lte=DECIMALS_MAX,
                 )
                 | Q(
                     kind=ResultKind.CHOICE,
+                    titre__isnull=True,
                     choice_list__isnull=False,
                     unit__isnull=True,
                     decimals__isnull=True,
                 )
                 | Q(
-                    kind=ResultKind.TEXT,
+                    kind__in=(ResultKind.TEXT, ResultKind.CULTURE, ResultKind.NARRATIVE),
+                    titre__isnull=True,
+                    choice_list__isnull=True,
+                    unit__isnull=True,
+                    decimals__isnull=True,
+                )
+                | Q(
+                    kind=ResultKind.TITRE,
+                    titre__isnull=False,
                     choice_list__isnull=True,
                     unit__isnull=True,
                     decimals__isnull=True,
                 ),
                 name="component_kind_details",
-                violation_error_message="A numeric result has decimal places and may have a "
-                "unit; a choice result has a list; a text result has neither.",
+                violation_error_message="Check the details for this result kind.",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        kind=ResultKind.CULTURE,
+                        amount_list__isnull=False,
+                        identification_list__isnull=False,
+                    )
+                    & ~Q(amount_list=F("identification_list"))
+                )
+                | (
+                    ~Q(kind=ResultKind.CULTURE)
+                    & Q(amount_list__isnull=True, identification_list__isnull=True)
+                ),
+                name="component_culture_lists",
+                violation_error_message=(
+                    "A culture result needs separate amount and identification lists."
+                ),
             ),
         ]
 

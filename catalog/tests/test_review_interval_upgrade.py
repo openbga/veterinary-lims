@@ -22,6 +22,10 @@ from catalog.interval_models import ReferenceInterval
 from catalog.intervals import interval_for, update_interval
 from catalog.lab_tests import update_component
 from catalog.models import Component, TestRevision
+from catalog.tests.titre_migrations import (
+    before_titre_settings,
+    restore_results_at_interval_release,
+)
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
@@ -51,20 +55,18 @@ RULES = {
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
     if number == "0006":
-        # Rule 26: below 0006 the results app (whose tables name an interval) is unapplied with
-        # it; back at the latest catalog, results is brought to its latest too.
-        call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
+        restore_results_at_interval_release()
 
 
 def seed():
     # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
     # unapplied with it; today's order seed writes that column, added for the seed alone.
-    with order_panel_column():
+    with order_panel_column(), before_titre_settings():
         call_command("seed_demo", verbosity=0, stdout=StringIO())
 
 
 def reset():
-    with order_panel_column():
+    with order_panel_column(), before_titre_settings():
         call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
 
 
@@ -87,6 +89,7 @@ def before_intervals(interval_release_seed):
         call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
 
 
+@before_titre_settings()
 def catalog_state():
     return (
         list(Component.objects.order_by("pk").values()),
@@ -98,6 +101,7 @@ def audit_state():
     return list(AuditEvent.objects.order_by("pk").values())
 
 
+@before_titre_settings()
 def interval_state():
     return list(ReferenceInterval.objects.order_by("pk").values())
 
@@ -111,6 +115,7 @@ def interval_rules():
         return {row[0] for row in cursor.fetchall()}
 
 
+@before_titre_settings()
 def assert_seeded_intervals(day):
     intervals = ReferenceInterval.objects.all()
     assert intervals.count() == 35
@@ -130,7 +135,9 @@ def assert_seeded_intervals(day):
     assert (str(white_cells.low), str(white_cells.high)) == ("5.50", "16.50")
     assert white_cells.valid_from == day - timedelta(days=365)
 
-    potassium = Component.objects.get(test__code="CHEM", code="K")
+    potassium = Component.objects.defer(
+        "titre", "calculation", "amount_list", "identification_list"
+    ).get(test__code="CHEM", code="K")
     cat = Species.objects.get(code="CAT")
     replacement_day = day + timedelta(days=30)
     current = interval_for(potassium, species=cat, on=replacement_day - timedelta(days=1))
@@ -184,13 +191,14 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
         assert interval_state() == after_intervals
         assert audit_state() == after_audit
 
-        update_interval(
-            actor=white_cells.created_by,
-            interval_id=white_cells.pk,
-            expected_revision=white_cells.revision,
-            source="Synthetic visitor edit",
-            reason="Verify reset clears the demo edit and its audit",
-        )
+        with before_titre_settings():
+            update_interval(
+                actor=white_cells.created_by,
+                interval_id=white_cells.pk,
+                expected_revision=white_cells.revision,
+                source="Synthetic visitor edit",
+                reason="Verify reset clears the demo edit and its audit",
+            )
         visitor_audit = AuditEvent.objects.get(after__source="Synthetic visitor edit")
         stamp += timedelta(days=1)
         # reset_demo requires the whole installed schema, including dependents of catalog 0006.
@@ -211,6 +219,7 @@ def test_setup_lab_ships_no_intervals_and_cannot_be_reset(demo_env):
         password="a-long-unique-passphrase-93",
     )
     assert Species.objects.exists()
+    assert not Component.objects.filter(kind="titre").exists()
     assert not ReferenceInterval.objects.exists()
     assert not AuditEvent.objects.filter(object_type=INTERVAL_TYPE).exists()
     assert not demo.is_sealed(Lab.objects.get())
@@ -224,14 +233,15 @@ def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
         previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
-    component = Component.objects.get(test__code="CBC", code="WBC")
-    update_component(
-        actor=User.objects.get(username="demo_supervisor"),
-        component_id=component.pk,
-        expected_revision=component.revision,
-        reason="Synthetic edit before the reference interval release",
-        is_active=False,
-    )
+    with before_titre_settings():
+        component = Component.objects.get(test__code="CBC", code="WBC")
+        update_component(
+            actor=User.objects.get(username="demo_supervisor"),
+            component_id=component.pk,
+            expected_revision=component.revision,
+            reason="Synthetic edit before the reference interval release",
+            is_active=False,
+        )
     before_catalog = catalog_state()
     migrate("0006")
 
@@ -267,17 +277,20 @@ def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
         seed()
     migrate(guarded_number)
     actor = User.objects.get(username="demo_supervisor")
-    component = Component.objects.get(test__code="CBC", code="WBC")
+    component = Component.objects.defer(
+        "titre", "calculation", "amount_list", "identification_list"
+    ).get(test__code="CBC", code="WBC")
     if kept == "row":
-        ReferenceInterval.objects.create(
-            component=component,
-            species=Species.objects.get(code="DOG"),
-            unit=component.unit,
-            low="5.50",
-            source="Synthetic data",
-            valid_from=timezone.localdate(),
-            created_by=actor,
-        )
+        with before_titre_settings():
+            ReferenceInterval.objects.create(
+                component=component,
+                species=Species.objects.get(code="DOG"),
+                unit=component.unit,
+                low="5.50",
+                source="Synthetic data",
+                valid_from=timezone.localdate(),
+                created_by=actor,
+            )
     else:
         AuditEvent.objects.create(
             actor=actor,

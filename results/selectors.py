@@ -142,6 +142,11 @@ READY = Q(status=OrderStatus.IN_PROGRESS, entered_count__gte=F("line_count"))
 def entry_progress(queryset):
     """result_counts(queryset) with `line_count`, the lines the order's test revision froze (the
     length of its components, as revision_components reads them), and `is_ready`."""
+    from .corrections import NEEDS_CORRECTION
+
+    ready = READY
+    for needs_correction in NEEDS_CORRECTION.values():
+        ready &= ~Q(needs_correction())
     return (
         result_counts(queryset)
         .annotate(
@@ -151,7 +156,7 @@ def entry_progress(queryset):
                 output_field=IntegerField(),
             )
         )
-        .annotate(is_ready=ExpressionWrapper(READY, output_field=BooleanField()))
+        .annotate(is_ready=ExpressionWrapper(ready, output_field=BooleanField()))
     )
 
 
@@ -161,9 +166,9 @@ def filter_progress(queryset, progress):
     if progress == "none":
         return queryset.filter(entered_count=0)
     if progress == "some":
-        return queryset.filter(entered_count__gt=0).exclude(READY)
+        return queryset.filter(entered_count__gt=0).filter(is_ready=False)
     if progress == "ready":
-        return queryset.filter(READY)
+        return queryset.filter(is_ready=True)
     if not progress:
         return queryset
     raise ValueError("Choose how many lines are entered from the list.")
@@ -182,6 +187,7 @@ class HistoryEntry(NamedTuple):
 
 ORDER_TITLES = {
     "orderedtest.results_started": "Results started",
+    "orderedtest.reopened": "Reopened for amendment",
     "orderedtest.completed": "Marked complete",
     "orderedtest.reviewed": "Reviewed: results accepted",
     "orderedtest.returned": "Returned to the entrant",
@@ -232,20 +238,34 @@ def order_history(order):
             object_id=str(comment),
             action__in=list(COMMENT_TITLES),
         )
+    # For a narrative, read any return reason and the frozen signer's name from
+    # the review itself. The audit event carries only the identifiers.
+    from .signout import required
+
+    approvals = {}
+    if required(order):
+        approvals = {row.number: row for row in order.reviews.select_related("sign_off")}
     for event in events.select_related("actor").order_by("occurred_at", "pk"):
         after = event.after or {}
         if event.action in COMMENT_TITLES:
             title, detail = COMMENT_TITLES[event.action], after.get("text", "")
         else:
             title, detail = ORDER_TITLES[event.action], ""
+        reason, actor = event.reason, event.actor
+        if review := approvals.get(after.get("review")):
+            reason = review.reason
+            if signature := review.sign_off:
+                title = "Signed out · Approved"
+                detail = f"{signature.signer_name} ({signature.signer_roles})"
+                actor = None
         entries.append(
             HistoryEntry(
                 at=event.occurred_at,
-                actor=event.actor,
+                actor=actor,
                 title=title,
                 line="",
                 revision=None,
-                reason=event.reason,
+                reason=reason,
                 detail=detail,
                 sort=(event.occurred_at, 2, 0, 0),
             )

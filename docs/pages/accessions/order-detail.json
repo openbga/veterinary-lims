@@ -100,7 +100,7 @@
         },
         {
           "label": "Status",
-          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered."
+          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered. A report amendment returns an affected order to In progress for correction, completion and fresh review."
         },
         {
           "label": "Priority",
@@ -116,7 +116,7 @@
         },
         {
           "label": "Animal",
-          "description": "The animal's number or name, linked to its page, with its species as copied when the accession was received."
+          "description": "The animal’s number or name, linked to its page, and the species recorded on this accession. An amendment can correct the name or species on the accession alone."
         },
         {
           "label": "Accession",
@@ -137,7 +137,7 @@
       "items": [
         {
           "label": "Result lines panel",
-          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list or Text; the unit is a dash when there is none. With none it says No result lines."
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text, Titre or Culture. The unit is a dash when there is none. With none it says No result lines."
         }
       ]
     },
@@ -146,11 +146,15 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings. A Growth finding lists the reference numbers and amounts with the supplied identifications or Identification pending."
         },
         {
           "label": "Results and history",
           "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -173,6 +177,8 @@
   "sources": [
     "accessions/order_urls.py",
     "accessions/order_views.py",
+    "catalog/revisions.py",
+    "results/display.py",
     "accessions/order_models.py",
     "accessions/orders.py",
     "accessions/order_permissions.py",
@@ -182,6 +188,11 @@
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
     "results/templates/results/_order_panel.html",
-    "catalog/panel_models.py"
+    "catalog/panel_models.py",
+    "results/intervals.py",
+    "results/templates/results/_value.html",
+    "reports/amendments.py",
+    "results/findings.py",
+    "results/tests/test_findings.py"
   ]
 }

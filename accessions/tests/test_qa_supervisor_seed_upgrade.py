@@ -18,6 +18,8 @@ from accessions.models import Accession
 from accessions.specimen_models import Decision, Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
     DEMO_PASSWORD,
+    counts_after_reviews,
+    historical_reports_schema,
     run_main,
     specimen_rows,
     table_counts,
@@ -28,7 +30,7 @@ from core.audit import record_event
 from core.models import AuditEvent
 
 BEFORE = ("accessions", "0032_order_panel_rules")
-AFTER = "0051_specimen_decided_at_index"  # Ruled (26): renumbered to follow release reports' 0050
+AFTER = "0052_amended_reports"
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"
 
@@ -67,20 +69,21 @@ def _accession_history():
 
 @pytest.mark.django_db(transaction=True)
 def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree, demo_env):
-    migrate([BEFORE])
+    historical = historical_reports_schema(BEFORE, "0008_panel_rules")
     assert applied()[-1] == BEFORE[1] and _decision_index() is None
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "seed_demo", "--verbosity=0")
     assert not Accession.objects.filter(client_reference=REFERENCE).exists()
     before_counts, before_specimens, history = table_counts(), specimen_rows(), _accession_history()
     assert before_specimens and history
+    expected = counts_after_reviews(before_counts, historical)
 
     migrate()
     assert applied()[-1] == AFTER
     (index,) = _decision_index()
     assert "(decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert (table_counts(), specimen_rows(), _accession_history()) == (
-        before_counts,
+        expected,
         before_specimens,
         history,
     )
@@ -90,8 +93,9 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree,
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert applied()[-1] == AFTER and _decision_index() == (index,)
+    migrate()  # restore empty dependent tables unapplied before the refusal
     assert (table_counts(), specimen_rows(), _accession_history()) == (
-        before_counts,
+        expected,
         before_specimens,
         history,
     )

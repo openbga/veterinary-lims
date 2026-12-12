@@ -1,0 +1,2 @@
+{% comment %}The reader's active snippets only. The insertion control copies escaped text in this form.{% endcomment %}
+{% for snippet in snippets %}<template data-snippet-id="{{ snippet.pk }}">{{ snippet.text }}</template>{% endfor %}

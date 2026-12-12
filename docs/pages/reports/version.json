@@ -4,8 +4,8 @@
     "reports:version"
   ],
   "title": "Report version",
-  "purpose": "Read a released report version as it was released and download its PDF.",
-  "summary": "One released version of an accession's report: what it reports, when and by whom it was released, what it replaces and what replaced it, and its PDF with the PDF's checksum.",
+  "purpose": "Read a released report version and download its PDF, JSON copy or results CSV.",
+  "summary": "One released version of an accession's report, including what it reports and the versions it replaces. Find its release details and download it in PDF, JSON or CSV.",
   "tasks": [
     {
       "title": "Download the PDF",
@@ -14,24 +14,38 @@
       ]
     },
     {
+      "title": "Download report data or results",
+      "steps": [
+        "Select [[Download JSON]] for the data copy or [[Download CSV]] for the reviewed result lines."
+      ]
+    },
+    {
       "title": "Find the current version",
       "steps": [
         "Read Replaced by, or open the version marked Current under Versions of this report."
+      ]
+    },
+    {
+      "title": "Check a correction",
+      "steps": [
+        "Read [[Amendment to report]] for the earlier report number, the reason and the items changed.",
+        "Open the earlier version under [[Versions of this report]] to compare the two copies."
       ]
     }
   ],
   "good_to_know": [
     "A version never changes. A replaced one is kept as it was released and says which version replaced it.",
     "Each download is an access record: who and when.",
-    "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version."
+    "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version.",
+    "An amended report can still be preliminary if other work is pending. Each version keeps its own report number, date and PDF."
   ],
   "sections": [
     {
       "title": "What the page shows",
       "items": [
         {
-          "label": "Preliminary or Final, Current or Replaced",
-          "description": "The version's kind and whether a later version replaced it."
+          "label": "Preliminary, Final or Amended, Current or Replaced",
+          "description": "An amended version corrects an earlier release. Its kind tells you whether pending work remains. Current identifies the latest release."
         },
         {
           "label": "Report number",
@@ -42,6 +56,10 @@
           "description": "When the version was released, in the laboratory's time zone with its offset, and who released it."
         },
         {
+          "label": "Amendment opened by",
+          "description": "Who opened the correction and when. The name is kept as it appeared when this version was released."
+        },
+        {
           "label": "Replaces / Replaced by",
           "description": "The earlier versions this one replaces, and the version that replaced it, if any."
         },
@@ -50,12 +68,24 @@
           "description": "The PDF's size and SHA-256 checksum."
         },
         {
+          "label": "Amendment to report",
+          "description": "The version being corrected, the reason and the affected items, also shown in the PDF."
+        },
+        {
           "label": "What the report holds",
           "description": "The frozen copy the version keeps, as the PDF prints it."
         },
         {
+          "label": "Identification pending",
+          "description": "A reviewed finding included a numbered reference and amount without an identification. The version remains preliminary. The PDF and the note on the JSON and CSV result line keep the wording released at the time. A later amendment leaves this version intact."
+        },
+        {
           "label": "Versions of this report",
           "description": "Every version of the accession's report, the current one first."
+        },
+        {
+          "label": "Signed out by pathologist",
+          "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
         }
       ]
     },
@@ -65,6 +95,14 @@
         {
           "label": "Download PDF",
           "description": "Downloads the PDF exactly as released; the download is an access record (who and when). A request that serves no file records nothing."
+        },
+        {
+          "label": "Download JSON",
+          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. For an amendment it includes the earlier report number, reason and changed items. The download is recorded."
+        },
+        {
+          "label": "Download CSV",
+          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded."
         }
       ]
     },
@@ -80,6 +118,13 @@
     "reports/selectors.py",
     "reports/services.py",
     "reports/templates/reports/version.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/downloads.py",
+    "reports/report_data.py",
+    "reports/amendments.py",
+    "reports/tests/test_culture_findings.py",
+    "reports/content.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py"
   ]
 }

@@ -5,14 +5,23 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the values, flags, intervals, titre interpretations, calculations and comment. Accept the results or return them to the entrant. You can review only if you never entered or changed a value on this order.",
   "tasks": [
     {
       "title": "Accept the results",
       "steps": [
         "Check the animal, the values, the flags and the comment.",
+        "Under [[Results to review]], check each calculated result against its formula, rounding and saved inputs.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
+      ]
+    },
+    {
+      "title": "Approve a narrative order",
+      "steps": [
+        "Check every section and the report choice for each narrative. Check all other results on the order.",
+        "Choose [[Sign out and approve]]. Enter [[Your password]] again.",
+        "Leave [[Reason for returning]] empty and select [[Save review]]."
       ]
     },
     {
@@ -28,30 +37,41 @@
       "steps": [
         "Select [[Cancel]]. Nothing is saved."
       ]
+    },
+    {
+      "title": "Review an amended result",
+      "steps": [
+        "Check [[Selected results on this order]] for the earlier report, reason and line codes. Read the result history and any corrected animal details.",
+        "Review the whole order. If you entered or changed a result, including a new assessment after correcting details, leave the review to someone else."
+      ]
     }
   ],
   "good_to_know": [
     "Accepting locks the results: they change only through an amendment.",
-    "You cannot review an order if you entered or changed any of its values. Writing its comment or marking it complete does not count, so you may add an interpretive comment and still review.",
+    "Only someone who never entered or changed a value can review. A narrative comment counts as part of the value. A separate comment on the order does not.",
     "If the order, its accession, specimen or comment changed since the page was shown, nothing is saved. Your decision and reason stay on the page: check, then save again.",
     "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
-    "If your session ends while you type, what you typed is given back after you sign in. Saving it is checked against the page as it stood."
+    "After a session limit, sign in and check the whole order again. A password is never restored."
   ],
   "sections": [
     {
       "title": "Page content",
       "items": [
         {
+          "label": "Selected results on this order",
+          "description": "An earlier acceptance stays in the history. The current correction needs its own decision. If you return the order, only selected lines can be corrected."
+        },
+        {
           "label": "Returned before",
           "description": "Shown when the latest earlier review returned the order: who, when and the reason."
         },
         {
           "label": "Animal and specimen",
-          "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
+          "description": "The animal details and collection date on this accession, including any corrections, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -59,7 +79,19 @@
         },
         {
           "label": "History of the results",
-          "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+          "description": "Every value saved with who, when and why, the completions and the earlier reviews. Each recalculation keeps the exact inputs used, even if the rounded result stayed the same."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Identification pending",
+          "description": "Check each number, amount and supplied identification against the record. Accepting a finding with a pending identification allows a preliminary report. A later identification on a released result needs an amendment and independent review again."
+        },
+        {
+          "label": "Narrative",
+          "description": "Read all sections, including those kept within the laboratory. Full report includes every filled section. Diagnosis only prints just the diagnoses from this line. The separate order comment still prints."
         }
       ]
     },
@@ -81,6 +113,14 @@
         {
           "label": "Cancel",
           "description": "Returns to the review queue without saving."
+        },
+        {
+          "label": "Sign out and approve",
+          "description": "On an order with a narrative, sign-out approves all its results and serves as the review. Only a pathologist with the review capability can sign out. Administrators can do this work with that capability. Other reviewers can return the order. Even a narrative marked Not done needs sign-out."
+        },
+        {
+          "label": "Your password",
+          "description": "Required each time you sign out. Leave it empty when returning an order. If too many attempts fail, wait before trying again. A changed order needs a fresh check and sign-out. A corrected narrative requires new approval even if its printed wording is unchanged."
         }
       ]
     },
@@ -127,6 +167,23 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/services.py",
+    "results/tests/test_calculations.py",
+    "results/intervals.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
+    "results/signout.py",
+    "results/templates/results/_signout.html",
+    "results/templates/results/_narrative.html"
   ]
 }

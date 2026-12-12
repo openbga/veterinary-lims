@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed.",
+        "Check the values listed, including calculated results, reported titres and interpretations.",
         "Select [[Mark complete]]."
       ]
     },
@@ -25,16 +25,37 @@
     "The order is refused while a line has neither a value nor a reason it was not done.",
     "If someone saves a value while this page is open, the completion is refused: open it again.",
     "A complete order leaves the section's result entry list and waits for review.",
-    "A returned order is marked complete again the same way, and waits for review again.",
+    "Mark a returned or reopened order complete again after checking it. For an amendment, the order needs a correction to a selected line or a new assessment of a selected result.",
     "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
+    {
+      "title": "Values to check",
+      "paragraphs": [
+        "A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation.",
+        "Each calculated line shows its formula, rounding and saved inputs. Enter any missing input before completing the order. When both inputs are saved but a calculation cannot give a number, check the automatic Not done reason. A line with a reason counts as complete."
+      ],
+      "items": [
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Identification pending",
+          "description": "A supplied amount without an identification can go to independent review. Check each reference against the supplied record. A pending identification keeps the report preliminary."
+        },
+        {
+          "label": "Narrative",
+          "description": "Check the supplied wording, each diagnosis and the report choice. Full report includes all filled sections. Diagnosis only omits both descriptions and the narrative comment. Completing this order sends it for independent pathologist sign-out."
+        }
+      ]
+    },
     {
       "title": "Actions",
       "items": [
         {
           "label": "Mark complete",
-          "description": "Sets the order complete and records who and when in its history. Each completion is recorded, so a returned order marked complete again adds a new one."
+          "description": "Sets the order complete and records who and when in its history. Each completion is recorded, so a returned order marked complete again adds a new one. An order reopened for amendment returns to the review queue. No affected result can be released until all selected orders have a new independent acceptance."
         },
         {
           "label": "Cancel",
@@ -52,6 +73,20 @@
   "sources": [
     "results/views.py",
     "results/services.py",
-    "results/templates/results/complete_form.html"
+    "results/templates/results/complete_form.html",
+    "results/display.py",
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/tests/test_calculations.py",
+    "results/intervals.py",
+    "results/corrections.py",
+    "results/findings.py",
+    "results/tests/test_findings.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "results/review_views.py"
   ]
 }

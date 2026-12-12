@@ -5,21 +5,28 @@
   ],
   "title": "Release report",
   "purpose": "Release the accession's next report version, preliminary or final, exactly as the page shows it.",
-  "summary": "Check what the next version of the accession's report holds and release it. It is preliminary while a test is not reviewed or a specimen not decided, and final once everything is reviewed, cancelled or decided.",
+  "summary": "Check and release the next version. The report stays preliminary while a test, specimen decision or identification is pending.",
   "tasks": [
     {
       "title": "Release a preliminary report",
       "steps": [
         "Open the accession and select [[Release report]] in its Reports panel.",
-        "Check the tests listed as reviewed and as pending under What the report holds.",
+        "Check the reviewed and pending tests under [[What the report holds]]. For a supplied finding, check each numbered reference and any [[Identification pending]] label.",
         "Select [[Release report]]. The version's page opens."
       ]
     },
     {
       "title": "Release the final report",
       "steps": [
-        "Once every test is reviewed or cancelled and every specimen accepted or rejected, open the release page again.",
+        "When every test is reviewed or cancelled, every specimen has a decision and no identification is pending, open the release page again.",
         "Check that it reads Release final report and names the preliminary versions it replaces, then select [[Release report]]."
+      ]
+    },
+    {
+      "title": "Release a correction",
+      "steps": [
+        "Check [[Amendment to report]] against the earlier version. Review the reason, the changes and the corrected details or results.",
+        "After every affected test has a fresh independent review, select [[Release report]]. The new version replaces the earlier one."
       ]
     },
     {
@@ -30,19 +37,28 @@
     }
   ],
   "good_to_know": [
-    "A released version never changes. A next version needs new work since the last one: a test reviewed, an order cancelled or a specimen decided. A changed detail alone waits for amended reports.",
+    "A new version needs new work or a supervisor’s amendment. Only an amendment can release a detail correction on its own. The earlier report never changes.",
     "If a test is reviewed or returned, or a detail changes, while this page is open, the release is refused and the page shows the report as it reads now.",
     "A version reports something: a reviewed test, a cancelled order or a rejected specimen. The first, if preliminary, needs a reviewed test.",
     "Every report prints the laboratory's name and address: record them in the laboratory profile first.",
-    "There is nothing to type here, so nothing is kept if your session ends: open the page again and release."
+    "Each release can send a report email. Check the client reference before release. It appears in the email alongside the laboratory name, accession number and a portal link."
   ],
   "sections": [
     {
       "title": "What is released",
       "paragraphs": [
         "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
-        "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. A version after the first needs new laboratory work since the last: a test reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a specimen it lists as not decided now decided so that the report can be final.",
-        "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number."
+        "Unreviewed tests appear as pending without values. A reviewed Growth finding prints each reference number, amount and identification. If an identification is missing, the report says Identification pending and stays preliminary. No growth has no references. A first preliminary release needs a reviewed test.",
+        "Each version names and replaces all earlier versions. A later identification on a released result requires an amendment and a new independent review. Without an amendment, a new version requires a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
+        "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
+        "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
+        "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species recorded on the accession, or the reason no interpretation applied."
+      ],
+      "items": [
+        {
+          "label": "Signed out by pathologist",
+          "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
+        }
       ]
     },
     {
@@ -53,12 +69,16 @@
           "description": "The kind and number the version will have, and the versions it replaces."
         },
         {
+          "label": "Amendment to report",
+          "description": "The version being corrected, the supervisor’s reason and a list of affected items. Check these before releasing the correction."
+        },
+        {
           "label": "What the report holds",
           "description": "The copy the version will keep, drawn at the same moment as the form: laboratory, accession, collection premises, animals, specimens, rejected specimens, deviations, results by specimen and tests pending. Values, limits and numbers invented by the demonstration say so."
         },
         {
           "label": "This report cannot be released now",
-          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new laboratory work since the latest version (a changed detail alone waits for amended reports), or the laboratory's name or address is missing."
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing."
         }
       ]
     },
@@ -67,12 +87,20 @@
       "items": [
         {
           "label": "Release report",
-          "description": "Releases the version shown, with an audit event, and opens its page; the accession's status follows (Preliminary or Final). Refused, with nothing saved and no number taken, when anything it shows changed since the page was drawn, another version was released meanwhile, or the PDF cannot be made."
+          "description": "Releases the version shown, with an audit event, and opens its page; the accession's status follows (Preliminary, Final or Amended). Refused, with nothing saved and no number taken, when anything it shows changed since the page was drawn, another version was released meanwhile, or the PDF cannot be made."
         },
         {
           "label": "Cancel",
           "description": "Returns to the accession without releasing."
         }
+      ]
+    },
+    {
+      "title": "Report emails",
+      "paragraphs": [
+        "After release, the laboratory can email the submitting organization's active portal accounts that may read this accession and have report emails on. It also emails active contacts with the Results and reports responsibility for the whole organization or the active site that submitted it. Both need an email address.",
+        "Each address gets one notice per version. The message contains no results, names of animals or owners, or PDF. The link grants no access. The recipient must sign in to read the report.",
+        "An email failure leaves the release in place. Scheduled jobs retry delivery after checking the original recipient, address and access again. The demonstration and submissions with demonstration specimens keep report emails off. Administrators can check Scheduled jobs for delivery problems."
       ]
     },
     {
@@ -89,6 +117,7 @@
     }
   ],
   "sources": [
+    "results/display.py",
     "reports/views.py",
     "reports/services.py",
     "reports/content.py",
@@ -96,6 +125,13 @@
     "reports/forms.py",
     "reports/permissions.py",
     "reports/templates/reports/release.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/notices.py",
+    "reports/portal.py",
+    "jobs/outbox.py",
+    "reports/amendments.py",
+    "reports/tests/test_culture_findings.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py"
   ]
 }

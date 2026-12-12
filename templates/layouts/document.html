@@ -75,6 +75,7 @@ core/templatetags/navigation.py. Error pages (400/403/404) keep this shell for s
   <script src="{% static 'js/grid.js' %}" defer></script>
   <script src="{% static 'js/documentation.js' %}" defer></script>
   <script src="{% static 'js/form-dialog.js' %}" defer></script>
+  {% if "pathologist" in user_roles %}<script src="{% static 'js/narrative.js' %}" defer></script>{% endif %}
 </head>
 <body class="{% block body_class %}vr-app{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if user.is_authenticated %} data-vr-user="{{ user.pk }}"{% endif %} data-vr-icons="{% static 'img/icons.svg' %}">
   <a class="visually-hidden-focusable vr-skip" href="#main">Skip to main content</a>

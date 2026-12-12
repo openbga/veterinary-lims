@@ -11,7 +11,7 @@ kept with it, and a link to the order's results page with its history. Context
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th></tr></thead>
       <tbody>
         {% for row in result_rows %}
-        <tr><th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th><td>{% include "results/_value.html" %}</td></tr>
+        <tr><th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th><td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td></tr>
         {% endfor %}
       </tbody>
     </table></div>

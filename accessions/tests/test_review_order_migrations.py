@@ -24,6 +24,7 @@ from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
 from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
+from .test_order_seed import audited_narrative_order
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
@@ -207,7 +208,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
 ):
     old_apps = migrate(SPECIMENS).apps
     previous_models = [
-        old_apps.get_model("accessions", "Accession") if model is Accession else model
+        old_apps.get_model(model._meta.label) if model in (Accession, Subject) else model
         for model in OLD_MODELS
     ]
     assert OrderedTest._meta.db_table not in connection.introspection.table_names()
@@ -218,6 +219,9 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     historical_models = [
         historical_specimen if model is Specimen else model for model in previous_models
     ]
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "amended_name" not in {c.name for c in columns}
     before = rows(*historical_models, TestRevision, AuditEvent)
     assert all(before.values())
     assert demo.is_sealed(Lab.objects.get())
@@ -227,6 +231,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     assert rows(*historical_models, TestRevision, AuditEvent) == before
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert ORDER_TABLE in MigrationRecorder(connection).applied_migrations()
     assert ORDER_RULES in MigrationRecorder(connection).applied_migrations()
     assert rows(*historical_models, TestRevision, AuditEvent) == before
@@ -415,6 +420,27 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     assert (surviving_order.exists(), surviving_history.exists()) == (False, False)
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
-    assert OrderedTest.objects.filter(specimen__parent__isnull=True).count() == 6
-    assert OrderedTest.objects.count() == 7
-    assert AuditEvent.objects.filter(action="orderedtest.ordered").count() == 7
+    narrative = audited_narrative_order()
+    original = OrderedTest.objects.exclude(pk=narrative.pk).exclude(
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
+    )
+    assert original.filter(specimen__parent__isnull=True).count() == 6
+    assert original.count() == 7
+    finding = OrderedTest.objects.get(test__code="DEMO-FIND")
+    assert finding.panel_revision_id is None
+    assert (
+        AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(finding.pk)).count()
+        == 1
+    )
+    calculation = OrderedTest.objects.get(test__code="DEMO-CALC")
+    assert (
+        AuditEvent.objects.filter(
+            action="orderedtest.ordered", object_id=str(calculation.pk)
+        ).count()
+        == 1
+    )
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    events = AuditEvent.objects.filter(action="orderedtest.ordered")
+    later_ids = [str(order.pk) for order in (titre, calculation, finding, narrative)]
+    assert events.exclude(object_id__in=later_ids).count() == 7
+    assert events.filter(object_id=str(titre.pk)).count() == 1
