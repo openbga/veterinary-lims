@@ -11,6 +11,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.db import DatabaseError, connection
+from django.test import modify_settings
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.conftest import PASSWORD
@@ -70,7 +71,7 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     # The release before: its seed has no review examples and grants no capability, and it
     # records no completion (those rows are this item's: emptied as reset_demo empties them, before
     # the item's migrations are taken down). Its audit trail is the one the upgrade reads.
-    with monkeypatch.context() as before:
+    with monkeypatch.context() as before, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         before.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
         before.setattr("core.management.commands.seed_demo.DEMO_CAPABILITIES", {})
         call_command("seed_demo", verbosity=0, stdout=StringIO())

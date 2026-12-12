@@ -63,6 +63,7 @@ from django.utils import timezone
 from accessions.days import laboratory_zone
 from accessions.models import Accession, Status
 from accessions.orders import follow_orders
+from accessions.registry import Registry
 from accessions.specimen_models import Decision
 from accounts.acting import holding
 from core.audit import record_event
@@ -76,6 +77,10 @@ from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVe
 from .permissions import require_releaser
 
 logger = logging.getLogger(__name__)
+
+# Later apps may record the effects of a release under the accession lock. They see
+# the version and every ReportedOrder in the same transaction, including amendments.
+RELEASED = Registry()
 
 ISOLATION = (
     "Reports are released only at READ COMMITTED isolation: at a stricter level a reading under "
@@ -354,6 +359,8 @@ def release_report(*, actor, accession_id, shown):
         # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
         # with reports.selectors.reported_status).
         follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
+        for record in RELEASED.values():
+            record(version)
         return Released(version, replaced)
 
 

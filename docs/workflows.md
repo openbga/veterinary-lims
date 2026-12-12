@@ -26,7 +26,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges and records prices, manual charges and credits. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -603,6 +603,39 @@ reported. It includes orders reviewed again for an amendment.
 
 Each release records [report emails](#report-emails) for the submitting organization.
 The report stays released even if delivery fails.
+
+## Price lists and charges
+
+Only Billing staff and administrators can use these pages. Ordering and releasing reports
+still require the usual roles and capabilities.
+
+1. In **Price lists**, choose **New price list**. Check the local effective date. Enter the
+   laboratory’s three-letter currency code carefully. Publishing the first list fixes it.
+2. Enter amounts with up to two decimal places. Use zero for no charge. Leave a test or panel
+   blank to flag new orders for pricing. A blank accession fee or STAT surcharge omits it.
+   Enter each named fee on its own line, for example `Example courier = 4.50`.
+3. Choose **Publish price list**. Each publication replaces the whole list for new orders on
+   its effective date until another takes effect. The latest publication wins for the same
+   date. New forms start with the last publication, which may have a future date. Check all
+   amounts and give a reason for a revision. Earlier orders keep their original prices.
+4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
+   on the line. Supply the amount and reason. An unpriced order can proceed through release.
+   An older order placed before this feature was installed has no automatic line.
+5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
+   **Add charge or credit**. Give a reason. A named fee takes its current price. For other
+   lines enter a description and amount. Enter credits as positive amounts to subtract.
+   To change the organization, ask Client services to correct **Bill to** on the accession.
+   The history keeps earlier assignments and the prices stay fixed.
+
+A panel has one charge until its last member is cancelled. A single cancellation reverses
+that test’s charge. The first active order and first active STAT order determine the optional
+fees. Cancelling the last eligible order reverses the corresponding fee. Cancelling the
+accession reverses all active lines. Referrals and add-ons carry no separate surcharge.
+
+**Ready to invoice** means a final report covers the work, including an amended final.
+A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
+alone. A manual entry on a completed accession or a price supplied after its covering final
+becomes ready when recorded. Invoice issue is planned.
 
 ## What a portal account sees
 

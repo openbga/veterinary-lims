@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:publish' %}">{% icon name="plus-lg" %}New price list</a>{% endblock %}
+{% block content %}
+{% url 'billing:publish' as create_url %}
+{% panel title="Price lists" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter price lists" grid="billing.prices" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="price lists" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No matching price lists" empty_title="No price lists yet" empty_body="Publish a list to set the laboratory currency and start pricing new orders. Until then, orders appear under Missing price in Charges." action_url=create_url action_label="New price list" %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="billing.prices" data-vr-grid-version="1" aria-label="Price lists">
+      <thead><tr>
+        {% sort_header label="Price list" asc="number" desc="-number" col="number" locked=True %}
+        <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        {% sort_header label="Effective date" asc="effective_on" desc="-effective_on" col="date" %}
+        <th scope="col" data-vr-col="currency" data-vr-col-label="Currency">Currency</th>
+        {% sort_header label="Prices" asc="entry_count" desc="-entry_count" col="entries" %}
+        {% sort_header label="Published" asc="recorded_at" desc="-recorded_at" col="published" %}
+        <th scope="col" data-vr-col="author" data-vr-col-label="Published by">Published by</th>
+      </tr></thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for row in page_obj %}<tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'billing:price' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row }}</a></th>
+          <td>{% include "billing/_price_status.html" %}</td>
+          <td class="vr-nowrap"><time datetime="{{ row.effective_on|date:'Y-m-d' }}">{{ row.effective_on|date:"Y-m-d" }}</time></td>
+          <td>{{ row.currency }}</td><td>{{ row.entry_count }}</td>
+          <td><time datetime="{{ row.recorded_at|date:'c' }}">{{ row.recorded_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{{ row.recorded_by.get_full_name|default:row.recorded_by.username }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

@@ -67,8 +67,8 @@ def _review_down_first():
     migrations are taken down first, on a database without reviews or completions; `restore` (or
     the root conftest, after a test without it) applies them again."""
     migrate([("results", "0002_result_database_rules")])
-    # This predecessor has no referral source tables or registered result reader.
-    with modify_settings(INSTALLED_APPS={"remove": "referrals"}):
+    # This predecessor has neither referral sources nor charges.
+    with modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}):
         yield
 
 

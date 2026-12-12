@@ -12,6 +12,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.recorder import MigrationRecorder
+from django.test import modify_settings
 
 from accessions.models import Accession, Status
 from accessions.specimen_models import Decision, Specimen
@@ -165,7 +166,7 @@ def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, 
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("external_ids", "zero")
-    with monkeypatch.context() as old_seed:
+    with monkeypatch.context() as old_seed, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         old_seed.setattr(
             seeding,
             "SEED_APPS",

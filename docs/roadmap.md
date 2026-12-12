@@ -77,6 +77,14 @@ test is pending.
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
 
+### Price lists and charges on accessions
+
+Billing staff and administrators [publish dated lists](workflows.md#price-lists-and-charges)
+of test and panel prices, optional accession and STAT fees and named fees. New orders keep the
+price in effect on the laboratory day of placement and the bill-to organization. Billing can
+resolve missing prices without delaying work. Each panel has one charge. Manual charges and
+credits need a reason. A final report makes priced lines for the work it covers ready to invoice.
+
 ### Client portal and dashboards
 
 When a practice checks the portal, it can see which submissions are still at the laboratory.
@@ -323,17 +331,6 @@ The lab can set a date for access to end.
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Price lists and charges on accessions
-
-- **Delivers:** price lists with an effective date, kept by billing. They hold prices for tests and
-  panels, an accession fee, a STAT surcharge and other fees the laboratory names.
-- **Charges:** charge lines are written on the accession as tests are ordered, at the price then in
-  effect, to the bill-to organization. Manual charges and credits need a reason. Charges become ready
-  to invoice when the final report is released.
-- **Depends on:** Panels; Referral to another laboratory.
-- **Port from:** OpenBGA Environmental LIMS `commercial/pricing.py`.
-- **Leaves out:** taxes; payments; programme-funded testing rules.
 
 ### Invoices
 

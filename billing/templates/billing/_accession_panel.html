@@ -1,0 +1,11 @@
+{% load ui %}
+{% if billing_counts %}
+{% panel title="Charges" heading_id="charges-heading" class="mb-3" %}
+  {% fill actions %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'billing:accession' accession.pk %}">Accession charges</a>{% endfill %}
+  {% if billing_counts.total %}
+    <p>{{ billing_counts.total }} line{{ billing_counts.total|pluralize }} · {{ billing_counts.ready }} ready to invoice{% if billing_counts.missing %} · {% status label="Missing price" tone="warning" %} {{ billing_counts.missing }}{% endif %}</p>
+  {% else %}
+    <p>No charges recorded for this accession.</p>
+  {% endif %}
+{% endpanel %}
+{% endif %}

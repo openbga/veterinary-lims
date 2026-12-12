@@ -39,6 +39,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Price lists and accession charges (2026-12-12, Charges)
+
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations before switching order and release traffic to the new application. The billing
+  tables start empty. Earlier orders keep their history without automatic charges. No prices are
+  supplied. The first price list sets the laboratory currency. To roll back the application,
+  keep the new tables. Reversing the migration is refused once billing history exists.
+
+  </details>
+
 - **Added:** Record add-on tests after receipt (2026-12-12, Accessions)
 
   Staff can record who requested extra tests and confirm enough specimen remains. After final release, add-ons require a new final report.

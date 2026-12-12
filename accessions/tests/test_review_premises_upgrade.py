@@ -41,6 +41,7 @@ ACCESSIONS_DECIDED_INDEX = (
 )  # Ruled (26): the supervisor dashboard item
 ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
+BILLING = ("billing", "0001_price_lists_and_charges")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -267,6 +268,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
         REPORTS_NOTICES,
+        BILLING,
         REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -343,6 +345,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        BILLING,
         REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -358,6 +361,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        BILLING,
         REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,

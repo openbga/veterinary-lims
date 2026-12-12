@@ -118,7 +118,7 @@
       "items": [
         {
           "label": "Order tests",
-          "description": "Orders every test chosen, each against the test's current revision, which the order keeps, and returns to the accession's page with the message Ordered on followed by the specimen's identifier and the codes. Each order, with who and when, is kept in its history. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one."
+          "description": "Orders every test chosen, each against the test's current revision, which the order keeps, and returns to the accession's page with the message Ordered on followed by the specimen's identifier and the codes. Each order, with who and when, is kept in its history. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one. Each test takes its own price on the day ordered. The first eligible order can carry an accession fee or STAT surcharge. A missing price goes to Billing and does not prevent ordering."
         },
         {
           "label": "Cancel",
@@ -167,6 +167,7 @@
     "templates/core/record_form.html",
     "accessions/add_ons.py",
     "reports/add_ons.py",
-    "accessions/tests/test_add_ons.py"
+    "accessions/tests/test_add_ons.py",
+    "billing/charges.py"
   ]
 }

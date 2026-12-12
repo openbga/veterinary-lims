@@ -59,7 +59,8 @@
         "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. Without an amendment, a later version needs new laboratory work since the previous release. This can be a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
         "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
-        "An add-on after a final report reopens the accession. Its status reads Preliminary while work remains, but the next release must be a final report replacing the last one. The requester, channel and specimen check remain in the staff order history. A replacement for an amended final does not repeat the earlier amendment reason."
+        "An add-on after a final report reopens the accession. Its status reads Preliminary while work remains, but the next release must be a final report replacing the last one. The requester, channel and specimen check remain in the staff order history. A replacement for an amended final does not repeat the earlier amendment reason.",
+        "A final release, including an amended final, makes priced charges for the work it covers ready to invoice. Releasing again keeps earlier readiness. A missing price does not prevent release. Reports and emails contain no amounts."
       ]
     },
     {
@@ -137,6 +138,7 @@
     "reports/add_ons.py",
     "reports/tests/test_add_ons.py",
     "referrals/evidence.py",
-    "referrals/services.py"
+    "referrals/services.py",
+    "billing/charges.py"
   ]
 }

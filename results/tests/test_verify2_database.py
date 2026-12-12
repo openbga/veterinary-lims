@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from django.db import connection, transaction
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.tests.test_order_concurrency import race
@@ -18,6 +19,7 @@ from results.tests.test_verify_interval_upgrade import study
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, grams):
     component = order.test.components.get(code="ALB")
     interval = study(sup, component, dog, grams)
@@ -31,7 +33,8 @@ def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, gram
                 and rule["foreign_key"] == ("catalog_referenceinterval", "id")
                 for rule in constraints.values()
             )
-        enter(tech, order, {"ALB": "4.0"})
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}):
+            enter(tech, order, {"ALB": "4.0"})
         result = Result.objects.get(order=order, component=component)
         expected = (interval.pk, "judged", "low")
         for model in (Result, ResultRevision):

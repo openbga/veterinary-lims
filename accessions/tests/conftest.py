@@ -160,11 +160,13 @@ def without_review_rules(db):
     """
     from django.db import connection, transaction
     from django.db.migrations.executor import MigrationExecutor
+    from django.test import modify_settings
 
     # PostgreSQL rolls the migration and test rows back together, even on a failure.
     with transaction.atomic():
         MigrationExecutor(connection).migrate([("results", "0002_result_database_rules")])
         try:
-            yield
+            with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+                yield
         finally:
             transaction.set_rollback(True)

@@ -1,0 +1,95 @@
+{
+  "id": "billing-publish",
+  "routes": [
+    "billing:publish"
+  ],
+  "title": "New price list",
+  "purpose": "Publish all test, panel and fee prices for an effective date.",
+  "summary": "Billing staff and administrators can publish a complete list. Check every entry, especially the currency on your first list.",
+  "tasks": [
+    {
+      "title": "Set the price of a test or panel",
+      "steps": [
+        "Check [[Effective date]] and [[Currency]].",
+        "Find the catalog code under [[Tests]] or [[Panels]] and enter an amount. Clear a price to flag future orders for Billing.",
+        "Check the other prices and enter [[Reason]] on a revision.",
+        "Select [[Publish price list]]."
+      ]
+    },
+    {
+      "title": "Include optional fees",
+      "steps": [
+        "Enter the [[Accession fee]] and [[STAT surcharge]] to apply automatically, or leave them blank.",
+        "Enter each manual fee on its own line under [[Named fees]].",
+        "Check the whole list and select [[Publish price list]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The first publication sets one permanent currency for this laboratory.",
+    "A blank price sends that test or panel to Billing for a decision. Enter 0 to make no charge.",
+    "The new list starts with the last publication, even if that date is in the future.",
+    "A new publication never changes earlier orders."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Complete price list",
+          "description": "The form starts with the latest publication and identifies its number and effective date. Only active tests and panels are offered. With no previous list the amounts start blank."
+        },
+        {
+          "label": "Effective date",
+          "description": "The first local laboratory day this complete list may apply. Publication affects only new orders, even if the date is in the past."
+        },
+        {
+          "label": "Currency",
+          "description": "Required. Enter three capital letters on the first publication. This becomes read-only on all later lists."
+        },
+        {
+          "label": "Tests / Panels",
+          "description": "Each optional field names a current catalog code and item. Enter 0 to 9999999999.99 with at most two decimal places. Zero is a price. Blank means a missing price. Panels use one price for all members."
+        },
+        {
+          "label": "Accession fee / STAT surcharge",
+          "description": "Optional, with the same amount limits. The first active order and the first active STAT order determine each fee. A blank omits that fee. Cancelling the last eligible order reverses it."
+        },
+        {
+          "label": "Named fees",
+          "description": "Optional. Use one line per fee, for example Example courier = 4.50. Use a distinct name of up to 200 characters without an equals sign. Amounts have the same limits as tests. Billing chooses each fee manually."
+        },
+        {
+          "label": "Reason",
+          "description": "Required on a revision, up to 2,000 characters. Leave personal details out."
+        },
+        {
+          "label": "Publish price list",
+          "description": "Saves the complete list and opens it. Today is the default effective date. The latest effective date reached wins, then the highest list number. A changed catalog, another publication, a missing field or invalid price prevents the whole save."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Price lists without publishing."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/form.html"
+  ]
+}

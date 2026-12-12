@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils.html import strip_tags
 
@@ -217,12 +218,15 @@ def test_unapply_preserves_guard_order(
         "SEED_APPS",
         tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
     )
-    if external_kept:
-        command("seed_demo")
-    else:
-        with monkeypatch.context() as earlier:
-            earlier.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != APP))
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        if external_kept:
             command("seed_demo")
+        else:
+            with monkeypatch.context() as earlier:
+                earlier.setattr(
+                    seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != APP)
+                )
+                command("seed_demo")
     before_applied, before_tables = schema()
     before_rows = stored_rows(*EARLIER_MODELS)
     assert all(before_rows.values())
@@ -293,6 +297,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Removing only the billing app restores the exact settings of the referral release.
+    billing = b'    "billing",\n'
+    assert contents.count(billing) == 1
+    contents = contents.replace(billing, b"")
+    assert sha256(contents).hexdigest() == (
+        "addbf4a4cf7facf91f3274837f37c0167179d307be7c55f9b034e2c5fd250a8f"
     )
     # Only the referral app registration changed since the previous fingerprint.
     registration = b'    "referrals",\n'

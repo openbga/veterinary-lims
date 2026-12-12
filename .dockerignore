@@ -28,6 +28,7 @@
 !labels/fonts/LICENSE
 !reports/**/*.py
 !referrals/**/*.py
+!billing/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**

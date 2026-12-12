@@ -56,7 +56,7 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
         migrate(ZERO)
         with (
             monkeypatch.context() as before_reports,
-            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
         ):
             before_reports.setattr(
                 seeding,

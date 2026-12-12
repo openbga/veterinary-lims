@@ -343,6 +343,11 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 REPORTED_STATUS = Registry()
 AMENDMENT_ORDERS = Registry()
 
+# Effects on later apps run before commit under the same accession lock.
+BEFORE_PLACEMENT = Registry()
+ORDERS_PLACED = Registry()
+ORDER_CANCELLED = Registry()
+
 
 def amendment_orders(accession_id):
     """Order IDs reopened on this accession, an empty set for a detail-only amendment,
@@ -498,6 +503,8 @@ def _place(
         )
     if outside_reason and not outside:
         raise ValidationError({"outside_reason": ONLY_OUTSIDE})
+    for prepare in BEFORE_PLACEMENT.values():
+        prepare()
     ordered_at = timezone.now()
     request = checked_request(requested_by, add_on, specimen, ordered_at)
     orders = []
@@ -531,6 +538,8 @@ def _place(
     if panel_revision is not None:
         codes = f"panel {panel_revision.code} ({codes})"
     follow_orders(accession, actor=current, cause=f"Ordered {codes} on {specimen.code}")
+    for record in ORDERS_PLACED.values():
+        record(accession, orders)
     return orders
 
 
@@ -738,6 +747,8 @@ def cancel_order(*, actor, order_id, expected_revision, reason):
             actor=current,
             cause=f"Cancelled {order.test_code} on {order.specimen.code}",
         )
+        for record in ORDER_CANCELLED.values():
+            record(order)
         return order
 
 

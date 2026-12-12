@@ -330,10 +330,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from billing_examples import billing_examples
     from referral_examples import referral_examples
 
     from accessions.order_models import OrderedTest
 
+    _, bill, line = billing_examples()
     laboratory, unshipped, received = referral_examples()
     order = (
         OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
@@ -345,6 +347,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
     paths = {
+        "billing:publish": reverse("billing:publish"),
+        "billing:add": reverse("billing:add", args=[bill]),
+        "billing:resolve": reverse("billing:resolve", args=[bill, line]),
         "referrals:laboratory-create": reverse("referrals:laboratory-create"),
         "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
         "referrals:refer": reverse("referrals:refer", args=[order.pk]),

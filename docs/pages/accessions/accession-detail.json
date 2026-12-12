@@ -306,6 +306,19 @@
       ]
     },
     {
+      "title": "Charges",
+      "items": [
+        {
+          "label": "Charges",
+          "description": "Only Billing staff and administrators see the total number of lines, including reversals, the count ready to invoice and a warning for missing prices. New orders keep the price in effect when placed. A missing price does not delay testing or release."
+        },
+        {
+          "label": "Accession charges",
+          "description": "Open this accession’s prices and billing history. Billing staff and administrators can assign missing prices and add charges or credits with reasons. Cancelling the accession closes billing and reverses active lines."
+        }
+      ]
+    },
+    {
       "title": "Clinical history and change history",
       "items": [
         {
@@ -358,6 +371,9 @@
     "reports/notices.py",
     "reports/amendments.py",
     "accessions/add_ons.py",
-    "reports/add_ons.py"
+    "reports/add_ons.py",
+    "billing/panels.py",
+    "billing/templates/billing/_accession_panel.html",
+    "billing/charges.py"
   ]
 }

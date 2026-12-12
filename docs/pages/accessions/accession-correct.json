@@ -75,7 +75,7 @@
         },
         {
           "label": "Bill to",
-          "description": "Required. The organization that pays. An organization already chosen stays available if it was deactivated."
+          "description": "Required. The organization that pays. An organization already chosen stays available if it was deactivated. A correction moves active charges to this organization and keeps the earlier assignment and the original price."
         },
         {
           "label": "Collection premises",
@@ -132,6 +132,7 @@
     "accessions/templates/accessions/correct_form.html",
     "templates/core/record_form.html",
     "reports/notices.py",
-    "accessions/add_ons.py"
+    "accessions/add_ons.py",
+    "billing/charges.py"
   ]
 }

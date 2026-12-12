@@ -118,7 +118,7 @@
       "items": [
         {
           "label": "Order panel",
-          "description": "Orders every test of the panel's revision in force, each against the test's current revision, and returns to the accession's page with the message Ordered, the panel's name and code, the specimen's identifier and the test codes. Each order keeps the panel's code and the revision it came from, and is in its history with who and when. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one."
+          "description": "Orders every test of the panel's revision in force, each against the test's current revision, and returns to the accession's page with the message Ordered, the panel's name and code, the specimen's identifier and the test codes. Each order keeps the panel's code and the revision it came from, and is in its history with who and when. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one. The panel has one charge for all members. An unpriced panel goes to Billing without delaying the orders. The first eligible order can carry an accession fee or STAT surcharge."
         },
         {
           "label": "Cancel",
@@ -171,6 +171,7 @@
     "templates/core/record_form.html",
     "accessions/add_ons.py",
     "reports/add_ons.py",
-    "accessions/tests/test_add_ons.py"
+    "accessions/tests/test_add_ons.py",
+    "billing/charges.py"
   ]
 }

@@ -30,6 +30,7 @@ what exists.
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
+| `billing` | Published prices, accession charges, payer and adjustment history and the final report supporting each charge’s readiness |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -1257,6 +1258,34 @@ the entrant to recheck every saved line. The release freezes the name from the a
 review. An amendment can correct the attribution alone. Earlier source records, reviews
 and PDF versions stay intact. The guarded migration refuses reversal once a laboratory
 or referral has been recorded.
+
+## Price lists and accession charges
+
+The first publication fixes one currency. Each numbered publication replaces the whole
+list from its effective laboratory day. For the same day, the highest number wins.
+Publishing holds a conflicting lock on the price list table while order placement takes
+a shared lock before reading the clock. This works even before the first publication.
+PostgreSQL checks raw numeric values before rounding could hide a third decimal place.
+
+The billing app registers callbacks with the order, accession and report services. They
+write under the clinical action’s existing accession lock, in its transaction. An order
+without a price still records a line. A panel line links every original member. A price
+decision, payer correction, reversal or readiness decision adds a record. Billing
+and Administrator can read the amounts. Other roles authorize their own clinical actions
+without receiving prices in the response, report, notification or clinical audit entry.
+
+`billing.selectors.ready_charges(actor)` returns eligible lines once each, including
+their charge IDs, current `bill_to_id`, `signed_amount`, `currency_code` and `ready_at`.
+Credits are negative. A priced line becomes ready once, on the first qualifying final.
+Assigning a price later uses the latest final that covers the order, with readiness
+dated at assignment. Later amendments and add-ons preserve existing readiness.
+New orders require their own coverage in a final.
+
+Apply migrations before enabling new writers. Drain earlier order writers during the
+changeover because only the new application records charges. Existing orders keep their
+history and acquire no retrospective prices. A missing billing table is an installation
+error and rolls back the action. The migration refuses reversal once financial records
+or their history exist.
 
 ## Turnaround
 
