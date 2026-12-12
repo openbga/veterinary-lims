@@ -8,7 +8,7 @@ from conftest import View
 from django.db.models.functions import Now
 from django.urls import reverse
 from helpers import contrast_failures, field, native_select, pick, sign_in, theme_samples
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 from test_kept_typing import INACTIVITY, KEPT, open_session
 from test_phone_layout import check
 from test_portal_reports import download_of, open_reports, row_of, search
@@ -29,6 +29,27 @@ def _inspect(page: Page, view: View, where: str):
     else:
         assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
     assert not issues, issues
+
+
+def _check_status_layout(page: Page, view: View, status: Locator, detail: Locator):
+    expect(status).to_be_visible()
+    expect(detail).to_be_visible()
+    widths = (360, 430, view.viewport["width"]) if view.phone else (view.viewport["width"],)
+    for width in widths:
+        page.set_viewport_size({**view.viewport, "width": width})
+        lines = status.evaluate(
+            """badge => {
+                const text = document.createRange();
+                text.selectNodeContents(badge.lastChild);
+                return text.getClientRects().length;
+            }"""
+        )
+        assert lines == 1, f"{status.inner_text()} wraps at {width}px in {view.theme}"
+        badge, note = status.bounding_box(), detail.bounding_box()
+        assert badge and note
+        assert badge["y"] + badge["height"] <= note["y"], (
+            f"{status.inner_text()} must be above its details at {width}px in {view.theme}"
+        )
 
 
 def _help(page, dialog, slug, phrase):
@@ -118,8 +139,24 @@ def test_record_and_revoke_a_shared_report(page: Page, demo, view: View, mailout
     expect(save).to_be_enabled()
     save.press("Enter")
     expect(dialog).to_be_hidden()
-    expect(page.get_by_text("Sent", exact=True)).to_be_visible()
+    delivery_rows = page.locator("table[aria-labelledby=delivery-heading] tbody tr")
+    mail_row = delivery_rows.filter(has_text=ADDRESS)
+    sent = mail_row.get_by_text("Sent", exact=True)
+    attribution = mail_row.get_by_text(staff.get_full_name(), exact=False)
+    expect(attribution.locator("time")).to_have_attribute("datetime", re.compile(r"^\d{4}-"))
+    _check_status_layout(page, view, sent, attribution)
+    _inspect(page, view, "Sent delivery")
     assert ReportDispatch.objects.get(delivery__version=version).sent_by == staff
+
+    ClientSite.objects.filter(pk=north.pk).update(is_active=False)
+    page.reload()
+    portal_copy = delivery_rows.filter(has=page.get_by_text("Portal", exact=True))
+    unavailable = portal_copy.get_by_text("Unavailable", exact=True)
+    instruction = portal_copy.get_by_text("Do not send. Check the recipient.", exact=True)
+    _check_status_layout(page, view, unavailable, instruction)
+    _inspect(page, view, "Unavailable delivery")
+    ClientSite.objects.filter(pk=north.pk).update(is_active=True)
+
     page.goto(queue)
     expect(page.get_by_text("No deliveries match these filters", exact=True)).to_be_visible()
     page.context.clear_cookies()

@@ -54,13 +54,17 @@ Context from reports.delivery_views.recipient_list: accession, recipients, copie
             <td>{{ row.recipient.get_method_display }}</td>
             <td>{{ row.recipient.destination|default:"—"|linebreaksbr }}</td>
             <td>
-              {% if row.dispatch %}
-                {% status label="Sent" tone="success" plain=True %}
-                <div>{{ row.dispatch.sent_by.get_full_name|default:row.dispatch.sent_by.username }} · <time datetime="{{ row.dispatch.sent_at|date:'c' }}">{{ row.dispatch.sent_at|date:"Y-m-d H:i T" }}</time></div>
-              {% elif row.recipient.revocation %}{% status label="Revoked" tone="neutral" plain=True %}
-              {% elif not row.available %}{% status label="Unavailable" tone="warning" plain=True %} Do not send. Check the recipient.
-              {% elif row.recipient.method == "portal" %}{% status label="Shared in portal" tone="info" plain=True %}
-              {% else %}{% status label="Not recorded" tone="warning" plain=True %}{% endif %}
+              <div>
+                {% if row.dispatch %}
+                  {% status label="Sent" tone="success" plain=True %}
+                  <div>{{ row.dispatch.sent_by.get_full_name|default:row.dispatch.sent_by.username }} · <time datetime="{{ row.dispatch.sent_at|date:'c' }}">{{ row.dispatch.sent_at|date:"Y-m-d H:i T" }}</time></div>
+                {% elif row.recipient.revocation %}{% status label="Revoked" tone="neutral" plain=True %}
+                {% elif not row.available %}
+                  {% status label="Unavailable" tone="warning" plain=True %}
+                  <div>Do not send. Check the recipient.</div>
+                {% elif row.recipient.method == "portal" %}{% status label="Shared in portal" tone="info" plain=True %}
+                {% else %}{% status label="Not recorded" tone="warning" plain=True %}{% endif %}
+              </div>
             </td>
             <td>{% if row.recipient.method != "portal" and not row.dispatch and row.available %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reports:delivery-record' row.pk %}">Record delivery<span class="visually-hidden"> of {{ row.version.code }} by {{ row.recipient.get_method_display }} to {{ row.label }}</span></a>{% else %}—{% endif %}</td>
           </tr>
