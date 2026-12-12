@@ -87,10 +87,9 @@ vocabulary or rules. When an item ships, move it to Built in the same change, an
 
 ## Why this order
 
-Next builds one complete journey before anything is widened: a client and its animals, an accession
-with specimens, ordered tests, results entered against species reference intervals, independent
-review, a versioned report, the client reading it in the portal, an email notice, and an amendment
-when a released result was wrong. The demonstration then shows a working laboratory.
+The demonstration already follows an accession through specimen receipt and testing to independent
+review and a versioned report in the client portal. An amendment will let the laboratory correct
+a released result while keeping the original report available.
 
 The dashboards by role come straight after result entry, because every person who signs in lands on
 the dashboard. After that, an item that records a new kind of work adds its figures to the
