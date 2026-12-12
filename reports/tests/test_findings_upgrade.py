@@ -28,9 +28,11 @@ AFTER = [
     ("results", "0008_culture_findings"),
     ("results", "0009_narrative"),
     ("results", "0010_order_images"),
+    ("results", "0011_necropsy_cases"),
     ("reports", "0006_culture_findings"),
     ("reports", "0007_narrative"),
     ("reports", "0008_order_images"),
+    ("reports", "0009_necropsy_cases"),
 ]
 
 

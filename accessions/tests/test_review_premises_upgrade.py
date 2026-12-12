@@ -41,6 +41,8 @@ ACCESSIONS_DECIDED_INDEX = (
 )  # Ruled (26): the supervisor dashboard item
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
+REPORTS_CASES = ("reports", "0009_necropsy_cases")
+RESULTS_CASES = ("results", "0011_necropsy_cases")
 REPORTS_IMAGES = ("reports", "0008_order_images")
 RESULTS_IMAGES = ("results", "0010_order_images")
 REPORTS_NARRATIVE = ("reports", "0007_narrative")
@@ -271,6 +273,8 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
         REPORTS_NOTICES,
+        REPORTS_CASES,
+        RESULTS_CASES,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,
@@ -351,6 +355,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        REPORTS_CASES,
+        RESULTS_CASES,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,
@@ -370,6 +376,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        REPORTS_CASES,
+        RESULTS_CASES,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
         REPORTS_NARRATIVE,

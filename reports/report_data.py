@@ -11,6 +11,7 @@ from .models import ReportedState
 SCHEMA = "vl.report-data/1"
 AMENDMENT_SCHEMA = "vl.report-data/2"
 IMAGE_SCHEMA = "vl.report-data/5"
+CASE_SCHEMA = "vl.report-data/7"
 CSV_COLUMNS = (
     "report_number",
     "version",
@@ -61,6 +62,12 @@ def _test(test):
             _pick(test, "comment", "reviewed_by", "reviewed_at"),
             lines=[_line(line) for line in test["lines"]],
         )
+        if case := test.get("case"):
+            summary = case["summary"]
+            data["case"] = {
+                "first_recorded_at": case["first_recorded_at"],
+                "summary": _pick(summary, "text", "signed_by", "signed_at") if summary else None,
+            }
         if test.get("images"):
             data["images"] = [_pick(image, "caption") for image in test["images"]]
     return data
@@ -146,6 +153,8 @@ def project(content, release):
         data["report"]["amendment"] = _pick(amendment, "base", "reason", "changes")
     if any(test.get("images") for row in data["specimens"] for test in row["tests"]):
         data["schema"] = IMAGE_SCHEMA
+    if any("case" in test for row in data["specimens"] for test in row["tests"]):
+        data["schema"] = CASE_SCHEMA
     return data
 
 
@@ -191,6 +200,23 @@ def _result_rows(data):
                     test["comment"],
                     test["reviewed_by"],
                     test["reviewed_at"],
+                )
+            if summary := test.get("case", {}).get("summary"):
+                yield (
+                    *common,
+                    *specimen_cells,
+                    *test_cells,
+                    "",
+                    "Case summary",
+                    summary["text"],
+                    "",
+                    "",
+                    "",
+                    "",
+                    "true" if test["lines"][0]["demo"] else "false",
+                    "",
+                    summary["signed_by"],
+                    summary["signed_at"],
                 )
 
 

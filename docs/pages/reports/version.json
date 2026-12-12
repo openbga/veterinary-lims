@@ -90,6 +90,10 @@
         {
           "label": "Report images",
           "description": "Each picture and caption matches the selection the reviewer accepted. The PDF includes the same copies. Staff-only files, original downloads and file details stay off the report. Changes after release need an amendment and a new review. Earlier versions keep their original pictures."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -106,7 +110,7 @@
         },
         {
           "label": "Download CSV",
-          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded. Pictures and captions stay out of the CSV."
+          "description": "Downloads one row per reviewed result line and one for each signed case summary. A version with no reviewed result lines has only the column headings. The download is recorded. Pictures and captions stay out of the CSV."
         }
       ]
     },
@@ -131,6 +135,9 @@
     "results/narrative.py",
     "results/tests/test_pathology_reports.py",
     "results/order_images.py",
-    "reports/tests/test_order_images.py"
+    "reports/tests/test_order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

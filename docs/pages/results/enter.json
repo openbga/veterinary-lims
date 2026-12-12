@@ -130,6 +130,10 @@
         {
           "label": "My snippets, Insert into, Insert snippet",
           "description": "Pathologists and administrators with active snippets can insert their own wording. Choose a snippet and a section. Select Insert snippet to copy text at the cursor. Edit the copy as needed and save the results. Changing a snippet later leaves saved results alone."
+        },
+        {
+          "label": "Gross findings",
+          "description": "To start a case, cancel this form and choose Record necropsy case first. Saving ordinary results first prevents adding a case to that order. On a case order this text is required. Not done is unavailable for a case. Give a reason to change saved findings. An approved result stays locked unless a supervisor reopens it for amendment."
         }
       ]
     },
@@ -210,6 +214,8 @@
     "results/narrative.py",
     "results/narrative_forms.py",
     "results/templates/results/_narrative_entry.html",
-    "static/js/narrative.js"
+    "static/js/narrative.js",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

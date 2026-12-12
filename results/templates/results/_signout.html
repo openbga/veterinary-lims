@@ -1,5 +1,5 @@
 {% if form.confirm_password %}
-<p>Signing out approves every result on this order and locks it for release. The report names you as the pathologist. Check the report content selected for each narrative.</p>
+<p>Signing out approves every result on this order and locks it for release. The report names you as the pathologist. {% if order.necropsy_case %}The gross findings can appear in a preliminary report. The summary needs a separate signature.{% else %}Check the report content selected for each narrative.{% endif %}</p>
 {{ form.approval }}
 {{ form.confirm_password.as_field_group }}
 {% else %}

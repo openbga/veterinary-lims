@@ -25,8 +25,8 @@ writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
 specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
-rejected), every order is reviewed or cancelled and every reported identification is supplied.
-Reports migrations 0002 and 0006 check the same facts against the accession at release.
+rejected), every order is reviewed or cancelled, every reported identification is supplied and every
+case has a current signed summary. PostgreSQL checks the same facts at release.
 """
 
 import hashlib
@@ -45,6 +45,7 @@ from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
 
+from .case_records import signed_cases
 from .models import Kind, ReportedState
 
 # The copy's layout; a later change to what a version holds takes the next number, and the PDF
@@ -206,6 +207,7 @@ def kind_of(content):
     decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        and ("case" not in test or test["case"]["summary"] is not None)
         and not any(line.get("identification_pending") for line in test.get("lines", ()))
         for specimen in specimens
         for test in specimen["tests"]
@@ -223,6 +225,7 @@ def read_accession(accession_id):
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
     images = order_images.approved_images(accepted)
+    cases = signed_cases(accession.pk) if accepted else {}
     comments = {
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
@@ -242,6 +245,8 @@ def read_accession(accession_id):
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
+            if order.pk in cases:
+                test["case"] = {**cases[order.pk], "review": review.pk}
             test.update(
                 {
                     "lines": [_line(line) for line in lines],

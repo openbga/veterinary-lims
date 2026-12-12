@@ -277,7 +277,7 @@ it is critical. Call details stay with staff. The laboratory decides when to cal
 
 The entrant marks an order complete when every line has a value or "not done". A holder of Can
 review and release results accepts it or returns it with a reason. Nobody reviews an order in which
-they entered or changed a value or image. A reviewed order is locked. If any component is a narrative,
+they entered or changed a value or image. A reviewed order is locked. For a narrative order or a case with gross findings,
 only a pathologist with that capability can approve the order. Sign-out asks for the password
 again and serves as the review. An administrator can do a pathologist's work and still needs
 the separate capability.
@@ -285,7 +285,7 @@ the separate capability.
 ### Reports and their versions
 
 A report version is released by a holder of Can review and release results. A test, specimen
-decision or identification still pending keeps it preliminary. Unreviewed tests appear without
+decision, identification or case summary still pending keeps it preliminary. Unreviewed tests appear without
 values. A reviewed finding can show the supplied amount and **Identification pending**.
 The final report names the preliminary versions it replaces. A version
 is a frozen copy of what it reports, a PDF made from that copy and the PDF's checksum, and it never
@@ -296,12 +296,18 @@ names the one it replaces.
 Staff and clients with access to the report can download each released version as a PDF, a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
 keep their own data files. When the PDF includes pictures, the JSON carries their
-[captions](report-data-v5.md). The [results CSV](report-data-v1.md) keeps one row per reviewed line.
+[captions](report-data-v5.md). The [results CSV](report-data-v1.md) keeps one row per reviewed line
+and an extra row for each [signed case summary](report-data-v7.md).
+
+A necropsy case records supplied gross findings on one order. An independent pathologist
+signs out the findings, which can appear on a preliminary report. A final report needs
+an independent pathologist’s signed summary covering the current approved section results.
+The laboratory keeps the dated disposition and its correction history private.
 
 ### Amendments
 
 A supervisor can open one amendment on the latest preliminary or final version. The reason
-appears on the report. The supervisor names the result lines to correct or changes the report
+appears on the report. The supervisor names the result lines or case summaries to correct or changes the report
 details of the accession and its animals. A correction on an accession leaves the shared animal
 record unchanged. The submitting organization and site stay fixed.
 
@@ -426,7 +432,7 @@ Each requirement below is built by exactly one roadmap item.
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | 24 | Narrative pathology with pathologist sign-out | [Record and sign out a narrative](workflows.md#record-and-sign-out-a-narrative) (built) |
 | 25 | Images on results and in reports | [Choose images for a report](workflows.md#choose-images-for-a-report) (built) |
-| 26 | Necropsy with gross findings, tissues routed to sections and body disposition | [Necropsy cases](roadmap.md#necropsy-cases) |
+| 26 | Necropsy cases with gross findings, linked section results and dated disposition | [Record a necropsy case](workflows.md#record-a-necropsy-case) (built) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
 | 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |

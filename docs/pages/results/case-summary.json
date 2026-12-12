@@ -1,0 +1,76 @@
+{
+  "id": "results-case-summary",
+  "routes": [
+    "results:case-summary"
+  ],
+  "title": "Record summary",
+  "purpose": "Record the wording for an independent pathologist to approve.",
+  "summary": "Save a draft while section work is still pending. The summary stays off the report until an independent pathologist signs it with the current results.",
+  "tasks": [
+    {
+      "title": "Record a draft",
+      "steps": [
+        "Check the animal, specimen and test. Enter the supplied [[Case summary]].",
+        "Select [[Record summary]]. Check the saved wording on the case."
+      ]
+    },
+    {
+      "title": "Correct a summary",
+      "steps": [
+        "Compare the new wording with [[Current summary]].",
+        "Update [[Case summary]] and enter the [[Reason]].",
+        "Choose [[Record summary]]. Ask an independent pathologist to check the new wording."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Anyone who entered or changed the summary cannot sign it.",
+    "A supervisor must select a released summary in an amendment before its wording can change.",
+    "The new wording needs a fresh signature. A correction leaves earlier reports intact."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Case summary",
+          "description": "Required. Enter the full text for the report. A correction must change the wording."
+        },
+        {
+          "label": "Reason",
+          "description": "Required when correcting a previous entry. Explain the change. Each earlier entry, author, time and reason stays in the staff history."
+        },
+        {
+          "label": "Record summary",
+          "description": "Saves a new version with your name and time. This action does not release or sign a report."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave the form without saving."
+        }
+      ]
+    },
+    {
+      "title": "Access and changes",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/case_views.py",
+    "results/case_forms.py",
+    "results/case_models.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/permissions.py",
+    "results/signout.py",
+    "results/templates/results/case_form.html",
+    "results/templates/results/_case_sections.html",
+    "reports/case_records.py",
+    "reports/tests/test_necropsy_cases.py"
+  ]
+}

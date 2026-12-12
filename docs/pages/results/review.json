@@ -19,7 +19,7 @@
     {
       "title": "Approve a narrative order",
       "steps": [
-        "Check every narrative section and report choice, the other results and the pictures and captions that will print.",
+        "Check the supplied gross findings on a case or each narrative section and report choice. Review the other results, pictures and captions.",
         "Choose [[Sign out and approve]]. Enter [[Your password]] again.",
         "Leave [[Reason for returning]] empty and select [[Save review]]."
       ]
@@ -125,6 +125,10 @@
         {
           "label": "Your password",
           "description": "Required each time you sign out. Leave it empty when returning an order. If too many attempts fail, wait before trying again. A changed order needs a fresh check and sign-out. A corrected narrative requires new approval even if its printed wording is unchanged."
+        },
+        {
+          "label": "Gross findings",
+          "description": "A case order needs the same independent pathologist sign-out as a narrative. Signing here lets the findings appear on a preliminary report. The summary has its own signature on the case page."
         }
       ]
     },
@@ -189,6 +193,8 @@
     "results/signout.py",
     "results/templates/results/_signout.html",
     "results/templates/results/_narrative.html",
-    "results/order_images.py"
+    "results/order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

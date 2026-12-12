@@ -28,7 +28,7 @@
     }
   ],
   "good_to_know": [
-    "A preliminary report means a test, specimen decision or identification was pending when the laboratory released it. Earlier versions remain available.",
+    "A preliminary report means a test, specimen decision, identification or case summary was pending at release. Earlier versions remain available.",
     "An amended report corrects a previous version. Open its PDF or JSON for the reason and what changed. If work remains, the amended report is still preliminary.",
     "A replaced version says which version replaced it. Use the current one.",
     "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
@@ -72,7 +72,11 @@
         },
         {
           "label": "CSV",
-          "description": "Downloads one row per reviewed result line for the selected version. A version with no reviewed result lines has only the column headings. Pictures and captions are omitted."
+          "description": "Downloads one row per reviewed result line and one for each signed case summary for the selected version. A version with no reviewed result lines has only the column headings. Pictures and captions are omitted."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -107,6 +111,9 @@
     "reports/downloads.py",
     "reports/report_data.py",
     "reports/tests/test_culture_findings.py",
-    "reports/pdf.py"
+    "reports/pdf.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

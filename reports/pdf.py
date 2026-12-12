@@ -450,10 +450,17 @@ def _test(test, styles, width):
         value = line["value"]
         if line.get("demo"):
             value = f"{value} ({VALUE_DEMO})"
-        if line.get("narrative"):
+        if line.get("narrative") or test.get("case"):
             if rows:
                 parts.append(_table([header, *rows], widths, styles))
                 rows.clear()
+            if case := test.get("case"):
+                recorded = moment(case["first_recorded_at"])
+                parts.append(
+                    Paragraph(
+                        markup(f"Gross findings · First recorded {recorded}"), styles["small"]
+                    )
+                )
             parts.append(Paragraph(markup(f"{line['name']} ({line['code']})"), styles["h3"]))
             parts.append(Paragraph(markup(value), styles["body"]))
             continue
@@ -485,6 +492,16 @@ def _test(test, styles, width):
             styles["small"],
         )
     )
+    if case := test.get("case"):
+        if summary := case["summary"]:
+            parts.append(Paragraph("Case summary", styles["h3"]))
+            parts.append(Paragraph(markup(summary["text"]), styles["body"]))
+            attribution = (
+                f"Signed by pathologist {summary['signed_by']} on {moment(summary['signed_at'])}."
+            )
+            parts.append(Paragraph(markup(attribution), styles["small"]))
+        else:
+            parts.append(Paragraph("Case summary pending pathologist sign-out.", styles["body"]))
     held = len(title) + 1  # the title, the panel it came from and the table, kept together
     return [KeepTogether(parts[:held]), *parts[held:]]
 

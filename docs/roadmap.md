@@ -91,6 +91,14 @@ captions before release. The laboratory keeps the inspected originals and their 
 Other files and unselected pictures stay with staff. Earlier reports keep the pictures
 approved for that version.
 
+### Necropsy cases
+
+Staff can [record supplied gross findings](workflows.md#record-a-necropsy-case) on an existing
+order and release them after independent sign-out. The case links existing records for the same
+animal under the same accession. A final report includes the reviewed results and a summary
+signed by an independent pathologist. Staff retain a dated disposition and its history privately.
+Fees and forensic procedures are outside this feature.
+
 ### Independent review and reports
 
 In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
@@ -199,16 +207,6 @@ The lab can set a date for access to end.
   veterinary breakpoints. Its tables are licensed and are not shipped.
 - **Depends on:** Cultures and isolates.
 - **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Necropsy cases
-
-- **Delivers:** a necropsy order on a body. The prosector records gross findings, and a preliminary
-  report of gross findings is available. Tissues are taken as derived specimens and sent to other
-  sections as orders on the same accession. The body's disposition (cremation, disposal, return) is
-  recorded with the date. The final report gathers the sections' results with the pathologist's
-  summary.
-- **Depends on:** Narrative pathology reports and pathologist sign-out.
-- **Leaves out:** weight-based disposal fees; forensic procedures (Legal cases and chain of custody).
 
 ### Pathologist dashboard
 

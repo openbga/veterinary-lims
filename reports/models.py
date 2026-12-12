@@ -145,6 +145,13 @@ class ReportedOrder(models.Model):
         editable=False,
     )
     state = models.CharField(max_length=20, choices=ReportedState.choices, editable=False)
+    case_approval = models.ForeignKey(
+        "results.CaseApproval",
+        on_delete=models.PROTECT,
+        related_name="+",
+        null=True,
+        editable=False,
+    )
     review = models.ForeignKey(
         "results.Review",
         on_delete=models.PROTECT,
@@ -198,6 +205,7 @@ class Amendment(models.Model):
     reason = models.TextField(editable=False)
     details = models.JSONField(default=dict, editable=False)
     target_count = models.PositiveIntegerField(editable=False)
+    case_summaries = models.JSONField(default=list, db_default=[], editable=False)
 
     class Meta:
         constraints = [
@@ -205,7 +213,8 @@ class Amendment(models.Model):
                 condition=Q(reason__regex=NOT_BLANK_PATTERN), name="amendment_reason"
             ),
             models.CheckConstraint(
-                condition=Q(target_count__gt=0) | ~Q(details={}), name="amendment_has_changes"
+                condition=Q(target_count__gt=0) | ~Q(details={}) | ~Q(case_summaries=[]),
+                name="amendment_has_changes",
             ),
         ]
 

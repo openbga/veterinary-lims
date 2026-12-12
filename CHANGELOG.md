@@ -87,6 +87,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record and sign necropsy cases (2026-12-12, Results)
+
+  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. Use specimen type code `BODY` and an order with one text component. Existing orders stay unchanged. Case versions use `vl.report-data/7`. Rollback is blocked once a case exists.
+
+  </details>
+
 - **Added:** Record and sign out narrative results (2026-12-12, My snippets)
 
   Choose the full narrative or diagnoses alone for the report. An independent pathologist signs out the order with their password.

@@ -25,7 +25,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
-| Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narrative orders entered by others. |
+| Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
 | Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
@@ -621,6 +621,39 @@ Change the picture selection or caption, mark the order complete and obtain a fr
 Changes to staff-only files alone do not count as a correction. Earlier reports stay available
 with their original pictures.
 
+### Record a necropsy case
+
+For a laboratory that uses this feature, a supervisor or administrator sets the specimen
+type **Code** to `BODY` and allows that type on a test with one **Text** component. Choose
+a clear component name such as **Gross findings**. The code identifies the type even if its
+name changes. This is a local convention. It does not turn other orders into cases.
+
+1. On an existing order for a received, accepted **BODY** record, choose **Record necropsy
+   case** before entering results. A result entrant records the supplied **Gross findings**.
+   The first save records the time and author. Each order has its own case.
+2. Under **Necropsy case**, check the animal and **Section results**. Links follow existing
+   derived specimen records for that same animal, body and accession. Orders from other
+   sections appear with their current review status. Cancelled orders are excluded.
+3. Select **Mark complete**. An independent pathologist with **Can review and release
+   results** checks the findings and chooses **Sign out and approve** with their password.
+   A releaser can now issue a preliminary report while the summary is pending.
+4. A result entrant chooses **Record summary**. Once the findings and linked results have
+   independent approval, a pathologist with the review capability chooses **Sign case summary**,
+   checks the summary and results together and enters their password. Anyone who wrote or
+   changed the summary, a covered result or an image on a covered order cannot sign.
+5. Check **Release report**. Each case needs a current signed summary for a final version.
+   A change to the linked orders or their approvals requires fresh sign-out. Previous
+   reports keep their original wording and files.
+
+Staff can use **Record disposition** to record the supplied choice and date, including
+after release. Choose **Cremation**, **Disposal** or **Return** and a date from receipt
+through today. The disposition and its history stay with staff and do not affect release.
+
+Before review, use **Results and history** to correct the gross findings. Give a reason
+for changes. To correct released wording, a supervisor selects the result or the case
+summary in an amendment. Sign the corrected findings and check the summary again.
+A selected summary needs changed wording and a new signature before release.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
@@ -665,9 +698,9 @@ of its tests is reviewed.
 1. On the accession, the **Reports** panel lists the versions released so far. Choose **Release
    report**.
 2. Check the next version and the versions it replaces. It stays **preliminary** while a test,
-   specimen decision or identification is pending. Unreviewed tests appear without values.
+   specimen decision, identification or case summary is pending. Unreviewed tests appear without values.
    A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
-   pending identification. When it cannot be released (nothing reviewed yet, nothing new since the
+   pending identification or case summary. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
 3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
@@ -675,7 +708,7 @@ of its tests is reviewed.
    page shows the report as it reads now.
 4. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
    role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
-   CSV has one row per reviewed result line. Each download is recorded.
+   CSV has one row per reviewed result line and one for each signed case summary. Each download is recorded.
    [Report data format](report-data-v1.md)
 
 The PDF carries the laboratory's name and address, the report number and the page number on every

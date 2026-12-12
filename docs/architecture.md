@@ -1179,6 +1179,21 @@ The PDF and staff report page use that frozen copy. The [JSON projection](report
 exposes only captions. A later withdrawal leaves released copies intact. During an amendment,
 only a difference in printed captions, picture bytes or their order counts as an image correction.
 
+#### Necropsy case records
+
+A case pins the first text result revision of one received `BODY` order. The result keeps
+its ordinary history and requires pathologist sign-out. The private dated disposition and
+the report summary have separate append-only histories. A change to a released summary
+requires a supervisor's amendment naming the last disclosed summary for that order.
+
+Under the accession lock, summary approval binds the exact summary and accepting reviews
+of the gross findings and other-section orders on existing descendant records for that
+subject. Section identity follows the ordered catalog revisions. An author of any covered
+result, image or summary revision cannot sign. New or changed section work invalidates
+the signature for future releases. Release checks the current signature again and freezes
+its identity on the reported order. [Case JSON](report-data-v7.md) omits internal identifiers,
+drafts and disposition. Earlier releases keep their original schemas and bytes.
+
 #### Independent review
 
 `results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to
@@ -1264,7 +1279,7 @@ settings, at start, adds nothing. Several narrowings of one figure by one app al
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
 reviews and its cancellation takes that row first), reads the copy under that lock, decides the
 kind from it (final when every specimen is decided, every order reviewed or cancelled and no
-identification pending) and
+identification or case summary pending) and
 compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
 and a copy equal to the latest version's. A version may follow a final one for an amendment or a later order. In the same transaction the accession's status follows through its one status rule,

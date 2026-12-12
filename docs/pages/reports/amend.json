@@ -65,6 +65,10 @@
         {
           "label": "Report images",
           "description": "Select a result to reopen its order. Adding, removing or replacing a printed picture or changing its caption counts as a correction. A change to staff files alone or an edit undone before completion does not count. Earlier reports keep their approved images."
+        },
+        {
+          "label": "Case summaries to correct",
+          "description": "Select each released summary whose wording needs a change. This opens the summary for correction. Enter a different summary with a private reason, then have an independent pathologist sign it. Use Results to correct for the gross findings or section results. A new review also needs a fresh summary signature for final release."
         }
       ]
     },
@@ -157,6 +161,9 @@
     "reports/tests/test_culture_findings.py",
     "results/narrative.py",
     "results/tests/test_pathology_reports.py",
-    "results/order_images.py"
+    "results/order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

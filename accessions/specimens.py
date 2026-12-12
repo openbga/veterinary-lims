@@ -65,6 +65,7 @@ from .orders import (
     refuse_changing_what_was_reviewed,
     reviewed_facts,
 )
+from .receipt_checks import RECEIPT_CHECKS
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -779,6 +780,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
             }
         )
     if received > laboratory_date(before.received_at):
+        for check in RECEIPT_CHECKS.values():
+            check(accession, before)
         earlier = (
             Specimen.objects.filter(accession=accession, made_on__lt=received)
             .order_by("made_on", "pk")

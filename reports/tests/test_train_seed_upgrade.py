@@ -64,7 +64,8 @@ CALCULATED_RESULTS = ("results", "0006_calculated_results")
 CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
-RESULTS_LEAF = ("results", "0010_order_images")
+RESULTS_IMAGES = ("results", "0010_order_images")
+RESULTS_LEAF = ("results", "0011_necropsy_cases")
 JOBS_LEAF = ("jobs", "0002_report_notices")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
@@ -73,7 +74,8 @@ AMENDMENTS = ("reports", "0004_amended_reports")
 INPUTS = ("reports", "0005_amendment_inputs")
 REPORTED_FINDINGS = ("reports", "0006_culture_findings")
 REPORTS_NARRATIVE = ("reports", "0007_narrative")
-REPORTS_LEAF = ("reports", "0008_order_images")
+REPORTS_IMAGES = ("reports", "0008_order_images")
+REPORTS_LEAF = ("reports", "0009_necropsy_cases")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -146,6 +148,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
+        RESULTS_IMAGES,
         RESULTS_LEAF,
         CATALOG,
         CALCULATION_SETTINGS,
@@ -160,6 +163,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         INPUTS,
         REPORTED_FINDINGS,
         REPORTS_NARRATIVE,
+        REPORTS_IMAGES,
         REPORTS_LEAF,
     }.isdisjoint(applied)
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
@@ -208,6 +212,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CRITICAL_RESULTS,
             CULTURE_FINDINGS,
             RESULTS_NARRATIVE,
+            RESULTS_IMAGES,
             RESULTS_LEAF,
         ],
         [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CULTURE_LISTS, CATALOG_LEAF],
@@ -220,6 +225,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             INPUTS,
             REPORTED_FINDINGS,
             REPORTS_NARRATIVE,
+            REPORTS_IMAGES,
             REPORTS_LEAF,
         ],
     ):
@@ -454,10 +460,12 @@ FROM_AMENDMENTS = (
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
+        RESULTS_IMAGES,
         RESULTS_LEAF,
         INPUTS,
         REPORTED_FINDINGS,
         REPORTS_NARRATIVE,
+        REPORTS_IMAGES,
         REPORTS_LEAF,
     ),
 )
@@ -472,12 +480,14 @@ FROM_CALCULATIONS = (
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
+        RESULTS_IMAGES,
         RESULTS_LEAF,
         NOTICES,
         AMENDMENTS,
         INPUTS,
         REPORTED_FINDINGS,
         REPORTS_NARRATIVE,
+        REPORTS_IMAGES,
         REPORTS_LEAF,
     ),
 )

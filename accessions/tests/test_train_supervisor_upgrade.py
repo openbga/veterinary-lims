@@ -44,6 +44,8 @@ SIGN_OUT = ("results", "0009_narrative")
 SIGNED_REPORTS = ("reports", "0007_narrative")
 ORDER_FILES = ("results", "0010_order_images")
 PRINT_IMAGES = ("reports", "0008_order_images")
+CASES = ("results", "0011_necropsy_cases")
+CASE_REPORTS = ("reports", "0009_necropsy_cases")
 UPGRADE = (
     AFTER,
     AMEND,
@@ -59,12 +61,14 @@ UPGRADE = (
     FINDINGS,
     SIGN_OUT,
     ORDER_FILES,
+    CASES,
     NOTICES,
     REPORTS,
     INPUTS,
     REPORT_FINDINGS,
     SIGNED_REPORTS,
     PRINT_IMAGES,
+    CASE_REPORTS,
 )
 
 
@@ -147,9 +151,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [AMEND]
-    assert graph.leaf_nodes("reports") == [PRINT_IMAGES]
+    assert graph.leaf_nodes("reports") == [CASE_REPORTS]
     assert graph.leaf_nodes("catalog") == [NARRATIVE]
-    assert graph.leaf_nodes("results") == [ORDER_FILES]
+    assert graph.leaf_nodes("results") == [CASES]
     assert graph.leaf_nodes("jobs") == [JOBS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
@@ -161,6 +165,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         SIGNED_REPORTS,
         ORDER_FILES,
     }
+    assert {parent.key for parent in graph.node_map[CASE_REPORTS].parents} == {PRINT_IMAGES, CASES}
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
@@ -184,6 +189,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "results_narrativesnippet": 0,
         "results_orderfile": 0,
         "results_orderfilerevision": 0,
+        "results_necropsycase": 0,
+        "results_casesummary": 0,
+        "results_casedisposition": 0,
+        "results_caseapproval": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

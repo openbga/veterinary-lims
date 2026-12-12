@@ -1,4 +1,4 @@
-"""Independent approval of a complete order with a narrative component.
+"""Independent approval of narratives, supplied gross findings and case summaries.
 
 The page carries a keyed digest of the exact reading, not the text. A password is checked once
 for this POST, outside the transaction so a failed attempt stays recorded. Inside review_order's
@@ -38,7 +38,9 @@ FIELD = confirmation.PASSWORD_FIELD
 
 def required(order):
     """Even a narrative line marked Not done belongs to a pathology order."""
-    return any(c.kind == ResultKind.NARRATIVE for c in revision_components(order.test_revision))
+    return any(
+        c.kind == ResultKind.NARRATIVE for c in revision_components(order.test_revision)
+    ) or hasattr(order, "necropsy_case")
 
 
 def _line(line):
@@ -69,6 +71,7 @@ def facts(order, comment, lines):
     day = specimen.collection_date
     age = age_on(subject, day)
     return {
+        **({"case": order.necropsy_case.pk} if hasattr(order, "necropsy_case") else {}),
         "order_revision": order.revision,
         "test_revision": order.test_revision_id,
         "test_code": order.test_code,
@@ -118,7 +121,7 @@ class _Checked:
 
 @sensitive_variables()
 def confirm(actor, order_id, request):
-    """Consume the password on this request. Only review_order calls this, before its locks."""
+    """Consume the password on this request. Call before taking the accession lock."""
     require_reviewer(actor)
     require_role(actor, "pathologist")
     if (
@@ -162,8 +165,8 @@ def hold_signer(current):
 
 
 @sensitive_variables()
-def approve(*, current, order, comment, checked):
-    """In the review transaction, after checking the reviewer's independence and all claims."""
+def verify(*, current, order, checked):
+    """Consume a fresh one-request proof for this signer and order under lock."""
     require_reviewer(current)
     require_role(current, "pathologist")
     request = context.request
@@ -179,6 +182,13 @@ def approve(*, current, order, comment, checked):
         or not constant_time_compare(current.password, checked.password_hash)
     ):
         raise ValidationError({FIELD: PASSWORD})
+    return request
+
+
+@sensitive_variables()
+def approve(*, current, order, comment, checked):
+    """In the review transaction, after checking independence and the shown revisions."""
+    request = verify(current=current, order=order, checked=checked)
     reading = facts(order, comment, order_results(order))
     if not constant_time_compare(checked.shown, claim(current, order, reading)):
         raise ValidationError(STALE)

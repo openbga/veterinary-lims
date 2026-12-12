@@ -171,6 +171,14 @@
         {
           "label": "Call log",
           "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
+        },
+        {
+          "label": "Record necropsy case",
+          "description": "On an accepted BODY order with one text component, use Record necropsy case first if a case is needed. Saving ordinary results first leaves the order without a case and prevents adding one later. The case keeps the first entry’s time and author."
+        },
+        {
+          "label": "Necropsy case",
+          "description": "See the supplied findings, linked section results, summary, private disposition and history. The findings and summary need separate independent signatures."
         }
       ]
     },
@@ -243,6 +251,9 @@
     "results/order_images.py",
     "results/templates/results/_order_files.html",
     "attachments/services.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/templates/results/_case_link.html"
   ]
 }

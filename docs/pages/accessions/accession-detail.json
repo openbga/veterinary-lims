@@ -310,6 +310,10 @@
         {
           "label": "Amendment open",
           "description": "Shows who opened it, when and why, the earlier report and any selected orders with their status. Follow these links for corrections. Every selected order needs completion and a fresh independent review before release."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -367,6 +371,9 @@
     "results/call_selectors.py",
     "results/calls.py",
     "reports/notices.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

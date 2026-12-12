@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import call_views, narrative_views, order_image_views, review_views, views
+from . import call_views, case_views, narrative_views, order_image_views, review_views, views
 
 app_name = "results"
 
@@ -18,6 +18,21 @@ urlpatterns = [
     path("worklists/", views.worklist_index, name="worklists"),
     path("worklists/<int:pk>/", views.worklist, name="worklist"),
     path("orders/<int:pk>/", views.order_page, name="order"),
+    path("orders/<int:pk>/case/", case_views.case_detail, name="case"),
+    path("orders/<int:pk>/case/open/", case_views.case_form, {"action": "open"}, name="case-open"),
+    path(
+        "orders/<int:pk>/case/summary/",
+        case_views.case_form,
+        {"action": "summary"},
+        name="case-summary",
+    ),
+    path("orders/<int:pk>/case/sign/", case_views.case_form, {"action": "sign"}, name="case-sign"),
+    path(
+        "orders/<int:pk>/case/disposition/",
+        case_views.case_form,
+        {"action": "disposition"},
+        name="case-disposition",
+    ),
     path(
         "orders/<int:pk>/files/new/",
         order_image_views.file_form,

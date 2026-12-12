@@ -23,7 +23,7 @@
     {
       "title": "Find submissions still at the laboratory",
       "steps": [
-        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision or identification."
+        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision, identification or case summary."
       ]
     },
     {

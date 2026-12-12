@@ -5,7 +5,7 @@
   ],
   "title": "Release report",
   "purpose": "Release the accession's next report version, preliminary or final, exactly as the page shows it.",
-  "summary": "Check and release the next version. The report stays preliminary while a test, specimen decision or identification is pending.",
+  "summary": "Check and release the next version. The report stays preliminary while a test, specimen decision, identification or case summary is pending.",
   "tasks": [
     {
       "title": "Release a preliminary report",
@@ -19,7 +19,7 @@
     {
       "title": "Release the final report",
       "steps": [
-        "When every test is reviewed or cancelled, every specimen has a decision and no identification is pending, open the release page again.",
+        "When every test is reviewed or cancelled, every specimen has a decision and no identification or summary is pending, open the release page again.",
         "Check that it reads Release final report and names the preliminary versions it replaces, then select [[Release report]]."
       ]
     },
@@ -50,7 +50,7 @@
       "paragraphs": [
         "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
         "Unreviewed tests appear as pending without values. A reviewed Growth finding prints each reference number, amount and identification. If an identification is missing, the report says Identification pending and stays preliminary. No growth has no references. A first preliminary release needs a reviewed test.",
-        "Each version names and replaces all earlier versions. A later identification on a released result requires an amendment and a new independent review. Without an amendment, a new version requires a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
+        "Each version names and replaces all earlier versions. A later identification on a released result requires an amendment and a new independent review. Without an amendment, a new version requires a newly reviewed test, a signed summary, a pending order now cancelled or a specimen decision that makes the report final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
         "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
         "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species recorded on the accession, or the reason no interpretation applied."
@@ -63,6 +63,10 @@
         {
           "label": "Report images",
           "description": "Each picture and caption matches the selection the reviewer accepted. The PDF includes the same copies. Staff-only files, original downloads and file details stay off the report. Changes after release need an amendment and a new review. Earlier versions keep their original pictures."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -140,6 +144,9 @@
     "results/tests/test_pathology_reports.py",
     "results/order_images.py",
     "reports/report_data.py",
-    "reports/tests/test_order_images.py"
+    "reports/tests/test_order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

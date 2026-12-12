@@ -1,0 +1,78 @@
+{
+  "id": "results-case-disposition",
+  "routes": [
+    "results:case-disposition"
+  ],
+  "title": "Record disposition",
+  "purpose": "Keep the supplied dated disposition with the staff record.",
+  "summary": "Record the supplied choice and date. Staff can see this history. It stays off reports, downloads and the client portal.",
+  "tasks": [
+    {
+      "title": "Record a disposition",
+      "steps": [
+        "Check the animal and specimen. Choose the supplied [[Body disposition]].",
+        "Enter the [[Disposition date]] and select [[Record disposition]]."
+      ]
+    },
+    {
+      "title": "Correct the record",
+      "steps": [
+        "Check [[Current disposition]]. Change the choice, date or both.",
+        "Enter the [[Reason]] and select [[Record disposition]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The date can be from the day of receipt through today in the laboratory’s time zone.",
+    "Staff can record a disposition after release.",
+    "A receipt correction cannot move the receipt date past the current disposition. Changing disposition leaves signed summaries and reports unchanged."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Body disposition",
+          "description": "Required. Choose Cremation, Disposal or Return from the supplied record."
+        },
+        {
+          "label": "Disposition date",
+          "description": "Required. Use the date recorded for that disposition."
+        },
+        {
+          "label": "Reason",
+          "description": "Required when correcting a previous entry. Explain the change. Each earlier entry, author, time and reason stays in the staff history."
+        },
+        {
+          "label": "Record disposition",
+          "description": "Adds an entry with your name and time. Earlier choices and dates remain in History."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave the form without saving."
+        }
+      ]
+    },
+    {
+      "title": "Access and changes",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/case_views.py",
+    "results/case_forms.py",
+    "results/case_models.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/permissions.py",
+    "results/signout.py",
+    "results/templates/results/case_form.html",
+    "results/templates/results/_case_sections.html",
+    "reports/case_records.py",
+    "reports/tests/test_necropsy_cases.py"
+  ]
+}

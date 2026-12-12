@@ -39,7 +39,9 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
             for step, backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())
         } == {
             ("results", "0010_order_images", False),
+            ("results", "0011_necropsy_cases", False),
             ("reports", "0008_order_images", False),
+            ("reports", "0009_necropsy_cases", False),
         }
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [

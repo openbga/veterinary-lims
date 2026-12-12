@@ -14,15 +14,16 @@ the page's reading): report_versions, report_release_url.
     <p>Opened by {{ report_amendment.opened_by.get_full_name|default:report_amendment.opened_by.username }} on <time datetime="{{ report_amendment.opened_at|date:'c' }}">{{ report_amendment.opened_at|date:"Y-m-d H:i" }}</time> for <span class="vr-id">{{ report_amendment.base.code }}</span>.</p>
     <p>{{ report_amendment.reason|linebreaksbr }}</p>
     {% if amendment_orders %}
-      <p>Each selected order needs a correction, completion and independent review before release.</p>
-      <ul class="mb-0">{% for order, codes in amendment_orders %}<li><a href="{% url 'results:order' order.pk %}"><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></a> · {{ order.get_status_display }}</li>{% endfor %}</ul>
+      {% if report_amendment.target_count %}<p>Each selected order needs a correction, completion and independent review before release.</p>{% endif %}
+      {% if report_amendment.case_summaries %}<p>Correct each selected case summary and have an independent pathologist sign it before release.</p>{% endif %}
+      <ul class="mb-0">{% for order, codes in amendment_orders %}<li><a href="{% if codes == 'Case summary' %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}"><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></a> · {{ order.get_status_display }}</li>{% endfor %}</ul>
     {% else %}
       <p class="mb-0">Only report details changed. Check the preview before release.</p>
     {% endif %}
   {% endnotice %}
   {% endif %}
-  <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A test, specimen decision or identification still pending keeps the report preliminary. Each released version stays as it was.</p>
-  {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification." action_url=report_release_url action_label="Release report" %}
+  <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A pending test, specimen decision, identification or case summary keeps the report preliminary. Each released version stays as it was.</p>
+  {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification or case summary." action_url=report_release_url action_label="Release report" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="reports-heading">
       <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Released by</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
       <tbody>

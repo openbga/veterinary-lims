@@ -16,7 +16,7 @@ from results.display import value_label
 from results.models import TEXT_MAX, Result
 
 from . import amendments
-from .models import ReportedState, ReportVersion
+from .models import ReportedOrder, ReportedState, ReportVersion
 
 SALT = "reports.amendment.shown"
 ANIMAL_LAYOUT = (
@@ -43,7 +43,14 @@ def posted_fields(request, pk):
     results = Result.objects.filter(
         order__reported_in__version=latest, order__reported_in__state=ReportedState.REVIEWED
     ).count()
-    return 20 + len(ANIMAL_LAYOUT) * subjects + results
+    summaries = (
+        ReportedOrder.objects.filter(order__accession_id=pk, case_approval__isnull=False)
+        .order_by()
+        .values("order_id")
+        .distinct()
+        .count()
+    )
+    return 20 + len(ANIMAL_LAYOUT) * subjects + results + summaries
 
 
 def _label(candidate):
@@ -120,6 +127,25 @@ class AmendmentForm(CorrectForm):
         for name in list(self.fields):
             if name not in (*REPORT_DETAILS, "reason", "results", "shown", "premises_claim"):
                 del self.fields[name]
+        if page.case_summaries:
+            self.fields["case_summaries"] = forms.TypedMultipleChoiceField(
+                label="Case summaries to correct",
+                coerce=int,
+                required=False,
+                widget=forms.CheckboxSelectMultiple,
+                help_text=(
+                    "Select a released summary to change its wording. "
+                    "The new wording needs a fresh signature."
+                ),
+                choices=[
+                    (
+                        str(pk),
+                        f"{item.case.order.specimen.display_code} · "
+                        f"{item.case.order.test_code} — {item.text}",
+                    )
+                    for pk, item in page.case_summaries.items()
+                ],
+            )
         self.sections = [fields for legend, fields in self.grouped() if legend != "Change record"]
         self.animals = []
         for subject in page.subjects:
@@ -144,6 +170,8 @@ class AmendmentForm(CorrectForm):
         data = super().clean()
         if self.stale:
             raise ValidationError(amendments.STALE)
+        if "case_summaries" in self.data and "case_summaries" not in self.fields:
+            raise ValidationError("Choose only a released summary from this accession.")
         for name in self.data:
             if (name.startswith("animal-") and name not in self.fields) or name in (
                 "submitter",
@@ -178,6 +206,7 @@ class AmendmentForm(CorrectForm):
             "shown": self.page.claim,
             "reason": data["reason"],
             "results": data["results"],
+            "case_summaries": data.get("case_summaries", ()),
             # Omitted controls preserve the recorded value. An explicitly empty
             # optional control is a request to clear it.
             "details": {

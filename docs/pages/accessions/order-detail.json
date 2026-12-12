@@ -155,6 +155,14 @@
         {
           "label": "Critical low, Critical high",
           "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Record necropsy case",
+          "description": "On an accepted BODY order with one text component, use Record necropsy case first if a case is needed. Saving ordinary results first leaves the order without a case and prevents adding one later. The case keeps the first entry’s time and author."
+        },
+        {
+          "label": "Necropsy case",
+          "description": "See the supplied findings, linked section results, summary, private disposition and history. The findings and summary need separate independent signatures."
         }
       ]
     },
@@ -193,6 +201,9 @@
     "results/templates/results/_value.html",
     "reports/amendments.py",
     "results/findings.py",
-    "results/tests/test_findings.py"
+    "results/tests/test_findings.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/templates/results/_case_link.html"
   ]
 }

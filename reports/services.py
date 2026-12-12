@@ -69,7 +69,7 @@ from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
-from . import notices, pdf
+from . import case_records, notices, pdf
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_releaser
@@ -89,7 +89,7 @@ NOTHING_REVIEWED = (
 )
 NOTHING_NEW = (
     "Nothing new to report since {code}: a next version is released once a test is reviewed or "
-    "an order it reports as pending is cancelled, or once a specimen decided lets the report be "
+    "a case summary is signed, a pending order is cancelled, or a decision lets it be "
     "final. Ask a supervisor to open an amendment for other corrections to {code}. "
     "Only amended reports can correct released results."
 )
@@ -180,6 +180,13 @@ def new_work(reading, latest):
     conditions of a final. An order placed after `latest` and pending, or placed after it and
     cancelled, is not new work; nor is any other change to what a version prints (references,
     names, addresses, dates, premises). A correction alone needs an amendment."""
+    approved = case_records.approval_ids(reading.content)
+    if approved and set(approved.values()) - set(
+        ReportedOrder.objects.filter(version_id=latest.pk).values_list(
+            "case_approval_id", flat=True
+        )
+    ):
+        return True
     reported = dict(
         ReportedOrder.objects.filter(version_id=latest.pk).values_list("order_id", "state")
     )
@@ -226,10 +233,13 @@ def refusals(reading, versions):
     if reading.kind is None:
         found.append(NO_SPECIMEN)
     elif amendment := content.get("amendment"):
-        from .amendments import WAITING
+        from .amendments import SUMMARY_WAITING, WAITING
 
         if not reading.amendment_ready or not latest or latest.code != amendment["base"]:
-            found.append(WAITING)
+            if amendment["results"] or not amendment.get("case_summaries"):
+                found.append(WAITING)
+            if amendment.get("case_summaries"):
+                found.append(SUMMARY_WAITING)
     elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
         found.append(NOTHING_TO_REPORT)
     elif latest is None:
@@ -316,8 +326,15 @@ def release_report(*, actor, accession_id, shown):
             pdf_size=len(document),
             orders_count=len(reading.orders),
         )
+        approvals = case_records.approval_ids(reading.content)
         ReportedOrder.objects.bulk_create(
-            ReportedOrder(version=version, order_id=order_id, state=state, review_id=review_id)
+            ReportedOrder(
+                version=version,
+                order_id=order_id,
+                state=state,
+                review_id=review_id,
+                case_approval_id=approvals.get(order_id),
+            )
             for order_id, state, review_id in reading.orders
         )
         counts = {

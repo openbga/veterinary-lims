@@ -770,6 +770,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
+        ("reports", "0009_necropsy_cases"),
+        ("results", "0011_necropsy_cases"),
         ("reports", "0008_order_images"),
         ("results", "0010_order_images"),
         ("reports", "0007_narrative"),

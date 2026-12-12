@@ -29,6 +29,7 @@ from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
 
 from . import findings, narrative_forms
+from .case_models import NecropsyCase
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
 from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
@@ -144,6 +145,7 @@ class EntryForm(StyledForm, forms.Form):
             qualifier = None
             findings_rows = []
             sections = []
+            gross = False
             if component.kind == ResultKind.NUMERIC:
                 qualifier = f"{name}-qualifier"
                 self.fields[qualifier] = forms.ChoiceField(
@@ -201,7 +203,13 @@ class EntryForm(StyledForm, forms.Form):
                     label=component.name, required=False, choices=choices
                 )
             else:
-                self.fields[name] = forms.CharField(
+                gross = (
+                    len(lines) == 1
+                    and result is not None
+                    and NecropsyCase.objects.filter(first_finding__result_id=result.pk).exists()
+                )
+                text_field = narrative_forms.SectionText if gross else forms.CharField
+                self.fields[name] = text_field(
                     label=component.name,
                     required=False,
                     max_length=TEXT_MAX,
@@ -213,6 +221,9 @@ class EntryForm(StyledForm, forms.Form):
                 max_length=TEXT_MAX,
                 help_text=NOT_DONE_HELP,
             )
+            if component.kind == ResultKind.TEXT and gross:
+                self.fields[not_done].disabled = True
+                self.fields[not_done].help_text = "A case requires the supplied gross findings."
             if result is not None:
                 self.initial.setdefault(not_done, result.not_done_reason)
                 if result.choice_id:
