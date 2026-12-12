@@ -1,17 +1,12 @@
-"""The client portal's reports: the accessions a portal account may see, each accession's released
-report versions, and the PDF of a version.
+"""Client portal accessions, released report versions, and PDF, JSON and CSV downloads.
 
-Every page is for client portal accounts (clients.portal.client_required: staff are refused, 403)
-and reads from the account's access as it stands in the page's one reading (core.concurrency.
-one_reading): reports.portal decides which accessions and versions it may see. Another
-organization's accession or version, or one outside the account's sites, answers 404, as does
-everything once the account's access has ended. Nothing unreleased is shown: only released
-versions exist, and no result is shown on a page.
+Each view requires a client account. In one database reading, reports.portal limits accessions
+and versions to the submitting organization and applies any site limits in the active grant.
+A request outside that scope returns 404.
 
-Each PDF served is an access record (core.access, kind File, the version as the record): written
-with the answer, never for a refusal or a HEAD request, never with the file's name or content. The
-PDF is sent as every download is (attachments.downloads.file_response): an attachment, which a
-phone opens in its viewer in one tap.
+Reports and the submission offer direct PDF downloads. A version's Actions menu offers its
+JSON copy and results CSV. Each successful download records one File access event on the
+version through core.access.
 """
 
 from django import forms
