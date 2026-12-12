@@ -132,6 +132,14 @@
         {
           "label": "Added",
           "description": "When the interval was added, as year-month-day and time, and the person who added it."
+        },
+        {
+          "label": "Critical low limit",
+          "description": "The lower critical limit exactly as saved, or None. A number must be strictly below this limit for a Critical low mark."
+        },
+        {
+          "label": "Critical high limit",
+          "description": "The upper critical limit exactly as saved, or None. A number must be strictly above this limit for a Critical high mark."
         }
       ]
     },
@@ -166,6 +174,7 @@
     "catalog/permissions.py",
     "catalog/migrations/0006_reference_interval_rules.py",
     "catalog/templates/catalog/interval_detail.html",
-    "catalog/tests/test_interval_views.py"
+    "catalog/tests/test_interval_views.py",
+    "results/intervals.py"
   ]
 }

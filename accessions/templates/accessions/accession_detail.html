@@ -17,8 +17,13 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
   <li>{{ accession.submitter.name }}</li>
   <li>Received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_receive and not accession.is_cancelled %}{% if not accession.is_reported %}<a class="btn btn-outline-danger" href="{% url 'accessions:cancel' accession.pk %}">Cancel accession</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'accessions:correct' accession.pk %}">Correct details</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_receive and not accession.is_cancelled and not report_amendment %}{% if not accession.is_reported %}<a class="btn btn-outline-danger" href="{% url 'accessions:cancel' accession.pk %}">Cancel accession</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'accessions:correct' accession.pk %}">Correct details</a>{% endif %}{% endblock %}
 {% block content %}
+{% if report_amendment %}
+{% notice tone="warning" label="Amendment open" %}
+  <p class="mb-0">Report <a class="vr-id" href="#reports-heading">{{ report_amendment.base.code }}</a> remains current until the amendment is released. Clients still see the released details.</p>
+{% endnotice %}
+{% endif %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Cancelled" %}<p class="mb-1">{{ cancelled_notice }}</p><p class="mb-0">Cancelled by {{ accession.cancelled_by.get_full_name|default:accession.cancelled_by.username }} on <time datetime="{{ accession.cancelled_at|date:'c' }}">{{ accession.cancelled_at|date:"Y-m-d H:i" }}</time>: {{ accession.cancel_reason }}</p>{% endnotice %}
 {% endif %}
@@ -47,14 +52,14 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
   {% endfill %}
 
 {% panel title="Animals" heading_id="animals-heading" count=subjects|length table=True class="mb-3" %}
-  <p class="vr-muted small">Species, breed, sex and age as they were on receipt; the age is at collection.</p>
+  <p class="vr-muted small">Details for this accession include any report corrections. Age is shown at collection.</p>
   {% list_results items=subjects empty_title="No animals" empty_body="An accession is received with its animals." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
       <thead><tr><th scope="col">Animal</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Identifiers</th></tr></thead>
       <tbody>
         {% for subject in subjects %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.number }}</a>{% if subject.animal.name %} {{ subject.animal.name }}{% endif %}</th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.number }}</a>{% if subject.animal_name %} {{ subject.animal_name }}{% endif %}</th>
           <td>{{ subject.species.common_name }}</td>
           <td>{% if subject.breed %}{{ subject.breed.name }}{% elif subject.breed_text %}{{ subject.breed_text }} <span class="vr-muted">(as written)</span>{% else %}—{% endif %}</td>
           <td>{{ subject.get_sex_display }}</td>

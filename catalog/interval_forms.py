@@ -199,6 +199,10 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
         ),
         ("Limits", (("low", "col-6 col-md-4"), ("high", "col-6 col-md-4"))),
         (
+            "Critical limits",
+            (("critical_low", "col-md-6"), ("critical_high", "col-md-6")),
+        ),
+        (
             "Source and dates",
             (("source", "col-12"), ("valid_from", "col-md-6"), ("valid_to", "col-md-6")),
         ),
@@ -229,6 +233,12 @@ class IntervalForm(GroupedForm, StyledForm, forms.Form):
     )
     low = _limit_field("Low limit", "Optional when a high limit is given. Kept as typed.")
     high = _limit_field("High limit", "Optional when a low limit is given. Kept as typed.")
+    critical_low = _limit_field(
+        "Critical low limit", "Optional. Mark a result critical when it is below this number."
+    )
+    critical_high = _limit_field(
+        "Critical high limit", "Optional. Mark a result critical when it is above this number."
+    )
     source = _source_field()
     valid_from = _date_field(
         "In use from", "The first day results are compared with this interval."

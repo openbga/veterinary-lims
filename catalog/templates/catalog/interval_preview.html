@@ -42,7 +42,7 @@ catalog.intervals.interval_for's, which results use.
         <tr>
           <th scope="row">{{ row.label }}</th>
           {% if row.applies %}
-          <td><a href="{% url 'catalog:interval-detail' row.applies.pk %}" class="vr-nowrap">{{ row.applies.limits_display }}</a>{% if row.applies.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</td>
+          <td><div><a href="{% url 'catalog:interval-detail' row.applies.pk %}" class="vr-nowrap">{{ row.applies.limits_display }}</a>{% if row.applies.critical_display %}<div>{{ row.applies.critical_display }}</div>{% endif %}{% if row.applies.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</div></td>
           <td>{{ row.applies.subject_display }}</td>
           <td>{{ row.applies.source }}</td>
           <td>{% for other in row.passed_over %}<a href="{% url 'catalog:interval-detail' other.pk %}">{{ other.subject_display }}</a>{% if other.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td>

@@ -30,7 +30,7 @@
   "good_to_know": [
     "An order whose values you entered or changed shows a note and opens its results page. Someone else reviews it.",
     "Reviewing needs a staff role and the capability Can review and release results. Without it the page is refused.",
-    "An order leaves the list when it is reviewed, or returned to its entrant. It comes back when it is marked complete again.",
+    "A reviewed or returned order leaves the queue. A returned order or an order reopened for amendment comes back after a new completion.",
     "Orders on a cancelled accession are not listed.",
     "The dashboard's Waiting for your review counts this list as it opens, with its STAT part and the oldest time an order was marked complete."
   ],
@@ -61,7 +61,7 @@
         },
         {
           "label": "Animal",
-          "description": "The animal and its species."
+          "description": "The animal and its species. The name and species reflect corrections recorded on the accession."
         },
         {
           "label": "Specimen",
@@ -77,11 +77,11 @@
         },
         {
           "label": "Marked complete",
-          "description": "When the order was last marked complete, or Not recorded for an order completed before completions were recorded."
+          "description": "When the order was last marked complete, or Not recorded for an order completed before completions were recorded. An order reopened for amendment shows the latest completion."
         },
         {
           "label": "Flags",
-          "description": "How many lines are flagged, or None."
+          "description": "The number of lines with Low, High, Critical low or Critical high. A line with both an ordinary and a critical mark counts once. None means no lines are flagged."
         }
       ]
     },

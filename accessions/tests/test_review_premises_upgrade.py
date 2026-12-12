@@ -23,7 +23,7 @@ from core.audit import record_event
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
-from .migration_helpers import specimen_at_specimen_schema
+from .migration_helpers import current_subject_columns, specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
@@ -39,6 +39,12 @@ ACCESSIONS_DECIDED_INDEX = (
     "accessions",
     "0051_specimen_decided_at_index",
 )  # Ruled (26): the supervisor dashboard item
+ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
+REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
+REPORTS_FINDINGS = ("reports", "0006_culture_findings")
+RESULTS_FINDINGS = ("results", "0008_culture_findings")
+REPORTS_AMEND = ("reports", "0004_amended_reports")
+REPORTS_NOTICES = ("reports", "0003_report_notices")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -214,7 +220,9 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    migrate(ACCESSIONS_BEFORE)
+    # Exercise the site guard after both the site-dependent notices and accession fields
+    # are gone. Its refusal must preserve every migration and every recorded row.
+    migrate(ACCESSIONS_BEFORE, ("reports", "0002_report_rules"))
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -258,6 +266,12 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        REPORTS_NOTICES,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
+        REPORTS_AMEND,
+        ACCESSIONS_AMEND,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -329,6 +343,11 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
+        REPORTS_AMEND,
+        ACCESSIONS_AMEND,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -339,6 +358,11 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
+        REPORTS_AMEND,
+        ACCESSIONS_AMEND,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -347,6 +371,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_RULE,
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
+        REPORTS_NOTICES,
     }
     migrate()
     assert accession_schema() == (True, True)
@@ -446,7 +471,8 @@ def test_rule_installation_accounts_for_rows_committed_after_0020(
     restore_schema, receive, rex, other
 ):
     migrate(ACCESSIONS_FIELD)
-    record = receive(animals=[rex])
+    with current_subject_columns():
+        record = receive(animals=[rex])
     elsewhere = ClientSite.objects.create(
         client=other, name="Synthetic other yard", kind="premises"
     )

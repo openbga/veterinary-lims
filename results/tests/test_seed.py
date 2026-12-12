@@ -49,6 +49,10 @@ def test_the_seed_enters_the_example_results(seeded):
     assert OrderedTest.objects.get(test__code="HW-AG").status == OrderStatus.COMPLETE
     assert OrderedTest.objects.get(test__code="CBC").status == OrderStatus.IN_PROGRESS
     assert OrderedTest.objects.get(test__code="UA").status == OrderStatus.IN_PROGRESS
+    supplied = line("DEMO-FIND", "FINDING")
+    assert supplied.order.status == OrderStatus.IN_PROGRESS
+    assert supplied.value_text == "No growth" and supplied.findings is None
+    assert supplied.is_demo and supplied.revisions.get().is_demo
     gravity = line("UA", "USG")  # no reference interval for urine: said so, not flagged
     assert (gravity.value_text, gravity.judgement, gravity.flag) == ("1.025", "no_interval", "")
     assert gravity.interval_id is None

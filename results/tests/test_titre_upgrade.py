@@ -1,0 +1,88 @@
+"""Round trips over the populated pre-titre schema and refusal to lose history."""
+
+import pytest
+from django.db import DatabaseError, connection
+from django.db.migrations.executor import MigrationExecutor
+
+from accessions.tests.test_order_upgrade import migrate
+from catalog.lab_tests import add_component
+from catalog.models import Component, ResultKind, TestRevision
+from core.models import AuditEvent
+from results.models import Result, ResultRevision
+from results.tests.conftest import enter
+from results.tests.test_titres import endpoint, ordered  # noqa: F401
+from results.tests.titre_migrations import before_titre_results
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+BEFORE_CATALOG = ("catalog", "0008_panel_rules")
+BEFORE_RESULTS = ("results", "0004_review_database_rules")
+
+
+def test_pre_titre_order_and_every_value_survive_the_upgrade(order, tech):
+    enter(tech, order, {"ALB": "< 3.0", "NOTE": "Earlier report"})
+    enter(tech, order, {"NOTE": "Corrected report"}, reason="Checked the earlier record.")
+    migrate([BEFORE_RESULTS, BEFORE_CATALOG])
+    old = MigrationExecutor(connection).loader.project_state([BEFORE_RESULTS, BEFORE_CATALOG]).apps
+    previous = [
+        old.get_model("catalog", "Component"),
+        old.get_model("results", "Result"),
+        old.get_model("results", "ResultRevision"),
+        TestRevision,
+        AuditEvent,
+    ]
+
+    def rows():
+        return [list(model.objects.order_by("pk").values()) for model in previous]
+
+    saved = rows()
+    assert all(saved) and len(saved[2]) == 3
+    assert "titre" not in saved[0][0] and "titre_reciprocal" not in saved[1][0]
+    migrate()
+    assert rows() == saved
+    assert not Component.objects.filter(titre__isnull=False).exists()
+    for model in (Result, ResultRevision):
+        assert not model.objects.exclude(
+            titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
+        ).exists()
+    enter(tech, order, {"ALB": "3.1"}, reason="Checked against the correction.")
+    assert order.results.get(kind="numeric").revisions.count() == 2
+
+
+def test_a_kept_result_stops_reversal_before_the_rules_change(ordered, tech):  # noqa: F811
+    enter(tech, ordered, {"END": ">1:83"})
+    with pytest.raises(DatabaseError, match="0005_titre_results cannot be unapplied"):
+        migrate([BEFORE_RESULTS])
+    # The later calculation migration reversed first. Exercise the titre rules as installed.
+    with before_titre_results():
+        saved = ordered.results.get()
+        assert saved.titre_reciprocal == 83
+        assert saved.revisions.get().titre_interpretation == "positive"
+        enter(tech, ordered, {"END": "1:37"}, reason="Check after refusal.")
+        assert saved.revisions.get(number=2).titre_interpretation == "suspect"
+
+
+@pytest.mark.parametrize("history_only", [False, True])
+def test_settings_or_their_history_stop_catalog_reversal(sup, order, history_only):
+    if history_only:
+        AuditEvent.objects.create(
+            actor=sup,
+            action="component.created",
+            object_type="catalog.component",
+            object_id="999999",
+            after={"kind": "titre"},
+        )
+    else:
+        add_component(
+            actor=sup,
+            test_id=order.test_id,
+            name="Invented titre",
+            code="EXTRA",
+            kind=ResultKind.TITRE,
+            titre_series="1:11 1:37",
+        )
+    with pytest.raises(DatabaseError, match="0009_titre_settings cannot be unapplied"):
+        migrate([BEFORE_CATALOG])
+    migrate()
+    assert Component.objects.filter(kind="titre").exists() is not history_only
+    assert AuditEvent.objects.filter(object_type="catalog.component", after__kind="titre").exists()

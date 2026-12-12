@@ -1,0 +1,14 @@
+{% load ui %}
+<div>Call {{ call.pk }}{% if call.replaces_id %} · replaces call {{ call.replaces_id }}{% endif %}{% if call.replacement %} · {% status label="Superseded" tone="neutral" plain=True %} by call {{ call.replacement.pk }}{% endif %}</div>
+{% if not call.withdrawn %}
+<div class="text-break"><strong>{{ call.caller.get_full_name|default:call.caller.username }}</strong> spoke to <strong>{{ call.recipient }}</strong> · {{ call.get_method_display }} · <time datetime="{{ call.called_at|date:'c' }}">{{ call.called_at|date:"Y-m-d H:i T" }}</time> · Read back {{ call.read_back|yesno:"yes,no" }}</div>
+<ul>
+  {% for row in item.lines %}
+  <li class="text-break">
+    <a href="{% url 'results:order' row.order.pk %}">{{ row.order.specimen.display_code }} · {{ row.order.test_code }} · {{ row.component.name }} ({{ row.component.code }})</a>
+    · revision {{ row.revision.number }}<div>{{ row.value|linebreaksbr }}{% if row.critical %} {% status label=row.critical tone="danger" plain=True %}{% endif %}{% if row.note %} · {{ row.note }}{% endif %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% if item.can_correct %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:correct-call' accession.pk call.pk %}">Correct call<span class="visually-hidden"> {{ call.pk }}</span></a>{% endif %}
+{% endif %}

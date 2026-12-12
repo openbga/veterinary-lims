@@ -17,21 +17,29 @@
     {
       "title": "See every version of a report",
       "steps": [
-        "Select the accession number. Its page lists every released version, the current one first."
+        "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version, starting with the current one."
       ]
     },
     {
       "title": "Find submissions still at the laboratory",
       "steps": [
-        "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
+        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision or identification."
+      ]
+    },
+    {
+      "title": "Change report emails",
+      "steps": [
+        "Select [[Preferences]] in the portal navigation.",
+        "Change [[Email me when a report is ready]] and select [[Save preferences]]."
       ]
     }
   ],
   "good_to_know": [
-    "Only released reports are shown. Results are read in the report, never on these pages.",
+    "Only released reports are shown. An amended report corrects an earlier version. Open the current PDF for the reason, changes and results.",
     "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
-    "Each report you open is recorded by the laboratory with who opened it and when.",
-    "With no access set, or after its last day, no submission is shown: ask the laboratory."
+    "Downloading the current version in any format clears it from [[New reports]] for your account. The laboratory records who downloaded each file and when.",
+    "With no access set, or after its last day, no submission is shown: ask the laboratory.",
+    "An email link opens the submission in the portal. It gives no additional access and carries no results or PDF."
   ],
   "sections": [
     {
@@ -39,7 +47,7 @@
       "items": [
         {
           "label": "Number",
-          "description": "The laboratory's accession number. Opens the submission's page with every released report version."
+          "description": "The laboratory's accession number. Opens the submission's page, where each released version has PDF, JSON and results CSV downloads."
         },
         {
           "label": "Received",
@@ -55,7 +63,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress, Preliminary (a report is released and some tests are still to come), Final (the final report is released) or Cancelled."
+          "description": "Received, In progress, Preliminary (including an amended report with work pending), Final, Amended (an amended final report) or Cancelled."
         },
         {
           "label": "Report",
@@ -64,11 +72,20 @@
       ]
     },
     {
+      "title": "Report emails",
+      "items": [
+        {
+          "label": "Preferences",
+          "description": "Report emails are on by default for this account. Each new version you can read can trigger an email with the laboratory, accession number, your reference if supplied, and a link to the submission. Sign in to download the report. The laboratory sends notices to Results and reports contacts separately."
+        }
+      ]
+    },
+    {
       "title": "Search and filters",
       "items": [
         {
           "label": "Search",
-          "description": "Part of the accession number, your reference, or an animal's name or number."
+          "description": "Part of the accession number, your reference, or an animal's name or number. After release, searches use the latest released reference and animal name. The list uses the receipt date on that report."
         },
         {
           "label": "Status",
@@ -76,7 +93,7 @@
         },
         {
           "label": "Show",
-          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (status neither Cancelled nor Final); or those of them with status Preliminary. The home page's counts open these."
+          "description": "All submissions; New reports (the current report, released in the last 30 days with no PDF, JSON or CSV downloaded by this account); At the laboratory (Received, In progress or Preliminary); or those of them with status Preliminary. The home page's counts open these."
         }
       ]
     },
@@ -91,6 +108,12 @@
     "reports/portal.py",
     "reports/portal_views.py",
     "reports/templates/reports/portal/accession_list.html",
-    "clients/portal.py"
+    "reports/templates/reports/portal/accession.html",
+    "clients/portal.py",
+    "reports/notice_views.py",
+    "reports/notices.py",
+    "reports/portal_urls.py",
+    "templates/layouts/portal.html",
+    "reports/content.py"
   ]
 }

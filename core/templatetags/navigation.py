@@ -89,6 +89,9 @@ STAFF_NAV = (
         (
             "accessions:receive",
             "accessions:detail",
+            "results:call-log",
+            "results:record-call",
+            "results:correct-call",
             "accessions:correct",
             "accessions:cancel",
             "accessions:numbering",
@@ -104,6 +107,7 @@ STAFF_NAV = (
             "accessions:order-cancel",
             "labels:accession",
             "reports:release",
+            "reports:amend",
             "reports:version",
         ),
     ),
@@ -124,6 +128,12 @@ STAFF_NAV = (
             "results:complete",
             "results:returned",
         ),
+    ),
+    NavItem(
+        "critical-results",
+        "Critical results without a call",
+        "results:critical-results",
+        "telephone",
     ),
     NavItem(
         "result-review",
@@ -328,6 +338,7 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
@@ -345,6 +356,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "critical-results",
             "result-review",
             "external-identifiers",
             "scan",
@@ -390,6 +402,7 @@ STAFF_MENU_ROLES = {
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
+    "critical-results": ROLES,
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them

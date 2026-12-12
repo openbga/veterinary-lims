@@ -40,7 +40,17 @@ from typing import NamedTuple
 
 from django.core.exceptions import ValidationError
 
-from .models import DECIMAL_PLACES, NUMBER_TEXT_MAX, TEXT_MAX, WHOLE_DIGITS, Flag, Qualifier
+from catalog.titres import DILUTION, FORMAT, reciprocal
+
+from .models import (
+    DECIMAL_PLACES,
+    NUMBER_TEXT_MAX,
+    TEXT_MAX,
+    WHOLE_DIGITS,
+    Flag,
+    Qualifier,
+    TitreInterpretation,
+)
 
 # A plain number: an optional minus, a whole part with no leading zero but a lone 0, and decimal
 # places after a point. ASCII digits only: Python's \d and Decimal() also accept other scripts'.
@@ -138,6 +148,34 @@ def read_number(text, *, decimals):
     if number.is_zero():
         number = number.copy_abs()  # -0 is 0 (PostgreSQL keeps no negative zero either)
     return Reading(text, qualifier, number)
+
+
+def read_titre(text, settings):
+    """Keep the dilution and optional qualifier as reported, checking the ordered series."""
+    if not isinstance(text, str):
+        raise ValidationError("Enter the titre as a dilution.")
+    text = storable(text).strip()
+    qualifier = text[0] if text and text[0] in "<>" else Qualifier.NONE
+    label = text[1:].removeprefix(" ") if qualifier else text
+    if not DILUTION.fullmatch(label):
+        raise ValidationError(FORMAT)
+    if label not in settings["series"]:
+        raise ValidationError("Enter a dilution from this order's series.")
+    return Reading(text, qualifier, reciprocal(label))
+
+
+def interpret_titre(reading, settings, species):
+    """An inequality gets a label only when the whole range has that interpretation."""
+    limits = settings["cutoffs"].get(species)
+    if limits is None:
+        return TitreInterpretation.NO_RULE
+    if reading.qualifier != Qualifier.ABOVE and reading.number <= reciprocal(limits["negative"]):
+        return TitreInterpretation.NEGATIVE
+    if reading.qualifier != Qualifier.BELOW and reading.number >= reciprocal(limits["positive"]):
+        return TitreInterpretation.POSITIVE
+    if reading.qualifier:
+        return TitreInterpretation.AMBIGUOUS
+    return TitreInterpretation.SUSPECT
 
 
 def read_text(text, *, empty=TEXT_EMPTY, name="text"):

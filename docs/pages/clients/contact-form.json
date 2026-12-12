@@ -39,7 +39,7 @@
   "good_to_know": [
     "Only Laboratory supervisors, Client services staff and Administrators can add or change contacts.",
     "A contact needs an email address or a phone number. Keep only the details the work needs.",
-    "Responsibilities route work. They do not record who may receive results.",
+    "Check [[Results and reports]] under [[Responsibilities]] to send this contact an email when a report is ready. Choosing that Role alone has no effect on delivery.",
     "Active contacts appear on a portal account's home page as far as its access allows: all of them for whole-organization access, otherwise those serving the whole organization or its listed sites.",
     "If someone else changed the contact after you opened the form, saving is refused. Reload and review first."
   ],
@@ -68,7 +68,7 @@
         },
         {
           "label": "Responsibilities",
-          "description": "Checkboxes, none required: Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical, General. They route work; they are not a record of authority to receive results."
+          "description": "Optional. Choose Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical or General. An active contact with Results and reports and an email address can receive a portal link for each version released for this organization. With sites listed, the submitting site must be active and on that list. The email contains no results and grants no portal access."
         },
         {
           "label": "Sites served",
@@ -115,6 +115,7 @@
     "clients/permissions.py",
     "clients/portal.py",
     "core/widgets.py",
-    "clients/templates/clients/contact_form.html"
+    "clients/templates/clients/contact_form.html",
+    "reports/notices.py"
   ]
 }

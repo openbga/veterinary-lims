@@ -409,6 +409,18 @@ def limits_label(interval):
     return f"From {low}{unit}"
 
 
+def critical_label(low, high, unit_symbol):
+    """The two strict comparisons, using only the supplied limits and unit."""
+    parts = []
+    if low is not None:
+        parts.append(f"below {low:f}")
+    if high is not None:
+        parts.append(f"above {high:f}")
+    if not parts:
+        return ""
+    return f"Critical {' or '.join(parts)} {unit_symbol}".rstrip()
+
+
 def subject_label(interval):
     """Who the interval is for: "Dog · Female, intact or spayed · 6 months to under 1 year ·
     Beagle"; the parts it does not set are left out."""
@@ -524,6 +536,14 @@ def _check_limits(interval):
         raise ValidationError({"low": NEEDS_LIMIT})
     if interval.low is not None and interval.high is not None and interval.low > interval.high:
         raise ValidationError({"high": LOW_ABOVE_HIGH})
+    if (
+        interval.critical_low is not None
+        and interval.critical_high is not None
+        and interval.critical_low > interval.critical_high
+    ):
+        raise ValidationError(
+            {"critical_high": "The critical low limit cannot exceed the critical high limit."}
+        )
 
 
 def _refuse_conflicts(interval):
@@ -593,6 +613,8 @@ def create_interval(
     breed=None,
     low=None,
     high=None,
+    critical_low=None,
+    critical_high=None,
     valid_to=None,
     reason="",
     is_demo=False,
@@ -665,6 +687,8 @@ def create_interval(
         breed_id=breed_id,
         low=_limit(low, "low"),
         high=_limit(high, "high"),
+        critical_low=_limit(critical_low, "critical_low"),
+        critical_high=_limit(critical_high, "critical_high"),
         unit=unit,
         source=(source or "").strip(WHITESPACE),
         valid_from=valid_from,
