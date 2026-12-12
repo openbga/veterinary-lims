@@ -124,6 +124,9 @@ def seed_previous_release(target, monkeypatch):
             outside_rule=bool(values.get("outside_reason")),
             **values,
         )
+        # The 0005 historical model predates both the add-on request and that property.
+        assert row.requested_by != "add_on"
+        row.is_add_on = False
         before = orders.audited(row)
         record_event(actor=actor, action="orderedtest.ordered", obj=row, after=before)
         if then is not None:  # The release's one withdrawn order.
