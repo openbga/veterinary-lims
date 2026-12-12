@@ -145,6 +145,20 @@ STAFF_NAV = (
         ("reports:delivery-record",),
     ),
     NavItem(
+        "holds",
+        "Holds",
+        "holds:register",
+        "x-octagon",
+        (
+            "holds:place",
+            "holds:place-orders",
+            "holds:detail",
+            "holds:lift",
+            "holds:affected",
+            "holds:recipients",
+        ),
+    ),
+    NavItem(
         "send-outs",
         "Send-outs",
         "referrals:list",
@@ -380,6 +394,7 @@ STAFF_SECTIONS = (
             "result-entry",
             "result-review",
             "report-deliveries",
+            "holds",
             "send-outs",
             "external-identifiers",
             "scan",
@@ -440,6 +455,7 @@ STAFF_MENU_ROLES = {
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),
+    "holds": ("supervisor",),
     "send-outs": ROLES,
     "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
@@ -518,7 +534,12 @@ ACCOUNT_ROUTES = frozenset(
 
 # Section tabs: one sidebar item whose content is two to six sibling lists (standard section 3,
 # rule 2). Every list in a set marks the same sidebar item.
-SECTION_TABS = {}
+SECTION_TABS = {
+    "holds": TabSet(
+        "Holds",
+        (Tab("Hold register", "holds:register"), Tab("Affected reports", "holds:affected")),
+    ),
+}
 
 # Routes whose page belongs to another item depending on the record it shows. The route is
 # declared under its usual item above; its view may name one of the alternatives listed here as

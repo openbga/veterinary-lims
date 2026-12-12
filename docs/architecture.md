@@ -1267,6 +1267,25 @@ counts latest authorized versions released on one of the last 30 laboratory days
 File access by this account. At the laboratory excludes Cancelled, Final and Amended, and
 gives the preliminary count and oldest receipt.
 
+## Result holds
+
+The holds app registers one provider with independent review. The default review queue and
+its dashboard count exclude held orders. Both review decisions and every release check the
+orders whose results they would use. A release checks all reviewed orders in the proposed
+copy, including repeated results and amendments. Pending and cancelled orders carry no values.
+
+After the actor and before any accession or recipient, review and release take a shared
+transaction advisory lock. Placing and lifting take it exclusively, including when no hold
+exists yet. PostgreSQL checks the period against its clock after waiting, in the laboratory
+time zone recorded at placement. The database protects each hold, its fixed order selection
+and the separate lift against changes and checks reviews and reported orders on insertion.
+The service writes the audit event in the same transaction. Reasons and external references
+stay in the supervisor records.
+
+The affected reports list uses the test identity on orders recorded as reviewed on each
+version, the local release day and the frozen submitter and delivery records. A later
+revocation does not remove an earlier instruction. Manual dispatch is separate evidence.
+
 ## Referrals
 
 A referral's current state is its latest numbered record on the order. Each receipt owns

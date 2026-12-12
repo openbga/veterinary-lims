@@ -37,6 +37,7 @@ REPORTS = ("reports", "0004_amended_reports")
 ADD_ONS = ("reports", "0005_add_on_tests")
 DELIVERIES = ("reports", "0006_report_recipients")
 REFERRALS = ("referrals", "0001_referral_laboratories")
+HOLDS = ("holds", "0001_result_holds")
 
 
 @pytest.fixture
@@ -78,7 +79,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
     assert (
-        not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, REFERRALS, DELIVERIES} & prior
+        not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, REFERRALS, DELIVERIES, HOLDS}
+        & prior
     )
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
@@ -135,7 +137,18 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         for migration, backwards in executor.migration_plan(leaves)
     ] == [
         (*step, False)
-        for step in (AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, REFERRALS, DELIVERIES)
+        for step in (
+            AFTER,
+            AMEND,
+            ORDERS,
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            DELIVERIES,
+            HOLDS,
+            REFERRALS,
+        )
     ]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
@@ -155,6 +168,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "referrals_referral": 0,
         "referrals_resultsource": 0,
         "referrals_reviewsource": 0,
+        "holds_hold": 0,
+        "holds_heldorder": 0,
+        "holds_lift": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

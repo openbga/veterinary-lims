@@ -576,6 +576,29 @@ interval. If someone else saves the order, or a unit or list value is corrected 
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
 
+## Hold results and find affected reports
+
+Laboratory supervisors and administrators can place and lift holds. The laboratory decides
+when to use them and keeps any nonconformance record separately.
+
+1. In **Holds**, choose **New order hold** for specific orders of one accession. Search by
+   accession number and select the orders. Choose **New test hold** to cover every order of
+   a catalog test across all revisions, including orders placed later.
+2. Give the first and last days and a reason. Both days count in the laboratory’s time zone.
+   Add an external reference if useful. Choose **Create hold**.
+3. On the Laboratory supervisor dashboard, open **Holds in force** under **At risk**.
+   An order covered by several holds counts once. To end a hold, open its number, choose
+   **Lift hold** and give a reason. Other holds on the same order still apply.
+4. To check earlier releases, open **Affected reports** under **Holds**. Choose the test
+   and release dates, then **Apply**. Open the recipient list for a version to see the
+   submitter and additional recipients as recorded at release, even after revocation.
+   Check the recorded dispatch separately for mail and fax.
+
+A reviewer can find held orders under **Any reviewer**. Neither acceptance nor return is
+available during a hold. A version that repeats a held result also waits, including an amendment.
+Unrelated results can still appear on a preliminary version with the held order pending.
+Staff can enter corrections and authorized readers can open earlier reports.
+
 ## Release a report
 
 A holder of **Can review and release results** releases an accession's report once at least one

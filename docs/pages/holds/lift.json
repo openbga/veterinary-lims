@@ -1,0 +1,72 @@
+{
+  "id": "holds-lift",
+  "routes": [
+    "holds:lift"
+  ],
+  "title": "Lift hold",
+  "purpose": "End one hold early with a recorded reason.",
+  "summary": "End a hold that is in force or stop a scheduled hold from starting. Check the number and scope before saving.",
+  "tasks": [
+    {
+      "title": "End a hold",
+      "steps": [
+        "Check the hold number, scope, dates and original reason above the form.",
+        "In [[Reason]], explain why the hold can end now.",
+        "Select [[Lift hold]] and check the new entry in [[History]]."
+      ]
+    },
+    {
+      "title": "Leave the hold in place",
+      "steps": [
+        "Select [[Cancel]] to return to the hold without changing it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Other holds on the same orders still apply.",
+    "Lifting a hold does not review any result or release a report.",
+    "Once a hold has ended, its history stays available. Place a new hold from the register if needed."
+  ],
+  "sections": [
+    {
+      "title": "Hold and actions",
+      "items": [
+        {
+          "label": "Hold number and period",
+          "description": "Identify the original hold by number, test code or accession, first and last day, time zone and reason. Check selected orders on the hold page before continuing."
+        },
+        {
+          "label": "Reason",
+          "description": "Required, up to 1,000 characters. Explain this decision without personal details. The original reason stays in the history."
+        },
+        {
+          "label": "Lift hold",
+          "description": "Records who ended this hold, when and why. The change takes effect immediately. If the hold has expired or someone has already lifted it, nothing changes."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without lifting the hold."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Only laboratory supervisors and administrators can use this page."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/form.html",
+    "holds/forms.py",
+    "holds/services.py",
+    "holds/rules.py",
+    "accessions/days.py",
+    "results/reviews.py",
+    "reports/services.py"
+  ]
+}

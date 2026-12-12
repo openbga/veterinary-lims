@@ -60,14 +60,14 @@ Technologist dashboard, which a Pathologist also sees, has a row for each sectio
 orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
-receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
+receipt, holds in force with the number of orders affected, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
 The other roles' dashboards are **Planned** in
 their own roadmap items, and show announcements and recently added organizations until then.
 
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, opens report amendments, manages report recipients and records manual deliveries. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, opens report amendments, manages report recipients, records manual deliveries, places and lifts result holds and traces affected reports |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
@@ -285,6 +285,18 @@ The entrant marks an order complete when every line has a value or "not done". A
 review and release results accepts it or returns it with a reason. Nobody reviews an order in which
 they entered or changed a value; the server refuses it. A reviewed order is locked. Pathology is
 reviewed by the pathologist's sign-out, which asks for the password again.
+
+### Holds on results
+
+Supervisors can withhold results on selected orders of one accession or on a test across
+revisions, including later orders. Both dates count in the laboratory’s time zone. A hold
+prevents accepting or returning a result and releasing a version that includes that reviewed
+result. Entry, corrections and access to earlier versions continue. Each placement and lift
+keeps its own reason, time and author. An external reference can point to a record kept elsewhere.
+
+Supervisors can find earlier versions by test and local release date. Each version shows the
+original submitter, the additional recipients recorded at release and any recorded mail or fax.
+Revocation leaves this history intact. A delivery instruction alone does not establish receipt.
 
 ### Reports and their versions
 

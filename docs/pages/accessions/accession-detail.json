@@ -296,6 +296,10 @@
           "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site. For an add-on after a final report, the panel names the report that the next final report must replace. No preliminary release is available in between."
         },
         {
+          "label": "Release paused",
+          "description": "Reviewers see this warning in place of Release report when the next version would include results on hold, even if copied from an earlier release. Ask a laboratory supervisor about the hold. A held pending order can still appear without values. Earlier reports remain available."
+        },
+        {
           "label": "Open amendment",
           "description": "A supervisor or administrator can correct reported details and select results from the latest release. The reason appears in the amended report. Only one amendment can be open. An outstanding add-on must be reported or cancelled first. Release any open amendment before placing a new add-on."
         },
@@ -364,6 +368,7 @@
     "accessions/add_ons.py",
     "reports/add_ons.py",
     "reports/delivery_views.py",
-    "reports/recipients.py"
+    "reports/recipients.py",
+    "holds/rules.py"
   ]
 }

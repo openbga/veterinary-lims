@@ -1,0 +1,79 @@
+{
+  "id": "holds-recipients",
+  "routes": [
+    "holds:recipients"
+  ],
+  "title": "Report recipients at release",
+  "purpose": "Trace the submitter, additional recipients and any recorded dispatches for one released version.",
+  "summary": "See who was listed to receive this version when it was released. Check for later revocations and recorded dispatches before deciding whom to contact.",
+  "tasks": [
+    {
+      "title": "Confirm the report and submitter",
+      "steps": [
+        "Check the version number, kind and release time.",
+        "Under [[At release]], check [[Submitter]] and [[Site]]. Follow the report number to read the version."
+      ]
+    },
+    {
+      "title": "Check how copies were shared",
+      "steps": [
+        "Under [[Additional recipients]], check each recipient, method and destination.",
+        "Read [[Dispatch]] and look for [[Revoked later]]. Return to [[Affected reports]] to check another version."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "These instructions cannot establish whether anyone received or downloaded a copy.",
+    "A later revocation leaves the original recipient on this version’s list.",
+    "Opening this history does not send a notice or change anyone’s access."
+  ],
+  "sections": [
+    {
+      "title": "At release",
+      "items": [
+        {
+          "label": "Report",
+          "description": "Opens the released version. Check its number and release time when comparing several versions for the same accession."
+        },
+        {
+          "label": "Submitter and Site",
+          "description": "The submitting organization and site as recorded on this version. A dash means no site was recorded."
+        }
+      ]
+    },
+    {
+      "title": "Additional recipients",
+      "items": [
+        {
+          "label": "Recipient",
+          "description": "One row per delivery instruction beyond the submitter, with the recipient recorded for this release. Revoked later means that instruction has since been withdrawn."
+        },
+        {
+          "label": "Method and Destination",
+          "description": "The recorded method and, for physical delivery, the address or fax number. A dash means there is no destination text."
+        },
+        {
+          "label": "Dispatch",
+          "description": "Sent by gives the sender and recorded time. Not recorded means no dispatch was logged. Portal access only identifies the original method and does not confirm present access or a download."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Only laboratory supervisors and administrators can use this page.",
+        "Opening this history records your access. For a version with no additional instructions, the submitter still appears."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/recipients.html",
+    "holds/selectors.py",
+    "reports/models.py",
+    "core/access.py"
+  ]
+}

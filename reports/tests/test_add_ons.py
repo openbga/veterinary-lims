@@ -228,7 +228,7 @@ def test_upgrade_keeps_complete_history_and_reverse_refuses_to_drop_a_request(re
         assert "accessions_addonrequest" not in connection.introspection.table_names()
         # The predecessor's order, report and amendment columns are unchanged.
         with (
-            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "holds"]}),
             before_recipients(),
         ):
             original = request.getfixturevalue("original")

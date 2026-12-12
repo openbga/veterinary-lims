@@ -294,6 +294,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing the holds app restores the exact settings before result holds.
+    holds = b'    "holds",\n'
+    assert contents.count(holds) == 1
+    contents = contents.replace(holds, b"")
+    assert sha256(contents).hexdigest() == (
+        "addbf4a4cf7facf91f3274837f37c0167179d307be7c55f9b034e2c5fd250a8f"
+    )
     # Only the referral app registration changed since the previous fingerprint.
     registration = b'    "referrals",\n'
     assert contents.count(registration) == 1

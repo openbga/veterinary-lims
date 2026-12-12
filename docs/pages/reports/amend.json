@@ -107,7 +107,7 @@
       "items": [
         {
           "label": "Open amendment",
-          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available. Release the results of each outstanding add-on or cancel it first. A Pending entry on a preliminary report still leaves those results outstanding. While the amendment is open, staff cannot place new add-ons."
+          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available. Release the results of each outstanding add-on or cancel it first. A Pending entry on a preliminary report still leaves those results outstanding. While the amendment is open, staff cannot place new add-ons. A hold allows corrections but blocks fresh review and any release showing the held results. Earlier reports stay available."
         },
         {
           "label": "Affected results",
@@ -143,6 +143,7 @@
     "reports/add_ons.py",
     "referrals/evidence.py",
     "reports/content.py",
-    "referrals/services.py"
+    "referrals/services.py",
+    "holds/rules.py"
   ]
 }

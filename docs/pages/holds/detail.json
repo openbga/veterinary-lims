@@ -1,0 +1,91 @@
+{
+  "id": "holds-detail",
+  "routes": [
+    "holds:detail"
+  ],
+  "title": "Hold details",
+  "purpose": "Check the scope, duration and history of one hold.",
+  "summary": "Read the reason for a hold, check the dates and orders it covers and see whether it has ended.",
+  "tasks": [
+    {
+      "title": "Check what is on hold",
+      "steps": [
+        "Read the status and dates above [[Hold details]]. Check the time zone and reason.",
+        "For an accession, check each specimen and test under [[Selected orders]]. For a test, all revisions and later orders are covered."
+      ]
+    },
+    {
+      "title": "Find earlier reports",
+      "steps": [
+        "Select [[Reports for this test]] or [[Reports for this accession]].",
+        "Narrow the list by release date. Open a report to check the exact orders and use [[Recipients]] to trace its intended readers."
+      ]
+    },
+    {
+      "title": "End a hold early",
+      "steps": [
+        "If the hold is scheduled or in force, select [[Lift hold]]. Give a reason and confirm the lift.",
+        "Check [[History]] for both decisions."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An order can be covered by more than one hold. Ending one leaves the others in force.",
+    "An expired hold ends automatically. No one needs to lift it.",
+    "Earlier releases remain available. A hold leaves correction and entry open."
+  ],
+  "sections": [
+    {
+      "title": "Hold details",
+      "items": [
+        {
+          "label": "Status and dates",
+          "description": "Scheduled begins on the first day. In force pauses review and release. Expired has passed its last day. Lifted has been ended early. Both dates count in the displayed time zone."
+        },
+        {
+          "label": "Test or Accession",
+          "description": "Follow the test link to the catalog or the accession number to the accession. The reports link for an accession searches by accession number. Check the selected orders against each report."
+        },
+        {
+          "label": "Selected orders",
+          "description": "The original selection, including any later cancelled orders. Each row shows the test as ordered, the specimen and the current order status. Select the test to open its results."
+        },
+        {
+          "label": "Reason and External reference",
+          "description": "The original reason and optional reference to an external record. A dash means no reference was given."
+        }
+      ]
+    },
+    {
+      "title": "Actions and history",
+      "items": [
+        {
+          "label": "Lift hold",
+          "description": "Stops one scheduled or active hold with a recorded reason. The action is unavailable once the hold has ended."
+        },
+        {
+          "label": "History",
+          "description": "Shows who placed the hold, when and why, then the same details for any early lift. The original selection and dates are kept."
+        }
+      ]
+    },
+    {
+      "title": "Access",
+      "paragraphs": [
+        "Only laboratory supervisors and administrators can use this page.",
+        "Opening this history records your access."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/detail.html",
+    "holds/rules.py",
+    "holds/selectors.py",
+    "holds/templates/holds/_state.html",
+    "core/access.py"
+  ]
+}

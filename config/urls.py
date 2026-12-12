@@ -161,4 +161,5 @@ urlpatterns = [
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),
     path("referrals/", include("referrals.urls")),
+    path("holds/", include("holds.urls")),
 ]

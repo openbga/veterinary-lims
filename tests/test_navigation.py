@@ -242,7 +242,7 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size", "report-deliveries"},
+    "supervisor": COMMON_MENU | {"label-size", "report-deliveries", "holds"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU | {"report-deliveries"},

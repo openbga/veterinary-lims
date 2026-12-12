@@ -53,7 +53,7 @@ from .intervals import age_on
 from .models import Flag
 from .permissions import ENTRY_ROLES, can_review, require_entrant
 from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
-from .reviews import refusal_of
+from .reviews import ALREADY_REVIEWED, AUTHOR, ON_HOLD, on_hold, refusal_of
 from .selectors import (
     ResultLine,
     comment_of,
@@ -257,14 +257,22 @@ def order_page(request, pk):
         latest = latest_review(order)
         correction = corrections.correction_of(order)
         reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
+        refusal = (
+            refusal_of(order, reviewer_id=reader.pk, authors=value_authors(order))
+            if reviewer
+            else None
+        )
         context = {
             "source": source,
             "latest_review": latest,
             "returned": latest is not None
             and not latest.is_accepted
             and order.status != OrderStatus.CANCELLED,
-            "can_review": reviewer
-            and refusal_of(order, reviewer_id=reader.pk, authors=value_authors(order)) is None,
+            "can_review": reviewer and refusal is None,
+            # Reviewers can also see a hold on their own entries and on accepted
+            # results. Neither has a review action, even without a hold.
+            "on_hold": refusal == ON_HOLD
+            or (refusal in (AUTHOR, ALREADY_REVIEWED) and on_hold([order.pk])),
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,

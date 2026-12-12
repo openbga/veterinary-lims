@@ -125,6 +125,10 @@
         {
           "label": "Session ended",
           "description": "When a session limit ends while you work, what you typed is kept and given back after you sign in. The save is checked against the page as it stood when you typed."
+        },
+        {
+          "label": "Results on hold",
+          "description": "You cannot accept or return results during a hold, including a fresh review after correction. Ask a laboratory supervisor to check the hold. Nothing is saved if the hold starts while this page is open."
         }
       ]
     },
@@ -147,6 +151,7 @@
     "results/templates/results/_correction.html",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
-    "results/services.py"
+    "results/services.py",
+    "holds/rules.py"
   ]
 }

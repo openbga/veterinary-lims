@@ -108,6 +108,13 @@ STAFF = [
     "/results/orders/{order}/complete/",
     "/results/returned/",
     "/reports/versions/{report_version}/",
+    "/holds/",
+    "/holds/new/test/",
+    "/holds/new/orders/",
+    "/holds/{hold}/",
+    "/holds/{hold}/lift/",
+    "/holds/affected/",
+    "/holds/affected/{report_version}/",
     "/reports/deliveries/",
     "/reports/accessions/{accession}/recipients/",
     "/reports/accessions/{accession}/recipients/add/",
@@ -267,8 +274,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from holds.tests.examples import example_hold
     from reports.models import ReportVersion
 
+    hold = example_hold()
     report_version = ReportVersion.objects.order_by("pk").first().pk
     unreleased = Accession.objects.get(client_reference="CAH-8821").pk
     portal_accession = Accession.objects.get(client_reference="CAH-8904").pk
@@ -326,6 +335,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 ext_system=ext_system,
                 ext_retired=ext_retired,
                 report_version=report_version,
+                hold=hold.pk,
             )
         )
         check(page, url, problems)
@@ -377,6 +387,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/holds/",
+    "/holds/affected/",
     "/reports/deliveries/",
     "/referrals/",
     "/referrals/laboratories/",
@@ -467,10 +479,12 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     """Owner requirement: on a phone the rows come first. The toolbar and the sort row collapse
     behind one "Filter and sort" button that opens a bottom sheet holding the whole toolbar and
     the sort links."""
+    from holds.tests.examples import example_hold
     from reports.tests.delivery_examples import pending_delivery
 
     post_announcement()
     pending_delivery()
+    example_hold()
     page.set_viewport_size(phone)
     signed_in = None
     problems = []

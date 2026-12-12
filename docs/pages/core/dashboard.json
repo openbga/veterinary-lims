@@ -195,7 +195,7 @@
       "items": [
         {
           "label": "Waiting for your review",
-          "description": "Needs you now, on every dashboard of a person who holds the capability Can review and release results, whatever the role. Status Waiting for review. Complete orders whose values you neither entered nor changed, with the oldest time one was marked complete. Opens Review results."
+          "description": "Needs you now, on every dashboard of a person who holds the capability Can review and release results, whatever the role. Status Waiting for review. Complete orders with no hold whose values you neither entered nor changed, with the oldest time one was marked complete. Opens Review results."
         },
         {
           "label": "STAT",
@@ -228,6 +228,10 @@
         {
           "label": "Deviations without client consultation",
           "description": "Under At risk, as on the Client services dashboard."
+        },
+        {
+          "label": "Holds in force",
+          "description": "Under At risk, holds covering today in the laboratory’s time zone that have not been lifted. Orders on hold counts each order once across overlapping holds. Cancelled orders and cancelled accessions do not count. Either number opens the Hold register filtered to In force."
         },
         {
           "label": "Receipt outcomes",
@@ -360,6 +364,8 @@
     "accessions/dashboard/outcomes.py",
     "accessions/templates/accessions/_receipt_outcomes.html",
     "reports/selectors.py",
+    "holds/dashboard.py",
+    "holds/selectors.py",
     "referrals/dashboard.py",
     "referrals/selectors.py",
     "reports/deliveries.py"

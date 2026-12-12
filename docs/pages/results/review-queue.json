@@ -44,7 +44,7 @@
         },
         {
           "label": "Waiting for",
-          "description": "Your review, the default, lists only the orders whose values you did not enter or change, which you may review. Any reviewer lists every complete order."
+          "description": "Your review, the default, lists only the orders whose values you did not enter or change, which you may review. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end."
         },
         {
           "label": "Priority",
@@ -104,6 +104,7 @@
     "results/forms.py",
     "results/permissions.py",
     "results/templates/results/review_queue.html",
-    "results/urls.py"
+    "results/urls.py",
+    "holds/rules.py"
   ]
 }

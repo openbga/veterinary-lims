@@ -5,7 +5,7 @@ by which version, a link to read it and one to download its PDF, each named with
 so that no name repeats; and for a holder of Can review and release results, while the accession
 is not cancelled (after a final version, once a test ordered since is reviewed), a link to release
 the next version. Context (reports.panels.accession_panel, in
-the page's reading): report_versions, report_release_url.
+the page's reading): report_versions, report_release_url, report_on_hold.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
   {% fill actions %}{% if manage_recipients %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:recipients' accession.pk %}">Report recipients</a>{% endif %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% elif amendment_blocked %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled aria-describedby="amendment-blocked">Open amendment</button>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
@@ -27,8 +27,12 @@ the page's reading): report_versions, report_release_url.
     {% endif %}
   {% endnotice %}
   {% endif %}
-  <p class="vr-muted small">A report is released in numbered versions by a holder of Can review and release results: preliminary while a test is not reviewed or a specimen not decided, final once every test is reviewed or cancelled and every specimen accepted or rejected. A released version never changes.</p>
-  {% list_results items=report_versions empty_title="No report released yet" empty_body="Once a test of this accession is reviewed, a preliminary report can be released; the final report once every test is reviewed or cancelled." action_url=report_release_url action_label="Release report" %}
+  {% if report_on_hold %}
+    {% notice tone="warning" label="Release paused" %}The next report would include results on hold. Ask a laboratory supervisor about the hold.{% endnotice %}
+  {% else %}
+    <p class="vr-muted small">A report is released in numbered versions by a holder of Can review and release results: preliminary while a test is not reviewed or a specimen not decided, final once every test is reviewed or cancelled and every specimen accepted or rejected. A released version never changes.</p>
+  {% endif %}
+  {% list_results items=report_versions empty_title="No report released yet" empty_body="Released versions will appear here with their PDFs." action_url=report_release_url action_label="Release report" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="reports-heading">
       <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Released by</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
       <tbody>

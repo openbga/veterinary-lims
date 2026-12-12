@@ -39,6 +39,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Hold results and find affected reports (2026-12-12, Holds)
+
+  Supervisors can pause review and release for selected orders or a test and trace recipients of earlier report versions.
+
+  <details><summary>Technical notes</summary>
+
+  Apply holds.0001_result_holds before starting the updated application. It installs review and release checks and preserves earlier reports. The migration cannot be reversed once hold history exists.
+
+  </details>
+
 - **Added:** Record add-on tests after receipt (2026-12-12, Accessions)
 
   Staff can record who requested extra tests and confirm enough specimen remains. After final release, add-ons require a new final report.

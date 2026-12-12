@@ -1,0 +1,91 @@
+{
+  "id": "holds-place-orders",
+  "routes": [
+    "holds:place-orders"
+  ],
+  "title": "New order hold",
+  "purpose": "Pause review and release for selected orders of one accession.",
+  "summary": "Select only the orders that need to wait. Other orders, including later additions, stay outside this hold.",
+  "tasks": [
+    {
+      "title": "Hold one or more orders",
+      "steps": [
+        "In [[Orders]], search by accession number, specimen code or test. Check the specimen and test for each selection.",
+        "Set [[First day]] and [[Last day]]. Give a [[Reason]] and enter an [[External reference]] if needed.",
+        "Select [[Create hold]]. Check the selected orders on the hold page."
+      ]
+    },
+    {
+      "title": "Resolve a problem with the selection",
+      "steps": [
+        "Remove any cancelled orders or orders from a different accession. Check the remaining selections before saving.",
+        "Use a separate hold for each accession. To cover a whole test instead, select [[Cancel]] and choose [[New test hold]] from the register."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Both dates count. A hold taking effect today starts as soon as you save it.",
+    "Results can still be corrected. Review and release still require a separate permission and an independent reviewer.",
+    "Earlier reports remain available to authorized readers. Open [[Affected reports]] from the register to check earlier copies."
+  ],
+  "sections": [
+    {
+      "title": "Hold details",
+      "items": [
+        {
+          "label": "Orders",
+          "description": "Required. Select at least one order from one accession. The choices exclude cancelled orders and cancelled accessions. Results that already appear on a report can still be held against another release."
+        },
+        {
+          "label": "First day",
+          "description": "Required. Today in the laboratory’s time zone by default. A past date does not undo earlier decisions or releases."
+        },
+        {
+          "label": "Last day",
+          "description": "Required. Choose today or later, on or after the first day. For a one-day hold, enter the same date twice. The hold expires at the next midnight after this day in the recorded time zone."
+        },
+        {
+          "label": "Reason",
+          "description": "Required, up to 1,000 characters. Explain why review and release must pause. The reason stays in the supervisor’s hold history. Leave out personal details."
+        },
+        {
+          "label": "External reference",
+          "description": "Optional, up to 160 characters. Enter the identifier of a record kept elsewhere. This saves the identifier only."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Create hold",
+          "description": "Checks the dates and selection again and saves the hold with your name and the time. The hold cannot be edited. To correct it, lift it with a reason and make a new one."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without creating a hold."
+        }
+      ]
+    },
+    {
+      "title": "Access and effect",
+      "paragraphs": [
+        "Only laboratory supervisors and administrators can use this page.",
+        "The selection is checked again when saved. A report including a held result must wait, even if an earlier report already showed that result."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/form.html",
+    "holds/forms.py",
+    "holds/services.py",
+    "holds/rules.py",
+    "accessions/days.py",
+    "results/reviews.py",
+    "reports/services.py"
+  ]
+}

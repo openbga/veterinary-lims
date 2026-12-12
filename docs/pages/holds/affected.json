@@ -1,0 +1,93 @@
+{
+  "id": "holds-affected",
+  "routes": [
+    "holds:affected"
+  ],
+  "title": "Affected reports",
+  "purpose": "Trace released report versions by test and release date.",
+  "summary": "Find each released version that included a reviewed result, even if a later report replaced it. Check the original submitter and any additional recipients.",
+  "tasks": [
+    {
+      "title": "Find releases for a test",
+      "steps": [
+        "Choose [[Test]] by code or name. On a phone, open [[Filter and sort]] first.",
+        "Set [[Released from]] and [[Released to]] and select [[Apply]]. Use the same day in both fields to check one day.",
+        "Select the report number to confirm the orders and results on that version."
+      ]
+    },
+    {
+      "title": "Check a recipient list",
+      "steps": [
+        "Find the version by report number or submitter.",
+        "Select [[Recipients]] on that row. Check who was listed at release and whether anyone recorded a dispatch."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The dates are release dates in the laboratory’s time zone. Both days count.",
+    "Each version appears once. A test listed only as pending does not match that test filter.",
+    "An active hold is not required for this search. Opening a version leaves access and delivery instructions unchanged."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter up to 200 characters from a report number or the submitter’s name at release. An accession number finds its report numbers too."
+        },
+        {
+          "label": "Test",
+          "description": "Choose a test across all revisions, including retired tests. With no test selected, the list includes every version with a reviewed result."
+        },
+        {
+          "label": "Released from and Released to",
+          "description": "Optional inclusive limits on the date this particular version was released. Either limit can stand alone. The end must be on or after the start."
+        }
+      ]
+    },
+    {
+      "title": "Reading a version",
+      "items": [
+        {
+          "label": "Report, Kind and Released",
+          "description": "The number links to the original version. Check whether it was preliminary, final or amended and when it was released. The newest release comes first by default."
+        },
+        {
+          "label": "Submitter",
+          "description": "The organization and any site recorded in this version. Later directory changes do not replace them here."
+        },
+        {
+          "label": "Additional recipients",
+          "description": "Counts recorded delivery instructions beyond the submitter, including any later revoked. This count does not show who actually received a copy."
+        },
+        {
+          "label": "Recipients",
+          "description": "Opens the instructions for this version, with any recorded dispatches. Select Hold register to return to the holds list."
+        }
+      ]
+    },
+    {
+      "title": "Using the list",
+      "paragraphs": [
+        "Select Apply to combine the filters. Remove a filter or use Clear all to start over. An invalid filter hides all rows until you correct it. On a phone, open Filter and sort first.",
+        "Use a linked column heading to change the order. Your saved sort takes precedence over the default. Columns controls what you see. The footer shows the total and page controls. Choose 25, 50 or 100 rows per page.",
+        "Only laboratory supervisors and administrators can use this page."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/affected.html",
+    "holds/forms.py",
+    "holds/selectors.py",
+    "core/lists.py",
+    "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "reports/models.py",
+    "accessions/days.py"
+  ]
+}

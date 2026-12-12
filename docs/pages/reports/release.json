@@ -81,7 +81,7 @@
         },
         {
           "label": "This report cannot be released now",
-          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release."
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release. Results on hold block every version that would report them as reviewed, even if a previous version already reported them. Pending orders do not print results. Ask a laboratory supervisor to check a hold."
         },
         {
           "label": "Performed by",
@@ -145,6 +145,7 @@
     "referrals/evidence.py",
     "referrals/services.py",
     "reports/recipients.py",
-    "reports/delivery_models.py"
+    "reports/delivery_models.py",
+    "holds/rules.py"
   ]
 }

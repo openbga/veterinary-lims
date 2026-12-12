@@ -58,6 +58,7 @@ _READ = frozenset(
         reviews.ALREADY_REVIEWED,
         reviews.NOT_COMPLETE,
         reviews.AUTHOR,
+        reviews.ON_HOLD,
         reviews.ORDER_CHANGED,
         reviews.ACCESSION_CHANGED,
         reviews.SPECIMEN_CHANGED,
@@ -236,7 +237,7 @@ def _search(queryset, cleaned):
 
 def _queue_refine(queryset, cleaned):
     if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
-        queryset = queryset.filter(authored=False)
+        queryset = queryset.filter(authored=False, on_hold=False)
     return _search(queryset, cleaned)
 
 

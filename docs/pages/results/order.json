@@ -127,12 +127,20 @@
           "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
         },
         {
+          "label": "Release paused",
+          "description": "Reviewers see this warning alongside Reviewed while a hold prevents release of reports containing these results. The review stands. Ask a laboratory supervisor about the hold. Earlier reports remain available."
+        },
+        {
           "label": "Returned",
           "description": "Shown on an order a reviewer returned and that is in progress: who returned it, when and the reason. Change what is needed, with a reason, and mark the order complete again."
         },
         {
           "label": "Complete",
           "description": "Shown on a complete order: it waits for review. A change before review needs a reason and keeps the earlier value."
+        },
+        {
+          "label": "On hold",
+          "description": "Reviewers see this warning when a hold pauses review of a complete order. Ask a laboratory supervisor about the hold. It also prevents release of reports containing these results. Earlier copies remain available."
         },
         {
           "label": "Referral laboratory",
@@ -157,7 +165,7 @@
         },
         {
           "label": "Review results",
-          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order."
+          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order. A hold also hides this action. Entry and corrections remain available under the usual rules."
         }
       ]
     },
@@ -190,6 +198,7 @@
     "results/templates/results/_correction.html",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
-    "results/services.py"
+    "results/services.py",
+    "holds/rules.py"
   ]
 }
