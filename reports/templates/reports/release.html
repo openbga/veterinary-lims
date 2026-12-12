@@ -24,7 +24,7 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
 {% form_page form=form cancel_url=cancel_url submit_label="Release report" no_required_note=True %}
   <fieldset class="vr-form-section">
     <legend>Release {{ kind_title|lower }} <span class="vr-id">{{ code }}</span></legend>
-    <p>{% if is_final %}Every test is reviewed or cancelled, every specimen has a decision and no identification is pending. This is the final report.{% else %}A test, specimen decision or identification is still pending. This preliminary report shows what is pending.{% endif %} {{ replaces_text }}</p>
+    <p>{% if is_final %}Every test is reviewed or cancelled, every specimen has a decision and no identification is pending. This is the final report.{% else %}{{ report.pending_summary }} This is a preliminary report.{% endif %} {{ replaces_text }}</p>
     <p class="vr-muted mb-0">The version keeps exactly what is shown below and the PDF made from it, with its checksum. It never changes. Released by you, now.</p>
   </fieldset>
   {{ form.shown }}

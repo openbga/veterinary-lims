@@ -40,6 +40,11 @@ use JSON integers. Result fields are text so a qualifier, trailing zeros, a choi
 label, a multiline observation or a **Not done** explanation retains its exact wording.
 The data contains report identifiers as printed.
 
+For a reviewed culture finding, `value` holds **Growth** or **No growth**. On a Growth
+line, `note` keeps the numbered references, amounts and supplied identifications as printed.
+A missing identification appears as **Identification pending**. The CSV keeps this wording
+in the same result line's `note` column. This applies to both JSON versions.
+
 ## Results CSV
 
 The attachment has media type `text/csv; charset=utf-8`. It starts with a UTF-8 byte order

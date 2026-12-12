@@ -5,7 +5,7 @@
   ],
   "title": "Order results",
   "purpose": "Read an order's values, flags, reference intervals and titre interpretations, its comment and the history of every value.",
-  "summary": "Read saved results, numeric flags and intervals, titre interpretations and calculations. The history keeps the inputs used each time, the reasons for changes and the reviews.",
+  "summary": "Check saved values, flags, interpretations, calculations and supplied findings. History keeps earlier wording, the reasons for changes and the reviews.",
   "tasks": [
     {
       "title": "Enter or change results",
@@ -92,6 +92,10 @@
         {
           "label": "Critical low, Critical high",
           "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Supplied finding",
+          "description": "Growth lists each numbered reference, amount and identification as saved. Identification pending keeps the report preliminary. No growth has no references. History keeps earlier entries with the time, author and reason for each change."
         }
       ]
     },
@@ -200,6 +204,10 @@
     "results/call_selectors.py",
     "results/calls.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

@@ -347,12 +347,13 @@ def test_the_service_commits_under_the_rule_and_a_stray_revision_beside_it_is_re
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_and_applies_them_again(restore):
-    assert applied()[-5:] == [
+    assert applied()[-6:] == [
         "0007_panels",
         "0008_panel_rules",
         "0009_titre_settings",
         "0010_calculation_settings",
         "0011_critical_limits",
+        "0012_culture_lists",
     ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
@@ -370,12 +371,13 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
     assert "catalog_test" in connection.introspection.table_names()  # nothing earlier went
 
     migrate()
-    assert applied()[-5:] == [
+    assert applied()[-6:] == [
         "0007_panels",
         "0008_panel_rules",
         "0009_titre_settings",
         "0010_calculation_settings",
         "0011_critical_limits",
+        "0012_culture_lists",
     ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()

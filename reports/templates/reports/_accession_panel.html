@@ -21,8 +21,8 @@ the page's reading): report_versions, report_release_url.
     {% endif %}
   {% endnotice %}
   {% endif %}
-  <p class="vr-muted small">A report is released in numbered versions by a holder of Can review and release results: preliminary while a test is not reviewed or a specimen not decided, final once every test is reviewed or cancelled and every specimen accepted or rejected. A released version never changes.</p>
-  {% list_results items=report_versions empty_title="No report released yet" empty_body="Once a test of this accession is reviewed, a preliminary report can be released; the final report once every test is reviewed or cancelled." action_url=report_release_url action_label="Release report" %}
+  <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A test, specimen decision or identification still pending keeps the report preliminary. Each released version stays as it was.</p>
+  {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification." action_url=report_release_url action_label="Release report" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="reports-heading">
       <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Released by</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
       <tbody>

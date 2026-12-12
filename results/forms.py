@@ -258,7 +258,7 @@ class EntryForm(StyledForm, forms.Form):
             rows.append(row)
         return rows
 
-    def _references(self, component, data):
+    def references_for(self, component, data):
         if component.kind != ResultKind.CULTURE:
             return ()
         rows = []
@@ -311,7 +311,7 @@ class EntryForm(StyledForm, forms.Form):
             lines[component.component_id] = Line(
                 value=value,
                 not_done=self.cleaned_data.get(f"{name}-not-done") or "",
-                findings=self._references(component, self.cleaned_data),
+                findings=self.references_for(component, self.cleaned_data),
             )
         return lines
 
@@ -332,7 +332,7 @@ class EntryForm(StyledForm, forms.Form):
             lines[component.component_id] = Line(
                 value=value,
                 not_done=data.get(f"{name}-not-done") or "",
-                findings=self._references(component, data),
+                findings=self.references_for(component, data),
             )
         return {
             "expected_revision": whole_number(data.get("expected_revision") or ""),

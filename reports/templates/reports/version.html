@@ -25,6 +25,7 @@ version, accession, release (with `released`), kind_title, replaces_text, replac
 {% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="version-release-heading">
   <h2 class="h6" id="version-release-heading">{{ kind_title }} <span class="vr-id">{{ version.code }}</span></h2>
+  {% if not version.is_final and report.pending_summary %}<p>{{ report.pending_summary }}</p>{% endif %}
   <p>{{ replaces_text }}</p>
   <dl class="vr-facts mb-0">
     {% fact label="Report number" %}<span class="vr-id">{{ version.code }}</span>{% endfact %}

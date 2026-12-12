@@ -1,0 +1,88 @@
+"""Install the findings extension on the immediate predecessor, including a released result."""
+
+import pytest
+from django.db import IntegrityError, connection
+from django.db.migrations.executor import MigrationExecutor
+
+from accessions.order_models import OrderedTest
+from accessions.tests.test_order_upgrade import migrate
+from catalog.models import Component, TestRevision
+from catalog.tests.titre_migrations import before_titre_settings
+from core.models import AuditEvent
+from reports.models import ReportedOrder, ReportVersion
+from reports.tests.conftest import release
+from reports.tests.test_upgrade import rows
+from results.findings import Reference
+from results.models import Result, ResultRevision, Review
+from results.tests.conftest import FULL_PANEL, complete, enter, review
+from results.tests.test_derived_specimens import derive  # noqa: F401
+from results.tests.test_findings import example, save  # noqa: F401
+from results.tests.titre_migrations import before_titre_results
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+BEFORE = ("catalog", "0011_critical_limits")
+AFTER = [
+    ("catalog", "0012_culture_lists"),
+    ("results", "0008_culture_findings"),
+    ("reports", "0006_culture_findings"),
+]
+
+
+def test_exact_prior_columns_and_released_bytes_survive(order, tech, releaser, value, accession):
+    try:
+        migrate([BEFORE])
+        executor = MigrationExecutor(connection)
+        leaves = executor.loader.graph.leaf_nodes()
+        assert [
+            (step.app_label, step.name, backwards)
+            for step, backwards in executor.migration_plan(leaves)
+        ] == [(*step, False) for step in AFTER]
+        old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
+        historical = [
+            old.get_model(model._meta.label)
+            for model in (
+                Component,
+                TestRevision,
+                OrderedTest,
+                Result,
+                ResultRevision,
+                Review,
+                ReportVersion,
+                ReportedOrder,
+                AuditEvent,
+            )
+        ]
+        with before_titre_settings(), before_titre_results():
+            enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
+            complete(tech, order)
+            review(releaser, order)
+            release(releaser, accession)
+        original = rows(*historical)
+        assert all(original.values())
+    finally:
+        migrate()
+    assert rows(*historical) == original
+    assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
+    for model in (Result, ResultRevision):
+        assert not model.objects.filter(findings__isnull=False).exists()
+    assert ReportVersion.objects.get().is_final
+
+
+@pytest.mark.parametrize("has_entry", [False, True])
+def test_downgrading_cannot_remove_references_or_catalog_history(
+    example,  # noqa: F811
+    tech,
+    has_entry,
+):
+    x = example
+    if has_entry:
+        save(tech, x, Reference(x.first.pk, x.amount.pk))
+    original = rows(Component, TestRevision, Result, ResultRevision, AuditEvent)
+    try:
+        expected = "reports.0006_culture_findings" if has_entry else "catalog.0012_culture_lists"
+        with pytest.raises(IntegrityError, match=expected):
+            migrate([BEFORE])
+    finally:
+        migrate()
+    assert rows(Component, TestRevision, Result, ResultRevision, AuditEvent) == original

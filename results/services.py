@@ -143,7 +143,7 @@ def _shape(template):
 # after a refusal leaves these out of it and says them from its own reading (results.views).
 _READ = frozenset(
     {ORDER_CHANGED, CANCELLED_ACCESSION, CANCELLED_ORDER, REVIEWED, CHOICE_NOT_OFFERED}
-    | {COMMENT_CHANGED}
+    | {COMMENT_CHANGED, findings.NOT_OFFERED, findings.CHANGED}
 )
 _READ_SHAPES = tuple(_shape(template) for template in (UNIT_CHANGED, CHOICE_CHANGED, NOT_TESTABLE))
 
@@ -714,7 +714,13 @@ def _compare_claims(
         elif claimed != value.revision:
             _add(errors, key, CHOICE_CHANGED.format(label=value.label))
     if by_line:
-        findings.check_choices(given_lines, by_line, choices, saved, shown, errors)
+        for line in given_lines:
+            pk = line.component_id
+            if pk in by_line:
+                for name, error in findings.choice_errors(
+                    line, by_line[pk], choices, saved.get(pk), shown
+                ):
+                    _add(errors, name, error)
     return units, choices
 
 
@@ -740,7 +746,7 @@ def compare_claims(*, actor, order_id, expected_revision, lines, shown):
         affected = calculations.descendants(
             components, (pk for pk, line in given.items() if _typed(line))
         )
-        _, by_line = findings.held_references(order, given_lines, given, errors)
+        _, by_line = findings.held_references(order, given_lines, given, errors, claims_only=True)
         _compare_claims(
             given_lines, given, saved, shown, errors, calculated=affected, by_line=by_line
         )

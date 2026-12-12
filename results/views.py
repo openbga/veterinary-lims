@@ -425,6 +425,12 @@ def _read_now(form, order, reading):
                     _add_once(form, None, f"{component.code}. {message}")
                 else:
                     _add_once(form, name, message)
+        if component.kind == ResultKind.CULTURE:
+            items = form.references_for(component, form.data)
+            for key, error in findings.choice_errors(
+                component, items, reading["values"], line.result, claim
+            ):
+                _add_once(form, key, error)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))

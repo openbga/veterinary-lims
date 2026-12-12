@@ -609,16 +609,27 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-shared-fixture-4821")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     call_command("seed_demo", verbosity=0)
-    assert Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == len(DEMO_TESTS)
+    assert Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == len(
+        DEMO_TESTS
+    )
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
     assert Test.objects.get(code="DEMO-TITRE").components.get().titre["is_demo"]
     assert (
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
         == "ratio"
     )
-    assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS)
+    assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS) + 2
     assert set(Test.objects.filter(is_active=False).values_list("code", flat=True)) == {"FEC-SMEAR"}
     kinds = set(Component.objects.values_list("kind", flat=True))
-    assert kinds == {ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT, ResultKind.TITRE}
+    assert kinds == {
+        ResultKind.NUMERIC,
+        ResultKind.CHOICE,
+        ResultKind.TEXT,
+        ResultKind.TITRE,
+        ResultKind.CULTURE,
+    }
     heartworm = Test.objects.get(code="HW-AG")
     assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]
     assert not Test.objects.get(code="UA").species.exists()  # every species

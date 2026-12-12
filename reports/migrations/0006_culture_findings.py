@@ -35,16 +35,25 @@ CURRENT = PREVIOUS.replace(DECIDED, COMPLETE).replace(
 )
 
 CREATE = """
+-- Compare the references and supplied terms without their catalog revision
+-- counters. Both original and current records keep those counters in full.
+CREATE FUNCTION reports_finding_values(entries jsonb) RETURNS jsonb AS $$
+    SELECT jsonb_agg(item #- '{amount,revision}' #- '{identification,revision}' ORDER BY position)
+    FROM jsonb_array_elements(entries) WITH ORDINALITY AS items(item, position)
+$$ LANGUAGE sql IMMUTABLE STRICT;
+
 ALTER FUNCTION reports_needs_correction(bigint) RENAME TO reports_needs_correction_before_findings;
 CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
     SELECT COALESCE(bool_and(NOT (
         r.revision > v.number AND (
             t.rejudged OR
             (r.qualifier, r.value_decimal, r.titre_reciprocal, r.choice_id, r.not_done_reason,
-                CASE WHEN r.kind IN ('text', 'culture') THEN r.value_text END, r.findings)
+                CASE WHEN r.kind IN ('text', 'culture') THEN r.value_text END,
+                reports_finding_values(r.findings))
             IS DISTINCT FROM
             (v.qualifier, v.value_decimal, v.titre_reciprocal, v.choice_id, v.not_done_reason,
-                CASE WHEN v.kind IN ('text', 'culture') THEN v.value_text END, v.findings)
+                CASE WHEN v.kind IN ('text', 'culture') THEN v.value_text END,
+                reports_finding_values(v.findings))
         )
     )), false)
     FROM reports_amendmenttarget t
@@ -58,6 +67,7 @@ $$ LANGUAGE sql STABLE;
 
 DROP = """
 DROP FUNCTION reports_needs_correction(bigint);
+DROP FUNCTION reports_finding_values(jsonb);
 ALTER FUNCTION reports_needs_correction_before_findings(bigint) RENAME TO reports_needs_correction;
 """
 

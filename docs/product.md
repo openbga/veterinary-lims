@@ -221,7 +221,7 @@ released version remains current.
 | Received | The accession is open; specimens are being decided and tests ordered |
 | In progress | At least one test has results |
 | Preliminary | A report version is released and no final one covers the accession: the latest is preliminary, or a test was ordered after the final version and no version reports it yet |
-| Final | The latest version is final (every order reviewed or cancelled, every specimen decided) and no test has been ordered since, or only ones cancelled since |
+| Final | The latest version is final (every order reviewed or cancelled, every specimen decided and no identification pending) and no test has been ordered since, or only ones cancelled since |
 | Amended | The current version is an amendment and all work is reported. An amendment with pending work stays Preliminary |
 | Cancelled | Cancelled with a reason before any version was released |
 
@@ -255,7 +255,7 @@ section has a worklist of its open orders.
 | Text | Free text | same |
 | Titre | Reported dilution with any `<` or `>`, exact reciprocal, species and interpretation from the ordered cutoffs | Titre results ([built](roadmap.md#built)) |
 | Calculated | Sum, difference, product or ratio of two numbers on the same order, with the formula, input revisions and rounding rule | Calculated results ([built](roadmap.md#built)) |
-| Culture | Growth or no growth, isolates with amount of growth and identification | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
+| Culture | A supplied finding of Growth or No growth. Each listed reference keeps its number, reported amount and identification or pending label. | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Narrative | Gross and microscopic description, diagnoses, comment, signed out by a pathologist | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Image | Captioned images, chosen ones printed in the report | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
@@ -282,9 +282,10 @@ reviewed by the pathologist's sign-out, which asks for the password again.
 
 ### Reports and their versions
 
-A report version is released by a holder of Can review and release results. It is preliminary while
-some orders are not reviewed, and lists them as pending. It is final when every order is reviewed or
-cancelled and every specimen decided, and it names the preliminary versions it replaces. A version
+A report version is released by a holder of Can review and release results. A test, specimen
+decision or identification still pending keeps it preliminary. Unreviewed tests appear without
+values. A reviewed finding can show the supplied amount and **Identification pending**.
+The final report names the preliminary versions it replaces. A version
 is a frozen copy of what it reports, a PDF made from that copy and the PDF's checksum, and it never
 changes. The PDF identifies the laboratory, carries the report number on every page and marks the
 end of the report. Tests added after a final version reopen the accession; the next final version
@@ -418,7 +419,7 @@ Each requirement below is built by exactly one roadmap item.
 | 19 | Titre results | Titre results ([built](roadmap.md#built)) |
 | 20 | Calculated results with formula and inputs shown | Calculated results ([built](roadmap.md#built)) |
 | 21 | Critical results and a call log | Critical results and the call log ([built](roadmap.md#built)) |
-| 22 | Cultures with isolates and identifications | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
+| 22 | Supplied culture findings and identification history | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | 24 | Narrative pathology with pathologist sign-out | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | 25 | Images on results and in reports | [Images on results and reports](roadmap.md#images-on-results-and-reports) |

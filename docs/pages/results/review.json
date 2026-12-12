@@ -76,6 +76,10 @@
         {
           "label": "Critical low, Critical high",
           "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Identification pending",
+          "description": "Check each number, amount and supplied identification against the record. Accepting a finding with a pending identification allows a preliminary report. A later identification on a released result needs an amendment and independent review again."
         }
       ]
     },
@@ -153,6 +157,10 @@
     "results/tests/test_calculations.py",
     "results/intervals.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

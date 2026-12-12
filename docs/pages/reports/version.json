@@ -76,6 +76,10 @@
           "description": "The frozen copy the version keeps, as the PDF prints it."
         },
         {
+          "label": "Identification pending",
+          "description": "A reviewed finding included a numbered reference and amount without an identification. The version remains preliminary. The PDF and the note on the JSON and CSV result line keep the wording released at the time. A later amendment leaves this version intact."
+        },
+        {
           "label": "Versions of this report",
           "description": "Every version of the accession's report, the current one first."
         }
@@ -113,6 +117,7 @@
     "reports/templates/reports/_content.html",
     "reports/downloads.py",
     "reports/report_data.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

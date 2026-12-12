@@ -58,6 +58,7 @@ from .display import (
     made_from,
     moment,
     panel_of,
+    pending_summary,
     received_deviation,
     replaces_text,
     tests_in,
@@ -223,16 +224,8 @@ def _story(content, release, styles, width):
     )
     pending = tests_in(content, "pending")
     reviewed = tests_in(content, "reviewed")
-    if release["kind"] == Kind.PRELIMINARY:
-        story.append(
-            Paragraph(
-                markup(
-                    "Preliminary: some of the tests ordered are not reviewed yet, or a specimen "
-                    "is not decided yet. A later version reports them."
-                ),
-                styles["body"],
-            )
-        )
+    if release["kind"] == Kind.PRELIMINARY and (summary := pending_summary(content)):
+        story.append(Paragraph(markup(summary), styles["body"]))
     story.append(Spacer(0, 4))
     story.append(
         _facts(
@@ -378,23 +371,16 @@ def _story(content, release, styles, width):
         for test in specimen["tests"]:
             story.extend(_test(test, styles, width))
 
-    if release["kind"] == Kind.PRELIMINARY:
+    if release["kind"] == Kind.PRELIMINARY and pending:
         story.append(Paragraph("Tests pending", styles["h2"]))
-        if pending:
-            story.append(
-                _table(
-                    [("Specimen", "Test")]
-                    + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
-                    [width * 0.25, width * 0.75],
-                    styles,
-                )
+        story.append(
+            _table(
+                [("Specimen", "Test")]
+                + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
+                [width * 0.25, width * 0.75],
+                styles,
             )
-        else:
-            story.append(
-                Paragraph(
-                    markup("No test is pending; a specimen is not decided yet."), styles["body"]
-                )
-            )
+        )
     story.append(Spacer(0, 6))
     story.append(
         Paragraph(

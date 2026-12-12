@@ -30,11 +30,32 @@ JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
 INPUTS = ("reports", "0005_amendment_inputs")
+REPORT_FINDINGS = ("reports", "0006_culture_findings")
 TITRES = ("catalog", "0009_titre_settings")
 FORMULAS = ("catalog", "0010_calculation_settings")
+LIMITS = ("catalog", "0011_critical_limits")
+LISTS = ("catalog", "0012_culture_lists")
 ENDPOINTS = ("results", "0005_titre_results")
 CALCULATIONS = ("results", "0006_calculated_results")
-UPGRADE = (AFTER, AMEND, TITRES, FORMULAS, JOBS, ENDPOINTS, CALCULATIONS, NOTICES, REPORTS, INPUTS)
+CRITICAL = ("results", "0007_critical_results")
+FINDINGS = ("results", "0008_culture_findings")
+UPGRADE = (
+    AFTER,
+    AMEND,
+    TITRES,
+    FORMULAS,
+    LIMITS,
+    LISTS,
+    JOBS,
+    ENDPOINTS,
+    CALCULATIONS,
+    CRITICAL,
+    FINDINGS,
+    NOTICES,
+    REPORTS,
+    INPUTS,
+    REPORT_FINDINGS,
+)
 
 
 @pytest.fixture
@@ -116,11 +137,12 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [AMEND]
-    assert graph.leaf_nodes("reports") == [INPUTS]
-    assert graph.leaf_nodes("catalog") == [FORMULAS]
-    assert graph.leaf_nodes("results") == [CALCULATIONS]
+    assert graph.leaf_nodes("reports") == [REPORT_FINDINGS]
+    assert graph.leaf_nodes("catalog") == [LISTS]
+    assert graph.leaf_nodes("results") == [FINDINGS]
     assert graph.leaf_nodes("jobs") == [JOBS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
+    assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
@@ -139,6 +161,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        "results_resultcall": 0,
+        "results_callline": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

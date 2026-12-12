@@ -48,7 +48,7 @@
         },
         {
           "label": "Results to correct",
-          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Select an input to correct a calculation. The amendment includes every calculation that uses the input, even through another calculation. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details."
+          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Select an input to correct a calculation. The amendment includes every calculation that uses the input, even through another calculation. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details. To record a later identification, select the released finding. The corrected line needs a reason and a fresh independent review. An identification still pending keeps the new report preliminary."
         }
       ]
     },
@@ -136,6 +136,8 @@
     "results/corrections.py",
     "results/calculations.py",
     "results/intervals.py",
-    "results/reviews.py"
+    "results/reviews.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

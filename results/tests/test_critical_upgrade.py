@@ -95,10 +95,12 @@ def test_a_call_or_only_a_historical_limit_prevents_a_lossy_results_downgrade(
         assert Result.objects.get().critical_high is None
     with pytest.raises(DatabaseError, match="0007_critical_results cannot be unapplied"):
         migrate([RESULTS])
-    if ordinary_call:
-        assert saved.lines.get().revision == revision
-    else:
-        assert ResultRevision.objects.get(number=1).critical_flag == "high"
+    # The later findings migration reversed first. Read the retained 0007 columns.
+    with before_titre_results():
+        if ordinary_call:
+            assert saved.lines.get().revision == revision
+        else:
+            assert ResultRevision.objects.get(number=1).critical_flag == "high"
 
 
 def test_prior_writer_on_the_upgraded_tables_before_and_after_activation(

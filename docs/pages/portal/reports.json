@@ -23,7 +23,7 @@
     {
       "title": "Find submissions still at the laboratory",
       "steps": [
-        "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
+        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision or identification."
       ]
     },
     {
@@ -113,6 +113,7 @@
     "reports/notice_views.py",
     "reports/notices.py",
     "reports/portal_urls.py",
-    "templates/layouts/portal.html"
+    "templates/layouts/portal.html",
+    "reports/content.py"
   ]
 }

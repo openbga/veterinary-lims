@@ -69,7 +69,7 @@
         },
         {
           "label": "Results given",
-          "description": "Each specimen, test, component, revision and value as recorded, including its critical mark if any. The order link may now show a later revision."
+          "description": "Each specimen, test, component, revision and value as recorded, including its critical mark if any. The order link may now show a later revision. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
         },
         {
           "label": "Correct call",
@@ -98,6 +98,7 @@
     "results/call_selectors.py",
     "results/calls.py",
     "results/templates/results/_call_details.html",
-    "results/tests/test_critical_results.py"
+    "results/tests/test_critical_results.py",
+    "results/findings.py"
   ]
 }

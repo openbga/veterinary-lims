@@ -46,6 +46,13 @@ def before_titres(models, added):
                 scope.enter_context(patch("catalog.demo_intervals.DEMO_CRITICAL", {}))
             else:
                 app = options.app_label
+                if app == "catalog" and (app, "0012_culture_lists") not in applied:
+                    missing.update({"amount_list_id", "identification_list_id"})
+                    scope.enter_context(
+                        patch("results.finding_seed.seed_findings", return_value=None)
+                    )
+                if app == "results" and (app, "0008_culture_findings") not in applied:
+                    missing.add("findings")
                 if app == "results" and (app, "0007_critical_results") not in applied:
                     missing.update({"critical_low", "critical_high", "critical_flag"})
                 calculation = {

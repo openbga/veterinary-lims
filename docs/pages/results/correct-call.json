@@ -54,7 +54,7 @@
         },
         {
           "label": "Select the results you gave",
-          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Earlier revisions already on this call can be kept. A withdrawal clears all links on the replacement."
+          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Earlier revisions already on this call can be kept. A withdrawal clears all links on the replacement. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
         },
         {
           "label": "Withdraw this call",
@@ -105,6 +105,7 @@
     "results/calls.py",
     "results/call_forms.py",
     "accessions/forms.py",
-    "results/tests/test_critical_results.py"
+    "results/tests/test_critical_results.py",
+    "results/findings.py"
   ]
 }

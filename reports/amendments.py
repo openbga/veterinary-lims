@@ -123,6 +123,13 @@ def selected_orders(instruction):
         yield order, ", ".join(codes)
 
 
+def _reported_choice(choice):
+    # A sort order edit can advance the catalog revision without changing the finding.
+    if choice is not None:
+        return choice["id"], choice["code"], choice["label"]
+    return None
+
+
 def _value(row):
     """Compare the actual value, including qualifiers, ignoring numeric trailing zeros."""
     if row.not_done_reason:
@@ -130,7 +137,15 @@ def _value(row):
     if row.kind == ResultKind.TITRE:
         return row.qualifier, row.titre_reciprocal
     if row.kind == ResultKind.CULTURE:
-        return row.value_text, row.findings
+        return row.value_text, [
+            (
+                item["specimen"],
+                item["reference"],
+                _reported_choice(item["amount"]),
+                _reported_choice(item["identification"]),
+            )
+            for item in row.findings or ()
+        ]
     if row.value_decimal is not None:
         return row.qualifier, row.value_decimal
     return row.kind, row.choice_id or row.value_text

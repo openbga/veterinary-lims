@@ -97,18 +97,22 @@ def changed(given, result):
     )
 
 
-def held_references(order, given_lines, given, errors):
-    """Under the accession lock, hold only the eligible children named in this request."""
+def held_references(order, given_lines, given, errors, *, claims_only=False):
+    """Lock eligible references. Compare selected terms even on an otherwise invalid line."""
     by_line = {}
     for line in given_lines:
         entry = given[line.component_id]
-        try:
-            validate(line, entry)
-        except ValidationError as exc:
-            errors.setdefault(f"line-{line.component_id}", []).extend(exc.messages)
-        else:
-            if entry.findings:
-                by_line[line.component_id] = entry.findings
+        if not claims_only:
+            try:
+                validate(line, entry)
+            except ValidationError as exc:
+                errors.setdefault(f"line-{line.component_id}", []).extend(exc.messages)
+        if line.kind == ResultKind.CULTURE and entry.findings:
+            by_line[line.component_id] = tuple(
+                item
+                for item in entry.findings
+                if isinstance(item, Reference) and _key(item.specimen)
+            )
     ids = {item.specimen for items in by_line.values() for item in items}
     if not ids:
         return {}, {}
@@ -127,33 +131,28 @@ def choice_ids(by_line):
         for items in by_line.values()
         for item in items
         for code in (item.amount, item.identification)
-        if code is not None
+        if _key(code)
     }
 
 
-def check_choices(lines, by_line, choices, saved, shown, errors):
-    """Every supplied selection must still belong to the ordered list and match its claim."""
-    for line in lines:
-        pk = line.component_id
-        if pk not in by_line:
-            continue
-        previous = saved_rows(saved.get(pk))
-        for item in by_line[pk]:
-            old = previous.get(item.specimen, {})
-            for field in FIELDS:
-                code = getattr(item, field)
-                if code is None:
-                    continue
-                name = f"line-{pk}-{item.specimen}-{field}"
-                choice = choices.get(code)
-                if (
-                    choice is None
-                    or choice.choice_list_id != line.culture[field]["id"]
-                    or (not choice.is_active and selected(old, field) != code)
-                ):
-                    errors.setdefault(name, []).append(NOT_OFFERED)
-                elif shown.values.get(code) != choice.revision:
-                    errors.setdefault(name, []).append(CHANGED)
+def choice_errors(line, items, choices, saved, shown):
+    """Compare the selected codes in the locked save or the page's final reading."""
+    previous = saved_rows(saved)
+    for item in items:
+        old = previous.get(item.specimen, {})
+        for field in FIELDS:
+            code = getattr(item, field)
+            if not _key(code):
+                continue
+            name = f"line-{line.component_id}-{item.specimen}-{field}"
+            choice = choices.get(code)
+            if choice is None or choice.choice_list_id != line.culture[field]["id"]:
+                yield name, NOT_OFFERED
+                continue
+            if not choice.is_active and selected(old, field) != code:
+                yield name, NOT_OFFERED
+            if shown.values.get(code) != choice.revision:
+                yield name, CHANGED
 
 
 def snapshot(items, held, choices, result):

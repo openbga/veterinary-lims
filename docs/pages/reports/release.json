@@ -5,20 +5,20 @@
   ],
   "title": "Release report",
   "purpose": "Release the accession's next report version, preliminary or final, exactly as the page shows it.",
-  "summary": "Check what the next version of the accession's report holds and release it. It is preliminary while a test is not reviewed or a specimen not decided, and final once everything is reviewed, cancelled or decided.",
+  "summary": "Check and release the next version. The report stays preliminary while a test, specimen decision or identification is pending.",
   "tasks": [
     {
       "title": "Release a preliminary report",
       "steps": [
         "Open the accession and select [[Release report]] in its Reports panel.",
-        "Check the tests listed as reviewed and as pending under What the report holds.",
+        "Check the reviewed and pending tests under [[What the report holds]]. For a supplied finding, check each numbered reference and any [[Identification pending]] label.",
         "Select [[Release report]]. The version's page opens."
       ]
     },
     {
       "title": "Release the final report",
       "steps": [
-        "Once every test is reviewed or cancelled and every specimen accepted or rejected, open the release page again.",
+        "When every test is reviewed or cancelled, every specimen has a decision and no identification is pending, open the release page again.",
         "Check that it reads Release final report and names the preliminary versions it replaces, then select [[Release report]]."
       ]
     },
@@ -48,7 +48,8 @@
       "title": "What is released",
       "paragraphs": [
         "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
-        "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. Without an amendment, a later version needs new laboratory work since the previous release. This can be a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
+        "Unreviewed tests appear as pending without values. A reviewed Growth finding prints each reference number, amount and identification. If an identification is missing, the report says Identification pending and stays preliminary. No growth has no references. A first preliminary release needs a reviewed test.",
+        "Each version names and replaces all earlier versions. A later identification on a released result requires an amendment and a new independent review. Without an amendment, a new version requires a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
         "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
         "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species recorded on the accession, or the reason no interpretation applied."
@@ -122,6 +123,7 @@
     "reports/notices.py",
     "reports/portal.py",
     "jobs/outbox.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

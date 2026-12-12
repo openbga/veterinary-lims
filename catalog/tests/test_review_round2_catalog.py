@@ -532,9 +532,12 @@ def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     settings.MEDIA_ROOT = str(tmp_path)
     call_command("seed_demo", verbosity=0)
     assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == 9
         and points_at_newest() == []
     )
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
     assert (
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
@@ -544,9 +547,12 @@ def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     assert points_at_newest() == []
     call_command("reset_demo", interactive=False, verbosity=0)
     assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == 9
         and points_at_newest() == []
     )
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
     assert (
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]

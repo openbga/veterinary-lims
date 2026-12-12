@@ -136,11 +136,11 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list, Text or Titre. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
+          "description": "Numeric, Choice from a list, Text, Titre or Culture. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
         },
         {
           "label": "Unit or list",
-          "description": "The unit's symbol for a numeric result, or the choice list for a choice result (its name opens the list's page), or a dash."
+          "description": "The unit's symbol for a numeric result, or the choice list for a choice result (its name opens the list's page), or a dash. Culture shows the amount and identification lists."
         },
         {
           "label": "Decimal places",
@@ -208,6 +208,7 @@
     "catalog/titres.py",
     "catalog/calculations.py",
     "catalog/migrations/0010_calculation_settings.py",
-    "catalog/tests/test_calculations.py"
+    "catalog/tests/test_calculations.py",
+    "catalog/tests/test_culture_lists.py"
   ]
 }

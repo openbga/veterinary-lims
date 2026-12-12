@@ -74,6 +74,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record supplied culture findings (2026-12-12, Result entry)
+
+  A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Update all entry
+  and release processes before using the new result kind. Existing orders and reports keep
+  their original copies. The migrations refuse to discard findings, their history or the
+  catalog entries they use.
+
+  The laboratory supplies separate amount and identification lists. Fresh and reset
+  demonstrations include invented local codes and an open **DEMO-FIND** order.
+
+  </details>
+
 - **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
 
   Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person.

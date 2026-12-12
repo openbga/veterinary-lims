@@ -41,7 +41,7 @@ the collection date. The laboratory supplies its own limits.
 | --- | --- |
 | Species and breeds | Setup loads 17 common species. The lab can add species, scientific names, taxonomic groups and breeds, and specify which sex values apply. Species codes stay fixed. Retired species and breeds remain on existing records. |
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
-| Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices, text and titres appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
+| Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which result lines appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
 
@@ -61,6 +61,18 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
 | Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The bench and supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
 
+### Cultures and isolates
+
+Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
+**No growth**. Each reported amount and identification belongs to an existing numbered isolate
+record under the ordered specimen. The laboratory supplies both lists of terms. The LIMS keeps
+the earlier wording, who changed it, when and why.
+
+A reviewed finding can appear on a preliminary report with **Identification pending**.
+A later identification on a released result goes through amendment and independent review.
+The earlier version remains available. This feature records findings supplied to the laboratory.
+It provides no identification methods, instrument imports or default organism list.
+
 ### Independent review and reports
 
 In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as
@@ -75,7 +87,7 @@ test is pending.
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
-| Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
+| Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for each released report version, including earlier versions. Both files come from the same frozen data as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
 
@@ -157,20 +169,6 @@ The lab can set a date for access to end.
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Cultures and isolates
-
-- **Delivers:** a culture result kind: growth or no growth. For growth, it records the isolates, each
-  a derived specimen numbered from the culture, with an amount of growth (the laboratory's scale) and
-  an identification from the laboratory's organism list. The identification is entered once it is
-  done and replaced later only with a reason. A preliminary report can show growth before
-  identification. The laboratory keeps its organism list with codes of its own.
-- **Depends on:** Enter results with species reference intervals; Aliquots, blocks, slides and other
-  derived specimens.
-- **Port from:** OpenBGA QM LIMS `analytical/isolates.py` (isolates and identifications, a later
-  identification replacing the current one with a reason; the idea, not its manufacturing rules).
-- **Leaves out:** susceptibility (next item); instrument identification files; a shipped organism
-  list.
 
 ### Antimicrobial susceptibility
 

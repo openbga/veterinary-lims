@@ -38,9 +38,11 @@
       ]
     },
     {
-      "title": "Write or change the comment",
+      "title": "Record a supplied finding",
       "steps": [
-        "Select [[Write a comment]] or [[Change the comment]] above the form: the comment is saved on its own page, never with the results."
+        "Copy [[Growth]] or [[No growth]] from the supplied record. For No growth, leave every reference blank.",
+        "For Growth, match the reference numbers to the supplied record. Choose the reported [[Amount]] for each listed number. Leave the others blank.",
+        "Choose the supplied [[Identification]] or leave it at [[Not supplied]] if it is pending. Select [[Save results]] and check the saved wording."
       ]
     }
   ],
@@ -70,6 +72,14 @@
         {
           "label": "Value of a titre line",
           "description": "Enter a dilution exactly as shown in the order's series. Include a reported < or > with at most one space after it. The dilution, qualifier and exact reciprocal are kept. A value outside the series is refused."
+        },
+        {
+          "label": "Amount and identification",
+          "description": "Each number refers to an existing isolate record directly under this order's specimen. Growth requires at least one amount. The laboratory maintains separate lists for these fields. A saved code keeps its original wording when the list changes."
+        },
+        {
+          "label": "Identification pending",
+          "description": "The amount is recorded and no identification was supplied. After review, the report can show this finding as pending on a preliminary copy. A later identification needs a reason. For an already released result, a supervisor opens an amendment and the order needs independent review again."
         },
         {
           "label": "Value of a choice line",
@@ -172,6 +182,8 @@
     "results/templates/results/_value.html",
     "results/tests/test_calculations.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "results/findings.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

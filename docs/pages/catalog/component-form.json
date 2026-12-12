@@ -6,7 +6,7 @@
   ],
   "title": "Component form",
   "purpose": "Add or change a test component, including its reporting settings, print order and status.",
-  "summary": "Add or change a component, including the formula for a calculated numeric result. Laboratory supervisors and Administrators can use this form.",
+  "summary": "Supervisors and administrators can add or change a component, including a calculated formula or the two lists used for supplied culture findings.",
   "tasks": [
     {
       "title": "Add a numeric component",
@@ -50,7 +50,7 @@
     }
   ],
   "good_to_know": [
-    "A component's code, result kind and choice list never change once saved. To change a kind or list, retire the component and add another.",
+    "A component's code, result kind and lists never change once saved. To change a kind or list, retire the component and add another.",
     "Each order keeps its original formula, inputs and rounding rule. Changing the formula affects future orders.",
     "A numeric result needs decimal places and may have a unit. A choice result needs a choice list. A text result needs neither.",
     "A retired test cannot get new components, and its components cannot be reactivated until the test is active again. They can still be corrected.",
@@ -60,7 +60,8 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page."
+        "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page.",
+        "For a supplied finding, choose Culture under Result kind. Use two different active choice lists in Culture results. Both lists stay fixed for this component. The laboratory supplies the codes and labels."
       ],
       "items": [
         {
@@ -73,7 +74,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Choose Numeric, Choice from a list, Text or Titre. Once saved, the result kind stays fixed. To change it, retire this component and add another."
+          "description": "Choose Numeric, Choice from a list, Text, Titre or Culture. Once saved, the result kind stays fixed. To change it, retire this component and add another."
         },
         {
           "label": "Print order",
@@ -90,6 +91,14 @@
         {
           "label": "Choice list",
           "description": "Choice results only; required for them. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.). Any other kind refuses a list with Only a choice result has a choice list; a choice result without one is refused with Choose the list a choice result is chosen from."
+        },
+        {
+          "label": "Amount list",
+          "description": "The local terms for the amount recorded against each listed number. Required for Culture only."
+        },
+        {
+          "label": "Identification list",
+          "description": "The local codes and labels for supplied identifications. Required for Culture only. A result may show Identification pending until a code is supplied."
         },
         {
           "label": "Dilution series",
@@ -195,6 +204,7 @@
     "catalog/calculations.py",
     "catalog/migrations/0010_calculation_settings.py",
     "catalog/tests/test_calculations.py",
-    "results/calculations.py"
+    "results/calculations.py",
+    "catalog/tests/test_culture_lists.py"
   ]
 }

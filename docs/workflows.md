@@ -201,7 +201,9 @@ choice list each have a code that never changes once saved, and each is retired 
    `1:` followed by a positive whole number of up to 12 digits without leading zeros. For each
    species with a rule, enter its code followed by the last negative and first positive dilutions
    on one line under **Species cutoffs**. No series or cutoffs come with a new laboratory.
-   A component's code, kind and list never change. To replace one, retire the component and add another.
+   For **Culture**, choose separate active **Amount list** and **Identification list** entries
+   for the terms your laboratory uses on supplied records. Setup includes no default terms.
+   A component's code, kind and lists never change. To replace one, retire the component and add another.
 4. Each saved change to the test or its components is kept as a numbered revision under
    **Revisions**, and the newest is in force. Open an earlier revision to read the test exactly as
    it was. Orders and their results keep the revision that was in force when ordered. Retiring or reactivating the test alone makes no revision.
@@ -551,6 +553,25 @@ A value between them is **Suspect**. A qualified value gets an interpretation on
 qualifier makes it certain. If the value could span outcomes or the order has no rule for that
 species, the result says why. Review, history and reports show the dilution and the saved outcome.
 
+### Record a supplied finding
+
+On a **Culture** line, copy **No growth** or **Growth** from the supplied record. No growth
+has no references. For Growth, match each number on the record to an existing isolate number
+under this order's specimen. Choose its reported **Amount** and **Identification** from the
+laboratory's lists. Leave both fields blank for numbers absent from the record. You need at
+least one amount for Growth.
+
+If the record gives an amount without an identification, leave **Identification** at **Not
+supplied**. Check that **Identification pending** appears after saving. The order can go to
+independent review. Any released copy stays preliminary while an identification is pending.
+The printed note keeps the amount and reference number.
+
+To record a later or corrected identification, give a reason and check the earlier wording
+in **History**. If the finding has already been released, a supervisor must
+[open an amendment](#7-amend-a-released-report) and the order needs independent review again.
+The earlier version stays available. The fresh demonstration includes an open **DEMO-FIND**
+order with an invented **No growth** entry.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
@@ -594,10 +615,10 @@ of its tests is reviewed.
 
 1. On the accession, the **Reports** panel lists the versions released so far. Choose **Release
    report**.
-2. The page shows what the next version will hold and whether it is **preliminary** (some tests are
-   not reviewed yet, or a specimen is not decided; they are listed as pending, without values) or
-   **final** (every test reviewed or cancelled and every specimen accepted or rejected), with the
-   versions it replaces. When it cannot be released (nothing reviewed yet, nothing new since the
+2. Check the next version and the versions it replaces. It stays **preliminary** while a test,
+   specimen decision or identification is pending. Unreviewed tests appear without values.
+   A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
+   pending identification. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
 3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
@@ -815,7 +836,7 @@ Built: see [Release a report](#release-a-report).
 
 | Journey | Roadmap item |
 | --- | --- |
-| Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
+| Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
