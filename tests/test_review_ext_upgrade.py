@@ -294,6 +294,16 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Retention adds one installed app to 37d9f457. Every prior byte remains pinned below.
+    assert sha256(contents).hexdigest() == (
+        "db0ea4805efb2eac7b58a66208ec014f418922a13a424eefcccc2e0b0c438c4d"
+    )
+    retention = b'    "retention",\n'
+    assert contents.count(retention) == 1
+    contents = contents.replace(retention, b"")
+    assert sha256(contents).hexdigest() == (
+        "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
+    )
     # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
     # review lane (only an installed app added; no security fact changes).
     reports = b'    "reports",\n'

@@ -468,7 +468,9 @@ for rejecting.
 
 Technologists start from their dashboard's section rows: the section with STAT orders first,
 then the one whose oldest order has waited longest. The count opens that section's worklist;
-STAT, Overdue and Due today open the same orders filtered.
+STAT, Overdue and Due today open the same orders filtered. **Specimens due for disposal**
+shows the number of distinct specimens and the oldest first due day. Select it to open
+[Specimen retention](#specimen-retention) with **Due for disposal** applied.
 
 Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
 the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
@@ -551,6 +553,31 @@ reported by a next version, which replaces the final one. The accession's status
 again from a test ordered after the final version until a version reports it. An accession with a
 released version is no longer cancelled. The **Accessions** list's filter **Report:
 Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+
+## Specimen retention
+
+Open **Accessioning** → **Specimen retention** as a Technologist, Laboratory supervisor or
+Administrator. Search for the specimen ID, accession or last location reference. Each derived
+specimen has its own entry. **Record location** adds a dated local reference to the history.
+
+A supervisor or administrator opens **Retention classes**, selects a test and uses
+**Set retention class** to enter the laboratory’s period in whole calendar days. A longer
+positive period is optional. Each change creates a version and requires a reason.
+
+**Needs review** includes records with no current schedule. On a specimen with a current
+final report, **Review retention** lets a supervisor confirm the classes for all its
+noncancelled, reviewed orders. A two-period class needs an explicit classification. The
+application never reads a classification from a result or flag. Final release is day zero in
+the laboratory’s time zone. The first due day is that date plus the longest applicable period.
+
+A new report, a changed accession or specimen, or a new class version requires another review
+of open entries. Records without eligible orders, a final report or a class stay unscheduled.
+The due list includes the first due day and every later day until an outcome is recorded.
+
+**Record disposal** records the date and time of a past event on a due record. The history
+also shows who recorded it and when. A supervisor can **Correct location** or **Withdraw
+disposal entry** with a reason. Withdrawing an incorrect entry preserves it and shows the
+current schedule again if it still applies. No entry deletes a specimen or report.
 
 ## What a portal account sees
 

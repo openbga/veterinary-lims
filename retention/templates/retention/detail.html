@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}
+{% page_meta %}
+  <li>{% include "retention/_status.html" with plain=False %}</li>
+  {% if specimen.due_day %}<li>First due <time datetime="{{ specimen.due_day|date:'Y-m-d' }}">{{ specimen.due_day|date:"Y-m-d" }}</time></li>{% endif %}
+  <li>{{ specimen.accession.get_status_display }}</li>
+{% endpage_meta %}
+{% endblock %}
+{% block page_actions %}
+  {% if specimen.recorded %}
+    {% if supervisor %}<a class="btn btn-outline-danger" href="{% url 'retention:withdraw' specimen.pk %}">Withdraw disposal entry</a>{% endif %}
+  {% elif reading.blocked %}
+    <button type="button" class="btn btn-outline-secondary" disabled>Record location</button>
+    <button type="button" class="btn btn-outline-secondary" disabled>Record disposal</button>
+  {% elif disposal_block %}
+    <button type="button" class="btn btn-outline-secondary" disabled>Record disposal</button>
+    <a class="btn btn-primary" href="{% url 'retention:location' specimen.pk %}">Record location</a>
+  {% else %}
+    <a class="btn btn-outline-secondary" href="{% url 'retention:location' specimen.pk %}">Record location</a>
+    <a class="btn btn-primary" href="{% url 'retention:disposal' specimen.pk %}">Record disposal</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if specimen.recorded %}
+  {% if not specimen.same_facts %}{% notice tone="warning" label="Record changed" %}The report or specimen details changed after disposal was recorded. A supervisor can compare the earlier entry with the current record.{% endnotice %}{% endif %}
+{% elif disposal_block %}
+  {% notice tone="hold" label="Disposal entry unavailable" %}{{ disposal_block }}{% if reading.schedule and not specimen.due_day %} An earlier review remains in History.{% endif %}{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Retention record" %}
+    {% fill actions %}{% if supervisor and reading.location and not reading.blocked %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'retention:correct-location' specimen.pk %}">Correct location</a>{% endif %}{% endfill %}
+    <dl class="vr-facts">
+      {% fact label="Accession" %}<a href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% endfact %}
+      {% fact label="Specimen" %}<a href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a>{% endfact %}
+      {% if specimen.parent_id %}{% fact label="Derived from" %}<a href="{% url 'retention:detail' specimen.parent_id %}">{{ specimen.parent.display_code }}</a>{% endfact %}{% endif %}
+      {% fact label="Last location reference" value=specimen.location_ref empty="Not recorded" %}
+      {% if reading.location %}{% fact label="Location date and time" %}<time datetime="{{ reading.location.occurred_at|date:'c' }}">{{ reading.location.occurred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}{% endif %}
+      {% fact label="Latest report" %}{% if reading.report %}<a href="{% url 'reports:version' reading.report.pk %}">{{ reading.report.code }}</a> · {{ reading.report.get_kind_display }}{% endif %}{% endfact %}
+      {% if reading.released_on %}{% fact label="Final release (day zero)" %}<time datetime="{{ reading.released_on|date:'Y-m-d' }}">{{ reading.released_on|date:"Y-m-d" }}</time>{% endfact %}{% endif %}
+      {% if specimen.recorded %}
+        {% fact label="Disposal date and time" %}<time datetime="{{ reading.event.occurred_at|date:'c' }}">{{ reading.event.occurred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+        {% fact label="Recorded by" value=reading.event.recorded_by.get_full_name|default:reading.event.recorded_by.get_username %}
+        {% fact label="Entry time" %}<time datetime="{{ reading.event.recorded_at|date:'c' }}">{{ reading.event.recorded_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% endif %}
+    </dl>
+    {% if not specimen.recorded %}<p class="vr-form-note">The longest confirmed period counts calendar days from final release to the first due day.</p>{% endif %}
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Current test classes" table=True %}
+    {% fill actions %}
+      {% if supervisor and not specimen.recorded %}
+        {% if reading.review_block %}<button type="button" class="btn btn-sm btn-outline-secondary" disabled>Review retention</button>
+        {% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'retention:review' specimen.pk %}">Review retention</a>{% endif %}
+      {% endif %}
+    {% endfill %}
+    {% if reading.orders %}
+    <div class="vr-table-wrap">
+      <table class="table vr-table" aria-label="Current test classes">
+        <thead>
+          <tr>
+            <th scope="col">Ordered test</th>
+            <th scope="col">Order status</th>
+            <th scope="col">Class</th>
+            <th scope="col" class="text-end">Standard days</th>
+            <th scope="col" class="text-end">Positive days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in reading.orders %}
+          <tr>
+            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:order-detail' row.order.pk %}">{{ row.order.code }}</a></th>
+            <td>{{ row.order.get_status_display }}</td>
+            <td><a href="{% url 'retention:class-detail' row.order.test_id %}">{{ row.policy|default:"No class" }}</a></td>
+            <td class="text-end">{{ row.policy.days|default:"—" }}</td>
+            <td class="text-end">{{ row.policy.positive_days|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      {% empty_state kind="empty" title="No noncancelled orders" %}
+    {% endif %}
+  {% endpanel %}
+  {% history_panel events=history %}
+    {% for entry in history %}
+      {% history_item title=entry.title at=entry.recorded_at actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.detail %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=specimen.code %}{% endblock %}

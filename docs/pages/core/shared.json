@@ -85,7 +85,11 @@
         },
         {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. They have no further destinations yet, because the application has no accessioning, testing or reporting pages yet."
+          "description": "Read client organizations and the laboratory profile. Their other destinations depend on their roles and capabilities."
+        },
+        {
+          "label": "Specimen retention",
+          "description": "Under Accessioning, Technologists and Laboratory supervisors can open Specimens and Retention classes and record location references and past disposal events. Supervisors can also set classes, review dates and correct entries. Administrators have both roles’ access."
         },
         {
           "label": "Administrator",
@@ -143,6 +147,8 @@
     "accounts/middleware.py",
     "accounts/roles.py",
     "core/templatetags/navigation.py",
+    "retention/permissions.py",
+    "retention/views.py",
     "templates/includes/nav_staff.html",
     "core/form_surfaces.py",
     "static/js/sidebar.js",

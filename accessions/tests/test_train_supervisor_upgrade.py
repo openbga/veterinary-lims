@@ -13,7 +13,12 @@ from django.db.migrations.executor import MigrationExecutor
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import Specimen
-from accessions.tests.test_check_derived_upgrade_from_main import run_main, table_counts
+from accessions.tests.test_check_derived_upgrade_from_main import (
+    EMPTY_RETENTION,
+    RETENTION,
+    run_main,
+    table_counts,
+)
 from core.audit import record_event
 from core.models import AuditEvent
 from reports.models import ReportedOrder, ReportVersion
@@ -74,6 +79,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     )
     before_rows = rows(*models)
     before_counts = table_counts()
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
     assert all(before_rows.values())
     assert {"preliminary", "final"} <= set(ReportVersion.objects.values_list("kind", flat=True))
 
@@ -83,17 +89,24 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert graph.leaf_nodes("accessions") == [AFTER]
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
+    assert graph.leaf_nodes("retention") == [RETENTION]
+    assert {parent.key for parent in graph.node_map[RETENTION].parents} == {
+        AFTER,
+        ("accounts", "0001_initial"),
+        ("catalog", "0008_panel_rules"),
+        ("reports", "0002_report_rules"),
+    }
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False)]
+    ] == [(*AFTER, False), (*RETENTION, False)]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()
     assert index is not None
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert rows(*models) == before_rows
-    assert table_counts() == before_counts
+    assert table_counts() == before_counts | EMPTY_RETENTION
 
     with pytest.raises(
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
@@ -102,6 +115,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert AFTER in MigrationExecutor(connection).loader.applied_migrations
     assert _index() == index
     assert rows(*models) == before_rows
+    assert table_counts() == before_counts
+    MigrationExecutor(connection).migrate(leaves)
+    assert table_counts() == before_counts | EMPTY_RETENTION
 
 
 def test_empty_rollback_succeeds_and_history_only_rollback_refuses(cs):

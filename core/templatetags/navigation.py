@@ -159,6 +159,23 @@ STAFF_NAV = (
             "turnaround:target-edit",
         ),
     ),
+    NavItem(
+        "specimen-retention",
+        "Specimen retention",
+        "retention:queue",
+        "archive",
+        (
+            "retention:classes",
+            "retention:class-detail",
+            "retention:set-class",
+            "retention:detail",
+            "retention:location",
+            "retention:correct-location",
+            "retention:review",
+            "retention:disposal",
+            "retention:withdraw",
+        ),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -349,6 +366,7 @@ STAFF_SECTIONS = (
             "external-identifiers",
             "scan",
             "turnaround",
+            "specimen-retention",
         ),
     ),
     (
@@ -390,6 +408,7 @@ STAFF_MENU_ROLES = {
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
+    "specimen-retention": ("technologist", "supervisor"),  # retention.permissions.RECORD_ROLES
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
@@ -479,7 +498,12 @@ ACCOUNT_ROUTES = frozenset(
 
 # Section tabs: one sidebar item whose content is two to six sibling lists (standard section 3,
 # rule 2). Every list in a set marks the same sidebar item.
-SECTION_TABS = {}
+SECTION_TABS = {
+    "retention": TabSet(
+        "Specimen retention",
+        (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+    ),
+}
 
 # Routes whose page belongs to another item depending on the record it shows. The route is
 # declared under its usual item above; its view may name one of the alternatives listed here as

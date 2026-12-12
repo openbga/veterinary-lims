@@ -1,0 +1,73 @@
+{
+  "id": "retention-class-detail",
+  "routes": [
+    "retention:class-detail"
+  ],
+  "title": "Retention class",
+  "purpose": "Check the current class and its earlier versions for a single catalog test.",
+  "summary": "Check the current class and its earlier versions for a single catalog test. Supervisors and administrators can record a new version.",
+  "tasks": [
+    {
+      "title": "Check the periods",
+      "steps": [
+        "Read [[Standard days]] and [[Positive days]].",
+        "Compare the current version with [[History]]."
+      ]
+    },
+    {
+      "title": "Open the catalog record",
+      "steps": [
+        "Select the code under [[Catalog test]]."
+      ]
+    },
+    {
+      "title": "Record a new version",
+      "steps": [
+        "As a supervisor, select [[Set retention class]].",
+        "Enter the periods and the reason on the form."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A retired test can still have a class for existing orders.",
+    "An empty positive period means the same period applies to all orders of that test.",
+    "A new class version sends open schedules back for review."
+  ],
+  "sections": [
+    {
+      "title": "Test and versions",
+      "items": [
+        {
+          "label": "Test code and name",
+          "description": "Technologists, Laboratory supervisors and Administrators can open this page. Portal accounts have no access. The heading identifies the test, its class status and whether the test is retired. Catalog test opens its catalog record."
+        },
+        {
+          "label": "Class",
+          "description": "The latest version of this test’s local class. No class assigned means the laboratory has yet to set a period."
+        },
+        {
+          "label": "Standard days and Positive days",
+          "description": "Whole calendar days from final release to first due. A dash means no value. Positive days are used only with an explicit positive classification."
+        },
+        {
+          "label": "Set retention class",
+          "description": "Only supervisors and administrators see this action. It opens the form to add a new version."
+        },
+        {
+          "label": "History",
+          "description": "Shows every version, its periods, author, entry time and reason, oldest first. Opening this record and its history is recorded. Retention classes in the trail returns to the test list."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/templates/retention/class_detail.html",
+    "retention/services.py",
+    "core/access.py"
+  ]
+}

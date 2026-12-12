@@ -8,6 +8,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Review specimen retention and disposal history (2026-12-12, Specimen retention)
+
+  Technologists and supervisors can find due specimens and record dated location references and past disposal events.
+
+  <details><summary>Technical notes</summary>
+
+  Apply the retention migration before serving this release. It adds empty tables and preserves
+  existing records. Supervisors set local classes and review each specimen against the final
+  report. No default periods are supplied. The migration cannot be reversed while history exists.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

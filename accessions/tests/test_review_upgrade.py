@@ -24,6 +24,8 @@ from core import demo, security_settings, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+from .test_check_derived_upgrade_from_main import EMPTY_RETENTION, table_counts
+
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
 
@@ -140,6 +142,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_review", "results_ordercompletion"}
         # Ruled (26): the release reports item's tables, built on accessions.
         specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        specimen_tables |= EMPTY_RETENTION.keys()
+        assert EMPTY_RETENTION.items() <= table_counts().items()
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}
+{% page_meta %}
+  <li>{% if current %}{% status label="Class assigned" tone="success" %}{% else %}{% status label="No class" tone="neutral" %}{% endif %}</li>
+  <li>{{ test.name }}</li>
+  {% if not test.is_active %}<li>{% status label="Retired test" tone="neutral" %}</li>{% endif %}
+{% endpage_meta %}
+{% endblock %}
+{% block page_actions %}
+{% if supervisor %}<a class="btn btn-primary" href="{% url 'retention:set-class' test.pk %}">Set retention class</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Retention class" %}
+    <dl class="vr-facts">
+      {% fact label="Catalog test" %}<a href="{% url 'catalog:test-detail' test.pk %}">{{ test.code }}</a>{% endfact %}
+      {% fact label="Class" value=current empty="No class assigned" %}
+      {% fact label="Standard days" value=current.days %}
+      {% fact label="Positive days" value=current.positive_days %}
+    </dl>
+    <p class="vr-form-note">The final report’s local release date is day zero. Each period counts calendar days to the first due day.</p>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history %}
+    {% for version in history %}
+      {% history_item title=version at=version.recorded_at actor=version.recorded_by by="Recorded by" reason=version.reason detail=version.periods %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=test.code %}{% endblock %}

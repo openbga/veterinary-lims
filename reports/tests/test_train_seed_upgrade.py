@@ -20,7 +20,13 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
-from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
+from accessions.tests.test_check_derived_upgrade_from_main import (
+    DEMO_PASSWORD,
+    EMPTY_RETENTION,
+    RETENTION,
+    run_main,
+    table_counts,
+)
 from accounts.models import User
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
@@ -101,7 +107,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
-    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
+    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES, RETENTION} & _applied()
+    assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
     assert connection.settings_dict["NAME"].startswith("test_")
@@ -113,11 +120,12 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES, RETENTION):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
         leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert target in _applied()
+    assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not ReportVersion.objects.exists()
@@ -187,6 +195,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+    assert rows(*before, ReportVersion, ReportedOrder) == saved
+    # The empty dependent app was reversed before the earlier guard refused.
+    assert RETENTION not in _applied()
+    _migrate(RETENTION)
+    assert EMPTY_RETENTION.items() <= table_counts().items()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())

@@ -34,6 +34,13 @@ DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
 LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
+RETENTION = ("retention", "0001_records")
+EMPTY_RETENTION = {
+    "retention_retentionclass": 0,
+    "retention_schedule": 0,
+    "retention_appliedclass": 0,
+    "retention_event": 0,
+}
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
@@ -128,6 +135,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     assert main_columns.isdisjoint(NEW_COLUMNS)
     before_rows = specimen_rows()
     before_counts = table_counts()
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    upgraded_counts = before_counts | EMPTY_RETENTION
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
@@ -137,7 +146,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
     assert applied()[-1] == LEAF
-    assert table_counts() == before_counts
+    assert table_counts() == upgraded_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
     assert all(
@@ -149,7 +158,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # seed_demo on the upgraded demonstration adds nothing (its accessions exist).
     monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
     call_command("seed_demo")
-    assert table_counts() == before_counts
+    assert table_counts() == upgraded_counts
 
     # Pages over every pre-upgrade record open.
     User = get_user_model()
@@ -203,7 +212,11 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
     assert applied()[-1] == LEAF
+    # The empty retention app comes down before the accession guard refuses. Restore it
+    # before the release's reset, preserving every pre-upgrade count through both steps.
     assert table_counts() == before_counts
+    migrate()
+    assert table_counts() == upgraded_counts
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")

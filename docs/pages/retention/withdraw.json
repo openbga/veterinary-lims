@@ -1,0 +1,82 @@
+{
+  "id": "retention-withdraw",
+  "routes": [
+    "retention:withdraw"
+  ],
+  "title": "Withdraw disposal entry",
+  "purpose": "Withdraw the current disposal entry if it was entered in error.",
+  "summary": "Withdraw the current disposal entry if it was entered in error. History keeps both entries.",
+  "tasks": [
+    {
+      "title": "Check the entry",
+      "steps": [
+        "Compare the specimen code and the event time in [[Correction]].",
+        "Use [[Cancel]] if this is the wrong entry."
+      ]
+    },
+    {
+      "title": "Explain the mistake",
+      "steps": [
+        "Enter a [[Reason]] that explains the error.",
+        "Select [[Withdraw disposal entry]].",
+        "Check the status and history on the record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can withdraw a current disposal entry.",
+    "A withdrawal uses the time of entry. It leaves the prior event time and account in history.",
+    "A current review restores the first due day. If the underlying information changed, the specimen may need a new review."
+  ],
+  "sections": [
+    {
+      "title": "Withdrawal fields",
+      "items": [
+        {
+          "label": "Correction",
+          "description": "The displayed time identifies the event on this specimen’s current disposal entry. The time and the target are fixed."
+        },
+        {
+          "label": "Withdraw disposal entry",
+          "description": "Laboratory supervisors and Administrators can withdraw a current disposal entry recorded in error. The entry stays visible in History with the correction. A restored date already reached returns the specimen to the due count."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Give the reason in up to 1,000 characters. History keeps it with your account and the entry time. Leave out personal and contact details."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/form.html",
+    "retention/forms.py",
+    "templates/includes/form_page.html",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

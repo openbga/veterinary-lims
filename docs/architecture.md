@@ -30,6 +30,7 @@ what exists.
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
+| `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -1200,6 +1201,19 @@ earlier months. The month is the accession's receipt month. A completion on or b
 day counts as on time. The first transition into Complete or Reviewed records the instant in
 the order's transaction. Orders already finished at installation have an unknown completion
 time. A review after completion preserves the original instant.
+
+## Specimen retention
+
+A review binds each noncancelled order on a specimen to its reviewed row in the current final
+report and to a numbered local class. PostgreSQL protects all entries against updates and
+deletion. It checks that the review covers every applicable report row and uses the longest
+period. A later report, corrected accession or specimen, or replacement class takes an open
+schedule out of the due list until a supervisor reviews it again. The history keeps the local
+release day, time zone, class versions, explicit choices and first due day.
+
+Changes hold the acting account, then the accession, specimen and catalog tests in test ID
+order. Writing a class takes the account and the test. Every entry and its audit commit
+together. Upgrading adds empty tables. Reversal refuses to drop them with history present.
 
 ## Stored records and files
 
