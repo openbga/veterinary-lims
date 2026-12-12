@@ -33,7 +33,7 @@
     "Under [[Returned to]], You shows the orders where you entered or changed a value or image.",
     "An order leaves the list when it is marked complete again. It then waits for review again.",
     "Orders on a cancelled accession are not listed.",
-    "The Technologist dashboard's Returned to you counts this list with Returned to: You, and gives the oldest return."
+    "On the Technologist and Pathologist dashboards, [[Returned to you]] shows the oldest return and counts the orders listed when [[Returned to]] is set to [[You]]."
   ],
   "sections": [
     {
@@ -106,6 +106,7 @@
     "results/templates/results/returned.html",
     "results/urls.py",
     "results/corrections.py",
-    "results/order_images.py"
+    "results/order_images.py",
+    "results/dashboard.py"
   ]
 }

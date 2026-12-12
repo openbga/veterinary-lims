@@ -22,7 +22,6 @@ from accessions.order_models import OPEN_STATUSES, OrderedTest, OrderStatus
 from accessions.order_selectors import Row, with_order_details
 from accessions.specimen_models import TESTABLE
 from accounts.models import User
-from accounts.roles import has_role
 from catalog.models import ResultKind
 from reports.models import ReportVersion
 from turnaround.selectors import with_due_days
@@ -128,11 +127,6 @@ def worklist_rows(user):
             case_summary_signed=Case(
                 When(necropsy_case__isnull=False, then=~awaiting_summary()), default=False
             ),
-            mine=(
-                Case(When(current_pathologist_id=user.pk, then=True), default=False)
-                if has_role(user, "pathologist")
-                else Value(False)
-            ),
         )
     )
     assigned = User.objects.filter(pk=OuterRef("current_pathologist_id")).annotate(
@@ -146,6 +140,14 @@ def worklist_rows(user):
         pathologist_eligible=Exists(
             eligible_pathologists().filter(pk=OuterRef("current_pathologist_id"))
         ),
+    )
+    # An assignee who loses the role still appears in history. Check current
+    # eligibility in the same statement as the list and its dashboard counts.
+    rows = rows.annotate(
+        mine=Case(
+            When(current_pathologist_id=user.pk, pathologist_eligible=True, then=True),
+            default=False,
+        )
     )
     return with_due_days(outside_section(rows))
 

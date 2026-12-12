@@ -5,20 +5,20 @@
   ],
   "title": "Pathology cases",
   "purpose": "Find open pathology work and the queues linked from the Pathologist dashboard.",
-  "summary": "Open an order from its accession number. The list puts STAT first, then the oldest receipt.",
+  "summary": "Pathologists and supervisors can find assigned and unassigned orders. Select an accession number to open the case or order.",
   "tasks": [
     {
       "title": "Find your assigned work",
       "steps": [
         "Choose [[Your cases]] under [[Cases]].",
         "Choose [[STAT]], [[Overdue]] or [[Due today]] to narrow the list.",
-        "Select the accession number to open the order."
+        "Select [[Apply]], then open an order by its accession number."
       ]
     },
     {
       "title": "Find cases to take",
       "steps": [
-        "Choose [[Cases nobody has taken]] under [[Cases]].",
+        "Choose [[Cases nobody has taken]] under [[Cases]] and select [[Apply]].",
         "Open an order and use [[Take case]] in its [[Case assignment]] section."
       ]
     },
@@ -26,7 +26,8 @@
       "title": "Find cases close to finishing",
       "steps": [
         "Choose [[Your cases waiting on other sections]].",
-        "Under [[More filters]], choose [[Only one open]] in [[Other-section orders]]."
+        "Under [[More filters]], choose [[Only one open]] in [[Other-section orders]].",
+        "Select [[Apply]] to see cases waiting on exactly one order in another section."
       ]
     }
   ],
@@ -38,19 +39,87 @@
   ],
   "sections": [
     {
-      "title": "On this page",
+      "title": "Which orders appear",
+      "paragraphs": [
+        "Pathologists, laboratory supervisors and administrators can open this list. A case is one order, so the same accession can appear more than once. Cancelled orders and accessions stay out.",
+        "The list includes orders with a narrative component and necropsy cases. It also includes individual animal orders eligible for Record necropsy case. Entering ordinary results first removes that option.",
+        "An order stays open through completion until sign-out. A necropsy case also stays open while its summary awaits a current signature. New work can reopen it."
+      ]
+    },
+    {
+      "title": "Search and filters",
       "items": [
         {
-          "label": "Assigned pathologist",
-          "description": "The latest responsible pathologist, or Unassigned. Assignment does not grant authority to review or sign."
+          "label": "Search",
+          "description": "Matches the accession number, specimen code or test code or name as ordered."
         },
         {
-          "label": "Other-section orders",
-          "description": "Counts ordered and in-progress orders on the same accession in different sections, using the sections saved on the orders."
+          "label": "Cases",
+          "description": "All open cases is the default. Your cases shows open orders assigned to you as a pathologist. Cases nobody has taken shows open orders without an assignee. Your cases waiting on other sections narrows your cases to those with work still open in another section on the accession."
         },
         {
           "label": "Necropsies without a preliminary report",
-          "description": "Cases with a first recording older than the configured hours and no released report on the accession. A laboratory without a deadline has no matching cases."
+          "description": "After the laboratory’s deadline, this choice includes any case without a released report on its accession, even when the summary is signed. The clock starts at the first recorded gross findings. Without a deadline this choice returns no rows."
+        },
+        {
+          "label": "Priority",
+          "description": "Choose STAT, Routine or Any priority. The priority belongs to the order."
+        },
+        {
+          "label": "Deadline",
+          "description": "Overdue means the test’s due date has passed. Due today uses the laboratory’s date. Any due date includes orders without a target. The preliminary report deadline is separate."
+        },
+        {
+          "label": "Other-section orders",
+          "description": "Under More filters, Only one open keeps cases with exactly one ordered or in-progress order in another section on the same accession. It works with any Cases selection."
+        },
+        {
+          "label": "Apply",
+          "description": "Searches all matching orders. Correct highlighted errors to see results. If no cases match, remove filters or use Clear all."
+        },
+        {
+          "label": "Preliminary report deadline",
+          "description": "Supervisors and administrators can set, change or remove the laboratory’s alert on the Pathologist dashboard."
+        }
+      ]
+    },
+    {
+      "title": "Columns and sorting",
+      "paragraphs": [
+        "By default, STAT orders come first, then the oldest receipt within each priority. Select Accession, Test, Due date or Received to sort the filtered list. The list remembers your sort and page size."
+      ],
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The accession number opens the necropsy case if one exists, or the order’s results."
+        },
+        {
+          "label": "Test",
+          "description": "The name saved when the test was ordered and its specimen code."
+        },
+        {
+          "label": "Assigned pathologist",
+          "description": "The most recent assignee or Unassigned. A former assignee marked no longer eligible stays assigned until a supervisor changes it. Assignment gives no authority to review or sign."
+        },
+        {
+          "label": "Status",
+          "description": "Shows STAT where applicable and the order’s progress. Gross findings signed means the summary still needs a current signature. Summary signed means the summary and linked results have current approval."
+        },
+        {
+          "label": "Due date",
+          "description": "The test’s target in working days from receipt on the laboratory calendar. No due date means the test has no target. Demonstration targets are marked."
+        },
+        {
+          "label": "Received",
+          "description": "When the laboratory received the accession."
+        },
+        {
+          "label": "Other-section orders",
+          "description": "The count uses the sections saved when each test was ordered. The count covers the entire accession, even when a case summary covers fewer records."
+        },
+        {
+          "label": "First gross findings",
+          "description": "When gross findings were first recorded for a necropsy case. Corrections keep that time. A dash means there is no case record."
         }
       ]
     }
@@ -60,6 +129,12 @@
     "results/pathology_forms.py",
     "results/pathology_selectors.py",
     "results/pathology_dashboard.py",
-    "results/templates/results/pathology_cases.html"
+    "results/templates/results/pathology_cases.html",
+    "results/urls.py",
+    "results/case_selectors.py",
+    "core/grids.py",
+    "core/lists.py",
+    "turnaround/selectors.py",
+    "reports/tests/test_pathology_dashboard.py"
   ]
 }

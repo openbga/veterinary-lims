@@ -38,6 +38,7 @@ from reports.tests.test_amendments import REASON, amend, line
 from reports.tests.test_database import sha
 from reports.tests.test_upgrade import rows
 from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
+from results.pathology_models import CaseAssignment, PreliminaryReportDeadline
 from results.tests.conftest import complete, enter, grant_review, review
 from results.tests.titre_migrations import before_titre_results
 
@@ -150,6 +151,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
+        RESULTS_CASES,
         RESULTS_LEAF,
         CATALOG,
         CALCULATION_SETTINGS,
@@ -449,6 +451,36 @@ def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_pas
         ).exists()
 
 
+def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
+    _migrate(RESULTS_CASES)
+    tables = {model._meta.db_table for model in (CaseAssignment, PreliminaryReportDeadline)}
+    assert tables.isdisjoint(connection.introspection.table_names())
+    assert RESULTS_CASES in _applied() and REPORTS_LEAF in _applied()
+    with before_titre_results():
+        _seed()
+    narrative = OrderedTest.objects.get(test__code="DEMO-NARR")
+    assert narrative.results.get().kind == "narrative"
+    assert not OrderedTest.objects.filter(test__code="DEMO-CASE").exists()
+    models = (OrderedTest, Result, ResultRevision, Review, ReportVersion, ReportedOrder, AuditEvent)
+    before = rows(*models)
+    assert all(before.values())
+
+    _migrate(RESULTS_LEAF)
+    assert tables <= set(connection.introspection.table_names())
+    assert rows(*models) == before
+    _seed()
+    assert rows(*models) == before
+    assert not CaseAssignment.objects.exists() and not PreliminaryReportDeadline.objects.exists()
+
+    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    assignment = CaseAssignment.objects.get()
+    assert assignment.order.test_code == "DEMO-CASE"
+    assert assignment.pathologist.username == "demo_pathologist"
+    assert assignment.recorded_by.username == "demo_supervisor"
+    assert not OrderedTest.objects.get(test__code="DEMO-NARR").case_assignments.exists()
+    assert not PreliminaryReportDeadline.objects.exists()
+
+
 FROM_AMENDMENTS = (
     (BASE_CATALOG,),
     (
@@ -463,12 +495,13 @@ FROM_AMENDMENTS = (
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
-        RESULTS_LEAF,
+        RESULTS_CASES,
         INPUTS,
         REPORTED_FINDINGS,
         REPORTS_NARRATIVE,
         REPORTS_IMAGES,
         REPORTS_LEAF,
+        RESULTS_LEAF,
     ),
 )
 FROM_CALCULATIONS = (
@@ -483,7 +516,7 @@ FROM_CALCULATIONS = (
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
-        RESULTS_LEAF,
+        RESULTS_CASES,
         NOTICES,
         AMENDMENTS,
         INPUTS,
@@ -491,6 +524,7 @@ FROM_CALCULATIONS = (
         REPORTS_NARRATIVE,
         REPORTS_IMAGES,
         REPORTS_LEAF,
+        RESULTS_LEAF,
     ),
 )
 

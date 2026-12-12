@@ -146,7 +146,7 @@ def test_claim_does_not_allow_a_supervisor_without_the_pathologist_role_to_bypas
 
 
 def test_due_today_and_overdue_link_to_exactly_the_assigned_case(
-    client, sup, waiting, pathologist, monkeypatch
+    client, sup, waiting, pathologist, monkeypatch, django_assert_num_queries
 ):
     from datetime import datetime, time, timedelta
 
@@ -165,7 +165,11 @@ def test_due_today_and_overdue_link_to_exactly_the_assigned_case(
     with monkeypatch.context() as clock:
         days = iter([read.due_day] * 3 + [read.due_day + timedelta(days=1)])
         clock.setattr("results.pathology_forms.laboratory_today", lambda: next(days))
+        with django_assert_num_queries(1):
+            totals = figure.measure(pathologist, read.due_day)
         counted = dashboards.count(figure, pathologist, read.due_day)
+    assert totals["count"] == counted["count"] == 1
+    assert totals["oldest"] == counted["oldest_at"] == waiting.accession.received_at
     assert {part["key"]: part["count"] for part in counted["parts"]} == {
         "stat": 0,
         "overdue": 0,

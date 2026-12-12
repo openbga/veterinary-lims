@@ -85,7 +85,7 @@
         },
         {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. They have no further destinations yet, because the application has no accessioning, testing or reporting pages yet."
+          "description": "These roles can read accessions, specimens, worklists and results. Technologists and pathologists can enter results. Pathologists and laboratory supervisors can open Pathology cases. Review results needs the separate Can review and release results permission."
         },
         {
           "label": "Administrator",
@@ -147,6 +147,8 @@
     "core/form_surfaces.py",
     "static/js/sidebar.js",
     "core/preferences.py",
-    "attachments/services.py"
+    "attachments/services.py",
+    "results/permissions.py",
+    "results/pathology_forms.py"
   ]
 }

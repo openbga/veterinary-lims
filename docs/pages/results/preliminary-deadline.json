@@ -38,7 +38,15 @@
         },
         {
           "label": "Reason for change",
-          "description": "Required when changing a saved setting. The laboratory keeps the time, author and reason."
+          "description": "Required after the first saved setting, including when restoring an alert. Use up to 1,000 characters. The laboratory keeps the time, author and reason."
+        },
+        {
+          "label": "Save deadline",
+          "description": "A supervisor or administrator saves a different setting for the whole laboratory. The clock starts at the first recorded findings even after a correction. If the setting changed while you worked, reload and check it before saving again."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Pathology cases without changing the alert."
         }
       ]
     }
@@ -48,6 +56,8 @@
     "results/pathology_forms.py",
     "results/pathology_assignments.py",
     "results/pathology_selectors.py",
-    "results/templates/results/preliminary_deadline_form.html"
+    "results/templates/results/preliminary_deadline_form.html",
+    "results/urls.py",
+    "results/pathology_models.py"
   ]
 }

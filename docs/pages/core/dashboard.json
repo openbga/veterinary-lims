@@ -196,12 +196,20 @@
           "description": "Unassigned open narrative and necropsy orders. Open a case to take it."
         },
         {
+          "label": "Returned to you",
+          "description": "Orders a reviewer returned to you that still need completion. Open the count to check the orders and the oldest return."
+        },
+        {
           "label": "Your cases waiting on other sections",
           "description": "Your cases whose accession has ordered or in-progress work in a different section. Select Only one open to see the cases with exactly one such order."
         },
         {
           "label": "Necropsies without a preliminary report",
           "description": "Shown when the laboratory sets a deadline. Counts cases with gross findings recorded longer ago than the configured elapsed hours and no released report on the accession."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Current critical result revisions without a recorded call. Open the count to see them in order, oldest mark first."
         }
       ]
     },

@@ -145,6 +145,8 @@ def counts_after_reviews(before, historical):
         "results_casesummary": 0,
         "results_casedisposition": 0,
         "results_caseapproval": 0,
+        "results_caseassignment": 0,
+        "results_preliminaryreportdeadline": 0,
         "reports_reportversion": 0,
         "reports_reportedorder": 0,
         "reports_reportnoticeroute": 0,

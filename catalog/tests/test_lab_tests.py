@@ -600,6 +600,24 @@ def test_setup_lab_loads_no_tests_or_choice_lists():
     assert not Test.objects.exists() and not ChoiceList.objects.exists()
 
 
+def original_demo_tests():
+    """Check the later pathology examples separately, then verify all original codes."""
+    from catalog.demo_catalog import DEMO_TESTS
+
+    narrative = Test.objects.get(code="DEMO-NARR", section__code="HISTO", is_active=True)
+    component = narrative.components.get()
+    assert (component.code, component.kind) == ("NARRATIVE", ResultKind.NARRATIVE)
+    case = Test.objects.get(code="DEMO-CASE", section__code="HISTO", is_active=True)
+    component = case.components.get()
+    assert (component.code, component.kind) == ("GROSS", ResultKind.TEXT)
+    assert case.specimen_types.get().code == "BODY"
+    original = Test.objects.exclude(
+        code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", narrative.code, case.code]
+    )
+    assert set(original.values_list("code", flat=True)) == {item["code"] for item in DEMO_TESTS}
+    return original
+
+
 def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
     from django.core.management import call_command
 
@@ -609,9 +627,7 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-shared-fixture-4821")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     call_command("seed_demo", verbosity=0)
-    assert Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == len(
-        DEMO_TESTS
-    )
+    assert original_demo_tests().count() == len(DEMO_TESTS)
     finding = Test.objects.get(code="DEMO-FIND").components.get()
     assert finding.kind == "culture"
     assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
@@ -629,6 +645,7 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
         ResultKind.TEXT,
         ResultKind.TITRE,
         ResultKind.CULTURE,
+        ResultKind.NARRATIVE,
     }
     heartworm = Test.objects.get(code="HW-AG")
     assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]

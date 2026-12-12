@@ -54,7 +54,9 @@ COLUMNS = {
 
 def assignment_context(user, order, components=(), case=False):
     pathology = case or is_case_order(order, components)
-    if not pathology and order.specimen.specimen_type.code != BODY_CODE:
+    # After cancellation, a correction can change the specimen type. Keep any saved
+    # assignments with the original order even when its specimen is no longer a BODY.
+    if not pathology and not order.is_cancelled and order.specimen.specimen_type.code != BODY_CODE:
         return {}
     revisions = list(
         CaseAssignment.objects.filter(order=order)

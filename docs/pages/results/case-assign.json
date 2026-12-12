@@ -34,7 +34,7 @@
       "items": [
         {
           "label": "Pathologist",
-          "description": "Select an active account with the Pathologist role."
+          "description": "Search active pathologists by name or username. Administrators also have this role. A current assignee marked no longer eligible must be replaced or cleared."
         },
         {
           "label": "Clear assignment",
@@ -42,7 +42,19 @@
         },
         {
           "label": "Reason for change",
-          "description": "Required after the first assignment. Leave personal details out of the reason."
+          "description": "Required after any earlier assignment, even one later cleared. Use up to 1,000 characters and leave out personal details."
+        },
+        {
+          "label": "Assign pathologist",
+          "description": "Save a different assignee or clear the current assignment. Selecting both a new person and Clear assignment prevents saving. Only supervisors and administrators may make this change."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the order or case without saving a change."
+        },
+        {
+          "label": "Assignment unavailable",
+          "description": "A closed or changed case may no longer be assigned. Check the current order or case before trying again. Earlier assignments stay in History."
         }
       ]
     }
@@ -51,6 +63,9 @@
     "results/pathology_views.py",
     "results/pathology_forms.py",
     "results/pathology_assignments.py",
-    "results/templates/results/pathology_assignment_form.html"
+    "results/templates/results/pathology_assignment_form.html",
+    "results/urls.py",
+    "results/pathology_selectors.py",
+    "results/pathology_models.py"
   ]
 }

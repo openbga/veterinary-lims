@@ -43,6 +43,9 @@ def before_titres(models, added):
             # An order could have no case or signed summary on this predecessor.
             scope.enter_context(patch.object(OrderedTest, "necropsy_case", new_callable=property))
             scope.enter_context(patch.object(NecropsyCase, "objects", NecropsyCase.objects.none()))
+        if ("results", "0012_pathology_assignments") not in applied:
+            # The dashboard's additional demo order is assigned in the same transaction.
+            scope.enter_context(patch("results.pathology_seed.seed_pathology", return_value=None))
         if ("reports", "0009_necropsy_cases") not in applied:
             from reports.models import ReportedOrder
 
