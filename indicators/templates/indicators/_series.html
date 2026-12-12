@@ -1,0 +1,41 @@
+{% load ui %}
+{% comment %}Month columns keep a narrow frozen heading. Current first for touch and keyboard users. The line runs chronologically, using the table's values.{% endcomment %}
+{% panel title=series.title heading_id=series.anchor collapsible=series.section class="mb-3" %}
+  <p class="vr-muted">{{ series.detail }}</p>
+  {% if not revision %}
+    {% if series.chart %}
+      {% include "includes/line_chart.html" with chart=series.chart title=series.title title_id=series.anchor|add:"-chart-title" caption=series.caption only %}
+    {% else %}
+      <p class="vr-muted">No share to plot. No month has a denominator.</p>
+    {% endif %}
+  {% endif %}
+  <div class="vr-table-wrap vr-outcomes position-relative" role="region" aria-label="{{ series.title }} by month" tabindex="0">
+    <table class="table vr-table vr-table-scroll" aria-labelledby="{{ series.anchor }}">
+      <thead><tr>
+        <th scope="col">Measure</th>
+        {% for column in columns reversed %}
+          <th scope="col" class="text-end">
+            {% if column.revision and not revision %}
+              <a href="{% url 'indicators:revision' column.revision.pk %}" aria-label="{{ column.first|date:'F Y' }}, {{ column.revision.kind }}, count {{ column.revision.number }}"><time datetime="{{ column.first|date:'Y-m' }}">{{ column.first|date:"M Y" }}</time></a>
+            {% else %}
+              <time datetime="{{ column.first|date:'Y-m' }}">{{ column.first|date:"M Y" }}</time>
+              {% if not revision %}<small class="d-block vr-muted">{% if forloop.first %}To date{% else %}Preview{% endif %}</small>{% endif %}
+            {% endif %}
+          </th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for row in series.rows %}<tr>
+          <th scope="row">{{ row.label }}</th>
+          {% for cell in row.cells reversed %}
+          <td class="text-end">
+            {% if cell.value is None %}<span aria-hidden="true">—</span><span class="visually-hidden">No share</span>{% else %}
+              <a href="{{ cell.url }}" aria-label="{{ series.title }}, {{ cell.month|date:'F Y' }}, {% if row.percent %}share {{ cell.value }}%{% else %}{{ row.full }} {{ cell.value }}{% endif %}">{{ cell.value }}{% if row.percent %}%{% endif %}</a>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endpanel %}

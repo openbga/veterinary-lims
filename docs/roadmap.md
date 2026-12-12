@@ -4,9 +4,9 @@ When a practice calls about a pending test, you can find the submission by the p
 reference. [Check the specimen](#accessioning-and-specimen-tracking) and see which
 [report version](#independent-review-and-reports) the practice can open in the client portal.
 
-[Built](#built) covers what veterinary diagnostic labs can use today. [Next](#next) and
-[Later](#later) list planned features in priority order. The project needs feedback on the
-ideas under [Exploring](#exploring). Priorities can change and there are no promised dates.
+[Built](#built) covers what veterinary diagnostic labs can use today. [Next](#next) shows
+current development priorities and [Later](#later) lists longer-term plans. The project needs
+feedback on the ideas under [Exploring](#exploring). Priorities can change and there are no promised dates.
 
 ## Built
 
@@ -86,7 +86,8 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
 | Report-ready email notices | Each preliminary, final or amended report records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to open, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
-| Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
+| Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
+| Monthly laboratory indicators | Supervisors and administrators can [compare workload, receipt outcomes, turnaround by section and amended reports](workflows.md#monthly-laboratory-indicators) across twelve full months and this month to date. Each table and chart uses the same figures. Open any count for its records. The scheduled jobs preserve each closed month. A recount requires a reason and keeps the earlier figures. The lab sets its own goals. These records support ASVCP Guidelines 3.0 (2019), Sections 2 and 12, Table 2 in each, AAVLD Requirements (2018-07) §4.12.2 and ISO/IEC 17025:2017 §8.9.2 as reproduced in the FDA and Vet-LIRN white paper (2022). |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
 | Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
 | Administrator dashboard | Check when scheduled jobs last ran successfully, see failed and pending email notices, and open the current announcements. |
@@ -110,36 +111,7 @@ The lab can set a date for access to end.
 
 ## Next
 
-### Monthly laboratory indicators
-
-- **Delivers:** Supervisors and administrators could check how often each section finished orders
-  on time and open the records behind any figure. A Laboratory indicators page on the supervisor
-  dashboard would show a table and line chart for each measure, with the last 12 full months and
-  the current month to date in the lab's time zone.
-- **Indicators:** Workload: accessions received, specimens decided and orders reviewed, by section
-  where an order has one. Receipt outcomes, as the supervisor dashboard defines them; the dashboard
-  then shows only the current month's rejected and deviation shares, each a link to this page.
-  Turnaround: orders finished by their due day as a share of finished orders with a known completion
-  and a target, by section and by month of receipt, as Turnaround targets and overdue work counts
-  them. Amended reports: amended versions as a share of the report versions released in the month,
-  by month of release.
-- **Counting rules:** cancelled orders, orders of cancelled accessions and cancelled accessions are
-  left out of workload and turnaround. The page help defines each numerator, denominator and clock.
-  The scheduled jobs store a whole month's figures when they close the month, using the calendar and
-  targets in force then, so a later change to a target does not rewrite it. A supervisor can count a
-  closed month again with a reason, and the earlier figures are kept. The current month is counted
-  on request.
-- **Demonstration:** the seed gives each indicator at least two months.
-- **Basis:** ASVCP Guidelines, version 3.0 (2019), Section 2, Table 2 (workload, suboptimal
-  samples and turnaround monitored at least monthly) and Section 12, Table 2 (reports delivered
-  outside the turnaround time and amended reports as quality indicators); AAVLD Requirements,
-  version 2018-07, §4.12.2; ISO/IEC 17025:2017 §8.9.2, as reproduced in the FDA and Vet-LIRN white
-  paper (2022).
-- **Depends on:** Amended reports; Turnaround targets and overdue work; Laboratory supervisor
-  dashboard.
-- **Leaves out:** targets for the indicators, which the laboratory keeps in its quality records;
-  complaints, proficiency results and quality control; comparison with other laboratories; a
-  statement that any figure meets a requirement.
+No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
 

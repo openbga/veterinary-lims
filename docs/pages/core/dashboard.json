@@ -219,15 +219,15 @@
         },
         {
           "label": "Receipt outcomes",
-          "description": "Under How the laboratory is doing: this month to date beside last month, each a calendar month in the laboratory's time zone. Specimens decided (the workload), and those rejected and accepted with a deviation, each with its share of the specimens decided to one decimal place. A month with none decided shows no share. The five most used rejection reasons follow, each with its code."
-        },
-        {
-          "label": "The last twelve whole months",
-          "description": "The same counts for each of the last twelve whole months, with the rejected share drawn as a line from the table. A gap in the line is a month with none decided."
+          "description": "Under How the laboratory is doing, Rejected and Accepted with a deviation give each share of all received specimens decided this calendar month through today, in the laboratory’s time zone. A month with none decided shows no share."
         },
         {
           "label": "Counting by month",
-          "description": "A specimen counts in the month of its current decision: a corrected decision counts once, in the month of the correction. Specimens of cancelled accessions count. Every count opens the Specimens list filtered to those decision dates, that decision and, for a reason, that reason."
+          "description": "Use the date of the current decision. Changing that decision moves the specimen to the new month. Decisions on cancelled accessions count. Pending and derived specimens are excluded."
+        },
+        {
+          "label": "Laboratory indicators",
+          "description": "Select either share for its table and chart. Compare twelve full months and this month to date, see the most common rejection reasons or follow a count to its records. Supervisors and Administrators can also check workload, turnaround, amended reports and earlier counts."
         }
       ]
     },
@@ -347,6 +347,7 @@
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
     "accessions/templates/accessions/_receipt_outcomes.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "indicators/views.py"
   ]
 }

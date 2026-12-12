@@ -1,0 +1,69 @@
+{
+  "id": "indicators-history",
+  "routes": [
+    "indicators:history"
+  ],
+  "title": "Count history",
+  "purpose": "Find every saved monthly count and who made it.",
+  "summary": "Find every saved monthly count and who made it. Laboratory supervisors and Administrators can compare earlier and later counts.",
+  "tasks": [
+    {
+      "title": "Find a saved month",
+      "steps": [
+        "Find the month in [[Month and count]]. Select the month and count number for its figures.",
+        "Use the linked figures to check the records behind a count."
+      ]
+    },
+    {
+      "title": "Check why a count changed",
+      "steps": [
+        "Look for [[Recount]] under [[Type]]. Read [[Reason]] and [[Counted by]].",
+        "Open each count for that month to compare the figures."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only saved months appear. Months marked Preview on Laboratory indicators are waiting for the scheduled jobs.",
+    "A catch-up uses the calendar and targets in effect when the job runs. Check [[Counted]] for the actual time.",
+    "The latest count has the largest count number for its month. Earlier counts stay readable."
+  ],
+  "sections": [
+    {
+      "title": "Closed months",
+      "items": [
+        {
+          "label": "Month and count",
+          "description": "Each month starts at count 1. Counts appear by month, most recent first, with the newest count in each month first. Select the identifier to open that count, including its saved record lists."
+        },
+        {
+          "label": "Type",
+          "description": "Month close means the job ran on the first local day of the next month. Catch-up means the first count ran later. Recount means someone counted a closed month again."
+        },
+        {
+          "label": "Counted",
+          "description": "The date and time of the count in the laboratory’s current time zone. A later count may include corrected records, a different calendar or different targets."
+        },
+        {
+          "label": "Counted by",
+          "description": "Scheduled jobs closes each month. A person’s name or account identifies a recount."
+        },
+        {
+          "label": "Reason",
+          "description": "A recount requires an explanation. A dash marks the original scheduled count."
+        },
+        {
+          "label": "Rows per page",
+          "description": "Choose 25, 50 or 100 and select Show. The page controls move through the counts. No closed months yet means the job has not saved its first count."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "indicators/urls.py",
+    "indicators/views.py",
+    "indicators/models.py",
+    "indicators/templates/indicators/history.html",
+    "indicators/services.py",
+    "core/grids.py"
+  ]
+}

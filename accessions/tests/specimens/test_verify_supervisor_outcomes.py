@@ -16,7 +16,8 @@ from django.urls import reverse
 from accessions.dashboard import outcomes
 from accessions.specimen_models import Decision, RejectionReason, Specimen
 from accessions.specimens import correct_specimen
-from core import views
+from indicators import views
+from indicators.tests.receipt_tables import receipt_tables
 
 from .test_qa_supervisor_outcomes import (  # noqa: F401 - fixtures
     OUTCOME_COUNTS,
@@ -47,8 +48,8 @@ def _reading(data):
         month(data["current"]),
         month(data["previous"]),
         [m["decided"] for m in data["months"]],
-        data["count"],
-        data["shows"],
+        data["current"]["decided"],
+        data["previous"]["decided"],
     )
 
 
@@ -118,7 +119,7 @@ def test_decisions_corrected_at_a_months_edge_never_split_the_panel(
     seen = []
 
     def counting(execute, sql, params, many, context):
-        if '"accessions_specimen"' in sql:
+        if '"accessions_specimen"' in sql or "SET TRANSACTION ISOLATION" in sql:
             seen.append(sql)
         return execute(sql, params, many, context)
 
@@ -138,7 +139,7 @@ def test_decisions_corrected_at_a_months_edge_never_split_the_panel(
 
             def step(execute, sql, params, many, context, point=point, a=a, b=b):
                 result = execute(sql, params, many, context)
-                if '"accessions_specimen"' in sql:
+                if '"accessions_specimen"' in sql or "SET TRANSACTION ISOLATION" in sql:
                     fired.append(sql)
                     if len(fired) == point:
                         worker.submit(write, a, b).result(timeout=20)
@@ -158,8 +159,8 @@ def test_decisions_corrected_at_a_months_edge_never_split_the_panel(
     assert sides == {True, False}  # some writes landed before the panel's reading, some after
 
 
-@pytest.mark.parametrize("fault", ["chart", "drawing"])
-def test_a_chart_or_drawing_failure_fails_the_panel_alone(client, sup, add, monkeypatch, fault):
+@pytest.mark.parametrize("fault", ["share", "drawing"])
+def test_a_share_or_drawing_failure_fails_the_panel_alone(client, sup, add, monkeypatch, fault):
     add(decision="accepted")
     client.force_login(sup)
 
@@ -167,14 +168,14 @@ def test_a_chart_or_drawing_failure_fails_the_panel_alone(client, sup, add, monk
         def __str__(self):
             raise ValueError("synthetic drawing failure")
 
-    if fault == "chart":
-        monkeypatch.setattr(outcomes, "_chart", lambda months: 1 / 0)
+    if fault == "share":
+        monkeypatch.setattr(outcomes, "share", lambda part, whole: 1 / 0)
     else:
         real = outcomes.receipt_outcomes
 
         def measured(user, today):
             data = real(user, today)
-            data["current"]["decided_url"] = Unprintable()
+            data["url"] = Unprintable()
             return data
 
         import dataclasses
@@ -203,14 +204,13 @@ def test_the_page_takes_a_fixed_number_of_queries_over_thirteen_months_and_many_
     def measured():
         at(now)
         with CaptureQueriesContext(connection) as queries:
-            response = client.get(reverse("dashboard"), {"view": "supervisor"})
-        assert response.status_code == 200
-        data = next(f for f in response.context["figures"] if f["key"] == KEY)["data"]
+            response = client.get(reverse("indicators:overview"))
+        data = receipt_tables(response)
         return len(queries), data
 
     record(local(zone, 2026, 12, 1, 9), Decision.ACCEPTED)
     at(now)
-    client.get(reverse("dashboard"), {"view": "supervisor"})
+    client.get(reverse("indicators:overview"))
     first, data = measured()
     assert data["current"]["decided"] == 1
     reasons = [
@@ -223,4 +223,4 @@ def test_the_page_takes_a_fixed_number_of_queries_over_thirteen_months_and_many_
         record(moment, Decision.DEVIATION)
     then, data = measured()
     assert then == first
-    assert data["previous"]["reasons"] and data["shows"] > data["count"]
+    assert data["previous"]["reasons"] and sum(m["decided"] for m in data["months"][:-1]) > 0

@@ -305,10 +305,17 @@ server delays a save by about one timeout, and the rest wait for the scheduled j
 Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
 same image, settings and database as the web service. One run sends waiting email notices and
 retries those that could not be sent (`send_notices`), and removes typing kept across a sign-out
-once 24 hours have passed since that sign-out (`remove_kept_typing`). Without it, notices are
+once 24 hours have passed since that sign-out (`remove_kept_typing`). It also closes completed
+months for Laboratory indicators (`close_indicators`). Without the scheduler, notices are
 still sent once right after each change, and kept typing is no longer given back after its 24
-hours but stays in the database until a run removes it. Feature work adds its periodic jobs to
-`jobs/registry.py`.
+hours but stays in the database until a run removes it. Unclosed months show a live preview.
+
+The first indicator run closes the last twelve full calendar months in the laboratory time
+zone. Each later run fills missing months, including gaps after a long interruption. It uses
+the records, calendar and targets available when it runs. A close after the first day of the
+following month is marked **Catch-up**. Check the actual dates in **Count history**. Each
+month commits separately. A busy month waits for the next run. To resume after a failure,
+run `python manage.py run_scheduled_jobs --job close_indicators`. Existing counts stay intact.
 
 - Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
   exits normally.

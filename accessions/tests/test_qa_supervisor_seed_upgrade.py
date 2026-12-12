@@ -28,6 +28,7 @@ from accessions.tests.test_order_upgrade import applied, migrate
 from accounts.models import User
 from core.audit import record_event
 from core.models import AuditEvent
+from indicators.tests.receipt_tables import receipt_tables
 
 BEFORE = ("accessions", "0032_order_panel_rules")
 AFTER = "0052_amended_reports"
@@ -159,7 +160,8 @@ def _outcomes(client):
         if value["key"] == "accessions.receipt_outcomes"
     ]
     assert not panel["failed"]
-    return response, panel["data"]
+    page = client.get(panel["data"]["url"])
+    return page, receipt_tables(page)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -204,7 +206,7 @@ def test_twice_seeded_and_reset_at_laboratory_month_edges(
     response = client.get(previous["decided_url"])
     assert response.status_code == 200
     rows = list(response.context["page_obj"])
-    assert {specimen.pk for specimen in rows} == {specimen.pk for specimen in specimens}
+    assert {row["record_id"] for row in rows} == {specimen.pk for specimen in specimens}
     for specimen in specimens:
         assert specimen.display_code in response.content.decode()
         detail = client.get(reverse("accessions:specimen-detail", args=[specimen.pk]))
@@ -227,9 +229,9 @@ def test_receipt_outcomes_identifies_counts_and_chart_from_demonstration_specime
     linked = client.get(data["previous"]["decided_url"])
     assert linked.status_code == 200
     specimens = list(linked.context["page_obj"])
-    assert len(specimens) == 3 and all(specimen.is_demonstration for specimen in specimens)
+    assert len(specimens) == 3 and all(row["evidence"]["demo"] for row in specimens)
     html = response.content.decode()
-    marker = html.index('data-figure="accessions.receipt_outcomes"')
+    marker = html.index('id="rejected"')
     group = html[html.rindex("<section", 0, marker) : html.index("</section>", marker)]
     # Ruled (Question): no mark on a count, which is not an invented value; the list a count
     # opens shows each demonstration specimen with its label (asserted above).

@@ -29,6 +29,7 @@ what exists.
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
+| `indicators` | Monthly workload, receipt outcomes, turnaround and amended versions. Preserves each close and reasoned recount with its records. |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -395,11 +396,11 @@ signed records can show the name beside a signature. Naming a director gives no 
 
 `manage.py run_scheduled_jobs` runs every job in [the registry](../jobs/registry.py) once, in
 order, holding a PostgreSQL advisory lock so two runs never overlap. The registry holds
-`send_notices` (`jobs.outbox.deliver_due`) and `remove_kept_typing` (`accounts.kept.remove_expired`);
-jobs that record notices come before the one that sends them, and feature work adds its jobs and
-its notice topics there. Each job works in short transactions and locks each record it changes the
-way the services do, skipping a record another transaction holds until the next run, so people
-working are never kept waiting. A job that fails is logged with its error's class and frames, and
+`send_notices` (`jobs.outbox.deliver_due`), `remove_kept_typing` (`accounts.kept.remove_expired`)
+and `close_indicators` (`indicators.services.close_months`). Jobs that record notices come
+before the one that sends them. The same registry holds the notice topics. Each job works in short
+transactions and locks each record it changes the way the services do. A busy record waits
+for the next run. A job that fails is logged with its error's class and frames, and
 the remaining jobs still run. The command exits with an error when any job failed. Each job's last
 run is kept in `JobState` for the Scheduled jobs page, which administrators read and which has no
 settings.
@@ -1239,6 +1240,22 @@ earlier months. The month is the accession's receipt month. A completion on or b
 day counts as on time. The first transition into Complete or Reviewed records the instant in
 the order's transaction. Orders already finished at installation have an unknown completion
 time. A review after completion preserves the original instant.
+
+## Monthly laboratory indicators
+
+A supervisor or administrator can read the whole laboratory. Each page uses one database
+snapshot. The overview reads only the latest totals and labels for each closed month. It
+groups the current month and any months awaiting closure in the database. Each chart uses the
+same values as its table. A link to a closed count names its revision. The records and count
+history are paginated in the database.
+
+A close or recount holds the acting account and a transaction advisory lock for the month.
+A recount must name the latest revision and give a reason. One query captures identifiers,
+labels, dates and outcomes from the same sources as the live figures, including the due day
+calculated by Turnaround. No copy of results or client details is needed. The totals come
+from those records. Both commit with the attributed audit event. Database triggers require
+the event and prevent later additions, edits and deletions. The migration refuses reversal
+while counts or their history exist.
 
 ## Stored records and files
 

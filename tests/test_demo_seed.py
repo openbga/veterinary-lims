@@ -12,6 +12,7 @@ from clients.models import Client, ClientContact
 from core import lab_profile
 from core.announcements import announcements_for, withdraw_announcement
 from core.models import Announcement, AuditEvent, Lab, LabCertificate
+from jobs.actor import system_account_id
 
 SHARED = "synthetic-test-password-only"
 ADMIN_ONLY = "separate-admin-password-only"
@@ -161,9 +162,16 @@ def test_fresh_seed_announces_the_demo_accounts_without_the_admin(monkeypatch):
     assert notice.body.endswith("Anyone can use these accounts. Erased every day at 08:00 UTC.")
     assert "demo_admin" not in notice.body and ADMIN_ONLY not in notice.body
     listed = set(re.findall(r"^\*\*(demo_\w+)\*\*: ", notice.body, flags=re.MULTILINE))
-    # Every account but the administrator is published.
+    # Every human account but the administrator is published. The job that first closes
+    # the monthly indicators also creates its dedicated, inactive system account.
+    jobs = User.objects.get(pk=system_account_id())
+    assert jobs.username not in notice.body and jobs.username.startswith("scheduled-jobs-")
+    assert not jobs.is_active and not jobs.has_usable_password() and jobs.client_id is None
+    assert not jobs.is_staff and not jobs.is_superuser
+    assert not jobs.groups.exists() and not jobs.user_permissions.exists()
+    assert AuditEvent.objects.get(action="jobs.system_account_created").actor == jobs
     assert listed == set(
-        User.objects.exclude(pk=admin.pk).values_list("username", flat=True)
+        User.objects.exclude(pk__in=[admin.pk, jobs.pk]).values_list("username", flat=True)
     ) and all(User.objects.get(username=name).check_password(SHARED) for name in listed)
     assert AuditEvent.objects.get(action="announcement.posted").actor == admin
     # Published accounts cannot change their own credentials; the administrator's can.

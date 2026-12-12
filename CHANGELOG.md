@@ -22,6 +22,21 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
+
+  Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before updating the application and scheduler. Keep the indicators
+  migration once counts or their history exist. The turnaround migration dates the two
+  historical examples only during creation of a fresh sealed demonstration. It leaves existing
+  orders unchanged. The first `close_indicators` run saves the last
+  twelve full months using current records, calendar and targets. Later runs fill gaps. A supervisor
+  can count a month again with a reason. Earlier counts stay available.
+
+  </details>
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.

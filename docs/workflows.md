@@ -471,11 +471,35 @@ then the one whose oldest order has waited longest. The count opens that section
 STAT, Overdue and Due today open the same orders filtered.
 
 Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
-the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
-follow a count to the specimens behind it.
+the catalog's rule), then what is stuck at receipt. Under **How the laboratory is doing**, either
+current receipt share opens the corresponding monthly table.
 
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
+
+## Monthly laboratory indicators
+
+As a supervisor or administrator, open **Laboratory indicators** from the supervisor dashboard.
+The newest column covers this month through today. Scroll to compare the twelve full months
+before it. Each line runs from oldest to newest. A dash and a gap mean there was no denominator.
+
+1. Choose **Orders finished on time** and expand a section. Open **Finished** to see each
+   eligible order, its target, due day and first completion. **On time** lists the subset
+   completed by the due day. Both use the accession's receipt month.
+2. Check workload by month of receipt for accessions, current decision for received specimens
+   and accepted review for orders. Cancelled orders and cancelled accessions are excluded.
+   Receipt shares still include decisions on cancelled accessions. Select a rejection reason
+   to see the specimens behind it.
+3. Under **Amended reports**, compare amended versions with all versions released that month.
+   Replaced versions still count. Choose a number for the versions.
+4. A month marked **Preview** uses current records while it awaits its first scheduled count.
+   Select a linked month to see the saved figures. If the lab corrected a holiday, for example,
+   choose **Count again**, explain why and save. **Count history** keeps both counts and the
+   records behind each one. The new count uses the records and settings at that time.
+
+In a fresh demonstration, try the two earlier months with releases from the dairy's SOUTH
+premises. Both contain a corrected report reference. The laboratory keeps its own indicator
+targets and decides what follow-up the figures call for.
 
 ## Turnaround targets and overdue work
 
@@ -493,8 +517,9 @@ independent of this calculation.
 For monthly counts, choose the month in which the laboratory received the accession. Completion
 on the due day counts as on time. The report identifies orders missing a target or a completion
 time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
-Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
-change an earlier month's figures.
+The Turnaround page calculates deadlines when opened, so changing a holiday, weekday or
+target can change an earlier month's figures there. Laboratory indicators keep saved counts
+as they were.
 
 ## Enter results
 

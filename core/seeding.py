@@ -30,6 +30,7 @@ SEED_APPS = (
     "accessions.dashboard",  # the dashboards item's examples (accessions/dashboard/seed.py)
     "jobs",  # the Administrator dashboard's failed notice (jobs/seed.py)
     "reports",
+    "indicators",
 )
 PHASES = ("seed_setup", "seed_records")
 
@@ -75,14 +76,15 @@ def run_seed(ctx):
 
 
 @contextmanager
-def clock(moment):
+def clock(moment, *, fixed=False):
     """Seed only: within the block `django.utils.timezone.now()` reads `moment` and runs on from
     it, so a service records an example's past step (a decision made last month) with its audit
-    event at that time, as it would have been recorded then. Fields whose default captured the
+    event at that time, as it would have been recorded then. Use fixed for an exact scheduled
+    instant shared with a database trigger. Fields whose default captured the
     clock function (a record's created_at) keep the real time. Never used by a request."""
     real = timezone.now
     started = real()
-    timezone.now = lambda: moment + (real() - started)
+    timezone.now = (lambda: moment) if fixed else (lambda: moment + (real() - started))
     try:
         yield
     finally:

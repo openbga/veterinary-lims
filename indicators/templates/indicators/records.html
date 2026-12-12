@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui tz %}
+{% block breadcrumbs %}{% url "indicators:overview" as home %}{% if revision %}{% url "indicators:revision" revision.pk as stored %}{% endif %}{% breadcrumbs section="Laboratory indicators" section_url=home record=revision.month|date:"F Y" record_url=stored current=page_title %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro"><time datetime="{{ first|date:'Y-m-d' }}">{{ first|date:"Y-m-d" }}</time> to <time datetime="{{ last|date:'Y-m-d' }}">{{ last|date:"Y-m-d" }}</time> in {{ zone }}{% if section %} · Section {{ section }}{% endif %}{% if reason %} · Reason {{ reason }}{% endif %}.</p>{% endblock %}
+{% block content %}
+{% if revision %}
+  {% notice tone="neutral" label=revision.kind %}Count {{ revision.number }} saved <time datetime="{{ revision.counted_at|date:'c' }}">{{ revision.counted_at|date:"Y-m-d H:i T" }}</time>. The links open the records as they stand today.{% endnotice %}
+{% else %}
+  {% notice tone="info" label="Live" %}These figures can change until the scheduled jobs close the month.{% endnotice %}
+{% endif %}
+{% panel title="Records counted" count=page_obj.paginator.count table=True %}
+  {% list_results items=page_obj noun="records" empty_title="No records counted" empty_body="No record met this measure for the selected period." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" aria-label="Records counted">
+      <thead><tr>
+        <th scope="col">{% if family == "accessions" %}Accession{% elif family == "specimens" %}Specimen{% elif family == "versions" %}Version{% else %}Order{% endif %}</th>
+        <th scope="col">{% if family == "specimens" %}Decided{% elif family == "reviewed" %}Reviewed{% elif family == "versions" %}Released{% else %}Received{% endif %}</th>
+        {% if family == "reviewed" or family == "finished" %}<th scope="col">Section</th>{% endif %}
+        {% if family == "finished" %}<th scope="col">Target in business days</th><th scope="col">Due</th><th scope="col">First completion</th>{% endif %}
+        {% if family == "specimens" or family == "versions" or family == "finished" %}<th scope="col">Outcome</th>{% endif %}
+        {% if family == "specimens" %}<th scope="col">Reason</th>{% endif %}
+      </tr></thead>
+      <tbody>{% localtime off %}{% for item in page_obj %}{% with facts=item.evidence %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{{ item.url }}"><span>{{ facts.code }}{% if facts.demo %} (demonstration){% endif %}{% if facts.test %} · {{ facts.test }}{% endif %}</span></a></th>
+          <td><time datetime="{{ facts.at|date:'c' }}">{{ facts.at|date:"Y-m-d H:i" }}</time></td>
+          {% if family == "reviewed" or family == "finished" %}<td>{{ facts.section }} ({{ item.section_code }})</td>{% endif %}
+          {% if family == "finished" %}<td class="text-end">{{ facts.target }}</td><td><time datetime="{{ facts.due }}">{{ facts.due }}</time></td><td><time datetime="{{ facts.completed|date:'c' }}">{{ facts.completed|date:"Y-m-d H:i" }}</time></td>{% endif %}
+          {% if family == "specimens" or family == "versions" or family == "finished" %}<td>{{ item.label }}{% if item.cancelled %} · Cancelled accession{% endif %}</td>{% endif %}
+          {% if family == "specimens" %}<td>{% if item.reason_code %}{{ facts.reason }} ({{ item.reason_code }}){% else %}—{% endif %}</td>{% endif %}
+        </tr>
+      {% endwith %}{% endfor %}{% endlocaltime %}</tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

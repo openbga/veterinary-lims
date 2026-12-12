@@ -366,8 +366,14 @@ def render_next(page, text):
     item ends its line there."""
     _, sections = parse_roadmap(text)
     upcoming = next((section for section in sections if section.slug == "next"), None)
-    if not upcoming or not upcoming.items:
-        raise SiteError("docs/roadmap.md needs a Next section with items for the overview.")
+    if upcoming is None:
+        raise SiteError(
+            "docs/roadmap.md needs a Next section with items or a status for the overview."
+        )
+    if not upcoming.items:
+        # The roadmap can finish its current priorities before another is selected.
+        status = _summary(upcoming) or "<p>No further feature has been selected yet.</p>"
+        return fill(page, {"next": status}, "website/index.html")
     rows = (len(upcoming.items) + 1) // 2
     steps = "\n".join(
         ('<li class="column-end">' if number == rows else "<li>")

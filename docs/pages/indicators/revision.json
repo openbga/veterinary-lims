@@ -1,0 +1,86 @@
+{
+  "id": "indicators-revision",
+  "routes": [
+    "indicators:revision"
+  ],
+  "title": "Saved count",
+  "purpose": "Check one preserved month and the records behind it.",
+  "summary": "Check one preserved month and the records behind it. Laboratory supervisors and Administrators can count the month again from its latest count.",
+  "tasks": [
+    {
+      "title": "Verify a saved number",
+      "steps": [
+        "Check the month, count number and counting time at the top.",
+        "Choose a measure and select a number. Its list shows the records saved for this count."
+      ]
+    },
+    {
+      "title": "Count a corrected month again",
+      "steps": [
+        "If you see [[Earlier count]], select [[Use the latest count]].",
+        "Select [[Count again]] and enter a reason."
+      ]
+    },
+    {
+      "title": "Compare the earlier count",
+      "steps": [
+        "Select [[Count history]] in the breadcrumb.",
+        "Open the same month with an earlier count number."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Later changes to orders, reviews and targets leave these figures intact.",
+    "A catch-up uses the records and settings available on the date it ran.",
+    "Links on the saved lists open the underlying records as they stand today."
+  ],
+  "sections": [
+    {
+      "title": "Saved count",
+      "items": [
+        {
+          "label": "Month and count",
+          "description": "The heading identifies this month and revision. The type, time, actor and time zone identify who counted it and which local calendar they used. Month close ran on the first day of the next month. Catch-up ran later. Recount has an explanation under Reason."
+        },
+        {
+          "label": "Earlier count",
+          "description": "A newer count exists. Use the latest count opens that count and its Count again action. Count history lists every saved count."
+        },
+        {
+          "label": "Count again",
+          "description": "Available on the latest count only. Requires a reason and saves a new count with the current records, calendar and targets. A stale submission saves nothing."
+        },
+        {
+          "label": "Measures",
+          "description": "The same rows as Laboratory indicators, limited to one month. Sections beneath the order measures expand. Select any count for its saved records. A percentage opens its numerator. A dash means no denominator. Rejection reasons lists up to five reasons with counts, most used first."
+        },
+        {
+          "label": "Workload",
+          "description": "Received counts accessions by receipt month, Decided counts received specimens by decision month and Reviewed counts distinct orders with accepted reviews by review month. All exclude cancelled accessions and cancelled orders."
+        },
+        {
+          "label": "Receipt shares",
+          "description": "Rejected and Deviations are each divided by all receipt decisions in that month, including decisions on cancelled accessions. Derived and pending specimens have no decision."
+        },
+        {
+          "label": "Orders finished on time",
+          "description": "By receipt month. Of completed or reviewed orders with a target and known first completion, count those first completed on or before the due day. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Amended reports",
+          "description": "Versions released as amendments divided by all versions released in that month, including replaced versions."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "indicators/urls.py",
+    "indicators/views.py",
+    "indicators/models.py",
+    "indicators/templates/indicators/overview.html",
+    "indicators/templates/indicators/_series.html",
+    "indicators/counting.py",
+    "indicators/presentation.py",
+    "indicators/services.py"
+  ]
+}

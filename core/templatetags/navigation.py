@@ -48,7 +48,19 @@ class TabSet:
 
 
 STAFF_NAV = (
-    NavItem("dashboard", "Dashboard", "dashboard", "house"),
+    NavItem(
+        "dashboard",
+        "Dashboard",
+        "dashboard",
+        "house",
+        (
+            "indicators:overview",
+            "indicators:records",
+            "indicators:history",
+            "indicators:revision",
+            "indicators:recount",
+        ),
+    ),
     # Clients
     NavItem(
         "clients",
