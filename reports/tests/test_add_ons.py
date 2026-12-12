@@ -23,6 +23,7 @@ from reports import amendments
 from reports.add_ons import FINAL_REQUIRED
 from reports.models import Amendment, Kind, ReportedOrder, ReportVersion
 from reports.tests.conftest import claim_now, finish, pdf_text, release
+from reports.tests.delivery_migrations import assert_no_deliveries, before_recipients
 from reports.tests.test_amendments import REASON, amend
 from reports.tests.test_database import next_row, refused, row_of
 from reports.tests.test_upgrade import rows
@@ -226,7 +227,10 @@ def test_upgrade_keeps_complete_history_and_reverse_refuses_to_drop_a_request(re
         MigrationExecutor(connection).migrate(prior)
         assert "accessions_addonrequest" not in connection.introspection.table_names()
         # The predecessor's order, report and amendment columns are unchanged.
-        with modify_settings(INSTALLED_APPS={"remove": "referrals"}):
+        with (
+            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+            before_recipients(),
+        ):
             original = request.getfixturevalue("original")
             accession = request.getfixturevalue("accession")
             sup = request.getfixturevalue("sup")
@@ -236,6 +240,7 @@ def test_upgrade_keeps_complete_history_and_reverse_refuses_to_drop_a_request(re
         frozen = rows(*earlier)
         MigrationExecutor(connection).migrate(latest)
         assert rows(*earlier) == frozen and not AddOnRequest.objects.exists()
+        assert_no_deliveries()
         (order,) = record(
             sup, request.getfixturevalue("specimen"), request.getfixturevalue("titre")
         )

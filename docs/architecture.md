@@ -90,14 +90,16 @@ deletes its end and a grant given anew starts without one. Known limits: a chang
 the grant before the end and commits after it is a holder's change, since nothing waits for an
 end, and paths that bypass `save()` (`QuerySet.update`, raw SQL) take no gate.
 
-Use the same scoped query in lists, pages, lookups, counts and actions. Portal reads start from
-`clients.portal` (`client_scope`, `current_access`, `portal_sites`, `portal_contacts`): every query
-starts from the signed-in account's own organization, a record of another organization is
-indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
-no grant, an ended grant or a grant left from another organization sees only what it sent itself,
-no site and only the contacts who serve the whole organization. An account's kind is fixed for
-life (a database trigger refuses turning one into the other), and moving a portal account to
-another organization resets its portal access in the same transaction (`clients/signals.py`).
+Use the same scoped query in lists, pages, lookups, counts and actions. Portal reads start
+with the signed-in account’s organization and current access in `clients.portal`. A report
+from another organization needs an authorized delivery to an additional recipient. A record
+outside the account’s scope returns 404. Staff accounts receive 403. Without a current grant
+for this organization, the account sees no submissions, shared reports or sites. It can
+still see the contacts who serve the whole organization.
+
+A database trigger prevents switching between staff and portal accounts. Moving a portal
+account to another organization resets its portal access in the same transaction
+(`clients/signals.py`).
 Checking a record's URL alone is insufficient for a file download: the registered owner's
 `readable` selector must also pass (`attachments/owners.py`).
 
@@ -436,18 +438,23 @@ account's row shared and sends only while it exists, is active and has an email 
 from a fixed allow-list with the security contact read then. [Security
 notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
 
-For `reports.release`, [report notices](../reports/notices.py) group the addresses of the
-submitting organization's eligible portal accounts and contacts, ignoring case and surrounding
-spaces. A notice refers to the version and carries only the accession number and event code.
-A contact needs no sign-in account. Each original route keeps a protected account or contact
-id and a keyed digest of the address scoped to the version. Before sending, the handler takes
-shared locks without waiting on the accession, site and original recipients, their grants,
-preferences and site links. An account access change also closes the account's gate. An attempt
-deferred by a busy row or gate costs no retry. At least one original route must still qualify
-with the same address. The message takes the laboratory, accession number and client reference
-from the frozen copy and links to the accession's authorized page in the portal. Seeding,
-a demonstration marker or any demonstration specimen on the accession suppresses report mail.
-The check runs when recording a notice and again before sending.
+For `reports.release`, [report notices](../reports/notices.py) group eligible portal accounts
+and the submitter’s active Results and reports contacts by address, ignoring case and
+surrounding spaces. A contact needs no sign-in account and must serve the whole organization
+or the active submitting site. A notice refers to the version and carries only the accession
+number and event code. Each original route keeps a protected account or contact ID and a keyed
+digest of the address scoped to the version. Additional portal routes also identify the
+original delivery.
+
+Before sending, the handler takes shared locks without waiting on the accession, site and
+original recipients, their grants, preferences and site links. An account access change also
+closes the account’s gate. An attempt deferred by a busy row or gate costs no retry. At least
+one original route must still qualify with the same address. The message takes the laboratory
+and accession number from the frozen copy and links to the accession’s authorized page in the
+portal. The client reference appears only when every original route was a submitter route.
+A shared address keeps the shorter message even if the additional recipient no longer
+qualifies. Seeding, a demonstration marker or any demonstration specimen on the accession
+suppresses report mail. The check runs when recording a notice and again before sending.
 
 `ReportNoticePreference` belongs to the portal account. No row means enabled at revision zero.
 The service locks the acting account even for a first change, checks the form's original state,
@@ -1223,24 +1230,42 @@ The release preview binds the reason, changes and new review and result revision
 Completeness remains preliminary or final. An amendment to a complete report with no pending
 work gives the accession status Amended.
 
+### Report recipients and manual delivery
+
+Client services, supervisors and administrators can name an additional organization and
+optional site and contact, replace or revoke a recipient with a reason and record mail
+or fax sent outside the application. The service holds the actor, parties and accession
+in that order. The release preview binds the recipient list separately from report content.
+Under the same locks, the release rechecks eligibility and creates one immutable delivery
+per recipient before recording notices. Each dispatch identifies its delivery, sender,
+sending time and recording time. The dashboard counts each version with outstanding mail or
+fax once and uses the same filter as Report deliveries.
+
+Migration `reports.0006_report_recipients` leaves earlier versions without deliveries.
+Earlier notice routes remain submitter routes. Recipient and delivery history prevents
+rolling back the delivery tables.
+
 ### Reports in the client portal
 
-`reports.portal` decides what a portal account sees, from its access as `clients.portal.
-current_access` reads it: the accessions its organization submitted (`client_scope` on the
-submitter), all of them with a whole-organization grant, those submitted from one of
-`portal_sites` with a site grant, none without an access in force; and the versions of those
-accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
-versions (`reports.selectors.accession_versions`) and serves a version's PDF through
-`attachments.downloads.file_response`, noting an access record of kind File with the version as the
-record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
-After the first release the submission's reference, animal labels and dates come from the
-latest released copy. The list uses them for search and ordering and the home uses the same
-receipt time. Unreleased corrections stay private even when a reader filters the list.
-`reports.portal.home_figures` gives the portal home its two counts (New reports: the current
-version, released on one of the laboratory's last 30 days, that the account has no File access
-record of; At the laboratory: excluding Cancelled, Final and Amended, with the part
-whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
-Show filter applies; the home draws them through `core.panels` ("portal.home").
+`reports.portal.portal_scope` reads the account's current access once. A whole-organization
+grant covers its organization's submissions. A site grant covers submissions from those
+active sites. An additional portal recipient may read only versions with a delivery under a
+current grant. A site-limited account needs the named recipient site. A named contact also
+requires a matching account link. Each named party must still be active. Revocation ends
+access through that recipient immediately. Re-adding the same recipient covers future
+versions only.
+
+The list, submission, search, counts and PDF downloads use the same authorized versions in
+one reading per request. Each successful download records File access on the
+version. HEAD requests and refusals leave no File access record. After the first release, the
+reference, subject labels and dates come from the latest version the account may read.
+The submitter can follow current work. Additional recipients see only the state of their
+latest shared copy. Unreleased corrections stay private even when a reader filters the list.
+
+`reports.portal.home_figures` uses two aggregate queries over the list's filters. New reports
+counts latest authorized versions released on one of the last 30 laboratory days with no
+File access by this account. At the laboratory excludes Cancelled, Final and Amended, and
+gives the preliminary count and oldest receipt.
 
 ## Referrals
 

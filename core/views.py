@@ -9,7 +9,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
 
 from accessions.days import laboratory_today
-from accounts.roles import has_role, require_staff, roles_and_capabilities
+from accounts.roles import dashboard_roles, has_role, require_staff
 from clients.models import Client
 from turnaround.selectors import section_deadlines
 
@@ -56,11 +56,19 @@ def _keep_choice(request, current):
 def dashboard(request):
     if request.user.client_id:
         return redirect("portal:home")
-    require_staff(request.user)
-    roles, capabilities = roles_and_capabilities(request.user)
-    current, keep, choices = _dashboard_choice(request, roles)
+    with dashboard_roles(request.user) as (roles, capabilities):
+        require_staff(request.user)
+        current, keep, choices = _dashboard_choice(request, roles)
+        response = _render_dashboard(request, current, choices, roles, capabilities)
+    if keep:
+        _keep_choice(request, current)
+    add_never_cache_headers(response)  # counted on each request
+    return response
+
+
+def _render_dashboard(request, current, choices, roles, capabilities):
     board = dashboards.counted(current, request.user, roles, capabilities, laboratory_today())
-    response = render(
+    return render(
         request,
         "core/dashboard.html",
         {
@@ -80,10 +88,6 @@ def dashboard(request):
             ),
         },
     )
-    if keep:
-        _keep_choice(request, current)
-    add_never_cache_headers(response)  # counted on each request
-    return response
 
 
 def health(request):

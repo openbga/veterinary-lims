@@ -39,7 +39,7 @@
   "good_to_know": [
     "Only Laboratory supervisors, Client services staff and Administrators can add or change contacts.",
     "A contact needs an email address or a phone number. Keep only the details the work needs.",
-    "Check [[Results and reports]] under [[Responsibilities]] to send this contact an email when a report is ready. Choosing that Role alone has no effect on delivery.",
+    "Check [[Results and reports]] under [[Responsibilities]] for notices about this organization’s own submissions. Choosing that Role alone has no effect on delivery.",
     "Active contacts appear on a portal account's home page as far as its access allows: all of them for whole-organization access, otherwise those serving the whole organization or its listed sites.",
     "If someone else changed the contact after you opened the form, saving is refused. Reload and review first."
   ],
@@ -68,7 +68,7 @@
         },
         {
           "label": "Responsibilities",
-          "description": "Optional. Choose Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical or General. An active contact with Results and reports and an email address can receive a portal link for each version released for this organization. With sites listed, the submitting site must be active and on that list. The email contains no results and grants no portal access."
+          "description": "Optional. Choose Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical or General. An active contact with Results and reports and an email address can receive a portal link for each report version on this organization’s submissions. With sites listed, the submitting site must be active and on that list. The email contains no results and grants no portal access. For a report shared by another organization, notices go to eligible portal accounts only."
         },
         {
           "label": "Sites served",

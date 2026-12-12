@@ -19,7 +19,7 @@ from core import dashboards
 
 pytestmark = pytest.mark.django_db
 
-# Each figure of the client services dashboard shows a count on the seed (docs/roadmap.md).
+# These queues have examples in the seed. No report has a manual delivery until staff add one.
 CLIENT_SERVICES = {
     "accessions.undecided",
     "accessions.no_specimen",
@@ -127,9 +127,14 @@ def test_the_client_services_dashboard_on_the_seed(client, seeded):
     assert [figure["label"] for figure in groups["now"]["figures"]] == [
         "Specimens not decided yet",
         "Accessions with no specimen",
+        "Mail and fax not recorded",
         "Active organizations without an active contact",
         "Referred, not shipped",
     ]
+    deliveries = groups["now"]["figures"][2]
+    assert deliveries["key"] == "reports.pending_deliveries"
+    assert deliveries["count"] == 0 and deliveries["oldest_at"] is None
+    assert deliveries["url"] == f"{reverse('reports:deliveries')}?show=pending"
     undecided = groups["now"]["figures"][0]
     assert (
         undecided["count"]
