@@ -6,7 +6,7 @@ title: Track critical results and calls
 area: Critical results without a call
 link: results:critical-results
 ---
-Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person.
+Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person. On a phone, the order links in the call log have larger tap targets.
 
 ## Technical notes
 
