@@ -4,8 +4,8 @@
     "clients:client-detail"
   ],
   "title": "Client organization",
-  "purpose": "See one client organization: its details, parent and member organizations, animals, sites, contacts, portal accounts and recent history.",
-  "summary": "One client organization: how to reach it, its animals, sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change most of them from here.",
+  "purpose": "See one client organization: its details, parent and member organizations, animals, groups, sites, contacts, portal accounts and recent history.",
+  "summary": "One client organization: how to reach it, its animals, groups, sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change most of them from here.",
   "tasks": [
     {
       "title": "Find a contact's phone or email",
@@ -44,7 +44,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Supervisors, Client services staff and Administrators see the edit, add and access links; Technologists also see [[Add animal]].",
+    "Every staff role can read this page. Supervisors, Client services staff and Administrators see the edit, add and access links; Technologists also see [[Add animal]] and [[Add group]].",
     "A contact is a record the laboratory keeps, not a sign-in account. Portal accounts are listed separately.",
     "An inactive organization, site or contact stays listed with its records and history.",
     "Internal notes and site instructions are for staff. The client never sees them.",
@@ -146,6 +146,23 @@
         {
           "label": "No animals",
           "description": "The empty state when no animal is recorded under the organization."
+        }
+      ]
+    },
+    {
+      "title": "Groups",
+      "items": [
+        {
+          "label": "Number, name, kind, species and premises",
+          "description": "Up to 10 groups of this organization, active groups first. The count includes inactive groups. Select a number to check the current details and history."
+        },
+        {
+          "label": "Add group",
+          "description": "Opens the form for a new group of this organization. Client services staff, Technologists, Laboratory supervisors and Administrators can add groups for active clients with an active premises."
+        },
+        {
+          "label": "All groups of this organization",
+          "description": "When there are more than 10 groups, opens the Groups list filtered to this organization."
         }
       ]
     },
@@ -275,6 +292,8 @@
     "clients/portal.py",
     "animals/selectors.py",
     "animals/permissions.py",
-    "animals/record_urls.py"
+    "animals/record_urls.py",
+    "animals/group_selectors.py",
+    "animals/group_views.py"
   ]
 }

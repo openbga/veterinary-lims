@@ -38,7 +38,7 @@ accession_versions, current first), current (the current version, or None).
     {% fact label="Submitting site" value=accession.submitter_site.name %}
     {% fact label="Collected" %}<time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>{% endfact %}
     {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Animals" wide=True %}{% for subject in accession.listed_subjects %}{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
+    {% fact label="Animals and groups" wide=True %}{% for subject in accession.listed_subjects %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
   </dl>
 {% endpanel %}
 {% endblock %}

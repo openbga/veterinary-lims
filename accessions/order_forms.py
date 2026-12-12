@@ -1,7 +1,7 @@
 """Forms of the order pages: order tests on a specimen, order a panel on one (OrderPanelForm,
 whose claim works as this one's), cancel an order, and filter a section's worklist.
 
-The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
+The order form offers, as boxes to tick, the tests the catalog offers for the recorded species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
 active tests, which need a reason. Tests already ordered on the specimen, and tests of a retired
 section, are not offered.
@@ -49,7 +49,7 @@ SHOWN_STALE = (
     "choices as they are now and save again; nothing was saved."
 )
 NONE_OFFERED = (
-    "The catalog offers no other test for this animal's species that accepts this specimen type. "
+    "The catalog offers no other test for this species that accepts this specimen type. "
     "Choose from the other tests below, with a reason."
 )
 DIGEST_MAX = 2_147_483_647  # what a kept copy stores as a revision (accounts.kept.REVISION_MAX)
@@ -98,10 +98,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
 
     tests = TestChoices(
         queryset=Test.objects.none(),
-        label="Tests offered for this animal and specimen",
+        label="Tests offered for this species and specimen",
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="The active tests the catalog offers for the animal's species that accept this "
+        help_text="The active tests the catalog offers for the recorded species that accept this "
         "specimen type.",
     )
     other_tests = TestChoices(
@@ -244,10 +244,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
 
 
 PANEL_SALT = "accessions.order-panel-form.shown"
-NO_PANELS = "The catalog offers no panel for this animal's species."
+NO_PANELS = "The catalog offers no panel for this species."
 HELD_NOTE = "Already ordered on this specimen and not cancelled: the panel is refused while it is."
 OUTSIDE_NOTE = (
-    "Outside the catalog's rule for this animal and specimen type: ordered only with the reason "
+    "Outside the catalog's rule for this species and specimen type: ordered only with the reason "
     "below."
 )
 NOT_ORDERABLE_NOTE = (
@@ -294,7 +294,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         label="Panel",
         empty_label=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="The active panels the catalog offers for the animal's species, each with the "
+        help_text="The active panels the catalog offers for the recorded species, each with the "
         "tests it orders. Every test of the panel is ordered, or none.",
         error_messages={"required": "Choose a panel."},
     )
@@ -304,7 +304,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         max_length=NARRATIVE_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Only when a test of the chosen panel is outside the catalog's rule for this "
-        "animal and specimen type. Kept with each such order for a supervisor to read. "
+        "species and specimen type. Kept with each such order for a supervisor to read. "
         f"{PERSON_NOTE}",
     )
     priority = forms.ChoiceField(

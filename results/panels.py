@@ -55,7 +55,7 @@ def order_panel(order, roles):
                 "value": display.value_label(line.result),
                 "flag": display.flag_label(line.result),
                 "limits": display.limits_label(line.result),
-                "note": display.judgement_note(line.result),
+                "note": display.judgement_note(line.result, order.specimen.subject),
             }
             for line in lines
         ],

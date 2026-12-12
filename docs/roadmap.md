@@ -24,10 +24,11 @@ the affected results onto the report.
 | --- | --- |
 | Client organizations | Keep an account number, sites, responsible contacts and a timeline for each client. Clients include practices, producers, animal owners, agencies, shelters, zoos, research institutions and referring laboratories. |
 | Animals and their identifiers | Find an animal by name, laboratory number (such as `AN-000123`), microchip, ear tag or the client's identifier. Staff confirm duplicates within an organization. The animal's record keeps its species, breed, sex, age or birth date, markings and owner details. Numbers are never reused, even after deactivation. |
+| Herds, flocks, pens and tanks as subjects | [Record a group](workflows.md#record-a-group) at a client’s premises with a permanent number, kind, species and production class. At receipt, choose one group and record the numbers in the group, affected and dead. Blank means unknown. Each accession keeps its own copy of the group and premises details. Specimens and results belong to the group, which the report names alongside its counts. |
 | Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
 | Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
-| Specimens, condition on receipt and rejection | Record the animal, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
-| Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal's name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
+| Specimens, condition on receipt and rejection | Record the animal or group, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
+| Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal or group name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
 | Aliquots, blocks, slides and other derived specimens | [Trace a slide to its block](workflows.md#record-a-derived-specimen) and back to the original specimen. Each aliquot, cassette, block, slide, isolate or extract has its own tests, date and identifier based on its parent, such as `26-000123-1.2`. |
 | External identifiers on accessions, animals and specimens | Look up a record by a practice's requisition number, a referral lab's accession number or a state identifier. Staff record the source and scheme. Searches ignore spaces and case. Corrections require a reason and keep the earlier value. The LIMS does not retrieve records from those systems. |
 
@@ -325,17 +326,6 @@ The lab can set a date for access to end.
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Herds, flocks, pens and tanks as subjects
-
-- **Delivers:** a group record under a client organization at a premises (kind herd, flock, pen,
-  tank, lot or other, species, production class), chosen on an accession as its subject. The
-  accession records the number in the group, affected and dead. Specimens and results belong to the
-  group, and the report prints group results.
-- **Basis:** NAHLN HL7 Implementation Guide v5.0 ("patient" may be a single animal or a group such
-  as a herd or flock).
-- **Depends on:** Premises on client sites.
-- **Leaves out:** group-level summaries across many animals; mixed species in one group.
 
 ### Many animals on one accession
 

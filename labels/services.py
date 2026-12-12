@@ -327,15 +327,14 @@ def text_digest(specimen, label):
     and number, the type's name and code), so a rename shows the preview again even when the
     printed text stays the same (a name the font cannot draw, renamed to another)."""
     subject = specimen.subject
-    animal = subject.animal
     parts = (
         label.code,
         label.animal,
         label.specimen_type,
         "name left out" if label.name_left_out else "",
         "type left out" if label.type_left_out else "",
-        animal.name if animal is not None else "",
-        animal.number if animal is not None else f"Animal {subject.sequence}",
+        subject.name,
+        subject.number,
         specimen.specimen_type.name,
         specimen.specimen_type.code,
     )

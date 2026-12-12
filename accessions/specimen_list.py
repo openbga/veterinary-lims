@@ -13,7 +13,9 @@ app imports none of them.
 
 from django import forms
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import CharField, Q
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Coalesce
 
 from animals.models import Animal
 from animals.selectors import search_animals
@@ -33,7 +35,7 @@ YES_NO = [("yes", "Yes"), ("no", "No")]
 SPECIMEN_COLUMNS = {
     "specimen": "code",
     "accession": "accession__number",
-    "animal": "subject__animal__number",
+    "animal": "subject_number",
     "type": "specimen_type__name",
     "received": "accession__received_at",
     "decision": "decision",
@@ -107,6 +109,8 @@ def search_specimens(queryset, text):
         Q(code__icontains=text)
         | Q(accession__number__icontains=text)
         | Q(subject__animal__in=animals)
+        | Q(subject__group_snapshot__name__icontains=text)
+        | Q(subject__group_snapshot__number__icontains=text)
     )
 
 
@@ -137,7 +141,13 @@ def _refine(queryset, cleaned):
 
 
 SPECIMEN_LIST = ListQuery(
-    rows=lambda user: with_details(received_specimens()),
+    rows=lambda user: with_details(received_specimens()).alias(
+        subject_number=Coalesce(
+            "subject__animal__number",
+            KeyTextTransform("number", "subject__group_snapshot"),
+            output_field=CharField(),
+        )
+    ),
     form_class=SpecimenFilter,
     refine=_refine,  # every filter, in the laboratory's days, and the search
 )
@@ -153,7 +163,7 @@ def specimen_list(request):
         default_sort="-received",
         template="accessions/specimen_list.html",
         title="Specimens",
-        placeholder="Specimen identifier, accession number or animal",
+        placeholder="Specimen, accession, animal or group",
         inline=("decision", "cancelled"),
         more=(
             "consulted",

@@ -25,6 +25,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
+GROUPS = ("accessions", "0052_group_subjects")
 
 
 @pytest.fixture
@@ -80,13 +81,17 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [AFTER]
+    assert graph.leaf_nodes("accessions") == [GROUPS]
+    assert {parent.key for parent in graph.node_map[GROUPS].parents} == {
+        AFTER,
+        ("animals", "0006_animal_groups"),
+    }
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False)]
+    ] == [(*AFTER, False), (*GROUPS, False)]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()

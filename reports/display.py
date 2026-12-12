@@ -28,6 +28,15 @@ def animal_name(animal):
     return " ".join(part for part in (animal["number"], animal["name"]) if part)
 
 
+def subjects_by_place(content):
+    """Both copy layouts use places on the accession, never database ids."""
+    return {row["place"]: row for row in (*content["animals"], *content.get("groups", []))}
+
+
+def specimen_subject(subjects, specimen):
+    return animal_name(subjects.get(specimen.get("group", specimen.get("animal"))))
+
+
 def made_from(specimen):
     """What a derived specimen of the copy is and what it was made from (`Aliquot of
     26-000123-1, made 2026-12-09`); "" for a received specimen."""
@@ -82,10 +91,10 @@ def replaces_text(kind, replaced, kinds=None):
 
 
 def shown(content):
-    """The copy shaped for a page: times worded, each specimen with its animal's name, each line
+    """The copy shaped for a page: times worded, each specimen with its subject's name, each line
     with its demonstration mark, and the rejected specimens, deviation statements and pending
     tests listed apart."""
-    animals = {animal["place"]: animal for animal in content["animals"]}
+    subjects = subjects_by_place(content)
     specimens = []
     for specimen in content["specimens"]:
         tests = []
@@ -102,7 +111,7 @@ def shown(content):
         specimens.append(
             {
                 **specimen,
-                "animal_name": animal_name(animals.get(specimen["animal"])),
+                "animal_name": specimen_subject(subjects, specimen),
                 "received_shown": moment(specimen["received_at"]),
                 "made_from": made_from(specimen),
                 "received_deviation": received_deviation(specimen),

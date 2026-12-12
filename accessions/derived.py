@@ -60,7 +60,7 @@ def _audited(specimen, parent):
     return {
         "accession": parent.accession.number,
         "subject": parent.subject_id,
-        "animal": parent.subject.animal.number,
+        ("group" if parent.subject.is_group else "animal"): parent.subject.number,
         "parent": parent.code,
         "code": specimen.code,
         "kind": specimen.kind,

@@ -67,7 +67,7 @@
         },
         {
           "label": "Kind",
-          "description": "Clinic or hospital, Farm, ranch or premises, Office, Facility or department, Field or collection site, or Other. Office is the default. Choosing any kind but Farm, ranch or premises while a premises number is entered is refused with Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind. Clear the numbers first to change the kind of a premises."
+          "description": "Clinic or hospital, Farm, ranch or premises, Office, Facility or department, Field or collection site, or Other. Office is the default. Choosing any kind but Farm, ranch or premises while a premises number is entered is refused with Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind. Clear the numbers first to change the kind of a premises. A site with a group must remain a premises even when the group is inactive."
         },
         {
           "label": "Street address, Suite, building or PO box",

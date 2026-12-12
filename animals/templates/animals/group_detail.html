@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Staff record and change history of a group. group, history and permissions come from one reading.
+{% endcomment %}
+{% block title %}{{ group.name }} · Groups · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Groups" section_url=list_url current=group.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if group.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</li>
+  <li><span class="vr-id">{{ group.number }}</span></li>
+  <li>{{ group.get_kind_display }}</li>
+  <li>{{ group.species.common_name }}</li>
+  <li>{{ group.premises.name }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_groups %}<a class="btn btn-outline-secondary" href="{% url 'animal:group-edit' group.pk %}">Edit group</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not group.is_active %}
+  {% notice tone="neutral" label="Inactive" %}{{ inactive_notice }}{% endnotice %}
+{% elif not group.client.is_active or not group.premises.is_active or not group.species.is_active %}
+  {% notice tone="warning" label="Unavailable at receipt" %}New accessions require an active organization, premises and species.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Group" heading_id="group-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Number" class="vr-id" value=group.number %}
+      {% fact label="Group name" value=group.name %}
+      {% fact label="Group kind" value=group.get_kind_display %}
+      {% fact label="Species" %}{{ group.species.common_name }}{% if not group.species.is_active %} (retired){% endif %}{% endfact %}
+      {% fact label="Production class" value=group.production_class empty="Not recorded" %}
+      {% fact label="Client organization" %}<a href="{% url 'clients:client-detail' group.client.pk %}">{{ client_label }}</a>{% if not group.client.is_active %} (inactive){% endif %}{% endfact %}
+      {% fact label="Premises" value=site_label wide=True %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this group appear here with their reasons." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=group.number %}{% endblock %}

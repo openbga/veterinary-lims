@@ -67,10 +67,10 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
-| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
+| Client services | Keeps client organizations, sites, contacts and portal access; records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
 | Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
 
@@ -124,7 +124,7 @@ requests that client services receive into accessions
 ## Entities and relationships
 
 **Planned**, apart from the client records above, species and breeds, animals with their
-identifiers, the test catalog, accessions with their animals, specimens and ordered tests, and
+identifiers, groups at client premises, the test catalog, accessions with their subjects, specimens and ordered tests, and
 identifiers from other systems on accessions, animals and specimens.
 
 ```
@@ -147,10 +147,10 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Species | Code, common name, scientific name, taxonomic group, whether neutered sex values apply | Built. A code never changes once saved; common names are unique among active species; retired, not deleted |
 | Breed | Species, name, optional code | Built. Kept by the laboratory; names unique within the species; a code, once given, never changes; retired, not deleted |
 | Animal | Number `AN-000123`, organization, name, species, breed, sex, date of birth or estimated age with the date given, colour and markings, owner's name as text, identifiers | Built. Number and organization never change; identifiers are (scheme, value) pairs stored exactly as written, an official animal identification number checked to be 15 digits and a microchip number 9 to 15 digits; a duplicate within the organization asks for confirmation; deactivated, never deleted |
-| Group | Organization, premises, kind, species, production class | One species per group |
+| Group | Permanent number, name, client organization, premises, kind, species, production class, active status | Built. One species per group. The number and client stay fixed. A change requires a reason. |
 | Accession | Number, submitting organization, site and veterinarian, owner or producer, bill-to, client reference, purpose of testing, collection date, received time, receiver and route, routine or STAT, clinical history, status | Built. A number is never reused; the number and the submitting organization never change; details are corrected with a reason; cancelled with a reason, never deleted |
-| Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built for animals (groups are planned). A copy taken when the accession is received, so later edits to the animal do not change it; a corrected collection date works the age again from the copied date of birth or estimate |
-| Specimen | Identifier, subject and specimen type. Receipt records hold containers, collection date, coolant, container problems and decision. Derived records hold the parent, kind and date made | Built. A derived specimen extends its parent's identifier, stays with its animal and can take its own tests. The source must be accepted, including acceptance with a deviation. Corrections require a reason |
+| Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built. One group per accession, with its identity, premises and counts recorded for that submission. Individual animals keep their own details. A corrected collection date works each animal’s age again from the copied basis. |
+| Specimen | Identifier, subject and specimen type. Receipt records hold containers, collection date, coolant, container problems and decision. Derived records hold the parent, kind and date made | Built. A derived specimen extends its parent's identifier, stays with its animal or group and can take its own tests. The source must be accepted, including acceptance with a deviation. Corrections require a reason |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
 | Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
@@ -228,8 +228,8 @@ from the orders and the released report versions; Amended is built by
 Client services or a supervisor opens the accession when the submission arrives, and it takes its
 number at once. The submitting organization and veterinarian, owner or producer, bill-to party,
 client reference, purpose of testing, collection date, time received, who received it, the route and
-the history are recorded, with the animals. Client services, a technologist or a supervisor records each
-specimen of an animal: its type, the number of containers, its collection date where it differs, the
+the history are recorded, with the animals or group. Client services, a technologist or a supervisor records each
+specimen of an animal or group, including its type, the number of containers, its collection date where it differs, the
 coolant as found on arrival and any container problems (broken, leaked, unlabelled, wrong tube). Each
 specimen is accepted, accepted with a deviation, or
 rejected with a reason. A deviation is recorded with whether the client was consulted and asked for
@@ -390,7 +390,7 @@ Each requirement below is built by exactly one roadmap item.
 | 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
-| 31 | Herds, flocks, pens and tanks as subjects with counts | [Herds, flocks, pens and tanks as subjects](roadmap.md#herds-flocks-pens-and-tanks-as-subjects) |
+| 31 | Herds, flocks, pens and tanks as subjects with counts | [Record a group](workflows.md#record-a-group) |
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
 | 34 | Referral to another laboratory | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |

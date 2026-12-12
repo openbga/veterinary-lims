@@ -46,13 +46,21 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
   {% endpanel %}
   {% endfill %}
 
-{% panel title="Animals" heading_id="animals-heading" count=subjects|length table=True class="mb-3" %}
+{% if group %}
+{% panel title="Group at collection" heading_id="group-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% include "accessions/_group_facts.html" with group=group only %}
+  </dl>
+{% endpanel %}
+{% endif %}
+{% if animals or not group %}
+{% panel title="Animals" heading_id="animals-heading" count=animals|length table=True class="mb-3" %}
   <p class="vr-muted small">Species, breed, sex and age as they were on receipt; the age is at collection.</p>
-  {% list_results items=subjects empty_title="No animals" empty_body="An accession is received with its animals." %}
+  {% list_results items=animals empty_title="No animals" empty_body="An accession is received with its animals." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
       <thead><tr><th scope="col">Animal</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Age at collection</th><th scope="col">Identifiers</th></tr></thead>
       <tbody>
-        {% for subject in subjects %}
+        {% for subject in animals %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.number }}</a>{% if subject.animal.name %} {{ subject.animal.name }}{% endif %}</th>
           <td>{{ subject.species.common_name }}</td>
@@ -66,6 +74,7 @@ collection premises, accessions.selectors.collection_premises, or None), can_rec
     </table></div>
   {% endlist_results %}
 {% endpanel %}
+{% endif %}
 
 {% include "accessions/_specimens_panel.html" %}
 

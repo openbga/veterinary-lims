@@ -298,7 +298,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from accessions.models import Accession
     from accounts.models import User
-    from animals.models import Animal, Species
+    from animals.models import Animal, AnimalGroup, Species
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
@@ -320,6 +320,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     species = Species.objects.get(code="DOG")
     breed = species.breeds.first()
     animal = Animal.objects.filter(client=client, identifiers__isnull=False).first()
+    group = AnimalGroup.objects.get(name="Willow herd")
     identifier = animal.identifiers.first()
     cbc = Test.objects.get(code="CBC")
     choices = ChoiceList.objects.get(code="POS-NEG")
@@ -361,6 +362,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:unit-edit": reverse("catalog:unit-edit", args=[Unit.objects.first().pk]),
         "animal:create": reverse("animal:create"),
         "animal:edit": reverse("animal:edit", args=[animal.pk]),
+        "animal:group-create": reverse("animal:group-create"),
+        "animal:group-edit": reverse("animal:group-edit", args=[group.pk]),
         "animal:identifier-add": reverse("animal:identifier-add", args=[animal.pk]),
         "animal:identifier-edit": reverse(
             "animal:identifier-edit", args=[animal.pk, identifier.pk]

@@ -29,7 +29,7 @@ An accession's orders are read under its lock: every service that adds or change
 that lock first, so the one-open-order rule, the accession's status and a specimen's open orders
 are decided from a reading no other change can alter before the transaction ends. A change to a
 specimen (accessions.specimens.correct_specimen) holds the same lock and asks
-refuse_change_with_orders before it rejects the specimen or changes its type or animal.
+refuse_change_with_orders before it rejects the specimen or changes its type, animal or group.
 
 The accession's status follows its orders and its released reports (follow_orders, the one
 function that sets it), in the transaction of every order change, specimen change and release:
@@ -108,15 +108,15 @@ TEST_CHANGED = (
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
 ALREADY_ORDERED = "Already ordered on this specimen: {names}."
 OUTSIDE_NEEDS_REASON = (
-    "The catalog does not offer {names} for this animal's species and specimen type. Say why it "
+    "The catalog does not offer {names} for this species and specimen type. Say why it "
     "is ordered all the same."
 )
 ONLY_OUTSIDE = (
-    "Only for a test the catalog does not offer for this animal and specimen. Every test chosen "
+    "Only for a test the catalog does not offer for this species and specimen. Every test chosen "
     "is offered: leave this empty."
 )
 PANEL_NOT_OFFERED = (
-    "{name} is not offered for ordering: it is retired, or not offered for this animal's species. "
+    "{name} is not offered for ordering: it is retired, or not offered for this species. "
     "A panel is not ordered outside its species, even with a reason: order its tests one by one "
     "instead, giving the reason for any test outside the catalog's rule."
 )
@@ -132,17 +132,17 @@ ALREADY_CANCELLED = "This order is already cancelled."
 HAS_RESULTS = "This order has results. An order is cancelled only before its results are entered."
 SPECIMEN_HAS_ORDERS = (
     "Tests are ordered on this specimen ({names}). Cancel them before rejecting it or changing "
-    "its type or animal."
+    "its type, animal or group."
 )
 # The independent review item: a reviewed order is never cancelled (its results change only
 # through an amendment), so the specimen it was tested on is kept as it is.
 SPECIMEN_HAS_REVIEWED = (
     "Results of tests on this specimen are reviewed ({names}): they change only through an "
-    "amendment, so the specimen is not rejected and its type and animal stay as they are."
+    "amendment, so the specimen is not rejected and its type and subject stay as they are."
 )
 REVIEWED_FACTS_CHANGED = (
     "Results of {names} are reviewed: what they were judged against (the collection day, and the "
-    "animal's species, breed, sex and age on that day as the accession copied them) changes only "
+    "species and any individual breed, sex and age as the accession recorded them) changes only "
     "through an amendment. Nothing was saved."
 )
 CONFLICT = (
@@ -511,7 +511,7 @@ def order_tests(
     """Order a list, tuple or set of Tests or their ids on an accepted specimen of an open
     accession. Each order keeps the test's current revision. `expected_revision` is the specimen
     revision the form showed and `revisions_shown` maps each test's id to the revision
-    number it showed. A test the catalog does not offer for the animal's species or the specimen's
+    number it showed. A test the catalog does not offer for the recorded species or the specimen's
     type is ordered only with `outside_reason`, which is refused when every test is offered. A
     test already ordered on the specimen and not cancelled is refused. Every test chosen is
     ordered, or none. Returns the orders, in the order of the tests' ids."""
@@ -583,7 +583,7 @@ def order_panel(
     (so it shows which panel it came from). `panel_revision_shown` is the panel revision number the
     form showed and `revisions_shown` maps each of its tests' ids to the revision number shown.
 
-    The panel must be active and offered for the animal's species. Each of its tests is judged as
+    The panel must be active and offered for the recorded species. Each of its tests is judged as
     order_tests judges it: a retired test, one that reports nothing or one of a retired section
     refuses the panel; a test the catalog does not offer for this species or specimen type is
     ordered only with `outside_reason`; a test already ordered on the specimen and not cancelled

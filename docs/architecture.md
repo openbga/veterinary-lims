@@ -21,9 +21,9 @@ what exists.
 | `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, single sign-on through the laboratory's OpenID Connect provider for linked staff accounts, the account administration console and the initial setup command |
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the dashboards by role and the registry of figures each app declares in its `dashboard.py` (`core.dashboards`, counted through the list's own `core.lists.ListQuery`), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
-| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
+| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals with their identifiers and single-species groups at client premises |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
-| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (individual animals and a group at collection, each with a receipt copy), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
@@ -62,7 +62,7 @@ needs a named person rather than a role; no role implies one, and the frame defi
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
 by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
-(`catalog/permissions.py`), as are tests, components and choice lists; animals by the client
+(`catalog/permissions.py`), as are tests, components and choice lists; animals and groups by the client
 services, technologist and supervisor roles (`animals/permissions.py`); accessions are received,
 corrected and cancelled by the client services and supervisor roles, and the number prefix is set
 by the admin role (`accessions/permissions.py`); specimens are recorded and decided by the client
@@ -711,14 +711,27 @@ the day of receipt, a day that has not come yet, and the list's received-from an
 days. A receipt time typed in an hour clocks repeat takes the occurrence nearer to now among those
 that have come; the page's default keeps the exact instant it showed.
 
-Its animals are subjects (`Subject`, `kind` animal; groups come later): each points at the animal
+Each subject names exactly one animal or group. One group at most can be named on an accession.
+A group has a permanent number and client. Its premises must be one of that client’s sites of kind
+premises. A receipt rechecks its signed selection after holding the clients, premises, species and
+group. The subject keeps the name, number, species, kind, production class and premises details
+from that reading. The database verifies that copy and keeps it fixed. Three nullable
+`numeric(19,0)` counts distinguish a blank from zero. Corrections keep the earlier counts, actor
+and reason. The service and database both check each count against a known group size.
+
+A report with a group uses format 2. It adds a list of groups, records counts as decimal strings
+or null and refers to the group on a specimen by its place on the accession. Animal-only reports
+keep format 1. Both pages and PDFs read the released copy, including the group’s original
+premises details, independently of the current register.
+
+Each individual animal subject points at the animal
 and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or
 the estimated age, unit and the day it was given) as the animal's record gave them at receipt. The
 age at collection (`age_days`, exact to six decimal places, `age_text`) is always worked from that
 copied basis with `animals.vocabulary.age_at`; a corrected collection date works it again, and
 refuses a date before the copied date of birth. A later change to the animal never changes an
 accession already received. `accessions.selectors.accession_subjects` is how later apps read an
-accession's animals. Which animals an accession has is a rule of the services: they add subjects
+accession’s subjects. Which subjects an accession has is a rule of the services: they add subjects
 only at receipt (later items add theirs through services), and the database does not refuse a
 later consistent subject.
 
@@ -726,7 +739,7 @@ later consistent subject.
 the acting account and the account named as receiver, held as an actor is (`hold_actors` and
 `scope`, which `create_animal` reuses), the identifier lock of each organization a new animal goes under
 (with or without identifiers, as `create_animal` takes it), the submitting, owner and bill-to organizations, the site and veterinarian
-and the chosen animals FOR SHARE, the numbering settings, the accession counter, and then each new
+and the chosen animals FOR SHARE, then a chosen group’s species and group FOR SHARE, the numbering settings, the accession counter, and then each new
 animal through `create_animal` (its species and breed, the animal counter), with the owner's name
 and the day of an estimate taken from the submission. All of the services' use of
 `animals.services` is in `accessions/animal_records.py`. A new animal whose identifier another

@@ -23,7 +23,7 @@ sort, active_filters and the toolbar context; has_access (the account has an acc
           {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
           {% sort_header label="Received" asc="received" desc="-received" col="received" %}
           {% sort_header label="Your reference" asc="reference" desc="-reference" col="reference" %}
-          <th scope="col" data-vr-col="animals" data-vr-col-label="Animals">Animals</th>
+          <th scope="col" data-vr-col="animals" data-vr-col-label="Animals and groups">Animals and groups</th>
           {% sort_header label="Status" asc="status" desc="-status" col="status" %}
           <th scope="col" data-vr-col="report" data-vr-col-label="Report">Report</th>
         </tr>
@@ -34,7 +34,7 @@ sort, active_filters and the toolbar context; has_access (the account has an acc
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'portal_reports:accession' accession.pk %}">{{ accession.number }}</a></th>
           <td class="vr-nowrap"><time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d" }}</time></td>
           <td>{{ accession.client_reference|default:"—" }}</td>
-          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           <td>{% include "accessions/_status.html" with plain=True %}</td>
           <td>{% if accession.report_pk %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' accession.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ accession.report_code }}</span><span class="visually-hidden"> ({% if accession.report_kind == "final" %}final{% else %}preliminary{% endif %} report, PDF)</span></a>{% elif accession.status == "cancelled" %}<span class="vr-muted">No report released: cancelled</span>{% else %}<span class="vr-muted">Not released yet</span>{% endif %}</td>
         </tr>

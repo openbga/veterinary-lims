@@ -80,6 +80,13 @@ STAFF_NAV = (
             "animal:identifier-edit",
         ),
     ),
+    NavItem(
+        "groups",
+        "Groups",
+        "animal:group-list",
+        "collection",
+        ("animal:group-create", "animal:group-detail", "animal:group-edit"),
+    ),
     # Accessioning: submissions as they arrive
     NavItem(
         "accessions",
@@ -336,7 +343,7 @@ PORTAL_NAV = (
 # Feature work adds its sections (accessioning, testing, reporting) between home and setup.
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
-    ("clients", "Clients", ("clients", "animals")),
+    ("clients", "Clients", ("clients", "animals", "groups")),
     (
         "desk",
         "Accessioning",
@@ -385,6 +392,7 @@ STAFF_SECTIONS = (
 STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
+    "groups": ROLES,
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive

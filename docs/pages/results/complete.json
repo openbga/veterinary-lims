@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed.",
+        "Check the values listed. For an individual animal, a number shows the age used for comparison when known. Group orders have no individual age.",
         "Select [[Mark complete]]."
       ]
     },

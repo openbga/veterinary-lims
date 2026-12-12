@@ -33,6 +33,7 @@ MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
+GROUPS = "0052_group_subjects"
 LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
@@ -136,7 +137,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == [LEAF, GROUPS]
     assert table_counts() == before_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
@@ -202,7 +203,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == [LEAF, GROUPS]
     assert table_counts() == before_counts
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
@@ -234,5 +235,5 @@ def test_an_empty_database_reverses_0030_to_main_and_upgrades_again():
         assert columns().isdisjoint(NEW_COLUMNS)
     finally:
         migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == [LEAF, GROUPS]
     assert NEW_COLUMNS <= columns()
