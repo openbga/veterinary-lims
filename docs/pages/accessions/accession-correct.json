@@ -36,7 +36,7 @@
     }
   ],
   "good_to_know": [
-    "The number, the submitting organization and the subjects never change here. A group also keeps its collection premises.",
+    "The accession number, submitting organization and subjects stay fixed. A group keeps its collection premises. Correct its counts here before the first report is released.",
     "A corrected collection date works each animal's age again from what was copied on receipt; species, breed and sex stay. It is refused while reviewed results were judged on it.",
     "The history says that the licence number or the owner's name changed, never the values.",
     "The owner organization can change only while every animal stays one of the submitter's or the owner's, and the collection premises stays a site of the submitter or the owner.",
@@ -111,7 +111,7 @@
         },
         {
           "label": "Number in group, Number affected, Number dead",
-          "description": "Enter whole numbers up to 19 digits. A known group size must be positive. Each other count may be zero and cannot exceed a known group size. Clear a field to record that its count is unknown. The history keeps the earlier counts and your reason. Earlier report copies keep their printed values."
+          "description": "Enter whole numbers up to 19 digits. A known group size must be positive. Each other count may be zero and cannot exceed a known group size. Clear a field to record that its count is unknown. The history keeps the earlier counts and your reason. After the first preliminary or final report is released, the counts stay visible and are locked on this form. You can still correct other permitted details. Each released report keeps its printed counts."
         },
         {
           "label": "Save corrections",

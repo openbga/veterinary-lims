@@ -22,6 +22,7 @@ from .group_subjects import (
     group_option,
     group_token,
 )
+from .services import GROUP_COUNTS_RELEASED
 
 GROUP_FIELDS = (
     ("group", "col-12"),
@@ -114,13 +115,15 @@ class WholeCount(forms.DecimalField):
         return super().to_python(value)
 
 
-def add_counts(form, subject=None):
+def add_counts(form, subject=None, *, locked=False):
     if subject:
         form.initial.update(counts_of(subject))
     for field, label in COUNT_LABELS.items():
         form.fields[field] = WholeCount(
             label=label,
             required=False,
+            disabled=locked,
+            help_text=GROUP_COUNTS_RELEASED if locked and field == "group_total" else "",
             decimal_places=0,
             max_digits=MAX_DIGITS,
             min_value=1 if field == "group_total" else 0,
@@ -146,6 +149,16 @@ def clean_group(form, data, *, correction=False):
         return
     group = data.get("group")
     values = {name: data.get(name) for name in COUNT_LABELS}
+    if correction and form.fields["group_total"].disabled:
+        # A page open at first release can still send all three counts. Disabled Django
+        # fields display the saved values, so validate any submission against them explicitly.
+        try:
+            submitted = {name: form.fields[name].clean(form[name].data) for name in given}
+        except forms.ValidationError:
+            raise forms.ValidationError(GROUP_COUNTS_RELEASED) from None
+        if submitted != values:
+            raise forms.ValidationError(GROUP_COUNTS_RELEASED)
+        return
     if not correction and group is None:
         if "group" in data and any(value is not None for value in values.values()):
             form.add_error("group", GROUP_REQUIRED)

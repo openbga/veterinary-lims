@@ -7,11 +7,12 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from accessions.derived import add_derived_specimen
-from accessions.group_subjects import group_token
-from accessions.services import correct_accession
+from accessions.group_subjects import counts_of, group_token
+from accessions.services import ACCESSION_CHANGED, GROUP_COUNTS_RELEASED, correct_accession
 from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import correct_specimen
 from accessions.tests.order_fixtures import place
+from accessions.tests.test_views import correct_data
 from animals.groups import create_group
 from animals.models import AnimalGroup
 from clients.models import ClientSite, PortalAccess
@@ -300,6 +301,92 @@ def test_counts_in_a_release_claim_are_rechecked_after_correction(cs, record, re
     first = release(releaser, record).version
     saved = json.loads(first.content)["groups"][0]
     assert saved["affected"] == "0" and saved["dead"] is None and saved["total"] == "31"
+
+
+@pytest.mark.parametrize("kind", [Kind.PRELIMINARY, Kind.FINAL])
+def test_a_first_release_refuses_group_count_changes_and_keeps_its_copy(
+    kind, cs, record, ready, releaser, parent, tech, titre
+):
+    if kind == Kind.PRELIMINARY:
+        place(tech, parent, titre)
+    version = release(releaser, record).version
+    assert version.kind == kind
+    record.refresh_from_db()
+    revision, reference = record.revision, record.client_reference
+    counts = counts_of(record.subjects.get())
+    stored_copy = version.content
+    stored_pdf = bytes(version.pdf)
+    with pytest.raises(ValidationError, match=GROUP_COUNTS_RELEASED):
+        correct_accession(
+            actor=cs,
+            accession_id=record.pk,
+            expected_revision=revision,
+            group_counts={**counts, "group_total": 31},
+            client_reference="Changed reference",
+            reason="Updated submission record",
+        )
+    record.refresh_from_db()
+    assert (record.revision, record.client_reference) == (revision, reference)
+    assert counts_of(record.subjects.get()) == counts
+    assert not AuditEvent.objects.filter(action="accession.corrected").exists()
+    assert ReportVersion.objects.filter(accession=record).count() == 1
+    version.refresh_from_db()
+    assert version.content == stored_copy and bytes(version.pdf) == stored_pdf
+
+
+def test_released_count_controls_show_saved_values_and_allow_other_corrections(
+    client, cs, record, ready, releaser
+):
+    client.force_login(cs)
+    url = reverse("accessions:correct", args=[record.pk])
+    record.refresh_from_db()
+    old_revision = record.revision
+    saved_counts = {"group_total": "9999999999999999999", "group_affected": "", "group_dead": "0"}
+    options = client.get(url)
+    assert options.status_code == 200
+    for name in saved_counts:
+        assert " disabled" not in str(options.context["form"][name])
+
+    release(releaser, record)
+    record.refresh_from_db()
+    page = client.get(url)
+    assert page.status_code == 200
+    assert GROUP_COUNTS_RELEASED in page.content.decode()
+    assert "Leave unknown counts blank" not in page.content.decode()
+    for name, value in saved_counts.items():
+        field = page.context["form"][name]
+        assert " disabled" in str(field)
+        assert ("" if field.value() is None else str(field.value())) == value
+
+    for revision in (old_revision, record.revision):
+        refused = client.post(
+            url,
+            correct_data(
+                record,
+                **{**saved_counts, "group_affected": "0"},
+                expected_revision=revision,
+                client_reference="Keep this typing",
+            ),
+        )
+        form = refused.context["form"]
+        assert GROUP_COUNTS_RELEASED in form.non_field_errors()
+        assert (ACCESSION_CHANGED in form.non_field_errors()) == (revision == old_revision)
+        assert form["client_reference"].value() == "Keep this typing"
+        assert form["group_affected"].value() is None
+    assert not AuditEvent.objects.filter(action="accession.corrected").exists()
+
+    for reference, submitted_counts in (
+        ("First correction", {}),
+        ("Second correction", saved_counts),
+    ):
+        accepted = client.post(
+            url, correct_data(record, client_reference=reference, **submitted_counts)
+        )
+        assert accepted.status_code == 302
+        record.refresh_from_db()
+        assert record.client_reference == reference
+    assert record.subjects.get().group_affected is None
+    assert AuditEvent.objects.filter(action="accession.corrected", actor=cs).count() == 2
 
 
 def test_group_search_detail_and_download_follow_the_submitter_grant(

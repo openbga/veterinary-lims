@@ -563,7 +563,7 @@ class CorrectForm(AccessionDetailsForm):
         stored = self.instance
         self.group_subject = stored.subjects.filter(kind="group").first()
         if self.group_subject:
-            add_counts(self, self.group_subject)
+            add_counts(self, self.group_subject, locked=stored.is_reported)
             # Show the same name and numbers as the group receipt even after a site rename.
             saved = self.group_subject.group_snapshot["premises"]
             site = copy(stored.collection_premises)

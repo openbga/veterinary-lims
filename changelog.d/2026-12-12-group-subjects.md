@@ -12,6 +12,7 @@ a reason. Earlier accessions keep the group and premises details recorded at rec
 
 On **Receive accession**, select the group and its collection premises. Record the numbers in
 the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
+**Correct details** can change those counts before the accession's first report is released.
 Choose the group when recording a specimen. Its number and name identify the group on labels,
 worklists and reports. Portal access still follows the submitting organization and site.
 
