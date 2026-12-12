@@ -102,6 +102,16 @@ def test_dashboard_and_list_agree_at_midnight_across_orders(
     assert check(0) is None
 
 
+def visible_actions(response):
+    # The shared Help drawer documents all roles, including controls absent for this reader.
+    return re.sub(
+        r"<template data-vr-documentation-source>.*?</template>",
+        "",
+        response.content.decode(),
+        flags=re.S,
+    )
+
+
 def test_technologist_sees_reference_and_refused_stale_data(
     client, tech, specimen, scheduled, monkeypatch
 ):
@@ -119,8 +129,12 @@ def test_technologist_sees_reference_and_refused_stale_data(
     page = client.post(location, data, follow=True)
     assert page.status_code == 200
     assert "Example–A" in page.content.decode()
-    assert "Review retention" not in page.content.decode()
-    assert "Correct location" not in page.content.decode()
+    for name, label in [("review", "Review retention"), ("correct-location", "Correct location")]:
+        assert label in page.content.decode()
+        assert label not in visible_actions(page)
+        assert route(name, specimen) not in page.content.decode()
+        assert client.get(route(name, specimen)).status_code == 403
+        assert client.post(route(name, specimen), {}).status_code == 403
     failed = client.post(disposal, {"claim": token, "occurred_at": data["occurred_at"]})
     assert "record changed" in failed.content.decode()
     assert failed.context["form"]["occurred_at"].value() == data["occurred_at"]
@@ -138,7 +152,11 @@ def test_technologist_sees_reference_and_refused_stale_data(
     )
     assert response.status_code == 200
     assert "Disposal recorded" in response.content.decode()
-    assert "Withdraw disposal entry" not in response.content.decode()
+    assert "Withdraw disposal entry" in response.content.decode()
+    assert "Withdraw disposal entry" not in visible_actions(response)
+    assert route("withdraw", specimen) not in response.content.decode()
+    assert client.get(route("withdraw", specimen)).status_code == 403
+    assert client.post(route("withdraw", specimen), {}).status_code == 403
     assert facts(specimen).specimen.recorded
 
 
