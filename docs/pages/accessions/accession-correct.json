@@ -87,7 +87,7 @@
         },
         {
           "label": "Received",
-          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number. Refused when its day is before a specimen's own collection date; the message names the specimen, to be corrected first. The receipt day also cannot follow the date a derived specimen was made."
+          "description": "Required. A time that has not come is refused. A time left as shown keeps the time recorded, to the second, also in the hour repeated when clocks turn back. Changing it does not change the accession number. Refused when its day is before a specimen's own collection date; the message names the specimen, to be corrected first. The receipt day also cannot follow the date a derived specimen was made. Receipt must stay earlier than every add-on request, including those on cancelled orders."
         },
         {
           "label": "Received by",
@@ -131,6 +131,7 @@
     "accessions/permissions.py",
     "accessions/templates/accessions/correct_form.html",
     "templates/core/record_form.html",
-    "reports/notices.py"
+    "reports/notices.py",
+    "accessions/add_ons.py"
   ]
 }

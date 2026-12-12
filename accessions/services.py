@@ -51,6 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .add_ons import check_receipt_correction
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -717,6 +718,7 @@ def correct_accession(
             raise ValidationError(
                 "An amendment is open. Release it before correcting other details."
             )
+        check_receipt_correction(accession, locked)
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
         # The independent review item: what reviewed results were judged against, read under the

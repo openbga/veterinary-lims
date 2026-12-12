@@ -880,7 +880,7 @@ display fields regardless of depth.
 
 An order (`accessions.order_models.OrderedTest`) is one catalog test on one specimen. It keeps the
 test's revision current when it was ordered (`catalog.TestRevision`), its priority (routine or
-STAT), who asked (the submitter on the form, or the laboratory), and, when the test is not one of
+STAT), who asked (the submitter, the laboratory or an add-on requester), and, when the test is not one of
 `catalog.selectors.orderable_tests` for the animal's species as copied on the accession and the
 specimen's type, the reason given. Its status is ordered, in progress, complete, reviewed or
 cancelled; ordering sets ordered, cancelling (before any result) sets cancelled, and the results
@@ -912,6 +912,15 @@ panel revision it came from (`OrderedTest.panel_revision`, fixed once saved and 
 the order's test: `accessions/migrations/0032_order_panel_rules.py`) and is cancelled on its own.
 Reversing 0031 or 0032 is refused while any accessions record or its history exists, as for the
 app's other migrations, so a way down never leaves the accessions app part-applied.
+
+An explicit add-on requires one immutable `AddOnRequest` per order. The ordering account and
+placement time identify the staff member's sufficiency check. They are shared across the
+tests placed together. The requester’s name stays on the staff record, outside audit payloads,
+reports and notices. The signed offer binds the specimen and accession, every order's ID,
+revision and status, the current released version and any open amendment. Under the accession
+lock the service compares the same state before saving the orders, requests and audit entries.
+Migration 0053 requires the request at commit, preserves the original order classification
+and checks chronology in both directions, including on a receipt correction.
 
 The accession's status follows its orders from one function, `follow_orders`, called in every
 order change's transaction under the accession's lock: received while no order has results, in
@@ -1187,6 +1196,13 @@ the PDF header, the release details and the versions replaced, that the kind agr
 accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
 reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
 migration is refused while a version, its rows or its history exist.
+
+A new add-on after a final version, including a complete amendment, requires the next release
+to be final. The existing replacement list names that version. Every active add-on must appear
+as reviewed in the latest release before an amendment can open. Listing it as pending on a
+preliminary report leaves its results outstanding. Identical timestamps cannot hide new work.
+The reports app registers its order-form reading through `accessions.add_ons.REPORT_READERS`.
+Migration 0005 also prevents overlapping an unreported add-on with an open amendment.
 
 ### Amended reports
 

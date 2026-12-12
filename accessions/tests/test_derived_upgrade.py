@@ -12,10 +12,8 @@ pytest_plugins = ["accessions.tests.order_fixtures"]
 
 BEFORE = ("accessions", "0006_ordered_test_database_rules")
 DERIVED = ("accessions", "0030_derived_specimens")
-# Rule 26: the panels item's 0031 and 0032 follow 0030, and the release reports item's 0050 follows
-# them; the last refuses first with the app's own guard, so a refused way down leaves the app whole
-# at this leaf.
-LEAF = "0052_amended_reports"
+# The last accessions migration refuses first, so a refused reverse leaves the app whole.
+LEAF = "0053_add_on_tests"
 
 
 def specimen_schema():

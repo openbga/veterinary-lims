@@ -239,9 +239,13 @@ no tests. Corrections after receipt need a reason and keep the first values.
 ### Ordering
 
 Tests are ordered on accepted specimens from the catalog, as routine or STAT, recording who asked.
-Panels order several tests at once. An order is cancelled with a reason before it has results. Tests
-added after receipt record who asked and how, and who checked that enough specimen is left. Each
+Panels order several tests at once. An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders.
+
+For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
+person placing the order confirms that enough specimen remains for all the tests requested.
+These details stay on each order, including cancelled orders. Only staff can read them. Portal
+accounts cannot submit requests here.
 
 ### Results by kind
 
@@ -274,8 +278,10 @@ some orders are not reviewed, and lists them as pending. It is final when every 
 cancelled and every specimen decided, and it names the preliminary versions it replaces. A version
 is a frozen copy of what it reports, a PDF made from that copy and the PDF's checksum, and it never
 changes. The PDF identifies the laboratory, carries the report number on every page and marks the
-end of the report. Tests added after a final version reopen the accession; the next final version
-names the one it replaces.
+end of the report. Tests added after a final version reopen the accession. For an add-on after
+a final or complete amended report, the next release must be final and name the version it
+replaces. Cancelling all the new orders restores the previous status. Staff release any open
+amendment before placing an add-on and report or cancel new add-ons before opening an amendment.
 
 ### Amendments
 
@@ -390,7 +396,7 @@ Each requirement below is built by exactly one roadmap item.
 | 13 | Report-ready email notices without results | Report-ready email notices ([built](roadmap.md#built)) |
 | 14 | Amended reports that cite the version replaced and the reason | Amended reports ([built](roadmap.md#built)) |
 | 15 | Panels | Panels ([built](roadmap.md#built)) |
-| 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
+| 16 | Add-on tests after receipt | Add-on tests after receipt ([built](roadmap.md#built)) |
 | 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |
 | 19 | Titre results | [Titre results](roadmap.md#titre-results) |

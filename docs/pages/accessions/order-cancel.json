@@ -25,7 +25,8 @@
     "An order can be cancelled only while it is Ordered, before its results are entered. Once it has results it cannot be cancelled here.",
     "Cancelling does not delete anything. The order keeps what was ordered and is not changed after. For a test of a panel, the panel's other orders stay as they are.",
     "The test can be ordered on the specimen again. While it is ordered and not cancelled, the specimen cannot be rejected or have its type or animal corrected.",
-    "Only Client services staff, Laboratory supervisors and Administrators can cancel an order."
+    "Only Client services staff, Laboratory supervisors and Administrators can cancel an order.",
+    "Cancelling an add-on leaves its request and the specimen check visible on the order."
   ],
   "sections": [
     {
@@ -58,7 +59,8 @@
       "paragraphs": [
         "Opening this page for an order that is already cancelled returns to the order with the message This order is already cancelled. For an order with results the message is This order has results. An order is cancelled only before its results are entered. For an order on a cancelled accession it is This accession is cancelled. It takes no new order, and its orders are kept as they were.",
         "If the order changed after you opened the form, cancelling is refused with This order changed. Reload and review the current record, and what you typed is kept. If another change to these records was being saved at the same moment, nothing is saved and you are asked to save again.",
-        "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save. The form keeps what you typed when a session limit signs you out."
+        "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save. The form keeps what you typed when a session limit signs you out.",
+        "Cancel each unwanted add-on separately, with a reason. If every new order after a final report is cancelled, the accession returns to its prior Final or Amended status. The released report remains available."
       ]
     }
   ],
@@ -69,6 +71,7 @@
     "accessions/orders.py",
     "accessions/order_models.py",
     "accessions/order_permissions.py",
-    "accessions/templates/accessions/order_cancel_form.html"
+    "accessions/templates/accessions/order_cancel_form.html",
+    "reports/services.py"
   ]
 }

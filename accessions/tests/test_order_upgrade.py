@@ -146,7 +146,7 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0052_amended_reports"
+    assert applied()[-1] == leaf() == "0053_add_on_tests"
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()

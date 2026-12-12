@@ -32,9 +32,8 @@ MAIN = "dca456e"
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
-# Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
-# 0050 after them; the upgrade ends there.
-LEAF = "0052_amended_reports"
+# A refused reverse must leave the accessions app at its current leaf.
+LEAF = "0053_add_on_tests"
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
@@ -142,6 +141,7 @@ def counts_after_reviews(before, historical):
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        "accessions_addonrequest": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}

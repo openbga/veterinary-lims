@@ -26,9 +26,11 @@ BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
 AMEND = ("accessions", "0052_amended_reports")
+ORDERS = ("accessions", "0053_add_on_tests")
 JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
+ADD_ONS = ("reports", "0005_add_on_tests")
 
 
 @pytest.fixture
@@ -69,7 +71,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, JOBS, NOTICES, REPORTS} & prior
+    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS} & prior
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -109,14 +111,14 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [AMEND]
-    assert graph.leaf_nodes("reports") == [REPORTS]
+    assert graph.leaf_nodes("accessions") == [ORDERS]
+    assert graph.leaf_nodes("reports") == [ADD_ONS]
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*step, False) for step in (AFTER, AMEND, JOBS, NOTICES, REPORTS)]
+    ] == [(*step, False) for step in (AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS)]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()
@@ -129,6 +131,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        "accessions_addonrequest": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

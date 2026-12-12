@@ -243,7 +243,7 @@
         },
         {
           "label": "Asked for by",
-          "description": "The submitter, or The laboratory."
+          "description": "The submitter, on the submission form, The laboratory or Add-on after receipt. Open the order to read the request and the specimen check for an add-on."
         },
         {
           "label": "Ordered",
@@ -255,7 +255,7 @@
         },
         {
           "label": "Orders and the accession's status",
-          "description": "The accession's status follows its orders: Received while none has results, In progress once one has. The History lists such a change as Status followed its orders. A cancelled accession keeps its orders as they were, and they leave the worklists. An empty panel says No tests ordered yet."
+          "description": "Before release, the accession is Received until an order has results, then In progress. An add-on after a final report changes it to Preliminary. Cancelling all new orders restores its prior Final or Amended status. The History lists these changes as Status followed its orders. A cancelled accession keeps its orders and they leave the worklists. An empty panel says No tests ordered yet."
         }
       ]
     },
@@ -293,11 +293,11 @@
         },
         {
           "label": "Release report",
-          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site."
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site. For an add-on after a final report, the panel names the report that the next final report must replace. No preliminary release is available in between."
         },
         {
           "label": "Open amendment",
-          "description": "A supervisor or administrator can correct reported details and select results from the latest release. The reason appears in the amended report. Only one amendment can be open."
+          "description": "A supervisor or administrator can correct reported details and select results from the latest release. The reason appears in the amended report. Only one amendment can be open. An outstanding add-on must be reported or cancelled first. Release any open amendment before placing a new add-on."
         },
         {
           "label": "Amendment open",
@@ -356,6 +356,8 @@
     "reports/panels.py",
     "reports/templates/reports/_accession_panel.html",
     "reports/notices.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "accessions/add_ons.py",
+    "reports/add_ons.py"
   ]
 }

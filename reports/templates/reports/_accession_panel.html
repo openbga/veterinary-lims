@@ -8,7 +8,13 @@ the next version. Context (reports.panels.accession_panel, in
 the page's reading): report_versions, report_release_url.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
-  {% fill actions %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
+  {% fill actions %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% elif amendment_blocked %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled aria-describedby="amendment-blocked">Open amendment</button>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
+  {% if report_add_ons %}
+  {% notice tone="info" label="Add-on after receipt" %}
+    {% if report_add_ons.is_final %}<p>The next release must be a final report replacing <span class="vr-id">{{ report_add_ons.code }}</span>. Every order needs review or cancellation and every specimen needs a decision.</p>{% endif %}
+    <p id="amendment-blocked">Report or cancel the new add-ons before opening an amendment.</p>
+  {% endnotice %}
+  {% endif %}
   {% if report_amendment %}
   {% notice tone="warning" label="Amendment open" %}
     <p>Opened by {{ report_amendment.opened_by.get_full_name|default:report_amendment.opened_by.username }} on <time datetime="{{ report_amendment.opened_at|date:'c' }}">{{ report_amendment.opened_at|date:"Y-m-d H:i" }}</time> for <span class="vr-id">{{ report_amendment.base.code }}</span>.</p>

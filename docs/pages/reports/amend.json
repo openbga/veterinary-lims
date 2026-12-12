@@ -73,7 +73,7 @@
         },
         {
           "label": "Collection date and Received",
-          "description": "Use laboratory dates and local time. Collection must be on or before receipt. Check the collection dates on individual specimens too. The accession number stays the same."
+          "description": "Use laboratory dates and local time. Collection must be on or before receipt. Check the collection dates on individual specimens too. The accession number stays the same. Receipt must stay earlier than every add-on request, including those on cancelled orders."
         },
         {
           "label": "Priority and Purpose of testing",
@@ -107,7 +107,7 @@
       "items": [
         {
           "label": "Open amendment",
-          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available."
+          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available. Release the results of each outstanding add-on or cancel it first. A Pending entry on a preliminary report still leaves those results outstanding. While the amendment is open, staff cannot place new add-ons."
         },
         {
           "label": "Affected results",
@@ -133,6 +133,8 @@
     "reports/templates/reports/_accession_panel.html",
     "accessions/services.py",
     "accessions/models.py",
-    "results/corrections.py"
+    "results/corrections.py",
+    "accessions/add_ons.py",
+    "reports/add_ons.py"
   ]
 }

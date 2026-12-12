@@ -173,6 +173,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0008_panel_rules",
-            "0052_amended_reports",
+            "0053_add_on_tests",
         )
     )

@@ -30,7 +30,7 @@ from core.audit import record_event
 from core.models import AuditEvent
 
 BEFORE = ("accessions", "0032_order_panel_rules")
-AFTER = "0052_amended_reports"
+AFTER = "0053_add_on_tests"
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"
 

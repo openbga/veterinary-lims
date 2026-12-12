@@ -375,8 +375,9 @@ supervisors and Administrators cancel an order; every staff role reads orders an
    on the specimen and not cancelled is not offered again.
 3. To order another active test, choose it under **Other tests, outside the catalog's rule** and
    write the reason; the order keeps the reason for a supervisor to read.
-4. Choose **Routine** or **STAT** (the accession's priority to begin with) and who asked: the
-   submitter on the submission form, or the laboratory. Choose **Order tests**.
+4. Choose **Routine** or **STAT** and check **Asked for by**. For a new request after receipt,
+   [record an add-on](#record-an-add-on-after-receipt). Otherwise choose the submitter or the
+   laboratory and select **Order tests**.
 5. Each order keeps the test's revision as the catalog described it then; its page lists the result
    lines that revision prints, in order.
 6. To cancel an order before its results are entered, open it and choose **Cancel order** with a
@@ -392,6 +393,25 @@ section's worklist lists the orders of its tests still to be worked, STAT first 
 received, with the accession, animal, specimen, test, priority and the days since the accession was
 received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
 phone.
+
+### Record an add-on after receipt
+
+1. Open the accepted specimen. Choose **Order tests** or **Order a panel** and select what the
+   practice requested. Under **Asked for by**, choose **Add-on after receipt**.
+2. In **Requested by**, name the person who asked. Set **Request channel** to **Telephone**,
+   **Email** or **Portal message** and enter **Requested at** in laboratory time. The request
+   must be after receipt and cannot be in the future.
+3. Confirm you checked that enough specimen remains for all the selected tests. Choose
+   **Order tests** or **Order panel**. Each order records your account and the time of the
+   check. If other orders changed, review the request and check again.
+4. Open a test in **Orders** to read its **Add-on request**. The request stays on the staff
+   record even if you cancel the order. It does not appear on the report.
+
+Release any open amendment before recording an add-on. Report or cancel new add-ons before
+opening an amendment. An add-on after a final report, including an amended final report, returns
+the accession to **Preliminary**. The previous version remains available. The next release must
+be **Final** and names the report it replaces. If you cancel every new order, the accession
+returns to its previous status without releasing a new version.
 
 ## Identifiers from other systems
 

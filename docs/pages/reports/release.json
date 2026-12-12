@@ -23,6 +23,14 @@
       ]
     },
     {
+      "title": "Release an add-on after a final report",
+      "steps": [
+        "Check the previous report number in the accession’s [[Reports]] panel. Review or cancel every outstanding order and make sure each specimen has a decision.",
+        "Select [[Release report]]. Check that the final report replaces the previous version, including when that version was amended.",
+        "Select [[Release report]] to save the new version. The previous version and its PDF stay available."
+      ]
+    },
+    {
       "title": "Release a correction",
       "steps": [
         "Check [[Amendment to report]] against the earlier version. Review the reason, the changes and the corrected details or results.",
@@ -50,7 +58,8 @@
         "A version is a frozen copy of what the accession reports at that moment and a PDF made from it, with the SHA-256 checksum of each. Its number is the accession number, R and the version's number (26-000123-R2), given when the release is saved and never given twice.",
         "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. Without an amendment, a later version needs new laboratory work since the previous release. This can be a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
-        "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF."
+        "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
+        "An add-on after a final report reopens the accession. Its status reads Preliminary while work remains, but the next release must be a final report replacing the last one. The requester, channel and specimen check remain in the staff order history. A replacement for an amended final does not repeat the earlier amendment reason."
       ]
     },
     {
@@ -70,7 +79,7 @@
         },
         {
           "label": "This report cannot be released now",
-          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing."
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release."
         }
       ]
     },
@@ -120,6 +129,8 @@
     "reports/notices.py",
     "reports/portal.py",
     "jobs/outbox.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "reports/add_ons.py",
+    "reports/tests/test_add_ons.py"
   ]
 }

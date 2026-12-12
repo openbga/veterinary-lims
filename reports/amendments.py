@@ -14,6 +14,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import BooleanField, F, Func
 
+from accessions.add_ons import check_receipt_correction
 from accessions.days import laboratory_today
 from accessions.models import Accession, Subject
 from accessions.order_models import OrderedTest, OrderStatus
@@ -38,6 +39,7 @@ from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
+from .add_ons import new_add_ons
 from .content import content_sha256, instant, person, printed_result, read_accession
 from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_supervisor
@@ -200,7 +202,7 @@ def proposal(accession_id, *, locked=None):
     if not accession or not accession.is_reported:
         return None
     base = ReportVersion.objects.filter(accession=accession).order_by("-number").first()
-    if not base or _current(accession_id).exists():
+    if not base or _current(accession_id).exists() or new_add_ons(base):
         return None
     subjects = (
         Subject.objects.filter(accession=accession)
@@ -559,6 +561,7 @@ def open_amendment(
             raise ValidationError(NOT_AVAILABLE)
         if locked.revision != proposed.revision or page.claim != shown:
             raise ValidationError(STALE)
+        check_receipt_correction(proposed, locked)
         if selected - page.candidates.keys():
             raise ValidationError(NOT_ELIGIBLE)
         before = {order.pk: order_judgement_inputs(order) for order in page.orders}

@@ -11,7 +11,8 @@
       "title": "Check what was ordered and where it stands",
       "steps": [
         "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
-        "Read [[Result lines]] for the lines the revision ordered lists."
+        "Read [[Result lines]] for the lines the revision ordered lists.",
+        "For an add-on, read [[Add-on request]] to see who asked, how and when, and who confirmed there was enough specimen."
       ]
     },
     {
@@ -108,7 +109,7 @@
         },
         {
           "label": "Asked for by",
-          "description": "The submitter, on the submission form, or The laboratory."
+          "description": "The submitter, on the submission form, The laboratory or Add-on after receipt."
         },
         {
           "label": "Specimen",
@@ -129,6 +130,34 @@
         {
           "label": "Ordered",
           "description": "When the order was placed and by whom."
+        }
+      ]
+    },
+    {
+      "title": "Add-on request",
+      "paragraphs": [
+        "Only orders marked Add-on after receipt show this panel. Each order placed together keeps the same request and check. The record stays available to staff after cancellation. These details stay off the report."
+      ],
+      "items": [
+        {
+          "label": "Requested by",
+          "description": "The name recorded for the person who requested the additional work."
+        },
+        {
+          "label": "Request channel",
+          "description": "Telephone, Email or Portal message."
+        },
+        {
+          "label": "Requested at",
+          "description": "The date and local time the request arrived after receipt."
+        },
+        {
+          "label": "Enough specimen confirmed by",
+          "description": "The staff member who confirmed there was enough specimen for all the tests in the request."
+        },
+        {
+          "label": "Checked at",
+          "description": "The date and local time the staff member saved the confirmation with the order."
         }
       ]
     },
@@ -159,7 +188,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes."
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes. For an add-on, the original entry includes the request and the check."
         }
       ]
     },
@@ -183,6 +212,7 @@
     "results/panels.py",
     "results/templates/results/_order_panel.html",
     "catalog/panel_models.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "accessions/add_ons.py"
   ]
 }

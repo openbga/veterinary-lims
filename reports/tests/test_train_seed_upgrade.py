@@ -41,13 +41,15 @@ BASE_JOBS = ("jobs", "0001_initial")
 NOTICE_JOBS = ("jobs", "0002_report_notices")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
-ACCESSIONS_LEAF = ("accessions", "0052_amended_reports")
+AMENDED = ("accessions", "0052_amended_reports")
+ACCESSIONS_LEAF = ("accessions", "0053_add_on_tests")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 NOTICES = ("reports", "0003_report_notices")
-REPORTS_LEAF = ("reports", "0004_amended_reports")
+AMENDMENTS = ("reports", "0004_amended_reports")
+REPORTS_LEAF = ("reports", "0005_add_on_tests")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -118,6 +120,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             NOTICES,
             NOTICE_JOBS,
             DASHBOARD,
+            AMENDED,
+            AMENDMENTS,
             ACCESSIONS_LEAF,
             REPORTS_LEAF,
         }
@@ -158,7 +162,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         leaf = {ACCESSIONS: ACCESSIONS_LEAF, REPORT_RULES: REPORTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert {target, leaf} <= _applied()
-    assert {DASHBOARD, NOTICES, NOTICE_JOBS} <= _applied()
+    assert {DASHBOARD, NOTICES, NOTICE_JOBS, AMENDED, AMENDMENTS} <= _applied()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
