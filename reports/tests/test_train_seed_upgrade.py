@@ -42,6 +42,7 @@ ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
+REPORTS_LEAF = ("reports", "0003_report_notices")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -101,7 +102,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
-    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
+    assert (
+        not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES, REPORTS_LEAF} & _applied()
+    )
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
     assert connection.settings_dict["NAME"].startswith("test_")
@@ -115,9 +118,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     graph = MigrationExecutor(connection).loader.graph
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
-        leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
+        leaf = {ACCESSIONS: ACCESSIONS_LEAF, REPORT_RULES: REPORTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
-        assert target in _applied()
+        assert {target, leaf} <= _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not ReportVersion.objects.exists()

@@ -14,6 +14,10 @@ LOCK_NOT_AVAILABLE = "55P03"
 MODES = {"share": "FOR SHARE", "key share": "FOR KEY SHARE"}
 
 
+class AccessBusy(Exception):
+    """An account's access gate could not be taken without waiting."""
+
+
 def share_lock(model, pks, *, nowait=False, mode="share"):
     """Hold the rows of `model` with these primary keys until the transaction ends. Returns the
     keys found. With `nowait`, a row someone is changing raises OperationalError (lock not

@@ -43,7 +43,8 @@ accession's next (`26-000123-R2`), issued when the transaction commits: a refuse
 release takes none. Its audit event names the version, its kind, number, checksums, size and the
 versions it replaces, never a person's name or contact details (the copy holds those; the audit
 trail does not). In the same transaction the accession's status follows (accessions.orders.
-follow_orders, the one status rule): Preliminary or Final, with its own audit event.
+follow_orders, the one status rule): Preliminary or Final, with its own audit event. The
+outbox records report-ready notices here too, for a first attempt only after commit.
 
 Arguments are typed at this boundary: the actor an account, the accession its whole-number id or
 the record, and `shown` a ReleaseClaim.
@@ -68,7 +69,7 @@ from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
-from . import pdf
+from . import notices, pdf
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_releaser
@@ -316,6 +317,9 @@ def release_report(*, actor, accession_id, shown):
             state: sum(1 for _order, found, _review in reading.orders if found == state)
             for state in ReportedState.values
         }
+        notice_count = notices.record(
+            version, has_demonstration_specimen=reading.has_demonstration_specimen
+        )
         record_event(
             actor=current,
             action="reportversion.released",
@@ -331,6 +335,7 @@ def release_report(*, actor, accession_id, shown):
                 "pdf_sha256": version.pdf_sha256,
                 "pdf_size": version.pdf_size,
                 "orders": counts,
+                "report_ready": notice_count,
             },
         )
         # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,

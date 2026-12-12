@@ -34,7 +34,7 @@
     "If a test is reviewed or returned, or a detail changes, while this page is open, the release is refused and the page shows the report as it reads now.",
     "A version reports something: a reviewed test, a cancelled order or a rejected specimen. The first, if preliminary, needs a reviewed test.",
     "Every report prints the laboratory's name and address: record them in the laboratory profile first.",
-    "There is nothing to type here, so nothing is kept if your session ends: open the page again and release."
+    "Each release can send a report email. Check the client reference before release. It appears in the email alongside the laboratory name, accession number and a portal link."
   ],
   "sections": [
     {
@@ -76,6 +76,14 @@
       ]
     },
     {
+      "title": "Report emails",
+      "paragraphs": [
+        "After release, the laboratory can email the submitting organization's active portal accounts that may read this accession and have report emails on. It also emails active contacts with the Results and reports responsibility for the whole organization or the active site that submitted it. Both need an email address.",
+        "Each address gets one notice per version. The message contains no results, names of animals or owners, or PDF. The link grants no access. The recipient must sign in to read the report.",
+        "An email failure leaves the release in place. Scheduled jobs retry delivery after checking the original recipient, address and access again. The demonstration and submissions with demonstration specimens keep report emails off. Administrators can check Scheduled jobs for delivery problems."
+      ]
+    },
+    {
       "title": "Who may use it",
       "paragraphs": [
         "Staff with a role who hold the capability Can review and release results, given by an administrator to the person or a group. No role includes it. Other staff, portal accounts and staff with no role are refused."
@@ -96,6 +104,9 @@
     "reports/forms.py",
     "reports/permissions.py",
     "reports/templates/reports/release.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "reports/notices.py",
+    "reports/portal.py",
+    "jobs/outbox.py"
   ]
 }

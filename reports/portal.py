@@ -23,7 +23,9 @@ from django.db.models.functions import Cast
 
 from accessions.days import laboratory_today, laboratory_zone
 from accessions.models import Accession, Status
-from clients.models import ClientSite
+from accounts.grant_ends import in_force
+from accounts.models import User
+from clients.models import ClientSite, PortalAccess
 from clients.portal import client_scope, current_access
 from core.models import AccessKind, AccessRecord
 
@@ -47,6 +49,23 @@ def portal_accessions(user, access=NO_ACCESS):
         pk__in=access.sites.values("pk")
     )
     return accessions.filter(submitter_site__in=sites)
+
+
+def portal_readers(accession):
+    """The inverse of portal_accessions, for a release with many potential readers.
+    Match current_access in one query, using the same database clock for grant expiry.
+    A grant narrowed to sites needs this accession's active submitting site."""
+    scope = Q(whole_organization=True)
+    if accession.submitter_site_id:
+        scope |= Q(
+            sites__pk=accession.submitter_site_id,
+            sites__client_id=accession.submitter_id,
+            sites__is_active=True,
+        )
+    grants = PortalAccess.objects.filter(in_force(), scope, client_id=accession.submitter_id)
+    return User.objects.filter(
+        is_active=True, client_id=accession.submitter_id, pk__in=grants.values("user_id")
+    )
 
 
 def portal_versions(user):

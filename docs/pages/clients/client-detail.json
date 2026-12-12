@@ -189,7 +189,7 @@
         },
         {
           "label": "Responsibilities",
-          "description": "What the contact deals with, for example Billing or Results and reports, or a dash. Responsibilities route work. They do not record who may receive results."
+          "description": "What the contact deals with, or a dash. Each release can email active Results and reports contacts who have an email address and serve the whole submitting organization or the active submitting site. This grants no portal access."
         },
         {
           "label": "Sites served",
@@ -217,7 +217,7 @@
         },
         {
           "label": "Sees",
-          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site."
+          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site. An active account can receive emails for reports it may read. Turning them off in portal Preferences leaves separate contact emails unchanged."
         },
         {
           "label": "Linked contact",
@@ -275,6 +275,8 @@
     "clients/portal.py",
     "animals/selectors.py",
     "animals/permissions.py",
-    "animals/record_urls.py"
+    "animals/record_urls.py",
+    "reports/notices.py",
+    "reports/portal.py"
   ]
 }
