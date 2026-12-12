@@ -147,13 +147,21 @@ def _crumbs(order, *last):
     return crumbs
 
 
-def _subject_facts(order):
+def _subject_facts(order, lines):
     """The animal as the accession copied it, and its age on the specimen's collection day: the
     age a number is judged at (results.intervals), not the age on the day of receipt."""
     subject, specimen = order.specimen.subject, order.specimen
     collected_on = specimen.collection_date
     age = age_on(subject, collected_on)
+    kinds = {line.component.kind for line in lines}
     return {
+        "has_numeric": ResultKind.NUMERIC in kinds,
+        "titre_hint": (
+            "Titres use the laboratory's cutoffs saved with the order for the species copied "
+            "at receipt."
+            if ResultKind.TITRE in kinds
+            else ""
+        ),
         "subject": subject,
         "collected_on": collected_on,
         "age_days": None if age is None else age.days,
@@ -274,7 +282,7 @@ def order_page(request, pk):
             "can_complete": enters and order.status == OrderStatus.IN_PROGRESS and not missing,
             "history": _history(order),
             "crumbs": _crumbs(order),
-            **_subject_facts(order),
+            **_subject_facts(order, lines),
             **roles,
         }
         return render(request, "results/order_results.html", context)
@@ -405,7 +413,7 @@ def _entry_context(order, lines, form, reading):
         "rows": list(zip(form.rows, _rows(lines), strict=True)),
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
-        **_subject_facts(order),
+        **_subject_facts(order, lines),
     }
 
 
@@ -616,7 +624,7 @@ def complete(request, pk):
                 "rows": _rows(lines, order.specimen.subject),
                 "missing": _missing(lines),
                 "crumbs": _crumbs(order, "Mark complete"),
-                **_subject_facts(order),
+                **_subject_facts(order, lines),
                 "cancel_url": order_url,
             },
         )

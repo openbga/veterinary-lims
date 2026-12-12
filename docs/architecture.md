@@ -481,7 +481,8 @@ The test catalog (`catalog.lab_tests`, `catalog.choice_lists`) keeps a `Test` an
 as the stable records: an interval, an order or a result points at them by id. Every saved change
 to a test or one of its components ends, under the test's row lock, with `catalog.revisions.freeze`:
 when what the test is (its code, name, section, species, specimen types, turnaround, note, and its
-active components in print order with their kind, unit, decimal places and choice list) differs
+active components in print order with their kind, unit, decimal places, choice list and
+any titre settings) differs
 from its current revision, read after that lock, a `TestRevision` with the next number is written
 as JSON (schema `vl.test-revision/1`) and becomes `Test.current_revision`. Retiring or reactivating
 a test alone never writes one: its status is not part of a revision. Keeping an earlier revision
@@ -1054,6 +1055,16 @@ order to in progress and calls
 result, and the turnaround trigger records that first completion's instant in the same
 transaction; each completion is also recorded (`OrderCompletion`: who and when), so the review
 queue knows since when an order has waited. A reviewed order is refused.
+
+Only a titre component adds a `titre` entry to the frozen test revision. It holds the ordered
+dilution labels, optional cutoffs keyed by permanent species code and a demonstration mark.
+Earlier revisions stay readable without a new key. Result entry uses the copied subject and the
+ordered revision. `results_result` and each revision keep the original dilution with its qualifier,
+an exact PostgreSQL `numeric` reciprocal, the species code, the interpretation and its demonstration
+mark. Missing rules and ambiguous qualified values have distinct outcomes. Catalog 0009 checks
+the settings and their frozen copy. Results 0005 checks the saved value and interpretation against
+the order and extends the revision equality check. The existing reviewed-order lock still applies.
+Each migration refuses reversal while its corresponding titre records or history exist.
 
 `results.selectors` gives the next items an order's lines in print order with their results
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and

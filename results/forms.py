@@ -23,6 +23,7 @@ from django.core.exceptions import ValidationError
 
 from accessions.order_models import OrderedTest
 from catalog.models import ResultKind
+from catalog.titres import series_text
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
@@ -150,6 +151,19 @@ class EntryForm(StyledForm, forms.Form):
                     widget=forms.TextInput(
                         attrs={"inputmode": "decimal", "autocomplete": "off", "spellcheck": "false"}
                     ),
+                )
+            elif component.kind == ResultKind.TITRE:
+                series = series_text(component.titre)
+                mark = "Demonstration settings. " if component.titre["is_demo"] else ""
+                self.fields[name] = forms.CharField(
+                    label=component.name,
+                    required=False,
+                    max_length=16,
+                    help_text=(
+                        f"{mark}Enter a dilution from the ordered series ({series}). "
+                        "Include < or > before the dilution when reported."
+                    ),
+                    widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
                 )
             elif component.kind == ResultKind.CHOICE:
                 choices = [("", "Not entered")] + [

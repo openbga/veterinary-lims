@@ -38,7 +38,8 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 </section>
 <section class="vr-form-section mb-3" aria-labelledby="review-results-heading">
   <h2 class="h6" id="review-results-heading">Results to review</h2>
-  <p class="vr-muted small">Each number was judged when it was saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval.</p>
+  {% if has_numeric %}<p class="vr-muted small">Each number was judged when it was saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval.</p>{% endif %}
+  {% if titre_hint %}<p class="vr-muted small">{{ titre_hint }}</p>{% endif %}
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="review-results-heading">
     <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Judged at</th></tr></thead>
     <tbody>

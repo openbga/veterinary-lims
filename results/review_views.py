@@ -190,7 +190,7 @@ def review(request, pk):
                 "keep": "results-review",
                 "keep_id": order.pk,
                 **reading,
-                **_subject_facts(order),
+                **_subject_facts(order, lines),
                 **roles,
             },
         )

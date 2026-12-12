@@ -77,7 +77,7 @@ from .models import (
     ResultRevision,
 )
 from .permissions import require_entrant
-from .values import read_number, read_text, same_number, storable
+from .values import interpret_titre, read_number, read_text, read_titre, same_number, storable
 
 ISOLATION = (
     "Results are saved only at READ COMMITTED isolation: at a stricter level a reading under the "
@@ -302,7 +302,7 @@ def _locked_order(order_id, expected_revision=None, errors=None):
     accession = Accession.objects.select_for_update().filter(pk=accession_id).first()
     specimen_id = OrderedTest.objects.filter(pk=order_id).values_list("specimen_id", flat=True)[0]
     share_lock(Specimen, [specimen_id])
-    specimen = Specimen.objects.select_related("subject").get(pk=specimen_id)
+    specimen = Specimen.objects.select_related("subject__species").get(pk=specimen_id)
     specimen.accession = accession
     order = (
         OrderedTest.objects.select_for_update(of=("self",))
@@ -399,6 +399,8 @@ def _read_line(line, given, errors):
             if not isinstance(value, str):
                 raise ValidationError("Enter the number as text.")
             return _Wanted(line, read_number(value, decimals=line.decimals or 0), "", None, "")
+        if line.kind == ResultKind.TITRE:
+            return _Wanted(line, read_titre(value, line.titre), "", None, "")
         if line.kind == ResultKind.TEXT:
             if not isinstance(value, str):
                 raise ValidationError("Enter the result as text.")
@@ -416,7 +418,10 @@ def _differs(wanted, result):
     if wanted.not_done or result.not_done_reason:
         return wanted.not_done != result.not_done_reason
     if wanted.reading is not None:
-        saved = (result.qualifier, result.value_decimal)
+        number = (
+            result.titre_reciprocal if result.kind == ResultKind.TITRE else result.value_decimal
+        )
+        saved = (result.qualifier, number)
         return not same_number(wanted.reading, _SavedNumber(*saved))
     if wanted.choice_id is not None:
         return wanted.choice_id != result.choice_id
@@ -478,7 +483,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                     collected_on=order.specimen.collection_date,
                 )
                 for w in wanted
-                if w.reading is not None
+                if w.line.kind == ResultKind.NUMERIC and w.reading is not None
             }
         interval_units = {
             j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
@@ -502,7 +507,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                 order,
                 w,
                 saved.get(w.line.component_id),
-                {**_values(w, judged, units, choices), "is_demo": demo},
+                {**_values(w, judged, units, choices, order.specimen.subject), "is_demo": demo},
                 actor=current,
                 at=now,
                 reason=reason,
@@ -659,12 +664,16 @@ def save_comment(*, actor, order_id, expected_revision, text, reason=""):
         return _write_comment(order, held, text, actor=current, at=timezone.now(), reason=reason)
 
 
-def _values(w, judged, units, choices):
+def _values(w, judged, units, choices, subject):
     """The value fields of the line's new state, as results.models.ValueFields names them."""
     values = {
         "value_text": "",
         "qualifier": Qualifier.NONE,
         "value_decimal": None,
+        "titre_reciprocal": None,
+        "titre_species": "",
+        "titre_interpretation": "",
+        "titre_is_demo": False,
         "choice_id": None,
         "not_done_reason": w.not_done,
         "unit_id": None,
@@ -680,7 +689,17 @@ def _values(w, judged, units, choices):
         "interval_is_demo": False,
         "flag": "",
     }
-    if w.reading is not None:
+    if w.reading is not None and w.line.kind == ResultKind.TITRE:
+        code = subject.species.code
+        values.update(
+            value_text=w.reading.text,
+            qualifier=w.reading.qualifier,
+            titre_reciprocal=w.reading.number,
+            titre_species=code,
+            titre_interpretation=interpret_titre(w.reading, w.line.titre, code),
+            titre_is_demo=w.line.titre["is_demo"],
+        )
+    elif w.reading is not None:
         found = judged[w.line.component_id]
         unit = units.get(w.line.unit_id) if w.line.unit_id else None
         values.update(

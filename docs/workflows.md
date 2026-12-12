@@ -196,12 +196,15 @@ choice list each have a code that never changes once saved, and each is retired 
    submitters.
 3. On the test's page, choose **Add component** for each line its result reports: a name, a code,
    the result kind and the print order. A numeric result has decimal places and, unless it has
-   none, a unit; a choice result has a choice list; a text result has neither. A component's code,
-   kind and list never change: to change one, retire the component and add another.
+   none, a unit. A choice result has a list. A text result needs neither. For a titre, enter
+   the laboratory's **Dilution series** in increasing order, separated by spaces. Each entry uses
+   `1:` followed by a positive whole number of up to 12 digits without leading zeros. For each
+   species with a rule, enter its code followed by the last negative and first positive dilutions
+   on one line under **Species cutoffs**. No series or cutoffs come with a new laboratory.
+   A component's code, kind and list never change. To replace one, retire the component and add another.
 4. Each saved change to the test or its components is kept as a numbered revision under
    **Revisions**, and the newest is in force. Open an earlier revision to read the test exactly as
-   it was. Orders, when they are built, are made against the revision in force and their results
-   keep it. Retiring or reactivating the test alone makes no revision.
+   it was. Orders and their results keep the revision that was in force when ordered. Retiring or reactivating the test alone makes no revision.
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
@@ -505,7 +508,9 @@ Technologists, pathologists and laboratory supervisors (and administrators) ente
    received, with how many lines have a result.
 2. Open the order and choose **Enter results**. There is one line for each component of the test as
    it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
-   what the method measures), choose a value from the list, or write text. Write **Not done
+   what the method measures), choose a value from the list, or write text. For a titre, type
+   the reported dilution from the series shown, including any **<** or **>** before it in the
+   same field. Write **Not done
    because** instead of a value for a line that was not done. A comment on the order has its own
    page: choose **Write a comment** (or **Change the comment**, with a reason) on the order's page.
 3. Choose **Save results**. Each number is compared with the reference interval for the animal's
@@ -523,6 +528,13 @@ to change. A value after **<** or **>** is flagged only when every value it allo
 interval. If someone else saves the order, or a unit or list value is corrected in the catalog,
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
+
+A titre keeps the reported dilution, qualifier and exact reciprocal. The order keeps the
+laboratory's cutoffs for the species copied at receipt, even after a catalog edit. A value at or
+below the negative cutoff is **Negative**. A value at or above the positive cutoff is **Positive**.
+A value between them is **Suspect**. A qualified value gets an interpretation only if the
+qualifier makes it certain. If the value could span outcomes or the order has no rule for that
+species, the result says why. Review, history and reports show the dilution and the saved outcome.
 
 ## Release a report
 
@@ -618,7 +630,7 @@ few breeds each, with one dog breed retired as a duplicate. Seven sections, nine
 and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
 example organizations have a few animals each: a practice's patients with their owners' names, a
 dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
-calves sharing a farm tag and one animal deactivated. Nine tests across clinical pathology,
+calves sharing a farm tag and one animal deactivated. Ten tests across clinical pathology,
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
@@ -643,7 +655,9 @@ its animals, the agency's record number on its survey, and a referral laboratory
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and
 heartworm antigen, ordered together as the wellness screen, have results and are complete: one
 value low, one high, one with no matching interval, one below what is measured, one line not done, a comment, and one value changed with its
-reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
+reason. In Serology, **DEMO-TITRE** has an open order on the practice dog's serum. The
+dilution series, cutoffs and reported value are invented examples. The STAT cat's blood count is
+in progress. Every
 value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public

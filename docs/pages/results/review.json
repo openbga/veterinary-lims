@@ -5,7 +5,7 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the values, flags, intervals, titre interpretations and comment, then accept the results or return them to the entrant. Only someone who never entered or changed a value on this order can review it.",
   "tasks": [
     {
       "title": "Accept the results",
@@ -51,7 +51,7 @@
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
         },
         {
           "label": "Comment on the order",
@@ -127,6 +127,9 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html"
   ]
 }
