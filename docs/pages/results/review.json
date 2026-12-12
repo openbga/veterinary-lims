@@ -71,6 +71,10 @@
         {
           "label": "History of the results",
           "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
       ]
     },
@@ -140,6 +144,9 @@
     "results/templates/results/review_form.html",
     "results/urls.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

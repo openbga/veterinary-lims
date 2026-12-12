@@ -80,6 +80,10 @@
         {
           "label": "This report cannot be released now",
           "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release."
+        },
+        {
+          "label": "Performed by",
+          "description": "For a reviewed referral, the test names the laboratory recorded with the accepted source. The outside file, tracking number and referral laboratory’s accession number stay with staff."
         }
       ]
     },
@@ -131,6 +135,8 @@
     "jobs/outbox.py",
     "reports/amendments.py",
     "reports/add_ons.py",
-    "reports/tests/test_add_ons.py"
+    "reports/tests/test_add_ons.py",
+    "referrals/evidence.py",
+    "referrals/services.py"
   ]
 }

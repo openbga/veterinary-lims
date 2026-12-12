@@ -160,4 +160,5 @@ urlpatterns = [
     path("attachments/", include("attachments.urls")),
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),
+    path("referrals/", include("referrals.urls")),
 ]

@@ -30,6 +30,7 @@ SEED_APPS = (
     "accessions.dashboard",  # the dashboards item's examples (accessions/dashboard/seed.py)
     "jobs",  # the Administrator dashboard's failed notice (jobs/seed.py)
     "reports",
+    "referrals",
 )
 PHASES = ("seed_setup", "seed_records")
 

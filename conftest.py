@@ -63,6 +63,7 @@ def seed_before_reports(monkeypatch):
     takes the reports tables down with it). They seed without the reports example
     (reports.seed); the reports app and its pages stay installed."""
     monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)
+    monkeypatch.setattr("referrals.seed.seed_records", lambda ctx: None)
 
 
 @pytest.fixture

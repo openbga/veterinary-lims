@@ -158,7 +158,11 @@ def status_followed(before, after, marked=()):
     return [("Status", *shown)], detail
 
 
-TITLES = {"orderedtest.ordered": "Test ordered", "orderedtest.cancelled": "Order cancelled"}
+TITLES = {
+    "orderedtest.source_changed": "Reopened to check a changed report",
+    "orderedtest.ordered": "Test ordered",
+    "orderedtest.cancelled": "Order cancelled",
+}
 
 
 def _order_history(order):

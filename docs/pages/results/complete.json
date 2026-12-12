@@ -39,6 +39,10 @@
         {
           "label": "Cancel",
           "description": "Returns to the order's results without changing anything."
+        },
+        {
+          "label": "Download returned report",
+          "description": "For a referral, check the outside report before completion. After a withdrawal, a replacement is required. After a replacement, save every earlier line against the new source with a reason before completing the order."
         }
       ]
     },
@@ -53,6 +57,8 @@
     "results/views.py",
     "results/services.py",
     "results/templates/results/complete_form.html",
-    "results/corrections.py"
+    "results/corrections.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

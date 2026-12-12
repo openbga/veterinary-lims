@@ -413,6 +413,28 @@ the accession to **Preliminary**. The previous version remains available. The ne
 be **Final** and names the report it replaces. If you cancel every new order, the accession
 returns to its previous status without releasing a new version.
 
+## Refer an order to another laboratory
+
+1. A supervisor opens **Referral laboratories** and adds a code and name. A deadline is
+   optional. Set the number of calendar days after shipment, or leave it blank. Changing this
+   number changes the deadline on outstanding referrals. Retiring the laboratory prevents
+   new referrals and keeps existing ones available.
+2. Before results have been entered, Client services or a supervisor opens the order,
+   chooses **Refer order** and selects an active laboratory. The order appears in
+   **Send-outs**. Use **Record shipment** to enter its shipping date and tracking number.
+3. On return, choose **Record report**. Enter the date received and the referral
+   laboratory's accession number. Choose one file and confirm it belongs to this order.
+   This ends the wait on the dashboard. Only staff can open that file.
+4. Staff [enter results](#enter-results) on the original order. The reviewer can open the
+   same report. The released copy names the performing laboratory beside the test.
+
+A correction needs a reason. **Replace report** keeps earlier versions. **Withdraw report**
+lets a supervisor remove the current file from use until a replacement is recorded.
+After replacement, check and save every previously entered line against the new report,
+even when its value is unchanged. A reviewed order is locked. To replace the source of
+released results, a supervisor opens an amendment covering all the order's lines.
+Staff complete the order and a separate reviewer checks it again. Earlier releases stay intact.
+
 ## Identifiers from other systems
 
 Client services, Laboratory supervisors and Administrators record on an accession or a specimen
@@ -485,6 +507,12 @@ and correct the specimen with what was agreed. **Received today** counts the day
 with the STAT part. The **Specimens** list under **Accessioning** gives every staff role the same
 filters: decision, cancelled or not, received and decided dates, client consulted and the reason
 for rejecting.
+
+**Referred, not shipped** opens orders that still lack a shipping date, oldest referral
+first by default. **Referrals without results** appears once a referral laboratory has a deadline.
+It opens shipped orders without a current report when the laboratory date has passed
+the shipping date plus that number of calendar days. The longest wait starts at midnight
+after the earliest due date. Both lists exclude cancelled work and respect your saved sort.
 
 Technologists start from their dashboard's section rows: the section with STAT orders first,
 then the one whose oldest order has waited longest. The count opens that section's worklist;
@@ -770,7 +798,6 @@ Built: see [Release a report](#release-a-report).
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 | Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 

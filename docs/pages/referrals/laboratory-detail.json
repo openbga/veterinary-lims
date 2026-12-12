@@ -1,0 +1,76 @@
+{
+  "id": "referrals-laboratory-detail",
+  "routes": [
+    "referrals:laboratory-detail"
+  ],
+  "title": "Referral laboratory",
+  "purpose": "Check one laboratory’s status, deadline and history.",
+  "summary": "See which laboratory the code identifies, whether it is active and how long you expect to wait for a report.",
+  "tasks": [
+    {
+      "title": "See this laboratory’s referrals",
+      "steps": [
+        "Select [[Laboratory send-outs]].",
+        "Use [[Show]] to narrow the orders to those waiting for a report, those past their deadline or cancelled work."
+      ]
+    },
+    {
+      "title": "Change a deadline",
+      "steps": [
+        "Select [[Edit laboratory]]. Enter the new number of calendar days or clear it for no deadline.",
+        "Give a reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "All staff roles can open this page. Only Laboratory supervisors and Administrators see [[Edit laboratory]].",
+    "A changed deadline applies to outstanding referrals, including those with a shipping date.",
+    "Earlier referrals keep the name recorded on them. Renaming the laboratory leaves released reports unchanged."
+  ],
+  "sections": [
+    {
+      "title": "Laboratory",
+      "items": [
+        {
+          "label": "Name and code",
+          "description": "The current name and permanent code on the register."
+        },
+        {
+          "label": "Active or Retired",
+          "description": "An active laboratory can be chosen for a new referral. Retired laboratories still have their earlier referrals."
+        },
+        {
+          "label": "Calendar days after shipment",
+          "description": "Add this number to the shipping date to get the due date. Zero means the same day. No deadline removes this laboratory’s outstanding reports from the overdue count."
+        }
+      ]
+    },
+    {
+      "title": "Actions and history",
+      "items": [
+        {
+          "label": "Laboratory send-outs",
+          "description": "Filters Send-outs by this laboratory’s identity, including earlier names. Cancelled orders are hidden until you choose Cancelled."
+        },
+        {
+          "label": "Edit laboratory",
+          "description": "Supervisors and administrators can change the name, deadline and status. The code stays fixed."
+        },
+        {
+          "label": "History",
+          "description": "The person and time for each change, with the reason and earlier values for edits. Staff can read the history. Portal accounts cannot open this page."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/history.py",
+    "referrals/templates/referrals/laboratory_detail.html",
+    "referrals/selectors.py"
+  ]
+}

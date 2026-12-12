@@ -9,6 +9,7 @@ with it: a collection day corrected after it was saved changes the age of later 
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label no_required_note=True %}
   <fieldset class="vr-form-section">
     <legend>Mark complete</legend>

@@ -7,6 +7,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -225,11 +226,12 @@ def test_upgrade_keeps_complete_history_and_reverse_refuses_to_drop_a_request(re
         MigrationExecutor(connection).migrate(prior)
         assert "accessions_addonrequest" not in connection.introspection.table_names()
         # The predecessor's order, report and amendment columns are unchanged.
-        original = request.getfixturevalue("original")
-        accession = request.getfixturevalue("accession")
-        sup = request.getfixturevalue("sup")
-        amend(sup, accession, details={"client_reference": "Earlier correction"})
-        previous = release(request.getfixturevalue("releaser"), accession).version
+        with modify_settings(INSTALLED_APPS={"remove": "referrals"}):
+            original = request.getfixturevalue("original")
+            accession = request.getfixturevalue("accession")
+            sup = request.getfixturevalue("sup")
+            amend(sup, accession, details={"client_reference": "Earlier correction"})
+            previous = release(request.getfixturevalue("releaser"), accession).version
         earlier = (Accession, OrderedTest, ReportVersion, ReportedOrder, Amendment, AuditEvent)
         frozen = rows(*earlier)
         MigrationExecutor(connection).migrate(latest)

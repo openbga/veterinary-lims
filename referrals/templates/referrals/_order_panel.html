@@ -1,0 +1,16 @@
+{% load ui %}
+{% comment %}
+An order has at most one current referral. Context: referral, order, can_refer, has_laboratory.
+{% endcomment %}
+{% if referral or can_refer %}
+{% panel title="Referral" heading_id="referral-heading" %}
+  {% if referral %}
+  <p><a href="{% url 'referrals:detail' order.pk %}">{{ referral.laboratory_name }}</a></p>
+  {% include "referrals/_status.html" with row=referral order=order only %}
+  {% elif has_laboratory %}
+  <a class="btn btn-outline-secondary" href="{% url 'referrals:refer' order.pk %}">Refer order</a>
+  {% else %}
+  <p class="vr-muted mb-0">A supervisor can add a laboratory to <a href="{% url 'referrals:laboratory-list' %}">Referral laboratories</a> before you refer this order.</p>
+  {% endif %}
+{% endpanel %}
+{% endif %}

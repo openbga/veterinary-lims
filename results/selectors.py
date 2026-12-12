@@ -39,6 +39,7 @@ from catalog.revisions import revision_components
 from core.models import AuditEvent
 
 from .models import OrderComment, Result, ResultRevision
+from .sources import sources_checked, waiting_for_source
 
 
 def _id(record):
@@ -74,7 +75,7 @@ def accession_results(accession):
     """Every order of `accession` (cancelled ones too, as accessions.order_selectors.
     accession_orders gives them) as (order, lines), lines as order_results (their choice, unit
     and accounts read along). Two queries whatever the number of orders and lines."""
-    orders = list(accession_orders(accession))
+    orders = list(accession_orders(accession).annotate(waiting_for_source=waiting_for_source()))
     results = {}
     for result in Result.objects.filter(order__accession_id=_id(accession)).select_related(
         "choice", "unit", "entered_by", "changed_by"
@@ -144,17 +145,18 @@ def entry_progress(queryset):
     length of its components, as revision_components reads them), and `is_ready`."""
     from .corrections import NEEDS_CORRECTION
 
-    ready = READY
+    ready = READY & sources_checked()
     for needs_correction in NEEDS_CORRECTION.values():
         ready &= ~Q(needs_correction())
     return (
         result_counts(queryset)
         .annotate(
+            waiting_for_source=waiting_for_source(),
             line_count=Func(
                 KeyTransform("components", "test_revision__content"),
                 function="jsonb_array_length",
                 output_field=IntegerField(),
-            )
+            ),
         )
         .annotate(is_ready=ExpressionWrapper(ready, output_field=BooleanField()))
     )
@@ -186,6 +188,7 @@ class HistoryEntry(NamedTuple):
 
 
 ORDER_TITLES = {
+    "orderedtest.source_changed": "Reopened to check a changed report",
     "orderedtest.results_started": "Results started",
     "orderedtest.reopened": "Reopened for amendment",
     "orderedtest.completed": "Marked complete",

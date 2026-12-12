@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from django.db import DatabaseError, connection, transaction
+from django.test import modify_settings
 
 from accessions.order_models import OrderedTest
 from accessions.tests.order_fixtures import place
@@ -66,6 +67,9 @@ def _review_down_first():
     migrations are taken down first, on a database without reviews or completions; `restore` (or
     the root conftest, after a test without it) applies them again."""
     migrate([("results", "0002_result_database_rules")])
+    # This predecessor has no referral source tables or registered result reader.
+    with modify_settings(INSTALLED_APPS={"remove": "referrals"}):
+        yield
 
 
 def columns():

@@ -73,6 +73,10 @@
         {
           "label": "Outside the catalog's rule notice",
           "description": "Shown when the order was placed for a test the catalog did not offer for the animal's species or this specimen type. It repeats the reason given."
+        },
+        {
+          "label": "Refer order",
+          "description": "Before a result is entered, Client services, a Laboratory supervisor or an Administrator can refer this order to an active laboratory. Open the laboratory name in the Referral panel to record shipment or a report, or to see previous versions. A cancelled order or accession cannot take a referral."
         }
       ]
     },
@@ -213,6 +217,9 @@
     "results/templates/results/_order_panel.html",
     "catalog/panel_models.py",
     "reports/amendments.py",
-    "accessions/add_ons.py"
+    "accessions/add_ons.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/_order_panel.html",
+    "referrals/services.py"
   ]
 }

@@ -134,6 +134,19 @@ STAFF_NAV = (
         ("results:review",),
     ),
     NavItem(
+        "send-outs",
+        "Send-outs",
+        "referrals:list",
+        "inbox",
+        (
+            "referrals:detail",
+            "referrals:refer",
+            "referrals:ship",
+            "referrals:receive",
+            "referrals:withdraw",
+        ),
+    ),
+    NavItem(
         "external-identifiers",
         "Find by identifier",
         "external_ids:find",
@@ -275,6 +288,13 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "referral-laboratories",
+        "Referral laboratories",
+        "referrals:laboratory-list",
+        "building",
+        ("referrals:laboratory-create", "referrals:laboratory-detail", "referrals:laboratory-edit"),
+    ),
+    NavItem(
         "external-systems",
         "External systems",
         "external_ids:system-list",
@@ -348,6 +368,7 @@ STAFF_SECTIONS = (
             "worklists",
             "result-entry",
             "result-review",
+            "send-outs",
             "external-identifiers",
             "scan",
             "turnaround",
@@ -367,6 +388,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "rejection-reasons",
+            "referral-laboratories",
             "external-systems",
         ),
     ),
@@ -405,6 +427,8 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "send-outs": ROLES,
+    "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it

@@ -133,6 +133,10 @@
         {
           "label": "Complete",
           "description": "Shown on a complete order: it waits for review. A change before review needs a reason and keeps the earlier value."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Open the laboratory name to see the referral history. Entry waits for a current report. Staff can download it and check the referral laboratory’s accession number and revision. A replacement requires a fresh check of each saved line."
         }
       ]
     },
@@ -183,6 +187,9 @@
     "results/review_selectors.py",
     "results/permissions.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

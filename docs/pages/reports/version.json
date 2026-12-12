@@ -72,6 +72,10 @@
         {
           "label": "Versions of this report",
           "description": "Every version of the accession's report, the current one first."
+        },
+        {
+          "label": "Performed by",
+          "description": "Each reviewed referred test keeps the name of the performing laboratory from the accepted source. A later rename, retirement or amendment leaves this version intact. The returned file is available to staff through the referral."
         }
       ]
     },
@@ -97,6 +101,9 @@
     "reports/services.py",
     "reports/templates/reports/version.html",
     "reports/templates/reports/_content.html",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "referrals/evidence.py",
+    "reports/content.py",
+    "referrals/services.py"
   ]
 }

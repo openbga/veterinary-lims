@@ -96,6 +96,7 @@ marked.
       {% if test.state == "reviewed" %}{% status label="Reviewed" tone="success" plain=True %}{% elif test.state == "pending" %}{% status label="Pending" tone="hold" plain=True %}{% else %}{% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</p>
     {% if test.panel_shown %}<p class="vr-muted small mb-1">{{ test.panel_shown }}</p>{% endif %}
     {% if test.state == "reviewed" %}
+    {% if test.performing_laboratory %}<p class="mb-1">Performed by {{ test.performing_laboratory }}</p>{% endif %}
     <div class="vr-table-wrap"><table class="table vr-table mb-1" aria-label="{{ test.name }} ({{ test.code }}) on {{ specimen.code }}">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Unit</th><th scope="col">Reference interval</th><th scope="col">Flag</th></tr></thead>
       <tbody>

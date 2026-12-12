@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One row per order, its current referral and the current laboratory deadline.
+Context: core.lists.list_response with SendOutFilter, page_obj and today (laboratory date).
+{% endcomment %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:laboratory-list' %}">Referral laboratories</a>{% endblock %}
+{% block content %}
+{% panel title="Send-outs" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter send-outs" grid="referrals.orders" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are shown until it is valid." no_results_title="No send-outs match these filters" empty_title="No send-outs yet" empty_body="To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="referrals.orders" data-vr-grid-version="1" aria-label="Send-outs">
+      <thead>
+        <tr>
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Laboratory" asc="laboratory" desc="-laboratory" col="laboratory" %}
+          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+          {% sort_header label="Referral recorded" asc="referred" desc="-referred" col="referred" %}
+          {% sort_header label="Shipped" asc="shipped" desc="-shipped" col="shipped" %}
+          {% sort_header label="Due" asc="due" desc="-due" col="due" %}
+          {% sort_header label="Report received" asc="received" desc="-received" col="received" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for row in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'referrals:detail' row.order_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.order.accession.number }}<span class="visually-hidden"> {{ row.test_code }} on {{ row.order.specimen.display_code }}</span></a></th>
+          <td class="vr-id">{{ row.order.specimen.display_code }}</td>
+          <td>{{ row.test_name }} <span class="vr-id vr-muted">{{ row.test_code }}</span></td>
+          <td>{{ row.laboratory_name }}</td>
+          <td>{% include "referrals/_status.html" with row=row order=row.order only %}</td>
+          <td class="vr-nowrap"><time datetime="{{ row.referred_at|date:'c' }}">{{ row.referred_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap">{{ row.shipped_on|date:"Y-m-d"|default:"—" }}</td>
+          <td>{% include "referrals/_due.html" with row=row today=today only %}</td>
+          <td class="vr-nowrap">{% if not row.withdrawn %}{{ row.received_on|date:"Y-m-d"|default:"—" }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

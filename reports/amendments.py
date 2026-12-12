@@ -32,6 +32,7 @@ from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from core.audit import record_event
 from jobs.locks import share_lock
+from results import sources
 from results.corrections import Correction
 from results.intervals import order_judgement_inputs
 from results.models import TEXT_MAX, Result, ResultRevision
@@ -136,7 +137,7 @@ def _value(row):
 def changed(target):
     original = target.original
     return original.result.revision > original.number and (
-        target.rejudged or _value(original) != _value(original.result)
+        target.rejudged or _value(original) != _value(original.result) or sources.changed(original)
     )
 
 

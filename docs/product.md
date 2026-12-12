@@ -247,6 +247,14 @@ person placing the order confirms that enough specimen remains for all the tests
 These details stay on each order, including cancelled orders. Only staff can read them. Portal
 accounts cannot submit requests here.
 
+### Referral to another laboratory
+
+A referral stays on the original order. Staff record the performing laboratory, shipping date,
+tracking number and the other laboratory's accession number. Each received report is staff-only
+evidence. Each result revision and review keeps its exact source. The released report names
+the performing laboratory as recorded for that review, even after a rename or retirement.
+Referral fees and electronic exchange are outside this workflow.
+
 ### Results by kind
 
 | Kind | What is recorded | Item |
@@ -414,7 +422,7 @@ Each requirement below is built by exactly one roadmap item.
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Herds, flocks, pens and tanks as subjects](roadmap.md#herds-flocks-pens-and-tanks-as-subjects) |
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
-| 34 | Referral to another laboratory | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
+| 34 | Referral to another laboratory | Referral to another laboratory ([built](roadmap.md#built)) |
 | 35 | Price lists and charge lines | [Price lists and charges on accessions](roadmap.md#price-lists-and-charges-on-accessions) |
 | 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) |
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |

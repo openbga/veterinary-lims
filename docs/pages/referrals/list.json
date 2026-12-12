@@ -1,0 +1,133 @@
+{
+  "id": "referrals-list",
+  "routes": [
+    "referrals:list"
+  ],
+  "title": "Send-outs",
+  "purpose": "Find orders referred to another laboratory and see which still need a shipping date or returned report.",
+  "summary": "Find referred orders by accession, test, laboratory or tracking number. See which ones are waiting for a shipping date and which outside reports are overdue.",
+  "tasks": [
+    {
+      "title": "Find an order",
+      "steps": [
+        "Type a number or part of a name in [[Search]], choose a [[Laboratory]] if needed and select [[Apply]].",
+        "Select the accession number to open the referral on that order."
+      ]
+    },
+    {
+      "title": "Find outstanding shipments",
+      "steps": [
+        "Set [[Show]] to Referred, not shipped and select [[Apply]].",
+        "Open an order and choose [[Record shipment]] to record the date and tracking number."
+      ]
+    },
+    {
+      "title": "Find late reports",
+      "steps": [
+        "Set [[Show]] to Referrals without results and select [[Apply]].",
+        "Check the due date on each order. Select an accession number to see the shipment details."
+      ]
+    },
+    {
+      "title": "Look up a cancelled order",
+      "steps": [
+        "Set [[Show]] to Cancelled and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "All staff can read this list. Client services, Laboratory supervisors and Administrators record referrals from each order.",
+    "Overdue means the report’s due date has passed. An order with no deadline still appears under Waiting for a report.",
+    "Recording the returned report ends the outside wait, even if no results have been entered yet. Withdrawal opens it again.",
+    "To start a referral, open an order and select [[Refer order]] before entering a result."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of an accession number, specimen code, test name or code, laboratory name or code, tracking number or outside accession number. Letter case does not matter."
+        },
+        {
+          "label": "Laboratory",
+          "description": "Filters by the register entry, including referrals under its earlier name and entries since retired."
+        },
+        {
+          "label": "Show",
+          "description": "All except cancelled is the default. Cancelled shows orders cancelled directly or through a cancelled accession."
+        },
+        {
+          "label": "Referral laboratories",
+          "description": "Opens the register. Supervisors and administrators can add a laboratory or adjust deadlines there."
+        }
+      ]
+    },
+    {
+      "title": "Stages",
+      "items": [
+        {
+          "label": "Referred, not shipped",
+          "description": "No recorded shipping date. The Client services count opens this filter, with the oldest referral first by default."
+        },
+        {
+          "label": "Waiting for a report",
+          "description": "Shipped but no current returned report. This includes orders whose report was withdrawn."
+        },
+        {
+          "label": "Referrals without results",
+          "description": "Waiting for a report after the shipping date plus the current laboratory deadline in calendar days. The due date itself is on time. Under At risk, Longest overdue starts at midnight after the earliest due date in the laboratory’s time zone."
+        },
+        {
+          "label": "Report received",
+          "description": "A current outside report is recorded. Staff may still need to enter or review results."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Accession, Specimen and Test",
+          "description": "One row per order. Select the accession number to open that order’s referral. Orders on the same accession can have different reports."
+        },
+        {
+          "label": "Laboratory and Status",
+          "description": "The laboratory name recorded with this referral and its current stage. A withdrawal is marked separately."
+        },
+        {
+          "label": "Referral recorded and Shipped",
+          "description": "When staff entered the referral and when the order shipped. A shipping date can predate entry. Corrections keep the original referral time."
+        },
+        {
+          "label": "Due",
+          "description": "The current due date for a shipment waiting for a report, or No deadline. An em dash means the order is outside that wait."
+        },
+        {
+          "label": "Report received",
+          "description": "The date of the current returned report. Earlier versions remain in the history."
+        }
+      ]
+    },
+    {
+      "title": "Using the list",
+      "paragraphs": [
+        "Apply combines the filters. Clear all returns to the default. Correct an invalid filter before any rows appear. Choose a column heading to sort, or open Filter and sort on a phone. A saved sort takes precedence over the default. The footer shows the total and page controls. The Send-outs breadcrumb returns to your list. All staff roles may read it. Portal accounts cannot."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/selectors.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/_status.html",
+    "referrals/dashboard.py",
+    "referrals/templates/referrals/list.html",
+    "referrals/templates/referrals/_due.html",
+    "core/lists.py"
+  ]
+}

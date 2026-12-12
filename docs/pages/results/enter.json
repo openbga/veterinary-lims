@@ -93,6 +93,10 @@
         {
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Check the outside accession number and use Download returned report to read the source. Each saved line keeps the report revision used. If the report changes, check and save all earlier lines with a reason, even when the values stay the same."
         }
       ]
     },
@@ -139,6 +143,8 @@
     "results/intervals.py",
     "results/templates/results/entry_form.html",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

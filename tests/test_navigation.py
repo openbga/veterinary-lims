@@ -234,6 +234,8 @@ COMMON_MENU = {
     "code-maps",
     "reference-intervals",
     "rejection-reasons",
+    "send-outs",
+    "referral-laboratories",
     "external-identifiers",
     "external-systems",
     "lab-profile",

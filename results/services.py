@@ -66,7 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
-from . import corrections
+from . import corrections, sources
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -148,7 +148,11 @@ _READ_SHAPES = tuple(_shape(template) for template in (UNIT_CHANGED, CHOICE_CHAN
 
 def from_reading(message):
     """Whether `message`, of a refusal, says what a reading of other records found."""
-    return message in _READ or any(shape.fullmatch(message) for shape in _READ_SHAPES)
+    return (
+        message in _READ
+        or sources.from_reading(message)
+        or any(shape.fullmatch(message) for shape in _READ_SHAPES)
+    )
 
 
 # What a refusal says from the saved state of the order (its results, which lines have one, its
@@ -176,7 +180,7 @@ def comment_text(text):
     return text.replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
-def closure(order):
+def closure(order, *, source=None):
     """Why `order` (with its accession and specimen) takes no results now, or None: decided the
     same way under the service's locks and in a page's reading."""
     if order.accession.status == Status.CANCELLED:
@@ -187,7 +191,7 @@ def closure(order):
         return REVIEWED
     if not order.specimen.is_testable:
         return NOT_TESTABLE.format(decision=order.specimen.get_decision_display().lower())
-    return None
+    return (source or sources.source_of(order)).blocked or None
 
 
 class Line(NamedTuple):
@@ -311,7 +315,8 @@ def _locked_order(order_id, expected_revision=None, errors=None):
         .get(pk=order_id)
     )
     order.accession, order.specimen = accession, specimen
-    closed = closure(order)
+    order.result_source = sources.source_of(order, locked=True)
+    closed = closure(order, source=order.result_source)
     if closed is not None:
         if errors is None:
             raise ValidationError(closed)
@@ -463,7 +468,14 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                 read[pk] = reading
             elif pk in saved and f"line-{pk}" not in errors:
                 _add(errors, f"line-{pk}", KEEP_LINE)
-        wanted = [w for w in read.values() if _differs(w, saved.get(w.line.component_id))]
+        # When the outside report changes, a line explicitly saved against it
+        # needs a fresh revision even when its value is identical.
+        wanted = [
+            w
+            for w in read.values()
+            if _differs(w, saved.get(w.line.component_id))
+            or w.line.component_id in order.result_source.recheck
+        ]
 
         # Step 6: the catalog. Components of the lines that change first, then the units and the
         # values compared or copied, each FOR SHARE.
@@ -860,6 +872,8 @@ def complete_order(*, actor, order_id, expected_revision):
         order = _locked_order(order_id, expected_revision)
         if order.status == OrderStatus.COMPLETE:
             raise ValidationError(ALREADY_COMPLETE)
+        if order.result_source.recheck:
+            raise ValidationError(order.result_source.recheck_message)
         correction = corrections.correction_of(order)
         if correction and not correction.changed:
             raise ValidationError(corrections.UNCHANGED)

@@ -134,6 +134,10 @@
         {
           "label": "Enter results and Mark complete",
           "description": "Shown only to roles that enter results. Enter results opens the order's entry form; Mark complete opens the completion page of an order that is ready. Both pages check the order again when they open and when you save."
+        },
+        {
+          "label": "Awaiting report",
+          "description": "On a referred order without a current outside report, this link opens the referral instead of offering result entry. If a report was replaced, the order only becomes ready after staff check and save all lines against the new report."
         }
       ]
     },
@@ -157,6 +161,9 @@
     "core/due.py",
     "templates/includes/count_chips.html",
     "templates/includes/progress.html",
-    "results/corrections.py"
+    "results/corrections.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

@@ -31,6 +31,7 @@ JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
 ADD_ONS = ("reports", "0005_add_on_tests")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 
 
 @pytest.fixture
@@ -71,7 +72,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS} & prior
+    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, REFERRALS} & prior
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -118,7 +119,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*step, False) for step in (AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS)]
+    ] == [
+        (*step, False)
+        for step in (AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, REFERRALS)
+    ]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()
@@ -132,6 +136,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
         "accessions_addonrequest": 0,
+        "referrals_laboratory": 0,
+        "referrals_referral": 0,
+        "referrals_resultsource": 0,
+        "referrals_reviewsource": 0,
     }
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()

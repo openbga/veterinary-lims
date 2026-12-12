@@ -53,6 +53,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Track referrals to other laboratories (2026-12-12, Send-outs)
+
+  Follow referred orders through shipment and receipt, then release results with the performing laboratory’s name.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. The referrals migration adds the
+  laboratory register and source history. Existing orders and report copies stay unchanged.
+  Reversal is refused after a referral laboratory has been recorded.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

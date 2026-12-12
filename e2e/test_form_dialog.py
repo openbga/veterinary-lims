@@ -330,14 +330,27 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from referral_examples import referral_examples
+
     from accessions.order_models import OrderedTest
 
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    laboratory, unshipped, received = referral_examples()
+    order = (
+        OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
+        .order_by("pk")
+        .first()
+    )
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
     paths = {
+        "referrals:laboratory-create": reverse("referrals:laboratory-create"),
+        "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
+        "referrals:refer": reverse("referrals:refer", args=[order.pk]),
+        "referrals:ship": reverse("referrals:ship", args=[unshipped]),
+        "referrals:receive": reverse("referrals:receive", args=[received]),
+        "referrals:withdraw": reverse("referrals:withdraw", args=[received]),
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
         "clients:contact-create": reverse("clients:contact-create", args=[client.pk]),

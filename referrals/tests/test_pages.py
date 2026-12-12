@@ -1,0 +1,235 @@
+"""The staff pages share one filtered reading with the dashboard."""
+
+from datetime import timedelta
+from unittest.mock import patch
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+
+from accessions.days import day_start, laboratory_today
+from accessions.order_models import OrderedTest
+from accessions.tests.order_fixtures import cancel
+from attachments.models import Attachment
+from referrals.models import Laboratory, Referral
+from referrals.selectors import SEND_OUTS
+from results.selectors import entry_progress
+from results.tests.conftest import complete, enter, review
+
+from .conftest import DATA, NAME, NUMBER, TRACKING, assign, receive_file, ship, shown_now
+from .test_referrals import VALUE, edit, withdraw
+
+pytestmark = pytest.mark.django_db
+
+
+def url(action, row=None):
+    return reverse("referrals:" + action, args=[row.pk] if row else [])
+
+
+def dashboard(client, key):
+    response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    for figure in response.context["figures"]:
+        if figure["key"] == "referrals." + key:
+            assert not figure["failed"]
+            assert figure["group"] == ("now" if key == "unshipped" else "risk")
+            linked = client.get(figure["url"])
+            assert linked.status_code == 200
+            page = linked.context["page_obj"]
+            assert page.paginator.count == figure["count"]
+            if page.paginator.count:
+                expected = (
+                    page[0].referred_at
+                    if key == "unshipped"
+                    else day_start(page[0].due_day + timedelta(days=1))
+                )
+                assert expected == figure["oldest_at"]
+            return list(page)
+    return None
+
+
+def test_empty_register_hides_risk_but_keeps_the_now_link(client, cs):
+    client.force_login(cs)
+    assert dashboard(client, "overdue") is None
+    assert dashboard(client, "unshipped") == []
+
+
+def test_deadline_is_optional_and_uses_current_rule_for_shipped_orders(
+    client, cs, sup, second, order, outside
+):
+    client.force_login(cs)
+    assert dashboard(client, "overdue") is None
+    first = assign(cs, second, outside)
+    other = assign(cs, order, outside)
+    assert set(dashboard(client, "unshipped")) == {first, other}
+    sent = ship(cs, second)
+    assert dashboard(client, "unshipped") == [other]
+    assert dashboard(client, "overdue") is None
+    live = edit(sup, outside, deadline_days=0)
+    assert dashboard(client, "overdue") == []
+    tomorrow = laboratory_today() + timedelta(days=1)
+    with patch("referrals.selectors.laboratory_today", return_value=tomorrow):
+        assert dashboard(client, "overdue") == [sent]
+        later = edit(sup, live, deadline_days=1)
+        assert dashboard(client, "overdue") == []
+        edit(sup, later, deadline_days=0, is_active=False)
+        assert dashboard(client, "overdue") == [sent]
+        row = receive_file(cs, second)
+        assert dashboard(client, "overdue") == []
+        assert SEND_OUTS.filtered(cs, {"state": "received"}).get() == row
+        withdraw(sup, second, row)
+        assert dashboard(client, "overdue") == [row]
+        assert not SEND_OUTS.filtered(cs, {"state": "received"}).exists()
+        cancel(sup, second)
+        cancel(sup, order)
+        assert dashboard(client, "overdue") == []
+        assert dashboard(client, "unshipped") == []
+        assert set(SEND_OUTS.filtered(cs, {"state": "cancelled"})) == {row, other}
+        assert not SEND_OUTS.filtered(cs, {}).exists()
+
+
+def test_laboratory_pages_and_scoped_role_checks(client, cs, sup, tech, second, clinic, make_user):
+    client.force_login(cs)
+    assert client.get(url("laboratory-list")).status_code == 200
+    assert client.get(url("laboratory-create")).status_code == 403
+    assert client.post(url("laboratory-create"), {"code": "EX", "name": NAME}).status_code == 403
+    client.force_login(sup)
+    assert (
+        client.post(
+            url("laboratory-create"), {"code": "EX", "name": NAME, "deadline_days": 0}
+        ).status_code
+        == 302
+    )
+    lab = Laboratory.objects.get()
+    response = client.get(url("laboratory-detail", lab))
+    assert response.status_code == 200 and NAME in response.content.decode()
+    edit_url = url("laboratory-edit", lab)
+    form = {"expected_revision": lab.revision, "name": "Renamed laboratory", "deadline_days": 1}
+    response = client.post(edit_url, form)
+    assert response.status_code == 200 and "reason" in response.context["form"].errors
+    assert client.post(edit_url, dict(form, reason="Retired this laboratory")).status_code == 302
+    response = client.get(url("laboratory-detail", lab))
+    assert "Retired this laboratory" in response.content.decode()
+    assert (
+        client.get(url("laboratory-list"), {"active": "no"}).context["page_obj"].paginator.count
+        == 1
+    )
+    assert "Renamed laboratory" not in client.get(url("refer", second)).content.decode()
+    client.force_login(tech)
+    assert client.get(url("laboratory-detail", lab)).status_code == 200
+    assert client.post(edit_url, form).status_code == 403
+    for action in ("refer", "ship", "receive", "withdraw"):
+        assert client.get(url(action, second)).status_code == 403
+        assert client.post(url(action, second)).status_code == 403
+    client.force_login(make_user("viewer", client=clinic))
+    for page in (
+        url("laboratory-list"),
+        url("laboratory-detail", lab),
+        url("list"),
+        url("detail", second),
+    ):
+        assert client.get(page).status_code == 403
+
+
+def test_record_referral_and_checked_file_with_posted_forms(
+    client, cs, sup, tech, second, outside, reviewer
+):
+    client.force_login(cs)
+    order = reverse("accessions:order-detail", args=[second.pk])
+    refer = url("refer", second)
+    assert refer in client.get(order).content.decode()
+    assert client.get(refer).status_code == 200
+    assert (
+        client.post(
+            refer, {"shown": shown_now(second), "laboratory": f"{outside.pk}.1"}
+        ).status_code
+        == 302
+    )
+    assert url("detail", second) in client.get(order).content.decode()
+    stale = shown_now(second)
+    ship_url = url("ship", second)
+    today = laboratory_today().isoformat()
+    assert (
+        client.post(
+            ship_url, {"shown": stale, "shipped_on": today, "tracking_number": TRACKING}
+        ).status_code
+        == 302
+    )
+    report_url = url("receive", second)
+    values = {
+        "shown": shown_now(second),
+        "received_on": today,
+        "outside_accession": NUMBER,
+        "confirmed": "on",
+    }
+    for invalid in ({"shown": stale}, {"confirmed": ""}, {"received_on": "2000-01-01"}):
+        response = client.post(
+            report_url, dict(values, **invalid, files=SimpleUploadedFile("report.txt", DATA))
+        )
+        assert response.status_code == 200 and response.context["form"].errors
+        assert NUMBER in response.content.decode()
+    for content in (b"<!doctype html><script></script>", b""):
+        response = client.post(
+            report_url, dict(values, files=SimpleUploadedFile("report.txt", content))
+        )
+        assert "files" in response.context["form"].errors
+    assert not Attachment.objects.exists()
+    response = client.post(
+        report_url, dict(values, files=SimpleUploadedFile("report.txt", DATA)), follow=True
+    )
+    assert response.status_code == 200
+    file = Attachment.objects.get()
+    download = reverse("attachments:download", args=[file.pk])
+    assert download in response.content.decode()
+    assert client.post(url("withdraw", second), {}).status_code == 403
+    client.force_login(tech)
+    for route in ("results:order", "results:enter"):
+        response = client.get(reverse(route, args=[second.pk]))
+        assert response.status_code == 200 and download in response.content.decode()
+    enter(tech, second, VALUE)
+    response = client.get(reverse("results:complete", args=[second.pk]))
+    assert download in response.content.decode()
+    complete(tech, second)
+    client.force_login(reviewer)
+    assert download in client.get(reverse("results:review", args=[second.pk])).content.decode()
+    review(reviewer, second)
+    history = client.get(url("detail", second)).content.decode()
+    assert "RESULT revision 1" in history and "review " in history
+    assert url("receive", second) not in history
+
+
+def test_search_and_filters_preserve_order_identity(client, cs, second, received, outside):
+    client.force_login(cs)
+    for search in (
+        NAME.lower(),
+        outside.code,
+        second.test_code,
+        second.test_name,
+        second.specimen.code,
+        TRACKING,
+        NUMBER,
+        second.accession.number,
+    ):
+        result = client.get(
+            url("list"), {"q": search, "laboratory": outside.pk, "state": "received"}
+        )
+        assert list(result.context["page_obj"]) == [received], search
+    bad = client.get(url("list"), {"state": "other"})
+    assert bad.context["filter_form"].errors
+    assert url("detail", second) not in bad.content.decode()
+    assert len(Referral.objects.filter(order=second)) == 3
+
+
+def test_entry_worklist_respects_source_and_recheck(cs, tech, second, shipped):
+    def offered():
+        return entry_progress(OrderedTest.objects.filter(pk=second.pk)).get()
+
+    assert offered().waiting_for_source and not offered().is_ready
+    receive_file(cs, second)
+    assert not offered().waiting_for_source
+    enter(tech, second, VALUE)
+    assert offered().is_ready
+    receive_file(cs, second, b"Another source", reason="New revision")
+    assert not offered().is_ready
+    enter(tech, second, VALUE, reason="Rechecked")
+    assert offered().is_ready

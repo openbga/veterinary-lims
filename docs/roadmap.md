@@ -55,6 +55,7 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | --- | --- |
 | Order tests on specimens | The catalog offers tests for the animal's species and the accepted specimen's type. Staff must explain exceptions. Each order records who requested it and whether it is routine or STAT. Only one order for the same test can be open per specimen. Staff can cancel it with a reason before result entry. |
 | Panels | Order a group of tests in one step. The LIMS places every order in the panel or none. Each order keeps the panel revision. Staff can cancel individual tests with a reason. |
+| Referral to another laboratory | [Track a referral](workflows.md#refer-an-order-to-another-laboratory) from the order to the returned report. Client services can see which orders lack a shipping date and which reports are past the laboratory's deadline. Staff keep the outside report and accession number with the original order. Released copies name the laboratory that performed the test. |
 | Add-on tests after receipt | [Record an add-on](workflows.md#record-an-add-on-after-receipt) for an accepted specimen. Staff keep the requester's name, channel and time and confirm enough specimen remains. After a final report, the next version must be final and name the one it replaces. The reference to the previous report supports AAVLD Requirements 2018-07 §5.10.10. |
 | Turnaround targets and overdue work | Supervisors and administrators set working days, holidays and business-day targets by test. Staff can open orders due today or overdue in a section and compare turnaround by test and receipt month. |
 | Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
@@ -322,23 +323,6 @@ The lab can set a date for access to end.
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Referral to another laboratory
-
-- **Delivers:** a register of referral laboratories, and an order marked as referred with the
-  laboratory, shipping date and tracking number. A send-out list shows referred orders. When the
-  referral laboratory's results come back, its accession number and report are attached, and its
-  results are entered against the order and printed with the name of the laboratory that performed
-  them.
-- **Dashboard:** adds to the Client services dashboard Referred, not shipped (referred orders
-  with no shipping date, with the oldest) as needing the person now, and Referrals without results
-  (shipped referred orders with no results after the days the laboratory sets for the referral
-  laboratory, absent until one is set) as at risk. Both open the send-out list filtered to them.
-- **Depends on:** Order tests on specimens; Release preliminary and final reports; Dashboards by
-  role, starting with client services.
-- **Port from:** OpenBGA Environmental LIMS `receipt/subcontracts.py` and
-  `receipt/subcontract_models.py`.
-- **Leaves out:** electronic exchange with the referral laboratory; referral fees.
 
 ### Price lists and charges on accessions
 
