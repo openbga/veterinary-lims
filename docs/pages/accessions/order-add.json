@@ -15,6 +15,15 @@
       ]
     },
     {
+      "title": "Record an add-on after receipt",
+      "steps": [
+        "Choose the tests. Under [[Asked for by]], select [[Add-on after receipt]].",
+        "Enter the person's name in [[Requested by]], choose the [[Request channel]] and give the actual local time in [[Requested at]].",
+        "Check that enough specimen remains for every test in this request. Tick the confirmation yourself.",
+        "Select [[Order tests]]. Open any new order to see the request and your check."
+      ]
+    },
+    {
       "title": "Order a test the catalog does not offer here",
       "steps": [
         "Choose it under [[Other tests, outside the catalog's rule]].",
@@ -39,14 +48,14 @@
     "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor.",
     "Every test you choose is ordered or none is. If the catalog changed a test after the page was drawn, the order is refused and what you typed is kept.",
     "A test ordered outside the catalog's rule keeps your reason for a supervisor to read. Do not repeat a person's name or contact details in it.",
-    "Each order keeps the test revision current when ordered. A derived specimen uses its own type and the animal's species. Each specimen keeps its own orders."
+    "After a final report, an add-on reopens the accession. The next release must be a final report replacing the last one. Finish an open amendment before placing an add-on."
   ],
   "sections": [
     {
       "title": "Page and who can use it",
       "paragraphs": [
         "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that each order keeps the test as the catalog describes it now, and that a test the catalog does not offer for this species or specimen type is ordered only with a reason. When tests are already ordered on the specimen it lists their codes as Already ordered on this specimen, so not offered again.",
-        "The form is grouped as Tests and Order. The page opens from Order tests on the specimen's page or from Order tests on followed by the specimen's identifier in the accession's Orders panel. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order tests. Cancel returns to the specimen's page.",
+        "The form is grouped as Tests, Order and For add-ons only. The page opens from Order tests on the specimen's page or from Order tests on followed by the specimen's identifier in the accession's Orders panel. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order tests. Cancel returns to the specimen's page.",
         "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
       ]
     },
@@ -76,7 +85,31 @@
         },
         {
           "label": "Asked for by",
-          "description": "Required choice: The submitter, on the submission form (chosen at first) or The laboratory. It records who asked for the tests and applies to every test ordered in this save."
+          "description": "Choose The submitter, on the submission form (the default), The laboratory or Add-on after receipt. This applies to every test ordered together. An open amendment disables Add-on after receipt until the amendment is released."
+        }
+      ]
+    },
+    {
+      "title": "For add-ons only",
+      "paragraphs": [
+        "Complete all four fields for a new request made after receipt. Leave them blank for other orders. Staff can read the request on each order, even after cancellation. These details stay off the report."
+      ],
+      "items": [
+        {
+          "label": "Requested by",
+          "description": "Give the name of the person who asked for the add-on, up to 160 characters."
+        },
+        {
+          "label": "Request channel",
+          "description": "Choose Telephone, Email or Portal message according to how the request arrived. This records an existing message and sends nothing."
+        },
+        {
+          "label": "Requested at",
+          "description": "Enter the date and time in the laboratory’s time zone, including seconds if needed. The request must be after receipt and no later than now. A skipped clock time is refused. For a repeated hour, the most recent occurrence that has passed is used."
+        },
+        {
+          "label": "I checked that enough specimen remains for all requested tests.",
+          "description": "Confirm only after checking the whole request. Saving records your signed-in account and the time on each order. After any refused save, review the current tests and confirm again."
         }
       ]
     },
@@ -85,7 +118,7 @@
       "items": [
         {
           "label": "Order tests",
-          "description": "Orders every test chosen, each against the test's current revision, which the order keeps, and returns to the accession's page with the message Ordered on followed by the specimen's identifier and the codes. Each order, with who and when, is kept in its history. The accession stays Received: its status becomes In progress only once an order has results."
+          "description": "Orders every test chosen, each against the test's current revision, which the order keeps, and returns to the accession's page with the message Ordered on followed by the specimen's identifier and the codes. Each order, with who and when, is kept in its history. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one."
         },
         {
           "label": "Cancel",
@@ -117,7 +150,7 @@
         },
         {
           "label": "Typing kept at a sign-out",
-          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. Check the remaining specimen and tick the confirmation again when you return."
         }
       ]
     }
@@ -131,6 +164,9 @@
     "accessions/order_permissions.py",
     "accessions/order_selectors.py",
     "accessions/templates/accessions/order_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accessions/add_ons.py",
+    "reports/add_ons.py",
+    "accessions/tests/test_add_ons.py"
   ]
 }

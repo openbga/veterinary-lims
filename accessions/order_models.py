@@ -1,13 +1,10 @@
 """Tests ordered on an accession's specimens.
 
-An order (OrderedTest) is one catalog test asked for on one specimen. It keeps the test's revision
-that was current when it was ordered (catalog.TestRevision), so results and reports keep what was
-ordered whatever the catalog says later; how urgent it is (routine or STAT); who asked for it (the
-submitter on the form, or the laboratory); and, when the test was ordered although the catalog does
-not offer it for the animal's species or does not accept the specimen's type, the reason given, for
-a supervisor to read later; and, when it was ordered as part of a panel, the panel's revision then
-current (catalog.PanelRevision), so the order shows which panel it came from. It is cancelled with
-a reason, never deleted.
+An order (OrderedTest) is one catalog test requested on one specimen. It keeps the test revision
+current at placement (catalog.TestRevision), priority and request source. Orders outside the
+catalog's species or specimen rules also keep the reason for a supervisor to read. A panel order
+identifies its original panel revision (catalog.PanelRevision). An add-on has a linked AddOnRequest
+with the request details and staff confirmation. Cancellation preserves the order and a reason.
 
 Its status moves ordered, in progress, complete, reviewed; or cancelled. Ordering sets ordered and
 cancelling sets cancelled; result entry and independent review set the others. A specimen has at
@@ -54,6 +51,13 @@ class RequestedBy(models.TextChoices):
 
     SUBMITTER = "submitter", "The submitter, on the submission form"
     LABORATORY = "laboratory", "The laboratory"
+    ADD_ON = "add_on", "Add-on after receipt"
+
+
+class RequestChannel(models.TextChoices):
+    TELEPHONE = "telephone", "Telephone"
+    EMAIL = "email", "Email"
+    PORTAL_MESSAGE = "portal_message", "Portal message"
 
 
 class OrderedTest(models.Model):
@@ -180,6 +184,10 @@ class OrderedTest(models.Model):
         return f"{self.specimen_id}/{self.test_id}"
 
     @property
+    def is_add_on(self):
+        return self.requested_by == RequestedBy.ADD_ON
+
+    @property
     def is_open(self):
         return self.status in OPEN_STATUSES
 
@@ -214,3 +222,34 @@ class OrderedTest(models.Model):
     def test_name(self):
         """The test's name as the revision ordered froze it."""
         return self.test_revision.content["test"]["name"]
+
+
+class AddOnRequest(models.Model):
+    """The staff-only request for one order. The order's immutable creator and time
+    identify who attested to sufficiency and when. One panel shares one attestation.
+    """
+
+    order = models.OneToOneField(
+        OrderedTest,
+        related_name="add_on",
+        primary_key=True,
+        on_delete=models.PROTECT,
+        editable=False,
+    )
+    requester = models.CharField(max_length=160, editable=False)
+    channel = models.CharField(max_length=20, choices=RequestChannel.choices, editable=False)
+    requested_at = models.DateTimeField(editable=False)
+    sufficient = models.BooleanField(editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(requester__regex=NOT_BLANK_PATTERN), name="addon_requester_required"
+            ),
+            models.CheckConstraint(
+                condition=Q(channel__in=RequestChannel.values), name="addon_channel_value"
+            ),
+            models.CheckConstraint(
+                condition=Q(sufficient=True), name="addon_sufficiency_confirmed"
+            ),
+        ]

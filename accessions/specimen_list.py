@@ -106,6 +106,7 @@ def search_specimens(queryset, text):
     return queryset.filter(
         Q(code__icontains=text)
         | Q(accession__number__icontains=text)
+        | Q(subject__amended_name__icontains=text)
         | Q(subject__animal__in=animals)
     )
 

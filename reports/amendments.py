@@ -1,0 +1,649 @@
+"""Opening and reading an amendment of the latest released version.
+
+Keep one immutable instruction per base version. It is open until a release names it.
+The supervisor corrects report details at opening, so an effect on an unselected result
+rejects the entire instruction. Later result edits and reviews use their usual services.
+"""
+
+import datetime
+import json
+from collections import defaultdict
+from typing import NamedTuple
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import BooleanField, F, Func
+
+from accessions.add_ons import check_receipt_correction
+from accessions.days import laboratory_today
+from accessions.models import Accession, Subject
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.orders import REPORTED
+from accessions.selectors import with_parties
+from accessions.services import OWNER_KEEPS_ANIMALS, REPORT_DETAILS, _key, prepare_report_details
+from accessions.specimen_models import Specimen
+from accessions.specimens import follow_accession_correction
+from accounts.acting import holding
+from accounts.models import User
+from animals.models import Animal, Breed, Species
+from animals.services import _check_choices, normal_age
+from animals.vocabulary import check_sex
+from catalog.models import ResultKind
+from catalog.revisions import revision_components
+from core.audit import record_event
+from jobs.locks import share_lock
+from results.corrections import Correction
+from results.intervals import order_judgement_inputs
+from results.models import TEXT_MAX, Result, ResultRevision
+from results.review_selectors import reviewed_by
+from results.services import rejudge_locked
+from results.values import storable
+
+from .add_ons import new_add_ons
+from .content import content_sha256, instant, person, printed_result, read_accession
+from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
+from .permissions import require_supervisor
+
+NOT_AVAILABLE = "Open an amendment on the latest released report. Only one can be open at a time."
+STALE = "This report or accession changed. Reopen the amendment form and check the current details."
+EMPTY = "Select a released result to correct or change a report detail."
+NOT_ELIGIBLE = "Choose results reported as reviewed in the version being amended."
+WAITING = "Correct, complete and independently review every reopened order before release."
+SUBJECT_FIELDS = (
+    "amended_name",
+    "species",
+    "breed",
+    "breed_text",
+    "sex",
+    "birth_date",
+    "estimated_age_value",
+    "estimated_age_unit",
+    "estimated_age_given_on",
+)
+
+
+class Candidate(NamedTuple):
+    reported: ReportedOrder
+    original: ResultRevision
+    component: object
+
+
+class Proposal(NamedTuple):
+    accession: Accession
+    base: ReportVersion
+    subjects: list
+    specimens: list
+    candidates: dict  # result ID to Candidate
+    orders: list
+    claim: str
+
+
+def _current(accession_id):
+    return Amendment.objects.filter(base__accession_id=accession_id, successor__isnull=True)
+
+
+def open_instruction(accession_id):
+    return (
+        _current(accession_id)
+        .select_related("opened_by", "base")
+        .defer("base__content", "base__release", "base__pdf")
+        .first()
+    )
+
+
+def amendment_orders(accession_id):
+    """Read by accession/specimen correction services under the accession lock."""
+    if not Accession.objects.filter(pk=accession_id, status__in=REPORTED).exists():
+        return None
+    instruction = _current(accession_id).first()
+    if instruction is None:
+        return None
+    return set(instruction.targets.values_list("reported__order_id", flat=True))
+
+
+def _targets():
+    return AmendmentTarget.objects.select_related(
+        "original__result", "reported__order__test_revision", "reported__order__specimen"
+    ).order_by("pk")
+
+
+def selected_orders(instruction):
+    """One link per reopened order, with the selected codes in the original report order."""
+    orders = {}
+    selected = defaultdict(set)
+    for target in _targets().filter(amendment=instruction):
+        order = target.reported.order
+        orders.setdefault(order.pk, order)
+        selected[order.pk].add(target.original.result.component_id)
+    for order_id, order in orders.items():
+        codes = [
+            c.code
+            for c in revision_components(order.test_revision)
+            if c.component_id in selected[order_id]
+        ]
+        yield order, ", ".join(codes)
+
+
+def _value(row):
+    """Compare the actual value, including qualifiers, ignoring numeric trailing zeros."""
+    if row.not_done_reason:
+        return "not done", row.not_done_reason
+    if row.value_decimal is not None:
+        return row.qualifier, row.value_decimal
+    return row.kind, row.choice_id or row.value_text
+
+
+def changed(target):
+    original = target.original
+    return original.result.revision > original.number and (
+        target.rejudged or _value(original) != _value(original.result)
+    )
+
+
+def correction_of(order_id):
+    """Read in one snapshot, or under the accession and order locks."""
+    targets = list(
+        _targets()
+        .filter(reported__order_id=order_id, amendment__successor__isnull=True)
+        .select_related("amendment__base")
+        .defer("amendment__base__pdf", "amendment__base__content", "amendment__base__release")
+    )
+    if not targets:
+        return None
+    instruction = targets[0].amendment
+    selected = {t.original.result.component_id for t in targets}
+    return Correction(
+        instruction.base.code,
+        instruction.reason,
+        {
+            c.component_id: c.code
+            for c in revision_components(targets[0].reported.order.test_revision)
+            if c.component_id in selected
+        },
+        any(changed(target) for target in targets),
+    )
+
+
+def needs_correction():
+    """The same reason the database refuses completion, used for the worklist count."""
+    return Func(F("pk"), function="reports_needs_correction", output_field=BooleanField())
+
+
+def _eligible(orders, base):
+    """Only lines accepted in the base, still at the same acceptance today."""
+    reported = {
+        row.order_id: row
+        for row in ReportedOrder.objects.filter(version=base, state=ReportedState.REVIEWED)
+    }
+    accepted = reviewed_by(reported)
+    revisions = {
+        (row.result.order_id, row.result.component_id): row
+        for row in ResultRevision.objects.filter(
+            result__order_id__in=reported, number=F("result__revision")
+        ).select_related("result")
+    }
+    candidates = {}
+    for order in orders:
+        if order.pk not in accepted or accepted[order.pk].pk != reported[order.pk].review_id:
+            continue
+        record = reported[order.pk]
+        record.order = order
+        for line in revision_components(order.test_revision):
+            if original := revisions.get((order.pk, line.component_id)):
+                candidates[original.result_id] = Candidate(record, original, line)
+    return candidates
+
+
+def proposal(accession_id, *, locked=None):
+    """The page reading, or the same facts under lock. The signed claim binds the
+    selected IDs to exactly the accession, animals, orders and versions displayed.
+    """
+    accession = locked or with_parties(Accession.objects.all()).filter(pk=accession_id).first()
+    if not accession or not accession.is_reported:
+        return None
+    base = ReportVersion.objects.filter(accession=accession).order_by("-number").first()
+    if not base or _current(accession_id).exists() or new_add_ons(base):
+        return None
+    subjects = (
+        Subject.objects.filter(accession=accession)
+        .select_related("animal", "species", "breed")
+        .order_by("pk")
+    )
+    specimens = Specimen.objects.filter(accession=accession).order_by("pk")
+    orders = (
+        OrderedTest.objects.filter(accession=accession)
+        .select_related("test_revision")
+        .order_by("pk")
+    )
+    if locked:
+        subjects = subjects.select_for_update(of=("self",))
+        specimens = specimens.select_for_update()
+        orders = orders.select_for_update(of=("self",))
+    subjects = list(subjects)
+    by_id = {subject.pk: subject for subject in subjects}
+    specimens = {s.pk: s for s in specimens}
+    orders = list(orders)
+    if locked:
+        list(
+            Result.objects.filter(order__accession=accession)
+            .select_for_update(of=("self",))
+            .order_by("pk")
+            .values_list("pk", flat=True)
+        )
+    for specimen in specimens.values():
+        specimen.accession = accession
+        specimen.subject = by_id[specimen.subject_id]
+        if specimen.parent_id:
+            specimen.parent = specimens[specimen.parent_id]
+    for order in orders:
+        order.specimen = specimens[order.specimen_id]
+        order.accession = accession
+    candidates = _eligible(orders, base)
+    claim = content_sha256(
+        {
+            "accession": [accession.pk, accession.revision, base.pk],
+            "animals": [
+                [
+                    s.pk,
+                    s.animal_id,
+                    s.animal_name,
+                    s.species.revision,
+                    s.breed.revision if s.breed_id else None,
+                ]
+                for s in subjects
+            ],
+            "specimens": [[s.pk, s.revision] for s in specimens.values()],
+            "orders": [[o.pk, o.revision] for o in orders],
+            "lines": [
+                [pk, c.original.pk, c.reported.pk, c.reported.review_id]
+                for pk, c in candidates.items()
+            ],
+        }
+    )
+    return Proposal(accession, base, subjects, list(specimens.values()), candidates, orders, claim)
+
+
+def _hold_animals(accession, changes):
+    """Take the animal service's locks in order before checking the signed reading.
+
+    Hold both current and proposed choices. An edit committed while we wait will be
+    visible to the claim check, and the validation below reads the same held rows.
+    """
+    species, breeds, animals = set(), set(), set()
+    for species_id, breed_id, animal_id in Subject.objects.filter(accession=accession).values_list(
+        "species_id", "breed_id", "animal_id"
+    ):
+        species.add(species_id)
+        breeds.add(breed_id)
+        animals.add(animal_id)
+    for fields in changes.values():
+        if "species" in fields:
+            species.add(_key(fields["species"], "species", Species))
+        if fields.get("breed") is not None:
+            breeds.add(_key(fields["breed"], "breed", Breed))
+    share_lock(Species, species)
+    share_lock(Breed, breeds)
+    share_lock(Animal, animals)
+
+
+def _subject_changes(subject, values):
+    stored = subject.species_id, subject.breed_id
+    for field, value in values.items():
+        if field in ("species", "breed"):
+            value = getattr(value, "pk", value)
+            field += "_id"
+        elif field in ("amended_name", "breed_text"):
+            if not isinstance(value, str):
+                raise ValidationError("Write the name or breed as text.")
+            value = storable(value).strip()
+            if field == "amended_name" and value == subject.animal_name:
+                continue
+        elif field == "estimated_age_value":
+            if isinstance(value, (float, bool)):
+                raise ValidationError("Give the estimated age exactly.")
+            value = normal_age(value)
+        setattr(subject, field, value)
+    _check_choices(subject, species_id=stored[0], breed_id=stored[1])
+    check_sex(subject.species, subject.sex)
+    subject.full_clean(
+        exclude=["accession", "species", "breed", "animal"], validate_constraints=False
+    )
+    if subject.breed_id and subject.breed_text:
+        raise ValidationError("Select a breed or give it as written. Use only one.")
+    estimate = (
+        subject.estimated_age_value is not None,
+        bool(subject.estimated_age_unit),
+        bool(subject.estimated_age_given_on),
+    )
+    if any(estimate) and (
+        not all(estimate) or subject.birth_date or subject.estimated_age_value < 0
+    ):
+        raise ValidationError(
+            "Give a date of birth or a complete, nonnegative age estimate with its unit and date."
+        )
+    if subject.estimated_age_given_on and subject.estimated_age_given_on > laboratory_today():
+        raise ValidationError("The day the age estimate was given cannot be in the future.")
+
+
+def _snapshot(record, fields):
+    """Exact JSON-safe values, including the previous name where this is its first correction."""
+    values = {}
+    for field in fields:
+        key = record._meta.get_field(field).attname
+        value = record.animal_name if key == "amended_name" else getattr(record, key)
+        if isinstance(value, datetime.date):
+            value = value.isoformat()
+        values[key] = None if value is None else str(value)
+    return values
+
+
+def _delta(before, after):
+    return {k: [value, after[k]] for k, value in before.items() if value != after[k]}
+
+
+def _prepare_details(page, proposed, animal_changes):
+    before = _snapshot(page.accession, REPORT_DETAILS)
+    details = {}
+    if fields := _delta(before, _snapshot(proposed, REPORT_DETAILS)):
+        details["accession"] = fields
+    if animal_changes.keys() - {s.pk for s in page.subjects}:
+        raise ValidationError("Choose only animals on this accession.")
+    for subject in page.subjects:
+        if subject.animal.client_id not in (proposed.owner_id, proposed.submitter_id):
+            raise ValidationError({"owner": OWNER_KEEPS_ANIMALS})
+        if values := animal_changes.get(subject.pk):
+            before = _snapshot(subject, SUBJECT_FIELDS)
+            try:
+                _subject_changes(subject, values)
+            except ValidationError as exc:
+                raise ValidationError(
+                    f"{subject.animal.number} — {' '.join(exc.messages)}"
+                ) from exc
+            if fields := _delta(before, _snapshot(subject, SUBJECT_FIELDS)):
+                details[str(subject.pk)] = fields
+        if subject.birth_date and subject.birth_date > proposed.collected_on:
+            raise ValidationError(f"{subject.animal.number} was born after the collection date.")
+        subject.age_at_collection(proposed.collected_on)
+    # A received specimen can have an earlier day of its own, even with no order.
+    # A descendant follows that same day.
+    for specimen in page.specimens:
+        specimen.accession = proposed
+        born = specimen.subject.birth_date
+        if born is not None and born > specimen.collection_date:
+            raise ValidationError(
+                f"{specimen.display_code} was collected before the corrected birth date."
+            )
+    return details
+
+
+def _affected(page, selected, before, proposed):
+    """Check every order, including those on descendants, before any row is changed."""
+    rejudge = set()
+    entered = defaultdict(set)
+    for pk, order_id, kind in Result.objects.filter(order__accession=page.accession).values_list(
+        "pk", "order_id", "kind"
+    ):
+        if kind == ResultKind.NUMERIC:
+            entered[order_id].add(pk)
+    for order in page.orders:
+        order.accession = proposed
+        if before[order.pk] == order_judgement_inputs(order):
+            continue
+        if order.status == OrderStatus.CANCELLED:
+            continue
+        named = {pk for pk in selected if page.candidates[pk].reported.order_id == order.pk}
+        if (order.status == OrderStatus.REVIEWED and not named) or entered[order.pk] - named:
+            raise ValidationError(
+                f"This changes the judgement for {order.test_code} on "
+                f"{order.specimen.display_code}. Select its affected results. "
+                "If they are still pending, finish and release them first."
+            )
+        rejudge.update(entered[order.pk] or named)
+    return rejudge
+
+
+def _save_details(page, proposed, instruction, actor):
+    # A new revision also invalidates earlier correction and review forms.
+    proposed.revision += 1
+    fields = list(instruction.details.get("accession", {}))
+    proposed.save(update_fields=[*fields, "revision"])
+    if fields:
+        record_event(
+            actor=actor,
+            action="accession.amended",
+            obj=proposed,
+            after={"amendment": instruction.pk, "fields": fields},
+        )
+    moved = page.accession.collected_on != proposed.collected_on
+    for subject in page.subjects:
+        fields = list(instruction.details.get(str(subject.pk), {}))
+        if fields or moved:
+            subject.save(update_fields=[*fields, "age_days", "age_estimated", "age_text"])
+            record_event(
+                actor=actor,
+                action="subject.amended",
+                obj=subject,
+                after={"amendment": instruction.pk, "fields": fields, "age_recalculated": moved},
+            )
+    follow_accession_correction(
+        actor=actor,
+        accession=proposed,
+        before=page.accession,
+        reason=f"Amendment to report {page.base.code}",
+    )
+
+
+def _changed_in_print(page, details):
+    """A detail correction must change the released copy of a named field.
+
+    An ordinary correction since the last release may already have moved the live value.
+    Changing it back is a real edit to the record, but cannot justify another version.
+    Compare only named fields, ignoring e.g. an unrelated address change.
+    """
+    base = json.loads(page.base.content)
+    current = read_accession(page.accession.pk).content
+    for field in details.get("accession", {}):
+        if field in ("owner_id", "owner_name"):
+            old, new = base["owner"], current["owner"]
+        elif field in ("veterinarian_id", "veterinarian_licence"):
+            key = "veterinarian" if field == "veterinarian_id" else "licence"
+            old, new = base["submitter"][key], current["submitter"][key]
+        elif field == "collection_premises_id":
+            old, new = base["premises"], current["premises"]
+        else:
+            old, new = base["accession"][field], current["accession"][field]
+        if old != new:
+            return True
+    printed = {
+        "amended_name": "name",
+        "species_id": "species",
+        "sex": "sex",
+        "breed_id": "breed",
+        "breed_text": "breed",
+    }
+    for subject in page.subjects:
+        for field in details.get(str(subject.pk), {}):
+            key = printed.get(field, "age")
+            index = subject.sequence - 1
+            if base["animals"][index][key] != current["animals"][index][key]:
+                return True
+    return False
+
+
+def _apply(page, proposed, selected, rejudge, instruction, actor):
+    targets = []
+    lines = []
+    orders = {}
+    for pk, line in page.candidates.items():
+        if pk not in selected:
+            continue
+        order = line.reported.order
+        orders[order.pk] = order
+        targets.append(
+            AmendmentTarget(
+                amendment=instruction,
+                reported=line.reported,
+                original=line.original,
+                rejudged=pk in rejudge,
+            )
+        )
+        if pk in rejudge:
+            lines.append((order, line.original.result, line.component))
+    AmendmentTarget.objects.bulk_create(targets)
+    _save_details(page, proposed, instruction, actor)
+    if not selected and not _changed_in_print(page, instruction.details):
+        raise ValidationError("These details match the released report. Choose a change to print.")
+    for order in orders.values():
+        previous = {"status": order.status, "revision": order.revision}
+        order.revision += 1
+        order.status = OrderStatus.IN_PROGRESS
+        order.save(update_fields=["revision", "status"])
+        record_event(
+            actor=actor,
+            action="orderedtest.reopened",
+            obj=order,
+            before=previous,
+            after={"status": order.status, "revision": order.revision, "amendment": instruction.pk},
+        )
+    if lines:
+        rejudge_locked(actor=actor, lines=lines, reason=instruction.reason)
+
+
+@transaction.atomic
+def open_amendment(
+    *,
+    actor,
+    accession_id,
+    shown,
+    reason,
+    results=(),
+    details=None,
+    animals=None,
+    premises_shown=None,
+):
+    """Apply reasoned details and reopen the selected released results atomically."""
+    from .services import _require_read_committed
+
+    if not isinstance(actor, User):
+        raise PermissionDenied
+    require_supervisor(actor)
+    if type(accession_id) is not int or not isinstance(shown, str):
+        raise ValidationError(STALE)
+    if (
+        not isinstance(reason, str)
+        or not (reason := storable(reason).strip())
+        or len(reason) > TEXT_MAX
+    ):
+        raise ValidationError(
+            {"reason": f"Give a reason of 1 to {TEXT_MAX} characters for the report."}
+        )
+    if not isinstance(results, (list, tuple, set)) or any(type(pk) is not int for pk in results):
+        raise ValidationError(NOT_ELIGIBLE)
+    selected = set(results)
+    animals = {} if animals is None else animals
+    if not isinstance(animals, dict) or any(
+        type(pk) is not int or not isinstance(fields, dict) or fields.keys() - set(SUBJECT_FIELDS)
+        for pk, fields in animals.items()
+    ):
+        raise ValidationError("Correct only details of the animals on this accession.")
+    with holding(actor) as current:
+        require_supervisor(current)
+        _require_read_committed()
+        proposed = Accession.objects.filter(pk=accession_id).first()
+        if not proposed or not proposed.is_reported:
+            raise ValidationError(NOT_AVAILABLE)
+        if details is not None:
+            prepare_report_details(proposed, details, premises_shown=premises_shown)
+        _hold_animals(proposed, animals)
+        locked = Accession.objects.select_for_update().get(pk=accession_id)
+        page = proposal(accession_id, locked=locked)
+        if not page:
+            raise ValidationError(NOT_AVAILABLE)
+        if locked.revision != proposed.revision or page.claim != shown:
+            raise ValidationError(STALE)
+        check_receipt_correction(proposed, locked)
+        if selected - page.candidates.keys():
+            raise ValidationError(NOT_ELIGIBLE)
+        before = {order.pk: order_judgement_inputs(order) for order in page.orders}
+        changes = _prepare_details(page, proposed, animals)
+        if not selected and not changes:
+            raise ValidationError(EMPTY)
+        rejudge = _affected(page, selected, before, proposed)
+        instruction = Amendment.objects.create(
+            base=page.base,
+            opened_by=current,
+            reason=reason,
+            details=changes,
+            target_count=len(selected),
+        )
+        _apply(page, proposed, selected, rejudge, instruction, current)
+        record_event(
+            actor=current,
+            action="amendment.opened",
+            obj=instruction,
+            after={"base": page.base.pk, "results": sorted(selected), "details": list(changes)},
+        )
+        return instruction
+
+
+def _detail_labels(instruction, animals):
+    # Only labels are public. Never put the private before/after record in the report.
+    for key, fields in sorted(instruction.details.items()):
+        subject = key != "accession"
+        prefix = f"Animal {animals[int(key)]}" if subject else "Accession"
+        model = Subject if subject else Accession
+        for field in sorted(fields):
+            name = (
+                "animal name"
+                if field == "amended_name"
+                else model._meta.get_field(field).verbose_name
+            )
+            yield f"{prefix} — {name}"
+
+
+def summary(instruction, reported):
+    """Freeze the change list and include the exact review and result revisions in
+    the signed release preview. Old copies are never reconstructed from these rows.
+    """
+    animals = dict(
+        Subject.objects.filter(accession=instruction.base.accession_id).values_list(
+            "pk", "animal__number"
+        )
+    )
+    changes = list(_detail_labels(instruction, animals))
+    reviews = {order_id: review_id for order_id, _, review_id in reported}
+    corrected = set()
+    selected = set()
+    targets = []
+    components = {}
+    for target in _targets().filter(amendment=instruction):
+        order = target.reported.order
+        result = target.original.result
+        selected.add(order.pk)
+        targets.append([result.pk, result.revision])
+        # A genuine correction can read the same in print, for example a text value
+        # replaced by a structured Not done. Only a correction and a new acceptance
+        # qualify the order, but name any other revised line whose printed fields changed.
+        correction = changed(target)
+        if correction and reviews.get(order.pk) and reviews[order.pk] != target.reported.review_id:
+            corrected.add(order.pk)
+        if correction or (
+            result.revision > target.original.number
+            and printed_result(result) != printed_result(target.original)
+        ):
+            if order.pk not in components:
+                components[order.pk] = {
+                    c.component_id: c.code for c in revision_components(order.test_revision)
+                }
+            code = components[order.pk][result.component_id]
+            changes.append(f"{order.specimen.display_code} — {order.test_code} / {code}")
+    return {
+        "id": instruction.pk,
+        "base": instruction.base.code,
+        "opened_by": person(instruction.opened_by),
+        "opened_at": instant(instruction.opened_at),
+        "reason": instruction.reason,
+        "changes": changes,
+        "results": targets,
+        "reviews": [[pk, reviews[pk]] for pk in sorted(reviews)],
+    }, (selected == corrected and bool(changes) and len(targets) == instruction.target_count)

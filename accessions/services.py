@@ -51,6 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .add_ons import check_receipt_correction
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -60,7 +61,7 @@ from .animal_records import (
 from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
-from .orders import REPORTED, refuse_changing_what_was_reviewed, reviewed_facts
+from .orders import REPORTED, amendment_orders, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
 from .specimens import follow_accession_correction
 
@@ -633,6 +634,46 @@ def receive_accession(
         return accession
 
 
+# Only the details a report prints. The submitting organization and site determine
+# portal access and stay fixed. The receiver, route, history and billing stay as entered.
+REPORT_DETAILS = (
+    "client_reference",
+    "veterinarian",
+    "veterinarian_licence",
+    "owner",
+    "owner_name",
+    "collection_premises",
+    "collected_on",
+    "received_at",
+    "priority",
+    "purpose",
+)
+
+
+def prepare_report_details(accession, changes, *, premises_shown):
+    """Validate the proposed report details and hold the parties before the accession.
+    The amendment service checks the revision again after locking and checks subject ownership.
+    """
+    if not isinstance(changes, dict) or set(changes) - set(REPORT_DETAILS):
+        raise ValidationError(
+            "Choose only details printed on this report. Keep the submitting site."
+        )
+    if "received_at" in changes and (
+        not isinstance(changes["received_at"], datetime.datetime)
+        or timezone.is_naive(changes["received_at"])
+    ):
+        raise ValidationError({"received_at": "Use a receipt date and time with its time zone."})
+    if "collected_on" in changes and type(changes["collected_on"]) is not datetime.date:
+        raise ValidationError({"collected_on": "Give the collection date."})
+    stored = snapshot(accession)
+    for name, value in _records(changes).items():
+        if isinstance(value, str) and "\x00" in value:
+            raise ValidationError({name: "Remove the unsupported character."})
+        setattr(accession, name, value)
+    _check_details(accession, stored=stored, premises_shown=_premises_claim(premises_shown))
+    return accession
+
+
 @transaction.atomic
 def correct_accession(
     *, actor, accession_id, expected_revision, reason, premises_shown=None, **changes
@@ -673,6 +714,11 @@ def correct_accession(
             raise ValidationError(ACCESSION_CHANGED)
         if locked.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
+        if locked.is_reported and amendment_orders(locked.pk) is not None:
+            raise ValidationError(
+                "An amendment is open. Release it before correcting other details."
+            )
+        check_receipt_correction(accession, locked)
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
         # The independent review item: what reviewed results were judged against, read under the
@@ -694,7 +740,7 @@ def correct_accession(
                 # The date of birth as copied at receipt, whatever the animal's record says now.
                 if subject.birth_date is not None and accession.collected_on < subject.birth_date:
                     raise _born_after(
-                        subject.animal.label, subject.animal.number, subject.birth_date
+                        subject.animal_label, subject.animal.number, subject.birth_date
                     )
         before = _audited(locked)
         accession.revision = locked.revision + 1
