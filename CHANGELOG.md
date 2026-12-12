@@ -40,6 +40,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   checks or fail a save. Use a forward fix for existing history. The upgrade leaves previous
   test revisions and report files untouched.
 
+  Audit entries for ordering and cancelling an official order keep the same declaration identifier.
+
   </details>
 
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
