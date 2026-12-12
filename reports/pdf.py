@@ -47,6 +47,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from catalog.official_forms import keep_spaces
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 
@@ -414,7 +415,7 @@ def _test(test, styles, width):
         label = (
             f"Official form {form['number']} · edition {form['edition']} · serial {form['serial']}"
         )
-        title.append(Paragraph(markup(label), styles["small"]))
+        title.append(Paragraph(keep_spaces(markup(label)), styles["small"]))
     if test.get("panel"):
         title.append(Paragraph(markup(panel_of(test)), styles["small"]))
     if test["state"] != "reviewed":

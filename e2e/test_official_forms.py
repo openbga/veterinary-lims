@@ -88,6 +88,8 @@ def test_enter_and_validation_keep_animal_and_paperwork_rows(
     other.get_by_role("button", name="Remove official form 2").click()
     expect(other).to_have_count(0)
     save = dialog.get_by_role("button", name="Receive accession", exact=True)
+    # Row removal redraws the dialog. A keypress does not wait for enabled controls.
+    expect(save).to_be_enabled()
     save.press("Enter")
     expect(field(row, "Animal description")).to_have_attribute("aria-invalid", "true")
     expect(field(row, "Form serial")).to_have_value("DEMO-0200")
@@ -215,3 +217,80 @@ def test_receipt_rows_work_without_javascript(browser, browser_context_args, dem
         assert (
             OfficialDeclaration.objects.get(serial="DEMO-0500").subject.animal.name == "Example Ash"
         )
+
+
+def test_official_identifiers_keep_repeated_spaces(page: Page, demo, paperwork, view: View):
+    from accessions.official import record_official_form
+    from accounts.models import User
+    from catalog.lab_tests import update_test
+    from catalog.panels import create_panel
+
+    supervisor = User.objects.get(username="demo_supervisor")
+    accession = paperwork.subject.accession
+    test = update_test(
+        actor=supervisor,
+        test_id=paperwork.test_id,
+        expected_revision=paperwork.test.revision,
+        reason="Synthetic revision",
+        official_form={**paperwork.form, "number": "EX  7", "edition": "EX 7  <A>"},
+    )
+    create_panel(actor=supervisor, code="OFFICE", name="Office example", tests=[test])
+    entry = record_official_form(
+        actor=supervisor,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        subject_id=paperwork.subject_id,
+        test_id=test.pk,
+        revision=test.current_revision.number,
+        previous_id=paperwork.pk,
+        reason="Correct the example",
+        drawn_on=paperwork.drawn_on,
+        description="Gray coat",
+        no_markings=True,
+        serial="EX   7",
+    )
+    sign_in(page, supervisor.username, demo.password)
+    # Playwright text assertions normalize spaces. Read the browser's visible text directly.
+    label = "EX  7 · edition EX 7  <A> · serial EX   7"
+    assert entry.label == label
+    serum = accession.specimens.get(specimen_type__code="SERUM")
+    dialog = page.locator("#vr-form-dialog")
+    outside = accession.specimens.get(specimen_type__code="URINE")
+    page.goto(reverse("accessions:order-add", args=[outside.pk]))
+    native = dialog.locator(f"select[name=other_tests] option[value='{test.pk}']")
+    assert label in native.evaluate("option => option.text").replace("\xa0", " ")
+    pick(field(dialog, "Other tests, outside the catalog's rule"), str(test.pk))
+    selected = dialog.locator(".ts-control .item")
+    assert label in selected.inner_text().replace("\xa0", " ")
+    fits(page, view)
+    for route in ("accessions:order-panel", "accessions:order-add"):
+        page.goto(reverse(route, args=[serum.pk]))
+        expect(dialog).to_be_visible()
+        assert label in dialog.inner_text()
+        fits(page, view)
+    dialog.get_by_label(re.compile("^Example office record")).check()
+    dialog.get_by_role("button", name="Order tests", exact=True).click()
+    expect(dialog).to_be_hidden()
+    assert label in page.get_by_role("region", name="Official forms", exact=True).inner_text()
+    order = accession.orders.get(test=test)
+    page.goto(reverse("accessions:order-detail", args=[order.pk]))
+    assert label in page.locator("main").inner_text()
+    page.goto(reverse("reports:release", args=[accession.pk]))
+    assert label in page.locator("main").inner_text()
+    page.get_by_role("button", name="Release report", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/reports/versions/\d+/$"))
+    assert label in page.locator("main").inner_text()
+    fits(page, view)
+    for route, args in (
+        ("catalog:test-detail", [test.pk]),
+        ("catalog:test-revision", [test.pk, test.current_revision.number]),
+        ("accessions:official-form", [accession.pk]),
+    ):
+        page.goto(reverse(route, args=args))
+        assert "EX  7, edition EX 7  <A>" in page.locator("body").inner_text()
+    page.goto(reverse("catalog:test-edit", args=[test.pk]))
+    expect(field(dialog, "Form number")).to_have_value("EX  7")
+    expect(field(dialog, "Form edition")).to_have_value("EX 7  <A>")
+    page.goto(reverse("accessions:official-form", args=[accession.pk], query={"replace": entry.pk}))
+    expect(field(dialog, "Form serial")).to_have_value("EX   7")
+    assert page.console_errors == []

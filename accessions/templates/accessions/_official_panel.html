@@ -11,7 +11,7 @@
       <tr>
         <th scope="row"><a class="vr-row-link" href="{% url 'animal:detail' entry.subject.animal_id %}">{{ entry.subject.animal }}</a></th>
         <td><a href="{% url 'catalog:test-revision' entry.test_id entry.test_revision.number %}">{{ entry.test.code }} revision {{ entry.test_revision.number }}</a></td>
-        <td><div>{{ entry.label }}
+        <td><div><span class="vr-verbatim">{{ entry.label }}</span>
           {% if can_receive %}
           <details class="vr-disclosure">
             <summary>Form details</summary>

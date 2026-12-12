@@ -5,8 +5,10 @@ A present key must be complete. There are no starter policies or inferred time l
 """
 
 import datetime
+import re
 
 from django.core.exceptions import ValidationError
+from django.utils.html import format_html
 
 FORM_NUMBER_MAX = 60
 EDITION_MAX = 40
@@ -66,13 +68,23 @@ def policy(value):
     }
 
 
+def keep_spaces(text):
+    """For native option labels and ReportLab, where CSS cannot keep a run of spaces.
+
+    Ordinary spaces between words remain available for wrapping. Display only.
+    """
+    return re.sub(" {2,}", lambda run: "\xa0" * len(run[0]), text)
+
+
 def requirements(value):
+    """Escaped label for the catalog, its history and the choice on an accession."""
     if not value:
         return "Ordinary test"
     days = value["max_days"]
     labels = ["draw date", "serial", *(REQUIRED_FIELDS[key] for key in value["required_fields"])]
-    return (
+    return format_html(
+        '<span class="vr-verbatim">{}</span>',
         f"Official form {value['number']}, edition {value['edition']} · "
         f"{days} calendar day{'s' if days != 1 else ''} at most · "
-        f"Required fields include {', '.join(labels)}."
+        f"Required fields include {', '.join(labels)}.",
     )

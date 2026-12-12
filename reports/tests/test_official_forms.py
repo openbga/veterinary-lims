@@ -221,3 +221,44 @@ def test_cancellation_keeps_the_serial_with_the_right_animal_on_a_later_report(
     assert item["animal"] == first.sequence
     assert item["tests"][0]["official_form"]["serial"] == form.serial
     assert form.serial in " ".join(pdf_text(version.pdf))
+
+
+@pytest.mark.django_db
+def test_issued_pdf_keeps_distinct_official_identifiers(
+    cs, sup, accession, specimen, titre, tech, releaser
+):
+    import io
+    import re
+
+    import pypdfium2
+
+    from accessions.tests.order_fixtures import place
+    from accessions.tests.test_official_forms import POLICY, change, later
+
+    from .conftest import release
+
+    test = change(titre, sup, {**POLICY, "number": "EX 7", "edition": "EX  7"})
+    form = later(cs, accession, test, serial="EX   7")
+    (order,) = place(cs, specimen, test, official_shown={test.pk: form.pk})
+    finish(order, tech, releaser, {"RESULT": "Example entry"})
+    version = release(releaser, accession).version
+    [item] = json.loads(version.content)["specimens"]
+    assert item["tests"][0]["official_form"] == {
+        "number": "EX 7",
+        "edition": "EX  7",
+        "serial": "EX   7",
+    }
+    # PDFium can collapse adjacent spaces when extracting text. Measure the printed
+    # gaps between the same glyphs instead, in the final PDF that was signed.
+    with pypdfium2.PdfDocument(io.BytesIO(bytes(version.pdf))) as document:
+        page = document[0]
+        text = page.get_textpage()
+        raw = text.get_text_range()
+        line = raw.index("Official form EX")
+        gaps = [
+            text.get_charbox(line + match.end() - 1)[0] - text.get_charbox(line + match.start())[2]
+            for match in re.finditer("X +7", raw[line:].splitlines()[0])
+        ]
+        one, two, three = gaps
+        assert one < two < three
+        assert three - two == pytest.approx(two - one, abs=0.01)

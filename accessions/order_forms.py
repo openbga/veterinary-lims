@@ -26,8 +26,10 @@ from django import forms
 from django.core import signing
 from django.db.models import Exists, OuterRef
 from django.utils.crypto import salted_hmac
+from django.utils.html import format_html
 
 from catalog.models import Component, Panel, Test
+from catalog.official_forms import keep_spaces
 from catalog.selectors import orderable_tests, panels_for_species
 from core.forms import (
     REASON_HELP,
@@ -96,6 +98,14 @@ def _official_labels(claim, specimen, tests):
         else:
             labels[test.pk] = " · Official form needed on the accession"
     return labels
+
+
+def _choice_label(name, form, *, native=False):
+    if not form:
+        return name
+    if native:
+        return name + keep_spaces(form)
+    return format_html('{}<span class="vr-verbatim">{}</span>', name, form)
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -203,7 +213,14 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             else:
                 field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
             field.widget.choices = [
-                (test.pk, field.label_from_instance(test) + labels.get(test.pk, ""))
+                (
+                    test.pk,
+                    _choice_label(
+                        field.label_from_instance(test),
+                        labels.get(test.pk),
+                        native=name == "other_tests",
+                    ),
+                )
                 for test in drawn
             ]
         if self.is_bound:
@@ -418,7 +435,10 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
                 else:
                     note = ""
                 lines.append(
-                    {"text": f"{test.name} ({test.code})" + labels.get(test.pk, ""), "note": note}
+                    {
+                        "text": _choice_label(f"{test.name} ({test.code})", labels.get(test.pk)),
+                        "note": note,
+                    }
                 )
             choices.append((panel.pk, Described(field.label_from_instance(panel), lines)))
         if self.is_bound:
