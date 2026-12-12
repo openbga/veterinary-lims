@@ -281,3 +281,18 @@ def test_saving_after_access_revocation_never_echoes_posted_values(received, cli
     response = client.post(path, data)
     assert response.status_code == 403 and b"Do not redraw this" not in response.content
     assert not Result.objects.exists()
+
+
+def test_signed_and_qualified_readings_have_a_text_keyboard(received, client, tech):
+    client.force_login(tech)
+    path = route(received, "ALB")
+    page = client.get(path)
+    form = page.context["form"]
+    for name in form.names:
+        widget = form.fields[name].widget
+        assert widget.input_type == "text" and "inputmode" not in widget.attrs
+    assert "Include a minus sign, &lt; or &gt;" in page.content.decode()
+    values = ("<1.0", "-1.0", ">2.0")
+    assert client.post(path, filled(client, path, *values)).status_code == 302
+    orders = received.orders.order_by("specimen__sequence")
+    assert tuple(order.results.get().value_text for order in orders) == values

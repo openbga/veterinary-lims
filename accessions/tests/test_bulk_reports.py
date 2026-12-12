@@ -206,3 +206,33 @@ def test_multiple_tests_and_long_values_continue_across_pages(
         for marker in ("Begin", "End", "Second"):
             assert text.count(f"{marker}{index}") == 1
     assert text.count("Reviewed by") == 6
+
+
+def test_each_continuation_identifies_the_animal_and_specimen(
+    received,  # noqa: F811
+    tech,
+    releaser,  # noqa: F811
+    value,  # noqa: F811
+):
+    rows = list(received.bulk.rows.all())
+    for index, order in enumerate(received.orders.order_by("specimen__sequence"), 1):
+        note = "\n".join(f"Entry{index}-{number:03}" for number in range(150))
+        finish(order, tech, releaser, dict(FULL_PANEL, HW=value("NEG").pk, NOTE=note))
+    version = release(releaser, received).version
+    pages = pdf_text(version.pdf)
+    for index, row in enumerate(rows, 1):
+        containing = [page for page in pages if f"Entry{index}-" in page]
+        assert len(containing) >= 3
+        for count, page in enumerate(containing):
+            assert "Results and review" in page
+            assert row.label in page
+            assert row.subject.number in page
+            if row.subject.name:
+                assert row.subject.name in page
+            assert row.specimen.display_code in page
+            if count:
+                assert "(continued)" in page
+        joined = " ".join(containing)
+        for number in range(150):
+            assert joined.count(f"Entry{index}-{number:03}") == 1
+    assert sum(page.count("Reviewed by") for page in pages) == 3

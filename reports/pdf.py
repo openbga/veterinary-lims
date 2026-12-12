@@ -153,7 +153,22 @@ def _styles():
     }
 
 
-def _table(rows, widths, styles, *, header=True):
+def _animal_sections(data, width):
+    """Keep identifiers with their results, including every part of a very long row."""
+    # Reserve space for the frame, section heading, repeated header and cell padding.
+    room = PAGE[1] - 2 * MARGIN - inch
+    sections = [data[0]]
+    for reference, animal, specimen, readings in data[1:]:
+        label = reference
+        while readings.wrap(width, room)[1] > room:
+            first, readings = readings.split(width, room)
+            sections.append([label, animal, specimen, first])
+            label = Paragraph(f"{reference.text}<br/>(continued)", reference.style)
+        sections.append([label, animal, specimen, readings])
+    return sections
+
+
+def _table(rows, widths, styles, *, header=True, animal_results=False):
     """A table of text cells: the first row a header repeated on every page it runs onto."""
     data = [
         [
@@ -162,15 +177,22 @@ def _table(rows, widths, styles, *, header=True):
         ]
         for index, row in enumerate(rows)
     ]
-    # A row taller than what is left of a page (a long text result, comment or statement) runs on
-    # to the next page instead of failing the layout.
+    # Ordinary rows can continue within a cell. Animal rows break only between
+    # identified sections so that a page never opens with unattributed values.
+    padding = 3
+    if animal_results:
+        data = _animal_sections(data, widths[-1] - 2 * padding)
     table = Table(
-        data, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT", splitInRow=1
+        data,
+        colWidths=widths,
+        repeatRows=1 if header else 0,
+        hAlign="LEFT",
+        splitInRow=0 if animal_results else 1,
     )
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 3),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), padding),
+        ("RIGHTPADDING", (0, 0), (-1, -1), padding),
         ("TOPPADDING", (0, 0), (-1, -1), 2),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
         ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.grey),
@@ -394,6 +416,7 @@ def _story(content, release, styles, width):
                 [("Reference", "Animal", "Original specimen", "Results and review"), *animal_rows],
                 [w * width for w in (0.15, 0.18, 0.17, 0.50)],
                 styles,
+                animal_results=True,
             )
         )
     if not animal_rows or any(s["tests"] for s in details):

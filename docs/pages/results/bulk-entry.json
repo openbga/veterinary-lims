@@ -50,7 +50,7 @@
         },
         {
           "label": "Result",
-          "description": "Enter a number with the indicated precision, choose an offered value or enter text according to the line. Saved values are read-only. Unavailable cells cannot take a new value."
+          "description": "Enter a number with the indicated precision, choose an offered value or enter text according to the line. Keep any minus sign, < or > shown on the original reading. Saved values are read-only. Unavailable cells cannot take a new value."
         }
       ]
     },

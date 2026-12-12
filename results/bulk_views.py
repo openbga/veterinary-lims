@@ -57,6 +57,11 @@ class ColumnForm(forms.Form):
             lines=[ResultLine(self.component, None)], offered={key: page.offered}
         ).fields[f"line-{key}"]
         self.hint = prototype.help_text
+        if self.component.kind == ResultKind.NUMERIC:
+            # This single field takes the sign and qualifier as well as the digits.
+            # Decimal keyboards on phones can omit all three characters.
+            prototype.widget.attrs.pop("inputmode", None)
+            self.hint += ". Include a minus sign, < or > when shown on the reading."
         self.names = {}
         self.rows = []
         retired = _retired_choices(page, data)
