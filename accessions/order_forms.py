@@ -40,6 +40,7 @@ from core.forms import (
 from core.ids import whole_number
 
 from .models import PERSON_NOTE, Priority
+from .official import current_forms
 from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
 from .order_selectors import active_test_ids, offered_tests
 
@@ -75,6 +76,26 @@ class ClaimInput(forms.HiddenInput):
 
     def format_value(self, value):
         return self.form.claim_token
+
+
+def _official_labels(claim, specimen, tests):
+    """Bind the forms shown on both order pages. No extra read for ordinary work."""
+    official = [test for test in tests if test.official_form is not None]
+    if not official:
+        return {}
+    available = current_forms(
+        specimen.subject_id, [test.pk for test in official], identifiers_only=True
+    )
+    labels = {}
+    claim["forms"] = {}
+    for test in official:
+        entry = available.get(test.pk)
+        if entry and entry.test_revision_id == test.current_revision_id:
+            claim["forms"][str(test.pk)] = entry.pk
+            labels[test.pk] = f" · Official form {entry.label}"
+        else:
+            labels[test.pk] = " · Official form needed on the accession"
+    return labels
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -162,6 +183,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             "s": specimen.revision,
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
+        labels = _official_labels(claim, specimen, [*inside, *outside])
         self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
         digest = claim_digest(claim)
         self.codes_ordered = sorted(
@@ -180,7 +202,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
                 drawn = sorted([*drawn, *extra], key=lambda test: (test.name, test.pk))
             else:
                 field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
-            field.widget.choices = [(test.pk, field.label_from_instance(test)) for test in drawn]
+            field.widget.choices = [
+                (test.pk, field.label_from_instance(test) + labels.get(test.pk, ""))
+                for test in drawn
+            ]
         if self.is_bound:
             # Drawn again, the page carries the claim of what it shows now.
             self.data = self.data.copy()
@@ -219,6 +244,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             # Not the claim this page was drawn with: a copy given back after a session limit,
             # typed against records that changed since, or a page that was not drawn here.
             raise forms.ValidationError(SHOWN_STALE)
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         for test in chosen:
             number = claim["t"].get(str(test.pk))
@@ -237,6 +263,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             "expected_revision": self.specimen_revision,
             "tests": sorted(chosen),
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "outside_reason": data["outside_reason"],
@@ -370,6 +397,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
                 for test in tests.values()
             },
         }
+        labels = _official_labels(claim, specimen, tests.values())
         self.claim_token = signing.dumps(claim, salt=PANEL_SALT)
         digest = claim_digest(claim)
         field = self.fields["panel"]
@@ -389,7 +417,9 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
                     note = OUTSIDE_NOTE
                 else:
                     note = ""
-                lines.append({"text": f"{test.name} ({test.code})", "note": note})
+                lines.append(
+                    {"text": f"{test.name} ({test.code})" + labels.get(test.pk, ""), "note": note}
+                )
             choices.append((panel.pk, Described(field.label_from_instance(panel), lines)))
         if self.is_bound:
             listed = {panel.pk for panel in drawn}
@@ -439,6 +469,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             if pk is None or type(shown) is not int:
                 raise forms.ValidationError(SHOWN_STALE)
             self.revisions_shown[pk] = shown
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         self.panel_revision_shown = number
         return data
@@ -451,6 +482,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             "panel": data["panel"].pk,
             "panel_revision_shown": self.panel_revision_shown,
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "outside_reason": data["outside_reason"],

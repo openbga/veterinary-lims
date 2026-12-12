@@ -913,6 +913,31 @@ cancelled accession or on a specimen that is not accepted (reading each under a 
 rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
 migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
 
+### Official paperwork
+
+A test revision can hold an official form designation, edition, required fields and an
+inclusive calendar-day limit. Ordinary revisions keep their earlier shape. Only a revision
+that removes official status names the preceding official revision. This prevents an older
+catalog writer from silently dropping a requirement. The software supplies no standard
+form, deadline or set of required administrative fields.
+
+An accession may receive declarations for individual animals before any specimens are
+ordered. The receiver records the copy's serial, draw date and administrative facts.
+A correction links to the last copy and records the reason. The accession lock serializes
+these changes with order placement. Placement checks the revision and declaration that
+staff saw under the existing test and section locks. An issued form stays attached to
+its order even after cancellation. Only the form number, edition and serial are added to
+the report. PostgreSQL checks the new version against those identifiers and the animal
+on the order. No release or revision is rewritten.
+
+Apply catalog 0014, accessions 0057 and reports 0012 together. Before enabling any official
+test, drain previous web processes and workers, including catalog writers, receipt and
+correction handlers, order writers and report builders. Keep all of them on a version
+that understands official forms while any official history exists. Database checks can
+reject a write by an older process. They do not make a mixed deployment safe. Preserve
+history with a forward fix. After a refused reverse, run `python manage.py migrate` to
+restore any other migrations already removed.
+
 ### Identifiers from other systems
 
 `external_ids.ExternalIdentifier` holds a number another system gives one of the laboratory's

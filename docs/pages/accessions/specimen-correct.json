@@ -99,6 +99,19 @@
       ]
     },
     {
+      "title": "Official orders",
+      "items": [
+        {
+          "label": "Animal",
+          "description": "A specimen that has an official order keeps its animal even after cancellation. The serial remains with that animal on future reports. Record a separate specimen for another animal."
+        },
+        {
+          "label": "Collection date",
+          "description": "Keep the collection date consistent with the draw date on each active official order. This includes orders on derived specimens that inherit the date. A conflicting change saves nothing."
+        }
+      ]
+    },
+    {
       "title": "Saving and states",
       "items": [
         {
@@ -138,6 +151,8 @@
     "accessions/templates/accessions/specimen_form.html",
     "templates/core/record_form.html",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_verify_recovery.py"
+    "accessions/tests/specimens/test_verify_recovery.py",
+    "accessions/official.py",
+    "accessions/orders.py"
   ]
 }

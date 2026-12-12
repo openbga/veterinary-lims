@@ -37,11 +37,12 @@ BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 ACCESSIONS = ("accessions", "0050_report_statuses")
-ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
+ACCESSIONS_LEAF = ("accessions", "0057_official_forms")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
+REPORTS_LEAF = ("reports", "0012_official_forms")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -113,9 +114,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
+    prior = ("accessions", "0051_specimen_decided_at_index")
+    assert prior in _applied()
+    assert prior in {node.key for node in graph.node_map[ACCESSIONS_LEAF].parents}
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
-        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
-        leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
+        leaf = {ACCESSIONS: ACCESSIONS_LEAF, REPORT_RULES: REPORTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert target in _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
@@ -187,6 +190,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+    assert rows(*before, ReportVersion, ReportedOrder) == saved
+    # A refused reverse can leave an independent later rule unapplied. Restore it
+    # before attempting a reset, which requires every current migration.
+    _migrate(REPORTS_LEAF)
+    assert REPORTS_LEAF in _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())

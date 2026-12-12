@@ -67,6 +67,8 @@ from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
 from .models import Accession, Priority, Status
+from .official import for_placement
+from .official_models import OfficialOrder
 from .order_models import (
     CANCELLABLE_STATUSES,
     NARRATIVE_MAX,
@@ -451,6 +453,7 @@ def _place(
     requested_by,
     outside_reason,
     panel_revision=None,
+    official_shown=None,
     already=ALREADY_ORDERED,
 ):
     """Under the locks order_tests and order_panel hold: refuse a test already ordered on the
@@ -471,6 +474,7 @@ def _place(
         )
     if outside_reason and not outside:
         raise ValidationError({"outside_reason": ONLY_OUTSIDE})
+    forms = for_placement(accession, specimen, tests, official_shown)
     orders = []
     for test in tests:
         is_outside = test.pk not in offered
@@ -487,7 +491,12 @@ def _place(
             ordered_by=current,
         )
         save_unique(order)
-        record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
+        after = audited(order)
+        if test.pk in forms:
+            declaration = forms[test.pk]
+            OfficialOrder.objects.create(order=order, declaration=declaration)
+            after["official_declaration"] = declaration.pk
+        record_event(actor=current, action="orderedtest.ordered", obj=order, after=after)
         orders.append(order)
     codes = ", ".join(order.test_code for order in orders)
     if panel_revision is not None:
@@ -504,6 +513,7 @@ def order_tests(
     expected_revision,
     tests,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     outside_reason="",
@@ -546,6 +556,7 @@ def order_tests(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -574,6 +585,7 @@ def order_panel(
     panel,
     panel_revision_shown,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     outside_reason="",
@@ -637,6 +649,7 @@ def order_panel(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -727,6 +740,16 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
     if active:
         names = ", ".join(order.test_code for order in active)
         raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+    if (
+        specimen.subject_id != stored_subject
+        and OfficialOrder.objects.filter(order__specimen_id=specimen.pk).exists()
+    ):
+        raise ValidationError(
+            {
+                "subject": "This specimen keeps the animal named on its cancelled official order. "
+                "Record a separate specimen for another animal."
+            }
+        )
 
 
 # --- What a reviewed order's results were judged against ---------------------------------------

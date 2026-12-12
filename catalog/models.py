@@ -397,6 +397,11 @@ class Test(models.Model):
         editable=False,
     )
 
+    @property
+    def official_form(self):
+        """The requirements in force, or None for an ordinary test."""
+        return self.current_revision.official_form if self.current_revision_id else None
+
     class Meta:
         ordering = ["name", "pk"]
         constraints = [
@@ -433,6 +438,10 @@ class TestRevision(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
     )
+
+    @property
+    def official_form(self):
+        return self.content["test"].get("official_form")
 
     class Meta:
         ordering = ["test", "-number"]

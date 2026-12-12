@@ -37,6 +37,7 @@ STAFF = [
     "/accessions/new/?submitter={clinic}",
     "/accessions/{accession}/",
     "/accessions/{accession}/correct/",
+    "/accessions/{accession}/official-form/",
     "/accessions/{accession}/cancel/",
     "/accessions/numbering/",
     "/accessions/{accession}/specimens/new/",

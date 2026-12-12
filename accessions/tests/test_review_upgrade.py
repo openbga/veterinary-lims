@@ -125,6 +125,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
 
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
+        specimen_tables |= {"accessions_officialdeclaration", "accessions_officialorder"}
         specimen_tables.add("accessions_orderedtest")  # the order tests item
         external_tables = {  # external identifiers item
             "external_ids_externalsystem",

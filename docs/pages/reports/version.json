@@ -14,6 +14,13 @@
       ]
     },
     {
+      "title": "Check paperwork on a test",
+      "steps": [
+        "Find the animal and specimen. Read [[Official form]] with the test it belongs to.",
+        "Check the form number, edition and serial against the order. A later correction applies to future orders."
+      ]
+    },
+    {
       "title": "Find the current version",
       "steps": [
         "Read Replaced by, or open the version marked Current under Versions of this report."
@@ -60,6 +67,19 @@
       ]
     },
     {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official form",
+          "description": "Each official test shows the number, edition and individual serial used on its order. The same identifiers print with the test on the PDF, including for pending or cancelled orders. Earlier releases keep their original bytes."
+        },
+        {
+          "label": "Details kept on the accession",
+          "description": "The form's private animal description, home premises, accreditation number and correction reason stay off reports. The laboratory's report does not issue or complete an official form."
+        }
+      ]
+    },
+    {
       "title": "Actions",
       "items": [
         {
@@ -80,6 +100,9 @@
     "reports/selectors.py",
     "reports/services.py",
     "reports/templates/reports/version.html",
-    "reports/templates/reports/_content.html"
+    "reports/templates/reports/_content.html",
+    "accessions/official.py",
+    "reports/content.py",
+    "reports/pdf.py"
   ]
 }

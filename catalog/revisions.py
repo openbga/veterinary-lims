@@ -24,8 +24,10 @@ from animals.models import Breed, Species
 from jobs.locks import share_lock
 
 from .models import ChoiceList, ChoiceValue, Section, SpecimenType, TestRevision, Unit
+from .official_forms import policy
 
 SCHEMA = "vl.test-revision/1"
+INHERIT = object()  # Component changes keep the official requirements of the current revision.
 
 
 def _named(obj, *fields):
@@ -121,6 +123,7 @@ def _content(test, held):
             ],
             "turnaround": test.turnaround,
             "submitter_note": test.submitter_note,
+            **({"official_form": test.official_form} if test.official_form is not None else {}),
         },
         "components": [
             {
@@ -138,7 +141,7 @@ def _content(test, held):
     }
 
 
-def freeze(test, *, actor, reason="", held=None):
+def freeze(test, *, actor, reason="", held=None, official_form=INHERIT):
     """Write a new revision of `test` when what it is differs from its current revision, and make
     it current. Call it with `test` as read under its row lock (SELECT ... FOR UPDATE), after the
     change is saved, in the change's transaction. The current revision compared with is read here,
@@ -151,8 +154,22 @@ def freeze(test, *, actor, reason="", held=None):
         if test.current_revision_id is not None
         else None
     )
-    if current is not None and current.content == now:
-        return None
+    # Read under the test lock. Never silently clear the policy on a component change.
+    if official_form is INHERIT:
+        official_form = current.official_form if current is not None else None
+    if official_form is None:
+        now["test"].pop("official_form", None)
+    else:
+        now["test"]["official_form"] = policy(official_form)
+    # Only the transition carries this evidence. A component change by an old writer
+    # would otherwise silently turn official work into ordinary work.
+    if current is not None:
+        comparable = dict(current.content)
+        comparable.pop("official_form_removed_from", None)
+        if comparable == now:
+            return None
+        if current.official_form is not None and official_form is None:
+            now["official_form_removed_from"] = current.pk
     last = test.revisions.aggregate(last=Max("number"))["last"] or 0
     revision = TestRevision.objects.create(
         test=test, number=last + 1, content=now, reason=(reason or "").strip(), created_by=actor

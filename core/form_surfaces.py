@@ -41,6 +41,7 @@ FORM_SURFACES = {
     "catalog:choice-value-edit": "lg",
     "accessions:receive": "xl",
     "accessions:correct": "lg",
+    "accessions:official-form": "lg",
     "accessions:cancel": "lg",
     "accessions:numbering": "lg",
     "terminology:map-create": "lg",

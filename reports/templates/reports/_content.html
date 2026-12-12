@@ -84,6 +84,7 @@ marked.
   <div class="mb-3">
     <p class="mb-1"><strong>{{ test.name }}</strong> <span class="vr-id vr-muted">{{ test.code }}</span>
       {% if test.state == "reviewed" %}{% status label="Reviewed" tone="success" plain=True %}{% elif test.state == "pending" %}{% status label="Pending" tone="hold" plain=True %}{% else %}{% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</p>
+    {% if test.official_form %}<p class="vr-muted small mb-1">Official form {{ test.official_form.number }} · edition {{ test.official_form.edition }} · serial {{ test.official_form.serial }}</p>{% endif %}
     {% if test.panel_shown %}<p class="vr-muted small mb-1">{{ test.panel_shown }}</p>{% endif %}
     {% if test.state == "reviewed" %}
     <div class="vr-table-wrap"><table class="table vr-table mb-1" aria-label="{{ test.name }} ({{ test.code }}) on {{ specimen.code }}">

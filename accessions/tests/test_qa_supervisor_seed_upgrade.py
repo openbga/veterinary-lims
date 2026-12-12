@@ -34,6 +34,12 @@ REFERENCE = "CAH-8790"
 
 
 @pytest.fixture
+def restore_tip():
+    yield
+    migrate()
+
+
+@pytest.fixture
 def demo_env(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
@@ -66,7 +72,9 @@ def _accession_history():
 
 
 @pytest.mark.django_db(transaction=True)
-def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree, demo_env):
+def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(
+    base_tree, demo_env, restore_tip
+):
     migrate([BEFORE])
     assert applied()[-1] == BEFORE[1] and _decision_index() is None
     assert connection.settings_dict["NAME"].startswith("test_")
@@ -75,7 +83,7 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree,
     before_counts, before_specimens, history = table_counts(), specimen_rows(), _accession_history()
     assert before_specimens and history
 
-    migrate()
+    migrate([("accessions", AFTER)])
     assert applied()[-1] == AFTER
     (index,) = _decision_index()
     assert "(decided_at) WHERE (decided_at IS NOT NULL)" in index
@@ -98,10 +106,10 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree,
 
 
 @pytest.mark.django_db(transaction=True)
-def test_reverse_succeeds_when_empty_but_refuses_with_accession_history_alone(cs):
+def test_reverse_succeeds_when_empty_but_refuses_with_accession_history_alone(cs, restore_tip):
     migrate([BEFORE])
     assert applied()[-1] == BEFORE[1] and _decision_index() is None
-    migrate()
+    migrate([("accessions", AFTER)])
     assert applied()[-1] == AFTER and _decision_index() is not None
 
     with transaction.atomic():
