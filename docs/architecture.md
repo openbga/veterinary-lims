@@ -23,7 +23,7 @@ what exists.
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals with their identifiers and single-species groups at client premises |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
-| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (individual animals and a group at collection, each with a receipt copy), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (individual animals, a group at collection and external pools), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
@@ -711,7 +711,7 @@ the day of receipt, a day that has not come yet, and the list's received-from an
 days. A receipt time typed in an hour clocks repeat takes the occurrence nearer to now among those
 that have come; the page's default keeps the exact instant it showed.
 
-Each subject names exactly one animal or group. One group at most can be named on an accession.
+Each subject names one animal, group or external pool. At most one group can be named on an accession.
 A group has a permanent number and client. Its premises must be one of that client’s sites of kind
 premises. A receipt rechecks its signed selection after holding the clients, premises, species and
 group. The subject keeps the name, number, species, kind, production class and premises details
@@ -719,7 +719,7 @@ from that reading. The database verifies that copy and keeps it fixed. Three nul
 `numeric(19,0)` counts distinguish a blank from zero. Corrections keep the earlier counts, actor
 and reason. The service and database both check each count against a known group size.
 
-A report with a group uses format 2. It adds a list of groups, records counts as decimal strings
+A report with a group and no pool uses format 2. It adds a list of groups, records counts as decimal strings
 or null and refers to the group on a specimen by its place on the accession. Ordinary animal reports
 keep format 1. Both pages and PDFs read the released copy, including the group’s original
 premises details, independently of the current register.
@@ -731,9 +731,22 @@ against the same input and current records under lock, then commits every row an
 events together. A unique receipt nonce prevents concurrent reuse. Entering a column uses
 normal result entry for each order in one transaction. Completion and review remain per order.
 
-Reports for those lists use format 3. Each animal carries its receipt reference and original
+Reports for those lists without pools use format 3. Each animal carries its receipt reference and original
 specimen code. The table groups results only while that specimen belongs to that animal.
 Later and reassigned specimens retain their separate detail. Released copies are never rebuilt.
+
+An external pool has a separate accession subject and one received specimen. Membership
+revisions keep the ordered links to the individual specimens and their original subjects.
+A correction takes the accession, subjects, specimens and orders in that order. The database
+advances the specimen and open order revisions together so an earlier order, result or review
+form cannot silently apply to a different list. The test revision holds the laboratory's
+optional `pool_member_limit`. Missing means no new pool order. The first saved result on the
+pool or any report release closes membership corrections.
+
+Format 4 adds `pools` to copies that include a pool. Each pool lists its external number,
+species, membership revision and ordered specimen and animal references, including original
+receipt references when present. The pool specimen refers to the pool by subject place and
+keeps its own orders. The copies contain no staff-only reasons for corrections.
 
 Each individual animal subject points at the animal
 and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or
@@ -742,9 +755,8 @@ age at collection (`age_days`, exact to six decimal places, `age_text`) is alway
 copied basis with `animals.vocabulary.age_at`; a corrected collection date works it again, and
 refuses a date before the copied date of birth. A later change to the animal never changes an
 accession already received. `accessions.selectors.accession_subjects` is how later apps read an
-accession’s subjects. Which subjects an accession has is a rule of the services: they add subjects
-only at receipt (later items add theirs through services), and the database does not refuse a
-later consistent subject.
+accession’s subjects. Receipt adds individual and group subjects. Recording an external pool
+adds only its own subject.
 
 `accessions.services.receive_accession` takes its locks in the order `animals.services` documents:
 the acting account and the account named as receiver, held as an actor is (`hold_actors` and

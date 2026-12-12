@@ -765,6 +765,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        ("accessions", "0054_pool_records"),
         ("accessions", "0053_many_animals"),
         ("accessions", "0052_group_subjects"),
         ("animals", "0006_animal_groups"),

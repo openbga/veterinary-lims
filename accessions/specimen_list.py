@@ -111,6 +111,7 @@ def search_specimens(queryset, text):
         | Q(subject__animal__in=animals)
         | Q(subject__group_snapshot__name__icontains=text)
         | Q(subject__group_snapshot__number__icontains=text)
+        | Q(subject__pool__reference__icontains=text)
     )
 
 
@@ -141,11 +142,16 @@ def _refine(queryset, cleaned):
 
 
 SPECIMEN_LIST = ListQuery(
-    rows=lambda user: with_details(received_specimens()).alias(
-        subject_number=Coalesce(
-            "subject__animal__number",
-            KeyTextTransform("number", "subject__group_snapshot"),
-            output_field=CharField(),
+    rows=lambda user: (
+        with_details(received_specimens())
+        .select_related("subject__pool")
+        .alias(
+            subject_number=Coalesce(
+                "subject__animal__number",
+                "subject__pool__reference",
+                KeyTextTransform("number", "subject__group_snapshot"),
+                output_field=CharField(),
+            )
         )
     ),
     form_class=SpecimenFilter,
@@ -163,7 +169,7 @@ def specimen_list(request):
         default_sort="-received",
         template="accessions/specimen_list.html",
         title="Specimens",
-        placeholder="Specimen, accession, animal or group",
+        placeholder="Specimen, accession, animal, group or pool",
         inline=("decision", "cancelled"),
         more=(
             "consulted",

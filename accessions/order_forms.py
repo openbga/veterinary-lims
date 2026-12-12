@@ -42,6 +42,7 @@ from core.ids import whole_number
 from .models import PERSON_NOTE, Priority
 from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
 from .order_selectors import active_test_ids, offered_tests
+from .pool_rules import allows_members
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = (
@@ -160,6 +161,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         outside = [test for test in outside if test.pk not in held]
         claim = {
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
         self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
@@ -169,7 +171,11 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             .exclude(status=OrderStatus.CANCELLED)
             .values_list("test__code", flat=True)
         )
-        if not inside:
+        if specimen.subject.is_pool:
+            self.fields[
+                "tests"
+            ].help_text = "Only tests with a recorded limit covering this pool are listed."
+        elif not inside:
             self.fields["tests"].help_text = NONE_OFFERED
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
@@ -200,6 +206,8 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
             return None
         if not isinstance(claim.get("t"), dict):
             return None
@@ -354,6 +362,18 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             )
             .in_bulk(ids)
         )
+        if specimen.subject.is_pool:
+            count = specimen.subject.pool.revisions.latest("number").member_count
+            drawn = [
+                panel
+                for panel in drawn
+                if all(
+                    pk in tests
+                    and tests[pk].current_revision
+                    and allows_members(tests[pk].current_revision, count)
+                    for pk in panel.current_revision.test_ids
+                )
+            ]
         inside = set(
             orderable_tests(
                 species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
@@ -364,6 +384,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         held = active_test_ids(specimen)
         claim = {
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "p": {str(panel.pk): panel.current_revision.number for panel in drawn},
             "t": {
                 str(test.pk): test.current_revision.number if test.current_revision else 0
@@ -374,7 +395,11 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         digest = claim_digest(claim)
         field = self.fields["panel"]
         if not drawn:
-            field.help_text = NO_PANELS
+            field.help_text = (
+                "No panel has a recorded limit covering this pool for every test."
+                if specimen.subject.is_pool
+                else NO_PANELS
+            )
         choices = []
         for panel in drawn:
             lines = []
@@ -412,6 +437,8 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
             return None
         if not isinstance(claim.get("p"), dict) or not isinstance(claim.get("t"), dict):
             return None

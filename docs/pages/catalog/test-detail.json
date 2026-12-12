@@ -193,6 +193,15 @@
       "paragraphs": [
         "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, components, revisions and history are read together, so they agree with each other. A test, a component or a revision cannot be deleted: records are retired, and the database refuses a deletion."
       ]
+    },
+    {
+      "title": "Existing pools",
+      "items": [
+        {
+          "label": "Pool member limit",
+          "description": "The laboratory’s current maximum number of member records for an existing pool. No pool orders means this test is excluded from new orders for pools. Earlier orders keep their own limit."
+        }
+      ]
     }
   ],
   "sources": [

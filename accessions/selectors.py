@@ -54,7 +54,9 @@ def with_subjects(queryset):
     return queryset.prefetch_related(
         Prefetch(
             "subjects",
-            queryset=Subject.objects.select_related("animal", "species").order_by("sequence"),
+            queryset=Subject.objects.select_related("animal", "species", "pool").order_by(
+                "sequence"
+            ),
             to_attr="listed_subjects",
         )
     )
@@ -78,7 +80,7 @@ def search_accessions(queryset, text):
     # identifiers by their matching key).
     animals = search_animals(Animal.objects.all(), text).values("pk")
     condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
-    condition |= Q(subjects__animal__in=animals)
+    condition |= Q(subjects__animal__in=animals) | Q(subjects__pool__reference__icontains=text)
     condition |= Q(subjects__group_snapshot__name__icontains=text) | Q(
         subjects__group_snapshot__number__icontains=text
     )

@@ -244,6 +244,14 @@ def review_order(*, actor, order_id, expected_revision, shown, decision, reason=
                 f"{'reviewed' if accepted else 'returned to the entrant'}"
             ),
             reason=reason,
-            more={"review": review.number, "reviewed_at": now.isoformat()},
+            more={
+                "review": review.number,
+                "reviewed_at": now.isoformat(),
+                **(
+                    {"pool_membership": order.specimen.subject.pool.revisions.latest("number").pk}
+                    if order.specimen.subject.is_pool
+                    else {}
+                ),
+            },
         )
         return Reviewed(order, review)

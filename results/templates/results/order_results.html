@@ -34,9 +34,16 @@ button).
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title=subject.is_group|yesno:"Group and specimen,Animal and specimen" heading_id="subject-heading" class="h-100" %}
+  {% panel title=subject.get_kind_display|add:" and specimen" heading_id="subject-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% if subject.is_group %}
+      {% if subject.is_pool %}
+      {% fact label="Pool" value=subject.number %}
+      {% fact label="Species" value=subject.species_name %}
+      {% fact label="Pool membership" wide=True %}
+        Membership {{ pool_revision.number }}
+        {% include "accessions/_pool_members.html" with revision=pool_revision only %}
+      {% endfact %}
+      {% elif subject.is_group %}
       {% include "accessions/_group_facts.html" with group=subject only %}
       {% else %}
       {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.label }}</a>{% else %}—{% endif %}{% endfact %}
@@ -53,7 +60,11 @@ button).
   {% endfill %}
 
 {% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
+  {% if pool_revision %}
+  <p class="vr-muted small">Results belong to the pool. Individual reference intervals do not apply.</p>
+  {% else %}
   <p class="vr-muted small">Each number is judged when it is saved against the reference interval for {% if subject.is_group %}the group's species on the collection day, without an individual sex, breed or age{% else %}the animal's species, sex, breed and age on the collection day{% endif %}, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
+  {% endif %}
   {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="results-heading">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Entered</th></tr></thead>

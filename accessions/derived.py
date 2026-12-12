@@ -20,6 +20,7 @@ from . import specimens
 from .days import laboratory_date, laboratory_today
 from .numbering import format_derived_code
 from .orders import refuse_change_with_orders
+from .pool_rules import check_edit
 from .specimen_models import DerivedKind, Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 
@@ -91,7 +92,7 @@ def add_derived_specimen(
         current = specimens._held(current, require_specimen_recorder)
         specimens._require_read_committed()
         accession, parent = specimens._locked_specimen(parent_id, expected_revision)
-        if not parent.is_testable:
+        if parent.subject.is_pool or not parent.is_testable:
             raise ValidationError(PARENT_INELIGIBLE)
         specimen = Specimen(
             is_demonstration=parent.is_demonstration,
@@ -174,6 +175,7 @@ def correct_derived_specimen(
             specimen_type=specimen_type,
             type_shown=type_shown,
         )
+        check_edit(specimen, before)
         after = _audited(specimen, parent)
         if all(before[k] == after[k] for k in ("kind", "specimen_type", "made_on")):
             raise ValidationError(specimens.NO_CHANGE)

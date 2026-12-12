@@ -66,6 +66,8 @@ def judgement_note(values, subject):
     if values is None:
         return ""
     if values.judgement == Judgement.NO_INTERVAL:
+        if subject.is_pool:
+            return "No individual reference interval applies to this pool."
         if subject.is_group:
             return "No reference interval matches this group."
         return "No reference interval matches this animal."

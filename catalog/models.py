@@ -414,6 +414,11 @@ class Test(models.Model):
             ),
         ]
 
+    @property
+    def pool_member_limit(self):
+        """The limit for new orders. An existing order always uses its own revision."""
+        return self.current_revision.pool_member_limit if self.current_revision_id else None
+
     def __str__(self):
         return self.name
 
@@ -440,6 +445,11 @@ class TestRevision(models.Model):
             models.UniqueConstraint(fields=["test", "number"], name="testrevision_test_number"),
             models.CheckConstraint(condition=Q(number__gte=1), name="testrevision_number"),
         ]
+
+    @property
+    def pool_member_limit(self):
+        # Older revisions and tests without a laboratory-supplied limit omit this key.
+        return self.content.get("test", {}).get("pool_member_limit")
 
     def __str__(self):
         return f"{self.content.get('test', {}).get('code', '')} revision {self.number}"

@@ -30,11 +30,16 @@ def animal_name(animal):
 
 
 def subjects_by_place(content):
-    """Both copy layouts use places on the accession, never database ids."""
-    return {row["place"]: row for row in (*content["animals"], *content.get("groups", []))}
+    """All copy layouts use places on the accession, never database ids."""
+    return {
+        row["place"]: row
+        for row in (*content["animals"], *content.get("groups", []), *content.get("pools", []))
+    }
 
 
 def specimen_subject(subjects, specimen):
+    if "pool" in specimen:
+        return f"Pool {subjects[specimen['pool']]['number']}"
     return animal_name(subjects.get(specimen.get("group", specimen.get("animal"))))
 
 

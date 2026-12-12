@@ -249,6 +249,29 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts and the history are read together, so they agree with each other. A specimen is never deleted: the database refuses it."
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "External pool identifier",
+          "description": "The supplied identifier and species of this pool. The pool has its own specimen number."
+        },
+        {
+          "label": "Pool membership",
+          "description": "Check the member specimens in the supplied order. Each line links to the specimen and keeps its animal number. A reference at receipt appears only for the original specimen and animal. Earlier lists, the recorder, time and reason for each correction remain visible."
+        },
+        {
+          "label": "Correct pool membership",
+          "description": "Client services staff, Laboratory supervisors and Administrators can correct the list with a reason on an open accession before the first result on the pool or any report release. Orders keep their original test limits."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool has its own result. Individual results stay with their specimens. You cannot add a derived specimen to a pool."
+      ]
     }
   ],
   "sources": [
@@ -265,6 +288,9 @@
     "accessions/derived.py",
     "accessions/specimen_selectors.py",
     "accessions/templates/accessions/_lineage_panel.html",
-    "accessions/order_forms.py"
+    "accessions/order_forms.py",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py",
+    "accessions/pools.py"
   ]
 }

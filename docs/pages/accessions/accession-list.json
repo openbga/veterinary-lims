@@ -53,7 +53,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. A group matches by its name or number at receipt. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match."
+          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. A group matches by its name or number at receipt. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match. Search also matches part of an external pool identifier."
         },
         {
           "label": "Status",
@@ -117,8 +117,8 @@
           "description": "The organization that sent the submission. It never changes. Sortable."
         },
         {
-          "label": "Animals and groups",
-          "description": "Each animal or group on the accession, by name or number, with its species, one per line. A dash when there is none. Not sortable."
+          "label": "Subjects",
+          "description": "Each animal, group or pool on the accession with its species, one per line. Pools show the external identifier. A dash when there is none. Not sortable."
         },
         {
           "label": "Client's reference",
@@ -181,6 +181,7 @@
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
     "accessions/templates/accessions/_status.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "accessions/group_models.py"
   ]
 }

@@ -45,7 +45,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name, ignoring capitals. The test's name and code match as the Test column shows them (frozen when the test was ordered) and also as the catalog has them now. An order is listed once."
+          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name, ignoring capitals. The test's name and code match as the Test column shows them (frozen when the test was ordered) and also as the catalog has them now. An order is listed once. Search also matches part of an external pool identifier."
         },
         {
           "label": "Priority",
@@ -73,8 +73,8 @@
           "description": "The accession number, linked to the order's page. Always shown. Sortable."
         },
         {
-          "label": "Animal or group",
-          "description": "The animal or group number or name with its species as copied when the accession was received. Not sortable."
+          "label": "Subject",
+          "description": "The animal or group number or name with its species as copied when the accession was received. Not sortable. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -139,6 +139,7 @@
     "accessions/order_selectors.py",
     "accessions/order_models.py",
     "accessions/templates/accessions/worklist.html",
-    "accessions/templates/accessions/_order_status.html"
+    "accessions/templates/accessions/_order_status.html",
+    "accessions/group_models.py"
   ]
 }

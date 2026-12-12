@@ -288,7 +288,7 @@ def _audited(accession, *, subjects=None):
     state["status"] = accession.status
     state["collection_premises_named"] = _premises_named(accession)
     if subjects is not None:
-        state["animals"] = [subject.number for subject in subjects if not subject.is_group]
+        state["animals"] = [subject.number for subject in subjects if subject.animal_id is not None]
         for subject in subjects:
             if subject.is_group:
                 state["group"] = recorded_group(subject)
@@ -739,7 +739,7 @@ def correct_accession(
             .select_related("animal")
             .order_by("sequence")
         )
-        animals = [subject for subject in subjects if not subject.is_group]
+        animals = [subject for subject in subjects if subject.animal_id is not None]
         group = next((subject for subject in subjects if subject.is_group), None)
         if group is not None and accession.collection_premises_id != locked.collection_premises_id:
             raise ValidationError({"collection_premises": KEEP_PREMISES})

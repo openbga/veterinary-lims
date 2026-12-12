@@ -168,7 +168,7 @@ def _animal_sections(data, width):
     return sections
 
 
-def _table(rows, widths, styles, *, header=True, animal_results=False):
+def _table(rows, widths, styles, *, header=True, animal_results=False, caption=None):
     """A table of text cells: the first row a header repeated on every page it runs onto."""
     data = [
         [
@@ -182,12 +182,17 @@ def _table(rows, widths, styles, *, header=True, animal_results=False):
     padding = 3
     if animal_results:
         data = _animal_sections(data, widths[-1] - 2 * padding)
+    # A roster can span many sheets. Keep its full external identifier and the
+    # column names with every member, and never separate a member across sheets.
+    if caption:
+        data.insert(0, [Paragraph(markup(caption), styles["head"]), *([""] * (len(widths) - 1))])
+    headings = int(header) + int(bool(caption))
     table = Table(
         data,
         colWidths=widths,
-        repeatRows=1 if header else 0,
+        repeatRows=headings,
         hAlign="LEFT",
-        splitInRow=0 if animal_results else 1,
+        splitInRow=0 if animal_results or caption else 1,
     )
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -197,8 +202,15 @@ def _table(rows, widths, styles, *, header=True, animal_results=False):
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
         ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.grey),
     ]
+    if caption:
+        commands.extend(
+            [
+                ("SPAN", (0, 0), (-1, 0)),
+                ("TOPPADDING", (0, 0), (-1, 0), 7),
+            ]
+        )
     if header:
-        commands.append(("LINEBELOW", (0, 0), (-1, 0), 0.75, colors.black))
+        commands.append(("LINEBELOW", (0, headings - 1), (-1, headings - 1), 0.75, colors.black))
     table.setStyle(TableStyle(commands))
     return table
 
@@ -357,13 +369,35 @@ def _story(content, release, styles, width):
             )
         )
 
+    for pool in content.get("pools", []):
+        story.append(
+            _table(
+                [("Member specimen", "Animal number", "Reference at receipt")]
+                + [
+                    (
+                        member["specimen"],
+                        member["number"],
+                        ("Tube " if member.get("tube") else "") + member.get("reference", "—"),
+                    )
+                    for member in pool["members"]
+                ],
+                [width * 0.36, width * 0.30, width * 0.34],
+                styles,
+                caption=(
+                    f"Pool {pool['number']} · {pool['species']} · Membership {pool['revision']}"
+                ),
+            )
+        )
+
     story.append(Paragraph("Specimens", styles["h2"]))
     story.append(
         _table(
             [
                 (
                     "Specimen",
-                    "Animal or group" if content.get("groups") else "Animal",
+                    "Subject"
+                    if content.get("pools")
+                    else ("Animal or group" if content.get("groups") else "Animal"),
                     "Type",
                     "Collected",
                     "Received",

@@ -209,8 +209,8 @@
           "description": "The identifier opens the specimen. Received specimens are numbered within the accession. A derived identifier adds a dot and a number to its parent’s identifier. Its row shows its kind and its parent. Demonstration specimens are labelled."
         },
         {
-          "label": "Animal or group (specimens)",
-          "description": "The specimen’s animal or group, with its species as copied on receipt."
+          "label": "Subject (specimens)",
+          "description": "The specimen’s animal, group or pool with its species. A pool shows its external identifier."
         },
         {
           "label": "Type",
@@ -352,6 +352,15 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, animals and change history are read together so they agree with each other. The page footer gives the accession number, when the page was produced and who viewed it."
       ]
+    },
+    {
+      "title": "Existing pools",
+      "items": [
+        {
+          "label": "Record pool",
+          "description": "Opens the form for an existing external pool and its ordered member list. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators on an open, unreleased accession with eligible specimens from different animals of one species."
+        }
+      ]
     }
   ],
   "sources": [
@@ -377,6 +386,7 @@
     "reports/templates/reports/_accession_panel.html",
     "accessions/templates/accessions/_group_facts.html",
     "accessions/bulk.py",
-    "results/bulk.py"
+    "results/bulk.py",
+    "accessions/pool_views.py"
   ]
 }

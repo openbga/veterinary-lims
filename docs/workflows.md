@@ -323,6 +323,30 @@ For separate decisions, deviations or different tests, use the ordinary receipt.
 5. Complete each order and obtain independent review as usual. **Results by animal** on the
    report keeps the receipt order and references. Later or reassigned specimens appear separately.
 
+## Record an existing pool
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can record an
+externally identified pool on an unreleased accession, including one received from a list.
+
+1. Open the accession and choose **Record pool** in **Specimens**. Copy the **External pool
+   identifier** and select **Member specimens** in the order supplied. Each must identify a
+   different animal of the same species on this accession. A derived specimen keeps its parent.
+2. Copy the pool's receipt details and recorded acceptance, including any deviation, and select
+   **Record pool**. The pool gets its own specimen identifier. Check **Pool membership** on that
+   specimen. Its external identifier stays fixed.
+3. In **Tests**, a Laboratory supervisor or Administrator can enter the laboratory's **Pool member
+   limit**. A blank excludes the test from new pool orders. Each order keeps the limit in force
+   at the time, including each test in a panel.
+4. Open the pool specimen to record orders. Enter and review the result once against that specimen.
+   The report lists the ordered member references and shows the result under the pool. Individual
+   results and rows from a many-animal receipt stay separate.
+
+Before anyone saves a result on the pool or releases a report, Client services
+staff, Laboratory supervisors and Administrators may choose **Correct pool membership** on the
+specimen. Supply the corrected list and a reason. Every open order must allow the new list.
+Earlier lists remain available with who changed them and when. A stale form requires another
+check against the current records.
+
 ## Code maps to external terminologies
 
 Laboratory supervisors and Administrators keep **Code maps** under **Reference data**; every staff

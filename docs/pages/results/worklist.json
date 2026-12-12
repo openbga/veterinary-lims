@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals."
+          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals. Search also matches part of an external pool identifier."
         },
         {
           "label": "Priority",
@@ -104,8 +104,8 @@
           "description": "The accession number; it opens the order's results."
         },
         {
-          "label": "Animal or group",
-          "description": "The animal or group and its species as recorded on the accession. Group details stay as received."
+          "label": "Subject",
+          "description": "The animal or group and its species as recorded on the accession. Group details stay as received. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -156,6 +156,7 @@
     "core/lists.py",
     "core/due.py",
     "templates/includes/count_chips.html",
-    "templates/includes/progress.html"
+    "templates/includes/progress.html",
+    "accessions/group_models.py"
   ]
 }

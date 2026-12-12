@@ -1,0 +1,127 @@
+{
+  "id": "accessions-pool-add",
+  "routes": [
+    "accessions:pool-add"
+  ],
+  "title": "Record pool",
+  "purpose": "Record an existing external pool and its members on this accession.",
+  "summary": "Copy the supplied identifier and membership list. Client services staff, Technologists, Laboratory supervisors and Administrators can record a pool before any report has been released.",
+  "tasks": [
+    {
+      "title": "Record an existing pool",
+      "steps": [
+        "Enter the [[External pool identifier]] and choose [[Member specimens]] in the order supplied.",
+        "Copy the receipt details and the recorded [[Decision]].",
+        "Select [[Record pool]] and check the member references on the specimen page."
+      ]
+    },
+    {
+      "title": "Check a refused list",
+      "steps": [
+        "Check that each entry under [[Member specimens]] identifies a different animal of the same species.",
+        "Remove repeated entries and check the order against the supplied list.",
+        "Select [[Record pool]] again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The external identifier stays fixed. Each pool has a separate specimen number on the accession.",
+    "A group or another pool cannot be a member. The first result on the pool or a report release locks the member list.",
+    "A report shows each result under the pool. A member’s individual results stay separate."
+  ],
+  "sections": [
+    {
+      "title": "Existing pool",
+      "items": [
+        {
+          "label": "External pool identifier",
+          "description": "Required. Start with a letter or digit. Use up to 60 letters, digits, periods, underscores, slashes and hyphens. Identifiers are unique on this accession, ignoring capitalization. The identifier cannot be changed later."
+        },
+        {
+          "label": "Member specimens",
+          "description": "Required. Choose eligible individual specimens in the supplied order. Each must belong to a different animal of the same species on this accession. Choices show the specimen, animal number, species and any reference from a many-animal receipt. Accepted specimens, including those with a deviation, and their derived specimens are eligible."
+        },
+        {
+          "label": "No eligible specimens",
+          "description": "Only records on this accession can appear here. If the list is empty, check the accession and receipt decisions."
+        }
+      ]
+    },
+    {
+      "title": "Receipt details",
+      "items": [
+        {
+          "label": "Specimen type",
+          "description": "Required. Select the recorded type from the active list. A renamed or retired choice needs another check."
+        },
+        {
+          "label": "Containers",
+          "description": "Required. Copy the recorded whole number from 1 through 99."
+        },
+        {
+          "label": "Collection date",
+          "description": "Required. The accession date appears first. The recorded day cannot be later than today or the receipt day."
+        },
+        {
+          "label": "Coolant on arrival",
+          "description": "Required. Copy the recorded condition on arrival."
+        },
+        {
+          "label": "Container problems",
+          "description": "Select every recorded problem. Leave clear if none were recorded."
+        },
+        {
+          "label": "Decision",
+          "description": "Required. Choose Accepted or Accepted with a deviation according to the receipt record."
+        },
+        {
+          "label": "Deviation",
+          "description": "Required for acceptance with a deviation. Copy the recorded departure from the laboratory’s requirements."
+        },
+        {
+          "label": "Client consulted",
+          "description": "For a deviation, select if the client was consulted."
+        },
+        {
+          "label": "Client asked for testing to go ahead",
+          "description": "For a deviation, this also requires Client consulted."
+        },
+        {
+          "label": "Statement for the report",
+          "description": "Required for a deviation. This statement appears on the report. Deviation fields are ignored for ordinary acceptance."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Record pool",
+          "description": "Client services staff, Technologists, Laboratory supervisors and Administrators can save one external pool, its receipt and its complete membership together on an open, unreleased accession. The identifier and each membership revision are kept. The pool receives its own specimen number."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the accession without recording a pool."
+        },
+        {
+          "label": "Changed records",
+          "description": "If the accession, membership or listed specimens change while the page is open, the save is refused. Check the current list and your entries before saving again."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/pool_views.py",
+    "accessions/pool_forms.py",
+    "accessions/pool_models.py",
+    "accessions/pools.py",
+    "accessions/pool_rules.py",
+    "accessions/pool_selectors.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/pool_form.html",
+    "accessions/tests/test_pool_records.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimens.py"
+  ]
+}

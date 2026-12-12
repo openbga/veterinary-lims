@@ -124,6 +124,12 @@
           "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
         }
       ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "Every test in the panel must have a recorded pool member limit that covers this pool. An exception to the usual specimen or species rules does not override that limit. If membership changed while this page was open, check the current list and choose again."
+      ]
     }
   ],
   "sources": [
@@ -135,6 +141,8 @@
     "accessions/order_permissions.py",
     "catalog/selectors.py",
     "accessions/templates/accessions/order_panel_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accessions/pool_rules.py",
+    "accessions/order_selectors.py"
   ]
 }

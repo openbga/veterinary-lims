@@ -1,0 +1,51 @@
+"""Check pool orders against the revision actually kept with each order."""
+
+from django.core.exceptions import ValidationError
+
+from .pool_selectors import current_member
+from .specimen_models import TESTABLE
+
+RELEASED = "This accession has a released report. Its pool records are fixed."
+IDENTITY = "A pool keeps its own specimen and cannot be assigned to another subject."
+MEMBER_FIXED = (
+    "This specimen is a current pool member. It must keep its animal, type and eligibility."
+)
+
+
+def check_edit(specimen, before):
+    """Run under the accession lock on ordinary specimen and derived-specimen corrections."""
+    moved = specimen.subject_id != before["subject"]
+    if specimen.subject.is_pool:
+        if specimen.accession.is_reported:
+            raise ValidationError(RELEASED)
+        if moved or specimen.decision not in TESTABLE:
+            raise ValidationError(IDENTITY)
+    elif "pool" in before:
+        raise ValidationError(IDENTITY)
+    elif (
+        moved
+        or not specimen.is_testable
+        or specimen.specimen_type_id != before["specimen_type"]
+        or specimen.kind != before.get("kind", "")
+    ) and current_member(specimen):
+        raise ValidationError(MEMBER_FIXED)
+
+
+def allows_members(revision, count):
+    limit = revision.pool_member_limit
+    return type(limit) is int and 2 <= count <= limit <= 2**31 - 1
+
+
+def require_limits(revisions, count, *, field):
+    refused = [
+        revision.content["test"]["code"]
+        for revision in revisions
+        if not allows_members(revision, count)
+    ]
+    if refused:
+        raise ValidationError(
+            {
+                field: "The following tests have no recorded pool limit or allow fewer members "
+                f"than this record lists: {', '.join(refused)}."
+            }
+        )

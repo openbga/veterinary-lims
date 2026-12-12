@@ -51,6 +51,8 @@ FORM_SURFACES = {
     "catalog:interval-create": "lg",
     "catalog:interval-edit": "lg",
     "accessions:specimen-add": "lg",
+    "accessions:pool-add": "lg",
+    "accessions:pool-correct": "lg",
     "accessions:specimen-decide": "lg",
     "accessions:specimen-correct": "lg",
     "accessions:derived-add": "lg",

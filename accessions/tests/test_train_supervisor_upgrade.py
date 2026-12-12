@@ -31,6 +31,7 @@ BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
 GROUPS = ("accessions", "0052_group_subjects")
 MANY = ("accessions", "0053_many_animals")
+POOLS = ("accessions", "0054_pool_records")
 
 
 @pytest.fixture
@@ -87,7 +88,11 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [MANY]
+    assert graph.leaf_nodes("accessions") == [POOLS]
+    assert {parent.key for parent in graph.node_map[POOLS].parents} == {
+        MANY,
+        ("accounts", "0001_initial"),
+    }
     assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
     assert {parent.key for parent in graph.node_map[GROUPS].parents} == {
         AFTER,
@@ -98,7 +103,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False), (*GROUPS, False), (*MANY, False)]
+    ] == [(*AFTER, False), (*GROUPS, False), (*MANY, False), (*POOLS, False)]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()
@@ -111,7 +116,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
     ):
         _reverse()
-    assert {AFTER, GROUPS, MANY} <= set(MigrationExecutor(connection).loader.applied_migrations)
+    assert {AFTER, GROUPS, MANY, POOLS} <= set(
+        MigrationExecutor(connection).loader.applied_migrations
+    )
     assert _index() == index
     assert rows(*models) == before_rows
 

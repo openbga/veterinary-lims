@@ -126,6 +126,19 @@
           "description": "Only Client services staff, Laboratory supervisors and Administrators can open or save this form. Technologists and other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external pool identifier is fixed. Use Correct pool membership on the pool specimen for changes to the member list. A report release locks the pool record."
+        },
+        {
+          "label": "Current members",
+          "description": "A current member must keep its animal, specimen type and eligibility. Correct the member list first if needed and still permitted."
+        }
+      ]
     }
   ],
   "sources": [
@@ -138,6 +151,7 @@
     "accessions/templates/accessions/specimen_form.html",
     "templates/core/record_form.html",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_verify_recovery.py"
+    "accessions/tests/specimens/test_verify_recovery.py",
+    "accessions/pool_rules.py"
   ]
 }

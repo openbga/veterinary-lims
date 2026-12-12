@@ -23,9 +23,16 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 {% notice tone="neutral" label="Returned before" %}Returned to the entrant by {{ last.reviewed_by.get_full_name|default:last.reviewed_by.username }} on <time datetime="{{ last.reviewed_at|date:'c' }}">{{ last.reviewed_at|date:"Y-m-d H:i" }}</time>: {{ last.reason }}{% endnotice %}
 {% endif %}{% endwith %}
 <section class="vr-form-section mb-3" aria-labelledby="review-subject-heading">
-  <h2 class="h6" id="review-subject-heading">{% if subject.is_group %}Group{% else %}Animal{% endif %} and specimen</h2>
+  <h2 class="h6" id="review-subject-heading">{{ subject.get_kind_display }} and specimen</h2>
   <dl class="vr-facts mb-0">
-    {% if subject.is_group %}
+    {% if subject.is_pool %}
+      {% fact label="Pool" value=subject.number %}
+      {% fact label="Species" value=subject.species_name %}
+      {% fact label="Pool membership" wide=True %}
+        Membership {{ pool_revision.number }}
+        {% include "accessions/_pool_members.html" with revision=pool_revision only %}
+      {% endfact %}
+      {% elif subject.is_group %}
       {% include "accessions/_group_facts.html" with group=subject only %}
       {% else %}
       {% fact label="Animal" %}{% if subject.animal %}{{ subject.label }}{% else %}—{% endif %}{% endfact %}
@@ -42,7 +49,11 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 </section>
 <section class="vr-form-section mb-3" aria-labelledby="review-results-heading">
   <h2 class="h6" id="review-results-heading">Results to review</h2>
+  {% if pool_revision %}
+  <p class="vr-muted small">Results belong to the pool. Individual reference intervals do not apply.</p>
+  {% else %}
   <p class="vr-muted small">Each number was judged when it was saved against the reference interval for {% if subject.is_group %}the group's species on the collection day, without an individual sex, breed or age{% else %}the animal's species, sex, breed and age on the collection day{% endif %}, and keeps that interval.</p>
+  {% endif %}
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="review-results-heading">
     <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Judged at</th></tr></thead>
     <tbody>

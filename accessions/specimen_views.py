@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
+from django.db.models import prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.dateparse import parse_date
@@ -26,6 +27,8 @@ from external_ids.views import identifier_panel
 
 from .models import Accession
 from .order_views import specimen_order_panel
+from .pool_rules import RELEASED
+from .pool_selectors import membership_open, revision_history
 from .specimen_forms import (
     AddSpecimenForm,
     CorrectSpecimenForm,
@@ -128,8 +131,22 @@ def specimen_panel(accession, roles):
     record one."""
     held = roles["user_roles"]
     specimens = specimens_with_lineage(accession)
+    eligible = {}
+    pool_subjects = []
+    for row in specimens:
+        source = row.specimen
+        if source.subject.is_pool:
+            pool_subjects.append(source.subject)
+        elif source.is_testable and source.subject.animal_id is not None:
+            eligible.setdefault(source.subject.species_id, set()).add(source.subject_id)
+    # Historical pages have no such subjects and can be read before the pool table exists.
+    prefetch_related_objects(pool_subjects, "pool")
     return {
         "specimens": specimens,
+        "can_record_pool": bool(held.intersection(RECORD_ROLES))
+        and not accession.is_cancelled
+        and not accession.is_reported
+        and any(len(subjects) > 1 for subjects in eligible.values()),
         "can_record_specimens": bool(held.intersection(RECORD_ROLES))
         and not accession.is_cancelled,
         # The labels item (labels.permissions.PRINT_ROLES is RECORD_ROLES).
@@ -163,6 +180,8 @@ TITLES = {
     "specimen.derived": "Derived specimen recorded",
     "specimen.derived_corrected": "Derived specimen corrected",
     "specimen.added": "Specimen recorded",
+    "specimen.pool_recorded": "Pool membership recorded",
+    "specimen.pool_corrected": "Pool membership corrected",
     "specimen.decided": "Decision recorded",
     "specimen.corrected": "Specimen corrected",
 }
@@ -225,6 +244,8 @@ def _specimen_history(specimen, parent):
         if event.action == "specimen.added":
             decision = _value("decision", after.get("decision"))
             detail = f"{specimen.display_code}: {decision}."
+        elif event.action in ("specimen.pool_recorded", "specimen.pool_corrected"):
+            detail = f"Membership {after['number']} · {len(after['members'])} member specimens."
         elif event.action == "specimen.derived":
             detail = (
                 f"{_value('kind', after.get('kind'))} of {parent.display_code}, made "
@@ -322,8 +343,19 @@ def specimen_detail(request, pk):
                 (specimen.display_code, None),
             ],
             "can_decide": open_ and specimen.is_pending and bool(held.intersection(RECORD_ROLES)),
-            "can_derive": open_ and specimen.is_testable and bool(held.intersection(RECORD_ROLES)),
-            "can_correct": open_ and bool(held.intersection(CORRECT_ROLES)),
+            "can_derive": open_
+            and specimen.is_testable
+            and not specimen.subject.is_pool
+            and bool(held.intersection(RECORD_ROLES)),
+            "can_correct": open_
+            and bool(held.intersection(CORRECT_ROLES))
+            and not (specimen.subject.is_pool and accession.is_reported),
+            "pool_history": list(revision_history(specimen.subject.pool))
+            if specimen.subject.is_pool
+            else [],
+            "can_correct_pool": specimen.subject.is_pool
+            and bool(held.intersection(CORRECT_ROLES))
+            and membership_open(specimen),
             # The labels item: a rejected specimen takes no label (labels.services).
             "can_print_labels": open_
             and specimen.decision != Decision.REJECTED
@@ -408,6 +440,9 @@ def specimen_correct(request, pk):
     record_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
     if accession.is_cancelled:
         messages.error(request, CANCELLED)
+        return redirect(record_url)
+    if specimen.subject.is_pool and accession.is_reported:
+        messages.error(request, RELEASED)
         return redirect(record_url)
     code = specimen.display_code
     form = CorrectSpecimenForm(

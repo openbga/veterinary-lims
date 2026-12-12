@@ -56,7 +56,10 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("turnaround", "col-md-6"),
             ),
         ),
-        ("Specimen types accepted", (("specimen_types", "col-12"),)),
+        (
+            "Specimen types accepted",
+            (("specimen_types", "col-12"), ("pool_member_limit", "col-12")),
+        ),
         ("Offered for species", (("species", "col-12"),)),
         ("For submitters", (("submitter_note", "col-12"),)),
         ("Status", (("is_active", "col-12"),)),
@@ -74,6 +77,15 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         "Choose every specimen type the test can be run on.",
         required=True,
     )
+    pool_member_limit = forms.IntegerField(
+        label="Pool member limit",
+        required=False,
+        min_value=2,
+        max_value=2**31 - 1,
+        widget=forms.TextInput(attrs={"inputmode": "numeric"}),
+        help_text="The laboratory's maximum number of member records for an existing pool. "
+        "Leave blank to exclude this test from new pool orders.",
+    )
     species = _several(
         Species,
         "Offered for species",
@@ -88,6 +100,7 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
             "code",
             "section",
             "turnaround",
+            "pool_member_limit",
             "specimen_types",
             "species",
             "submitter_note",
@@ -99,6 +112,7 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         super().__init__(*args, **kwargs)
         test = self.instance
         named = test.pk is not None
+        self.initial.setdefault("pool_member_limit", test.pool_member_limit)
         self.fields["section"].queryset = offered_sections(test.section_id if named else None)
         self.fields["specimen_types"].queryset = _offered_with(
             SpecimenType,
@@ -118,6 +132,12 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
 class TestEditForm(TestForm):
     """Edit: the code is shown on the record page and never changes, so it is not a field."""
 
+    def clean_pool_member_limit(self):
+        # A form loaded before this field shipped must not clear a later recorded limit.
+        if "pool_member_limit" not in self.data:
+            return self.initial["pool_member_limit"]
+        return self.cleaned_data["pool_member_limit"]
+
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = _reason_field()
 
@@ -126,6 +146,7 @@ class TestEditForm(TestForm):
             "name",
             "section",
             "turnaround",
+            "pool_member_limit",
             "specimen_types",
             "species",
             "submitter_note",

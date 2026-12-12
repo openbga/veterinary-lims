@@ -56,7 +56,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the specimen identifier or of the accession number, ignoring capitals, or an animal the Animals search finds: part of the animal's name or number, or an identifier of the animal (active or inactive) however it was spaced or punctuated. A group can be found by its name or number at receipt. A specimen is listed once."
+          "description": "Matches part of the specimen identifier or of the accession number, ignoring capitals, or an animal the Animals search finds: part of the animal's name or number, or an identifier of the animal (active or inactive) however it was spaced or punctuated. A group can be found by its name or number at receipt. A specimen is listed once. Search also matches part of an external pool identifier."
         },
         {
           "label": "Decision",
@@ -104,8 +104,8 @@
           "description": "The accession number, which opens the accession. A Cancelled mark follows it when the accession is cancelled. Sortable."
         },
         {
-          "label": "Animal or group",
-          "description": "The number and name of the animal or group. Sortable by number."
+          "label": "Subject",
+          "description": "The number and name of the animal or group. Sortable by number. A pool shows the external identifier."
         },
         {
           "label": "Specimen type",
@@ -173,6 +173,7 @@
     "accessions/templates/accessions/_decision.html",
     "animals/selectors.py",
     "core/lists.py",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "accessions/group_models.py"
   ]
 }

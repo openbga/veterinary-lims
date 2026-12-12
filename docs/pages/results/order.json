@@ -168,6 +168,21 @@
       "paragraphs": [
         "Every staff role reads this page. Technologists, pathologists and supervisors (and administrators) enter results. Portal accounts and accounts without a laboratory role are refused."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Read the membership version, then follow a specimen link to check that record. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -181,6 +196,8 @@
     "results/review_views.py",
     "results/reviews.py",
     "results/review_selectors.py",
-    "results/permissions.py"
+    "results/permissions.py",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

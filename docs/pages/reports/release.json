@@ -98,6 +98,29 @@
       "paragraphs": [
         "The versions support AAVLD Requirements (2018-07) §5.10.8 (interim reports uniquely identified, listing tests completed and pending; the final report referencing the interim reports it replaces), ISO/IEC 17025:2017 §7.8.2.1 (report content) and AAVLD Requirements (2021) §5.10.2.3 (identification on each page and a clear end of report). They record what the laboratory released; they do not make a laboratory meet those texts."
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier, species and membership version. The pool result appears once, separate from individual results."
+        },
+        {
+          "label": "Member specimen",
+          "description": "Each member specimen with its animal number, in the supplied order. Reference at receipt appears only for the exact original specimen and animal."
+        },
+        {
+          "label": "Subject",
+          "description": "In a report with pools, the specimen list identifies each animal, group or pool."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "Releasing a report locks all pool membership lists on the accession. The released copy keeps its member references."
+      ]
     }
   ],
   "sources": [
@@ -110,6 +133,7 @@
     "reports/permissions.py",
     "reports/templates/reports/release.html",
     "reports/templates/reports/_content.html",
-    "reports/bulk.py"
+    "reports/bulk.py",
+    "reports/pools.py"
   ]
 }

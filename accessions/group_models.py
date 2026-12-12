@@ -34,15 +34,25 @@ class GroupSubjectFields(models.Model):
         return self.group_id is not None
 
     @property
+    def is_pool(self):
+        return self.kind == "pool"
+
+    @property
     def number(self):
+        if self.is_pool:
+            return self.pool.reference
         return self.group_snapshot["number"] if self.is_group else self.animal.number
 
     @property
     def name(self):
+        if self.is_pool:
+            return ""
         return self.group_snapshot["name"] if self.is_group else self.animal.name
 
     @property
     def label(self):
+        if self.is_pool:
+            return f"Pool {self.number}"
         if self.is_group:
             return f"{self.number} {self.name}"
         return self.animal.label
@@ -76,6 +86,20 @@ GROUP_CONSTRAINTS = [
                 group_dead__isnull=True,
             )
             | Q(
+                kind="pool",
+                animal__isnull=True,
+                group__isnull=True,
+                group_snapshot__isnull=True,
+                group_total__isnull=True,
+                group_affected__isnull=True,
+                group_dead__isnull=True,
+                breed__isnull=True,
+                breed_text="",
+                birth_date__isnull=True,
+                estimated_age_value__isnull=True,
+                age_days__isnull=True,
+            )
+            | Q(
                 kind="group",
                 animal__isnull=True,
                 group__isnull=False,
@@ -91,7 +115,7 @@ GROUP_CONSTRAINTS = [
         violation_error_message="Choose an animal or a group for this subject.",
     ),
     models.CheckConstraint(
-        condition=Q(kind="group", sex="") | Q(kind="animal", sex__in=Sex.values),
+        condition=Q(kind__in=["group", "pool"], sex="") | Q(kind="animal", sex__in=Sex.values),
         name="accession_subject_sex_value",
     ),
     models.CheckConstraint(

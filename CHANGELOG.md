@@ -43,6 +43,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record existing pools and their members (2026-12-12, Accessions)
+
+  Record an external pool identifier and its members on an accession, then report the pool’s result once.
+
+  <details><summary>Technical notes</summary>
+
+  Run accessions migration 0054 and update all application workers before using pool records.
+  Reversal is refused while accession records or their history exist. The laboratory sets each
+  test’s pool member limit. A blank excludes new pool orders. Report copies containing pools
+  use format 4. Earlier test revisions, report copies and PDFs remain unchanged.
+
+  </details>
+
 - **Added:** Order a panel of tests at once (2026-12-11, Catalog)
 
   Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that

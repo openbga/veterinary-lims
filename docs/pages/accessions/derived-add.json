@@ -26,7 +26,8 @@
   "good_to_know": [
     "The identifier adds a dot and the next number under the parent. The first preparation made from a block ending in .2 ends in .2.1.",
     "The original received specimen must be accepted or accepted with a deviation. A cancelled accession cannot take new preparations.",
-    "Each preparation has its own test orders. Record receipt decisions on the original received specimen."
+    "Each preparation has its own test orders. Record receipt decisions on the original received specimen.",
+    "A pool cannot be the source of a derived specimen."
   ],
   "sections": [
     {

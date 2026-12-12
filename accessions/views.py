@@ -347,7 +347,7 @@ def accession_list(request):
         default_sort="-received",
         template="accessions/accession_list.html",
         title="Accessions",
-        placeholder="Number, client's reference, animal or group",
+        placeholder="Number, client's reference, animal, group or pool",
         inline=("status", "priority"),
         more=("client", "cancelled", "specimens", "received_from", "received_to")
         + tuple(LIST_FILTERS.keys()),
@@ -379,7 +379,7 @@ def accession_detail(request, pk):
             ),
             "accession": accession,
             "subjects": subjects,
-            "animals": [subject for subject in subjects if not subject.is_group],
+            "animals": [subject for subject in subjects if subject.animal_id is not None],
             "group": next((subject for subject in subjects if subject.is_group), None),
             "bulk_rows": registered and any(hasattr(subject, "bulk_row") for subject in subjects),
             "premises": collection_premises(accession, subjects=subjects),

@@ -168,10 +168,11 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
     from .test_order_upgrade import applied
 
     leaves = _leaf("catalog"), _leaf("accessions")
-    assert applied()[-3:] == [
+    assert applied()[-4:] == [
         "0051_specimen_decided_at_index",
         "0052_group_subjects",
         "0053_many_animals",
+        "0054_pool_records",
     ]
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         _migrate([("catalog", "0006_reference_interval_rules")])
@@ -180,6 +181,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0008_panel_rules",
-            "0053_many_animals",
+            "0054_pool_records",
         )
     )

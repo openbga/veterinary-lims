@@ -36,6 +36,7 @@ ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
 ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
 ACCESSIONS_MANY = ("accessions", "0053_many_animals")
+ACCESSIONS_POOLS = ("accessions", "0054_pool_records")
 ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
 ACCESSIONS_DECIDED_INDEX = (
@@ -262,6 +263,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_POOLS,
         ACCESSIONS_MANY,
         ACCESSIONS_GROUPS,
         ANIMAL_GROUPS,
@@ -336,6 +338,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
         ACCESSIONS_MANY,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
@@ -348,6 +351,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
         ACCESSIONS_MANY,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,

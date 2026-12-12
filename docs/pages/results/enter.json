@@ -117,6 +117,21 @@
       "paragraphs": [
         "Technologists, pathologists and supervisors (and administrators). Other staff roles are refused this page."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the member list before saving. The first saved result locks this list. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -125,6 +140,8 @@
     "results/services.py",
     "results/values.py",
     "results/intervals.py",
-    "results/templates/results/entry_form.html"
+    "results/templates/results/entry_form.html",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

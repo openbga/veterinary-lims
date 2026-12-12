@@ -14,6 +14,7 @@ PREVIOUS = [
     ("animals", "0005_species_and_breed_keep_their_ids"),
 ]
 MANY = ("accessions", "0053_many_animals")
+POOLS = ("accessions", "0054_pool_records")
 GROUPS = [("accessions", "0052_group_subjects"), ("animals", "0006_animal_groups")]
 
 
@@ -44,7 +45,8 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
         assert BulkRow._meta.db_table not in connection.introspection.table_names()
         assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
         MigrationExecutor(connection).migrate(latest)
-        assert MANY in latest
+        assert POOLS in latest
+        assert {MANY, POOLS} <= set(MigrationExecutor(connection).loader.applied_migrations)
         assert not BulkReceipt.objects.exists() and not BulkRow.objects.exists()
         assert subject_columns() == original_columns | {
             "group_id",
@@ -63,7 +65,9 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
                 Subject.objects.filter(pk=original.pk).update(**invalid)
         with pytest.raises(IntegrityError, match="Accession records or their history exist"):
             MigrationExecutor(connection).migrate(PREVIOUS)
-        assert {*GROUPS, MANY} <= set(MigrationExecutor(connection).loader.applied_migrations)
+        assert {*GROUPS, MANY, POOLS} <= set(
+            MigrationExecutor(connection).loader.applied_migrations
+        )
         assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
     finally:
         MigrationExecutor(connection).migrate(latest)

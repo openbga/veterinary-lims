@@ -76,6 +76,7 @@ from .order_models import (
     RequestedBy,
 )
 from .order_permissions import require_order_canceller, require_orderer
+from .pool_rules import require_limits
 from .registry import Registry
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
@@ -456,6 +457,11 @@ def _place(
     """Under the locks order_tests and order_panel hold: refuse a test already ordered on the
     specimen and not cancelled, and the outside-the-rule reason given wrongly or missing; then
     order every test, each audited, and make the accession's status follow. Every test or none."""
+    if specimen.subject.is_pool:
+        membership = specimen.subject.pool.revisions.latest("number")
+        require_limits(
+            (test.current_revision for test in tests), membership.member_count, field="tests"
+        )
     held = set(
         OrderedTest.objects.filter(specimen_id=specimen.pk)
         .exclude(status=OrderStatus.CANCELLED)

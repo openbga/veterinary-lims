@@ -40,7 +40,8 @@ ACCESSIONS = ("accessions", "0050_report_statuses")
 DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
 BASE_ANIMALS = ("animals", "0005_species_and_breed_keep_their_ids")
 ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
-ACCESSIONS_LEAF = ("accessions", "0053_many_animals")
+ACCESSIONS_MANY = ("accessions", "0053_many_animals")
+ACCESSIONS_LEAF = ("accessions", "0054_pool_records")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 REPORT_TABLES = ("reports", "0001_reports")
@@ -104,8 +105,14 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_ANIMALS):
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_ANIMALS} <= _applied()
-    assert not {DASHBOARD, ACCESSIONS_GROUPS, ACCESSIONS_LEAF} & _applied()
-    receipt_tables = {"accessions_bulkreceipt", "accessions_bulkrow"}
+    assert not {DASHBOARD, ACCESSIONS_GROUPS, ACCESSIONS_MANY, ACCESSIONS_LEAF} & _applied()
+    receipt_tables = {
+        "accessions_bulkreceipt",
+        "accessions_bulkrow",
+        "accessions_pool",
+        "accessions_poolmember",
+        "accessions_poolrevision",
+    }
     assert receipt_tables.isdisjoint(connection.introspection.table_names())
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
@@ -139,7 +146,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert {target, leaf} <= _applied()
     assert {DASHBOARD, ACCESSIONS_GROUPS} <= _applied()
     assert receipt_tables <= set(connection.introspection.table_names())
-    assert {parent.key for parent in graph.node_map[ACCESSIONS_LEAF].parents} == {ACCESSIONS_GROUPS}
+    assert {parent.key for parent in graph.node_map[ACCESSIONS_LEAF].parents} == {
+        ACCESSIONS_MANY,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[ACCESSIONS_MANY].parents} == {ACCESSIONS_GROUPS}
     assert not Subject.objects.filter(group_id__isnull=False).exists()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved

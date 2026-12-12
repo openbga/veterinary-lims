@@ -26,7 +26,8 @@
   "good_to_know": [
     "The parent, identifier, animal or group and accession stay fixed throughout the specimen's history.",
     "A preparation with an open test order keeps its specimen type. Changing the kind leaves the catalog material unchanged.",
-    "A corrected date must be on or before the day that any immediate child was made."
+    "A corrected date must be on or before the day that any immediate child was made.",
+    "A derived specimen on a current pool list must keep its kind and type. Correct the member list first if needed and still permitted."
   ],
   "sections": [
     {
@@ -89,6 +90,7 @@
     "accessions/specimen_models.py",
     "accessions/specimen_permissions.py",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_derived_forms.py"
+    "accessions/tests/specimens/test_derived_forms.py",
+    "accessions/pool_rules.py"
   ]
 }

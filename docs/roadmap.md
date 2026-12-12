@@ -27,6 +27,7 @@ the affected results onto the report.
 | Herds, flocks, pens and tanks as subjects | [Record a group](workflows.md#record-a-group) at a client’s premises with a permanent number, kind, species and production class. At receipt, choose one group and record the numbers in the group, affected and dead. Blank means unknown. Each accession keeps its own copy of the group and premises details. Specimens and results belong to the group, which the report names alongside its counts. |
 | Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
 | Many animals on one accession | [Preview a list of up to 100 animals](workflows.md#receive-many-animals) of one species, pasted or uploaded as CSV. Check each identifier or tube number before receiving one accepted specimen per animal and the same tests for all. Staff enter results by column and read a row per animal on the report. |
+| Pooled specimens | [Record an existing pool](workflows.md#record-an-existing-pool) using its external identifier and an ordered list of individual specimens on the accession. The laboratory supplies a member limit for each eligible test. The report attributes the result to the pool and lists its members. |
 | Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
 | Specimens, condition on receipt and rejection | Record the animal or group, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
 | Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal or group name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
@@ -327,15 +328,6 @@ The lab can set a date for access to end.
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Pooled specimens
-
-- **Delivers:** Staff could record which animals contributed to each pool on an accession, up to
-  the test's pool size limit. The result would belong to the pool. The report would list each
-  pool and its members.
-- **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
-  specimens.
-- **Leaves out:** automatic retesting of a positive pool's members, which staff order.
 
 ### Referral to another laboratory
 
@@ -667,7 +659,7 @@ Each new dashboard count follows the work it measures. For example, a monthly co
 reports depends on the ability to issue an amendment. New workflows add counts to the dashboards
 of the people responsible for them.
 
-Later work includes more result types, instrument files, groups of animals and pooled specimens.
+Later work includes more result types and instrument files.
 Referral and billing precede requests from the client portal, which complete the first version.
 The plan then covers official testing, staff authorization, retention and custody. Interfaces
 depend on an export queue and, where specified, a partner laboratory.
