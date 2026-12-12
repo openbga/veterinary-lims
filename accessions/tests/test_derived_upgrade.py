@@ -53,7 +53,7 @@ def test_a_derived_record_refuses_reverse_before_any_change(specimen):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == [LEAF, "0052_group_subjects"]
     assert Specimen.objects.get(pk=made.pk).parent_id == specimen.pk
 
 
@@ -69,4 +69,4 @@ def test_specimen_history_without_any_specimens_refuses_reverse(cs):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == [LEAF, "0052_group_subjects"]

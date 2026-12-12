@@ -114,6 +114,8 @@ def _search(queryset, cleaned):
             | Q(client_reference__icontains=text)
             | Q(subjects__animal__name__icontains=text)
             | Q(subjects__animal__number__icontains=text)
+            | Q(subjects__group_snapshot__name__icontains=text)
+            | Q(subjects__group_snapshot__number__icontains=text)
         ).distinct()
     return queryset
 
@@ -138,7 +140,7 @@ def accession_list(request):
             filter_fields={"status": "status"},
             template="reports/portal/accession_list.html",
             title="Reports",
-            placeholder="Number, your reference or animal",
+            placeholder="Number, your reference, animal or group",
             inline=("show", "status"),
             extra={"has_access": has_access(reader)},
             refine=_refine(reader),

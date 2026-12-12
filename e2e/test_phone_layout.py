@@ -24,7 +24,11 @@ STAFF = [
     "/clients/{clinic}/sites/new/",
     "/clients/{clinic}/timeline/",
     "/animals/",
+    "/animals/groups/",
     "/animals/new/",
+    "/animals/groups/new/",
+    "/animals/groups/{group}/",
+    "/animals/groups/{group}/edit/",
     "/animals/{animal}/",
     "/animals/{animal}/edit/",
     "/animals/{animal}/identifiers/new/",
@@ -217,7 +221,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from accessions.models import Accession
     from accessions.order_models import OrderedTest
     from accessions.specimen_models import Decision, RejectionReason, Specimen
-    from animals.models import Animal, Species
+    from animals.models import Animal, AnimalGroup, Species
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client
@@ -237,6 +241,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     specimen_type = SpecimenType.objects.order_by("name").first().pk
     unit = Unit.objects.order_by("symbol").first().pk
     animal = Animal.objects.filter(identifiers__isnull=False).order_by("number").first()
+    group = AnimalGroup.objects.first().pk
     identifier = animal.identifiers.order_by("pk").first().pk
     test = Test.objects.get(code="CBC")
     component = test.components.order_by("order").first().pk
@@ -276,6 +281,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 specimen_type=specimen_type,
                 unit=unit,
                 animal=animal.pk,
+                group=group,
                 identifier=identifier,
                 test=test.pk,
                 catalog_panel=catalog_panel,
@@ -360,6 +366,7 @@ LISTS = [
     "/specimen-types/",
     "/units/",
     "/animals/",
+    "/animals/groups/",
     "/tests/",
     "/panels/",
     "/choice-lists/",

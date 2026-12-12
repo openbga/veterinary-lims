@@ -28,6 +28,7 @@ from core.audit import record_event
 from core.models import AuditEvent
 
 BEFORE = ("accessions", "0032_order_panel_rules")
+GROUPS = "0052_group_subjects"
 AFTER = "0051_specimen_decided_at_index"  # Ruled (26): renumbered to follow release reports' 0050
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"
@@ -76,7 +77,7 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree,
     assert before_specimens and history
 
     migrate()
-    assert applied()[-1] == AFTER
+    assert applied()[-2:] == [AFTER, GROUPS]
     (index,) = _decision_index()
     assert "(decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert (table_counts(), specimen_rows(), _accession_history()) == (
@@ -89,7 +90,7 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(base_tree,
     assert not Accession.objects.filter(client_reference=REFERENCE).exists()
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
-    assert applied()[-1] == AFTER and _decision_index() == (index,)
+    assert applied()[-2:] == [AFTER, GROUPS] and _decision_index() == (index,)
     assert (table_counts(), specimen_rows(), _accession_history()) == (
         before_counts,
         before_specimens,
@@ -102,7 +103,7 @@ def test_reverse_succeeds_when_empty_but_refuses_with_accession_history_alone(cs
     migrate([BEFORE])
     assert applied()[-1] == BEFORE[1] and _decision_index() is None
     migrate()
-    assert applied()[-1] == AFTER and _decision_index() is not None
+    assert applied()[-2:] == [AFTER, GROUPS] and _decision_index() is not None
 
     with transaction.atomic():
         event = record_event(
@@ -114,7 +115,7 @@ def test_reverse_succeeds_when_empty_but_refuses_with_accession_history_alone(cs
     assert not Accession.objects.exists() and not Specimen.objects.exists()
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
-    assert applied()[-1] == AFTER and _decision_index() is not None
+    assert applied()[-2:] == [AFTER, GROUPS] and _decision_index() is not None
     assert list(AuditEvent.objects.filter(pk=event.pk)) == [event]
 
 

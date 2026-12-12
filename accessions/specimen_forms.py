@@ -48,7 +48,7 @@ class ShownField(forms.CharField):
 
 class SubjectChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, subject):
-        parts = [subject.animal.number, subject.animal.name, subject.species.common_name]
+        parts = [subject.number, subject.name, subject.species_name]
         return " · ".join(part for part in parts if part)
 
 
@@ -192,8 +192,14 @@ class SpecimenForm(GroupedForm, StyledForm, forms.Form):
             self.fields["subject"].queryset = Subject.objects.filter(
                 accession_id=accession.pk
             ).select_related("animal", "species")
-            if self.fields["subject"].queryset.count() == 1 and not self.is_bound:
-                self.initial.setdefault("subject", self.fields["subject"].queryset.first().pk)
+            field = self.fields["subject"]
+            choices = list(field.queryset)
+            if any(subject.is_group for subject in choices):
+                field.label = "Animal or group"
+                field.empty_label = "Choose the animal or group"
+                field.help_text = "One animal or group on this accession."
+            if len(choices) == 1 and not self.is_bound:
+                self.initial.setdefault("subject", choices[0].pk)
         if self.is_bound:
             # A retirement since drawing gets the service's specific refusal under lock.
             if "specimen_type" in self.fields:

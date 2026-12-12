@@ -27,6 +27,8 @@ FORM_SURFACES = {
     "catalog:unit-edit": "lg",
     "animal:create": "lg",
     "animal:edit": "lg",
+    "animal:group-create": "lg",
+    "animal:group-edit": "lg",
     "animal:identifier-add": "lg",
     "animal:identifier-edit": "lg",
     "catalog:test-create": "lg",

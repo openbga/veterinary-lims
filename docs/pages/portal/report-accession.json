@@ -64,8 +64,8 @@
           "description": "The collection date and when the laboratory received the submission."
         },
         {
-          "label": "Animals",
-          "description": "The animals of the submission, with their species."
+          "label": "Animals and groups",
+          "description": "The animals or group on the submission, with their species. The group name and number are those recorded at receipt."
         }
       ]
     },

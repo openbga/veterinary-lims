@@ -5,7 +5,7 @@
   ],
   "title": "Order a panel",
   "purpose": "Order every test of one panel on an accepted specimen at once, with their priority and who asked for them.",
-  "summary": "Order a panel on one accepted specimen. Every test the panel lists is ordered at once, or none is. You choose the panel the catalog offers for the animal's species, the priority and who asked.",
+  "summary": "Order a panel on one accepted specimen. Every test the panel lists is ordered at once, or none is. You choose the panel the catalog offers for the recorded species, the priority and who asked.",
   "tasks": [
     {
       "title": "Order a panel",
@@ -45,7 +45,7 @@
     {
       "title": "Page and who can use it",
       "paragraphs": [
-        "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that ordering a panel orders each of its tests at once, and that each order keeps the test as the catalog describes it now and the panel it came from.",
+        "A line above the form gives the specimen's identifier, its type, the animal or group and its species as copied when the accession was received, the accession number and when it was received. It says that ordering a panel orders each of its tests at once, and that each order keeps the test as the catalog describes it now and the panel it came from.",
         "The form is grouped as Panel and Order. The page opens from Order a panel in the Orders panel of the specimen's page. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order a panel. Cancel returns to the specimen's page.",
         "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
       ]
@@ -55,7 +55,7 @@
       "items": [
         {
           "label": "Panel",
-          "description": "A choice of one, shown as the panel's name and code. They are the active panels the catalog offers for the animal's species (as copied on the accession); a panel that names no species is offered for every species. Under each panel are the tests its revision in force lists, by name and code. When the catalog offers no panel for the species, the page says The catalog offers no panel for this animal's species."
+          "description": "A choice of one, shown as the panel's name and code. They are the active panels the catalog offers for the recorded species (as copied on the accession); a panel that names no species is offered for every species. Under each panel are the tests its revision in force lists, by name and code. When the catalog offers no panel for the species, the page says The catalog offers no panel for this species."
         },
         {
           "label": "Notes under a test",
@@ -63,7 +63,7 @@
         },
         {
           "label": "Reason for ordering outside the catalog's rule",
-          "description": "Only when a test of the chosen panel is outside the catalog's rule for this animal and specimen type. Required then, up to 2000 characters, and kept with each such order as written. Left empty in that case it is refused. Written when every test of the panel is offered, it is refused with Only for a test the catalog does not offer for this animal and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
+          "description": "Only when a test of the chosen panel is outside the catalog's rule for this species and specimen type. Required then, up to 2000 characters, and kept with each such order as written. Left empty in that case it is refused. Written when every test of the panel is offered, it is refused with Only for a test the catalog does not offer for this species and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
         }
       ]
     },
@@ -101,7 +101,7 @@
         },
         {
           "label": "Panel not offered",
-          "description": "A panel that is retired, or not offered for the animal's species, is refused with its name followed by is not offered for ordering: it is retired, or not offered for this animal's species. A panel is never ordered outside its species, even with a reason; the message says to order its tests one by one instead, with the reason for any test outside the catalog's rule."
+          "description": "A panel that is retired, or not offered for the recorded species, is refused with its name followed by is not offered for ordering: it is retired, or not offered for this species. A panel is never ordered outside its species, even with a reason; the message says to order its tests one by one instead, with the reason for any test outside the catalog's rule."
         },
         {
           "label": "Panel or test changed",

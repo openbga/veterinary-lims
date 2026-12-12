@@ -4,13 +4,13 @@
     "accessions:specimen-list"
   ],
   "title": "Specimens",
-  "purpose": "Find the specimens the laboratory has received by identifier, accession number or animal, filter them by receipt decision and date, and open one.",
-  "summary": "Every specimen the laboratory has received, newest first, with its receipt decision. Search by identifier, accession number or animal, filter by decision, then open one.",
+  "purpose": "Find the specimens the laboratory has received by identifier, accession number, animal or group, filter them by receipt decision and date, and open one.",
+  "summary": "Every specimen the laboratory has received, newest first, with its receipt decision. Search by identifier, accession number, animal or group, filter by decision, then open one.",
   "tasks": [
     {
       "title": "Find a specimen",
       "steps": [
-        "Type a specimen identifier, an accession number, or an animal's name, number or identifier in [[Search]] and select [[Apply]].",
+        "Type a specimen identifier, an accession number, an animal’s name, number or identifier, or a group’s name or number in [[Search]] and select [[Apply]].",
         "Select the specimen's identifier to open it."
       ]
     },
@@ -56,7 +56,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the specimen identifier or of the accession number, ignoring capitals, or an animal the Animals search finds: part of the animal's name or number, or an identifier of the animal (active or inactive) however it was spaced or punctuated. A specimen is listed once."
+          "description": "Matches part of the specimen identifier or of the accession number, ignoring capitals, or an animal the Animals search finds: part of the animal's name or number, or an identifier of the animal (active or inactive) however it was spaced or punctuated. A group can be found by its name or number at receipt. A specimen is listed once."
         },
         {
           "label": "Decision",
@@ -104,8 +104,8 @@
           "description": "The accession number, which opens the accession. A Cancelled mark follows it when the accession is cancelled. Sortable."
         },
         {
-          "label": "Animal",
-          "description": "The animal's number and name. Sortable by number."
+          "label": "Animal or group",
+          "description": "The number and name of the animal or group. Sortable by number."
         },
         {
           "label": "Specimen type",

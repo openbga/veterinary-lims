@@ -94,7 +94,7 @@ CANCELLED = (
 NO_CHANGE = "Change at least one detail before saving."
 ALREADY_DECIDED = "This specimen is already decided. Correct it with a reason instead."
 NOT_UNDECIDED = "A decided specimen is not put back to undecided."
-SUBJECT_NOT_ON_ACCESSION = "Choose one of this accession's animals."
+SUBJECT_NOT_ON_ACCESSION = "Choose an animal or group on this accession."
 TYPE_NOT_OFFERED = "Choose an active specimen type."
 TYPE_RENAMED = (
     "This specimen type is now called {name}. Check the choice and save again; nothing was saved."
@@ -498,7 +498,7 @@ def audited(specimen):
         "code": specimen.code,
         "accession": specimen.accession.number,
         "subject": specimen.subject_id,
-        "animal": specimen.subject.animal.number,
+        ("group" if specimen.subject.is_group else "animal"): specimen.subject.number,
         "specimen_type": specimen.specimen_type_id,
         "specimen_type_code": specimen.specimen_type.code,
         "specimen_type_name": specimen.specimen_type.name,
@@ -522,7 +522,8 @@ def audited(specimen):
 
 def _compared(specimen):
     state = audited(specimen)
-    for name in ("decided_at", "decided_by", "animal", "specimen_type_code", "specimen_type_name"):
+    state.pop("group" if specimen.subject.is_group else "animal")
+    for name in ("decided_at", "decided_by", "specimen_type_code", "specimen_type_name"):
         state.pop(name)
     state.pop("rejection_reason_code")
     state.pop("rejection_reason_label")
@@ -734,7 +735,7 @@ def correct_specimen(
         ) and Specimen.objects.filter(parent=specimen).exists():
             raise ValidationError(
                 "Other specimens were made from this one. It cannot be rejected or moved "
-                "to another animal."
+                "to another animal or group."
             )
         # The order tests item: no rejecting, retyping or moving a specimen with open orders.
         refuse_change_with_orders(

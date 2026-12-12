@@ -24,7 +24,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
 {% notice tone="neutral" label="Cancelled" %}<p class="mb-0">Cancelled by {{ order.cancelled_by.get_full_name|default:order.cancelled_by.username }} on <time datetime="{{ order.cancelled_at|date:'c' }}">{{ order.cancelled_at|date:"Y-m-d H:i" }}</time>: {{ order.cancel_reason }}</p>{% endnotice %}
 {% endif %}
 {% if order.outside_rule %}
-{% notice tone="warning" label="Outside the catalog's rule" %}<p class="mb-0">The catalog did not offer this test for the animal's species or this specimen type when it was ordered. Reason given: {{ order.outside_reason }}</p>{% endnotice %}
+{% notice tone="warning" label="Outside the catalog's rule" %}<p class="mb-0">The catalog did not offer this test for the recorded species or this specimen type when it was ordered. Reason given: {{ order.outside_reason }}</p>{% endnotice %}
 {% endif %}
 {% record_layout %}
   {% fill lead %}
@@ -49,7 +49,11 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
       {% fact label="Priority" %}{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}{% endfact %}
       {% fact label="Asked for by" value=order.get_requested_by_display %}
       {% fact label="Specimen" %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
-      {% fact label="Animal" %}<a href="{% url 'animal:detail' order.specimen.subject.animal.pk %}">{{ order.specimen.subject.animal.label }}</a> <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span>{% endfact %}
+      {% if order.specimen.subject.is_group %}
+      {% fact label="Group" %}<a href="{% url 'animal:group-detail' order.specimen.subject.group_id %}">{{ order.specimen.subject.label }}</a> <span class="vr-muted">{{ order.specimen.subject.species_name }}</span>{% endfact %}
+      {% else %}
+      {% fact label="Animal" %}<a href="{% url 'animal:detail' order.specimen.subject.animal.pk %}">{{ order.specimen.subject.label }}</a> <span class="vr-muted">{{ order.specimen.subject.species_name }}</span>{% endfact %}
+      {% endif %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ days_waiting }} day{{ days_waiting|pluralize }} ago)</span>{% endfact %}
       {% fact label="Ordered" %}<time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i" }}</time> by {{ order.ordered_by.get_full_name|default:order.ordered_by.username }}{% endfact %}

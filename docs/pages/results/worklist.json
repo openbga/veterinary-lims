@@ -32,7 +32,7 @@
     {
       "title": "Find an order",
       "steps": [
-        "Type an accession number, specimen identifier, animal number or name, or a test's code or name in [[Search]] and select [[Apply]]."
+        "Type an accession number, specimen identifier, animal or group number or name, or a test's code or name in [[Search]] and select [[Apply]]."
       ]
     },
     {
@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal's number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals."
+          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals."
         },
         {
           "label": "Priority",
@@ -104,8 +104,8 @@
           "description": "The accession number; it opens the order's results."
         },
         {
-          "label": "Animal",
-          "description": "The animal and its species as the accession copied them."
+          "label": "Animal or group",
+          "description": "The animal or group and its species as recorded on the accession. Group details stay as received."
         },
         {
           "label": "Specimen",

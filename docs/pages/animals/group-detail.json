@@ -1,0 +1,105 @@
+{
+  "id": "animals-group-detail",
+  "routes": [
+    "animal:group-detail"
+  ],
+  "title": "Group details",
+  "purpose": "Check the group’s current identity, premises and change history.",
+  "summary": "Check the group number, name, kind, species and premises before receiving a submission. Open the client to see other groups at its sites.",
+  "tasks": [
+    {
+      "title": "Check a group for receipt",
+      "steps": [
+        "Compare the [[Number]], [[Group name]], [[Species]] and [[Premises]] with the submission.",
+        "On the accession choose the same premises and group. Enter the counts given for that submission."
+      ]
+    },
+    {
+      "title": "Correct a group",
+      "steps": [
+        "Select [[Edit group]].",
+        "Change the details, give a [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Check a change",
+      "steps": [
+        "Find the entry in [[History]].",
+        "Compare its earlier and new values and check the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read groups. Client services staff, Technologists, Laboratory supervisors and Administrators can create and edit them.",
+    "Changes to the group apply to future receipts. Earlier accessions keep the group and premises details recorded when they were received.",
+    "An inactive group can still be opened. It is unavailable on new receipts."
+  ],
+  "sections": [
+    {
+      "title": "Group",
+      "items": [
+        {
+          "label": "Number",
+          "description": "A permanent number beginning with GR-."
+        },
+        {
+          "label": "Group name",
+          "description": "The client’s name or identifier for this group."
+        },
+        {
+          "label": "Group kind",
+          "description": "Herd, flock, pen, tank, lot or other."
+        },
+        {
+          "label": "Species",
+          "description": "The one species recorded for this group. A retired species prevents new receipts."
+        },
+        {
+          "label": "Production class",
+          "description": "The description supplied by the client, if given."
+        },
+        {
+          "label": "Client organization",
+          "description": "Opens the client record. The group always belongs to this organization."
+        },
+        {
+          "label": "Premises",
+          "description": "The current site, with its code or record number to distinguish same-named sites. Its premises number and location identifier appear when recorded. Invented demonstration values are marked."
+        }
+      ]
+    },
+    {
+      "title": "Status and changes",
+      "items": [
+        {
+          "label": "Inactive",
+          "description": "The group is kept for earlier work and cannot be chosen on new accessions."
+        },
+        {
+          "label": "Unavailable at receipt",
+          "description": "The group is active but its organization, species or premises is inactive."
+        },
+        {
+          "label": "Edit group",
+          "description": "Change the details, deactivate the group or make it active again. Only staff who keep groups see this action."
+        },
+        {
+          "label": "History",
+          "description": "Creation and changes with the account and time. Changes show the reason and the earlier and new values."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/group_views.py",
+    "animals/group_forms.py",
+    "animals/groups.py",
+    "animals/group_selectors.py",
+    "animals/group_lookups.py",
+    "animals/models.py",
+    "animals/permissions.py",
+    "animals/templates/animals/group_detail.html",
+    "accessions/group_subjects.py"
+  ]
+}

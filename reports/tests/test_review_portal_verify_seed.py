@@ -43,4 +43,14 @@ def test_on_the_seed_at_the_laboratory_by_status_is_no_final_version_and_the_num
         )
         for name in DEMO_ACCOUNTS
     }
-    assert numbers == SEEDED, numbers  # what the portal journeys could pin (9ca4437)
+    # One new final group report and its accession, outside the farm’s preliminary work.
+    assert (
+        ReportVersion.objects.filter(
+            accession__client_reference="GR-DEMO-17", kind=Kind.FINAL
+        ).count()
+        == 1
+    )
+    (new, work, preliminary), total = numbers["demo_client_farm"]
+    assert ((new, work, preliminary), total) == ((2, 1, 1), 2)
+    numbers["demo_client_farm"] = ((new - 1, work, preliminary), total - 1)
+    assert numbers == SEEDED, numbers  # the original farm and hospital examples remain

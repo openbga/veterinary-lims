@@ -24,7 +24,7 @@
     }
   ],
   "good_to_know": [
-    "The parent, identifier, animal and accession stay fixed throughout the specimen's history.",
+    "The parent, identifier, animal or group and accession stay fixed throughout the specimen's history.",
     "A preparation with an open test order keeps its specimen type. Changing the kind leaves the catalog material unchanged.",
     "A corrected date must be on or before the day that any immediate child was made."
   ],
@@ -38,7 +38,7 @@
         },
         {
           "label": "Specimen type",
-          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the animal's species when offering tests. If the chosen type is renamed before saving, check its current name and save again. A specimen can keep its existing type after the laboratory retires it. An open test order prevents a type change."
+          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the recorded species when offering tests. If the chosen type is renamed before saving, check its current name and save again. A specimen can keep its existing type after the laboratory retires it. An open test order prevents a type change."
         },
         {
           "label": "Date made",
@@ -51,7 +51,7 @@
       "items": [
         {
           "label": "Parent specimen",
-          "description": "The identifiers above the form show the derived specimen and its immediate parent, with the animal for this lineage."
+          "description": "The identifiers above the form show the derived specimen and its immediate parent, with the animal or group they share."
         },
         {
           "label": "Reason for correction",

@@ -5,7 +5,7 @@
   ],
   "title": "Correct accession details",
   "purpose": "Correct the details entered when an accession was received, with a reason that stays in its history.",
-  "summary": "Fix details entered wrongly on a received accession. The number, the submitting organization and the animals never change, and every correction keeps the earlier value and your reason.",
+  "summary": "Fix details entered wrongly on a received accession. The number, the submitting organization and the subjects never change, and every correction keeps the earlier value and your reason.",
   "tasks": [
     {
       "title": "Correct a detail",
@@ -36,7 +36,7 @@
     }
   ],
   "good_to_know": [
-    "The number, the submitting organization and the animals never change here. To change those, cancel the accession and receive it again.",
+    "The number, the submitting organization and the subjects never change here. A group also keeps its collection premises.",
     "A corrected collection date works each animal's age again from what was copied on receipt; species, breed and sex stay. It is refused while reviewed results were judged on it.",
     "The history says that the licence number or the owner's name changed, never the values.",
     "The owner organization can change only while every animal stays one of the submitter's or the owner's, and the collection premises stays a site of the submitter or the owner.",
@@ -46,7 +46,7 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Submitter, Owner and billing, Receipt, Clinical history and Change record. A line above it gives the accession number and the submitting organization, with the note that the number, the submitting organization and the animals never change. Surrounding spaces are removed from the text fields. A form refused for a reason keeps what you typed."
+        "The form is grouped as Submitter, Owner and billing, Receipt, Clinical history, Group at collection when a group is present, and Change record. A line above it gives the accession number and the submitting organization, with the note that the number, the submitting organization and the subjects never change. Surrounding spaces are removed from the text fields. A form refused for a reason keeps what you typed."
       ],
       "items": [
         {
@@ -79,7 +79,7 @@
         },
         {
           "label": "Collection premises",
-          "description": "Optional. An active site of kind Farm, ranch or premises of the submitting organization or of the owner organization stored now. A new owner's premises are not offered until the owner is saved: choose the owner, save, then correct the premises. The premises already chosen stays offered, even if the site was deactivated or changed kind since; an inactive one reads with , inactive. A newly chosen premises must be an active premises site of the submitter or the stored owner; any other is refused with Choose an active site of kind Farm, ranch or premises of the submitting or the owner organization. Changing the owner so that the premises chosen is no longer a site of the submitter or the owner is refused with The collection premises is a site of the owner organization. Choose another collection premises, or keep the owner. If you choose another premises and its name, PIN or LID changed after the page was drawn, saving is refused with This premises changed after the page was drawn: it now reads followed by the site as it reads now, and Check it against the submission and save again; what you typed is kept. A page that did not say which premises it showed is refused with This page did not say which premises it showed. Reload the page and choose the collection premises again. The premises the accession already names is not checked against the page this way: kept as it is, it stays whatever changed on the site since, and the accession's page shows the site as it reads now. No collection premises named when blank. If a session limit signs you out, the restored form leaves Collection premises unchosen because the site may have changed. Select the site you want to keep or select No collection premises named to clear it. The stored premises stays until you choose and save. The history lists a change from the earlier site to the new one, each with its site name, organization name and account code as recorded at the time (the organization record ID when the account has no code), with a dash for none. Reports are meant to print the premises, but no report does yet."
+          "description": "A group keeps its original premises. On an animal-only accession this is optional. Choose an active site of kind Farm, ranch or premises of the submitting organization or of the owner organization stored now. A new owner's premises are not offered until the owner is saved: choose the owner, save, then correct the premises. The premises already chosen stays offered, even if the site was deactivated or changed kind since; an inactive one reads with , inactive. A newly chosen premises must be an active premises site of the submitter or the stored owner; any other is refused with Choose an active site of kind Farm, ranch or premises of the submitting or the owner organization. Changing the owner so that the premises chosen is no longer a site of the submitter or the owner is refused with The collection premises is a site of the owner organization. Choose another collection premises, or keep the owner. If you choose another premises and its name, PIN or LID changed after the page was drawn, saving is refused with This premises changed after the page was drawn: it now reads followed by the site as it reads now, and Check it against the submission and save again; what you typed is kept. A page that did not say which premises it showed is refused with This page did not say which premises it showed. Reload the page and choose the collection premises again. The premises the accession already names is not checked against the page this way: kept as it is, it stays whatever changed on the site since, and the accession's page shows the site as it reads now. No collection premises named when blank. If a session limit signs you out, the restored form leaves Collection premises unchosen because the site may have changed. Select the site you want to keep or select No collection premises named to clear it. The stored premises stays until you choose and save. The history lists a change from the earlier site to the new one, each with its site name, organization name and account code as recorded at the time (the organization record ID when the account has no code), with a dash for none. For a group, the report keeps the details recorded at receipt. For other submissions it prints the site as it reads at release."
         },
         {
           "label": "Collection date",
@@ -106,6 +106,14 @@
           "description": "Required. Kept with the change in the accession's history. Do not repeat a person's name or contact details here; it is kept in the record's history."
         },
         {
+          "label": "Group at collection",
+          "description": "On a group submission, check the group’s number and name above the form. Its identity, species and collection premises stay as recorded at receipt."
+        },
+        {
+          "label": "Number in group, Number affected, Number dead",
+          "description": "Enter whole numbers up to 19 digits. A known group size must be positive. Each other count may be zero and cannot exceed a known group size. Clear a field to record that its count is unknown. The history keeps the earlier counts and your reason. Earlier report copies keep their printed values."
+        },
+        {
           "label": "Save corrections",
           "description": "Saves the changed details and records an audit event with the earlier and new values and your reason. Refused with Change at least one detail before saving. when nothing changed. Cancel returns to the accession."
         }
@@ -130,6 +138,8 @@
     "clients/models.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/correct_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accessions/group_forms.py",
+    "accessions/group_subjects.py"
   ]
 }

@@ -54,12 +54,13 @@ from .display import (
     KIND_TITLES,
     NUMBERS_DEMO,
     VALUE_DEMO,
-    animal_name,
     made_from,
     moment,
     panel_of,
     received_deviation,
     replaces_text,
+    specimen_subject,
+    subjects_by_place,
     tests_in,
 )
 from .models import MAX_PDF_BYTES, Kind
@@ -291,36 +292,65 @@ def _story(content, release, styles, width):
             )
         )
 
-    story.append(Paragraph("Animals", styles["h2"]))
-    animals = {animal["place"]: animal for animal in content["animals"]}
-    story.append(
-        _table(
-            [("#", "Animal", "Name", "Species", "Breed", "Sex", "Age at collection")]
-            + [
-                (
-                    str(animal["place"]),
-                    animal["number"],
-                    animal["name"],
-                    animal["species"],
-                    animal["breed"] or "Not given",
-                    animal["sex"],
-                    animal["age"] or "Not known",
-                )
-                for animal in content["animals"]
-            ],
-            [w * width for w in (0.05, 0.14, 0.16, 0.16, 0.19, 0.14, 0.16)],
-            styles,
+    subjects = subjects_by_place(content)
+    if content["animals"]:
+        story.append(Paragraph("Animals", styles["h2"]))
+        story.append(
+            _table(
+                [("#", "Animal", "Name", "Species", "Breed", "Sex", "Age at collection")]
+                + [
+                    (
+                        str(animal["place"]),
+                        animal["number"],
+                        animal["name"],
+                        animal["species"],
+                        animal["breed"] or "Not given",
+                        animal["sex"],
+                        animal["age"] or "Not known",
+                    )
+                    for animal in content["animals"]
+                ],
+                [w * width for w in (0.05, 0.14, 0.16, 0.16, 0.19, 0.14, 0.16)],
+                styles,
+            )
         )
-    )
+
+    for group in content.get("groups", []):
+        story.append(Paragraph("Group at collection", styles["h2"]))
+        story.append(
+            _facts(
+                [
+                    ("Group number", group["number"]),
+                    ("Name", group["name"]),
+                    ("Kind", group["kind"]),
+                    ("Species", group["species"]),
+                    ("Production class", group["production_class"] or "Not given"),
+                    ("Number in group", group["total"] or "Unknown"),
+                    ("Number affected", group["affected"] or "Unknown"),
+                    ("Number dead", group["dead"] or "Unknown"),
+                ],
+                styles,
+                width,
+            )
+        )
 
     story.append(Paragraph("Specimens", styles["h2"]))
     story.append(
         _table(
-            [("Specimen", "Animal", "Type", "Collected", "Received", "Decision on receipt")]
+            [
+                (
+                    "Specimen",
+                    "Animal or group" if content.get("groups") else "Animal",
+                    "Type",
+                    "Collected",
+                    "Received",
+                    "Decision on receipt",
+                )
+            ]
             + [
                 (
                     specimen["code"],
-                    animal_name(animals.get(specimen["animal"])),
+                    specimen_subject(subjects, specimen),
                     specimen["type"],
                     specimen["collected_on"],
                     moment(specimen["received_at"]),
@@ -361,7 +391,7 @@ def _story(content, release, styles, width):
     for specimen in content["specimens"]:
         if not specimen["tests"]:
             continue
-        animal = animal_name(animals.get(specimen["animal"]))
+        animal = specimen_subject(subjects, specimen)
         heading = f"Specimen {specimen['code']} · {specimen['type']} · {animal}"
         if specimen.get("derived"):
             heading = f"{heading} · {specimen['derived']} of {specimen['parent']}"

@@ -34,13 +34,17 @@ button).
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Animal and specimen" heading_id="subject-heading" class="h-100" %}
+  {% panel title=subject.is_group|yesno:"Group and specimen,Animal and specimen" heading_id="subject-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.animal.label }}</a>{% else %}—{% endif %}{% endfact %}
-      {% fact label="Species" value=subject.species.common_name %}
+      {% if subject.is_group %}
+      {% include "accessions/_group_facts.html" with group=subject only %}
+      {% else %}
+      {% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.label }}</a>{% else %}—{% endif %}{% endfact %}
+      {% fact label="Species" value=subject.species_name %}
       {% fact label="Sex" value=subject.get_sex_display %}
       {% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
       {% fact label="Age at collection" %}{% firstof age_text "Not known" %}{% endfact %}
+      {% endif %}
       {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
       {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
       {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}{% endfact %}
@@ -49,7 +53,7 @@ button).
   {% endfill %}
 
 {% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
-  <p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
+  <p class="vr-muted small">Each number is judged when it is saved against the reference interval for {% if subject.is_group %}the group's species on the collection day, without an individual sex, breed or age{% else %}the animal's species, sex, breed and age on the collection day{% endif %}, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
   {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="results-heading">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Entered</th></tr></thead>
