@@ -201,6 +201,13 @@ def _story(content, release, styles, width):
     if contact:
         story.append(Paragraph(markup(contact), styles["body"]))
     story.append(Spacer(0, 8))
+    if amendment := content.get("amendment"):
+        story.append(Paragraph(markup(f"Amendment to report {amendment['base']}"), styles["title"]))
+        story.append(Paragraph(markup(f"Reason: {amendment['reason']}"), styles["body"]))
+        story.append(Paragraph("What changed", styles["h2"]))
+        for item in amendment["changes"]:
+            story.append(Paragraph(markup(item), styles["body"]))
+        story.append(Spacer(0, 8))
     story.append(
         Paragraph(markup(f"{KIND_TITLES[release['kind']]} {release['code']}"), styles["title"])
     )
@@ -415,6 +422,8 @@ def _test(test, styles, width):
     if test["state"] != "reviewed":
         state = Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])
         return [KeepTogether([*title, state])]
+    if laboratory := test.get("performing_laboratory"):
+        title.append(Paragraph(markup(f"Performed by {laboratory}"), styles["body"]))
     rows = [("Line", "Result", "Unit", "Reference interval", "Flag")]
     notes = []
     for line in test["lines"]:

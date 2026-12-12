@@ -104,6 +104,7 @@ STAFF_NAV = (
             "accessions:order-cancel",
             "labels:accession",
             "reports:release",
+            "reports:amend",
             "reports:version",
         ),
     ),
@@ -133,6 +134,19 @@ STAFF_NAV = (
         ("results:review",),
     ),
     NavItem(
+        "send-outs",
+        "Send-outs",
+        "referrals:list",
+        "inbox",
+        (
+            "referrals:detail",
+            "referrals:refer",
+            "referrals:ship",
+            "referrals:receive",
+            "referrals:withdraw",
+        ),
+    ),
+    NavItem(
         "external-identifiers",
         "Find by identifier",
         "external_ids:find",
@@ -158,6 +172,20 @@ STAFF_NAV = (
             "turnaround:holiday-edit",
             "turnaround:target-edit",
         ),
+    ),
+    NavItem(
+        "charges",
+        "Charges",
+        "billing:charges",
+        "list-check",
+        ("billing:accession", "billing:add", "billing:resolve"),
+    ),
+    NavItem(
+        "price-lists",
+        "Price lists",
+        "billing:prices",
+        "tag",
+        ("billing:price", "billing:publish"),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
@@ -274,6 +302,13 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "referral-laboratories",
+        "Referral laboratories",
+        "referrals:laboratory-list",
+        "building",
+        ("referrals:laboratory-create", "referrals:laboratory-detail", "referrals:laboratory-edit"),
+    ),
+    NavItem(
         "external-systems",
         "External systems",
         "external_ids:system-list",
@@ -328,6 +363,7 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
@@ -346,15 +382,18 @@ STAFF_SECTIONS = (
             "worklists",
             "result-entry",
             "result-review",
+            "send-outs",
             "external-identifiers",
             "scan",
             "turnaround",
+            "charges",
         ),
     ),
     (
         "reference",
         "Reference data",
         (
+            "price-lists",
             "species",
             "sections",
             "specimen-types",
@@ -365,6 +404,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "rejection-reasons",
+            "referral-laboratories",
             "external-systems",
         ),
     ),
@@ -392,6 +432,8 @@ STAFF_MENU_ROLES = {
     "turnaround": ROLES,
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
+    "charges": ("billing",),
+    "price-lists": ("billing",),
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,
@@ -403,6 +445,8 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "send-outs": ROLES,
+    "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it

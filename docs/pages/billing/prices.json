@@ -1,0 +1,93 @@
+{
+  "id": "billing-prices",
+  "routes": [
+    "billing:prices"
+  ],
+  "title": "Price lists",
+  "purpose": "Find the laboratory’s published prices and schedule a new list.",
+  "summary": "Check which prices apply to new orders or publish another complete list. Only Billing staff and administrators can see prices.",
+  "tasks": [
+    {
+      "title": "Check the prices in use",
+      "steps": [
+        "Find the row marked [[In effect]].",
+        "Select its number under [[Price list]] to see every item."
+      ]
+    },
+    {
+      "title": "Publish a revision",
+      "steps": [
+        "Choose [[New price list]].",
+        "Check the date and every amount, then enter a reason for the change.",
+        "Select [[Publish price list]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A new list starts with the last publication, which may have a future date.",
+    "A new list does not change earlier charges or fill in their missing prices.",
+    "With no list in effect, new orders go to [[Missing price]] in [[Charges]]."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "New price list",
+          "description": "Start with the most recently published list, even if another list is in effect today. A publication creates a complete revision. It cannot be edited or removed."
+        },
+        {
+          "label": "Search",
+          "description": "Enter part of the list number, currency or reason and choose Apply. Clear all removes filters. The highest list number appears first by default."
+        },
+        {
+          "label": "Price list",
+          "description": "Select the publication number to see its frozen contents. If this page is empty, publish the first list."
+        },
+        {
+          "label": "Status",
+          "description": "In effect marks the list with the latest effective date on or before today. The higher list number wins if dates match. Scheduled lists have a future effective date. Superseded lists remain available for checking earlier prices."
+        },
+        {
+          "label": "Effective date",
+          "description": "The first local laboratory day this complete list may apply. Publication affects only new orders, even if the date is in the past."
+        },
+        {
+          "label": "Currency",
+          "description": "The laboratory’s three-letter code. The first published list fixes it for all future prices, charges and credits."
+        },
+        {
+          "label": "Prices",
+          "description": "Number of entries, including explicit zero prices and named fees. Blank amounts do not count."
+        },
+        {
+          "label": "Published / Published by",
+          "description": "Local publication time and the staff member who published this revision."
+        },
+        {
+          "label": "Table controls",
+          "description": "Select a sortable heading to change direction. Use Columns to choose which optional columns appear and in what order. Rows per page offers 25, 50 or 100. The page controls move through matching rows. Your account keeps the layout, sort and page size. On a phone use Filter and sort. Invalid filters show no rows. Clear the filters to see the full list."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/prices.html",
+    "billing/templates/billing/_price_status.html"
+  ]
+}

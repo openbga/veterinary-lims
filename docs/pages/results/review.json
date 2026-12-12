@@ -28,6 +28,13 @@
       "steps": [
         "Select [[Cancel]]. Nothing is saved."
       ]
+    },
+    {
+      "title": "Review an amended result",
+      "steps": [
+        "Check [[Selected results on this order]] for the earlier report, reason and line codes. Read the result history and any corrected animal details.",
+        "Review the whole order. If you entered or changed a result, including a new assessment after correcting details, leave the review to someone else."
+      ]
     }
   ],
   "good_to_know": [
@@ -42,12 +49,16 @@
       "title": "Page content",
       "items": [
         {
+          "label": "Selected results on this order",
+          "description": "An earlier acceptance stays in the history. The current correction needs its own decision. If you return the order, only selected lines can be corrected."
+        },
+        {
           "label": "Returned before",
           "description": "Shown when the latest earlier review returned the order: who, when and the reason."
         },
         {
           "label": "Animal and specimen",
-          "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
+          "description": "The animal details and collection date on this accession, including any corrections, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
           "label": "Results to review",
@@ -60,6 +71,10 @@
         {
           "label": "History of the results",
           "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
       ]
     },
@@ -127,6 +142,11 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

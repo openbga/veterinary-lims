@@ -67,11 +67,11 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete and opens report amendments. Holds are planned |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
-| Billing | Planned: keeps price lists, charges and invoices |
+| Billing | Publishes price lists, checks charges, assigns missing prices and records manual charges and credits. Invoices are planned. |
 | Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
 
 ## Capabilities
@@ -158,7 +158,9 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
-| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
+| Price list | Effective date, currency, test and panel prices, automatic and named fees | Built. Each publication is a complete revision. No prices are supplied at setup. |
+| Charge | Accession, original payer, item, source price, amount, orders and covering final report | Built. Payer corrections, assigned prices, reversals and readiness keep the original line and their own history. |
+| Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built. The database keeps every released version unchanged, numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
@@ -210,9 +212,8 @@ The demonstration's intervals are invented and marked as demonstration values wh
 
 ## Life cycle of an accession
 
-Built for Received, In progress, Preliminary, Final and Cancelled, with the one rule that sets them
-from the orders and the released report versions; Amended is built by
-[Amended reports](roadmap.md#amended-reports).
+The status follows the orders and released versions. While an amendment is open, the last
+released version remains current.
 
 | Status | Meaning |
 | --- | --- |
@@ -220,7 +221,7 @@ from the orders and the released report versions; Amended is built by
 | In progress | At least one test has results |
 | Preliminary | A report version is released and no final one covers the accession: the latest is preliminary, or a test was ordered after the final version and no version reports it yet |
 | Final | The latest version is final (every order reviewed or cancelled, every specimen decided) and no test has been ordered since, or only ones cancelled since |
-| Amended | An amended version replaces an earlier one |
+| Amended | The current version is an amendment and all work is reported. An amendment with pending work stays Preliminary |
 | Cancelled | Cancelled with a reason before any version was released |
 
 ### Receipt and acceptance
@@ -240,9 +241,21 @@ no tests. Corrections after receipt need a reason and keep the first values.
 ### Ordering
 
 Tests are ordered on accepted specimens from the catalog, as routine or STAT, recording who asked.
-Panels order several tests at once. An order is cancelled with a reason before it has results. Tests
-added after receipt record who asked and how, and who checked that enough specimen is left. Each
+Panels order several tests at once. An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders.
+
+For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
+person placing the order confirms that enough specimen remains for all the tests requested.
+These details stay on each order, including cancelled orders. Only staff can read them. Portal
+accounts cannot submit requests here.
+
+### Referral to another laboratory
+
+A referral stays on the original order. Staff record the performing laboratory, shipping date,
+tracking number and the other laboratory's accession number. Each received report is staff-only
+evidence. Each result revision and review keeps its exact source. The released report names
+the performing laboratory as recorded for that review, even after a rename or retirement.
+Referral fees and electronic exchange are outside this workflow.
 
 ### Results by kind
 
@@ -275,27 +288,53 @@ some orders are not reviewed, and lists them as pending. It is final when every 
 cancelled and every specimen decided, and it names the preliminary versions it replaces. A version
 is a frozen copy of what it reports, a PDF made from that copy and the PDF's checksum, and it never
 changes. The PDF identifies the laboratory, carries the report number on every page and marks the
-end of the report. Tests added after a final version reopen the accession; the next final version
-names the one it replaces.
+end of the report. Tests added after a final version reopen the accession. For an add-on after
+a final or complete amended report, the next release must be final and name the version it
+replaces. Cancelling all the new orders restores the previous status. Staff release any open
+amendment before placing an add-on and report or cancel new add-ons before opening an amendment.
 
 ### Amendments
 
-A supervisor opens an amendment of a released accession with a reason. The results it names are
-reopened; each correction keeps the original value. Corrected orders are reviewed again by someone
-who did not correct them. The next version is released as an amended report, headed as an amendment
-to the report it replaces, with the reason. The replaced version stays readable by staff and in the
-portal, marked as replaced.
+A supervisor can open one amendment on the latest preliminary or final version. The reason
+appears on the report. The supervisor names the result lines to correct or changes the report
+details of the accession and its animals. A correction on an accession leaves the shared animal
+record unchanged. The submitting organization and site stay fixed.
+
+Each reopened order needs a correction and another independent review. If a detail changes the
+basis for judging a result, that result needs a new revision and review even when its value is
+unchanged. Other results and the order comment stay locked. Earlier values, completions and
+reviews remain attributable. A change to report details alone can proceed straight to release
+when it leaves every judgement unchanged.
+
+The new version identifies the report it amends, the reason and what changed. The portal keeps
+showing the released details until the new version is released. Staff and clients can still read
+each replaced version and download its original PDF.
 
 ## Notifications
 
-Email goes through a durable outbox, retried by the scheduled jobs, and carries no record content.
-The demonstration keeps email off. Today the outbox sends security notices to account holders.
+The outbox records security notices for account holders and report notices for clients.
+Scheduled jobs retry failed deliveries. The demonstration and submissions with demonstration
+specimens keep report emails off.
 
-**Planned.** When a report version is released, a notice goes to the submitting organization's portal
-accounts that may see it and to its contacts responsible for results, naming the laboratory, the
-accession number and the client's reference, with a link to the portal. It carries no result, animal
-name or owner name ([Report-ready email notices](roadmap.md#report-ready-email-notices)). Reports are
-not attached to email ([open decision](roadmap.md#open-decisions) 5).
+Each release records one notice per address for the submitting organization's active portal
+accounts that can read the accession and its active **Results and reports** contacts with email.
+A contact serves the whole organization or lists the active site the submission came from.
+Portal accounts can turn off report emails in **Preferences**. That choice leaves contact and
+security notices unchanged. Before each attempt, the laboratory checks that the original account
+or contact still qualifies at the same address.
+
+The email gives the laboratory name, accession number, the client's reference if supplied and
+a link to the portal. For an amendment it says the report was amended and omits the reason.
+It includes no results, animal names, owner names or report attachment
+([open decision](roadmap.md#open-decisions) 5).
+
+## Prices and charges
+
+Only Billing staff and administrators see amounts. One published currency applies throughout
+the laboratory. A zero price is explicit. A missing price waits for a decision and leaves
+clinical work open. Referral and add-on orders use ordinary pricing. A final report, including
+an amended final, makes each priced line ready once. Later work waits for its own final.
+[Invoices](roadmap.md#invoices) and accounting export are planned.
 
 ## Record keeping, audit and history
 
@@ -372,10 +411,10 @@ Each requirement below is built by exactly one roadmap item.
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
 | 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
 | 12 | Released reports in the client portal, scoped to the organization | Reports in the client portal ([built](roadmap.md#built)) |
-| 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
-| 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
+| 13 | Report-ready email notices without results | Report-ready email notices ([built](roadmap.md#built)) |
+| 14 | Amended reports that cite the version replaced and the reason | Amended reports ([built](roadmap.md#built)) |
 | 15 | Panels | Panels ([built](roadmap.md#built)) |
-| 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
+| 16 | Add-on tests after receipt | Add-on tests after receipt ([built](roadmap.md#built)) |
 | 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |
 | 19 | Titre results | [Titre results](roadmap.md#titre-results) |
@@ -393,8 +432,8 @@ Each requirement below is built by exactly one roadmap item.
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Herds, flocks, pens and tanks as subjects](roadmap.md#herds-flocks-pens-and-tanks-as-subjects) |
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
-| 34 | Referral to another laboratory | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
-| 35 | Price lists and charge lines | [Price lists and charges on accessions](roadmap.md#price-lists-and-charges-on-accessions) |
+| 34 | Referral to another laboratory | Referral to another laboratory ([built](roadmap.md#built)) |
+| 35 | Price lists and charge lines | Price lists and charges on accessions ([built](roadmap.md#built)) |
 | 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) |
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |

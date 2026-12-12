@@ -6,11 +6,13 @@ import pytest
 from django.apps import apps
 from django.db import ProgrammingError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.test.utils import CaptureQueriesContext
 
 from accessions import orders
 from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
+from accessions.tests.migration_helpers import current_subject_columns
 from accessions.tests.order_fixtures import place
 from core.models import AuditEvent
 from reports.selectors import reported_status
@@ -19,14 +21,26 @@ from results.tests.conftest import enter
 
 @pytest.fixture
 def predecessor_schema():
-    """The 5b08fdb app leaves, with the current Python app registry still installed."""
+    """The 5b08fdb app leaves, with the report reader still registered."""
     for target in (
         ("reports", None),
+        ("jobs", "0001_initial"),
+        ("catalog", "0008_panel_rules"),
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("accessions", "0032_order_panel_rules"),
     ):
         MigrationExecutor(connection).migrate([target])
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "amended_name" not in {c.name for c in columns}
+    # Today's fixtures and service reads use the later subject columns. This check exercises
+    # them without report tables. The archived seed checks use the exact predecessor schema.
+    with (
+        current_subject_columns(),
+        modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+    ):
+        yield
 
 
 @pytest.mark.django_db(transaction=True)

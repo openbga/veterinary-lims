@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One order with its complete referral history. Context: row, order, list_url, actions,
+document, today, history (referrals.history), reviewed and refusal.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Send-outs" section_url=list_url current=order.test_code %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "referrals/_status.html" with row=row order=order only %}</li>
+  <li>Accession <span class="vr-id">{{ order.accession.number }}</span></li>
+  <li>Revision {{ row.number }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+{% if "ship" in actions and not row.shipped_on %}<a class="btn btn-primary" href="{% url 'referrals:ship' order.pk %}">Record shipment</a>
+{% elif "receive" in actions and not row.received_on %}<a class="btn btn-primary" href="{% url 'referrals:receive' order.pk %}">Record report</a>
+{% elif row.received_on and not row.withdrawn %}<a class="btn btn-outline-secondary" href="{% url 'results:order' order.pk %}">Order results</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if row.withdrawn %}{% notice tone="warning" label="Report withdrawn" %}Record a replacement before entering results.{% endnotice %}{% endif %}
+{% if refusal %}{% notice tone="neutral" label="Amendment" %}{{ refusal }}{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Referral" heading_id="referral-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Original order" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_code }} on {{ order.specimen.display_code }}</a>{% endfact %}
+      {% fact label="Referral laboratory" %}<a href="{% url 'referrals:laboratory-detail' row.laboratory_id %}">{{ row.laboratory_name }}</a>{% endfact %}
+      {% fact label="Referral recorded" %}<time datetime="{{ row.referred_at|date:'c' }}">{{ row.referred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% fact label="Shipping date" %}{{ row.shipped_on|date:"Y-m-d"|default:"—" }}{% endfact %}
+      {% fact label="Tracking number" class="vr-id" value=row.tracking_number %}
+      {% fact label="Report due" %}{% include "referrals/_due.html" with row=row today=today only %}{% endfact %}
+    </dl>
+    {% if "refer" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:refer' order.pk %}">Correct referral</a>{% endif %}
+    {% if "ship" in actions and row.shipped_on %}<a class="btn btn-outline-secondary" href="{% url 'referrals:ship' order.pk %}">Correct shipment</a>{% endif %}
+  {% endpanel %}
+  {% endfill %}
+  {% if row.received_on %}
+  {% panel title="Returned report" heading_id="report-heading" %}
+    <dl class="vr-facts">
+      {% fact label="Date report received" %}{{ row.received_on|date:"Y-m-d" }}{% endfact %}
+      {% fact label="Referral laboratory’s accession number" class="vr-id" value=row.outside_accession %}
+      {% if document %}{% fact label="Staff only" %}<a href="{% url 'attachments:download' document.pk %}">Download returned report</a>{% endfact %}{% endif %}
+    </dl>
+    {% if reviewed %}<p class="vr-muted mb-0">The review keeps this report. To correct released results, reopen the whole order in an amendment.</p>{% endif %}
+    {% if "receive" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:receive' order.pk %}">Replace report</a>{% endif %}
+    {% if "withdraw" in actions %}<a class="btn btn-outline-danger" href="{% url 'referrals:withdraw' order.pk %}">Withdraw report</a>{% endif %}
+  {% endpanel %}
+  {% endif %}
+  {% history_panel events=history empty_title="No referral history" empty_body="The referral, shipment, reports and changes appear here." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra="referrals/_event.html" %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=order.specimen.display_code %}{% endblock %}

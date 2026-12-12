@@ -1,0 +1,113 @@
+{
+  "id": "billing-accession",
+  "routes": [
+    "billing:accession"
+  ],
+  "title": "Charges for an accession",
+  "purpose": "Check a single accession’s total, order links and billing history.",
+  "summary": "Only Billing staff and administrators can check charges for the accession, assign missing prices and record a fee, charge or credit.",
+  "tasks": [
+    {
+      "title": "Check what the client is charged",
+      "steps": [
+        "Verify [[Bill to]] and [[Priced total]].",
+        "Under [[Charge lines]], check each item and its [[Status]].",
+        "Open the [[Price list]] or [[Final report]] for the source."
+      ]
+    },
+    {
+      "title": "Record a charge or credit",
+      "steps": [
+        "Select [[Add charge or credit]].",
+        "Choose the entry type, complete the fields and give a reason."
+      ]
+    },
+    {
+      "title": "Price an order",
+      "steps": [
+        "Look for [[Missing price]].",
+        "If the currency is unset, select [[Publish a price list]]. Otherwise select [[Assign price]] on the line."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A panel’s charge stays in place until its last member is cancelled.",
+    "The priced total leaves out reversals and unpriced items. A credit reduces the total.",
+    "Ask Client services to correct the payer on the accession. The history keeps earlier assignments."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Accession / Bill to",
+          "description": "Open the clinical accession or the current paying organization. A correction moves active lines to the new organization without changing amounts."
+        },
+        {
+          "label": "Priced total / Missing prices",
+          "description": "The total includes all active priced lines, including signed credits and lines awaiting a final report. The count flags active lines with no amount. Prices have up to two decimal places."
+        },
+        {
+          "label": "Currency needed / Publish a price list",
+          "description": "Before the first publication you can review missing lines. Publish the laboratory’s first list before assigning prices or adding entries."
+        },
+        {
+          "label": "Add charge or credit",
+          "description": "Open the form for a named fee, manual charge or credit. A cancelled accession has no active lines and takes no new ones."
+        },
+        {
+          "label": "Charge lines / Item",
+          "description": "Every entry, including reversed lines, with its number and description. Older orders from before installation have no automatic charge. If there are no lines, new placements and manual entries appear here."
+        },
+        {
+          "label": "Type",
+          "description": "Test and Panel are priced on placement. Accession fee and STAT surcharge are optional automatic fees. Named fee, Manual charge and Credit are recorded individually with a reason."
+        },
+        {
+          "label": "Orders",
+          "description": "Open the linked test or each member of the ordered panel. For automatic fees the link opens the first eligible order. A cancelled single reverses its charge. The last cancelled panel member reverses the panel. Each fee reverses when its last eligible order is cancelled."
+        },
+        {
+          "label": "Price list",
+          "description": "Open the publication in effect at placement or when a named fee was added. A dash means there was no list or this was a manual amount. Assigned later identifies a missing amount since supplied."
+        },
+        {
+          "label": "Amount / Assign price",
+          "description": "A dash marks an absent amount. Assign price is available for active unpriced lines after a currency has been set. Enter zero when no charge applies."
+        },
+        {
+          "label": "Status",
+          "description": "Missing price needs a decision. Waiting for final means a priced line still needs a final report. Ready to invoice means the covering final is released. Reversed lines stay visible and are excluded from totals."
+        },
+        {
+          "label": "Final report",
+          "description": "Open the covering final version. A later amendment or order preserves earlier readiness. An amended final can make more lines ready."
+        },
+        {
+          "label": "History",
+          "description": "Recorded amounts, payer assignments, reversals, report references, staff and local times appear oldest first, with reasons for changes."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/accession.html",
+    "billing/templates/billing/_amount.html",
+    "billing/templates/billing/_charge_status.html"
+  ]
+}

@@ -14,8 +14,12 @@ PANELS = {
     "accessions.accession": (
         ("results.panels.accession_panel", "results/_accession_panel.html"),
         ("reports.panels.accession_panel", "reports/_accession_panel.html"),
+        ("billing.panels.accession_panel", "billing/_accession_panel.html"),
     ),
-    "accessions.order": (("results.panels.order_panel", "results/_order_panel.html"),),
+    "accessions.order": (
+        ("referrals.panels.order_panel", "referrals/_order_panel.html"),
+        ("results.panels.order_panel", "results/_order_panel.html"),
+    ),
     # The client portal's home (record: the signed-in portal account).
     "portal.home": (("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),),
 }

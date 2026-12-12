@@ -13,6 +13,7 @@ import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen
@@ -42,6 +43,7 @@ from catalog.panels import create_panel, update_panel
 from catalog.services import update_section
 from core.models import AuditEvent
 
+from .migration_helpers import current_subject_columns
 from .order_fixtures import NOT_ORDERERS, ORDERERS, cancel, messages, place, shown
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
@@ -1092,14 +1094,18 @@ KEPT = "Accession records or their history exist"
 @pytest.mark.django_db(transaction=True)
 def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, specimen, screen):
     # The app's own guard, as for 0030: a way down never leaves the app part-applied.
-    order_from(cs, specimen, screen)
+    # Exercise the accession guard with orders kept from before charging began.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        order_from(cs, specimen, screen)
     before = applied()
-    # Ruled (26): the release reports item's 0050 follows them, and its guard refuses first.
-    assert before[-4:] == [  # Ruled (26): the supervisor dashboard item
+    # A refused reverse stops at the last migration, keeping the whole app intact.
+    assert before[-6:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
+        "0052_amended_reports",
+        "0053_add_on_tests",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1114,8 +1120,9 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
 
 @pytest.mark.django_db(transaction=True)
 def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, specimen, screen):
-    for order in order_from(cs, specimen, screen):
-        cancel(cs, order)
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        for order in order_from(cs, specimen, screen):
+            cancel(cs, order)
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
     assert "panel_revision_id" in columns()
@@ -1125,8 +1132,9 @@ def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, 
 def test_the_guard_of_0031_refuses_too_when_0032_is_already_down(restore, request):
     migrate(BEFORE_RULES)  # an empty accessions app: 0032 goes, the column stays
     assert "panel_revision_id" in columns() and not rule_present()
-    cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
-    order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
+    with current_subject_columns(), modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
+        order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
     before = applied()
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
@@ -1142,11 +1150,13 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-4:] == [  # Ruled (26): the supervisor dashboard item
+    assert applied()[-6:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
+        "0052_amended_reports",
+        "0053_add_on_tests",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.

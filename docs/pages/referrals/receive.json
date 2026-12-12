@@ -1,0 +1,108 @@
+{
+  "id": "referrals-receive",
+  "routes": [
+    "referrals:receive"
+  ],
+  "title": "Record report or replace report",
+  "purpose": "Keep the returned report and outside accession number as the source of the original order’s results.",
+  "summary": "Choose one returned report, enter its accession number and confirm it belongs to the order. A replacement keeps the earlier report and requires a fresh check of the saved results.",
+  "tasks": [
+    {
+      "title": "Record a returned report",
+      "steps": [
+        "Check the order and shipment. Enter [[Date report received]] and [[Referral laboratory’s accession number]].",
+        "Choose one file under [[Returned report]]. Check that the report belongs to the order and select the confirmation box.",
+        "Select [[Record report]]. Entry can now continue on the original order."
+      ]
+    },
+    {
+      "title": "Correct or replace a report",
+      "steps": [
+        "Check the laboratory and shipping details. Correct the affected fields and choose the file again, even when only the details changed.",
+        "Confirm the match, enter a [[Reason for correction]] and select [[Replace report]].",
+        "Check every saved line against the new report and save it with a reason before completing the order again."
+      ]
+    },
+    {
+      "title": "Recover a refused upload",
+      "steps": [
+        "Read the message under [[Returned report]]. Correct the problem and select the file again before saving."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only staff can read the returned report. Released copies show the performing laboratory’s name.",
+    "The date received must be on or after the shipping date and no later than today.",
+    "A replacement reopens completed results for another check. Earlier files and their history are kept.",
+    "Reviewed sources are locked. Correct a released source through an amendment that covers every result of this order."
+  ],
+  "sections": [
+    {
+      "title": "Report",
+      "items": [
+        {
+          "label": "Date report received",
+          "description": "Required. Use a date from the recorded shipping date to today in the laboratory’s time zone."
+        },
+        {
+          "label": "Referral laboratory’s accession number",
+          "description": "The number the other laboratory assigned, up to 120 characters. It stays with the referral and is searchable on Send-outs."
+        },
+        {
+          "label": "Returned report",
+          "description": "Choose exactly one file. The picker lists the allowed types and current size limits. Content and size are checked on save. A refused upload records no report. After a refusal, choose the file again and repeat the confirmation. Changing the selection clears the check."
+        },
+        {
+          "label": "I checked that this report belongs to this order.",
+          "description": "Required for each version. The record identifies the person who confirmed it and the time."
+        },
+        {
+          "label": "Record report",
+          "description": "Ends the outside wait and allows staff to enter the results on the original order. Receiving the file does not enter values or approve the results."
+        }
+      ]
+    },
+    {
+      "title": "Corrections",
+      "items": [
+        {
+          "label": "Referral laboratory",
+          "description": "On replacement, keep the recorded laboratory or choose an active one. To correct the performing name after a rename, select the current laboratory entry."
+        },
+        {
+          "label": "Shipping date and Tracking number",
+          "description": "On replacement, confirm or correct the date and number. The date cannot precede accession receipt. The tracking number is required and can contain up to 120 characters."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required for a replacement, up to 2000 characters."
+        },
+        {
+          "label": "Replace report",
+          "description": "Records a new version. An identical active report with unchanged details is refused. Earlier files stay in the history. Staff must check every previously saved line against the replacement and give a reason, even when the value is unchanged."
+        }
+      ]
+    },
+    {
+      "title": "Access and limits",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators can use this action. A cancelled order or accession cannot be changed. If the order or source has changed, reopen the referral and check it before trying again. Cancel leaves the record as it was.",
+        "A shipment must already be recorded. A reviewed order is locked. To change a released source, a supervisor first opens all lines of the order in an amendment. Completion and independent review are required again. The earlier report version remains available."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/form.html",
+    "attachments/forms.py",
+    "attachments/inspection.py",
+    "attachments/limits.py",
+    "referrals/evidence.py",
+    "results/services.py"
+  ]
+}

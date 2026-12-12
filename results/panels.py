@@ -36,7 +36,10 @@ def accession_panel(accession, roles):
                 "order": order,
                 "url": reverse("results:order", kwargs={"pk": order.pk}),
                 "enter_url": reverse("results:enter", kwargs={"pk": order.pk})
-                if enters and order.status != OrderStatus.REVIEWED and order.specimen.is_testable
+                if enters
+                and not order.waiting_for_source
+                and order.status != OrderStatus.REVIEWED
+                and order.specimen.is_testable
                 else "",
                 **_summary(lines),
             }

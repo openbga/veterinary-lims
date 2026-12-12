@@ -12,6 +12,7 @@ import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.loader import MigrationLoader
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.models import Accession
@@ -146,7 +147,7 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0051_specimen_decided_at_index"  # the supervisor item's leaf
+    assert applied()[-1] == leaf() == "0053_add_on_tests"
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
@@ -205,7 +206,9 @@ def test_reversing_is_refused_while_anything_is_kept(
     elif kept == "reason":
         RejectionReason.objects.create(code="LEAKED", label="Leaked")
     elif kept == "order":
-        place(cs, add(decision="accepted"), chem)
+        # The order alone must reach the accession guard, with no dependent charges.
+        with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+            place(cs, add(decision="accepted"), chem)
     else:
         AuditEvent.objects.create(
             actor=sup,

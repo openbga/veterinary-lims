@@ -20,6 +20,8 @@ FIGURES = {
     "Deviations without client consultation": (
         "/accessions/specimens/?decision=deviation&consulted=no&cancelled=no"
     ),
+    "Referred, not shipped": "/referrals/?state=unshipped",
+    "Referrals without results": "/referrals/?state=overdue",
     "Accessions received today": None,  # its address carries today's date
 }
 

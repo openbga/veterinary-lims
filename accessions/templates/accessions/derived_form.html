@@ -1,7 +1,7 @@
 {% extends "core/record_form.html" %}
 {% load ui %}
 {% block content %}
-<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id vr-id-wrap">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id vr-id-wrap">{{ parent.display_code }}</span> · {{ record.subject.animal.label }}.</p>
+<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id vr-id-wrap">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id vr-id-wrap">{{ parent.display_code }}</span> · {{ record.subject.animal_label }}.</p>
 {% if changed_specimens %}
 {% panel title="Current specimen details" class="mb-3" %}
   {% for current in changed_specimens %}

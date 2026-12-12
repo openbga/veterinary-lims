@@ -76,5 +76,7 @@ def test_each_report_example_stands_or_falls_alone_and_is_counted(monkeypatch, f
         assert not Accession.objects.filter(client_reference="DF-0912").exists()
         assert ReportVersion.objects.exists()  # the recheck example stands
     else:
-        assert ReportVersion.objects.filter(accession__client_reference="DF-0912").count() == 1
+        versions = ReportVersion.objects.filter(accession__client_reference="DF-0912")
+        assert versions.filter(amendment__isnull=True).count() == 1
+        assert versions.filter(amendment__isnull=False).count() == 1
         assert farm.new == 1 and farm.preliminary == 1

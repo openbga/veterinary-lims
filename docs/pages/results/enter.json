@@ -33,6 +33,14 @@
       "steps": [
         "Select [[Write a comment]] or [[Change the comment]] above the form: the comment is saved on its own page, never with the results."
       ]
+    },
+    {
+      "title": "Correct a result selected for amendment",
+      "steps": [
+        "Check the report number and reason under [[Selected results on this order]]. Match the listed codes to the results you need to correct.",
+        "Change only selected lines. Give a reason for changing saved results and save. The other lines and the order comment stay locked.",
+        "Check all selected results, mark the order complete and leave it for independent review."
+      ]
     }
   ],
   "good_to_know": [
@@ -46,6 +54,10 @@
     {
       "title": "Fields",
       "items": [
+        {
+          "label": "Selected results on this order",
+          "description": "For an open amendment, the earlier report number, reason and line codes identify which results may be corrected. A real correction is required on the order before completion. Reverting to all the original values does not count."
+        },
         {
           "label": "Qualifier",
           "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed. One space may follow it; a tab, a line break or a second space is refused."
@@ -76,11 +88,15 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "Opens the comment's own page."
+          "description": "Opens the comment's own page. Unavailable on an order reopened for amendment."
         },
         {
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Check the outside accession number and use Download returned report to read the source. Each saved line keeps the report revision used. If the report changes, check and save all earlier lines with a reason, even when the values stay the same."
         }
       ]
     },
@@ -125,6 +141,10 @@
     "results/services.py",
     "results/values.py",
     "results/intervals.py",
-    "results/templates/results/entry_form.html"
+    "results/templates/results/entry_form.html",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

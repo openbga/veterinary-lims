@@ -8,11 +8,11 @@ accession): accession (one the account may see, with listed_subjects), versions 
 accession_versions, current first), current (the current version, or None).
 {% endcomment %}
 {% block breadcrumbs %}{% url 'portal_reports:accessions' as list_url %}{% breadcrumbs section="Reports" section_url=list_url current=accession.number %}{% endblock %}
-{% block page_meta %}{% page_meta %}<li>{% include "accessions/_status.html" with plain=True %}</li>{% if accession.client_reference %}<li>Your reference {{ accession.client_reference }}</li>{% endif %}{% endpage_meta %}{% endblock %}
+{% block page_meta %}{% page_meta %}<li>{% include "accessions/_status.html" with plain=True %}</li>{% if accession.public_reference %}<li>Your reference {{ accession.public_reference }}</li>{% endif %}{% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}Open report <span class="vr-id">{{ current.code }}</span></a>{% endif %}{% endblock %}
 {% block content %}
 {% panel title="Reports" heading_id="portal-versions-heading" count=versions|length table=True class="mb-3" %}
-  <p class="vr-muted small">The laboratory releases a preliminary report while some tests are not finished, and the final report once all are. A later version replaces the earlier ones, which stay here as they were released.</p>
+  <p class="vr-muted small">The laboratory releases a preliminary report while some tests are not finished, and the final report once all are. An amended report explains what changed and why. Earlier versions stay here as they were released.</p>
   {% if accession.status == "cancelled" %}{% firstof "No report released" as empty_title %}{% firstof "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% firstof "No report released yet" as empty_title %}{% firstof "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
   {% list_results items=versions empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Report versions">
@@ -21,9 +21,11 @@ accession_versions, current first), current (the current version, or None).
         {% for version in versions %}
         <tr>
           <th scope="row"><span class="vr-id">{{ version.code }}</span></th>
-          <td>{{ version.get_kind_display }}</td>
+          <td>{{ version.kind_label }}</td>
           <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_shown }}</time></td>
-          <td>{% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %} <span class="vr-muted small">by <span class="vr-id">{{ version.replaced_by }}</span></span>{% endif %}</td>
+          <td><div>
+            {% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %}<div class="vr-muted small">by <span class="vr-id vr-nowrap">{{ version.replaced_by }}</span></div>{% endif %}
+          </div></td>
           <td><a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' version.pk %}">{% icon name="file-earmark-text" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a></td>
         </tr>
         {% endfor %}
@@ -34,11 +36,11 @@ accession_versions, current first), current (the current version, or None).
 {% panel title="Submission" heading_id="portal-submission-heading" class="mb-3" %}
   <dl class="vr-facts mb-0">
     {% fact label="Accession number" %}<span class="vr-id">{{ accession.number }}</span>{% endfact %}
-    {% fact label="Your reference" value=accession.client_reference %}
+    {% fact label="Your reference" value=accession.public_reference %}
     {% fact label="Submitting site" value=accession.submitter_site.name %}
-    {% fact label="Collected" %}<time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>{% endfact %}
-    {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Animals" wide=True %}{% for subject in accession.listed_subjects %}{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
+    {% fact label="Collected" %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
+    {% fact label="Received" %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}
+    {% fact label="Animals" wide=True %}{% for subject in accession.listed_subjects %}{{ subject.public_name|default:subject.animal.number }} <span class="vr-muted">{{ subject.public_species }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
   </dl>
 {% endpanel %}
 {% endblock %}

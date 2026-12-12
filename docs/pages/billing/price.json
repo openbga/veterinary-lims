@@ -1,0 +1,88 @@
+{
+  "id": "billing-price",
+  "routes": [
+    "billing:price"
+  ],
+  "title": "Price list",
+  "purpose": "Check a published revision and its history.",
+  "summary": "Check the effective date, prices and fees as published. Only Billing staff and administrators can open this list.",
+  "tasks": [
+    {
+      "title": "Check an item",
+      "steps": [
+        "Check [[Status]] and [[Effective date]].",
+        "Find the item under [[Prices]] and check its amount in the displayed currency."
+      ]
+    },
+    {
+      "title": "Revise the prices",
+      "steps": [
+        "Select [[New price list]].",
+        "Check which publication the form starts with before you edit."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Each publication is permanent. Give a reason when publishing a revision.",
+    "A missing test or panel has no automatic price. A zero amount means the laboratory set a price of zero.",
+    "A named fee needs a separate decision on the accession."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Price list",
+          "description": "The number identifies this complete publication. Use Price lists to return to your filtered list."
+        },
+        {
+          "label": "Status",
+          "description": "In effect marks the list with the latest effective date on or before today. The higher list number wins if dates match. Scheduled lists have a future effective date. Superseded lists remain available for checking earlier prices."
+        },
+        {
+          "label": "Effective date",
+          "description": "The first local laboratory day this complete list may apply. Publication affects only new orders, even if the date is in the past."
+        },
+        {
+          "label": "Currency",
+          "description": "The laboratory’s three-letter code. The first published list fixes it for all future prices, charges and credits."
+        },
+        {
+          "label": "New price list",
+          "description": "Start with the most recently published list, even if another list is in effect today. A publication creates a complete revision. It cannot be edited or removed."
+        },
+        {
+          "label": "Prices / Item / Type",
+          "description": "The count and each included entry. Tests and panels use their catalog code and name at publication. Accession fee and STAT surcharge apply automatically when eligible. Billing adds named fees individually."
+        },
+        {
+          "label": "Amount",
+          "description": "One price per test or panel, or one fee, in the listed currency. If the list is empty, new test and panel orders wait for a price decision."
+        },
+        {
+          "label": "History",
+          "description": "Who published this list, the local time and any reason given."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/price.html",
+    "billing/templates/billing/_price_status.html"
+  ]
+}

@@ -1,0 +1,7 @@
+{% load ui %}
+{% comment %}Current referral stage. Context: row with withdrawal flag and its order.{% endcomment %}
+{% if order.is_cancelled or order.accession.is_cancelled %}{% status label="Cancelled" tone="neutral" plain=True %}
+{% elif row.withdrawn %}{% status label="Report withdrawn" tone="danger" plain=True %}
+{% elif row.received_on %}{% status label="Report received" tone="success" plain=True %}
+{% elif row.shipped_on %}{% status label="Waiting for a report" tone="neutral" plain=True %}
+{% else %}{% status label="Not shipped" tone="warning" plain=True %}{% endif %}

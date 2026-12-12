@@ -15,6 +15,15 @@
       ]
     },
     {
+      "title": "Record an add-on after receipt",
+      "steps": [
+        "Choose the panel. Under [[Asked for by]], select [[Add-on after receipt]].",
+        "Enter the person's name in [[Requested by]], choose the [[Request channel]] and give the actual local time in [[Requested at]].",
+        "Check that enough specimen remains for every test in this request. Tick the confirmation yourself.",
+        "Select [[Order panel]]. Open any new order to see the request and your check."
+      ]
+    },
+    {
       "title": "Order a panel with a test outside the catalog's rule",
       "steps": [
         "Choose the panel. A test marked as outside the catalog's rule is ordered only with a reason.",
@@ -37,7 +46,7 @@
   "good_to_know": [
     "Client services staff, Technologists, Supervisors and Administrators can order a panel. Other staff roles can read orders but not place them.",
     "A panel orders all its tests or none. One test that is ordered already, retired or reports nothing refuses the whole panel.",
-    "Each order keeps the test as the catalog describes it now and the panel revision it came from. Later changes to the panel do not change it.",
+    "After a final report, an add-on reopens the accession. The next release must be a final report replacing the last one. Finish an open amendment before placing an add-on.",
     "After the panel is ordered, each test is its own order. Cancel one on its page, with a reason, and the others stay ordered.",
     "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor."
   ],
@@ -46,7 +55,7 @@
       "title": "Page and who can use it",
       "paragraphs": [
         "A line above the form gives the specimen's identifier, its type, the animal and its species as copied when the accession was received, the accession number and when it was received. It says that ordering a panel orders each of its tests at once, and that each order keeps the test as the catalog describes it now and the panel it came from.",
-        "The form is grouped as Panel and Order. The page opens from Order a panel in the Orders panel of the specimen's page. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order a panel. Cancel returns to the specimen's page.",
+        "The form is grouped as Panel, Order and For add-ons only. The page opens from Order a panel in the Orders panel of the specimen's page. The breadcrumb runs Accessions, the accession number, the specimen identifier, then Order a panel. Cancel returns to the specimen's page.",
         "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
       ]
     },
@@ -76,7 +85,31 @@
         },
         {
           "label": "Asked for by",
-          "description": "Required choice: The submitter, on the submission form (chosen at first) or The laboratory. It applies to every test ordered in this save."
+          "description": "Choose The submitter, on the submission form (the default), The laboratory or Add-on after receipt. This applies to every test ordered together. An open amendment disables Add-on after receipt until the amendment is released."
+        }
+      ]
+    },
+    {
+      "title": "For add-ons only",
+      "paragraphs": [
+        "Complete all four fields for a new request made after receipt. Leave them blank for other orders. Staff can read the request on each order, even after cancellation. These details stay off the report."
+      ],
+      "items": [
+        {
+          "label": "Requested by",
+          "description": "Give the name of the person who asked for the add-on, up to 160 characters."
+        },
+        {
+          "label": "Request channel",
+          "description": "Choose Telephone, Email or Portal message according to how the request arrived. This records an existing message and sends nothing."
+        },
+        {
+          "label": "Requested at",
+          "description": "Enter the date and time in the laboratory’s time zone, including seconds if needed. The request must be after receipt and no later than now. A skipped clock time is refused. For a repeated hour, the most recent occurrence that has passed is used."
+        },
+        {
+          "label": "I checked that enough specimen remains for all requested tests.",
+          "description": "Confirm only after checking the whole request. Saving records your signed-in account and the time on each order. After any refused save, review the current tests and confirm again."
         }
       ]
     },
@@ -85,7 +118,7 @@
       "items": [
         {
           "label": "Order panel",
-          "description": "Orders every test of the panel's revision in force, each against the test's current revision, and returns to the accession's page with the message Ordered, the panel's name and code, the specimen's identifier and the test codes. Each order keeps the panel's code and the revision it came from, and is in its history with who and when. The accession stays Received: its status becomes In progress only once an order has results."
+          "description": "Orders every test of the panel's revision in force, each against the test's current revision, and returns to the accession's page with the message Ordered, the panel's name and code, the specimen's identifier and the test codes. Each order keeps the panel's code and the revision it came from, and is in its history with who and when. Before the first report, the accession stays Received until an order has results. After a final report, including an amended final, an add-on changes the status to Preliminary. The next release must be a final report replacing the previous one. The panel has one charge for all members. An unpriced panel goes to Billing without delaying the orders. The first eligible order can carry an accession fee or STAT surcharge."
         },
         {
           "label": "Cancel",
@@ -121,7 +154,7 @@
         },
         {
           "label": "Typing kept at a sign-out",
-          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
+          "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. Check the remaining specimen and tick the confirmation again when you return."
         }
       ]
     }
@@ -135,6 +168,10 @@
     "accessions/order_permissions.py",
     "catalog/selectors.py",
     "accessions/templates/accessions/order_panel_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "accessions/add_ons.py",
+    "reports/add_ons.py",
+    "accessions/tests/test_add_ons.py",
+    "billing/charges.py"
   ]
 }

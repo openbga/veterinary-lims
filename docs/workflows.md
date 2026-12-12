@@ -26,13 +26,13 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges and records prices, manual charges and credits. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
 defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
-6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+others entered ([journey 5](#5-review-results)) and release reports
+([journey 6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -375,8 +375,9 @@ supervisors and Administrators cancel an order; every staff role reads orders an
    on the specimen and not cancelled is not offered again.
 3. To order another active test, choose it under **Other tests, outside the catalog's rule** and
    write the reason; the order keeps the reason for a supervisor to read.
-4. Choose **Routine** or **STAT** (the accession's priority to begin with) and who asked: the
-   submitter on the submission form, or the laboratory. Choose **Order tests**.
+4. Choose **Routine** or **STAT** and check **Asked for by**. For a new request after receipt,
+   [record an add-on](#record-an-add-on-after-receipt). Otherwise choose the submitter or the
+   laboratory and select **Order tests**.
 5. Each order keeps the test's revision as the catalog described it then; its page lists the result
    lines that revision prints, in order.
 6. To cancel an order before its results are entered, open it and choose **Cancel order** with a
@@ -392,6 +393,47 @@ section's worklist lists the orders of its tests still to be worked, STAT first 
 received, with the accession, animal, specimen, test, priority and the days since the accession was
 received, counted in the laboratory's time zone. It reads as a table on a desktop and as cards on a
 phone.
+
+### Record an add-on after receipt
+
+1. Open the accepted specimen. Choose **Order tests** or **Order a panel** and select what the
+   practice requested. Under **Asked for by**, choose **Add-on after receipt**.
+2. In **Requested by**, name the person who asked. Set **Request channel** to **Telephone**,
+   **Email** or **Portal message** and enter **Requested at** in laboratory time. The request
+   must be after receipt and cannot be in the future.
+3. Confirm you checked that enough specimen remains for all the selected tests. Choose
+   **Order tests** or **Order panel**. Each order records your account and the time of the
+   check. If other orders changed, review the request and check again.
+4. Open a test in **Orders** to read its **Add-on request**. The request stays on the staff
+   record even if you cancel the order. It does not appear on the report.
+
+Release any open amendment before recording an add-on. Report or cancel new add-ons before
+opening an amendment. An add-on after a final report, including an amended final report, returns
+the accession to **Preliminary**. The previous version remains available. The next release must
+be **Final** and names the report it replaces. If you cancel every new order, the accession
+returns to its previous status without releasing a new version.
+
+## Refer an order to another laboratory
+
+1. A supervisor opens **Referral laboratories** and adds a code and name. A deadline is
+   optional. Set the number of calendar days after shipment, or leave it blank. Changing this
+   number changes the deadline on outstanding referrals. Retiring the laboratory prevents
+   new referrals and keeps existing ones available.
+2. Before results have been entered, Client services or a supervisor opens the order,
+   chooses **Refer order** and selects an active laboratory. The order appears in
+   **Send-outs**. Use **Record shipment** to enter its shipping date and tracking number.
+3. On return, choose **Record report**. Enter the date received and the referral
+   laboratory's accession number. Choose one file and confirm it belongs to this order.
+   This ends the wait on the dashboard. Only staff can open that file.
+4. Staff [enter results](#enter-results) on the original order. The reviewer can open the
+   same report. The released copy names the performing laboratory beside the test.
+
+A correction needs a reason. **Replace report** keeps earlier versions. **Withdraw report**
+lets a supervisor remove the current file from use until a replacement is recorded.
+After replacement, check and save every previously entered line against the new report,
+even when its value is unchanged. A reviewed order is locked. To replace the source of
+released results, a supervisor opens an amendment covering all the order's lines.
+Staff complete the order and a separate reviewer checks it again. Earlier releases stay intact.
 
 ## Identifiers from other systems
 
@@ -465,6 +507,12 @@ and correct the specimen with what was agreed. **Received today** counts the day
 with the STAT part. The **Specimens** list under **Accessioning** gives every staff role the same
 filters: decision, cancelled or not, received and decided dates, client consulted and the reason
 for rejecting.
+
+**Referred, not shipped** opens orders that still lack a shipping date, oldest referral
+first by default. **Referrals without results** appears once a referral laboratory has a deadline.
+It opens shipped orders without a current report when the laboratory date has passed
+the shipping date plus that number of calendar days. The longest wait starts at midnight
+after the earliest due date. Both lists exclude cancelled work and respect your saved sort.
 
 Technologists start from their dashboard's section rows: the section with STAT orders first,
 then the one whose oldest order has waited longest. The count opens that section's worklist;
@@ -547,17 +595,54 @@ of its tests is reviewed.
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
 reported by a next version, which replaces the final one. The accession's status follows: it reads
-**Preliminary** once a version is released and **Final** once the final one is, and **Preliminary**
-again from a test ordered after the final version until a version reports it. An accession with a
+**Preliminary** while work is pending, **Final** once complete or **Amended** for a complete
+amendment. A later test makes the accession **Preliminary** again until it is reported or cancelled. An accession with a
 released version is no longer cancelled. The **Accessions** list's filter **Report:
-Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+Reviewed, not yet released** finds accessions whose latest accepting review has yet to be
+reported. It includes orders reviewed again for an amendment.
+
+Each release records [report emails](#report-emails) for the submitting organization.
+The report stays released even if delivery fails.
+
+## Price lists and charges
+
+Only Billing staff and administrators can use these pages. Ordering and releasing reports
+still require the usual roles and capabilities.
+
+1. In **Price lists**, choose **New price list**. Check the local effective date. Enter the
+   laboratory’s three-letter currency code carefully. Publishing the first list fixes it.
+2. Enter amounts with up to two decimal places. Use zero for no charge. Leave a test or panel
+   blank to flag new orders for pricing. A blank accession fee or STAT surcharge omits it.
+   Enter each named fee on its own line, for example `Example courier = 4.50`.
+3. Choose **Publish price list**. Each publication replaces the whole list for new orders on
+   its effective date until another takes effect. The latest publication wins for the same
+   date. New forms start with the last publication, which may have a future date. Check all
+   amounts and give a reason for a revision. Earlier orders keep their original prices.
+4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
+   on the line. Supply the amount and reason. An unpriced order can proceed through release.
+   An older order placed before this feature was installed has no automatic line.
+5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
+   **Add charge or credit**. Give a reason. A named fee takes its current price. For other
+   lines enter a description and amount. Enter credits as positive amounts to subtract.
+   To change the organization, ask Client services to correct **Bill to** on the accession.
+   The history keeps earlier assignments and the prices stay fixed.
+
+A panel has one charge until its last member is cancelled. A single cancellation reverses
+that test’s charge. The first active order and first active STAT order determine the optional
+fees. Cancelling the last eligible order reverses the corresponding fee. Cancelling the
+accession reverses all active lines. Referrals and add-ons carry no separate surcharge.
+
+**Ready to invoice** means a final report covers the work, including an amended final.
+A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
+alone. A manual entry on a completed accession or a price supplied after its covering final
+becomes ready when recorded. Invoice issue is planned.
 
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
 at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
-and not opened by the account) and what is **at the laboratory** (neither cancelled nor final, with
-the part that is preliminary); each count opens the Reports list filtered to it. Below, it shows the
+and not opened by the account) and what is **at the laboratory** (excluding cancelled,
+final and completed amended submissions). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
@@ -569,8 +654,31 @@ see (all of them with access to the whole organization, or those sent from its s
 first, each with its number, your reference, the animals, the date received, its status and its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
-marked as replaced. Only released reports are shown, and results are read in the report. Each report
+marked as replaced. A report marked **Amended** explains the correction and names the version it
+replaces. Until release you still see the old reference, animal details and dates, even in search.
+Only released reports are shown, and results are read in the report. Each report
 opened is recorded by the laboratory. An account with no access in force sees no submission.
+
+## Report emails
+
+When a preliminary, final or amended report is ready, the laboratory can email you its name, the
+accession number, your reference if supplied and a link to the submission in the portal.
+Sign in to open the PDF. The message says when a report was amended. It contains no correction
+reason, results, animal names, owner names or PDF.
+
+1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
+2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
+3. Select **Save preferences**. You return to Home. Your portal access and security emails stay
+   the same.
+
+The laboratory also sends notices to active contacts with an email address and the **Results
+and reports** responsibility at the submitting organization. A contact with no sites listed
+receives notices for the whole organization. Otherwise the submission must come from an active
+site they serve. Ask the laboratory to change this contact if you still receive emails.
+
+An address shared by a contact and an account gets one notice per version. Before each attempt
+the laboratory checks that at least one original account or contact still qualifies at the same
+address. Changing your address does not forward an old notice.
 
 ## Announcements
 
@@ -602,12 +710,17 @@ after, never a password.
 
 Forms and pages use the deployment's time zone (`TIME_ZONE`). The laboratory profile records the
 zone selected at setup; an administrator can align the profile's copy with
-`setup_lab --sync-timezone`. Email notices identify the change and tell the recipient to sign in;
-they never carry record content. A notice is recorded with the change and sent after it commits;
-a failure leaves the change in place and the scheduled jobs retry it. With email off, notices are
-recorded as not sent.
+`setup_lab --sync-timezone`. The application records each email notice with the change and
+sends it after the change commits. A failure leaves the change in place and the scheduled jobs
+retry it. With email off, notices stay **Not sent**.
 
 ## The public demonstration
+
+As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
+and look for **Report ready** under **Email notices**. The demonstration records eight notices
+as **Not sent** for the practice's two releases and the farm's two preliminary versions. A
+separate example shows a failed account notice. As `demo_client_farm`, open `DF-0912` to read
+the latest amendment and download the original report.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -694,14 +807,19 @@ Built: see [Release a report](#release-a-report).
 
 #### 7. Amend a released report
 
-**Planned** ([Amended reports](roadmap.md#amended-reports)).
-
-1. As a supervisor, open the accession and choose **Amend**. Give the reason and choose the results,
-   or the accession and animal details, to correct.
-2. Correct each value with its reason. The original stays in the history.
-3. Someone who did not make the corrections reviews the orders again (journey 5).
-4. Release the next version (journey 6). It is headed as an amendment to the version it replaces,
-   with the reason. The replaced version stays readable and is marked as replaced.
+1. As a supervisor, open the accession and choose **Open amendment** in **Reports**. Confirm
+   the number of the current report. Enter a reason that the client can read.
+2. Select the result lines that need correction, change accession or animal details, or do both.
+   Animal changes apply to this accession only. Include every line whose judgement changes,
+   including on derived specimens. Choose **Open amendment** to fix the selection and reason.
+3. Follow each order link in **Reports**. An entrant uses **Enter results** to correct selected
+   values with a reason. The earlier values stay in **History**. If a change to the animal or
+   date already caused a new judgement, check it before continuing.
+4. Choose **Mark complete**. Someone who has never entered or changed values for that order
+   reviews it again (journey 5). If only report details changed, go straight to release.
+5. Choose **Release report**. Check the report number, reason and list of changes before
+   releasing the amendment. It stays preliminary if work remains. The earlier versions stay
+   readable and each names the version that replaced it.
 
 #### 8. Later staff journeys
 
@@ -713,7 +831,6 @@ Built: see [Release a report](#release-a-report).
 | Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 | Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
@@ -725,11 +842,7 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 
-**Planned** ([Report-ready email notices](roadmap.md#report-ready-email-notices)).
-
-When a version is released you get an email naming the laboratory, the accession number and your
-reference, with a link to the portal. It carries no results. Sign in to read the report (journey 9).
-Turn the notice off under **Preferences**.
+Built. See [Report emails](#report-emails).
 
 #### 11. Later client journeys
 

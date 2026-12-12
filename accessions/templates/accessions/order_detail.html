@@ -12,6 +12,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_order_status.html" with plain=True %}</li>
+  {% if order.is_add_on %}<li>Add-on after receipt</li>{% endif %}
   {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
   <li>Specimen <span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
@@ -49,13 +50,25 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
       {% fact label="Priority" %}{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}{% endfact %}
       {% fact label="Asked for by" value=order.get_requested_by_display %}
       {% fact label="Specimen" %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
-      {% fact label="Animal" %}<a href="{% url 'animal:detail' order.specimen.subject.animal.pk %}">{{ order.specimen.subject.animal.label }}</a> <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span>{% endfact %}
+      {% fact label="Animal" %}<a href="{% url 'animal:detail' order.specimen.subject.animal.pk %}">{{ order.specimen.subject.animal_label }}</a> <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span>{% endfact %}
       {% fact label="Accession" %}<a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Received" %}<time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ days_waiting }} day{{ days_waiting|pluralize }} ago)</span>{% endfact %}
       {% fact label="Ordered" %}<time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i" }}</time> by {{ order.ordered_by.get_full_name|default:order.ordered_by.username }}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
+
+{% if order.is_add_on %}
+{% panel title="Add-on request" heading_id="add-on-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Requested by" value=order.add_on.requester wide=True %}
+    {% fact label="Request channel" value=order.add_on.get_channel_display %}
+    {% fact label="Requested at" %}<time datetime="{{ order.add_on.requested_at|date:'c' }}">{{ order.add_on.requested_at|date:"Y-m-d H:i:s T" }}</time>{% endfact %}
+    {% fact label="Enough specimen confirmed by" wide=True %}{{ order.ordered_by.get_full_name|default:order.ordered_by.username }}{% endfact %}
+    {% fact label="Checked at" %}<time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i:s T" }}</time>{% endfact %}
+  </dl>
+{% endpanel %}
+{% endif %}
 
 {% panel title="Result lines" heading_id="components-heading" count=components|length table=True class="mb-3" %}
   <p class="vr-muted small">As the revision ordered lists them, in print order. Results are entered against these lines.</p>

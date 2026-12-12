@@ -1,0 +1,89 @@
+{
+  "id": "billing-add",
+  "routes": [
+    "billing:add"
+  ],
+  "title": "Add charge or credit",
+  "purpose": "Record a named fee, manual amount or credit for the accession.",
+  "summary": "Only Billing staff and administrators can add an entry. Check the accession, payer and currency before saving.",
+  "tasks": [
+    {
+      "title": "Add a listed fee",
+      "steps": [
+        "Choose Named fee under [[Type]].",
+        "Choose a [[Named fee]]. Leave [[Description]] and [[Amount]] blank.",
+        "Enter [[Reason]] and select [[Add charge or credit]]."
+      ]
+    },
+    {
+      "title": "Record a credit",
+      "steps": [
+        "Under [[Type]], choose Credit.",
+        "Enter [[Description]] and a positive [[Amount]].",
+        "Enter [[Reason]] and select [[Add charge or credit]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Credits subtract automatically. Enter a positive number.",
+    "A named fee uses the list in effect today. The option appears only when that list offers fees.",
+    "A new entry on a completed accession is ready when recorded. Entries during pending work wait for completion."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Accession / Bill to",
+          "description": "The accession, its current payer and the laboratory currency are read-only. Return to the accession if these are wrong."
+        },
+        {
+          "label": "Type",
+          "description": "Manual charge is the default. Credit subtracts. Named fee is available only if a current list offers one."
+        },
+        {
+          "label": "Named fee",
+          "description": "For a listed fee, select its name and amount. Leave Description and Amount empty. The history identifies the source publication."
+        },
+        {
+          "label": "Description",
+          "description": "Required for a manual charge or credit. Use up to 200 characters."
+        },
+        {
+          "label": "Amount",
+          "description": "Required for a manual charge or credit. Enter 0 to 9999999999.99 with up to two decimal places. A credit must be positive."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Use up to 2,000 characters to explain the decision without personal details. The history keeps your account, time and reason."
+        },
+        {
+          "label": "Add charge or credit",
+          "description": "Save one permanent entry and return to the charge lines. A final or amended final makes the entry ready. A cancelled accession, missing currency or changed record prevents the save."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the accession’s billing details without saving."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/form.html"
+  ]
+}

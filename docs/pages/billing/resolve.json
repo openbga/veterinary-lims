@@ -1,0 +1,75 @@
+{
+  "id": "billing-resolve",
+  "routes": [
+    "billing:resolve"
+  ],
+  "title": "Assign price",
+  "purpose": "Supply the missing amount for one test or panel.",
+  "summary": "Billing staff and administrators can supply the missing price for the original order. Check the item and payer first.",
+  "tasks": [
+    {
+      "title": "Record an amount",
+      "steps": [
+        "Check the line number and description against the order.",
+        "Enter [[Amount]] and [[Reason]], then select [[Assign price]]."
+      ]
+    },
+    {
+      "title": "Make no charge",
+      "steps": [
+        "Enter 0 in [[Amount]].",
+        "Explain the decision under [[Reason]] and select [[Assign price]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Changing the published list does not assign prices to existing lines.",
+    "A panel takes one price for all its original orders.",
+    "If a final report already covers the item, the line becomes ready when you assign the price."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Accession / Bill to / Line",
+          "description": "Read-only accession number, current payer, currency, line number and ordered item. A panel takes a single amount."
+        },
+        {
+          "label": "Amount",
+          "description": "Required. Enter 0 to 9999999999.99 in the laboratory currency with at most two decimal places. Zero means there is no charge."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Use up to 2,000 characters to explain the decision without personal details. The history keeps your account, time and reason."
+        },
+        {
+          "label": "Assign price",
+          "description": "Keeps the original missing price and appends this decision. An active line takes only one assignment. A cancelled or changed record, a price assigned meanwhile or an unset currency prevents saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the accession’s charges without assigning an amount."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/form.html"
+  ]
+}

@@ -139,6 +139,14 @@
         {
           "label": "Accessions received today",
           "description": "Received today. Status Received. Accessions received on the laboratory's current day that are not cancelled. The part STAT counts those with priority STAT. Opens the Accessions list with Received from and Received to both set to today and Cancelled set to Not cancelled."
+        },
+        {
+          "label": "Referred, not shipped",
+          "description": "Under Needs you now, orders with a referral and no shipping date. Select the count to open Send-outs with the oldest referral first by default. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Referrals without results",
+          "description": "Under At risk once at least one referral laboratory has a deadline. A shipment appears the day after its due date, counted in calendar days after shipment in the laboratory’s time zone. Longest overdue starts at midnight after the earliest due date. A returned report ends the wait. Withdrawal reopens it. Cancelled orders and accessions are excluded."
         }
       ]
     },
@@ -191,7 +199,7 @@
         },
         {
           "label": "Reviewed, not yet released",
-          "description": "Needs you now, on the same dashboards as Waiting for your review. Status Ready to release. Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those tests' reviews. Opens the Accessions list with Report set to Reviewed, not yet released; release each from its accession."
+          "description": "Needs you now, on the same dashboards as Waiting for your review. Counts active accessions with a reviewed test whose latest acceptance has not yet appeared in a released version. A fresh acceptance after an amendment counts. Oldest uses those reviews. Select the count to open the filtered Accessions list."
         }
       ]
     },
@@ -346,6 +354,9 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "reports/selectors.py",
+    "referrals/dashboard.py",
+    "referrals/selectors.py"
   ]
 }

@@ -55,6 +55,24 @@ STAFF = [
     "/accessions/specimens/{orderable}/orders/panel/",
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
+    "/referrals/",
+    "/billing/prices/",
+    "/billing/prices/new/",
+    "/billing/prices/{price_list}/",
+    "/billing/charges/",
+    "/billing/charges/{bill}/",
+    "/billing/charges/{bill}/new/",
+    "/billing/charges/{bill}/{line}/price/",
+    "/referrals/{received}/",
+    "/referrals/{unshipped}/",
+    "/referrals/{order}/refer/",
+    "/referrals/{unshipped}/ship/",
+    "/referrals/{received}/receive/",
+    "/referrals/{received}/withdraw/",
+    "/referrals/laboratories/",
+    "/referrals/laboratories/new/",
+    "/referrals/laboratories/{laboratory}/",
+    "/referrals/laboratories/{laboratory}/edit/",
     "/accessions/worklists/",
     "/accessions/worklists/{worklist_section}/",
     "/accessions/{ext_accession}/",
@@ -227,7 +245,16 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    from billing_examples import billing_examples
+    from referral_examples import referral_examples
+
+    price_list, bill, line = billing_examples()
+    laboratory, unshipped, received = referral_examples()
+    order = (
+        OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
+        .order_by("pk")
+        .first()
+    )
     derived = Specimen.objects.filter(parent__isnull=False).first()
     orderable = order.specimen_id
     worklist_section = Section.objects.get(code="CLINPATH").pk
@@ -289,6 +316,12 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 specimen=specimen,
                 rejection_reason=rejection_reason,
                 order=order.pk,
+                unshipped=unshipped,
+                received=received,
+                laboratory=laboratory,
+                price_list=price_list,
+                bill=bill,
+                line=line,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -353,6 +386,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/billing/charges/",
+    "/billing/prices/",
+    "/referrals/",
+    "/referrals/laboratories/",
     "/clients/",
     "/lab/announcements/",
     "/species/",
@@ -440,6 +477,9 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     """Owner requirement: on a phone the rows come first. The toolbar and the sort row collapse
     behind one "Filter and sort" button that opens a bottom sheet holding the whole toolbar and
     the sort links."""
+    from billing_examples import billing_examples
+
+    billing_examples()
     post_announcement()
     page.set_viewport_size(phone)
     signed_in = None

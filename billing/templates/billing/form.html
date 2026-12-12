@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if publication %}
+  {% notice label="Complete price list" tone="info" %}
+    {% if form.latest %}<p>Starts with the last publication, list {{ form.latest.number }} effective {{ form.latest.effective_on|date:"Y-m-d" }}. Check every price before publishing.</p>{% endif %}
+    <p>Leave a test or panel blank to flag it for pricing when ordered. Enter 0 for no charge. Leave an automatic fee blank to omit it.</p>
+  {% endnotice %}
+{% else %}
+  <p><span class="vr-id">{{ accession.number }}</span> · Bill to {{ accession.bill_to.name }} · {{ currency }}</p>
+  {% if line %}<p>Line {{ line.pk }} · {{ line.description }}</p>{% endif %}
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id %}{% if publication %}{% include "includes/grouped_fields.html" with form=form only %}{% endif %}{% endform_page %}
+{% endblock %}

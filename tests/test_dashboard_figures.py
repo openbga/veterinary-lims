@@ -26,6 +26,8 @@ CLIENT_SERVICES = {
     "clients.no_contact",
     "accessions.deviation_unconsulted",
     "accessions.received_today",
+    "referrals.unshipped",
+    "referrals.overdue",
 }
 
 
@@ -126,6 +128,7 @@ def test_the_client_services_dashboard_on_the_seed(client, seeded):
         "Specimens not decided yet",
         "Accessions with no specimen",
         "Active organizations without an active contact",
+        "Referred, not shipped",
     ]
     undecided = groups["now"]["figures"][0]
     assert (

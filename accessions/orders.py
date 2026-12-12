@@ -44,7 +44,9 @@ own audit event.
 A form carries a claim of what it showed whose meaning the save depends on: the specimen's
 revision (its type and animal decide which tests apply) and the revision number of each test it
 offered (what is ordered is that revision). The claim is required for every test ordered, and the
-change compares it under lock and saves nothing if it differs.
+change compares it under lock and saves nothing if it differs. For an explicit add-on, each
+service also takes an AddOn with the signed page's state digest. The person placing all the
+orders confirms sufficiency once for the entire request (accessions.add_ons).
 
 Arguments are typed at this boundary: a number is a whole number, a record its whole-number id or
 the record, text a string, a choice one of its values, and an iterable is read once. The reason
@@ -66,11 +68,13 @@ from core.constraints import save_unique
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
+from .add_ons import checked_request
 from .models import Accession, Priority, Status
 from .order_models import (
     CANCELLABLE_STATUSES,
     NARRATIVE_MAX,
     RESULTED_STATUSES,
+    AddOnRequest,
     OrderedTest,
     OrderStatus,
     RequestedBy,
@@ -293,7 +297,18 @@ def audited(order):
         if getattr(order, "panel_revision_id", None) is not None
         else {}
     )
+    # The requester's name stays only on the immutable, staff-only request.
+    request = {}
+    if order.is_add_on:
+        request["add_on"] = {
+            "channel": order.add_on.channel,
+            "requested_at": _instant(order.add_on.requested_at),
+            "sufficient": order.add_on.sufficient,
+            "checked_by": order.ordered_by_id,
+            "checked_at": _instant(order.ordered_at),
+        }
     return {
+        **request,
         **panel,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
@@ -326,6 +341,22 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 # accession's lock. A rule is used only while its app is installed, decided each time it would be
 # used (accessions.registry), as the judgement readers are.
 REPORTED_STATUS = Registry()
+AMENDMENT_ORDERS = Registry()
+
+# Effects on later apps run before commit under the same accession lock.
+BEFORE_PLACEMENT = Registry()
+ORDERS_PLACED = Registry()
+ORDER_CANCELLED = Registry()
+
+
+def amendment_orders(accession_id):
+    """Order IDs reopened on this accession, an empty set for a detail-only amendment,
+    or None if no amendment is in progress."""
+    for reader in AMENDMENT_ORDERS.values():
+        found = reader(accession_id)
+        if found is not None:
+            return found
+    return None
 
 
 def register_reported_status(rule, *, app):
@@ -355,7 +386,7 @@ def status_from_orders(statuses):
 
 # The statuses an accession has once a report version of it is released, and only then: the release
 # sets one in its own transaction (follow_orders with released=True).
-REPORTED = (Status.PRELIMINARY, Status.FINAL)
+REPORTED = (Status.PRELIMINARY, Status.FINAL, Status.AMENDED)
 
 
 def follow_orders(accession, *, actor, cause, released=False):
@@ -450,6 +481,7 @@ def _place(
     priority,
     requested_by,
     outside_reason,
+    add_on,
     panel_revision=None,
     already=ALREADY_ORDERED,
 ):
@@ -471,6 +503,10 @@ def _place(
         )
     if outside_reason and not outside:
         raise ValidationError({"outside_reason": ONLY_OUTSIDE})
+    for prepare in BEFORE_PLACEMENT.values():
+        prepare()
+    ordered_at = timezone.now()
+    request = checked_request(requested_by, add_on, specimen, ordered_at)
     orders = []
     for test in tests:
         is_outside = test.pk not in offered
@@ -485,14 +521,25 @@ def _place(
             outside_rule=is_outside,
             outside_reason=outside_reason if is_outside else "",
             ordered_by=current,
+            ordered_at=ordered_at,
         )
         save_unique(order)
+        if request:
+            AddOnRequest.objects.create(
+                order=order,
+                requester=request.requester,
+                channel=request.channel,
+                requested_at=request.requested_at,
+                sufficient=request.sufficient,
+            )
         record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
         orders.append(order)
     codes = ", ".join(order.test_code for order in orders)
     if panel_revision is not None:
         codes = f"panel {panel_revision.code} ({codes})"
     follow_orders(accession, actor=current, cause=f"Ordered {codes} on {specimen.code}")
+    for record in ORDERS_PLACED.values():
+        record(accession, orders)
     return orders
 
 
@@ -506,6 +553,7 @@ def order_tests(
     revisions_shown,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
+    add_on=None,
     outside_reason="",
 ):
     """Order a list, tuple or set of Tests or their ids on an accepted specimen of an open
@@ -549,6 +597,7 @@ def order_tests(
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
+            add_on=add_on,
         )
 
 
@@ -576,6 +625,7 @@ def order_panel(
     revisions_shown,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
+    add_on=None,
     outside_reason="",
 ):
     """Order every test of `panel` (a Panel or its id) on an accepted specimen of an open
@@ -640,6 +690,7 @@ def order_panel(
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
+            add_on=add_on,
             panel_revision=revision,
             already=PANEL_ALREADY_ORDERED,
         )
@@ -696,6 +747,8 @@ def cancel_order(*, actor, order_id, expected_revision, reason):
             actor=current,
             cause=f"Cancelled {order.test_code} on {order.specimen.code}",
         )
+        for record in ORDER_CANCELLED.values():
+            record(order)
         return order
 
 
@@ -758,8 +811,13 @@ def reviewed_facts(accession_id):
     readers = _readers()
     if not readers:
         return {}
+    from django.db.models import Q
+
+    protected = Q(status=OrderStatus.REVIEWED)
+    if opened := amendment_orders(accession_id):
+        protected |= Q(pk__in=opened)
     orders = (
-        OrderedTest.objects.filter(accession_id=accession_id, status=OrderStatus.REVIEWED)
+        OrderedTest.objects.filter(protected, accession_id=accession_id)
         .select_related("test_revision", "specimen__subject", "specimen__accession")
         .order_by("pk")
     )

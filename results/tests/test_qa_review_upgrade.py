@@ -4,6 +4,7 @@ no event exists) and the guarded reverses with rows. Synthetic data only."""
 
 import pytest
 from django.db import DatabaseError, connection
+from django.test import modify_settings
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.order_fixtures import place
@@ -27,7 +28,8 @@ def test_the_backfill_takes_each_order_s_own_event_and_invents_nothing(
     restore, add, tech, make_user, panel, value
 ):
     other = make_user("qa-tech2", "technologist")
-    orders = [place(tech, add(decision="accepted"), panel)[0] for _ in range(3)]
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        orders = [place(tech, add(decision="accepted"), panel)[0] for _ in range(3)]
     full = dict(FULL_PANEL, HW=value("NEG").pk)
     enter(tech, orders[0], full)
     enter(other, orders[1], full)
@@ -59,6 +61,7 @@ def test_the_backfill_takes_each_order_s_own_event_and_invents_nothing(
     assert OrderedTest.objects.get(pk=orders[2].pk).status == OrderStatus.COMPLETE
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_reverses_are_refused_with_a_completion_or_a_review_and_keep_everything(
     restore, order, complete_order_of, reviewer
 ):
@@ -68,6 +71,7 @@ def test_reverses_are_refused_with_a_completion_or_a_review_and_keep_everything(
     for target in (BEFORE_REVIEW, ("results", "0003_review_and_completion")):
         with pytest.raises(DatabaseError, match="manage.py migrate"):
             migrate([target])
+    migrate()  # Restore empty dependent apps reversed before the refusal.
     review(reviewer, done)
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_REVIEW])
