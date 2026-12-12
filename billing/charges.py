@@ -7,7 +7,7 @@ before any write. Only financial history records carry amounts or manual text.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, Q, Subquery
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
@@ -21,6 +21,7 @@ from .models import (
     AssignedPrice,
     Charge,
     ChargeOrder,
+    InvoiceLine,
     Item,
     PayerChange,
     Price,
@@ -37,7 +38,9 @@ NO_CURRENCY = "Publish a price list to set the laboratory currency first."
 
 
 def _active(accession):
-    return Charge.objects.filter(accession=accession, reversal__isnull=True)
+    return Charge.objects.filter(
+        ~Exists(InvoiceLine.issue_of_charge()), accession=accession, reversal__isnull=True
+    )
 
 
 def _audit(action, row, **details):
@@ -230,12 +233,14 @@ def _state(actor, accession, at, charge_id):
     currency = PriceList.objects.order_by("number").values_list("currency", flat=True).first()
     lines = list(
         Charge.objects.filter(accession=accession)
+        .annotate(issue_id=Subquery(InvoiceLine.issue_of_charge().values("document_id")))
         .order_by("pk", "members__order_id")
         .values_list(
             "pk",
             "assigned__pk",
             "reversal__pk",
             "readiness__pk",
+            "issue_id",
             "members__order_id",
             "members__order__revision",
             "members__order__status",

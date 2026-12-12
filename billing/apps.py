@@ -9,7 +9,11 @@ class BillingConfig(AppConfig):
         from accessions import orders, services
         from reports.services import RELEASED
 
-        from . import charges, pricing
+        from . import (
+            charges,
+            lookups,  # noqa: F401  Register the billing-only payer lookup.
+            pricing,
+        )
 
         for registry, callback in (
             (orders.BEFORE_PLACEMENT, pricing.hold_lists),

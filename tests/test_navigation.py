@@ -78,6 +78,7 @@ NON_PAGE_ROUTES = {
     "attachments:download",
     # Reports: a released version's PDF
     "reports:version-pdf",
+    "billing:invoice-pdf",
     "portal_reports:pdf",
 }
 
@@ -246,7 +247,7 @@ ROLE_MENUS = {
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU,
-    "billing": COMMON_MENU | {"price-lists", "charges"},
+    "billing": COMMON_MENU | {"price-lists", "charges", "invoices"},
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},
 }

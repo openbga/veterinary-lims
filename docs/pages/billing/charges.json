@@ -21,12 +21,19 @@
         "Use [[Search]] to find a bill-to organization. Select [[Apply]].",
         "Open an accession to check the report and history."
       ]
+    },
+    {
+      "title": "Find an issued item",
+      "steps": [
+        "Choose Invoiced under [[Status]] and select [[Apply]].",
+        "Open the invoice number to check the original payer or issue a credit note."
+      ]
     }
   ],
   "good_to_know": [
     "A panel appears once, even when it orders several tests.",
     "A zero amount is a price. A dash in [[Amount]] means no price was recorded.",
-    "A new order after a final report waits for its own final. The earlier lines stay ready."
+    "A new order after a final report waits for its own final. It leaves issued lines unchanged."
   ],
   "sections": [
     {
@@ -42,7 +49,7 @@
         },
         {
           "label": "Status",
-          "description": "Missing price needs a decision. Waiting for final means a priced line still needs a final report. Ready to invoice means the covering final is released. Reversed lines stay visible and are excluded from totals."
+          "description": "Missing price needs a decision. Waiting for final means a priced line needs a final report. Ready to invoice means it is covered and unissued. Invoiced lines show a link to the invoice number. Reversed lines stay visible outside the total."
         },
         {
           "label": "Type",
@@ -58,7 +65,7 @@
         },
         {
           "label": "Bill to",
-          "description": "The payer, including later corrections to active charges."
+          "description": "The paying organization after corrections. Invoiced lines keep the name shown at issue."
         },
         {
           "label": "Amount",
@@ -93,6 +100,7 @@
     "billing/charges.py",
     "billing/templates/billing/charges.html",
     "billing/templates/billing/_amount.html",
-    "billing/templates/billing/_charge_status.html"
+    "billing/templates/billing/_charge_status.html",
+    "billing/invoices.py"
   ]
 }

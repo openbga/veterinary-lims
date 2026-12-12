@@ -8,9 +8,9 @@
   "summary": "Only Billing staff and administrators can check charges for the accession, assign missing prices and record a fee, charge or credit.",
   "tasks": [
     {
-      "title": "Check what the client is charged",
+      "title": "Check the charges across payers",
       "steps": [
-        "Verify [[Bill to]] and [[Priced total]].",
+        "Verify [[Current bill to]] and [[Accession total]].",
         "Under [[Charge lines]], check each item and its [[Status]].",
         "Open the [[Price list]] or [[Final report]] for the source."
       ]
@@ -28,24 +28,31 @@
         "Look for [[Missing price]].",
         "If the currency is unset, select [[Publish a price list]]. Otherwise select [[Assign price]] on the line."
       ]
+    },
+    {
+      "title": "Check an invoiced line",
+      "steps": [
+        "Check [[Billed to]] under the item. Open the invoice number under [[Status]].",
+        "Check the original payer and any later credit notes."
+      ]
     }
   ],
   "good_to_know": [
     "A panel’s charge stays in place until its last member is cancelled.",
-    "The priced total leaves out reversals and unpriced items. A credit reduces the total.",
-    "Ask Client services to correct the payer on the accession. The history keeps earlier assignments."
+    "The accession total spans all payers. Manual credits reduce it. Separate credit notes leave it unchanged.",
+    "Payer corrections move unissued work only. An invoiced line keeps the payer at issue."
   ],
   "sections": [
     {
       "title": "Fields and actions",
       "items": [
         {
-          "label": "Accession / Bill to",
-          "description": "Open the clinical accession or the current paying organization. A correction moves active lines to the new organization without changing amounts."
+          "label": "Accession / Current bill to",
+          "description": "Open the clinical accession or its current payer. A payer correction moves active, unissued lines only. New charges use the current payer."
         },
         {
-          "label": "Priced total / Missing prices",
-          "description": "The total includes all active priced lines, including signed credits and lines awaiting a final report. The count flags active lines with no amount. Prices have up to two decimal places."
+          "label": "Accession total / Missing prices",
+          "description": "All priced charges across payers, including manual credits, invoiced items and charges awaiting a final report. Reversed and unpriced lines and later credit notes stay outside the total. The missing count flags active lines with no amount."
         },
         {
           "label": "Currency needed / Publish a price list",
@@ -58,6 +65,10 @@
         {
           "label": "Charge lines / Item",
           "description": "Every entry, including reversed lines, with its number and description. Older orders from before installation have no automatic charge. If there are no lines, new placements and manual entries appear here."
+        },
+        {
+          "label": "Billed to",
+          "description": "An invoiced item shows the payer’s name and account code as issued. If there was no account code, it shows the local client ID. A later change of name or payer leaves the issued details in place."
         },
         {
           "label": "Type",
@@ -77,7 +88,7 @@
         },
         {
           "label": "Status",
-          "description": "Missing price needs a decision. Waiting for final means a priced line still needs a final report. Ready to invoice means the covering final is released. Reversed lines stay visible and are excluded from totals."
+          "description": "Missing price needs a decision. Waiting for final means a priced line needs a final report. Ready to invoice means it is covered and unissued. Invoiced lines show a link to the invoice number. Reversed lines stay visible outside the total."
         },
         {
           "label": "Final report",
@@ -85,7 +96,7 @@
         },
         {
           "label": "History",
-          "description": "Recorded amounts, payer assignments, reversals, report references, staff and local times appear oldest first, with reasons for changes."
+          "description": "Recorded amounts, payer assignments, reversals, report and invoice numbers, staff and local times appear oldest first, with reasons for changes."
         }
       ]
     },
@@ -108,6 +119,7 @@
     "billing/charges.py",
     "billing/templates/billing/accession.html",
     "billing/templates/billing/_amount.html",
-    "billing/templates/billing/_charge_status.html"
+    "billing/templates/billing/_charge_status.html",
+    "billing/invoices.py"
   ]
 }

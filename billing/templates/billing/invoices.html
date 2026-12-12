@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:new-invoice' %}">{% icon name="plus-lg" %}New invoice</a>{% endblock %}
+{% block content %}
+{% url 'billing:new-invoice' as create_url %}
+{% panel title="Invoices" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter invoices" grid="billing.invoices" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="documents" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No matching documents" empty_title="No invoices yet" empty_body="Choose a bill-to organization and a period to preview charges ready to invoice." action_url=create_url action_label="New invoice" %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="billing.invoices" data-vr-grid-version="1" aria-label="Invoices">
+      <thead><tr>
+        {% sort_header label="Number" asc="code" desc="-code" col="code" locked=True %}
+        <th scope="col" data-vr-col="kind" data-vr-col-label="Type">Type</th>
+        {% sort_header label="Bill to" asc="payer" desc="-payer" col="payer" %}
+        {% sort_header label="Issued" asc="issued" desc="-issued" col="issued" %}
+        {% sort_header label="Lines" asc="lines" desc="-lines" col="lines" priority="low" %}
+        {% sort_header label="Total" asc="total" desc="-total" col="total" %}
+      </tr></thead>
+      {% chosen_query_string as list_query %}<tbody>
+      {% for row in page_obj %}<tr>
+        <th scope="row"><a class="vr-row-link vr-id" href="{% url 'billing:invoice' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.code }}</a></th>
+        <td>{{ row.get_kind_display }}</td>
+        <td><div>{{ row.payer_name }}<div class="vr-muted small">{{ row.payer_reference }}</div></div></td>
+        <td><time datetime="{{ row.issued_on|date:'Y-m-d' }}">{{ row.issued_on|date:"Y-m-d" }}</time></td>
+        <td>{{ row.line_count }}</td>
+        <td class="text-end vr-nowrap">{{ row.currency }} {{ row.total|floatformat:"2u" }}</td>
+      </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

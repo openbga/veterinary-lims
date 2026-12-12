@@ -63,6 +63,12 @@ STAFF = [
     "/billing/charges/{bill}/",
     "/billing/charges/{bill}/new/",
     "/billing/charges/{bill}/{line}/price/",
+    "/billing/invoices/",
+    "/billing/invoices/new/",
+    "/billing/invoices/{invoice}/",
+    "/billing/invoices/{invoice}/credit/",
+    "/billing/invoices/{note}/",
+    "{invoice_preview}",
     "/referrals/{received}/",
     "/referrals/{unshipped}/",
     "/referrals/{order}/refer/",
@@ -246,9 +252,11 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
     from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
     from referral_examples import referral_examples
 
     price_list, bill, line = billing_examples()
+    example = invoice_examples()
     laboratory, unshipped, received = referral_examples()
     order = (
         OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
@@ -322,6 +330,9 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 price_list=price_list,
                 bill=bill,
                 line=line,
+                invoice=example.invoice.pk,
+                note=example.note.pk,
+                invoice_preview=example.preview_url,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -386,6 +397,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/billing/invoices/",
     "/billing/charges/",
     "/billing/prices/",
     "/referrals/",
@@ -478,8 +490,10 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     behind one "Filter and sort" button that opens a bottom sheet holding the whole toolbar and
     the sort links."""
     from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
 
     billing_examples()
+    invoice_examples()
     post_announcement()
     page.set_viewport_size(phone)
     signed_in = None

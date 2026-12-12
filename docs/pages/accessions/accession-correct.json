@@ -75,7 +75,7 @@
         },
         {
           "label": "Bill to",
-          "description": "Required. The organization that pays. An organization already chosen stays available if it was deactivated. A correction moves active charges to this organization and keeps the earlier assignment and the original price."
+          "description": "Required. The organization that pays. An organization already chosen stays available if it was deactivated. A correction moves active, unissued charges to this organization. Earlier assignments and prices remain in history. Invoiced lines keep their original payer."
         },
         {
           "label": "Collection premises",

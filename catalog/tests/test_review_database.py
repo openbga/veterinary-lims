@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions import seed as accession_seed
 from accounts.setup import setup_lab
@@ -403,10 +404,11 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
-    # first with its own wording; this rehearsal is about the catalog's.
-    with monkeypatch.context() as patch:
+    # The predecessor seed had no results, referrals or order charges. Restore
+    # all three before migrating so the current guards still run on reversal.
+    with monkeypatch.context() as patch, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        patch.setattr("referrals.seed.seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()

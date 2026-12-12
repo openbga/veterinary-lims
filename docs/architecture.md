@@ -30,7 +30,7 @@ what exists.
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
-| `billing` | Published prices, accession charges, payer and adjustment history and the final report supporting each charge’s readiness |
+| `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -1286,6 +1286,25 @@ changeover because only the new application records charges. Existing orders kee
 history and acquire no retrospective prices. A missing billing table is an installation
 error and rolls back the action. The migration refuses reversal once financial records
 or their history exist.
+
+### Issued invoices and credit notes
+
+An invoice covers all unissued charges for one payer whose readiness falls on the selected
+laboratory days. Preview reserves nothing. Issue compares the signed selection after holding
+the actor, laboratory, payer and matching accessions. The database serializes issue with
+readiness, payer changes and reversals for that payer, including work on other accessions.
+Each document series takes its next number in the issuing transaction. A credit holds the
+original invoice while checking cumulative line amounts and the net invoice total.
+
+The database keeps the parties, dates, issuing name, original charge links, signed amounts
+and exact PDF with its SHA-256. The download reads those bytes and records file access.
+A credit note copies the original parties even after a rename. A later payer change leaves
+issued work alone. An older writer trying to move issued work fails the transaction.
+
+Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
+Drain old billing writers before first issue. A code rollback leaves the migration in place.
+Older billing screens can show invoiced work as ready. Restore the current version before
+resuming billing. Reversal is refused while issued documents or their history exist.
 
 ## Turnaround
 

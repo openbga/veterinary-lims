@@ -27,7 +27,8 @@
   "good_to_know": [
     "Credits subtract automatically. Enter a positive number.",
     "A named fee uses the list in effect today. The option appears only when that list offers fees.",
-    "A new entry on a completed accession is ready when recorded. Entries during pending work wait for completion."
+    "A new entry on a completed accession is ready when recorded. Entries during pending work wait for completion.",
+    "A manual credit goes on a future invoice. To reduce an invoiced amount, open the invoice and choose [[Issue credit note]]."
   ],
   "sections": [
     {
@@ -47,7 +48,7 @@
         },
         {
           "label": "Description",
-          "description": "Required for a manual charge or credit. Use up to 200 characters."
+          "description": "Required for a manual charge or credit. Use up to 200 characters suitable for printing on the invoice."
         },
         {
           "label": "Amount",
@@ -64,6 +65,10 @@
         {
           "label": "Cancel",
           "description": "Return to the accession’s billing details without saving."
+        },
+        {
+          "label": "Manual credit or credit note",
+          "description": "A manual credit reduces the amount on a future invoice. A credit note reduces an issued line and has its own number. Open the invoice to issue one."
         }
       ]
     },
@@ -84,6 +89,7 @@
     "billing/selectors.py",
     "billing/pricing.py",
     "billing/charges.py",
-    "billing/templates/billing/form.html"
+    "billing/templates/billing/form.html",
+    "billing/invoices.py"
   ]
 }

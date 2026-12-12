@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Invoices" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label="Preview" tone="info" plain=True %}</li><li>{{ document.payer_name }} · {{ document.payer_reference }}</li>
+  {% if lines %}<li>{{ document.line_count }} line{{ document.line_count|pluralize }}</li><li>Total {{ document.currency }} {{ document.total|floatformat:"2u" }}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{{ change_url }}">Change selection</a>
+{% if form.errors %}
+  <a class="btn btn-primary" href="{{ request.path }}">Refresh preview</a>
+{% elif preview.refusal %}
+  <button type="button" class="btn btn-primary" disabled aria-describedby="issue-stop">Issue invoice</button>
+{% else %}
+  {% post_button action=request.path label="Issue invoice" variant="primary" fields=form %}
+{% endif %}
+{% endblock %}
+{% block content %}
+{% form_errors form=form %}
+{% if preview.refusal %}
+  {% notice label="Cannot issue" tone="warning" blocking=True id="issue-stop" %}{{ preview.refusal }}{% endnotice %}
+{% elif form.errors %}
+  {% notice label="Nothing issued" tone="warning" %}Choose Refresh preview to check the current charges before issuing.{% endnotice %}
+{% else %}
+  {% if preview.inactive %}{% notice label="Inactive organization" tone="warning" %}Confirm that this is the correct payer before issuing.{% endnotice %}{% endif %}
+  {% if document.total < 0 %}{% notice label="Negative total" tone="warning" %}Manual credits exceed charges. Check the signed total before issuing.{% endnotice %}{% endif %}
+  {% notice label="Before you issue" tone="info" %}Check the payer and every line. Issue saves this invoice and its PDF permanently. Correct an issued amount with a separate credit note.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}{% include "billing/_invoice_facts.html" %}{% endfill %}
+  {% include "billing/_invoice_lines.html" %}
+{% endrecord_layout %}
+{% endblock %}

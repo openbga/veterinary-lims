@@ -39,6 +39,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice.
+
+  <details><summary>Technical notes</summary>
+
+  Apply billing migration 0002 and drain older billing writers before first issue. The migration adds no retrospective invoices. Keep the schema on code rollback. Older billing screens can show issued work as ready. Resume billing on the current version. The migration refuses reversal once issued documents or their history exist.
+
+  </details>
+
 - **Added:** Price lists and accession charges (2026-12-12, Charges)
 
   Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice.

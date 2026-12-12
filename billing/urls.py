@@ -1,9 +1,19 @@
 from django.urls import path
 
-from . import views
+from . import invoice_views, views
 
 app_name = "billing"
 urlpatterns = [
+    path("invoices/", invoice_views.invoices, name="invoices"),
+    path("invoices/new/", invoice_views.new_invoice, name="new-invoice"),
+    path(
+        "invoices/preview/<int:payer_id>/<str:ready_from>/<str:ready_to>/",
+        invoice_views.preview,
+        name="invoice-preview",
+    ),
+    path("invoices/<int:pk>/", invoice_views.invoice, name="invoice"),
+    path("invoices/<int:pk>/credit/", invoice_views.credit, name="credit"),
+    path("invoices/<int:pk>/pdf/", invoice_views.pdf, name="invoice-pdf"),
     path("prices/", views.prices, name="prices"),
     path("prices/new/", views.publish, name="publish"),
     path("prices/<int:pk>/", views.price, name="price"),

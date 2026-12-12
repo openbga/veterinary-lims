@@ -32,6 +32,7 @@ NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
 ADD_ONS = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 
 
@@ -73,7 +74,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, BILLING, REFERRALS} & prior
+    assert (
+        not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, BILLING, INVOICES, REFERRALS}
+        & prior
+    )
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -122,7 +126,18 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         for migration, backwards in executor.migration_plan(leaves)
     ] == [
         (*step, False)
-        for step in (AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS, BILLING, REFERRALS)
+        for step in (
+            AFTER,
+            AMEND,
+            ORDERS,
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            BILLING,
+            INVOICES,
+            REFERRALS,
+        )
     ]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
@@ -140,6 +155,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         "billing_assignedprice": 0,
         "billing_charge": 0,
         "billing_chargeorder": 0,
+        "billing_invoice": 0,
+        "billing_invoiceline": 0,
         "billing_payerchange": 0,
         "billing_price": 0,
         "billing_pricelist": 0,
