@@ -4,6 +4,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
@@ -11,6 +12,7 @@ from accessions.days import day_start, laboratory_today
 from accessions.order_models import OrderedTest
 from accessions.tests.order_fixtures import cancel
 from attachments.models import Attachment
+from core.models import AuditEvent
 from referrals.models import Laboratory, Referral
 from referrals.selectors import SEND_OUTS
 from results.selectors import entry_progress
@@ -196,6 +198,59 @@ def test_record_referral_and_checked_file_with_posted_forms(
     history = client.get(url("detail", second)).content.decode()
     assert "RESULT revision 1" in history and "review " in history
     assert url("receive", second) not in history
+
+
+def outside_number_at_limit(*, max_length):
+    assert Referral._meta.get_field("outside_accession").max_length == max_length
+    return NUMBER.ljust(max_length, "0")
+
+
+@pytest.mark.parametrize("via", ["form", "service"])
+def test_outside_number_limit_keeps_the_accepted_report(client, cs, second, shipped, via):
+    number = outside_number_at_limit(max_length=120)
+    client.force_login(cs)
+
+    def post(value, **changes):
+        return client.post(
+            url("receive", second),
+            {
+                "shown": shown_now(second),
+                "received_on": laboratory_today().isoformat(),
+                "outside_accession": value,
+                "confirmed": "on",
+                "files": SimpleUploadedFile("report.txt", DATA),
+                **changes,
+            },
+        )
+
+    if via == "form":
+        assert post(number).status_code == 302
+    else:
+        receive_file(cs, second, outside_accession=number)
+    history = Referral.objects.filter(order=second)
+    original = history.get(received_on__isnull=False)
+    assert original.outside_accession == number
+    file = Attachment.objects.get()
+    revisions = list(history)
+    events = AuditEvent.objects.filter(action__in=("referral.received", "attachment.added"))
+    assert events.count() == 2
+
+    changes = {
+        "reason": "Correct the outside number",
+        "shipped_on": shipped.shipped_on,
+        "tracking_number": shipped.tracking_number,
+    }
+    if via == "form":
+        response = post(number + "1", **changes)
+        assert response.status_code == 200
+        assert response.context["form"].has_error("outside_accession", "max_length")
+    else:
+        with pytest.raises(ValidationError) as refused:
+            receive_file(cs, second, outside_accession=number + "1", **changes)
+        assert refused.value.error_dict["outside_accession"][0].code == "max_length"
+    assert list(history.all()) == revisions
+    assert Attachment.objects.get() == file
+    assert events.count() == 2
 
 
 def test_search_and_filters_preserve_order_identity(client, cs, second, received, outside):
