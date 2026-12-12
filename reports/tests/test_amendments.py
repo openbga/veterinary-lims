@@ -18,12 +18,13 @@ from core.models import AuditEvent
 from reports import amendments
 from reports.models import Amendment, AmendmentTarget, ReportVersion
 from reports.selectors import accession_versions, unreleased_figures
-from reports.tests.conftest import claim_now, pdf_text, release
+from reports.tests.conftest import claim_now, finish, pdf_text, release
 from reports.tests.test_database import next_row, refused, row_of
 from results.models import Result, ResultRevision
 from results.review_selectors import returned_orders, review_queue, reviewed_by
 from results.selectors import entry_progress
-from results.tests.conftest import complete, enter, grant_review, review, write_comment
+from results.tests.conftest import FULL_PANEL, complete, enter, grant_review, review, write_comment
+from results.tests.test_verify_interval_upgrade import study
 
 REASON = "The submitted worksheet was transcribed incorrectly."
 
@@ -173,6 +174,98 @@ def test_detail_only_history_is_private_and_frozen(
     assert "Rexford" not in audit and "Alex Example" not in audit and "CORR-12" not in audit
 
 
+@pytest.mark.parametrize("new_limits", [False, True])
+def test_amendment_names_each_result_that_changed_in_print(
+    original, accession, reviewed_order, sup, tech, releaser, dog, grams, new_limits
+):
+    order = reviewed_order
+    before = row_of(original)
+    if new_limits:
+        study(sup, order.test.components.get(code="ALB"), dog, grams)
+    amend(sup, accession, line(order), line(order, "GLU"))
+    enter(tech, order, {"ALB": "31.9", "GLU": "5.7"}, reason=REASON)
+    enter(tech, order, {"ALB": "31.5"}, reason=REASON)
+    complete(tech, order)
+    review(releaser, order)
+    amended = release(releaser, accession).version
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+    def albumin(content):
+        lines = content["specimens"][0]["tests"][0]["lines"]
+        return next(item for item in lines if item["code"] == "ALB")
+
+    old = albumin(json.loads(original.content))
+    content = json.loads(amended.content)
+    new = albumin(content)
+    assert old["value"] == new["value"] == "31.5"
+    assert old["interval"] == old["flag"] == "" and old["note"]
+    if new_limits:
+        assert new["interval"] == f"5.0 to 20.0 {grams.symbol} (demonstration values)"
+        assert new["flag"] == "High (demonstration limits)" and new["note"] == ""
+    else:
+        assert new == old
+    codes = ["ALB", "GLU"] if new_limits else ["GLU"]
+    assert content["amendment"]["changes"] == [
+        f"{order.specimen.display_code} — BIOPANEL / {code}" for code in codes
+    ]
+    text = " ".join(" ".join(pdf_text(amended.pdf)).split())
+    assert ("BIOPANEL / ALB" in text) is new_limits
+    assert "BIOPANEL / GLU" in text
+    assert row_of(original) == before
+
+
+def test_text_corrected_to_not_done_can_read_the_same_in_print(
+    accession, order, tech, sup, releaser, value
+):
+    panel = dict(FULL_PANEL, HW=value("NEG").pk, NOTE="Not done: Missing")
+    finish(order, tech, releaser, panel)
+    original = release(releaser, accession).version
+    before = row_of(original)
+    note = line(order, "NOTE")
+    assert not note.is_not_done and note.value_text == "Not done: Missing"
+    amend(sup, accession, note)
+    enter(tech, order, {"NOTE": ("not done", "Missing")}, reason=REASON)
+    note.refresh_from_db()
+    assert note.is_not_done and note.not_done_reason == "Missing" and not note.value_text
+    complete(tech, order)
+    review(releaser, order)
+    amended = release(releaser, accession).version
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    content = json.loads(amended.content)
+    assert (
+        content["specimens"][0]["tests"][0]["lines"]
+        == json.loads(original.content)["specimens"][0]["tests"][0]["lines"]
+    )
+    assert content["amendment"]["changes"] == [f"{order.specimen.display_code} — BIOPANEL / NOTE"]
+    assert "BIOPANEL / NOTE" in " ".join(pdf_text(amended.pdf))
+    assert row_of(original) == before
+
+
+def test_printed_precision_is_not_a_correction_on_its_own(
+    original, accession, reviewed_order, sup, tech, releaser
+):
+    order = reviewed_order
+    before = row_of(original)
+    amend(sup, accession, line(order, "GLU"))
+    enter(tech, order, {"GLU": "5.7"}, reason=REASON)
+    enter(tech, order, {"GLU": "5.2"}, reason=REASON)
+    assert line(order, "GLU").value_text == "5.2"
+    assert not entry_progress(OrderedTest.objects.all()).get().is_ready
+    with pytest.raises(ValidationError, match="Correct a selected result"):
+        complete(tech, order)
+    refused(
+        "UPDATE accessions_orderedtest SET status = 'complete', revision = revision + 1 "
+        "WHERE id = %s",
+        [order.pk],
+        match="Correct a selected result",
+    )
+    with pytest.raises(ValidationError, match="independently review"):
+        release(releaser, accession)
+    assert ReportVersion.objects.get() == original and row_of(original) == before
+
+
 def test_rejudgement_of_selected_numeric_lines(
     original, accession, reviewed_order, releaser, sup, tech
 ):
@@ -208,7 +301,13 @@ def test_rejudgement_of_selected_numeric_lines(
         review(sup, reviewed_order)
     review(releaser, reviewed_order)
     version = release(releaser, accession).version
-    assert json.loads(version.content)["animals"][0]["sex"] == "Female"
+    content = json.loads(version.content)
+    assert content["animals"][0]["sex"] == "Female"
+    for code in codes:
+        assert (
+            f"{reviewed_order.specimen.display_code} — BIOPANEL / {code}"
+            in content["amendment"]["changes"]
+        )
 
 
 def test_authority_stale_foreign_and_unchanged_requests(

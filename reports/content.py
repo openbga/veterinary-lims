@@ -158,16 +158,18 @@ def _lineage(row):
 
 
 def _line(line):
-    result = line.result
+    return {"code": line.component.code, "name": line.component.name, **printed_result(line.result)}
+
+
+def printed_result(result):
+    """The public fields frozen from a saved result or one of its revisions."""
     if result is None:  # a reviewed order has every line; kept for a copy read otherwise
-        return {"code": line.component.code, "name": line.component.name, "value": ""}
+        return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
     else:
         value = result.value_text
     return {
-        "code": line.component.code,
-        "name": line.component.name,
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),

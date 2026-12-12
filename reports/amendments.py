@@ -38,7 +38,7 @@ from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
-from .content import content_sha256, instant, person, read_accession
+from .content import content_sha256, instant, person, printed_result, read_accession
 from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_supervisor
 
@@ -618,15 +618,22 @@ def summary(instruction, reported):
         result = target.original.result
         selected.add(order.pk)
         targets.append([result.pk, result.revision])
-        if changed(target):
+        # A genuine correction can read the same in print, for example a text value
+        # replaced by a structured Not done. Only a correction and a new acceptance
+        # qualify the order, but name any other revised line whose printed fields changed.
+        correction = changed(target)
+        if correction and reviews.get(order.pk) and reviews[order.pk] != target.reported.review_id:
+            corrected.add(order.pk)
+        if correction or (
+            result.revision > target.original.number
+            and printed_result(result) != printed_result(target.original)
+        ):
             if order.pk not in components:
                 components[order.pk] = {
                     c.component_id: c.code for c in revision_components(order.test_revision)
                 }
             code = components[order.pk][result.component_id]
             changes.append(f"{order.specimen.display_code} — {order.test_code} / {code}")
-            if reviews.get(order.pk) and reviews[order.pk] != target.reported.review_id:
-                corrected.add(order.pk)
     return {
         "id": instruction.pk,
         "base": instruction.base.code,
