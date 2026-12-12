@@ -13,7 +13,7 @@ with it: a collection day corrected after it was saved changes the age of later 
   <fieldset class="vr-form-section">
     <legend>Mark complete</legend>
     <p class="vr-muted">{{ order.test_name }} <span class="vr-id">{{ order.test_code }}</span> on <span class="vr-id">{{ order.specimen.display_code }}</span> goes to review once it is complete. A value can still be changed before review, with a reason.</p>
-    <p class="vr-muted">Collected {{ collected_on|date:"Y-m-d" }}{% if age_text %}; {{ age_text }} old on the collection day{% endif %}. Each number shows the age it was judged at.</p>
+    <p class="vr-muted">Collected {{ collected_on|date:"Y-m-d" }}{% if age_text %}; {{ age_text }} old on the collection day{% endif %}.{% if has_numeric %} Each number shows the age it was judged at.{% endif %}{% if titre_hint %} {{ titre_hint }}{% endif %}</p>
     {% if missing %}<p>Still to enter: <span class="vr-id">{{ missing|join:", " }}</span>.</p>{% endif %}
     <ul class="list-unstyled mb-0">
       {% for row in rows %}<li><strong>{{ row.line.name }}</strong> {% include "results/_value.html" %}{% if row.age %} <span class="vr-muted">· judged at {{ row.age }} old</span>{% endif %}</li>{% endfor %}

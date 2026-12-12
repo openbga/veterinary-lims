@@ -22,6 +22,7 @@ from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
 from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
 from accounts.models import User
+from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
@@ -36,10 +37,13 @@ BASE = "5b08fdb"
 BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
+BASE_CATALOG = ("catalog", "0008_panel_rules")
+CATALOG = ("catalog", "0009_titre_settings")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
+RESULTS_LEAF = ("results", "0005_titre_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 NO_REPORTS = ("reports", None)
@@ -98,28 +102,51 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
+    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_CATALOG):
         _migrate(target)
-    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
-    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
+    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_CATALOG} <= _applied()
+    assert (
+        not {ACCESSIONS, ACCOUNTS, RESULTS, RESULTS_LEAF, CATALOG, REPORT_TABLES, REPORT_RULES}
+        & _applied()
+    )
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
-    before = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, AuditEvent)
+    # Compare every field the predecessor had using its own models, then verify the
+    # added titre fields separately. Its tables have no such columns until the upgrade.
+    historical = (
+        MigrationExecutor(connection).loader.project_state([BASE_RESULTS, BASE_CATALOG]).apps
+    )
+    before = (
+        Lab,
+        Accession,
+        Specimen,
+        OrderedTest,
+        historical.get_model("catalog", "Component"),
+        TestRevision,
+        historical.get_model("results", "Result"),
+        historical.get_model("results", "ResultRevision"),
+        AuditEvent,
+    )
     saved = rows(*before)
     assert OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
-        leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
+        leaf = {ACCESSIONS: ACCESSIONS_LEAF, RESULTS: RESULTS_LEAF}.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
-        assert target in _applied()
+        assert {target, leaf} <= _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not Component.objects.filter(titre__isnull=False).exists()
+    for model in (Result, ResultRevision):
+        assert not model.objects.exclude(
+            titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
+        ).exists()
     assert not ReportVersion.objects.exists()
     assert not Review.objects.exists()
     assert not Accession.objects.filter(client_reference=SEED_REFERENCE).exists()

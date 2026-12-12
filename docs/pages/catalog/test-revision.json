@@ -104,7 +104,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list or Text."
+          "description": "Numeric, Choice from a list, Text or Titre. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings."
         },
         {
           "label": "Unit or list",
@@ -129,6 +129,7 @@
     "catalog/revisions.py",
     "catalog/models.py",
     "catalog/migrations/0004_test_catalog_rules.py",
-    "catalog/templates/catalog/test_revision.html"
+    "catalog/templates/catalog/test_revision.html",
+    "catalog/titres.py"
   ]
 }

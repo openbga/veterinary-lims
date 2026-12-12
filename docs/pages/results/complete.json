@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed.",
+        "Check the values listed, including each reported titre and any interpretation.",
         "Select [[Mark complete]]."
       ]
     },
@@ -29,6 +29,12 @@
     "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
+    {
+      "title": "Values to check",
+      "paragraphs": [
+        "A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
+      ]
+    },
     {
       "title": "Actions",
       "items": [
@@ -52,6 +58,8 @@
   "sources": [
     "results/views.py",
     "results/services.py",
-    "results/templates/results/complete_form.html"
+    "results/templates/results/complete_form.html",
+    "results/display.py",
+    "results/templates/results/_value.html"
   ]
 }
