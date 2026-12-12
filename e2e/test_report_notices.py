@@ -11,7 +11,9 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def test_report_emails_and_demo_suppression(page: Page, demo, view: View, mailoutbox):
-    from reports.models import ReportNoticePreference
+    from jobs.models import Notice, NoticeStatus, NotSentReason
+    from reports.models import ReportNoticePreference, ReportVersion
+    from reports.notices import TOPIC
 
     sign_in(page, "demo_client", demo.password)
     nav = page.get_by_role("navigation", name="Portal")
@@ -55,7 +57,20 @@ def test_report_emails_and_demo_suppression(page: Page, demo, view: View, mailou
     sign_in(page, "demo_admin", demo.password)
     page.goto("/lab/scheduled-jobs/")
     panel = page.get_by_role("region", name="Email notices")
-    expect(panel).to_contain_text(re.compile(r"Report ready\s*Not sent\s*6 in the last 7 days"))
+    # The three original releases still have six suppressed notices. The farm's
+    # amendment reaches the same two recipients and stays unsent as well.
+    suppressed = Notice.objects.filter(
+        topic=TOPIC,
+        status=NoticeStatus.NOT_SENT,
+        not_sent_reason=NotSentReason.MAIL_OFF,
+        attempts=0,
+        sent_at__isnull=True,
+    )
+    originals = ReportVersion.objects.filter(amendment__isnull=True)
+    amended = ReportVersion.objects.filter(amendment__isnull=False)
+    assert suppressed.filter(object_id__in=originals.values("pk")).count() == 6
+    assert suppressed.filter(object_id__in=amended.values("pk")).count() == 2
+    expect(panel).to_contain_text(re.compile(r"Report ready\s*Not sent\s*8 in the last 7 days"))
     expect(panel).to_contain_text("Email is off on this deployment")
     expect(panel).to_contain_text("Account notice")
     expect(panel).to_contain_text("DemonstrationFailure")
