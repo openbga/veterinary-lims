@@ -9,10 +9,18 @@ from accessions.models import OfficialOrder
 from accessions.official import record_official_form
 from accessions.order_models import OrderedTest
 from accessions.tests.test_order_views import drawn, order_data, order_url
+from accounts.grant_ends import database_today
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import add_component, create_test, update_test
 from reports.models import ReportVersion
 
 from .conftest import finish, pdf_text
+
+
+def certify_staff(manager, test, entrant, reviewer):
+    day = database_today()
+    authorize(manager, entrant, test=test, action="certification", ends_on=day)
+    authorize(manager, reviewer, test=test, action="certification", ends_on=day)
 
 
 @pytest.mark.django_db
@@ -78,6 +86,7 @@ def test_outside_order_carries_only_its_issued_identifiers_into_a_later_release(
         reason="Different edition",
         official_form={**policy, "number": "DEMO-8", "edition": "Example B"},
     )
+    certify_staff(sup, test, tech, releaser)
     finish(order, tech, releaser, {"RESULT": "Example record"})
     client.force_login(releaser)
     url = reverse("reports:release", args=[accession.pk])
@@ -144,6 +153,7 @@ def test_old_or_inconsistent_report_copy_refuses_the_whole_release(
     )
     form = later(cs, accession, test)
     (order,) = place(cs, specimen, test, official_shown={test.pk: form.pk})
+    certify_staff(sup, test, tech, releaser)
     finish(order, tech, releaser, {"RESULT": "Example entry"})
     accession.refresh_from_db()
     before = accession.status, accession.revision, AuditEvent.objects.count()
@@ -240,6 +250,7 @@ def test_issued_pdf_keeps_distinct_official_identifiers(
     test = change(titre, sup, {**POLICY, "number": "EX 7", "edition": "EX  7"})
     form = later(cs, accession, test, serial="EX   7")
     (order,) = place(cs, specimen, test, official_shown={test.pk: form.pk})
+    certify_staff(sup, test, tech, releaser)
     finish(order, tech, releaser, {"RESULT": "Example entry"})
     version = release(releaser, accession).version
     [item] = json.loads(version.content)["specimens"]
