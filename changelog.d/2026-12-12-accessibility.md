@@ -4,4 +4,4 @@ type: fixed
 impact: medium
 title: Clearer labels for assistive technology
 ---
-The client table and password summary now have accessible labels. Help wraps long field names on phones and explains keyboard navigation and how to report a barrier.
+The client table and password summary have accessible labels. Code system describes the selected suggestion. Help wraps long names on phones and explains keyboard navigation.

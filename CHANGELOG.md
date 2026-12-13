@@ -716,7 +716,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Fixed:** Clearer labels for assistive technology (2026-12-12)
 
-  The client table and password summary now have accessible labels. Help wraps long field names on phones and explains keyboard navigation and how to report a barrier.
+  The client table and password summary have accessible labels. Code system describes the selected suggestion. Help wraps long names on phones and explains keyboard navigation.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

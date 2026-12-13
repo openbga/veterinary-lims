@@ -452,6 +452,9 @@
       options: options,
       create: true,
       createOnBlur: true,
+      // Keep the focusable text box beside the selected text when leaving a filled field.
+      // Otherwise Tom Select positions it outside the viewport until the next focus.
+      hidePlaceholder: false,
       persist: false,
       maxItems: 1,
       maxOptions: null,
@@ -470,6 +473,26 @@
       },
     });
     copyState(input, picker);
+    // Tom Select displays the chosen text beside an empty combobox. Associate it
+    // with the control, preserving any hint and validation message from the form.
+    var placeholder = picker.settings.placeholder || "";
+    function describeSelection() {
+      var item = picker.control.querySelector("[data-ts-item]");
+      picker.settings.placeholder = item ? "" : placeholder;
+      picker.control_input.placeholder = picker.settings.placeholder;
+      var descriptions = input.getAttribute("aria-describedby") || "";
+      if (item) {
+        item.id = picker.focus_node.id + "-selection";
+        descriptions = (item.id + " " + descriptions).trim();
+      }
+      if (descriptions) {
+        picker.focus_node.setAttribute("aria-describedby", descriptions);
+      } else {
+        picker.focus_node.removeAttribute("aria-describedby");
+      }
+    }
+    describeSelection();
+    picker.on("change", describeSelection);
     floatDropdown(picker);
   }
 
