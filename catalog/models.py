@@ -417,7 +417,9 @@ class Test(models.Model):
     @property
     def pool_member_limit(self):
         """The limit for new orders. An existing order always uses its own revision."""
-        return self.current_revision.pool_member_limit if self.current_revision_id else None
+        if self.current_revision_id is None:
+            return None
+        return self.current_revision.pool_member_limit
 
     def __str__(self):
         return self.name

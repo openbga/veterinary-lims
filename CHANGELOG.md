@@ -51,8 +51,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Run accessions migration 0054 and update all application workers before using pool records.
   Reversal is refused while accession records or their history exist. The laboratory sets each
-  test’s pool member limit. A blank excludes new pool orders. Report copies containing pools
-  use format 4. Earlier test revisions, report copies and PDFs remain unchanged.
+  test’s pool member limit. A blank excludes new pool orders. Renaming a test or adding a component
+  preserves its limit. Report copies containing pools use format 4. Earlier test revisions, report
+  copies and PDFs remain unchanged.
 
   </details>
 

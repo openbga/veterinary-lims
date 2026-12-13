@@ -2,10 +2,11 @@
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.urls import reverse
 
 from catalog.lab_tests import add_component, create_test, update_test
-from catalog.models import Test
+from catalog.models import Test, TestRevision
 from core.models import AuditEvent
 
 pytestmark = pytest.mark.django_db
@@ -60,6 +61,62 @@ def test_limit_survives_component_and_ordinary_edits_and_can_be_removed(
     old = client.get(reverse("catalog:test-revision", args=[test.pk, first.number]))
     assert "Pool member limit" in old.content.decode()
     assert "No pool orders" in client.get(created.url).content.decode()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("revision_id", [0, 50_000])
+@pytest.mark.parametrize("change", ["rename", "add_component"])
+def test_imported_revision_keeps_its_pool_limit(keeper, serology, serum, revision_id, change):
+    test = create_test(
+        actor=keeper,
+        code="REG",
+        name="Example register",
+        section=serology,
+        specimen_types=[serum],
+        pool_member_limit=LIMIT,
+    )
+    first = test.current_revision
+    original = first.content
+    with transaction.atomic():
+        imported = TestRevision.objects.create(
+            pk=revision_id,
+            test=test,
+            number=first.number + 1,
+            content=original,
+            created_by=keeper,
+            reason="Import catalog history",
+        )
+        test.current_revision = imported
+        test.save(update_fields=["current_revision"])
+    test.refresh_from_db()
+    assert test.current_revision_id == revision_id
+    limit_before = test.pool_member_limit
+
+    reason = "Update catalog display"
+    if change == "rename":
+        update_test(
+            actor=keeper,
+            test_id=test.pk,
+            expected_revision=test.revision,
+            reason=reason,
+            name="Renamed register",
+        )
+        event = AuditEvent.objects.get(action="test.updated", reason=reason)
+        assert event.before["pool_member_limit"] == LIMIT
+        assert event.after["pool_member_limit"] == LIMIT
+    else:
+        add_component(
+            actor=keeper, test_id=test.pk, name="Note", code="NOTE", kind="text", reason=reason
+        )
+        event = AuditEvent.objects.get(action="component.created", reason=reason)
+
+    test.refresh_from_db()
+    imported.refresh_from_db()
+    assert test.current_revision.pool_member_limit == LIMIT
+    assert limit_before == test.pool_member_limit == LIMIT
+    assert imported.content == original
+    assert test.current_revision.number == imported.number + 1
+    assert event.after["test_revision"] == test.current_revision.number
 
 
 @pytest.mark.parametrize("invalid", [False, -1, 0, 1, 2.5, "3", 2**31])
