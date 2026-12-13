@@ -5,16 +5,19 @@ from threading import Barrier
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError, connection, connections, transaction
+from django.db import DatabaseError, IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from accessions.specimen_models import Specimen
+from accessions.tests.test_check_derived_upgrade_from_main import RETENTION, RETENTION_LEAF
 from core.models import AuditEvent
 from reports.models import ReportVersion
+from reports.tests.test_upgrade import rows
 from retention import selectors, services
 from retention.models import Event, Kind, RetentionClass, Schedule
-from retention.tests.conftest import facts, policy
+from retention.tests.conftest import event, facts, policy
+from retention.tests.test_cancelled_records import cancel
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -125,6 +128,39 @@ def test_reverse_refuses_when_only_a_retention_audit_link_exists(sup):
     assert not Event.objects.exists()
     with pytest.raises(DatabaseError, match="history exists"):
         MigrationExecutor(connection).migrate([("retention", None)])
-    assert ("retention", "0001_records") in MigrationExecutor(connection).loader.applied_migrations
+    assert RETENTION in MigrationExecutor(connection).loader.applied_migrations
     assert AuditEvent.objects.filter(pk=audit.pk).exists()
     assert not Event.objects.exists()
+
+
+def test_cancellation_rule_round_trip_preserves_location_and_audit(sup, tech, specimen, accession):
+    when = timezone.now()
+    event(tech, specimen, Kind.LOCATION, occurred_at=when, location="REF-A")
+    cancel(sup, accession)
+    before = rows(Event, AuditEvent)
+
+    def insert():
+        Event.objects.create(
+            specimen=specimen,
+            kind=Kind.LOCATION,
+            occurred_at=when,
+            location="REF-B",
+            recorded_by=tech,
+            recorded_at=when,
+        )
+
+    try:
+        MigrationExecutor(connection).migrate([RETENTION])
+        applied = MigrationExecutor(connection).loader.applied_migrations
+        assert RETENTION in applied and RETENTION_LEAF not in applied
+        assert rows(Event, AuditEvent) == before
+        # Prove the old rule is back without leaving an unaudited entry behind.
+        with transaction.atomic():
+            insert()
+            transaction.set_rollback(True)
+    finally:
+        MigrationExecutor(connection).migrate([RETENTION_LEAF])
+
+    with pytest.raises(IntegrityError, match="specimen history"), transaction.atomic():
+        insert()
+    assert rows(Event, AuditEvent) == before

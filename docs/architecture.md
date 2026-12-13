@@ -1213,7 +1213,11 @@ release day, time zone, class versions, explicit choices and first due day.
 
 Changes hold the acting account, then the accession, specimen and catalog tests in test ID
 order. Writing a class takes the account and the test. Every entry and its audit commit
-together. Upgrading adds empty tables. Reversal refuses to drop them with history present.
+together. Migration `retention.0001_records` adds empty tables and refuses to drop them with
+history present. Migration `retention.0002_cancelled_records` checks the accession status after
+locking the accession and specimen. Cancellation closes the record to new location entries
+and corrections, including a write that waited for cancellation to commit. Reversing 0002
+restores the earlier check without rewriting history.
 
 ## Stored records and files
 

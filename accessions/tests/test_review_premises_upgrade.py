@@ -25,7 +25,7 @@ from core.models import AuditEvent, Lab
 
 from .migration_helpers import specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
-from .test_check_derived_upgrade_from_main import RETENTION
+from .test_check_derived_upgrade_from_main import RETENTION, RETENTION_LEAF
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
 CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
@@ -259,6 +259,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
@@ -331,6 +332,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
@@ -342,6 +344,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,

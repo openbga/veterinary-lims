@@ -16,6 +16,7 @@ from accessions.specimen_models import Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
     EMPTY_RETENTION,
     RETENTION,
+    RETENTION_LEAF,
     run_main,
     table_counts,
 )
@@ -89,7 +90,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert graph.leaf_nodes("accessions") == [AFTER]
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
-    assert graph.leaf_nodes("retention") == [RETENTION]
+    assert graph.leaf_nodes("retention") == [RETENTION_LEAF]
+    assert {parent.key for parent in graph.node_map[RETENTION_LEAF].parents} == {RETENTION}
     assert {parent.key for parent in graph.node_map[RETENTION].parents} == {
         AFTER,
         ("accounts", "0001_initial"),
@@ -99,7 +101,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False), (*RETENTION, False)]
+    ] == [(*AFTER, False), (*RETENTION, False), (*RETENTION_LEAF, False)]
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     index = _index()

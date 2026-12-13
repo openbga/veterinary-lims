@@ -24,6 +24,7 @@ from accessions.tests.test_check_derived_upgrade_from_main import (
     DEMO_PASSWORD,
     EMPTY_RETENTION,
     RETENTION,
+    RETENTION_LEAF,
     run_main,
     table_counts,
 )
@@ -107,7 +108,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS):
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS} <= _applied()
-    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES, RETENTION} & _applied()
+    assert not {ACCESSIONS, ACCOUNTS, RESULTS, REPORT_TABLES, REPORT_RULES} & _applied()
+    assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
@@ -120,11 +122,12 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES, RETENTION):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, REPORT_RULES, RETENTION_LEAF):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
         leaf = ACCESSIONS_LEAF if target == ACCESSIONS else target
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert target in _applied()
+    assert RETENTION in _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
@@ -197,8 +200,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
     # The empty dependent app was reversed before the earlier guard refused.
-    assert RETENTION not in _applied()
-    _migrate(RETENTION)
+    assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
+    _migrate(RETENTION_LEAF)
+    assert {RETENTION, RETENTION_LEAF} <= _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 

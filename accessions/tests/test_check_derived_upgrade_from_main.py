@@ -35,6 +35,7 @@ DERIVED = "0030_derived_specimens"
 # 0050 after them; the upgrade ends there.
 LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
 RETENTION = ("retention", "0001_records")
+RETENTION_LEAF = ("retention", "0002_cancelled_records")
 EMPTY_RETENTION = {
     "retention_retentionclass": 0,
     "retention_schedule": 0,

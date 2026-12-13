@@ -22,7 +22,12 @@ from animals.models import Animal, AnimalIdentifier
 from core import demo, seeding
 from core.models import AuditEvent, Lab
 
-from .test_check_derived_upgrade_from_main import EMPTY_RETENTION, RETENTION, table_counts
+from .test_check_derived_upgrade_from_main import (
+    EMPTY_RETENTION,
+    RETENTION,
+    RETENTION_LEAF,
+    table_counts,
+)
 from .test_database import other_thread
 from .test_review_upgrade import stored_rows
 
@@ -279,7 +284,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         call_command("migrate", interactive=False, verbosity=0)
         assert (INITIAL in applied_migrations()) and (RULES in applied_migrations())
         assert ContentType.objects.filter(app_label="accessions", model="accession").exists()
-        assert RETENTION in applied_migrations()
+        assert {RETENTION, RETENTION_LEAF} <= applied_migrations()
         assert EMPTY_RETENTION.items() <= table_counts().items()
         assert stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent) == before
         assert not Accession.objects.exists()
