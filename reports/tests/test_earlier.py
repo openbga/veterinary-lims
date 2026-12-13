@@ -15,9 +15,10 @@ from accessions.tests.test_order_concurrency import race
 from catalog.lab_tests import update_component
 from catalog.services import update_unit
 from core.models import AccessKind, AccessRecord, AuditEvent
+from jobs.models import Notice, NoticeStatus, NotSentReason
 from referrals.services import save_laboratory
 from referrals.tests.conftest import NAME, assign, receive_file, ship
-from reports import earlier, pdf, recipients, services
+from reports import earlier, notices, pdf, recipients, services
 from reports.content import content_sha256, read_accession
 from reports.forms import parse_claim
 from reports.models import Amendment
@@ -25,6 +26,7 @@ from reports.tests.conftest import FULL_PANEL, finish, pdf_text, release
 from reports.tests.delivery_examples import grant, publish, revoke
 from reports.tests.test_amendments import amend, line
 from reports.tests.test_lineage_and_panels import derive
+from reports.tests.test_notices import contact
 from reports.tests.test_portal import portal_account
 from results.tests.conftest import complete, enter, review
 
@@ -318,6 +320,57 @@ def test_choice_cannot_create_a_release_by_itself_or_replace_normal_checks(
     assert accession.report_versions.count() == 1
 
 
+@pytest.mark.parametrize("marker", ["value", "specimen"])
+def test_demo_comparison_is_marked_and_suppresses_email_for_its_version(
+    marker,
+    submit,
+    accession,
+    reviewed_order,
+    second,
+    tech,
+    releaser,
+    value,
+    clinic,
+    settings,
+    mailoutbox,
+    django_capture_on_commit_callbacks,
+):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.PUBLIC_URL = "https://laboratory.example.invalid/"
+    assert notices.mail_enabled()
+    contact(clinic, "example-reader@example.invalid")
+    previous, order = submit(
+        done=False, specimen_options={"is_demonstration": marker == "specimen"}
+    )
+    enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk), demo=marker == "value")
+    complete(tech, order)
+    review(releaser, order)
+    with django_capture_on_commit_callbacks(execute=True):
+        original = release(releaser, previous).version
+        current = release(releaser, accession, shown=claim(accession)).version
+    assert not accession.specimens.filter(is_demonstration=True).exists()
+    line = json.loads(current.content)["specimens"][0]["tests"][0]["lines"][0]
+    assert not line["demo"] and line["earlier"][0]["demo"] is True
+    assert "demonstration value" in printed(current)
+    original.refresh_from_db()
+    original_line = json.loads(original.content)["specimens"][0]["tests"][0]["lines"][0]
+    assert original_line["demo"] is (marker == "value")
+    for version in (original, current):
+        notice = Notice.objects.get(object_id=version.pk, topic=notices.TOPIC)
+        assert (
+            notice.status == NoticeStatus.NOT_SENT
+            and notice.not_sent_reason == NotSentReason.MAIL_OFF
+            and notice.attempts == 0
+        )
+    assert not mailoutbox
+
+    finish(second, tech, releaser)
+    with django_capture_on_commit_callbacks(execute=True):
+        final = release(releaser, accession).version
+    assert '"earlier"' not in final.content
+    assert [message.to for message in mailoutbox] == [["example-reader@example.invalid"]]
+
+
 @pytest.mark.parametrize("method", ["portal", "mail", "fax"])
 def test_additional_recipients_block_printing_even_with_a_current_recipient_digest(
     method, client, submit, accession, reviewed_order, releaser, cs, other
@@ -520,6 +573,7 @@ def test_preview_is_signed_and_a_new_winning_accession_requires_another_decision
     additional = release(releaser, newer).version
     changed = client.post(url, {"shown": token})
     assert earlier.CHANGED in changed.context["form"].non_field_errors()
+    assert changed.context["earlier_included"]
     assert additional.code.encode() in changed.content
     assert not accession.report_versions.exists()
     current = changed.context["form"]["shown"].value()
@@ -534,6 +588,31 @@ def test_preview_is_signed_and_a_new_winning_accession_requires_another_decision
         object_type="reports.reportversion",
         object_id=str(issued.pk),
     ).exists()
+
+
+def test_an_intervening_release_resets_the_comparison_choice(
+    submit, accession, reviewed_order, second, tech, releaser, client
+):
+    old, _ = submit()
+    source = release(releaser, old).version
+    client.force_login(releaser)
+    path = reverse("reports:release", args=[accession.pk])
+    initial = client.get(path).context["form"]["shown"].value()
+    choose = {"shown": initial, "preview_earlier": "include"}
+    preview = client.post(path, choose)
+    selected = preview.context["form"]["shown"].value()
+    assert source.code.encode() in preview.content
+    first = release(releaser, accession).version
+    assert '"earlier"' not in first.content and first.number == 1
+    finish(second, tech, releaser)
+    for attempt in ({"shown": selected}, choose):
+        stale = client.post(path, attempt)
+        assert services.RELEASED_SINCE in stale.context["form"].non_field_errors()
+        assert accession.report_versions.count() == 1 and stale.context["code"].endswith("-R2")
+        assert not stale.context["earlier_included"] and stale.context["earlier_available"]
+        fresh = parse_claim(stale.context["form"]["shown"].value(), accession.pk)
+        assert fresh.versions == 1 and not fresh.earlier_accessions
+        assert source.code.encode() not in stale.content
 
 
 def test_an_opt_in_release_rolls_back_with_its_audit_event(

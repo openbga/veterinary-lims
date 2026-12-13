@@ -363,7 +363,14 @@ def release_report(*, actor, accession_id, shown):
         }
         recipients.freeze(version, delivery)
         notice_count = notices.record(
-            version, has_demonstration_specimen=reading.has_demonstration_specimen
+            version,
+            has_demonstration_specimen=reading.has_demonstration_specimen
+            or any(
+                line.get("demo") or any(source["demo"] for source in line.get("earlier", ()))
+                for specimen in reading.content["specimens"]
+                for test in specimen["tests"]
+                for line in test.get("lines", ())
+            ),
         )
         record_event(
             actor=current,

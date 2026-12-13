@@ -82,6 +82,7 @@ def _candidates(rows):
             component_code=F("component__code"),
             choice_list_id=F("choice__choice_list_id"),
             animal_number=F("order__specimen__subject__animal__number"),
+            demo_specimen=F("order__specimen__is_demonstration"),
         )
         .order_by(
             "-day",
@@ -94,6 +95,7 @@ def _candidates(rows):
             "accession_id",
             "animal_id",
             "animal_number",
+            "demo_specimen",
             "version_id",
             "review_id",
             "order_id",
@@ -152,7 +154,7 @@ def _frozen_lines(rows):
                         "line": line["code"],
                         "value": line["value"],
                         "unit": line.get("unit", ""),
-                        "demo": line.get("demo", False),
+                        "demo": row.demo_specimen or line.get("demo", False),
                     }
                     yield row, value
 

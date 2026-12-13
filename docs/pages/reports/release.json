@@ -102,7 +102,7 @@
         "The same individual animal, submitting organization and site must match. If there is no site, only submissions with no site match. The line must be the same component of the test, with a compatible result type, unit and choice list for the test revision ordered.",
         "Values come from other accessions with an earlier collection day. A derived specimen uses the collection day of the received specimen. Up to three values per line appear, latest collection first. Receipt time, release time and then record number break ties.",
         "Only this laboratory’s results with a current accepted review on the latest preliminary, final or amended report qualify. Outside work, pending or returned results, cancelled work, lines marked as not done and reports under amendment are left out.",
-        "Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value.",
+        "Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Deviations on receipt stay with the value. A comparison is marked as a demonstration value if either the original value or its specimen was marked for demonstration.",
         "Only the original values on a source report are copied. The new report and PDF keep them as shown at release even if the source is later corrected. A later release needs a fresh choice. Choosing earlier results alone never makes a new version available."
       ]
     },
@@ -111,7 +111,7 @@
       "items": [
         {
           "label": "Preview with earlier results",
-          "description": "Shows the matching values under each reviewed test. No version is issued. Access to the source history is recorded. If the selected results or recipients change before release, check the new preview and your choice again."
+          "description": "Shows the matching values under each reviewed test. No version is issued. Access to the source history is recorded. If the selected results or recipients change, check the updated preview. If someone releases the version while your page is open, the next version starts with earlier results off."
         },
         {
           "label": "Remove earlier results",
@@ -132,7 +132,8 @@
       "paragraphs": [
         "The laboratory can email active portal accounts that may read this version and have report emails on, including additional recipients. It also emails active Results and reports contacts serving the whole submitting organization or the active site that submitted the work. Each needs an email address.",
         "Each address receives one notice per version. The notice gives the laboratory, accession number and a portal link. A notice for an additional recipient omits the client reference even when a submitter shares the address. The email contains no results, animal or owner names, or PDF. Readers must sign in.",
-        "An email failure leaves the release in place. Scheduled jobs retry delivery after checking the original recipient, address and access again. The demonstration and submissions with demonstration specimens keep report emails off. Administrators can check Scheduled jobs for delivery problems."
+        "Report emails stay off in the demonstration, for submissions with demonstration specimens and for any version that includes a demonstration value, even in its earlier results.",
+        "An email failure leaves the release in place. Scheduled jobs retry delivery after checking the original recipient, address and access again. Administrators can check Scheduled jobs for delivery problems."
       ]
     },
     {
@@ -169,6 +170,7 @@
     "reports/delivery_models.py",
     "reports/earlier.py",
     "reports/templates/reports/_earlier_table.html",
-    "reports/templates/reports/_earlier_value.html"
+    "reports/templates/reports/_earlier_value.html",
+    "reports/tests/test_earlier.py"
   ]
 }

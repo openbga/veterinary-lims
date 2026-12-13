@@ -6,4 +6,4 @@ title: Compare earlier results for an animal
 area: Animals
 link: animal:list
 ---
-Find earlier values on the animal’s record, compare them at entry and review, and optionally include them on a report for the submitter alone.
+Find earlier results on the animal’s record, compare them at entry and review, and choose which report versions include them for the submitter alone. Versions with demonstration values trigger no email.

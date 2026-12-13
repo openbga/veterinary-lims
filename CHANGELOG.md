@@ -24,7 +24,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Compare earlier results for an animal (2026-12-12, Animals)
 
-  Find earlier values on the animal’s record, compare them at entry and review, and optionally include them on a report for the submitter alone.
+  Find earlier results on the animal’s record, compare them at entry and review, and choose which report versions include them for the submitter alone. Versions with demonstration values trigger no email.
 
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 

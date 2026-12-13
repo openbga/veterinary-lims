@@ -130,17 +130,19 @@ def release(request, pk):
     refusal = None
     preview = request.POST.get("preview_earlier")
     include_earlier = preview == "include"
+    previous = None
+    if request.method == "POST":
+        posted = ReleaseForm(request.POST)
+        posted.is_valid()
+        previous = parse_claim(posted.cleaned_data.get("shown"), pk)
     if request.method == "POST" and preview is None:
         with one_reading():
             require_releaser(reading_account(request))
-        posted = ReleaseForm(request.POST)
-        posted.is_valid()
-        claim = parse_claim(posted.cleaned_data.get("shown"), pk)
         try:
-            if claim is None:
+            if previous is None:
                 raise ValidationError(services.SHOWN_MISSING)
-            include_earlier = bool(claim.earlier_accessions)
-            done = services.release_report(actor=request.user, accession_id=pk, shown=claim)
+            include_earlier = bool(previous.earlier_accessions)
+            done = services.release_report(actor=request.user, accession_id=pk, shown=previous)
         except ValidationError as exc:
             refusal = exc
         except OperationalError as exc:
@@ -163,6 +165,11 @@ def release(request, pk):
             raise Http404
         accession = reading.accession
         versions = accession_versions(pk)
+        # An intervening release ends the choice made for the previous version.
+        if previous is not None and previous.versions != len(versions):
+            include_earlier = False
+            if preview == "include":
+                refusal = ValidationError(services.RELEASED_SINCE)
         refusals = services.refusals(reading, versions)
         delivery = recipients.preview(pk)
         if delivery.refusal:
