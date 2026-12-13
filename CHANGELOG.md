@@ -10,7 +10,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Approve methods before ordering tests (2026-12-12, Method register)
 
-  Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method.
+  Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method. If the test revision changes while approval is open, the approver reviews it again.
 
   <details><summary>Technical notes</summary>
 

@@ -6,7 +6,7 @@ title: Approve methods before ordering tests
 area: Method register
 link: catalog:method-list
 ---
-Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method.
+Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method. If the test revision changes while approval is open, the approver reviews it again.
 
 ## Technical notes
 

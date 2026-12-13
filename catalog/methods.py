@@ -614,15 +614,16 @@ def approve_method(
     replaces_shown=UNSET,
     replaces_revision=None,
     test_revision_shown=UNSET,
+    frozen_revision_shown=UNSET,
     note="",
 ):
     """Approve a method in development, as a supervisor or pathologist who is not one of its
     authors, on the laboratory's day. `replaces_shown` is the id of the test's approved method the
     page showed (None when it showed none): it is compared under lock, and the save is refused if
-    it differs. The approval form also supplies the test's revision as displayed, so an edit
-    to the test cannot change what is being approved. Approval retires the prior method and
-    the test's next revision names the new one. Returns the approved method with the new
-    revision in `revision_made`."""
+    it differs. The approval form supplies the test record's revision and the frozen revision
+    number displayed, so a change to the test or its components requires another review.
+    Approval retires the prior method and the test's next revision names the new one. Returns
+    the approved method with the new revision in `revision_made`."""
     method_id, expected_revision = _id(method_id, Method), _revision(expected_revision)
     if replaces_shown is UNSET:
         raise TypeError("Pass replaces_shown: the approved method the page showed, or None.")
@@ -632,6 +633,8 @@ def approve_method(
         replaces_revision = _revision(replaces_revision)
     if test_revision_shown is not UNSET:
         test_revision_shown = _revision(test_revision_shown)
+    if frozen_revision_shown is not UNSET:
+        frozen_revision_shown = _revision(frozen_revision_shown)
     if not isinstance(note, str):  # optional: leave it out; None is not a note either
         raise TypeError("note is text.")
     note = _reason(note, required=False)
@@ -639,7 +642,10 @@ def approve_method(
     _require_read_committed()
     actor = _held_actor(actor, *APPROVER_ROLES)  # step 1
     test, method, methods = _held_method(method_id, expected_revision)  # steps 2, 2a
-    if test_revision_shown is not UNSET and test.revision != test_revision_shown:
+    # A component edit can write a test revision without changing the test record's revision.
+    if (test_revision_shown is not UNSET and test.revision != test_revision_shown) or (
+        frozen_revision_shown is not UNSET and test.current_revision_number != frozen_revision_shown
+    ):
         raise ValidationError(APPROVAL_TEST_CHANGED)
     if method.status != MethodStatus.DEVELOPMENT:
         raise ValidationError(

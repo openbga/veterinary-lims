@@ -27,7 +27,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from accounts.roles import require_role, require_staff
+from accounts.roles import has_role, require_role, require_staff
 from attachments.models import Attachment
 from attachments.selectors import prefetch_files
 from attachments.services import may_withdraw, withdraw_attachment
@@ -161,13 +161,19 @@ def _revision_stale(request, method_pk):
 
 
 def _approval_stale(request, method_pk):
-    """An approval posted against a method, or an approved method it replaces, as it no longer
-    is."""
-    current = Method.objects.filter(pk=method_pk).values("test_id", "test__revision").first()
+    """An approval posted against a test or prior approval that has changed."""
+    current = (
+        Method.objects.filter(pk=method_pk)
+        .values("test_id", "test__revision", "test__current_revision__number")
+        .first()
+    )
     if current is None:
         return False
     shown = whole_number(str(request.POST.get("test_revision_shown", "")))
-    if shown is not None and shown != current["test__revision"]:
+    frozen = whole_number(str(request.POST.get("frozen_revision_shown", "")))
+    if (shown is not None and shown != current["test__revision"]) or (
+        frozen is not None and frozen != (current["test__current_revision__number"] or 0)
+    ):
         return True
     replaces = (
         Method.objects.filter(test_id=current["test_id"], status=MethodStatus.APPROVED)
@@ -722,7 +728,7 @@ def method_approve(request, pk):
     """The confirmation page: the method, its current evidence and the approved method it will
     replace, if any. Its claim of the method it replaces (replaces_shown: id and revision) is
     computed from the very objects the page draws, in the same reading. The note typed is kept
-    after a session limit with the original method revision, test revision and prior approval.
+    after a session limit with the original method and test revisions and prior approval.
     A refused save shows the test and prior approval as they stand for review."""
     _may_post_or_draw(
         request, _require_approver, None, method_pk=pk, stale=lambda: _approval_stale(request, pk)
@@ -766,6 +772,7 @@ def method_approve(request, pk):
             stale=lambda: _approval_stale(request, pk),
         )
         method = _method(pk)
+        test = method.test
         replaces = (
             Method.objects.filter(test_id=method.test_id, status=MethodStatus.APPROVED)
             .exclude(pk=method.pk)
@@ -777,13 +784,15 @@ def method_approve(request, pk):
             form = MethodApproveForm(initial={"expected_revision": method.revision})
         else:
             _say_stale(form, method)
-            if form.data.get("test_revision_shown") != str(method.test.revision):
+            if form.data.get("test_revision_shown") != str(test.revision) or form.data.get(
+                "frozen_revision_shown"
+            ) != str(test.current_revision_number):
                 if methods.APPROVAL_TEST_CHANGED not in form.non_field_errors():
                     form.add_error(None, methods.APPROVAL_TEST_CHANGED)
             if form.data.get("replaces_shown") != claim:
                 if methods.APPROVED_ELSEWHERE not in form.non_field_errors():
                     form.add_error(None, methods.APPROVED_ELSEWHERE)
-        form.show_decision(method.test.revision, claim)
+        form.show_decision(test, claim)
         evidence = list(
             methods.current_evidence(method)
             .select_related("recorded_by")
@@ -796,6 +805,8 @@ def method_approve(request, pk):
             blocked = (
                 methods.RETIRED_KEPT if method.is_retired else "This method is approved already."
             )
+        elif form.is_bound and not has_role(reader, *methods.APPROVER_ROLES):
+            blocked = "Your role does not permit method approval."
         elif author:
             blocked = AUTHOR_NOTE
         elif not evidence:

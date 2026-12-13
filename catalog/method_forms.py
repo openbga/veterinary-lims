@@ -236,9 +236,11 @@ class MethodApproveForm(_Revisioned, StyledForm, forms.Form):
     correction of its name included), or SHOWED_NONE. The service compares it under lock and saves
     nothing when it differs. A post without it is refused: there is no default claim. Typing given
     back after a session limit keeps the whole claim it was typed against: the method's revision
-    (kept_revision), the test and the approved method as shown (kept_claim)."""
+    (kept_revision), the test record and its frozen revision, and the approved method as shown
+    (kept_claim)."""
 
     test_revision_shown = RevisionField(min_value=1)
+    frozen_revision_shown = RevisionField(min_value=0)
     replaces_shown = forms.CharField(widget=forms.HiddenInput, max_length=41)
     approval_claim = forms.CharField(widget=forms.HiddenInput, required=False, max_length=64)
     kept_claim = "approval_claim"
@@ -249,12 +251,13 @@ class MethodApproveForm(_Revisioned, StyledForm, forms.Form):
         help_text="Optional. Kept with the approval and with the test revision it writes.",
     )
 
-    def show_decision(self, test_revision, replaces):
+    def show_decision(self, test, replaces):
         """Keep the test and its prior approval together as the page displays them."""
         values = {
-            "test_revision_shown": str(test_revision),
+            "test_revision_shown": str(test.revision),
+            "frozen_revision_shown": str(test.current_revision_number),
             "replaces_shown": replaces,
-            "approval_claim": f"{test_revision}|{replaces}",
+            "approval_claim": f"{test.revision}|{test.current_revision_number}|{replaces}",
         }
         self.initial.update(values)
         if self.is_bound:
@@ -265,8 +268,10 @@ class MethodApproveForm(_Revisioned, StyledForm, forms.Form):
 
     def restore_kept_claim(self, value, given):
         """A recovered approval note must still refer to the test and predecessor shown."""
-        test_revision, _, replaces = (value or "").partition("|")
+        test_revision, _, rest = (value or "").partition("|")
+        frozen, _, replaces = rest.partition("|")
         self.initial["test_revision_shown"] = whole_number(test_revision) or 0
+        self.initial["frozen_revision_shown"] = whole_number(frozen)
         self.initial["replaces_shown"] = replaces or self.LOST
         self.initial["approval_claim"] = value or ""
 

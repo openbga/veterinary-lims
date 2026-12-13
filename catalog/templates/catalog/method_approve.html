@@ -4,8 +4,8 @@
 Approve a method: the method, its current evidence and the test's approved method it will replace,
 if any, then the confirmation. Context (catalog.method_views.method_approve, drawn from one
 reading, so what it shows and the claim it posts agree): form (catalog.method_forms
-.MethodApproveForm: the method's revision, replaces_shown, the claim of the approved method shown,
-and an optional note), method (with test, created_by), evidence (current records and their files,
+.MethodApproveForm: the method and test revisions, replaces_shown, the claim of the approved method
+shown, and an optional note), method (with test, created_by), evidence (current records and their files,
 newest first),
 replaces (the test's approved method, or None) and replaces_approved_by, blocked (why it cannot be
 approved now, including an author's refusal; the submit is then left out), approval_meaning,
@@ -18,7 +18,14 @@ crumbs, cancel_url, demo_label, demo_notice. The note and its original revision 
 <p class="vr-muted">{{ approval_meaning }} It is recorded with your account and the laboratory's day, and the test's next revision names this method.</p>
 {% panel title="Method to approve" heading_id="approve-method-heading" class="mb-3" %}
   <dl class="vr-facts">
-    {% fact label="Test" %}{{ method.test.name }} <span class="vr-id">{{ method.test.code }}</span>{% endfact %}
+    {% fact label="Test" %}
+      {{ method.test.name }} <span class="vr-id">{{ method.test.code }}</span>
+      {% if method.test.current_revision_number %}
+        · <a href="{% url 'catalog:test-revision' method.test_id method.test.current_revision_number %}">Revision {{ method.test.current_revision_number }}</a>
+      {% else %}
+        · No revision yet
+      {% endif %}
+    {% endfact %}
     {% fact label="Method" %}{{ method.label }}{% if method.is_demo %} {% status label=demo_label tone="warning" plain=True %}{% endif %}{% endfact %}
     {% fact label="Procedure document" value=method.procedure_ref %}
     {% fact label="Status" %}{% status label=method.get_status_display tone=method.status_tone plain=True %}{% endfact %}
@@ -51,7 +58,7 @@ crumbs, cancel_url, demo_label, demo_notice. The note and its original revision 
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked no_required_note=True keep=keep keep_id=keep_id %}
   <fieldset class="vr-form-section">
     {{ form.note.as_field_group }}
-    {{ form.expected_revision }}{{ form.test_revision_shown }}{{ form.replaces_shown }}{{ form.approval_claim }}
+    {{ form.expected_revision }}{{ form.test_revision_shown }}{{ form.frozen_revision_shown }}{{ form.replaces_shown }}{{ form.approval_claim }}
   </fieldset>
 {% endform_page %}
 {% endblock %}

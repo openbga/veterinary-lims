@@ -397,6 +397,11 @@ class Test(models.Model):
         editable=False,
     )
 
+    @property
+    def current_revision_number(self):
+        """A saved revision starts at one. An imported test may still lack its first revision."""
+        return self.current_revision.number if self.current_revision_id is not None else 0
+
     class Meta:
         ordering = ["name", "pk"]
         constraints = [

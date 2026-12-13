@@ -27,13 +27,15 @@ from attachments.services import attach
 from attachments.tests.conftest import PDF, image_bytes
 from catalog import method_views, methods
 from catalog.intervals import today
-from catalog.lab_tests import create_test
+from catalog.lab_tests import add_component, create_test
 from catalog.method_forms import replaces_value
 from catalog.method_models import Method, MethodEvidence, MethodStatus
+from catalog.models import ResultKind, Test, TestRevision
 from clients.models import Client
 from core.models import AuditEvent
 
 from .conftest import KEEPERS, READERS
+from .test_independent_method_forms import FormControls, expire_and_submit
 
 pytestmark = pytest.mark.django_db
 APPROVERS = ("admin", "supervisor", "pathologist")
@@ -182,6 +184,7 @@ def valid_post(page, w):
         "method-approve": {
             "expected_revision": developing.revision,
             "test_revision_shown": developing.test.revision,
+            "frozen_revision_shown": developing.test.current_revision_number,
             "replaces_shown": replaces_value(approved),
             "note": "",
         },
@@ -720,6 +723,125 @@ def test_the_approval_page_shows_what_it_replaces_and_posts_that_claim(client, a
     assert world["developing"].status == MethodStatus.APPROVED
 
 
+@pytest.mark.parametrize("when", ["open", "recovered", "role-changed"])
+def test_approval_is_refused_when_a_component_changes_after_the_page_is_drawn(
+    client, keeper, approver, world, when
+):
+    test = world["test"]
+    test.refresh_from_db()
+    original_revision = test.current_revision.number
+    client.force_login(approver)
+    url = urls(world)["method-approve"]
+    response = client.get(url)
+    original_link = reverse("catalog:test-revision", args=[test.pk, original_revision])
+    assert f'href="{original_link}">Revision {original_revision}</a>' in body(response)
+    note = "Synthetic approval note typed before the component was added."
+    posted = FormControls(response).values | {"note": note}
+    assert posted["frozen_revision_shown"] == str(original_revision)
+    if when == "recovered":
+        expire_and_submit(client, approver, url, posted)
+
+    add_component(actor=keeper, test_id=test.pk, code="NEW", name="New field", kind=ResultKind.TEXT)
+    test.refresh_from_db()
+    assert str(test.revision) == posted["test_revision_shown"]
+    assert test.current_revision.number == original_revision + 1
+    if when == "recovered":
+        client.force_login(approver)
+        recovered = FormControls(client.get(url)).values
+        for name in ("note", "frozen_revision_shown", "approval_claim", "replaces_shown"):
+            assert recovered[name] == posted[name]
+        posted = recovered
+    if when == "role-changed":
+        role, _ = Group.objects.get_or_create(name="technologist")
+        approver.groups.set([role])
+    before = state()
+    revisions = list(test.revisions.values_list("number", "method_id", "content"))
+
+    response = client.post(url, posted)
+    assert response.status_code == 200
+    assert methods.APPROVAL_TEST_CHANGED in body(response)
+    current_link = reverse("catalog:test-revision", args=[test.pk, test.current_revision.number])
+    assert f'href="{current_link}">Revision {test.current_revision.number}</a>' in body(response)
+    reviewed = FormControls(response).values
+    assert reviewed["note"] == note
+    assert reviewed["frozen_revision_shown"] == str(test.current_revision.number)
+    assert state() == before
+    assert list(test.revisions.values_list("number", "method_id", "content")) == revisions
+    if when == "role-changed":
+        assert "Your role does not permit method approval." in body(response)
+        assert ">Approve method</button>" not in body(response)
+        assert client.post(url, reviewed).status_code == 403
+        assert state() == before
+    else:
+        assert client.post(url, reviewed).status_code == 302
+        test.refresh_from_db()
+        assert test.current_revision.method_id == world["developing"].pk
+        assert test.current_revision.reason == note
+
+
+@pytest.mark.parametrize("invalid", [None, "", "wrong", "0", "9" * 40])
+def test_approval_refuses_a_missing_or_invalid_frozen_revision(client, approver, world, invalid):
+    url = urls(world)["method-approve"]
+    client.force_login(approver)
+    posted = FormControls(client.get(url)).values
+    before = state()
+    posted["note"] = "Synthetic approval note."
+    if invalid is None:
+        del posted["frozen_revision_shown"]
+    else:
+        posted["frozen_revision_shown"] = invalid
+    response = client.post(url, posted)
+    assert response.status_code == 200
+    assert methods.APPROVAL_TEST_CHANGED in body(response)
+    assert FormControls(response).values["note"] == posted["note"]
+    assert state() == before
+
+
+@pytest.mark.parametrize("imported_revision", [False, True], ids=["no-revision", "pk-zero"])
+def test_approval_shows_the_exact_test_revision_or_its_absence(
+    client, keeper, approver, serology, serum, imported_revision
+):
+    if imported_revision:
+        test = new_test(keeper, serology, serum)
+        previous = test.current_revision
+        with transaction.atomic():
+            revision = TestRevision.objects.create(
+                id=0,
+                test=test,
+                number=previous.number + 1,
+                content=previous.content,
+                created_by=keeper,
+                reason="Imported synthetic revision",
+            )
+            test.current_revision = revision
+            test.save(update_fields=["current_revision"])
+        assert test.current_revision_id == 0
+        shown_number = revision.number
+    else:
+        test = Test.objects.create(
+            code="IMPORTED", name="Synthetic imported test", section=serology
+        )
+        assert test.current_revision_id is None
+        shown_number = 0
+    method = record(keeper, test)
+    add_evidence(keeper, method)
+    client.force_login(approver)
+    url = reverse("catalog:method-approve", args=[method.pk])
+    response = client.get(url)
+    posted = FormControls(response).values
+    assert posted["frozen_revision_shown"] == str(shown_number)
+    assert posted["approval_claim"] == f"{test.revision}|{shown_number}|none"
+    if imported_revision:
+        link = reverse("catalog:test-revision", args=[test.pk, shown_number])
+        assert f'href="{link}">Revision {shown_number}</a>' in body(response)
+    else:
+        assert "No revision yet" in body(response)
+    assert client.post(url, posted).status_code == 302
+    test.refresh_from_db()
+    assert test.current_revision.number == shown_number + 1
+    assert test.current_revision.method_id == method.pk
+
+
 def test_an_approval_without_its_claim_or_with_another_is_refused(client, approver, world):
     client.force_login(approver)
     url = urls(world)["method-approve"]
@@ -757,6 +879,7 @@ def test_a_method_with_no_approved_method_before_claims_none(
         {
             "expected_revision": method.revision,
             "test_revision_shown": test.revision,
+            "frozen_revision_shown": test.current_revision_number,
             "replaces_shown": "none",
             "note": "First",
         },
@@ -814,6 +937,7 @@ def test_what_the_approval_page_shows_and_its_claim_come_from_one_reading(
     posted = {
         "expected_revision": field_value(page, "expected_revision"),
         "test_revision_shown": field_value(page, "test_revision_shown"),
+        "frozen_revision_shown": field_value(page, "frozen_revision_shown"),
         "replaces_shown": field_value(page, "replaces_shown"),
         "note": "",
     }
@@ -824,6 +948,7 @@ def test_what_the_approval_page_shows_and_its_claim_come_from_one_reading(
     assert "has no approved method now" in page
     assert field_value(page, "replaces_shown") == "none"
     posted["replaces_shown"] = "none"
+    posted["frozen_revision_shown"] = field_value(page, "frozen_revision_shown")
     assert client.post(url, posted).status_code == 302
     developing.refresh_from_db()
     assert developing.status == MethodStatus.APPROVED
@@ -984,6 +1109,7 @@ def test_a_demonstration_method_is_marked_wherever_it_is_shown(
         {
             "expected_revision": method.revision,
             "test_revision_shown": test.revision,
+            "frozen_revision_shown": test.current_revision_number,
             "replaces_shown": "none",
         },
         follow=True,

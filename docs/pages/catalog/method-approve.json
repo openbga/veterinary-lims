@@ -10,7 +10,7 @@
     {
       "title": "Approve a method",
       "steps": [
-        "Read the [[Method to approve]] and [[Current evidence]] panels, and [[Approved method it replaces]].",
+        "Review the test revision in [[Method to approve]], then read [[Current evidence]] and [[Approved method it replaces]].",
         "Write a [[Note]] if you want one, and select [[Approve method]]."
       ]
     },
@@ -37,7 +37,7 @@
       "items": [
         {
           "label": "Method to approve",
-          "description": "The Test (name and code), the Method (number and name), the Procedure document, the Status and the Principle and scope (Not recorded when empty)."
+          "description": "The Test (name, code and a link to the current revision, or No revision yet), the Method (number and name), the Procedure document, the Status and the Principle and scope (Not recorded when empty)."
         },
         {
           "label": "Current evidence",
@@ -78,11 +78,11 @@
         },
         {
           "label": "Changed by someone else",
-          "description": "The form checks the test and method revisions. If the test changed, review its current details before approving. If the method changed since, saving is refused with This method changed. Reload and review the current record. If your session ends while you type, the note is given back when you sign in again, with the method and the approved method it replaces as the page showed them. If the test or either method changed since, saving is refused and the note is kept, so you review the page again."
+          "description": "The form checks the test and method revisions, including edits to a test component. If the test changed, review its current details before approving. If the method changed since, saving is refused with This method changed. Reload and review the current record. If your session ends while you type, the note is given back when you sign in again, with the method and the approved method it replaces as the page showed them. If the test or either method changed since, saving is refused and the note is kept, so you review the page again."
         },
         {
           "label": "Access",
-          "description": "Only Laboratory supervisors, Pathologists and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+          "description": "Only Laboratory supervisors, Pathologists and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. If you lose approval access and the form is out of date, you can still see your note if you can read the register. The page disables approval."
         }
       ]
     }
@@ -94,6 +94,7 @@
     "catalog/method_forms.py",
     "catalog/methods.py",
     "catalog/method_models.py",
+    "catalog/models.py",
     "catalog/revisions.py",
     "catalog/permissions.py",
     "catalog/templates/catalog/method_approve.html",
