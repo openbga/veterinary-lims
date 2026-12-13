@@ -25,6 +25,7 @@
   "good_to_know": [
     "These instructions cannot establish whether anyone received or downloaded a copy.",
     "A later revocation leaves the original recipient on this version’s list.",
+    "Release and dispatch times use the laboratory’s time zone.",
     "Opening this history does not send a notice or change anyone’s access."
   ],
   "sections": [

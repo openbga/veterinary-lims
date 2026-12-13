@@ -128,7 +128,7 @@
         },
         {
           "label": "Results on hold",
-          "description": "You cannot accept or return results during a hold, including a fresh review after correction. Ask a laboratory supervisor to check the hold. Nothing is saved if the hold starts while this page is open."
+          "description": "You cannot accept or return results during a hold, including a fresh review after correction. Ask a laboratory supervisor to check the hold. Nothing is saved if the hold starts while this page is open. If the hold is still active when the page reloads, Save review is hidden. If the hold clears before the page reloads, check the current results and try again. The page keeps your decision and reason."
         }
       ]
     },

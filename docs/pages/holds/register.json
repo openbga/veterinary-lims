@@ -57,7 +57,7 @@
       "items": [
         {
           "label": "Hold and Placed",
-          "description": "Each row is one hold. The newest comes first by default. Select a number to see the details and history."
+          "description": "Each row is one hold. The placement time uses the laboratory’s current time zone. The newest comes first by default. Select a number to see the details and history."
         },
         {
           "label": "Applies to",

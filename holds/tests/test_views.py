@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.db import connection
 from django.urls import reverse
 from django.utils import timezone
@@ -23,7 +24,9 @@ from reports.tests.test_amendments import amend
 from reports.tests.test_portal import portal_account
 from reports.tests.test_report_deliveries import MAIL, dispatch
 from results import reviews
+from results.models import Review
 from results.tests.conftest import grant_review
+from results.tests.test_review_forms import Controls
 
 pytestmark = pytest.mark.django_db
 
@@ -118,6 +121,46 @@ def test_actionable_queue_and_dashboard_agree_and_any_reviewer_sees_status_only(
         assert b"On hold" in main(result) and b"the order waits for review" not in main(result)
         assert not result.context["can_review"]
         assert_private(result, hold)
+
+
+@pytest.mark.parametrize("lift_before_redraw", [False, True], ids=["active", "lifted"])
+def test_refused_review_explains_the_hold_and_keeps_the_return_reason(
+    client, sup, order, complete_order_of, reviewer, monkeypatch, lift_before_redraw
+):
+    complete_order_of(order)
+    url = reverse("results:review", args=[order.pk])
+    client.force_login(reviewer)
+    reason = "Check the accession reference."
+    data = {**Controls(client.get(url)).claim(), "decision": "returned", "reason": reason}
+    hold = place(sup, order, reference="EXTERNAL-26")
+    decide = reviews.review_order
+
+    def lift_after_refusal(**kwargs):
+        try:
+            return decide(**kwargs)
+        except ValidationError as exc:
+            assert reviews.ON_HOLD in exc.messages
+            services.lift_hold(actor=sup, hold_id=hold.pk, reason="The number matches.")
+            raise
+
+    if lift_before_redraw:
+        monkeypatch.setattr(reviews, "review_order", lift_after_refusal)
+    response = client.post(url, data)
+    assert response.status_code == 200
+    assert not Review.objects.filter(order=order).exists()
+    form = response.context["form"]
+    assert form["decision"].value() == "returned"
+    assert form["reason"].value() == reason
+    assert response.context["refusal"] == (None if lift_before_redraw else reviews.ON_HOLD)
+    expected = (
+        "The decision was not saved. Check the current results and try again."
+        if lift_before_redraw
+        else reviews.ON_HOLD
+    )
+    assert list(form.non_field_errors()) == [expected]
+    assert expected.encode() in main(response)
+    assert (b">Save review</button>" in main(response)) == lift_before_redraw
+    assert_private(response, hold)
 
 
 def test_release_preview_shows_only_the_blocker(client, sup, reviewed_order, releaser):
@@ -338,3 +381,7 @@ def test_release_day_uses_the_laboratory_midnight_and_retired_test(
                 {"test": test.pk, "released_from": day, "released_to": day},
             )
             assert list(shown.context["page_obj"]) == [expected]
+            stamp = f"{day} {'23:59' if expected == first else '00:00'}".encode()
+            assert stamp in main(shown)
+            detail = client.get(reverse("holds:recipients", args=[expected.pk]))
+            assert stamp in main(detail)

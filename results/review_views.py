@@ -176,12 +176,17 @@ def review(request, pk):
             if refusal is not None:
                 _put(form, refusal)
             _said_now(form, order, reading)
+            if not form.errors:
+                form.add_error(
+                    None, "The decision was not saved. Check the current results and try again."
+                )
         return render(
             request,
             "results/review_form.html",
             {
                 "page_title": f"Review: {order.test_name} on {order.specimen.display_code}",
                 "submit_label": "Save review",
+                "on_hold": reading["refusal"] == reviews.ON_HOLD,
                 "form": form,
                 "order": order,
                 "accession": order.accession,

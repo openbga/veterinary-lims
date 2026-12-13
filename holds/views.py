@@ -6,8 +6,10 @@ from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from accessions.days import laboratory_zone
 from accessions.order_models import OrderedTest
 from accessions.specimens import CONFLICT, is_conflict
 from accounts import kept
@@ -37,7 +39,7 @@ def _crumbs(*extra):
 @login_required
 @require_GET
 def register(request):
-    with one_reading():
+    with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         active = request.GET.get("state") == "active" and not request.GET.get("q", "").strip()
         orders = selectors.totals(user)["parts"]["orders"] if active else None
@@ -68,7 +70,7 @@ def _hold(user, pk):
 @login_required
 @require_GET
 def detail(request, pk):
-    with one_reading():
+    with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         hold = _hold(user, pk)
         history = [
@@ -137,7 +139,7 @@ def change(request, pk=None, orders=False):
         title, form_class, key = "New test hold", TestHoldForm, "test"
     form = None
     if request.method == "POST":
-        with one_reading():
+        with one_reading(), timezone.override(laboratory_zone()):
             user = _reader(request)
             if pk is not None:
                 _hold(user, pk)
@@ -156,7 +158,7 @@ def change(request, pk=None, orders=False):
                 if created:
                     messages.success(request, "Hold created.")
                     return redirect("holds:detail", pk=created.pk)
-    with one_reading():
+    with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         hold = _hold(user, pk) if pk is not None else None
         cancel = reverse("holds:register")
@@ -188,7 +190,7 @@ def change(request, pk=None, orders=False):
 @login_required
 @require_GET
 def affected(request):
-    with one_reading():
+    with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         return list_response(
             request,
@@ -207,7 +209,7 @@ def affected(request):
 @login_required
 @require_GET
 def recipients(request, pk):
-    with one_reading():
+    with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         version = get_object_or_404(selectors.report_rows(user), pk=pk)
         deliveries = (

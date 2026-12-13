@@ -24,7 +24,7 @@
     }
   ],
   "good_to_know": [
-    "The dates are release dates in the laboratory’s time zone. Both days count.",
+    "The release times and date filters use the laboratory’s time zone. Both filter dates count.",
     "Each version appears once. A test listed only as pending does not match that test filter.",
     "An active hold is not required for this search. Opening a version leaves access and delivery instructions unchanged."
   ],

@@ -30,7 +30,8 @@ def guard(message):
         yield
     except IntegrityError as exc:
         # A hold may start at midnight while the report is being drawn.
-        if exc.__cause__.diag.constraint_name == "results_on_hold":
+        diagnostics = getattr(exc.__cause__, "diag", None)
+        if getattr(diagnostics, "constraint_name", None) == "results_on_hold":
             raise ValidationError(message) from exc
         raise
 

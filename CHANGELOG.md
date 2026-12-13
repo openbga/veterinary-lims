@@ -42,6 +42,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Hold results and find affected reports (2026-12-12, Holds)
 
   Supervisors can pause review and release for selected orders or a test and trace recipients of earlier report versions.
+  Release times and date filters in Affected reports use the same laboratory time zone.
+  A refused review keeps your decision and reason, even if the hold ends before the page refreshes.
 
   <details><summary>Technical notes</summary>
 

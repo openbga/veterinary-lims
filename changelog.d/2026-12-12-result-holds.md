@@ -7,6 +7,8 @@ area: Holds
 link: holds:register
 ---
 Supervisors can pause review and release for selected orders or a test and trace recipients of earlier report versions.
+Release times and date filters in Affected reports use the same laboratory time zone.
+A refused review keeps your decision and reason, even if the hold ends before the page refreshes.
 
 ## Technical notes
 

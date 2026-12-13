@@ -65,7 +65,7 @@
         },
         {
           "label": "History",
-          "description": "Shows who placed the hold, when and why, then the same details for any early lift. The original selection and dates are kept."
+          "description": "Shows who placed the hold, when and why, then the same details for any early lift. The original selection and dates are kept. History shows times in the laboratory’s current time zone."
         }
       ]
     },
