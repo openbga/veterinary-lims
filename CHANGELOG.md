@@ -11,6 +11,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Review specimen retention and disposal history (2026-12-12, Specimen retention)
 
   Technologists and supervisors can find due specimens and record dated location references and past disposal events.
+  Event and entry times show the laboratory’s UTC offset so staff can tell repeated clock times apart.
 
   <details><summary>Technical notes</summary>
 

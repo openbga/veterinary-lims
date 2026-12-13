@@ -25,8 +25,8 @@
   {% endpanel %}
   {% endfill %}
   {% history_panel events=history %}
-    {% for version in history %}
-      {% history_item title=version at=version.recorded_at actor=version.recorded_by by="Recorded by" reason=version.reason detail=version.periods %}
+    {% for entry in history %}
+      {% history_item title=entry actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.periods extra="retention/_history_times.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

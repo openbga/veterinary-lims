@@ -10,7 +10,7 @@
     {
       "title": "Correct the reference",
       "steps": [
-        "Check the specimen code and existing [[Location reference]].",
+        "Check the specimen code, [[Current entry]] and existing [[Location reference]].",
         "Edit the reference and keep [[Event date and time]] unchanged if the time was correct.",
         "Enter a [[Reason]] and select [[Correct location]]."
       ]
@@ -37,12 +37,16 @@
           "description": "Laboratory supervisors and Administrators can change the reference, event time or both for the latest location entry. Both values start with the current entry. Change at least one. An unchanged displayed time keeps its original precision."
         },
         {
+          "label": "Current entry",
+          "description": "Check the saved event time above the form. It includes seconds and the laboratory’s UTC offset, which distinguishes the two occurrences of a repeated hour."
+        },
+        {
           "label": "Location reference",
           "description": "Required local reference, up to 80 characters. Leave out personal and contact details."
         },
         {
           "label": "Event date and time",
-          "description": "Required. Enter the date and clock time in the laboratory time zone shown. Use a time that exists once on that local day. The event cannot be in the future or before receipt, the derived specimen’s date or the preceding location event."
+          "description": "Required. Leave the field unchanged to keep the exact saved time, even in a repeated hour. For a new time, enter the local date and time without an offset. Use a time that exists once on that local day. The event cannot be in the future or before receipt, the derived specimen’s date or the preceding location event."
         },
         {
           "label": "Reason",
@@ -76,6 +80,9 @@
     "retention/selectors.py",
     "retention/services.py",
     "retention/templates/retention/form.html",
+    "retention/templates/retention/_time.html",
+    "retention/templatetags/retention_times.py",
+    "retention/tests/test_time_display.py",
     "retention/forms.py",
     "templates/includes/form_page.html",
     "core/access.py",

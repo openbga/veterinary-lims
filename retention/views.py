@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
-from accessions.days import laboratory_today, laboratory_zone
+from accessions.days import laboratory_today
 from accounts.roles import has_role
 from catalog.contention import answer_contention
 from catalog.models import Test
@@ -152,9 +152,6 @@ def _history(specimen):
         if event.location:
             event.title += f" · {event.location}"
         event.detail = ""
-        if event.occurred_at:
-            local = event.occurred_at.astimezone(laboratory_zone())
-            event.detail = f"Event time {local:%Y-%m-%d %H:%M %Z}"
     bindings = (
         AppliedClass.objects.select_related("policy")
         .only(

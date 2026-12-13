@@ -7,6 +7,7 @@ area: Specimen retention
 link: retention:queue
 ---
 Technologists and supervisors can find due specimens and record dated location references and past disposal events.
+Event and entry times show the laboratory’s UTC offset so staff can tell repeated clock times apart.
 
 ## Technical notes
 

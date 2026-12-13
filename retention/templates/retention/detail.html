@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui retention_times %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}
 {% page_meta %}
@@ -37,13 +37,13 @@
       {% fact label="Specimen" %}<a href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a>{% endfact %}
       {% if specimen.parent_id %}{% fact label="Derived from" %}<a href="{% url 'retention:detail' specimen.parent_id %}">{{ specimen.parent.display_code }}</a>{% endfact %}{% endif %}
       {% fact label="Last location reference" value=specimen.location_ref empty="Not recorded" %}
-      {% if reading.location %}{% fact label="Location date and time" %}<time datetime="{{ reading.location.occurred_at|date:'c' }}">{{ reading.location.occurred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}{% endif %}
+      {% if reading.location %}{% fact label="Location date and time" %}{% retention_time reading.location.occurred_at %}{% endfact %}{% endif %}
       {% fact label="Latest report" %}{% if reading.report %}<a href="{% url 'reports:version' reading.report.pk %}">{{ reading.report.code }}</a> · {{ reading.report.get_kind_display }}{% endif %}{% endfact %}
       {% if reading.released_on %}{% fact label="Final release (day zero)" %}<time datetime="{{ reading.released_on|date:'Y-m-d' }}">{{ reading.released_on|date:"Y-m-d" }}</time>{% endfact %}{% endif %}
       {% if specimen.recorded %}
-        {% fact label="Disposal date and time" %}<time datetime="{{ reading.event.occurred_at|date:'c' }}">{{ reading.event.occurred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+        {% fact label="Disposal date and time" %}{% retention_time reading.event.occurred_at %}{% endfact %}
         {% fact label="Recorded by" value=reading.event.recorded_by.get_full_name|default:reading.event.recorded_by.get_username %}
-        {% fact label="Entry time" %}<time datetime="{{ reading.event.recorded_at|date:'c' }}">{{ reading.event.recorded_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+        {% fact label="Entry time" %}{% retention_time reading.event.recorded_at %}{% endfact %}
       {% endif %}
     </dl>
     {% if not specimen.recorded %}<p class="vr-form-note">The longest confirmed period counts calendar days from final release to the first due day.</p>{% endif %}
@@ -87,7 +87,7 @@
   {% endpanel %}
   {% history_panel events=history %}
     {% for entry in history %}
-      {% history_item title=entry.title at=entry.recorded_at actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.detail %}
+      {% history_item title=entry.title actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.detail extra="retention/_history_times.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

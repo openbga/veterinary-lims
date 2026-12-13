@@ -34,7 +34,7 @@
       "items": [
         {
           "label": "Correction",
-          "description": "The displayed time identifies the event on this specimen’s current disposal entry. The time and the target are fixed."
+          "description": "The displayed event time identifies the current disposal entry. Check the seconds and the laboratory’s UTC offset to distinguish times when clocks go back. The time and the target are fixed."
         },
         {
           "label": "Withdraw disposal entry",
@@ -72,6 +72,9 @@
     "retention/selectors.py",
     "retention/services.py",
     "retention/templates/retention/form.html",
+    "retention/templates/retention/_time.html",
+    "retention/templatetags/retention_times.py",
+    "retention/tests/test_time_display.py",
     "retention/forms.py",
     "templates/includes/form_page.html",
     "core/access.py",
