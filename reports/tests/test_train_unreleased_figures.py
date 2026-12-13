@@ -26,6 +26,7 @@ def hour(monkeypatch, settings):
     settings.TIME_ZONE = "UTC"
     clock = [BASE]
     monkeypatch.setattr(timezone, "now", lambda: clock[0])
+    monkeypatch.setattr("results.reviews.database_time", timezone.now)
 
     def advance(hours):
         clock[0] = BASE + timedelta(hours=hours)
