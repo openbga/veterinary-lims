@@ -35,7 +35,7 @@
       "title": "Legal case",
       "items": [
         {"label": "Header", "description": "Accession status, legal designation, number of specimens and count of signed entries, including corrections. Accessions in the breadcrumb returns to the list."},
-        {"label": "Accession", "description": "The permanent accession number links to the submission. Marked by and Marked on show the person and time of the designation."},
+        {"label": "Accession", "description": "The permanent accession number links to the submission. Marked by and Marked on show the person and time of the designation. The record and PDF show laboratory time with a UTC offset so you can tell repeated hours apart."},
         {"label": "Download PDF", "description": "Generates a current copy with every signed entry in order for each specimen, including corrected entries, reasons, signatures and checksums. Characters outside the available font appear as Unicode codes. The copy is private. It does not replace a released report or appear in the client portal."},
         {"label": "Access", "description": "Client services staff, Technologists, Laboratory supervisors and Administrators can read and record transfers. The same roles except Technologists can correct them. A cancelled accession allows reading and downloads only. The application records who read the case or its history and who downloaded the PDF."}
       ]
@@ -61,7 +61,7 @@
   ],
   "sources": [
     "custody/urls.py", "custody/views.py", "custody/models.py", "custody/chain.py", "custody/services.py",
-    "custody/pdf.py", "custody/templates/custody/detail.html", "custody/templates/custody/_entry.html",
+    "custody/pdf.py", "custody/templatetags/custody_panel.py", "custody/templates/custody/detail.html", "custody/templates/custody/_entry.html",
     "custody/templates/custody/blocked.html", "accessions/specimen_permissions.py", "core/signoffs.py",
     "custody/tests/test_custody.py", "custody/tests/test_pdf.py"
   ]

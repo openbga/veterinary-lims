@@ -6,21 +6,18 @@ from io import BytesIO
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate
 
-from accessions.days import laboratory_zone
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 from reports.models import MAX_PDF_BYTES
 from reports.pdf import MARGIN, PAGE, _styles, markup
+
+from .chain import local_time
 
 FAILED = "The custody PDF could not be created. Contact a laboratory administrator."
 
 
 class Unavailable(Exception):
     """A PDF that could not be safely drawn or exceeds the document size limit."""
-
-
-def _time(value):
-    return value.astimezone(laboratory_zone()).isoformat(sep=" ", timespec="seconds")
 
 
 def _story(case, chains, styles):
@@ -31,7 +28,7 @@ def _story(case, chains, styles):
 
     accession = case.accession
     yield line(f"Custody record for {accession.number}", "title")
-    yield line(f"Legal case marked by {case.marked_name} on {_time(case.marked_at)}")
+    yield line(f"Legal case marked by {case.marked_name} on {local_time(case.marked_at)}")
     yield line(f"Accession status: {accession.get_status_display()}")
     yield line(
         "Entries for each specimen are in signing order. Corrections keep the transfer number."
@@ -52,7 +49,7 @@ def _story(case, chains, styles):
             if entry.pk in chain.corrected:
                 title += f" · Corrected by entry {chain.corrected[entry.pk]}"
             yield line(title, "h3")
-            yield line(f"Transfer time: {_time(entry.occurred_at)}")
+            yield line(f"Transfer time: {local_time(entry.occurred_at)}")
             yield line(f"Handed over by: {entry.handed_by}")
             yield line(f"Handed to: {entry.handed_to}")
             yield line(f"Seal reference: {entry.seal}")
@@ -61,7 +58,7 @@ def _story(case, chains, styles):
             yield line(
                 f"Approved by {sig.signer_name} ({sig.signer_username}) · {sig.signer_roles}"
             )
-            yield line(f"Signed: {_time(sig.signed_at)} · Signature {sig.pk}")
+            yield line(f"Signed: {local_time(sig.signed_at)} · Signature {sig.pk}")
             yield line(f"SHA-256: {sig.checksum}", "small")
     yield line(f"End of custody record for {accession.number}", "end")
 

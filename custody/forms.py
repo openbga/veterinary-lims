@@ -4,7 +4,9 @@ import re
 
 from django import forms
 from django.conf import settings
+from django.utils import timezone
 
+from accessions.days import laboratory_zone
 from accessions.forms import DATETIME, ReceivedAtField
 from accounts.confirmation import password_field
 from core.forms import StyledForm
@@ -31,6 +33,10 @@ class TransferTime(ReceivedAtField):
 
     input_formats = ("%Y-%m-%dT%H:%M",)
 
+    def prepare_value(self, value):
+        with timezone.override(laboratory_zone()):
+            return super().prepare_value(value)
+
     def to_python(self, value):
         if value in self.empty_values:
             return None
@@ -39,7 +45,8 @@ class TransferTime(ReceivedAtField):
         ):
             raise forms.ValidationError("Enter a date and time in the form YYYY-MM-DD HH:MM.")
         # Compare the same spelling against the stored instant and the repeated-hour parser.
-        return super().to_python(value.replace(" ", "T"))
+        with timezone.override(laboratory_zone()):
+            return super().to_python(value.replace(" ", "T"))
 
 
 class TransferForm(CustodyForm):

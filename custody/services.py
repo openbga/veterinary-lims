@@ -69,7 +69,10 @@ def mark_case(*, actor, accession_id, shown):
     if LegalCase.objects.filter(pk=accession.pk).exists():
         raise ValidationError(MARKED)
     case = LegalCase.objects.create(
-        accession=accession, marked_by=actor, marked_name=signoffs.name_of(actor)
+        accession=accession,
+        marked_by=actor,
+        marked_name=signoffs.name_of(actor),
+        marked_at=timezone.now(),
     )
     record_event(actor=actor, action="custody.marked", obj=case, after={"accession": accession.pk})
     return case
@@ -114,10 +117,13 @@ def _event(chain, corrects_id, *, handed_by, handed_to, occurred_at, seal, reaso
     if not isinstance(occurred_at, datetime) or timezone.is_naive(occurred_at):
         raise ValidationError({"occurred_at": "Enter the date and time of the transfer."})
     try:
-        occurred_at = occurred_at.astimezone(UTC)
-    except OverflowError:
+        instant = occurred_at.astimezone(UTC)
+        local = instant.astimezone(occurred_at.tzinfo)
+    except OverflowError, ValueError:
         raise ValidationError({"occurred_at": "Enter a valid transfer time."}) from None
-    if occurred_at > timezone.now():
+    if local.replace(tzinfo=None) != occurred_at.replace(tzinfo=None):
+        raise ValidationError({"occurred_at": "This local clock time does not exist."})
+    if instant > timezone.now():
         raise ValidationError({"occurred_at": "The transfer time cannot be in the future."})
     transfer = len(chain.transfers) + 1
     if corrects_id is not None:
@@ -133,7 +139,7 @@ def _event(chain, corrects_id, *, handed_by, handed_to, occurred_at, seal, reaso
         corrects_id=corrects_id,
         handed_by=_text("handed_by", handed_by),
         handed_to=_text("handed_to", handed_to),
-        occurred_at=occurred_at,
+        occurred_at=instant,
         seal=_text("seal", seal),
         reason=_text("reason", reason),
     )

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui custody_panel %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "accessions/_status.html" with plain=True %}</li>
@@ -16,7 +16,7 @@
     <dl class="vr-facts">
       {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' accession.pk %}">{{ accession.number }}</a>{% endfact %}
       {% fact label="Marked by" value=case.marked_name %}
-      {% fact label="Marked on" %}<time datetime="{{ case.marked_at|date:'c' }}">{{ case.marked_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% fact label="Marked on" %}<time datetime="{{ case.marked_at|date:'c' }}">{{ case.marked_at|custody_time }}</time>{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
@@ -39,7 +39,7 @@
   {% endpanel %}
   {% history_panel title="Signed history" events=history empty_title="No signed entries yet" empty_body="Transfers and corrections will appear here in signing order." %}
     {% for chain, entry in history %}
-      {% history_item title=chain.specimen.display_code at=entry.signature.signed_at extra="custody/_entry.html" %}
+      {% history_item title=chain.specimen.display_code extra="custody/_entry.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

@@ -12,6 +12,7 @@ from datetime import UTC
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 
+from accessions.days import laboratory_zone
 from accessions.specimen_models import Specimen
 from accessions.specimen_selectors import lineage_places
 from core import signoffs
@@ -25,6 +26,11 @@ STALE = "This record has changed. Reopen it and compare the current details befo
 
 class Unverified(Exception):
     """Stop before showing, signing or exporting a record that cannot be verified."""
+
+
+def local_time(value):
+    """Show the same local time and UTC offset on the record and PDF, even in a repeated hour."""
+    return value.astimezone(laboratory_zone()).isoformat(sep=" ", timespec="seconds")
 
 
 def facts(accession, specimen, event, previous):

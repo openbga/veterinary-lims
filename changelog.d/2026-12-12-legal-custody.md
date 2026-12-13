@@ -6,7 +6,7 @@ title: Sign specimen transfers for legal cases
 area: Accessions
 link: accessions:list
 ---
-Mark an accession as a legal case, sign transfers and corrections, and download a private custody PDF.
+Mark an accession as a legal case, sign transfers and corrections, and download a private PDF. Both copies show the laboratory time and UTC offset.
 
 ## Technical notes
 

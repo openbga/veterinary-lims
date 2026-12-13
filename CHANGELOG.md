@@ -10,7 +10,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Sign specimen transfers for legal cases (2026-12-12, Accessions)
 
-  Mark an accession as a legal case, sign transfers and corrections, and download a private custody PDF.
+  Mark an accession as a legal case, sign transfers and corrections, and download a private PDF. Both copies show the laboratory time and UTC offset.
 
   <details><summary>Technical notes</summary>
 

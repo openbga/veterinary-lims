@@ -5,8 +5,10 @@ from django.urls import reverse
 
 from core import access
 from core.models import AccessKind
+from custody.chain import local_time
 
 register = template.Library()
+register.filter("custody_time", local_time)
 
 
 @register.simple_tag(takes_context=True)
