@@ -109,6 +109,61 @@ def test_ordinary_revision_is_unchanged_and_components_inherit_policy(
     ).exists()
 
 
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("revision_id", [0, 50_000])
+@pytest.mark.parametrize("change", ["rename", "add_component", "remove"])
+def test_imported_revision_keeps_its_policy_until_removed(official, sup, revision_id, change):
+    first = official.current_revision
+    original = first.content
+    with transaction.atomic():
+        imported = TestRevision.objects.create(
+            pk=revision_id,
+            test=official,
+            number=first.number + 1,
+            content=original,
+            created_by=sup,
+            reason="Import catalog history",
+        )
+        official.current_revision = imported
+        official.save(update_fields=["current_revision"])
+    official.refresh_from_db()
+    assert official.current_revision_id == revision_id
+    policy_before = official.official_form
+
+    reason = "Update catalog details"
+    removing = change == "remove"
+    expected_policy = None if removing else POLICY
+    if change == "add_component":
+        add_component(
+            actor=sup, test_id=official.pk, name="Note", code="NOTE", kind="text", reason=reason
+        )
+        event = AuditEvent.objects.get(action="component.created", reason=reason)
+    else:
+        details = {"official_form": None} if removing else {"name": "Renamed form register"}
+        update_test(
+            actor=sup,
+            test_id=official.pk,
+            expected_revision=official.revision,
+            reason=reason,
+            **details,
+        )
+        event = AuditEvent.objects.get(action="test.updated", reason=reason)
+        assert event.before["official_form"] == POLICY
+        assert event.after["official_form"] == expected_policy
+
+    official.refresh_from_db()
+    imported.refresh_from_db()
+    current = official.current_revision
+    assert policy_before == POLICY
+    assert official.official_form == current.official_form == expected_policy
+    assert imported.content == original
+    assert current.number == imported.number + 1 == event.after["test_revision"]
+    if removing:
+        assert current.content["official_form_removed_from"] == imported.pk
+    else:
+        assert "official_form_removed_from" not in current.content
+
+
 @pytest.mark.parametrize(
     "invalid",
     [

@@ -7,8 +7,9 @@ area: Tests
 link: catalog:test-list
 ---
 Supervisors and administrators can choose a test's form number, edition, required fields and
-maximum time from draw to receipt. Record the serial and details on the accession before
-ordering, including orders placed through a panel. A correction keeps the earlier entry.
+maximum time from draw to receipt. Renaming a test preserves its paperwork settings. Record the
+serial and details on the accession before ordering, including orders placed through a panel.
+A correction keeps the earlier entry.
 Reports show the form number, edition and serial used for each order.
 
 ## Technical notes
