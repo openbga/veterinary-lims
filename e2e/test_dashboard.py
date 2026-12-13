@@ -241,10 +241,11 @@ def test_billing_dashboard_figures_open_the_lists_they_count(page: Page, demo, v
 
     control = panel_of(page, "Needs you now").get_by_role("button", name="Queue definitions")
     control.click()
-    expect(page.get_by_role("dialog", name="Queue definitions")).to_contain_text(
-        "Ready charges without a billing contact"
-    )
+    sheet = page.get_by_role("dialog", name="Queue definitions")
+    expect(sheet).to_be_focused()
+    expect(sheet).to_contain_text("Ready charges without a billing contact")
     page.keyboard.press("Escape")
+    expect(sheet).to_be_hidden()
     expect(control).to_be_focused()
     page.get_by_role("button", name="Help", exact=True).click()
     help_drawer = page.locator('#vr-documentation [data-vr-documentation-id="core-dashboard"]')
