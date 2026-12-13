@@ -294,6 +294,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing authorizations restores the exact settings before b9fca4a5.
+    authorizations = b'    "authorizations",\n'
+    assert contents.count(authorizations) == 1
+    contents = contents.replace(authorizations, b"")
+    assert sha256(contents).hexdigest() == (
+        "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
+    )
     # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
     # review lane (only an installed app added; no security fact changes).
     reports = b'    "reports",\n'

@@ -152,8 +152,8 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     reset_demo work afterwards. The demonstration's test catalog is left out, so that 0004 and
     0003 (which refuse the same way while it has records) unapply first."""
     monkeypatch.setattr("catalog.seed.seed_records", lambda ctx: None)
-    # Accessions depend on the catalog and external identifiers depend on accessions.
-    # Either app's reverse guard would refuse first if its seed had created records.
+    # Later apps that depend on the catalog can seed records that make their own reverse
+    # guards refuse before the catalog guard.
     from core import seeding
 
     monkeypatch.setattr(
@@ -162,7 +162,7 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
         tuple(
             app
             for app in seeding.SEED_APPS
-            if app not in ("accessions", "external_ids", "turnaround")
+            if app not in ("accessions", "external_ids", "turnaround", "authorizations")
         ),
     )
     try:
