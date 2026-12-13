@@ -13,14 +13,13 @@ from accessions.derived import add_derived_specimen
 from accessions.models import Accession, Status
 from accessions.services import cancel_accession
 from accessions.specimen_models import Decision, DerivedKind
-from accessions.tests.order_fixtures import place
+from accessions.tests.order_fixtures import order_calendar_year, place
 from reports.models import Kind
 from reports.selectors import with_final, without_final
 from reports.tests.conftest import finish, release
 
 pytestmark = pytest.mark.django_db
 
-TODAY = date(2025, 6, 15)
 NOW = datetime(2025, 6, 15, 16, tzinfo=UTC)
 RISK = "accessions.deviation_unconsulted"
 OUTCOMES = "accessions.receipt_outcomes"
@@ -30,6 +29,11 @@ DEVIATION_FILTERS = {
     "cancelled": ["no"],
     "final_report": ["no"],
 }
+
+
+@pytest.fixture
+def snapshot_time():
+    return NOW.replace(year=order_calendar_year(NOW.year))
 
 
 @pytest.fixture
@@ -48,11 +52,14 @@ def receipts(
     make_test,
     serology,
     leaked,
+    snapshot_time,
 ):
     settings.TIME_ZONE = "America/New_York"
+    added_test = make_test("SYN-ADD", "Synthetic additional test", serology, [], [serum], actor=sup)
+    pending_test = make_test("SYN-PEND", "Synthetic pending test", serology, [], [serum], actor=sup)
 
     def on(month, day):
-        moment = datetime(2025, month, day, 16, tzinfo=UTC)
+        moment = snapshot_time.replace(month=month, day=day)
         monkeypatch.setattr(timezone, "now", lambda: moment)
         return moment
 
@@ -92,7 +99,7 @@ def receipts(
         specimen_type=serum,
         type_shown=serum.name,
         kind=DerivedKind.ALIQUOT,
-        made_on=date(2025, 5, 1),
+        made_on=date(snapshot_time.year, 5, 1),
     )
     _unreported_accession, unreported = new_accession("SYN-UNREPORTED", 5, 20)
     cancelled, cancelled_deviation = new_accession("SYN-CANCELLED", 6, 2)
@@ -113,9 +120,7 @@ def receipts(
     )
     preliminary, preliminary_deviation = new_accession("SYN-PRELIMINARY", 6, 5)
 
-    on(TODAY.month, TODAY.day)
-    added_test = make_test("SYN-ADD", "Synthetic additional test", serology, [], [serum], actor=sup)
-    pending_test = make_test("SYN-PEND", "Synthetic pending test", serology, [], [serum], actor=sup)
+    on(snapshot_time.month, snapshot_time.day)
     for specimen in (reopened_deviation, final_deviation, preliminary_deviation):
         finish(place(tech, specimen, titre)[0], tech, releaser)
     assert release(releaser, reopened).version.kind == Kind.FINAL
@@ -203,8 +208,9 @@ def test_the_supervisor_risk_queue_tracks_any_final_version_instead_of_live_stat
 
 
 def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_months(
-    client, sup, receipts, leaked
+    client, sup, receipts, leaked, snapshot_time
 ):
+    today = snapshot_time.date()
     client.force_login(sup)
     dashboard, figures = supervisor_dashboard(client)
     data = figures[OUTCOMES]["data"]
@@ -223,12 +229,12 @@ def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_month
     assert data["count"] == data["shows"] == len(previous_decided) + len(current_decided)
     assert data["current"]["deviation_share"] == Decimal("66.7")
     assert data["previous"]["rejected_share"] == Decimal("33.3")
-    assert data["months"][-1]["first"] == data["previous"]["first"] == date(2025, 5, 1)
+    assert data["months"][-1]["first"] == data["previous"]["first"] == date(today.year, 5, 1)
 
     for month, start, end, expected in (
-        (data["current"], date(2025, 6, 1), TODAY, current_decided),
-        (data["previous"], date(2025, 5, 1), date(2025, 5, 31), previous_decided),
-        (data["months"][-1], date(2025, 5, 1), date(2025, 5, 31), previous_decided),
+        (data["current"], date(today.year, 6, 1), today, current_decided),
+        (data["previous"], date(today.year, 5, 1), date(today.year, 5, 31), previous_decided),
+        (data["months"][-1], date(today.year, 5, 1), date(today.year, 5, 31), previous_decided),
     ):
         assert (month["first"], month["last"]) == (start, end)
         for field in ("decided", "rejected", "deviation"):

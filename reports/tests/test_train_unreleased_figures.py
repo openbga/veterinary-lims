@@ -1,7 +1,7 @@
 """Independent train verification for the reports figure and its linked Accessions list."""
 
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accessions.services import cancel_accession
-from accessions.tests.order_fixtures import place
+from accessions.tests.order_fixtures import order_calendar_year, place
 from core.lists import ListQuery
 from reports.models import Kind
 from reports.tests.conftest import finish, release
@@ -22,13 +22,15 @@ BASE = datetime(2024, 12, 26, 10, tzinfo=UTC)
 
 
 @pytest.fixture
-def hour(monkeypatch, settings):
+def hour(monkeypatch, settings, titre):
+    # The titre fixture approves its method before moving to the report scenario's clock.
     settings.TIME_ZONE = "UTC"
-    clock = [BASE]
+    base = BASE.replace(year=order_calendar_year(BASE.year))
+    clock = [base]
     monkeypatch.setattr(timezone, "now", lambda: clock[0])
 
     def advance(hours):
-        clock[0] = BASE + timedelta(hours=hours)
+        clock[0] = base + timedelta(hours=hours)
         return clock[0]
 
     return advance
@@ -37,11 +39,11 @@ def hour(monkeypatch, settings):
 @pytest.fixture
 def accession_orders(receive, rex, add, tech, titre, hour):
     """Build a submission with one order per specimen, as on normal manual entry."""
+    base = hour(0)
 
     def make(received_day, orders=1):
-        day = date(2024, 12, received_day)
-        arrival = datetime(2024, 12, received_day, 12, tzinfo=UTC)
-        accession = receive(animals=[rex], received_at=arrival, collected_on=day)
+        arrival = base.replace(day=received_day, hour=12)
+        accession = receive(animals=[rex], received_at=arrival, collected_on=arrival.date())
         subject = accession.subjects.get()
         return accession, [
             place(

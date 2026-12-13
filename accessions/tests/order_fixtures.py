@@ -6,7 +6,11 @@ just been loaded would carry).
 
 The test files import what they use from here by name; nothing is registered globally."""
 
+from calendar import isleap, weekday
+from itertools import count
+
 import pytest
+from django.utils import timezone
 
 from accessions.order_models import OrderedTest
 from accessions.orders import cancel_order, order_tests
@@ -20,6 +24,17 @@ ORDERERS = ("admin", "supervisor", "client_services", "technologist")
 NOT_ORDERERS = ("pathologist", "billing")
 CANCELLERS = ("admin", "supervisor", "client_services")
 NOT_CANCELLERS = ("technologist", "pathologist", "billing")
+
+
+def order_calendar_year(example_year):
+    """Keep the example's calendar while placing frozen orders after real method approval."""
+    first_weekday = weekday(example_year, 1, 1)
+    leap_year = isleap(example_year)
+    return next(
+        year
+        for year in count(timezone.now().year + 1)
+        if isleap(year) == leap_year and weekday(year, 1, 1) == first_weekday
+    )
 
 
 def messages(exc):
