@@ -400,7 +400,9 @@ class Test(models.Model):
     @property
     def official_form(self):
         """The requirements in force, or None for an ordinary test."""
-        return self.current_revision.official_form if self.current_revision_id else None
+        if self.current_revision_id is None:
+            return None
+        return self.current_revision.official_form
 
     class Meta:
         ordering = ["name", "pk"]
