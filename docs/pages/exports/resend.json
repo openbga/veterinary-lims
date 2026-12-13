@@ -55,7 +55,7 @@
         },
         {
           "label": "Resend unavailable",
-          "description": "An earlier resend, an unfinished or stopped dispatch, a changed or disabled target, demonstration records or a failed file check block a new request. Follow the link to the next dispatch if there is one."
+          "description": "An earlier resend, an unfinished or stopped dispatch, a changed or disabled target, demonstration records or a failed file check block a new request. Select Cancel to return to the original dispatch, then follow its link to the next dispatch if there is one."
         },
         {
           "label": "Changed record",
@@ -76,6 +76,7 @@
     "exports/forms.py",
     "exports/selectors.py",
     "exports/templates/exports/resend.html",
+    "exports/templates/exports/detail.html",
     "exports/outbox.py",
     "exports/templates/exports/_replaced.html"
   ]

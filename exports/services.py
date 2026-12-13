@@ -48,8 +48,17 @@ def require_admin(actor):
     require_role(actor, "admin")
 
 
+def require_read_committed():
+    """Reject a stale snapshot before locking work or recording a job outcome."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError("Export changes require READ COMMITTED isolation.")
+
+
 def _held_admin(actor):
     require_admin(actor)
+    require_read_committed()
     current = hold_actor(actor)
     require_admin(current)
     return current
@@ -60,9 +69,6 @@ def _hold_targets(*, change=False, nowait=False):
     if not connection.in_atomic_block:
         raise RuntimeError("Hold export targets within the change's transaction.")
     with connection.cursor() as cursor:
-        cursor.execute("SELECT current_setting('transaction_isolation')")
-        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
-            raise ValidationError("Export changes require READ COMMITTED isolation.")
         mode = "SHARE ROW EXCLUSIVE" if change else "SHARE"
         cursor.execute(f"LOCK TABLE exports_target IN {mode} MODE{' NOWAIT' if nowait else ''}")
 
@@ -201,6 +207,7 @@ def record_release(version):
         raise RuntimeError("Record exports inside the report release transaction.")
     if _demonstration(version):
         return
+    require_read_committed()
     _hold_targets()
     targets = list(current_targets().filter(enabled=True).annotate(system_key=Lower("system")))
     if not targets or Export.objects.filter(version=version).exists():

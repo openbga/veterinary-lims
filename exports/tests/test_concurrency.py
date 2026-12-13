@@ -5,13 +5,16 @@ from functools import partial
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connections
+from django.db import connection, connections, transaction
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from accessions.tests.test_order_concurrency import race
+from core.models import AuditEvent
 from exports import outbox
 from exports.models import Dispatch, Export, Handoff, Target
 from exports.services import create_target
+from jobs.actor import system_account_id
 from reports.tests.conftest import release
 
 from .test_dispatch import _edit, _resend
@@ -102,8 +105,6 @@ def test_release_observes_map_after_in_progress_correction(
 
 
 def test_busy_target_defers_retry_preserving_the_previous_failure(queued, monkeypatch):
-    from core.models import AuditEvent
-
     with monkeypatch.context() as temporary:
         temporary.setattr(outbox, "_handoff", lambda *_: 1 / 0)
         assert outbox.attempt(queued.pk) == "retrying"
@@ -127,3 +128,24 @@ def test_busy_target_defers_retry_preserving_the_previous_failure(queued, monkey
     assert event.after["last_error"] == event.before["last_error"]
     assert not Handoff.objects.exists()
     assert outbox.attempt(queued.pk, now=queued.next_attempt_at) == "handed_off"
+
+
+@pytest.mark.parametrize("isolation", ["REPEATABLE READ", "SERIALIZABLE"])
+def test_worker_refuses_snapshot_isolation_before_reserving_work(queued, isolation):
+    before = Dispatch.objects.values().get(), list(AuditEvent.objects.order_by("pk").values())
+    assert system_account_id() is None
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(f"SET TRANSACTION ISOLATION LEVEL {isolation}")
+        with (
+            CaptureQueriesContext(connection) as queries,
+            pytest.raises(ValidationError, match="READ COMMITTED"),
+        ):
+            outbox.attempt(queued.pk)
+        assert not any("exports_dispatch" in query["sql"] for query in queries)
+    assert system_account_id() is None and not Handoff.objects.exists()
+    assert (
+        Dispatch.objects.values().get(),
+        list(AuditEvent.objects.order_by("pk").values()),
+    ) == before
+    assert outbox.attempt(queued.pk) == "handed_off"

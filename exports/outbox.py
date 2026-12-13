@@ -23,7 +23,7 @@ from jobs.outbox import (
 )
 
 from .models import Dispatch, Handoff, State
-from .services import hold_source, unavailable
+from .services import hold_source, require_read_committed, unavailable
 
 
 def _state(dispatch):
@@ -47,6 +47,7 @@ def _handoff(dispatch, actor, now):
 
 @transaction.atomic
 def attempt(pk, now=None):
+    require_read_committed()
     now = now or timezone.now()
     with connection.cursor() as cursor:
         cursor.execute(f"SET LOCAL lock_timeout = '{LOCK_WAIT}'")
