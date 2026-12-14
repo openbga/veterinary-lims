@@ -645,6 +645,14 @@ The lab can set a date for access to end.
 - **Skip until:** the maintainers decide whether reports may travel by email
   ([open decision](#open-decisions) 5).
 
+### Multiple languages
+
+- **Delivers:** the staff interface, client portal, reports and notifications in the ten most widely
+  spoken languages by total speakers: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic,
+  French, Bengali, Portuguese, Indonesian and Urdu, with right-to-left layout for Arabic and Urdu.
+  The application is in English today.
+- **Basis:** Ethnologue 200, 2026 edition.
+
 ## Exploring
 
 The project needs input from labs on automatic result verification and orders from practice
@@ -778,4 +786,5 @@ the rules, accreditation and contracts that apply to it.
 | [LOINC licence](https://loinc.org/kb/license/) | Not read | The page refused automated reading (HTTP 403) on 2026-12-08. The product ships no LOINC content, so nothing rests on it |
 | [28 CFR §35.200](https://www.law.cornell.edu/cfr/text/28/35.200), web and mobile accessibility of state and local governments | 2026-12-08 | WCAG 2.1 Level AA; from April 26, 2027 for public entities of 50,000 people or more and April 26, 2028 for smaller ones and special districts. Cornell LII's copy |
 | [45 CFR §160.103](https://www.law.cornell.edu/cfr/text/45/160.103), definitions (HIPAA) | 2026-12-08 | "Individual means the person who is the subject of protected health information." Cornell LII's copy |
+| [Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/), 2026 edition | 2026-12-13 | Languages ranked by total speakers. The ten planned are its first ten |
 | Published submission forms, user guides and fee lists of United States veterinary diagnostic laboratories | 2026-12-08 | Read for the fields a submission carries, receipt and rejection practice, report kinds and fees. Not named here, since this page describes no particular laboratory; the maintainers' research notes list them |
