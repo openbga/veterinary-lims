@@ -463,7 +463,7 @@ def _check_premises(accession, stored, errors, shown=None):
     if site is not None and site.pk == stored.get("collection_premises"):
         if site.client_id not in owners:
             if _has_group(accession):
-                errors["owner"] = OWNER_KEEPS_GROUP
+                errors.setdefault("owner", OWNER_KEEPS_GROUP)
             else:
                 errors["collection_premises"] = PREMISES_KEEPS_OWNER
         return

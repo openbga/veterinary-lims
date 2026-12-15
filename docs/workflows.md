@@ -279,8 +279,10 @@ see submissions within their organization and site permissions.
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
-   submitting organization and the subjects, with a reason. A group keeps its collection premises. A corrected collection date works each
-   animal's age again from what was copied on receipt. The collection premises offered are the
+   submitting organization and the subjects, with a reason. A group keeps its collection
+   premises and the group details recorded at receipt; to change those, cancel the accession and
+   receive it again. A corrected collection date works each animal's age again from what was
+   copied on receipt. The collection premises offered are the
    submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
    **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
