@@ -60,7 +60,7 @@ def period_field(label, help_text, *, required=True):
         min_value=1,
         required=required,
         help_text=help_text,
-        widget=forms.TextInput(attrs={"inputmode": "numeric", "unit": "days"}),
+        widget=forms.NumberInput(attrs={"unit": "days"}),
     )
 
 
