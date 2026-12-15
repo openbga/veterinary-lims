@@ -133,6 +133,18 @@ STAFF_NAV = (
         ("results:review",),
     ),
     NavItem(
+        "notification-records",
+        "Notification records",
+        "conditions:match-list",
+        "clock-history",
+        (
+            "conditions:match-detail",
+            "conditions:notification-record",
+            "conditions:notification-correct",
+            "conditions:notification-withdraw",
+        ),
+    ),
+    NavItem(
         "external-identifiers",
         "Find by identifier",
         "external_ids:find",
@@ -263,6 +275,19 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "reportable-conditions",
+        "Reportable conditions",
+        "conditions:condition-list",
+        "list-check",
+        (
+            "conditions:component-list",
+            "conditions:condition-detail",
+            "conditions:condition-create",
+            "conditions:condition-revise",
+            "conditions:condition-retire",
+        ),
+    ),
+    NavItem(
         "rejection-reasons",
         "Rejection reasons",
         "accessions:rejection-reason-list",
@@ -346,6 +371,7 @@ STAFF_SECTIONS = (
             "worklists",
             "result-entry",
             "result-review",
+            "notification-records",
             "external-identifiers",
             "scan",
             "turnaround",
@@ -364,6 +390,7 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "reportable-conditions",
             "rejection-reasons",
             "external-systems",
         ),
@@ -410,6 +437,8 @@ STAFF_MENU_ROLES = {
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
+    "notification-records": ("supervisor",),
+    "reportable-conditions": ("supervisor",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles

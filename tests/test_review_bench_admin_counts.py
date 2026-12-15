@@ -219,7 +219,7 @@ def test_a_supervisor_does_not_get_admin_figures_or_their_destinations(
 ):
     notice(administrator, clock, NoticeStatus.FAILED, 5).save()
     admin_figures = figures(client.get(reverse("dashboard")))
-    assert admin_figures.keys() == ADMIN_FIGURES
+    assert admin_figures.keys() == ADMIN_FIGURES | {"conditions.pending"}
     assert admin_figures["jobs.notices_failed"]["count"] == 1
     assert admin_figures["jobs.scheduler"]["text"] == "Never run on this deployment"
     assert admin_figures["jobs.scheduler"]["at"] is None
@@ -228,7 +228,10 @@ def test_a_supervisor_does_not_get_admin_figures_or_their_destinations(
     supervisor_page = client.get(reverse("dashboard"))
     assert supervisor_page.context["dashboard"].key == "supervisor"
     assert not (ADMIN_FIGURES & figures(supervisor_page).keys())
-    for url in {figure["url"] for figure in admin_figures.values()}:
+    shared = admin_figures["conditions.pending"]["url"]
+    assert figures(supervisor_page)["conditions.pending"]["url"] == shared
+    assert client.get(shared).status_code == 200
+    for url in {admin_figures[key]["url"] for key in ADMIN_FIGURES}:
         assert client.get(url).status_code == 403
 
 
@@ -253,6 +256,7 @@ def test_panels_move_with_the_selected_dashboard_for_an_administrator(
     shown = figures(response)
     assert response.context["dashboard"].key == role
     assert ADMIN_FIGURES & shown.keys() == (ADMIN_FIGURES if role == "admin" else set())
+    assert ("conditions.pending" in shown) is (role in {"admin", "supervisor"})
     assert ("accessions.sections" in shown) is (role in {"pathologist", "technologist"})
     assert (b'id="recent-heading"' in response.content) is recent
     assert (b'aria-label="Overdue orders, all sections:' in response.content) is turnaround

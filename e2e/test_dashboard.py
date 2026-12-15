@@ -279,6 +279,7 @@ def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, d
         expect(row).to_be_visible()
         assert box(row)["height"] >= 44
     expect(panel_of(page, "At risk")).to_contain_text("Never run on this deployment")
+    expect(panel_of(page, "At risk")).to_contain_text("Matches without a notification")
     fits(page, view)
 
     failed = figure_count(page, "Email notices that failed")
@@ -323,6 +324,7 @@ def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page,
         tops = {round(box(parts.nth(i))["y"]) for i in range(4)}
         assert len(tops) == 1, f"the parts sit on {len(tops)} lines"
     expect(panel_of(page, "At risk")).to_contain_text("Specimens not decided since before today")
+    expect(panel_of(page, "At risk")).to_contain_text("Matches without a notification")
     expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")
     expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
     doing = panel_of(page, "How the laboratory is doing")
