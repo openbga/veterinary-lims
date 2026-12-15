@@ -40,7 +40,7 @@
         },
         {
           "label": "On a phone",
-          "description": "On screens narrower than 576 pixels a bar along the bottom of staff pages holds Menu, which opens the navigation drawer, Find, which opens the Client organizations list, and the page's main action, such as New organization. On phones the portal links appear in the bottom bar. Tables show each row as a card: the row's name first, then each column's heading beside its value. Sort by, above the cards, sorts the list as the column headings do on a wide screen; filters, Columns and the pager work as usual."
+          "description": "On screens narrower than 576 pixels a bar along the bottom of staff pages holds Menu, which opens the navigation drawer, Find, which opens the Client organizations list, and the page's main action, such as New organization. In the client portal the portal's own links are in the top bar. Tables show each row as a card: the row's name first, then each column's heading beside its value. Sort by, above the cards, sorts the list as the column headings do on a wide screen; filters, Columns and the pager work as usual."
         },
         {
           "label": "Collapse menu / Expand menu",
