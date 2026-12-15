@@ -476,8 +476,10 @@ def test_handover_correction_renames_the_party_between_two_transfers(
     chain = read_chains(marked.accession)[specimen.pk]
     assert list(chain.transfers.values()) == [third, fourth] and chain.holder == "Jo Example"
     assert chain.corrected == {first.pk: 3, second.pk: 4}
-    audits = AuditEvent.objects.filter(action="custody.handover_corrected").order_by("pk")
-    assert [(a.actor, a.after["entry"], a.after["paired_with"]) for a in audits] == [
+    # Audit ids are random UUIDs, so order the pair by entry number.
+    audits = AuditEvent.objects.filter(action="custody.handover_corrected")
+    pairs = [(a.actor, a.after["entry"], a.after["paired_with"]) for a in audits]
+    assert sorted(pairs, key=lambda pair: pair[1]) == [
         (cs, 3, 4),
         (cs, 4, 3),
     ]
