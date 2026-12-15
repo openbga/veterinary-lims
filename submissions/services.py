@@ -30,11 +30,11 @@ from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
 from . import pdf
-from .choices import Choices, label, record_id
+from .choices import SITE_REQUIRED, Choices, label, record_id
 from .comparison import differences
 from .declarations import check_rows, clean_text, freeze
 from .models import Receipt, RequestCounter, Submission
-from .selectors import require_portal
+from .selectors import require_portal, require_sender
 
 ALREADY_RECEIVED = "This request has already been received. Open the request to see the accession."
 
@@ -93,6 +93,9 @@ def submit_request(*, actor, client_id, token, data):
         require_portal(current)
         if type(client_id) is not int or current.client_id != client_id:
             raise PermissionDenied("Your organization changed. Start a new request.")
+        # Read under the account's hold: access that ended or was reset after the form was drawn
+        # refuses the request here.
+        require_sender(current)
         if not isinstance(token, UUID):
             raise ValidationError("Start a new request to get a valid submission token.")
         check_rows(data, receiving=False)
@@ -113,6 +116,10 @@ def submit_request(*, actor, client_id, token, data):
                 return previous
             raise ValidationError("This form was already submitted. Start a new request.")
         choices = Choices(current)
+        # freeze accepts only a site the grant covers now (portal_sites); a site-limited grant
+        # must name one.
+        if not data.site and not choices.allows_no_site:
+            raise ValidationError({"site": SITE_REQUIRED})
         client = _client(choices, data)
         _catalog(data)
         copy = freeze(choices, data)

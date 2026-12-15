@@ -2,10 +2,11 @@
 {% load ui %}
 {% block page_intro %}<p class="vr-page-intro">{% if portal %}Find a request, print its requisition or check whether the laboratory has received it.{% else %}Find a portal request by its number and compare it with what arrived.{% endif %}</p>{% endblock %}
 {% block page_actions %}
-{% if portal and active %}<a class="btn btn-primary" href="{% url 'portal_submissions:new' %}">{% icon name="plus-lg" %}New request</a>{% endif %}
+{% if portal and active and sends %}<a class="btn btn-primary" href="{% url 'portal_submissions:new' %}">{% icon name="plus-lg" %}New request</a>{% endif %}
 {% endblock %}
 {% block content %}
-{% if not active %}{% notice tone="warning" heading="Organization inactive" %}Contact the laboratory before sending another request.{% endnotice %}{% endif %}
+{% if not active %}{% notice tone="warning" heading="Organization inactive" %}Contact the laboratory before sending another request.{% endnotice %}
+{% elif portal and not sends %}{% notice heading="No access to send requests" %}The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent.{% endnotice %}{% endif %}
 {% panel title=list_title table=True hidden_title=True %}
   {% grid_toolbar label="Filter requests" grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="requests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter to see requests." no_results_title="No requests match these filters" empty_title="No requests yet" empty_body="Requests submitted in the portal will appear here." %}

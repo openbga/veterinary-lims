@@ -277,10 +277,13 @@ def test_requisition_continuation_pages_show_both_keys(submit, draft):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_removed_site_and_role_win_against_a_queued_writer(
-    submit, draft, receive, sender, site, cs
+def test_removed_site_access_and_role_win_against_a_queued_writer(
+    submit, draft, receive, sender, site, cs, clinic
 ):
     grant = PortalAccess.objects.get(user=sender)
+    branch = ClientSite.objects.create(client=clinic, name="Branch clinic")
+    grant.sites.add(branch)
+    choice = next(k for k, v in Choices(sender).sites.items() if v["id"] == branch.pk)
 
     def submit_after_removal():
         with pytest.raises(ValidationError, match="choice changed"):
@@ -288,6 +291,16 @@ def test_removed_site_and_role_win_against_a_queued_writer(
 
     blocked, _ = overlap(lambda: grant.sites.remove(site), submit_after_removal)
     assert blocked and not Submission.objects.exists()
+
+    # Removing the last listed site leaves no access in force: the queued request is refused.
+    def submit_after_access_ends():
+        with pytest.raises(PermissionDenied, match="not given this account access"):
+            submit(replace(draft, site=choice))
+
+    blocked, _ = overlap(lambda: grant.sites.remove(branch), submit_after_access_ends)
+    assert blocked and not Submission.objects.exists()
+    grant.whole_organization = True
+    grant.save()
     record = submit(replace(draft, site=""))
 
     def receive_after_removal():

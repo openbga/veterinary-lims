@@ -15,6 +15,7 @@ from accessions.specimens import is_conflict
 from accounts import kept
 from animals.services import DuplicateIdentifier
 from attachments.downloads import file_response
+from clients.portal import current_access
 from core import access
 from core.concurrency import one_reading, reading_account
 from core.lists import list_response, return_list_params
@@ -28,6 +29,7 @@ from .selectors import (
     RequestFilter,
     portal_requests,
     require_portal,
+    require_sender,
     staff_requests,
 )
 from .services import receive_request, submit_request
@@ -80,6 +82,8 @@ def request_list(request, portal=False):
                 **context,
                 "grid": "portal.requests" if portal else "submissions.requests",
                 "active": not portal or reader.client.is_active,
+                # New request needs access in force; without it the account reads what it sent.
+                "sends": portal and current_access(reader) is not None,
             },
         )
 
@@ -163,6 +167,7 @@ def _editor(request, pk, portal, error=None):
         context = _context(portal)
         original = None
         if portal:
+            require_sender(reader)
             key = f"submissions:new:{reader.client_id}"
             cancel = reverse(context["list_route"])
         else:

@@ -116,10 +116,12 @@ whole organization. It sees only released report versions, never results that ar
 released. Another organization's accession answers as not found. Each report download is an access
 record.
 
-A portal account may submit a request and print its original requisition. It can read its own
-requests for its current organization even with no grant in force. Other requests of that
-organization need access to the whole organization or to the request's active site. Receiving a
-request opens one accession. Access to that accession is checked separately.
+A portal account with access in force may submit a request and print its original requisition.
+An account limited to listed sites names one of them; only whole-organization access sends a
+request without a site. After its last day or a reset the account sends no new requests, but it
+can still read its own requests for its current organization. Other requests of that organization
+need access to the whole organization or to the request's active site. Receiving a request opens
+one accession. Access to that accession is checked separately.
 
 **Planned.** An organization named on
 an accession as a recipient with portal delivery sees that accession too

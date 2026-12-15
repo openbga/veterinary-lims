@@ -44,7 +44,7 @@
     "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
     "You can see your own requests for your current organization. Access to other requests depends on your organization or site access.",
     "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
-    "With no access in force, you see no reports or sites and only contacts for the whole organization. You can still read your own requests.",
+    "With no access in force, you cannot send requests and see no reports or sites, only contacts for the whole organization. You can still read your own requests.",
     "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
   ],
   "sections": [
@@ -53,7 +53,11 @@
       "items": [
         {
           "label": "New request",
-          "description": "For an active organization, list animals and specimens and choose from the catalog. Sending a request does not open an accession."
+          "description": "Shown for an active organization when your account has access in force. List animals and specimens and choose from the catalog. Sending a request does not open an accession."
+        },
+        {
+          "label": "No access to send requests",
+          "description": "When your access has passed its last day, was reset or was never set, the panel says the laboratory has not given this account access to send requests and offers no New request. Ask the laboratory. You can still read the requests you sent."
         },
         {
           "label": "Requests not yet received",
@@ -82,7 +86,7 @@
         },
         {
           "label": "No access",
-          "description": "Without access in force, this panel shows no accession or report counts. You can still use the Requests panel."
+          "description": "Without access in force, this panel shows no accession or report counts, and you cannot send new requests. You can still read your own requests in the Requests panel."
         }
       ]
     },

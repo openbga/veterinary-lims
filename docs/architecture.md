@@ -95,7 +95,7 @@ Use the same scoped query in lists, pages, lookups, counts and actions. Portal r
 starts from the signed-in account's own organization, a record of another organization is
 indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
 no grant, an ended grant or a grant left from another organization sees only what it sent itself,
-no site and only the contacts who serve the whole organization. An account's kind is fixed for
+no site and only the contacts who serve the whole organization, and sends no new request. An account's kind is fixed for
 life (a database trigger refuses turning one into the other), and moving a portal account to
 another organization resets its portal access in the same transaction (`clients/signals.py`).
 Checking a record's URL alone is insufficient for a file download: the registered owner's
@@ -1194,7 +1194,9 @@ A declaration is independent of the animal register. Portal users cannot search 
 access or access to the active site. The same scope covers history, waiting counts and original
 PDFs. A link to the resulting accession also requires `reports.portal.portal_accessions`.
 
-`submissions.services` holds the acting account at READ COMMITTED and serializes retries by
+`submissions.services` holds the acting account at READ COMMITTED and, under that hold,
+requires its portal grant in force (`require_sender`): an ended, reset or missing grant refuses a
+new request, and a site-limited grant must name one of its active sites. It serializes retries by
 submission token. The submitted copy includes the sender and the catalog labels, versions and
 panel members. Its QR contains the public request number alone. For receipt, the service locks
 the request, checks the receiver and holds the selected identities and catalog records. Stable

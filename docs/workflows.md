@@ -102,8 +102,9 @@ every staff role reads them.
 3. A superuser creates the organization's portal accounts with **Add portal account**. Select
    **Set access** on an account to link a contact and to choose whether it sees the whole
    organization or listed sites. For access needed only for a while, set **Last day of this
-   access (optional)**; after that day ends in the laboratory's time zone the account sees only
-   what it sent itself. Changing access that was saved before asks for a reason.
+   access (optional)**; after that day ends in the laboratory's time zone the account sends no
+   new requests and sees only what it sent itself. Changing access that was saved before asks for
+   a reason.
 4. Select **Timeline** on the organization's page to read every recorded change to the
    organization, its sites, contacts and portal access, with who made it and why.
 
@@ -578,11 +579,15 @@ opened is recorded by the laboratory. An account without current access sees no 
 ### Submit a request
 
 1. On the portal home, select **New request**. Give the collection date and, if available,
-   a reference and submitting site.
+   a reference. With access to listed sites, choose one of them as the submitting site; with
+   access to the whole organization the site is optional.
 2. Give an animal name or identifier, choose the species and enter the specimen details. Select
    **Show tests and panels** and choose from the current offering. Add specimens or animals as needed.
 3. Select **Submit request** once. Open **Print requisition** for the original PDF. The QR code
    contains only the request number. Submission creates no animal, accession, specimen or order.
+
+Sending a request needs portal access in force. After its last day or a reset, New request is
+not offered and the page is refused. Ask the laboratory for access.
 
 **Requests not yet received** opens the waiting list. **Requests** includes received requests
 too. You can always read your own requests for your current organization. Other requests require
