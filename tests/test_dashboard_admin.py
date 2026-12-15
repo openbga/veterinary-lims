@@ -60,6 +60,7 @@ def test_an_administrator_lands_on_the_administrator_dashboard(admin):
         "jobs.notices_failed",
         "core.announcements_showing",
         "jobs.scheduler",
+        "conditions.pending",
     ]
     assert [group["title"] for group in response.context["figure_groups"]] == [
         "Needs you now",

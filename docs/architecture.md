@@ -29,6 +29,7 @@ what exists.
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
+| `conditions` | The laboratory's versioned list, matches made in the transaction that accepts a review and the private record of prior notifications, corrections and withdrawals |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -1130,6 +1131,52 @@ it and that the review moved it to a later revision, refuse an order becoming re
 through such a review, and lock a reviewed order: neither its row nor its results, their revisions
 or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
 while a review, a completion or their history exists.
+
+## Reportable conditions and notification records
+
+One laboratory keeps one list. Only supervisors and administrators can read or change its
+conditions, matches and notification records. This scope spans the laboratory, including sections
+a supervisor does not lead. No review capability follows from that role. A reviewer's existing
+capability authorizes the acceptance and its automatic matches without giving the reviewer access
+to the list or its contact details.
+
+A local code identifies a condition and a test component across revisions. Each publication
+stores its list version, authority, category, cited source, elapsed target, frozen test revision
+and complete set of equality alternatives. Each published revision keeps the unit symbol shown
+under lock, even if the symbol changes independently of the test. The target is measured in
+elapsed minutes from software review, independently of the working calendar. No list, authority or
+deadline is installed. The demonstration creates examples only around its own synthetic review
+in a sealed demonstration database. Only there can a specimen marked as a demonstration
+create matches, including on a later manual review.
+
+At READ COMMITTED, publication holds the acting account and catalog rows in catalog order, then
+takes a transaction advisory lock exclusively. `results.reviews` lets installed apps hold their
+policy after the order and comment locks, before dating an acceptance. The conditions app takes
+the same lock shared and, once the order is reviewed, reads the committed policy. Both writers
+read PostgreSQL’s clock after taking their locks. Concurrent acceptances can proceed together.
+A publication either precedes the review or waits for its transaction. A failure to record or
+audit a match rolls the whole review back.
+
+A match identifies the published alternative, accepted review and exact result revision.
+PostgreSQL uses the same equality query to select and check matches. It compares the test and
+component IDs, kind, numeric unit ID and exact number with its qualifier, choice ID or complete
+case-sensitive text. Lines without a value cannot match. A later acceptance of an unchanged
+revision keeps the first match for that code and its original clock. Another result revision
+gets its own matches. While a result no longer has that reviewed revision, its earlier matches
+stay readable outside the active queue. Policy changes never rewrite or close an earlier match.
+
+The notification service holds the actor, accession, order and match before checking the
+latest entry. Cancellation removes matches from the active queues and keeps their history
+read-only. Migration `conditions.0002` checks the accession under lock before either insert.
+A correction retains the previous entry and a reason. Withdrawal removes the current record from
+the count of recorded notifications, preserving the history. PostgreSQL enforces a single
+successor, immutable rows, complete publications and the links between these facts. Audit payloads
+carry record identifiers only. Opening a match records access to it and any notification history
+shown. The correction form also records access to the notification it displays. These notes omit
+contact details. No notification goes to the outbox or a released report. Apply migrations and
+update all review writers before publishing the first condition. Migration `conditions.0002`
+leaves prior records unchanged. Both migrations refuse reversal while any of these records,
+audit events or access records exist, so neither cancellation guard is dropped.
 
 ## Reports
 

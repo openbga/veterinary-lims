@@ -68,6 +68,7 @@ can still open the preliminary version and see which report replaced it.
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 
 ### Client portal and dashboards
@@ -572,25 +573,6 @@ The lab can set a date for access to end.
 - **Leaves out:** requests from practice software; payment at submission. This item completes the
   first version.
 
-### Reportable conditions and notification records
-
-- **Delivers:** the laboratory's list of reportable conditions. Each has the authority to notify, a
-  category and target time the laboratory enters, the source it cites and a list version. Rules mark
-  a reviewed result of a named test and value as matching a condition. A queue shows matches with the
-  time elapsed since review. Each match gets a notification record: authority, person, channel, time,
-  case class and follow-up.
-- **Dashboard:** adds Matches without a notification (matches with no notification record,
-  with the part past the condition's target time and the oldest review) as at risk on the Laboratory
-  supervisor dashboard and on the dashboard of every role that may record a notification, opening the
-  queue of matches filtered to them.
-- **Basis:** read the cited text again before building. The National List of Reportable Animal
-  Diseases is a proposed rule (APHIS page, last modified 2026-11-16); 9 CFR §147.52(f)(2) (infected
-  flocks reported to the Official State Agency within 48 hours); 9 CFR §71.22(f) (reporting by
-  timelines set at approval); each State's own list and timing.
-- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
-- **Leaves out:** a shipped list ([open decision](#open-decisions) 6); sending notices to
-  authorities, which stay by the laboratory's channel.
-
 ### Official tests and regulatory form fields
 
 - **Delivers:** a test marked official, with the fields its form needs on the accession and animal
@@ -877,10 +859,11 @@ the rules, accreditation and contracts that apply to it.
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
 | [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10 and 2026-12-11 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
 | [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09, read again 2026-12-11 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
-| [9 CFR §71.22](https://www.law.cornell.edu/cfr/text/9/71.22), approval of laboratories for official testing | 2026-12-08 | Read in Cornell LII's copy because the eCFR did not answer. (c) quality system, (e) training and proficiency, (f) reporting timelines, (h) approval renewal and certified staff |
+| [US federal, 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. Paragraph (f) refers to timelines set at approval. Paragraphs (c), (e) and (h) cover the quality system, training and proficiency, approval renewal and certified staff. |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
-| [9 CFR §147.52](https://www.law.cornell.edu/cfr/text/9/147.52), NPIP authorized laboratories | 2026-12-08 | As amended 2025-09-30 (90 FR 46748). (f)(2): infected flocks confirmed by testing reported to the Official State Agency within 48 hours. Cornell LII's copy |
-| [APHIS, National List of Reportable Animal Diseases](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) | 2026-12-08 | Page last modified 2026-11-16; its material is supplementary to the proposed rule. A proposal, not in force |
+| [US federal, 9 CFR §147.52(f)(2)](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-G/part-147/subpart-F/section-147.52#p-147.52(f)(2)) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. This program specifies a reporting period for particular confirmed cases. The application assumes no universal period or starting event. |
+| [US federal, APHIS](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) and [88 FR 58524](https://www.govinfo.gov/content/pkg/FR-2023-08-28/html/2023-18379.htm) | 2026-12-08, 2026-12-12 | The APHIS page revised 2026-12-10 describes a proposed national list. No list is installed. |
+| [Washington State, WAC 16-70-015](https://app.leg.wa.gov/wac/default.aspx?cite=16-70-015) | 2026-12-12 | Effective 2023-06-11. Timing depends on the circumstances. Each laboratory determines its own policy. |
 | [NAHLN HL7 Implementation Guide, Results, v5.0](https://vtsl.vetmed.vt.edu/vs/Documents/NAHLN_Results%20IG_v5.pdf) (2020-05-13) | 2026-12-08 | HL7 v2.6 with XML encoding; a patient may be one animal or a group; species coded with SNOMED CT in PID-35 |
 | [APHIS, Quick User Guide to NAHLN HL7 Messaging](https://www.aphis.usda.gov/sites/default/files/MessagingQuickGuide.pdf) | 2026-12-08 | Results are sent when "final and verified"; mapping local terms is the most demanding step. No date in the document |
 | [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08, read again 2026-12-09 | Animal identification number (15 digits, country or manufacturer code first); premises identification number (seven characters, the last a check character "based on ISO/IEC 7064:2003", which system not named) and location identifier (six or eight characters, the State or Tribal code first), neither with O or I outside that code (Location Numbering Systems, Table 3). The sample numbers in its table illustrate the format and do not pass a check |

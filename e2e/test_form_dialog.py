@@ -337,6 +337,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    from conditions.models import Condition, Match
+
+    condition = Condition.objects.get(code="DEMO-A")
+    waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
+    recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -408,6 +413,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "conditions:condition-create": reverse(
+            "conditions:condition-create", args=[condition.component_id]
+        ),
+        "conditions:condition-revise": reverse("conditions:condition-revise", args=[condition.pk]),
+        "conditions:condition-retire": reverse("conditions:condition-retire", args=[condition.pk]),
+        "conditions:notification-record": reverse(
+            "conditions:notification-record", args=[waiting.pk]
+        ),
+        "conditions:notification-correct": reverse(
+            "conditions:notification-correct", args=[recorded.pk]
+        ),
+        "conditions:notification-withdraw": reverse(
+            "conditions:notification-withdraw", args=[recorded.pk]
+        ),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
