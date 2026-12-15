@@ -42,9 +42,10 @@ def applied():
         return [row[0] for row in cursor.fetchall()]
 
 
-# Reference intervals' trigger on catalog_component (0006), which the reverse to 0003 drops
-# first, as it may on an empty database: not one of 0004's rules.
-LATER_TRIGGERS = ("catalog_component_interval_unit",)
+# Later migrations' triggers on these tables, which a reverse drops first, as it may on an
+# empty database: not one of 0004's rules. Reference intervals' trigger on catalog_component
+# (0006) and the official form policy on catalog_testrevision (0014).
+LATER_TRIGGERS = ("catalog_component_interval_unit", "catalog_official_policy")
 
 
 def rules():
