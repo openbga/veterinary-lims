@@ -116,7 +116,7 @@
         },
         {
           "label": "Collection premises",
-          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports are meant to print them, but no report does yet."
+          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports print them as they stood at release."
         },
         {
           "label": "Bill to",
