@@ -78,7 +78,7 @@
         },
         {
           "label": "Download CSV",
-          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded."
+          "description": "Downloads one row per reviewed result line. Each row names its animal (place, number, name and species) and specimen as the report prints them. A version with no reviewed result lines has only the column headings. The download is recorded."
         }
       ]
     },

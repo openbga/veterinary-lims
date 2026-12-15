@@ -174,7 +174,18 @@ def test_old_bytes_and_pending_status_stay_frozen_after_later_work(
     old_data = json.loads(original["json"])
     old_tests = old_data["specimens"][0]["tests"]
     assert old_tests[1]["state"] == "pending" and "lines" not in old_tests[1]
-    assert csv_rows(original["csv"])[1]["result"] == "5.20"
+    old_rows = csv_rows(original["csv"])
+    assert old_rows[1]["result"] == "5.20"
+    [animal] = old_data["animals"]
+    assert (animal["place"], animal["number"], animal["name"]) == (1, "AN-000901", "Rex")
+    for row in old_rows:
+        assert row["specimen"] == old_data["specimens"][0]["code"]
+        assert (row["animal_place"], row["animal_number"], row["animal_name"], row["species"]) == (
+            "1",
+            "AN-000901",
+            "Rex",
+            "Dog",
+        )
 
     finish(second, tech, releaser, {"RESULT": '1:128,"recheck"\nConfirmed'})
     new_lab = "Renamed Synthetic Veterinary Laboratory"
@@ -248,6 +259,7 @@ def test_cancelled_order_is_only_named_and_csv_is_header_only(
     assert response.status_code == 200
     [header] = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"), newline="")))
     assert header[:4] == ["report_number", "version", "kind", "released_at"]
+    assert header[5:10] == ["animal_place", "animal_number", "animal_name", "species", "specimen"]
     assert "result" in header and "note" in header
 
 

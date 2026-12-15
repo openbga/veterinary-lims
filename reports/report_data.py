@@ -15,6 +15,10 @@ CSV_COLUMNS = (
     "kind",
     "released_at",
     "accession_number",
+    "animal_place",
+    "animal_number",
+    "animal_name",
+    "species",
     "specimen",
     "specimen_type",
     "collected_on",
@@ -143,8 +147,15 @@ def _result_rows(data):
         report["released_at"],
         data["accession"]["number"],
     )
+    animals = {animal["place"]: animal for animal in data["animals"]}
     for specimen in data["specimens"]:
+        # The animal as the report's Animals table prints it, or blank cells if none matches.
+        animal = animals.get(specimen["animal"], {})
         specimen_cells = (
+            animal.get("place", ""),
+            animal.get("number", ""),
+            animal.get("name", ""),
+            animal.get("species", ""),
             specimen["code"],
             specimen["type"],
             specimen["collected_on"],

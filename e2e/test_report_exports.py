@@ -71,6 +71,15 @@ def test_staff_and_client_download_the_files_for_each_version(page: Page, demo, 
         assert payload["report"]["kind"] == version.kind
         rows = list(csv.DictReader(io.StringIO(exports[version.pk, "CSV"].decode("utf-8-sig"))))
         assert rows and {row["report_number"] for row in rows} == {version.code}
+        animals = {animal["place"]: animal for animal in payload["animals"]}
+        specimens = {specimen["code"]: specimen for specimen in payload["specimens"]}
+        for row in rows:
+            animal = animals[specimens[row["specimen"]]["animal"]]
+            assert (row["animal_place"], row["animal_number"], row["species"]) == (
+                str(animal["place"]),
+                animal["number"],
+                animal["species"],
+            )
 
     page.context.clear_cookies()
     sign_in(page, "demo_client", demo.password)
