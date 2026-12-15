@@ -2,6 +2,7 @@
 <div class="vr-break-anywhere">
   <strong>Entry {{ entry.number }} · Transfer {{ entry.transfer }}</strong>
   {% if entry.corrects_id %} · Corrects entry {{ entry.corrects.number }}{% endif %}
+  {% if entry.paired_with %} · Handover corrected with entry {{ entry.paired_with }}{% endif %}
   {% if entry.pk in chain.corrected %} · {% status label="Corrected" tone="neutral" plain=True %}{% endif %}
   <div>Transfer time <time datetime="{{ entry.occurred_at|date:'c' }}">{{ entry.occurred_at|custody_time }}</time></div>
   <div>Handed over by <strong class="vr-verbatim">{{ entry.handed_by }}</strong> to <strong class="vr-verbatim">{{ entry.handed_to }}</strong></div>
@@ -13,5 +14,9 @@
   {% if can_correct and entry.pk not in chain.corrected %}
     {% if accession.is_cancelled %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled>Correct transfer</button>
     {% else %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'custody:correct' accession.pk entry.specimen_id entry.pk %}">Correct transfer<span class="visually-hidden"> {{ entry.transfer }} for {{ chain.specimen.code }}</span></a>{% endif %}
+    {% if entry.transfer < chain.transfers|length %}
+      {% if accession.is_cancelled %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled>Correct handover</button>
+      {% else %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'custody:handover' accession.pk entry.specimen_id entry.pk %}">Correct handover<span class="visually-hidden"> after transfer {{ entry.transfer }} for {{ chain.specimen.code }}</span></a>{% endif %}
+    {% endif %}
   {% endif %}
 </div>

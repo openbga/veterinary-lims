@@ -109,6 +109,7 @@ STAFF_NAV = (
             "custody:mark",
             "custody:record",
             "custody:correct",
+            "custody:handover",
         ),
     ),
     NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),

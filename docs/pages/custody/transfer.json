@@ -23,7 +23,7 @@
     }
   ],
   "good_to_know": [
-    "The next transfer must start with the previous recipient. A correction must also agree with any following transfer.",
+    "The next transfer must start with the previous recipient. A correction must also agree with any following transfer. To fix a name both transfers use, choose Correct handover in the custody record.",
     "A saved entry stays in the signed history, including when you correct it.",
     "Even if you just confirmed your identity, you must enter your password again for each signature.",
     "If someone changes the record, reopen it to compare the new details. A refused form keeps your typing except the password."
@@ -34,7 +34,7 @@
       "items": [
         {"label": "Specimen", "description": "The fixed identifier of the specimen on the legal case. For a correction, the heading also gives the entry and transfer numbers. Only the current entry for a transfer can be corrected."},
         {"label": "Handed over by", "description": "Required, up to 160 characters. Identify the party handing over. For subsequent transfers, the last recipient appears here and must match exactly."},
-        {"label": "Handed to", "description": "Required, up to 160 characters. Name a different party. On correction, the recipient must match the person handing over in the following transfer, if any."},
+        {"label": "Handed to", "description": "Required, up to 160 characters. Name a different party. On correction, the recipient must match the person handing over in the following transfer, if any. To correct a name that both transfers use, choose Correct handover in the custody record's history instead."},
         {"label": "Transfer time", "description": "Required. Enter the actual date and time to the minute in the laboratory time zone, such as 2026-07-14 14:30. The time cannot be in the future or fall outside neighboring transfers. A skipped clock hour is refused. When a clock hour repeats, a new time uses the latest occurrence already past. Leave the minute unchanged on a correction to keep the original instant."},
         {"label": "Seal reference", "description": "Required, up to 120 characters. Enter the seal reference as recorded for this transfer. Use a single line for each party and the seal."},
         {"label": "Reason for correction", "description": "Required only on a correction, up to 1,000 characters. Explain why the entry is being replaced. You must change at least one transfer detail. The reason stays with the new signature."}

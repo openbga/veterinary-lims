@@ -374,7 +374,10 @@ the wording the report prints, and is retired rather than deleted. The product s
    either party.
 4. To correct an entry, a staff member who can mark cases chooses **Correct transfer** in the
    history, changes the details, gives a reason and signs again. The new entry keeps its place
-   between the same neighboring transfers. The signed original stays visible.
+   between the same neighboring transfers. The signed original stays visible. When the name of
+   the person who received one transfer and handed over the next is wrong in both, choose
+   **Correct handover** on the first of them instead: one password entry signs a correction of
+   each transfer with the same name and reason.
 5. **Download PDF** gives the current record with every signature and correction. The application
    records who opened the record or downloaded the file. A cancelled accession cannot be
    marked. Any existing custody record stays available to read and download after cancellation.

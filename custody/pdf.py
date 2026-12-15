@@ -46,6 +46,8 @@ def _story(case, chains, styles):
             title = f"{code} · Entry {entry.number} · Transfer {entry.transfer}"
             if entry.corrects_id:
                 title += f" · Corrects entry {entry.corrects.number}"
+            if entry.paired_with:
+                title += f" · Handover corrected with entry {entry.paired_with}"
             if entry.pk in chain.corrected:
                 title += f" · Corrected by entry {chain.corrected[entry.pk]}"
             yield line(title, "h3")

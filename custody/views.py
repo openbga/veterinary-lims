@@ -29,7 +29,7 @@ from core.models import AccessKind
 
 from . import services
 from .chain import INVALID, STALE, Unverified, read_chains
-from .forms import MarkForm, TransferForm
+from .forms import HandoverForm, MarkForm, TransferForm
 from .models import LegalCase
 
 
@@ -174,6 +174,22 @@ def mark(request, pk):
         )
 
 
+CORRECTED = "This entry has already been corrected. Open the current entry."
+
+
+def _blocking(request, case, chain, event_id, data, shown):
+    """Why a signature form for this case cannot be sent, or ""."""
+    if case.accession.is_cancelled:
+        return services.CANCELLED
+    if event_id in chain.corrected:
+        return CORRECTED
+    if not request.user.has_usable_password():
+        return services.NO_PASSWORD
+    if data is not None and data.get("shown") != shown:
+        return STALE
+    return ""
+
+
 def _transfer_form(request, pk, specimen_id, event_id, data):
     """Read only a specimen and correction target belonging to this legal case."""
     case = _case(request, pk)
@@ -188,16 +204,44 @@ def _transfer_form(request, pk, specimen_id, event_id, data):
             raise Http404
     shown = services.claim(request.user, case.accession, chain, event_id)
     form = TransferForm(data, chain=chain, target=target, initial={"shown": shown})
-    blocked = ""
-    if case.accession.is_cancelled:
-        blocked = services.CANCELLED
-    elif event_id in chain.corrected:
-        blocked = "This entry has already been corrected. Open the current entry."
-    elif not request.user.has_usable_password():
-        blocked = services.NO_PASSWORD
-    elif data is not None and data.get("shown") != shown:
-        blocked = STALE
-    return case, specimen, target, form, blocked
+    return {
+        "case": case,
+        "specimen": specimen,
+        "target": target,
+        "form": form,
+        "blocked": _blocking(request, case, chain, event_id, data, shown),
+        "template": "custody/transfer.html",
+        "title": "Correct transfer" if target else "Record transfer",
+        "submit_label": "Sign correction" if target else "Sign transfer",
+    }
+
+
+def _handover_form(request, pk, specimen_id, event_id, data):
+    """Read only a current entry of this legal case and the transfer that follows it."""
+    case = _case(request, pk)
+    require_specimen_corrector(request.user)
+    specimen = get_object_or_404(Specimen, accession=case.accession, pk=specimen_id)
+    chain = read_chains(case.accession, specimen)[specimen.pk]
+    target = next((e for e in chain.entries if e.pk == event_id), None)
+    if not target:
+        raise Http404
+    following = chain.transfers.get(target.transfer + 1)
+    shown = services.claim(request.user, case.accession, chain, event_id, handover=True)
+    form = HandoverForm(data, target=target, initial={"shown": shown})
+    blocked = _blocking(request, case, chain, event_id, data, shown)
+    if following is None and blocked in ("", STALE):
+        blocked = services.LAST_TRANSFER
+    return {
+        "case": case,
+        "specimen": specimen,
+        "target": target,
+        "following": following,
+        "form": form,
+        "blocked": blocked,
+        "template": "custody/handover.html",
+        "title": "Correct handover",
+        "submit_label": "Sign both corrections",
+    }
 
 
 @transaction.non_atomic_requests
@@ -218,23 +262,64 @@ def correct(request, pk, specimen_id, event_id):
 
 @sensitive_variables()
 def _transfer(request, pk, specimen_id, event_id=None):
+    @sensitive_variables()
+    def sign(data):
+        services.sign_transfer(
+            request=request,
+            accession_id=pk,
+            specimen_id=specimen_id,
+            corrects_id=event_id,
+            **data,
+        )
+
+    return _signing(
+        request,
+        pk,
+        lambda data: _transfer_form(request, pk, specimen_id, event_id, data),
+        sign,
+        "Correction signed." if event_id else "Transfer signed.",
+    )
+
+
+@transaction.non_atomic_requests
+@login_required
+@sensitive_post_parameters()
+@require_http_methods(["GET", "HEAD", "POST"])
+def handover(request, pk, specimen_id, event_id):
+    @sensitive_variables()
+    def sign(data):
+        services.correct_handover(
+            request=request,
+            accession_id=pk,
+            specimen_id=specimen_id,
+            entry_id=event_id,
+            **data,
+        )
+
+    return _signing(
+        request,
+        pk,
+        lambda data: _handover_form(request, pk, specimen_id, event_id, data),
+        sign,
+        "Handover correction signed.",
+    )
+
+
+@sensitive_variables()
+def _signing(request, pk, prepare, sign, done):
+    """A signature form: read it in one reading, sign a POST in the service's own transaction,
+    and after a refusal draw it again from a new reading with what was typed."""
     data = request.POST if request.method == "POST" else None
     refusal = None
     if data is not None:
         with one_reading():
             try:
-                case, _, _, form, blocked = _transfer_form(request, pk, specimen_id, event_id, data)
+                page = prepare(data)
             except Unverified:
                 return _blocked(request, _case(request, pk).accession)
-        if not blocked and form.is_valid():
+        if not page["blocked"] and page["form"].is_valid():
             try:
-                services.sign_transfer(
-                    request=request,
-                    accession_id=pk,
-                    specimen_id=specimen_id,
-                    corrects_id=event_id,
-                    **form.cleaned_data,
-                )
+                sign(page["form"].cleaned_data)
             except ValidationError as exc:
                 refusal = exc
             except Unverified:
@@ -244,31 +329,26 @@ def _transfer(request, pk, specimen_id, event_id=None):
                     raise
                 refusal = ValidationError(CONFLICT)
             else:
-                messages.success(request, "Correction signed." if event_id else "Transfer signed.")
+                messages.success(request, done)
                 return redirect("custody:detail", pk=pk)
     with one_reading():
         try:
-            case, specimen, target, form, blocked = _transfer_form(
-                request, pk, specimen_id, event_id, data
-            )
+            page = prepare(data)
         except Unverified:
             return _blocked(request, _case(request, pk).accession)
-        if refusal and not blocked:
-            _add_errors(form, refusal)
+        if refusal and not page["blocked"]:
+            _add_errors(page["form"], refusal)
+        case, target = page["case"], page["target"]
         access.note(request, AccessKind.RECORD, target=case)
         if target:
             access.note(request, AccessKind.HISTORY, target=target)
-        title = "Correct transfer" if target else "Record transfer"
+        template, title = page.pop("template"), page.pop("title")
         return render(
             request,
-            "custody/transfer.html",
+            template,
             {
                 **_context(request, case.accession, title),
-                "form": form,
-                "blocked": blocked,
-                "specimen": specimen,
-                "target": target,
-                "submit_label": "Sign correction" if target else "Sign transfer",
+                **page,
                 "cancel_url": reverse("custody:detail", args=[pk]),
             },
         )

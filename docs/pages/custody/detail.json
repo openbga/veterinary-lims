@@ -20,6 +20,13 @@
       ]
     },
     {
+      "title": "Fix a name two transfers share",
+      "steps": [
+        "In [[Signed history]], find the entry whose recipient is misspelled.",
+        "Select [[Correct handover]], enter the corrected name and a reason, then sign with your password."
+      ]
+    },
+    {
       "title": "Save a copy",
       "steps": ["Select [[Download PDF]]. The file includes all specimens and earlier entries."]
     }
@@ -52,9 +59,10 @@
     {
       "title": "Signed history",
       "items": [
-        {"label": "Entry and transfer", "description": "Entries are listed in signing order, oldest first. Each names a specimen, the entry and transfer numbers, the time signed, transfer time, both parties and seal. Corrections name the earlier entry and show the reason. Corrected entries are kept and marked Corrected."},
+        {"label": "Entry and transfer", "description": "Entries are listed in signing order, oldest first. Each names a specimen, the entry and transfer numbers, the time signed, transfer time, both parties and seal. Corrections name the earlier entry and show the reason. A handover correction also names the other entry signed with it. Corrected entries are kept and marked Corrected."},
         {"label": "Signature", "description": "Approved by shows the signer's name, username and roles when they signed. The signature number and SHA-256 checksum identify the signed copy. If a signature cannot be verified, the page and PDF are unavailable. Contact a laboratory administrator."},
         {"label": "Correct transfer", "description": "Opens the current entry for a signed correction. The replacement must agree with the preceding and following transfers. Originals remain visible."},
+        {"label": "Correct handover", "description": "Shown on the current entry of every transfer except the last. Corrects the name of the person who received that transfer and handed over the next, with two signed corrections and one reason. The two entries say which entry they were corrected with. Client services staff, Laboratory supervisors and Administrators can use it. After cancellation it is unavailable."},
         {"label": "Record footer", "description": "The accession number, when this page was viewed and the viewer's name."}
       ]
     }
@@ -62,7 +70,7 @@
   "sources": [
     "custody/urls.py", "custody/views.py", "custody/models.py", "custody/chain.py", "custody/services.py",
     "custody/pdf.py", "custody/templatetags/custody_panel.py", "custody/templates/custody/detail.html", "custody/templates/custody/_entry.html",
-    "custody/templates/custody/blocked.html", "accessions/specimen_permissions.py", "core/signoffs.py",
+    "custody/templates/custody/blocked.html", "custody/templates/custody/handover.html", "accessions/specimen_permissions.py", "core/signoffs.py",
     "custody/tests/test_custody.py", "custody/tests/test_pdf.py"
   ]
 }

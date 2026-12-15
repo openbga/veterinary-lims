@@ -45,12 +45,35 @@ def signed(client, path, **changes):
     return CustodyEvent.objects.latest("pk")
 
 
+def handover(client, path, **changes):
+    """The fields of a handover correction, as the form drew them, with `changes`."""
+    data = {
+        "shown": shown(client, path),
+        "name": "Lee Example",
+        "reason": "Misspelled the recipient",
+        "confirm_password": PASSWORD,
+    }
+    data.update(changes)
+    return data
+
+
 def demo_transfer(password):
-    """One synthetic transfer on the existing demo, without changing seed_demo."""
+    """Two synthetic transfers on the existing demo, without changing seed_demo. Returns the first,
+    which can be corrected on its own or with the handover to the second."""
     client = Client()
     client.force_login(User.objects.get(username="demo_admin"))
     accession = Accession.objects.get(client_reference="CAH-8821")
     specimen = accession.specimens.order_by("pk").first()
     mark = url("mark", accession)
     assert client.post(mark, {"shown": shown(client, mark), "confirm": "on"}).status_code == 302
-    return signed(client, url("record", accession, specimen), confirm_password=password)
+    record = url("record", accession, specimen)
+    first = signed(client, record, confirm_password=password)
+    signed(
+        client,
+        record,
+        confirm_password=password,
+        handed_by=first.handed_to,
+        handed_to="Jo Example",
+        occurred_at=moment(hour=12),
+    )
+    return first

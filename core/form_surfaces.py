@@ -45,6 +45,7 @@ FORM_SURFACES = {
     "custody:mark": "lg",
     "custody:record": "lg",
     "custody:correct": "lg",
+    "custody:handover": "lg",
     "accessions:numbering": "lg",
     "terminology:map-create": "lg",
     "terminology:map-edit": "lg",

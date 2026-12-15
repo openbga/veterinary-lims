@@ -13,4 +13,9 @@ urlpatterns = [
         views.correct,
         name="correct",
     ),
+    path(
+        "<int:pk>/specimens/<int:specimen_id>/handover/<int:event_id>/",
+        views.handover,
+        name="handover",
+    ),
 ]

@@ -85,6 +85,28 @@ def test_sign_correct_and_download(page, sign_in_as, demo, width, theme):
     main = page.get_by_role("main")
     for text in ("EX-16", "EX-17", "Corrects entry 1", "Transcribed the reference incorrectly"):
         expect(main).to_contain_text(text)
+    # A second transfer names the same recipient; one handover correction renames it in both.
+    record.press("Enter")
+    expect(giver).to_have_value("Lee Example")
+    field(dialog, "Handed to").fill("Jo Example")
+    field(dialog, "Transfer time").fill(moment(hour=12).replace("T", " "))
+    seal.fill("EX-18")
+    password.fill(demo.password)
+    sign.press("Enter")
+    expect(dialog).to_be_hidden()
+    page.get_by_role("link", name=f"Correct handover after transfer 1 for {specimen.code}").press(
+        "Enter"
+    )
+    name = field(dialog, "Corrected name")
+    expect(name).to_have_value("Lee Example")
+    name.fill("Lea Example")
+    field(dialog, "Reason for correction").fill("Misspelled the recipient")
+    password.fill(demo.password)
+    fits(page, width, "handover")
+    dialog.get_by_role("button", name="Sign both corrections").press("Enter")
+    expect(dialog).to_be_hidden()
+    for text in ("Lea Example", "Handover corrected with entry 5", "Misspelled the recipient"):
+        expect(main).to_contain_text(text)
     fits(page, width, "record")
     page.get_by_role("button", name="Help", exact=True).click()
     expect(page.locator("#vr-help-tasks")).to_contain_text("Check a correction")
@@ -94,7 +116,9 @@ def test_sign_correct_and_download(page, sign_in_as, demo, width, theme):
     assert download.value.path().read_bytes().startswith(b"%PDF-")
     assert download.value.suggested_filename == f"custody-{accession.number}.pdf"
     entries = CustodyEvent.objects.order_by("number")
-    assert len(entries) == 2 and entries[1].corrects == entries[0]
+    assert len(entries) == 5 and entries[1].corrects == entries[0]
+    assert (entries[3].corrects, entries[4].corrects) == (entries[1], entries[2])
+    assert entries[3].handed_to == entries[4].handed_by == "Lea Example"
     assert all(signoffs.intact(event.signature) for event in entries)
     assert (
         AccessRecord.objects.filter(

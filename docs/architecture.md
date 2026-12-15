@@ -399,6 +399,11 @@ sign-in adapter. A browser confirmation cannot substitute for it. The write hold
 account, verifies that the checked password still applies, then locks the accession and specimen.
 Each entry signs the stable identifiers, transfer facts, correction link and reason, and the
 preceding signature's checksum. The event, its signature and its audit event commit together.
+A handover correction writes two such corrections in one transaction: the first renames a
+recipient the following transfer still names as its giver, and the entry signed next must correct
+that following transfer. The database checks that agreement when the transaction commits
+(`custody_handover`, a deferred constraint trigger), so a lone correction that breaks the chain is
+refused.
 
 [Custody history](../custody/chain.py) verifies each signature against its entry and the ordering
 of transfers before drawing the page, preparing a new entry or generating the PDF. The PDF is

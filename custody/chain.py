@@ -1,8 +1,10 @@
 """Read an append-only specimen history, checking every signature before using its facts.
 
 The order of entry is distinct from the order of handovers. A correction replaces a single
-hand-over in the effective chain. Its two neighbours still have to agree with it. The old
-entry stays in the signed history, including the facts it originally replaced.
+hand-over in the effective chain. Its two neighbours still have to agree with it. A handover
+correction renames the party between two transfers as two corrections signed one after the
+other: the first leaves the following transfer naming the old party, and the second corrects it.
+The old entry stays in the signed history, including the facts it originally replaced.
 """
 
 import json
@@ -74,6 +76,9 @@ class Chain:
     entries: list = field(default_factory=list)
     transfers: dict = field(default_factory=dict)
     corrected: dict = field(default_factory=dict)
+    # A correction that renamed a recipient the following transfer still names as its giver. Only
+    # the entry signed next, correcting that following transfer to the same name, may follow it.
+    pending: CustodyEvent | None = None
 
     @property
     def checksum(self):
@@ -83,8 +88,17 @@ class Chain:
     def holder(self):
         return self.transfers[len(self.transfers)].handed_to if self.transfers else ""
 
-    def check_next(self, event):
-        """Check the neighbours of a new transfer or replacement without reordering history."""
+    def check_next(self, event, *, pair=False):
+        """Check the neighbours of a new transfer or replacement without reordering history.
+
+        A correction may leave the following transfer naming the old recipient only as the first
+        half of a handover correction (`pair`). Returns whether it does: the next entry must then
+        correct the following transfer, whose giver the preceding-transfer check makes the same
+        name."""
+        if self.pending is not None and (
+            event.corrects_id is None or event.transfer != self.pending.transfer + 1
+        ):
+            raise ValidationError(STALE)
         if event.corrects_id is None:
             if event.transfer != len(self.transfers) + 1 or event.reason:
                 raise ValidationError(STALE)
@@ -102,14 +116,19 @@ class Chain:
         errors = {}
         if before and before.handed_to != event.handed_by:
             errors["handed_by"] = "Use the recipient of the preceding transfer."
-        if after and after.handed_by != event.handed_to:
-            errors["handed_to"] = "Use the person who handed over in the following transfer."
+        opens = bool(after and after.handed_by != event.handed_to)
+        if opens and not (pair and event.corrects_id is not None):
+            errors["handed_to"] = (
+                "Use the person who handed over in the following transfer, or correct the "
+                "handover to change the name in both transfers."
+            )
         if before and before.occurred_at > event.occurred_at:
             errors["occurred_at"] = "The time cannot be earlier than the preceding transfer."
         if after and after.occurred_at < event.occurred_at:
             errors["occurred_at"] = "The time cannot be later than the following transfer."
         if errors:
             raise ValidationError(errors)
+        return opens
 
     def verify(self, accession, event):
         if (
@@ -122,14 +141,26 @@ class Chain:
         ):
             raise Unverified
         try:
-            self.check_next(event)
+            opens = self.check_next(event, pair=True)
         except ValidationError as error:
             raise Unverified from error
         if event.corrects_id is not None:
             event.corrects = self.transfers[event.transfer]
             self.corrected[event.corrects_id] = event.number
+        # The two entries of one handover correction name each other on the page and PDF.
+        event.paired_with = None
+        if self.pending is not None:
+            self.pending.paired_with = event.number
+            event.paired_with = self.pending.number
+        self.pending = event if opens else None
         self.transfers[event.transfer] = event
         self.entries.append(event)
+
+    def close(self):
+        """A history never ends with half of a handover correction (the database refuses to
+        commit one)."""
+        if self.pending is not None:
+            raise Unverified
 
 
 def read_chains(accession, specimen=None):
@@ -150,4 +181,6 @@ def read_chains(accession, specimen=None):
         if chain is None:
             raise Unverified
         chain.verify(accession, event)
+    for chain in chains.values():
+        chain.close()
     return chains

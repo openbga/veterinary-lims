@@ -49,17 +49,21 @@ class TransferTime(ReceivedAtField):
             return super().to_python(value.replace(" ", "T"))
 
 
-class TransferForm(CustodyForm):
-    handed_by = forms.CharField(label="Handed over by", max_length=PARTY_MAX)
-    handed_to = forms.CharField(label="Handed to", max_length=PARTY_MAX)
-    occurred_at = TransferTime(label="Transfer time", widget=DATETIME)
-    seal = forms.CharField(label="Seal reference", max_length=SEAL_MAX)
-    reason = forms.CharField(
+def reason_field():
+    return forms.CharField(
         label="Reason for correction",
         max_length=REASON_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="The reason stays in the signed history. Leave out personal details.",
     )
+
+
+class TransferForm(CustodyForm):
+    handed_by = forms.CharField(label="Handed over by", max_length=PARTY_MAX)
+    handed_to = forms.CharField(label="Handed to", max_length=PARTY_MAX)
+    occurred_at = TransferTime(label="Transfer time", widget=DATETIME)
+    seal = forms.CharField(label="Seal reference", max_length=SEAL_MAX)
+    reason = reason_field()
     confirm_password = password_field()
 
     def __init__(self, *args, chain, target, **kwargs):
@@ -77,3 +81,23 @@ class TransferForm(CustodyForm):
             self.fields["occurred_at"].stored = target.occurred_at
             for name in ("handed_by", "handed_to", "occurred_at", "seal"):
                 self.initial[name] = getattr(target, name)
+
+
+class HandoverForm(CustodyForm):
+    """The one name two consecutive transfers share: the recipient of the first and the person
+    handing over the second."""
+
+    name = forms.CharField(
+        label="Corrected name",
+        max_length=PARTY_MAX,
+        help_text="Replaces the recipient of this transfer and the person handing over the next.",
+    )
+    reason = reason_field()
+    confirm_password = password_field()
+
+    def __init__(self, *args, target, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["name"] = target.handed_to
+        self.fields[
+            "confirm_password"
+        ].help_text = "Your signature approves both corrections. Enter your password each time."

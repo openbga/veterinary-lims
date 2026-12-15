@@ -390,6 +390,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "custody:mark": reverse("custody:mark", args=[accession.pk]),
         "custody:record": reverse("custody:record", args=custody_args),
         "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
+        "custody:handover": reverse("custody:handover", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),

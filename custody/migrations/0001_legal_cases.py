@@ -8,6 +8,8 @@ from django.db import migrations, models
 # The two records are append-only. The accession lock is shared with the receipt, correction
 # and cancellation services. Check the signed text and neighbouring transfers even for an
 # insert outside Django. No application-defined digest functions or extensions are needed.
+# A handover correction inserts two corrections: the first leaves the following transfer naming
+# the old recipient until the second corrects it, so that agreement is checked at commit.
 RULES = """
 CREATE TRIGGER custody_case_immutable BEFORE UPDATE OR DELETE ON custody_legalcase
     FOR EACH ROW EXECUTE FUNCTION prevent_record_mutation();
@@ -44,6 +46,7 @@ DECLARE
     specimen_code text;
     previous_number integer;
     previous_checksum text;
+    prior custody_custodyevent%ROWTYPE;
     target custody_custodyevent%ROWTYPE;
     adjacent custody_custodyevent%ROWTYPE;
     sig core_signoff%ROWTYPE;
@@ -61,6 +64,19 @@ BEGIN
         WHERE e.specimen_id = NEW.specimen_id ORDER BY e.number DESC LIMIT 1;
     IF NEW.number <> COALESCE(previous_number, 0) + 1 THEN
         RAISE EXCEPTION 'Custody entries are numbered in order' USING ERRCODE = 'check_violation';
+    END IF;
+    -- A correction that left the following transfer naming the old recipient (the first half of
+    -- a handover correction) is followed at once by the correction of that following transfer.
+    SELECT * INTO prior FROM custody_custodyevent WHERE specimen_id = NEW.specimen_id
+        ORDER BY number DESC LIMIT 1;
+    IF FOUND AND prior.corrects_id IS NOT NULL THEN
+        SELECT * INTO adjacent FROM custody_custodyevent WHERE specimen_id = NEW.specimen_id
+            AND transfer = prior.transfer + 1 ORDER BY number DESC LIMIT 1;
+        IF FOUND AND adjacent.handed_by <> prior.handed_to
+            AND (NEW.corrects_id IS NULL OR NEW.transfer <> prior.transfer + 1) THEN
+            RAISE EXCEPTION 'A handover correction corrects the following transfer next'
+                USING ERRCODE = 'check_violation';
+        END IF;
     END IF;
 
     IF NEW.corrects_id IS NULL THEN
@@ -83,9 +99,12 @@ BEGIN
     IF FOUND AND (NEW.handed_by <> adjacent.handed_to OR NEW.occurred_at < adjacent.occurred_at) THEN
         RAISE EXCEPTION 'Custody does not follow the prior transfer' USING ERRCODE = 'check_violation';
     END IF;
+    -- A correction's recipient is compared with the following transfer at commit
+    -- (custody_check_handover), after the second half of a handover correction.
     SELECT * INTO adjacent FROM custody_custodyevent WHERE specimen_id = NEW.specimen_id
         AND transfer = NEW.transfer + 1 ORDER BY number DESC LIMIT 1;
-    IF FOUND AND (NEW.handed_to <> adjacent.handed_by OR NEW.occurred_at > adjacent.occurred_at) THEN
+    IF FOUND AND (NEW.occurred_at > adjacent.occurred_at
+            OR (NEW.corrects_id IS NULL AND NEW.handed_to <> adjacent.handed_by)) THEN
         RAISE EXCEPTION 'Custody does not precede the next transfer' USING ERRCODE = 'check_violation';
     END IF;
 
@@ -117,6 +136,30 @@ END;
 $$ LANGUAGE plpgsql;
 CREATE TRIGGER custody_entry BEFORE INSERT ON custody_custodyevent
     FOR EACH ROW EXECUTE FUNCTION custody_check_entry();
+
+CREATE FUNCTION custody_check_handover() RETURNS trigger AS $$
+DECLARE
+    adjacent custody_custodyevent%ROWTYPE;
+BEGIN
+    -- An entry still current for its transfer when the transaction commits names, as its
+    -- recipient, the person handing over in the current entry of the following transfer. An entry
+    -- replaced in the same transaction is checked through the entry that replaced it.
+    IF EXISTS (SELECT FROM custody_custodyevent WHERE specimen_id = NEW.specimen_id
+            AND transfer = NEW.transfer AND number > NEW.number) THEN
+        RETURN NULL;
+    END IF;
+    SELECT * INTO adjacent FROM custody_custodyevent WHERE specimen_id = NEW.specimen_id
+        AND transfer = NEW.transfer + 1 ORDER BY number DESC LIMIT 1;
+    IF FOUND AND NEW.handed_to <> adjacent.handed_by THEN
+        RAISE EXCEPTION 'A custody correction leaves the following transfer naming another party'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE CONSTRAINT TRIGGER custody_handover AFTER INSERT ON custody_custodyevent
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION custody_check_handover();
 """
 
 REVERSE = """
@@ -133,6 +176,8 @@ BEGIN
     END IF;
 END;
 $$;
+DROP TRIGGER custody_handover ON custody_custodyevent;
+DROP FUNCTION custody_check_handover();
 DROP TRIGGER custody_entry ON custody_custodyevent;
 DROP FUNCTION custody_check_entry();
 DROP TRIGGER custody_mark ON custody_legalcase;
