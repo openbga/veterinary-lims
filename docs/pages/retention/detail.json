@@ -47,7 +47,7 @@
         },
         {
           "label": "Status and first due day",
-          "description": "The heading shows the accession status and the retention status. Needs review means there is no current date. Scheduled means the date is later than today. Due today and overdue use the laboratory’s local date."
+          "description": "The heading shows the accession status and the retention status. Needs review means there is no current date and a supervisor can review the record now. Without a current date, Accession cancelled, No eligible orders, Awaiting final report or No retention class names what prevents a review, and the notice above the record gives the full reason. Scheduled means the date is later than today. Due today and overdue use the laboratory’s local date."
         },
         {
           "label": "Last location reference and Location date and time",
@@ -118,6 +118,7 @@
     "retention/templates/retention/_history_times.html",
     "retention/templates/retention/_time.html",
     "retention/templatetags/retention_times.py",
+    "retention/templatetags/retention_status.py",
     "retention/tests/test_time_display.py",
     "core/access.py",
     "retention/tests/test_dates.py",

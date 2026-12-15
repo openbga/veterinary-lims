@@ -564,15 +564,18 @@ A supervisor or administrator opens **Retention classes**, selects a test and us
 **Set retention class** to enter the laboratory’s period in whole calendar days. A longer
 positive period is optional. Each change creates a version and requires a reason.
 
-**Needs review** includes records with no current schedule. On a specimen with a current
-final report, **Review retention** lets a supervisor confirm the classes for all its
-noncancelled, reviewed orders. A two-period class needs an explicit classification. The
-application never reads a classification from a result or flag. Final release is day zero in
-the laboratory’s time zone. The first due day is that date plus the longest applicable period.
+**Needs review** lists records with no current schedule that a supervisor can review now. On a
+specimen with a current final report, **Review retention** lets a supervisor confirm the
+classes for all its noncancelled, reviewed orders. A two-period class needs an explicit
+classification. The application never reads a classification from a result or flag. Final
+release is day zero in the laboratory’s time zone. The first due day is that date plus the
+longest applicable period.
 
 A new report, a changed accession or specimen, or a new class version requires another review
-of open entries. Records without eligible orders, a final report or a class stay unscheduled.
-The due list includes the first due day and every later day until an outcome is recorded.
+of open entries. Records without eligible orders, a final report or a class stay unscheduled
+and are not counted under **Needs review**. Their status names the reason instead: **Accession
+cancelled**, **No eligible orders**, **Awaiting final report** or **No retention class**. The
+due list includes the first due day and every later day until an outcome is recorded.
 
 **Record disposal** records the date and time of a past event on a due record. The history
 also shows who recorded it and when. A supervisor can **Correct location** or **Withdraw

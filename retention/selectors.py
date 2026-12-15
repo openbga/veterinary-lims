@@ -3,14 +3,15 @@
 import json
 from dataclasses import dataclass
 
-from django.db.models import Case, Exists, F, OuterRef, Q, Subquery, When
+from django.db.models import Case, CharField, Exists, F, OuterRef, Q, Subquery, Value, When
+from django.db.models.functions import Coalesce
 from django.utils.crypto import salted_hmac
 
 from accessions.days import laboratory_date, laboratory_zone
 from accessions.models import Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import with_frozen_test
-from accessions.specimen_models import Specimen
+from accessions.specimen_models import TESTABLE, Specimen
 from catalog.models import Test
 from reports.models import Kind as ReportKind
 from reports.models import ReportedOrder, ReportedState, ReportVersion
@@ -67,11 +68,75 @@ def _schedules():
     )
 
 
+@dataclass(frozen=True)
+class Refusal:
+    status: str  # what a list row shows instead of Needs review
+    message: str  # why the review is refused, on the record and in the review form
+
+
+# Why a retention review would be refused now, in the order they are checked. A specimen with
+# none of these can be reviewed, and only such a specimen without a current date needs review.
+REFUSALS = {
+    "cancelled": Refusal("Accession cancelled", "The accession is cancelled."),
+    "recorded": Refusal("Disposal recorded", "Disposal has already been recorded."),
+    "no_orders": Refusal("No eligible orders", "No eligible orders on this specimen."),
+    "not_final": Refusal(
+        "Awaiting final report",
+        "A current final report must include every noncancelled order as reviewed.",
+    ),
+    "no_class": Refusal(
+        "No retention class", "A supervisor needs to set a retention class for every test below."
+    ),
+}
+
+
+def _refusal():
+    """The one rule for whether a review is possible: a REFUSALS key, or "" when it is.
+
+    The review service, the record, the Needs review filter and its counts all read this
+    annotation. It needs the `last_kind` annotation and the `latest_kind` alias of specimens().
+    """
+    orders = OrderedTest.objects.filter(specimen_id=OuterRef("pk")).exclude(
+        status=OrderStatus.CANCELLED
+    )
+    # A reviewed row for the order in its accession's latest report version.
+    reported = ReportedOrder.objects.filter(
+        order_id=OuterRef("pk"),
+        state=ReportedState.REVIEWED,
+        version_id=Subquery(
+            ReportVersion.objects.filter(accession_id=OuterRef(OuterRef("accession_id")))
+            .order_by("-number")
+            .values("pk")[:1]
+        ),
+    )
+    classes = RetentionClass.objects.filter(test_id=OuterRef("test_id"))
+    return Case(
+        When(accession__status=Status.CANCELLED, then=Value("cancelled")),
+        When(last_kind=Kind.DISPOSAL, then=Value("recorded")),
+        When(
+            Q(parent__isnull=True) & ~Q(decision__in=TESTABLE) | ~Exists(orders),
+            then=Value("no_orders"),
+        ),
+        When(
+            ~Q(accession__status=Status.FINAL)
+            | ~Q(latest_kind=ReportKind.FINAL)
+            | Exists(orders.filter(~Q(status=OrderStatus.REVIEWED) | ~Exists(reported))),
+            then=Value("not_final"),
+        ),
+        When(Exists(orders.filter(~Exists(classes))), then=Value("no_class")),
+        default=Value(""),
+        output_field=CharField(),
+    )
+
+
 def specimens():
     """Use scalar subqueries so a specimen appears once even with several orders and entries."""
     events = Event.objects.filter(specimen_id=OuterRef("pk")).order_by("-pk")
     locations = events.filter(kind__in=LOCATIONS)
     reviews = _schedules()
+    reports = ReportVersion.objects.filter(accession_id=OuterRef("accession_id")).order_by(
+        "-number"
+    )
     return (
         Specimen.objects.select_related("accession", "parent")
         .only(
@@ -92,12 +157,14 @@ def specimens():
             location_ref=Subquery(locations.values("location")[:1]),
             same_facts=Subquery(reviews.values("same_facts")[:1]),
         )
+        .alias(latest_kind=Coalesce(Subquery(reports.values("kind")[:1]), Value("")))
         .annotate(
             due_day=Case(
                 When(last_kind=Kind.DISPOSAL, then=None),
                 default=Subquery(reviews.values("current_day")[:1]),
             ),
             recorded=Case(When(last_kind=Kind.DISPOSAL, then=True), default=False),
+            refusal=_refusal(),
         )
     )
 
@@ -108,7 +175,8 @@ def filter_state(rows, state, today):
     if state == "scheduled":
         return rows.filter(due_day__gt=today)
     if state == "review":
-        return rows.filter(due_day__isnull=True).filter(Q(recorded=False) | Q(same_facts=False))
+        # No current date, and a supervisor can review it now (the same rule the service uses).
+        return rows.filter(due_day__isnull=True, refusal="")
     if state == "recorded":
         return rows.filter(recorded=True)
     return rows
@@ -138,28 +206,16 @@ class Reading:
     @property
     def blocked(self):
         if self.specimen.accession.status == Status.CANCELLED:
-            return "The accession is cancelled."
+            return REFUSALS["cancelled"].message
         if self.specimen.recorded:
-            return "Disposal has already been recorded."
+            return REFUSALS["recorded"].message
         return ""
 
     @property
     def review_block(self):
-        if self.blocked:
-            return self.blocked
-        if not self.specimen.is_testable or not self.orders:
-            return "No eligible orders on this specimen."
-        if (
-            self.specimen.accession.status != Status.FINAL
-            or not self.released_on
-            or any(
-                row.order.status != OrderStatus.REVIEWED or not row.reported for row in self.orders
-            )
-        ):
-            return "A current final report must include every noncancelled order as reviewed."
-        if any(not row.policy for row in self.orders):
-            return "A supervisor needs to set a retention class for every test below."
-        return ""
+        """The specimen's `refusal` annotation (specimens()), read in the same snapshot or lock."""
+        refusal = self.specimen.refusal
+        return REFUSALS[refusal].message if refusal else ""
 
     def disposal_block(self, today):
         if reason := self.review_block:

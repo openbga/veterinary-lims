@@ -15,10 +15,10 @@
       ]
     },
     {
-      "title": "Find an unresolved record",
+      "title": "Find records ready for review",
       "steps": [
         "Select [[Needs review]].",
-        "Open the specimen to see what information is missing or has changed."
+        "Open the specimen. A supervisor confirms its classes with Review retention."
       ]
     },
     {
@@ -37,7 +37,7 @@
   ],
   "good_to_know": [
     "Each specimen appears once, even if several orders contribute to the date.",
-    "A missing class or a changed record can leave the first due day blank.",
+    "A record without a first due day shows Needs review only when a supervisor can review it now. Otherwise its status names what is missing.",
     "The two counts show the whole list. Selecting a count clears other filters."
   ],
   "sections": [
@@ -54,7 +54,7 @@
         },
         {
           "label": "Status",
-          "description": "Due for disposal includes current first due days up to and including today. Scheduled shows later dates. Disposal recorded shows entries without a withdrawal. Needs review shows unscheduled records and recorded outcomes where the underlying record changed. Those outcomes can appear in both filters."
+          "description": "Due for disposal includes current first due days up to and including today. Scheduled shows later dates. Disposal recorded shows entries without a withdrawal, including those that read Review disposal entry. Needs review shows records without a current date that a supervisor can review now: the accession is final, the latest final report includes every noncancelled order on the specimen as reviewed, and each test has a class. It leaves out recorded disposals, cancelled accessions, specimens without eligible orders, records awaiting a final report and tests without a class."
         },
         {
           "label": "Due for disposal and Needs review",
@@ -71,7 +71,7 @@
         },
         {
           "label": "Status",
-          "description": "Due today and Overdue use the laboratory day. A changed record with an existing disposal entry reads Review disposal entry. Other rows show Scheduled, Needs review or Disposal recorded."
+          "description": "Due today and Overdue use the laboratory day. A changed record with an existing disposal entry reads Review disposal entry. A record without a current date that cannot be reviewed yet names the reason: Accession cancelled, No eligible orders, Awaiting final report or No retention class. Other rows show Scheduled, Needs review or Disposal recorded."
         },
         {
           "label": "First due day",
@@ -113,6 +113,7 @@
     "core/grids.py",
     "templates/includes/grid_toolbar.html",
     "retention/templates/retention/_status.html",
+    "retention/templatetags/retention_status.py",
     "core/due.py",
     "retention/lists.py",
     "retention/dashboard.py",

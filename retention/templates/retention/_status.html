@@ -1,7 +1,9 @@
-{% load ui %}
+{% load ui retention_status %}
 {% if specimen.recorded %}
   {% if not specimen.same_facts %}{% status label="Review disposal entry" tone="hold" plain=plain %}
   {% else %}{% status label="Disposal recorded" tone="neutral" plain=plain %}{% endif %}
-{% elif not specimen.due_day %}{% status label="Needs review" tone="hold" plain=plain %}
-{% elif specimen.due_day > today %}{% status label="Scheduled" tone="info" plain=plain %}
-{% else %}{% due_pill due=specimen.due_day today=today soon_days=0 plain=plain %}{% endif %}
+{% elif specimen.due_day %}
+  {% if specimen.due_day > today %}{% status label="Scheduled" tone="info" plain=plain %}
+  {% else %}{% due_pill due=specimen.due_day today=today soon_days=0 plain=plain %}{% endif %}
+{% elif specimen.refusal %}{% status label=specimen.refusal|refusal_status tone="neutral" plain=plain %}
+{% else %}{% status label="Needs review" tone="hold" plain=plain %}{% endif %}

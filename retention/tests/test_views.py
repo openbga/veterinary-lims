@@ -2,14 +2,18 @@ import re
 from datetime import timedelta
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
-from accessions.days import day_start
+from accessions.days import day_start, laboratory_today
 from accessions.tests.order_fixtures import place
 from reports.tests.conftest import finish, release
+from retention import selectors
 from retention.models import Event, Kind, RetentionClass, Schedule
+from retention.selectors import REFUSALS
 from retention.tests.conftest import confirm, event, facts, policy
+from retention.tests.test_cancelled_records import cancel
 
 
 def route(name, row):
@@ -200,8 +204,10 @@ def test_restricted_pages_are_absent_and_refuse_get_and_post(
 def test_unconfigured_and_invalid_filters_have_no_due_dates(client, tech, specimen, first, final):
     client.force_login(tech)
     queue = reverse("retention:queue")
+    # A test without a class leaves nothing a supervisor can review yet.
     unresolved = client.get(queue, {"state": "review"})
-    assert unresolved.context["page_obj"].paginator.count == 1
+    assert unresolved.context["page_obj"].paginator.count == 0
+    assert REFUSALS["no_class"].status in visible_actions(client.get(queue))
     assert client.get(queue, {"state": "due"}).context["page_obj"].paginator.count == 0
     invalid = client.get(queue, {"state": "other"})
     assert invalid.context["filter_form"].errors and not invalid.context["page_obj"]
@@ -216,6 +222,77 @@ def test_unconfigured_and_invalid_filters_have_no_due_dates(client, tech, specim
         url = route(name, record)
         assert client.get(url).status_code == 403
         assert client.post(url, {}).status_code == 403
+
+
+def test_needs_review_lists_only_records_a_supervisor_can_review_now(
+    client,
+    sup,
+    tech,
+    specimen,
+    first,
+    accession,
+    add,
+    leaked,
+    receive,
+    rex,
+    releaser,
+    example_test,
+    monkeypatch,
+):
+    rejected = add(decision="rejected", rejection_reason=leaked.pk, rejection_note="Empty")
+    bare = add(decision="accepted")
+    release(releaser, accession)
+    policy(sup, first.test)
+    closed = receive(animals=[rex])
+    dropped = add(accession_id=closed.pk, subject=closed.subjects.get().pk, decision="accepted")
+    cancel(sup, closed)
+    pending = receive(animals=[rex])
+    waiting = add(accession_id=pending.pk, subject=pending.subjects.get().pk, decision="accepted")
+    place(tech, waiting, example_test("BETA"))
+    expected = {
+        specimen: "",
+        rejected: "no_orders",
+        bare: "no_orders",
+        dropped: "cancelled",
+        waiting: "not_final",
+    }
+    rows = selectors.specimens()
+    assert dict(rows.values_list("pk", "refusal")) == {
+        row.pk: code for row, code in expected.items()
+    }
+    assert list(selectors.filter_state(rows, "review", laboratory_today())) == [specimen]
+
+    client.force_login(tech)
+    queue = reverse("retention:queue")
+    listed = client.get(queue, {"state": "review"})
+    assert [row.pk for row in listed.context["page_obj"]] == [specimen.pk]
+    chips = {chip["label"]: chip["count"] for chip in listed.context["count_chips"]}
+    assert chips["Needs review"] == 1
+    whole = visible_actions(client.get(queue))
+    for code in ("no_orders", "cancelled", "not_final"):
+        assert REFUSALS[code].status in whole
+
+    # The review service refuses exactly the rows the list leaves out, with the record's reason.
+    for row, code in expected.items():
+        if code:
+            with pytest.raises(ValidationError) as refused:
+                confirm(sup, row)
+            assert refused.value.messages == [REFUSALS[code].message]
+            assert REFUSALS[code].message in client.get(route("detail", row)).content.decode()
+    assert not Schedule.objects.exists()
+    scheduled = confirm(sup, specimen)
+
+    # Once due, the dashboard figure, the due list and the counts read the same rows.
+    now = day_start(scheduled.due_on)
+    monkeypatch.setattr(timezone, "now", lambda: now)
+    client.force_login(tech)
+    board = client.get(reverse("dashboard"))
+    figure = next(item for item in board.context["figures"] if item["key"] == "retention.due")
+    due = client.get(figure["url"])
+    assert figure["count"] == due.context["page_obj"].paginator.count == 1
+    assert [row.pk for row in due.context["page_obj"]] == [specimen.pk]
+    chips = {chip["label"]: chip["count"] for chip in due.context["count_chips"]}
+    assert chips == {"Due for disposal": 1, "Needs review": 0}
 
 
 def test_reads_name_authorized_record_and_history_only(

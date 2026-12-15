@@ -237,12 +237,18 @@ def test_later_release_flags_recorded_outcome_and_requires_fresh_review(
     def listed(state):
         return filter_state(specimens(), state, scheduled.due_on).filter(pk=specimen.pk).exists()
 
-    assert listed("recorded") and not listed("review")
+    def flagged():
+        # Review disposal entry: the outcome stays under Disposal recorded, not Needs review,
+        # because no review is possible until the entry is withdrawn.
+        row = specimens().get(pk=specimen.pk)
+        return row.same_facts is False and row.refusal == "recorded"
+
+    assert listed("recorded") and not listed("review") and not flagged()
     new = place(tech, specimen, example_test("SECOND"))[0]
-    assert listed("recorded") and listed("review") and not listed("due")
+    assert listed("recorded") and not listed("review") and not listed("due") and flagged()
     finish(new, tech, releaser, {"RESULT": "Example"})
     latest = release(releaser, accession).version
-    assert listed("recorded") and listed("review") and not listed("due")
+    assert listed("recorded") and not listed("review") and not listed("due") and flagged()
     policy(sup, new.test, days=6)
     with pytest.raises(ValidationError, match="already been recorded"):
         confirm(sup, specimen)
