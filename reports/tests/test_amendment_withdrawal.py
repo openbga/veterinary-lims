@@ -5,7 +5,7 @@ from functools import partial
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection
+from django.db import connection, transaction
 from django.urls import reverse
 
 from accessions.order_models import OrderStatus
@@ -46,9 +46,18 @@ def status_of(order):
     return order.status
 
 
+class Checked(Exception):
+    """Rolls back the savepoint in which the deferred checks ran."""
+
+
 def immediate():
-    with connection.cursor() as cursor:
-        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    """Run every pending deferred check now, as a commit would. A failing check raises. The
+    savepoint is then rolled back, which restores the deferred mode for the rest of the test:
+    later statements, such as a new result before its revision, are checked at commit again."""
+    with pytest.raises(Checked), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        raise Checked
 
 
 def test_withdraw_an_amendment_opened_in_error_then_release_new_work_and_correct_details(
