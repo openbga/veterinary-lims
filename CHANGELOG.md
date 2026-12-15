@@ -875,6 +875,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Fixed:** Find released reports in the public demo (2026-12-12)
+
+  The project site shows where to compare preliminary and final reports in the demo client portal.
+
 - **Fixed:** Section rows' parts on one line (2026-12-11, Dashboard)
 
   On a wide screen, a section row's parts now sit on one line at the end of the row, including the
