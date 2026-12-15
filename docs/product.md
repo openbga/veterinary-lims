@@ -16,7 +16,7 @@ clients use it.
 
 ## Who it is for
 
-Veterinary diagnostic laboratories in the United States of small and medium size:
+Veterinary diagnostic laboratories of small and medium size:
 
 - private and independent reference laboratories;
 - university and state diagnostic laboratories, or single sections of them;
