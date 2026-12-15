@@ -290,9 +290,11 @@ unchanged. Other results and the order comment stay locked. Earlier values, comp
 reviews remain attributable. A change to report details alone can proceed straight to release
 when it leaves every judgement unchanged.
 
-The new version identifies the report it amends, the reason and what changed. The portal keeps
-showing the released details until the new version is released. Staff and clients can still read
-each replaced version and download its original PDF.
+The new version identifies the report it amends, the reason and what changed. The list of
+changes includes every printed detail that differs from the amended version, including
+corrections made since its release outside the amendment. The portal keeps showing the released
+details until the new version is released. Staff and clients can still read each replaced version
+and download its original PDF.
 
 ## Notifications
 

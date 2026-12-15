@@ -63,7 +63,7 @@
         },
         {
           "label": "Amendment to report",
-          "description": "The version being corrected, the reason and the affected items, also shown in the PDF."
+          "description": "The version being corrected, the reason and the affected items, also shown in the PDF. The items include every printed detail and result line that differs from the corrected version."
         },
         {
           "label": "What the report holds",

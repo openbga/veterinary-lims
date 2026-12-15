@@ -62,7 +62,7 @@
         },
         {
           "label": "Amendment to report",
-          "description": "The version being corrected, the supervisor’s reason and a list of affected items. Check these before releasing the correction."
+          "description": "The version being corrected, the supervisor’s reason and a list of affected items. The list names the details the amendment corrects, every other printed detail that differs from that version (for example a correction made with Correct details since its release, or a renamed animal), and each corrected result line. Check these before releasing the correction."
         },
         {
           "label": "What the report holds",

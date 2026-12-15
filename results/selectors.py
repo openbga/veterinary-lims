@@ -244,6 +244,8 @@ def order_history(order):
             title, detail = COMMENT_TITLES[event.action], after.get("text", "")
         else:
             title, detail = ORDER_TITLES[event.action], ""
+            if event.action == "orderedtest.reopened" and after.get("report"):
+                detail = f"Amendment to report {after['report']}"
         entries.append(
             HistoryEntry(
                 at=event.occurred_at,

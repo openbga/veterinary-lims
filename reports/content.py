@@ -294,7 +294,7 @@ def read_accession(accession_id):
         from .amendments import open_instruction, summary
 
         if instruction := open_instruction(accession.pk):
-            content["amendment"], amendment_ready = summary(instruction, reported)
+            content["amendment"], amendment_ready = summary(instruction, reported, content)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
     return Reading(
         accession,

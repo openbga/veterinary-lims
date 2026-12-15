@@ -32,7 +32,7 @@
     }
   ],
   "good_to_know": [
-    "The reason appears on the report and its PDF. Leave out personal details and result values.",
+    "The reason and a list of changes appear on the report and its PDF. Leave personal details and result values out of the reason.",
     "Changes to an animal apply to this accession alone. The animal’s own record and other accessions stay as they were.",
     "Only one amendment can be open for the latest version. Clients continue to see the previous release until the new version is released.",
     "Every selected order needs a correction and a new independent review. Other lines and the order comment stay locked.",
@@ -112,6 +112,10 @@
         {
           "label": "Affected results",
           "description": "Select the numeric lines that need a fresh assessment. The laboratory records the revised assessments and reopens the orders for review. If the form names pending work, finish and release it before correcting the details."
+        },
+        {
+          "label": "List of changes",
+          "description": "The amended report names every printed detail that differs from the version being amended, not only the details corrected here. This includes corrections made with Correct details since that release, a renamed animal record and corrected specimens, as well as each corrected result line."
         },
         {
           "label": "Reopen with current details",

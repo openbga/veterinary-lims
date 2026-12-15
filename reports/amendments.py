@@ -38,7 +38,7 @@ from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
-from .content import content_sha256, instant, person, printed_result, read_accession
+from .content import DECIDED, content_sha256, instant, person, printed_result, read_accession
 from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_supervisor
 
@@ -57,6 +57,52 @@ SUBJECT_FIELDS = (
     "estimated_age_value",
     "estimated_age_unit",
     "estimated_age_given_on",
+)
+# Each printed detail of the accession and its parties, with the instruction fields that
+# correct it. The first field names a difference that the instruction does not.
+ACCESSION_PRINT = (
+    (("accession", "client_reference"), ("client_reference",)),
+    (("accession", "purpose"), ("purpose",)),
+    (("accession", "priority"), ("priority",)),
+    (("accession", "collected_on"), ("collected_on",)),
+    (("accession", "received_at"), ("received_at",)),
+    (("submitter", "organization"), ("submitter",)),
+    (("submitter", "site"), ("submitter_site",)),
+    (("submitter", "veterinarian"), ("veterinarian_id",)),
+    (("submitter", "licence"), ("veterinarian_licence",)),
+    (("owner",), ("owner_name", "owner_id")),
+    (("premises",), ("collection_premises_id",)),
+)
+# The same for each printed animal. The age follows its basis and the collection date.
+ANIMAL_PRINT = (
+    ("name", ("amended_name",)),
+    ("species", ("species_id",)),
+    ("breed", ("breed_id", "breed_text")),
+    ("sex", ("sex",)),
+    (
+        "age",
+        (
+            "age_text",
+            "birth_date",
+            "estimated_age_value",
+            "estimated_age_unit",
+            "estimated_age_given_on",
+        ),
+    ),
+)
+# What a report prints of a specimen it already listed. A specimen received or made since,
+# or decided for the first time, is new work rather than a correction.
+SPECIMEN_PRINT = (
+    ("type", "specimen type"),
+    ("animal", "animal"),
+    ("collected_on", "Collection date"),
+    ("derived", "kind of specimen"),
+    ("parent", "made from"),
+    ("made_on", "Date made"),
+)
+DECISION_PRINT = (
+    ("statement", "Statement for the report"),
+    ("rejection_reason", "reason for rejecting"),
 )
 
 
@@ -431,6 +477,52 @@ def _save_details(page, proposed, instruction, actor):
     )
 
 
+def _read(content, path):
+    for key in path:
+        if not isinstance(content, dict):
+            return None
+        content = content.get(key)
+    return content
+
+
+def _field_label(model, field):
+    if field == "amended_name":
+        return "animal name"
+    return model._meta.get_field(field).verbose_name
+
+
+def _printed_differences(base, current, places):
+    """Each printed detail that reads otherwise than in the base copy, in print order:
+    (instruction key, the fields that correct it, its public label).
+
+    `places` maps an animal's place on the accession to its instruction key. Specimens
+    have no instruction fields. Results are compared separately.
+    """
+    for path, fields in ACCESSION_PRINT:
+        if _read(base, path) != _read(current, path):
+            yield "accession", fields, f"Accession — {_field_label(Accession, fields[0])}"
+    released = {item.get("place"): item for item in _read(base, ("animals",)) or []}
+    for animal in _read(current, ("animals",)) or []:
+        old = released.get(animal.get("place"), {})
+        for key, fields in ANIMAL_PRINT:
+            if old.get(key) != animal.get(key):
+                label = f"Animal {animal.get('number')} — {_field_label(Subject, fields[0])}"
+                yield places.get(animal.get("place")), fields, label
+    released = {item.get("code"): item for item in _read(base, ("specimens",)) or []}
+    for specimen in _read(current, ("specimens",)) or []:
+        old = released.get(specimen.get("code"))
+        if old is None:
+            continue
+        compared = list(SPECIMEN_PRINT)
+        if old.get("decision") == specimen.get("decision"):
+            compared.extend(DECISION_PRINT)
+        elif old.get("decision") in DECIDED:
+            compared.append(("decision_label", "decision"))
+        for key, label in compared:
+            if old.get(key) != specimen.get(key):
+                yield None, (), f"Specimen {specimen.get('code')} — {label}"
+
+
 def _changed_in_print(page, details):
     """A detail correction must change the released copy of a named field.
 
@@ -440,32 +532,11 @@ def _changed_in_print(page, details):
     """
     base = json.loads(page.base.content)
     current = read_accession(page.accession.pk).content
-    for field in details.get("accession", {}):
-        if field in ("owner_id", "owner_name"):
-            old, new = base["owner"], current["owner"]
-        elif field in ("veterinarian_id", "veterinarian_licence"):
-            key = "veterinarian" if field == "veterinarian_id" else "licence"
-            old, new = base["submitter"][key], current["submitter"][key]
-        elif field == "collection_premises_id":
-            old, new = base["premises"], current["premises"]
-        else:
-            old, new = base["accession"][field], current["accession"][field]
-        if old != new:
-            return True
-    printed = {
-        "amended_name": "name",
-        "species_id": "species",
-        "sex": "sex",
-        "breed_id": "breed",
-        "breed_text": "breed",
-    }
-    for subject in page.subjects:
-        for field in details.get(str(subject.pk), {}):
-            key = printed.get(field, "age")
-            index = subject.sequence - 1
-            if base["animals"][index][key] != current["animals"][index][key]:
-                return True
-    return False
+    places = {subject.sequence: str(subject.pk) for subject in page.subjects}
+    return any(
+        key and set(fields) & set(details.get(key, {}))
+        for key, fields, _label in _printed_differences(base, current, places)
+    )
 
 
 def _apply(page, proposed, selected, rejudge, instruction, actor):
@@ -501,7 +572,13 @@ def _apply(page, proposed, selected, rejudge, instruction, actor):
             action="orderedtest.reopened",
             obj=order,
             before=previous,
-            after={"status": order.status, "revision": order.revision, "amendment": instruction.pk},
+            after={
+                "status": order.status,
+                "revision": order.revision,
+                "amendment": instruction.pk,
+                "report": page.base.code,
+            },
+            reason=instruction.reason,
         )
     if lines:
         rejudge_locked(actor=actor, lines=lines, reason=instruction.reason)
@@ -578,36 +655,52 @@ def open_amendment(
             actor=current,
             action="amendment.opened",
             obj=instruction,
-            after={"base": page.base.pk, "results": sorted(selected), "details": list(changes)},
+            after={
+                "base": page.base.pk,
+                "report": page.base.code,
+                "results": sorted(selected),
+                "details": list(changes),
+            },
+            reason=reason,
         )
         return instruction
 
 
-def _detail_labels(instruction, animals):
-    # Only labels are public. Never put the private before/after record in the report.
+def _detail_labels(instruction, animals, base, current):
+    """The fields the instruction names, then every other printed detail that reads
+    otherwise than in the base copy, such as an ordinary correction or a renamed
+    animal since that release. Only labels are public. Never put the private
+    before/after record in the report.
+    """
+    labels = []
     for key, fields in sorted(instruction.details.items()):
         subject = key != "accession"
-        prefix = f"Animal {animals[int(key)]}" if subject else "Accession"
+        prefix = f"Animal {animals[int(key)][1]}" if subject else "Accession"
         model = Subject if subject else Accession
-        for field in sorted(fields):
-            name = (
-                "animal name"
-                if field == "amended_name"
-                else model._meta.get_field(field).verbose_name
-            )
-            yield f"{prefix} — {name}"
+        labels.extend(f"{prefix} — {_field_label(model, field)}" for field in sorted(fields))
+    places = {sequence: str(pk) for pk, (sequence, _number) in animals.items()}
+    for key, fields, label in _printed_differences(base, current, places):
+        named = set(instruction.details.get(key, {})) if key else set()
+        if not named & set(fields) and label not in labels:
+            labels.append(label)
+    return labels
 
 
-def summary(instruction, reported):
+def summary(instruction, reported, current):
     """Freeze the change list and include the exact review and result revisions in
     the signed release preview. Old copies are never reconstructed from these rows.
+    `current` is the copy being read now, without its amendment.
     """
-    animals = dict(
-        Subject.objects.filter(accession=instruction.base.accession_id).values_list(
-            "pk", "animal__number"
-        )
+    animals = {
+        pk: (sequence, number)
+        for pk, sequence, number in Subject.objects.filter(
+            accession=instruction.base.accession_id
+        ).values_list("pk", "sequence", "animal__number")
+    }
+    base = json.loads(
+        ReportVersion.objects.filter(pk=instruction.base_id).values_list("content", flat=True)[0]
     )
-    changes = list(_detail_labels(instruction, animals))
+    changes = _detail_labels(instruction, animals, base, current)
     reviews = {order_id: review_id for order_id, _, review_id in reported}
     corrected = set()
     selected = set()
