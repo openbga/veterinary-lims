@@ -25,13 +25,21 @@
       "steps": [
         "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
       ]
+    },
+    {
+      "title": "Change report emails",
+      "steps": [
+        "Select [[Preferences]] in the portal navigation.",
+        "Change [[Email me when a report is ready]] and select [[Save preferences]]."
+      ]
     }
   ],
   "good_to_know": [
     "Only released reports are shown. Results are read in the report, never on these pages.",
     "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
     "Each report you open is recorded by the laboratory with who opened it and when.",
-    "With no access set, or after its last day, no submission is shown: ask the laboratory."
+    "With no access set, or after its last day, no submission is shown: ask the laboratory.",
+    "An email link opens the submission in the portal. It gives no additional access and carries no results or PDF."
   ],
   "sections": [
     {
@@ -64,6 +72,15 @@
       ]
     },
     {
+      "title": "Report emails",
+      "items": [
+        {
+          "label": "Preferences",
+          "description": "Report emails are on by default for this account. Each new version you can read can trigger an email with the laboratory, accession number, your reference if supplied, and a link to the submission. Sign in to open the PDF. The laboratory sends notices to Results and reports contacts separately."
+        }
+      ]
+    },
+    {
       "title": "Search and filters",
       "items": [
         {
@@ -91,6 +108,10 @@
     "reports/portal.py",
     "reports/portal_views.py",
     "reports/templates/reports/portal/accession_list.html",
-    "clients/portal.py"
+    "clients/portal.py",
+    "reports/notice_views.py",
+    "reports/notices.py",
+    "reports/portal_urls.py",
+    "templates/layouts/portal.html"
   ]
 }

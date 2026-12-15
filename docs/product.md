@@ -282,7 +282,7 @@ names the one it replaces.
 
 ### Amendments
 
-A supervisor opens an amendment of a released accession with a reason. The results it names are
+**Planned** in [Amended reports](roadmap.md#amended-reports). A supervisor opens an amendment of a released accession with a reason. The results it names are
 reopened; each correction keeps the original value. Corrected orders are reviewed again by someone
 who did not correct them. The next version is released as an amended report, headed as an amendment
 to the report it replaces, with the reason. The replaced version stays readable by staff and in the
@@ -305,14 +305,21 @@ time since review is a local work measure. The laboratory decides what applies a
 
 ## Notifications
 
-Email goes through a durable outbox, retried by the scheduled jobs, and carries no record content.
-The demonstration keeps email off. Today the outbox sends security notices to account holders.
+The outbox records security notices for account holders and report notices for clients.
+Scheduled jobs retry failed deliveries. The demonstration and submissions with demonstration
+specimens keep report emails off.
 
-**Planned.** When a report version is released, a notice goes to the submitting organization's portal
-accounts that may see it and to its contacts responsible for results, naming the laboratory, the
-accession number and the client's reference, with a link to the portal. It carries no result, animal
-name or owner name ([Report-ready email notices](roadmap.md#report-ready-email-notices)). Reports are
-not attached to email ([open decision](roadmap.md#open-decisions) 5).
+Each release records one notice per address for the submitting organization's active portal
+accounts that can read the accession and its active **Results and reports** contacts with email.
+A contact serves the whole organization or lists the active site the submission came from.
+Portal accounts can turn off report emails in **Preferences**. That choice leaves contact and
+security notices unchanged. Before each attempt, the laboratory checks that the original account
+or contact still qualifies at the same address.
+
+The email gives the laboratory name, accession number, the client's reference if supplied and
+a link to the portal. It adds no results, animal names, owner names or report attachment
+([open decision](roadmap.md#open-decisions) 5). The client's reference is sent as recorded, so
+staff keep personal details out of it.
 
 ## Record keeping, audit and history
 
@@ -389,7 +396,7 @@ Each requirement below is built by exactly one roadmap item.
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
 | 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
 | 12 | Released reports in the client portal, scoped to the organization | Reports in the client portal ([built](roadmap.md#built)) |
-| 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
+| 13 | Report-ready email notices without results | Report-ready email notices ([built](roadmap.md#built)) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
 | 15 | Panels | Panels ([built](roadmap.md#built)) |
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |

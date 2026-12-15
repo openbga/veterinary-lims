@@ -88,9 +88,9 @@ def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_
     expect(
         page.get_by_role("heading", level=1, name="Example Companion Animal Hospital")
     ).to_be_visible()
-    # Ruled (26): the portal menu gains Reports (Reports in the client portal).
+    # Ruled (26): Reports remains available alongside the report email preferences.
     expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(
-        ["Home", "Reports"]
+        ["Home", "Reports", "Preferences"]
     )
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)

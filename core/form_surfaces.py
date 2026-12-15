@@ -8,6 +8,7 @@ from django.urls import URLResolver, get_resolver
 
 # Dedicated editing pages only. Record pages with inline actions remain record pages.
 FORM_SURFACES = {
+    "portal_reports:preferences": "lg",
     "clients:client-create": "lg",
     "clients:client-edit": "lg",
     "clients:contact-create": "lg",
