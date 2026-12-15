@@ -1,0 +1,343 @@
+"""Releasing a report version.
+
+Who releases. A person with a staff role who holds the capability Can review and release results
+(reports.permissions.require_releaser), decided on the acting account as this change holds it
+(accounts.acting.holding: its roles and grants are held until the change commits, so a removal
+waits for it).
+
+Lock order, fitted after the one results.services and results.reviews document (the acting
+account, the accession FOR UPDATE, then what belongs to it), never going back up:
+
+1. the acting account (accounts.acting.holding);
+2. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
+   orders (accessions.orders), results, comments and reviews (results.services, results.reviews)
+   and its cancellation (accessions.services) takes this row first, so none runs while a version
+   is released, and the release reads every one of them as committed. Two releases of one
+   accession take turns here, so its versions are numbered one after the other.
+Nothing else is locked. The laboratory's profile, the organizations, sites, people's names and the
+catalog's wording a version copies are read as committed: each is a copy of what that record said
+when the version was released; their writers lock them before any accession, so locking them here
+could wait in a cycle. Whatever the page showed is compared with the copy made under the lock (the
+claim, below), so a version is never released with anything other than what the page showed.
+
+What the page showed. The release page draws the copy a version would hold (reports.content.
+read_accession, in one snapshot) and carries a claim of it: the copy's SHA-256 and how many
+versions the accession had. Both are compared with the copy read under the lock; any difference
+(a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
+release) refuses the release and saves nothing.
+
+What may be released is said by one function, refusals(), which the release page, the release and
+the accession's Reports panel all ask: a version of an accession that is not cancelled, with a
+specimen, that reports something (a reviewed order, a cancelled order or a rejected specimen). The
+first version, if preliminary, needs a reviewed order. Every version after the first, whatever the
+kind of the latest, needs new laboratory work since the latest version (new_work): an order
+reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a
+specimen it lists as not decided decided now so that the accession meets the conditions of a final.
+A changed detail alone waits for amended reports. Its kind is decided from the copy alone
+(reports.content.kind_of), and the database checks the same against the accession's rows (migration
+0002). A PDF that cannot be made refuses the release with a message; no number is taken.
+
+The version holds the copy, the release's details and the PDF made from both (reports.pdf), with
+their SHA-256 checksums, and a ReportedOrder for each order of the accession. Its number is the
+accession's next (`26-000123-R2`), issued when the transaction commits: a refused or rolled-back
+release takes none. Its audit event names the version, its kind, number, checksums, size and the
+versions it replaces, never a person's name or contact details (the copy holds those; the audit
+trail does not). In the same transaction the accession's status follows (accessions.orders.
+follow_orders, the one status rule): Preliminary or Final, with its own audit event.
+
+Arguments are typed at this boundary: the actor an account, the accession its whole-number id or
+the record, and `shown` a ReleaseClaim.
+"""
+
+import hashlib
+import json
+import logging
+from typing import NamedTuple
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
+from django.db import connection, transaction
+from django.utils import timezone
+
+from accessions.days import laboratory_zone
+from accessions.models import Accession, Status
+from accessions.orders import follow_orders
+from accessions.specimen_models import Decision
+from accounts.acting import holding
+from core.audit import record_event
+from core.blank_text import is_blank
+from core.preferences import WRITABLE_ISOLATION
+
+from . import pdf
+from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
+from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
+from .permissions import require_releaser
+
+logger = logging.getLogger(__name__)
+
+ISOLATION = (
+    "Reports are released only at READ COMMITTED isolation: at a stricter level a reading under "
+    "the accession's lock could come from before the lock."
+)
+NO_ACCESSION = "This accession is not available."
+CANCELLED = "This accession is cancelled: no report is released for it."
+NO_SPECIMEN = "This accession has no specimen yet: there is nothing to report."
+NOTHING_REVIEWED = (
+    "No test of this accession is reviewed yet: a preliminary report is released once at least "
+    "one is."
+)
+NOTHING_NEW = (
+    "Nothing new to report since {code}: a next version is released once a test is reviewed or "
+    "an order it reports as pending is cancelled, or once a specimen decided lets the report be "
+    "final. A change to anything else {code} says waits for amended reports."
+)
+NO_LABORATORY = (
+    "Record the laboratory's name and address in Setup, Laboratory profile: every report prints "
+    "them. Nothing was released."
+)
+CHANGED = (
+    "The accession changed since the page was shown: a test was reviewed or returned, an order "
+    "cancelled, a specimen decided or corrected, or a detail the report prints changed. Check the "
+    "report as it reads now and release it again; nothing was released."
+)
+RELEASED_SINCE = (
+    "Another version of this report was released since the page was shown. Check the report as "
+    "it reads now and release it again; nothing was released."
+)
+SHOWN_MISSING = "Reload the page: it did not say what it showed."
+NOTHING_TO_REPORT = (
+    "This accession has nothing to report yet: a report is released once a test is reviewed, an "
+    "order is cancelled or a specimen is rejected."
+)
+TOO_LARGE = (
+    "The report's PDF would be larger than the laboratory keeps. Nothing was released; ask an "
+    "administrator."
+)
+PDF_FAILED = (
+    "The report's PDF could not be made from what it reports. Nothing was released and no number "
+    "was taken; ask an administrator."
+)
+
+
+class ReleaseClaim(NamedTuple):
+    """What a release page showed: the SHA-256 of the copy it drew and how many versions the
+    accession had."""
+
+    content_sha256: str
+    versions: int
+
+
+class Released(NamedTuple):
+    version: ReportVersion
+    replaced: list  # the codes of the versions it replaces
+
+
+def _held(actor):
+    if not isinstance(actor, get_user_model()):
+        raise PermissionDenied("Your role does not permit this action.")
+    require_releaser(actor)
+    return actor
+
+
+def _key(value):
+    if isinstance(value, Accession):
+        value = value.pk
+    if type(value) is not int:
+        raise ValidationError({"accession": "Choose a record from the list."})
+    return value
+
+
+def _claim(shown):
+    if (
+        not isinstance(shown, ReleaseClaim)
+        or type(shown.content_sha256) is not str
+        or type(shown.versions) is not int
+    ):
+        raise ValidationError(SHOWN_MISSING)
+    return shown
+
+
+def _require_read_committed():
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError(ISOLATION)
+
+
+def _add(errors, message):
+    errors.setdefault(NON_FIELD_ERRORS, [])
+    if message not in errors[NON_FIELD_ERRORS]:
+        errors[NON_FIELD_ERRORS].append(message)
+
+
+def new_work(reading, latest):
+    """Whether the accession of `reading` has new laboratory work to report since `latest` (its
+    latest version, with its pk and kind): (a) an order reviewed that `latest` does not report as
+    reviewed; (b) an order `latest` reports as pending, now cancelled; or (c) `latest` is
+    preliminary, a specimen it lists as not decided is decided now, and the accession meets the
+    conditions of a final. An order placed after `latest` and pending, or placed after it and
+    cancelled, is not new work; nor is any other change to what a version prints (references,
+    names, addresses, dates, premises): that waits for amended reports."""
+    reported = dict(
+        ReportedOrder.objects.filter(version_id=latest.pk).values_list("order_id", "state")
+    )
+    for order_id, state, _review in reading.orders:
+        was = reported.get(order_id)
+        if state == ReportedState.REVIEWED and was != ReportedState.REVIEWED:
+            return True  # (a)
+        if state == ReportedState.CANCELLED and was == ReportedState.PENDING:
+            return True  # (b)
+    if latest.kind != Kind.PRELIMINARY or reading.kind != Kind.FINAL:
+        return False
+    copied = ReportVersion.objects.filter(pk=latest.pk).values_list("content", flat=True).first()
+    undecided = {
+        specimen["code"]
+        for specimen in json.loads(copied)["specimens"]
+        if specimen["decision"] == Decision.PENDING
+    }
+    return any(
+        specimen["code"] in undecided and specimen["decision"] in DECIDED
+        for specimen in reading.content["specimens"]
+    )  # (c)
+
+
+def refusals(reading, versions):
+    """Why the accession of `reading` (reports.content.Reading) takes no release now, given its
+    `versions` (each with its pk, code and kind, oldest first): a list of messages. The one rule of
+    whether a version can be released: the release page, the release (under the accession's lock)
+    and the accession's Reports panel all ask it, and the accession's status reads the same facts.
+
+    - A cancelled accession, or one with no specimen, takes none.
+    - A version reports something: a reviewed order, a cancelled order or a rejected specimen.
+    - The first version: a preliminary one needs a reviewed order.
+    - Every version after the first, whatever the kind of the latest: only with new laboratory work
+      since the latest version (new_work). A changed detail alone waits for amended reports.
+    - The kind follows the roadmap's definition alone (reports.content.kind_of).
+    - The laboratory's name and address are recorded."""
+    found = []
+    accession, content = reading.accession, reading.content
+    states = [state for _order, state, _review in reading.orders]
+    rejected = any(specimen["decision"] == "rejected" for specimen in content["specimens"])
+    if accession.status == Status.CANCELLED:
+        found.append(CANCELLED)
+    latest = versions[-1] if versions else None
+    if reading.kind is None:
+        found.append(NO_SPECIMEN)
+    elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
+        found.append(NOTHING_TO_REPORT)
+    elif latest is None:
+        if reading.kind == Kind.PRELIMINARY and not reading.reviewed:
+            found.append(NOTHING_REVIEWED)
+    elif not new_work(reading, latest):
+        found.append(NOTHING_NEW.format(code=latest.code))
+    laboratory = content["laboratory"]
+    if is_blank(laboratory["name"]) or not laboratory["address"]:
+        found.append(NO_LABORATORY)
+    return found
+
+
+def _versions(accession_id):
+    """The versions of the accession with this id, oldest first (without their copy or PDF)."""
+    return list(ReportVersion.objects.filter(accession_id=accession_id).order_by("number"))
+
+
+@transaction.atomic
+def release_report(*, actor, accession_id, shown):
+    """Release the accession's next report version: preliminary while a test ordered is not
+    reviewed or a specimen not decided, final once every order is reviewed or cancelled and
+    every specimen decided. It replaces every earlier version. Refused, with nothing saved, when
+    the actor may not release, the accession takes no release now (refusals), or it reads
+    otherwise than the page showed (`shown`). Returns Released."""
+    _held(actor)  # who asks, before anything is locked
+    accession_id = _key(accession_id)
+    shown = _claim(shown)
+    with holding(actor) as current:
+        current = _held(current)
+        _require_read_committed()
+        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 2
+        if locked is None:
+            raise ValidationError(NO_ACCESSION)
+        reading = read_accession(accession_id)
+        versions = _versions(accession_id)
+        errors = {}
+        for message in refusals(reading, versions):
+            _add(errors, message)
+        digest = content_sha256(reading.content)
+        if shown.versions != len(versions):
+            _add(errors, RELEASED_SINCE)
+        elif shown.content_sha256 != digest:
+            _add(errors, CHANGED)
+        if errors:
+            raise ValidationError(errors)
+
+        kind = kind_of(reading.content)
+        number = len(versions) + 1
+        code = f"{locked.number}{CODE_SEPARATOR}{number}"
+        now = timezone.now()
+        replaced = [version.code for version in versions]
+        release = {
+            "code": code,
+            "number": number,
+            "kind": kind,
+            "released_at": now.astimezone(laboratory_zone()).isoformat(),
+            "released_by": person(current),
+            "replaces": replaced,
+            "replaced_kinds": [version.kind for version in versions],
+        }
+        try:
+            document = pdf.render(reading.content, release)
+        except pdf.ReportTooLarge:
+            raise ValidationError(TOO_LARGE) from None
+        except Exception as exc:  # noqa: BLE001 - any layout failure is a refusal, never a 500
+            # Only the kind of failure is logged: the copy holds names a log does not keep.
+            logger.error("A report PDF could not be made: %s", type(exc).__name__)
+            raise ValidationError(PDF_FAILED) from None
+        content_text = canonical(reading.content)
+        version = ReportVersion.objects.create(
+            accession=locked,
+            number=number,
+            code=code,
+            kind=kind,
+            released_at=now,
+            released_by=current,
+            content=content_text,
+            content_sha256=digest,
+            release=canonical(release),
+            pdf=document,
+            pdf_sha256=_sha256_bytes(document),
+            pdf_size=len(document),
+            orders_count=len(reading.orders),
+        )
+        ReportedOrder.objects.bulk_create(
+            ReportedOrder(version=version, order_id=order_id, state=state, review_id=review_id)
+            for order_id, state, review_id in reading.orders
+        )
+        counts = {
+            state: sum(1 for _order, found, _review in reading.orders if found == state)
+            for state in ReportedState.values
+        }
+        record_event(
+            actor=current,
+            action="reportversion.released",
+            obj=version,
+            after={
+                "code": code,
+                "accession": locked.number,
+                "number": number,
+                "kind": kind,
+                "released_at": now.isoformat(),
+                "replaces": replaced,
+                "content_sha256": digest,
+                "pdf_sha256": version.pdf_sha256,
+                "pdf_size": version.pdf_size,
+                "orders": counts,
+            },
+        )
+        # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
+        # with reports.selectors.reported_status).
+        follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
+        return Released(version, replaced)
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()

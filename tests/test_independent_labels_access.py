@@ -18,6 +18,7 @@ from core.models import AuditEvent
 from core.security_headers import DEFAULT_CONTENT_SECURITY_POLICY, DEFAULT_PERMISSIONS_POLICY
 from labels.models import LabelPrint, LabelSettings, PrintedSpecimen
 from labels.services import label_settings, print_claim, print_labels, update_label_size
+from labels.tests.conftest import label_size_row  # noqa: F401  Ruled (revision 0): the row labels.0001 makes, which an earlier transactional test on the same worker empties
 
 pytestmark = pytest.mark.django_db
 

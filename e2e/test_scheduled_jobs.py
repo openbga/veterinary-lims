@@ -9,6 +9,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 JOBS = ("Send email notices", "Remove kept typing")
 
 
+@pytest.mark.usefixtures("seed_without_dashboards")
 def test_admin_opens_the_page_and_reads_the_jobs_before_and_after_a_run(page: Page, sign_in_as):
     from django.core.management import call_command
 

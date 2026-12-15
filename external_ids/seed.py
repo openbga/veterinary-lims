@@ -102,9 +102,11 @@ def _animal(account, name):
 
 
 def _first_specimen(accession):
+    """The accession's first received specimen: a derived specimen (an aliquot) also holds place 1
+    under its parent, and the referral laboratory's number is the received specimen's."""
     if accession is None:
         return None
-    return accession.specimens.order_by("sequence").first()
+    return accession.specimens.filter(parent__isnull=True).order_by("sequence").first()
 
 
 def _add(actor, systems, record, kind, code, value):

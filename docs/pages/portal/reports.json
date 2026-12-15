@@ -1,0 +1,96 @@
+{
+  "id": "portal-reports",
+  "routes": [
+    "portal_reports:accessions"
+  ],
+  "title": "Reports",
+  "purpose": "Find the submissions the laboratory received from your organization and open their released reports.",
+  "summary": "The submissions the laboratory received from your organization that your account may see, newest first, each with its status and its current report, which opens in one tap.",
+  "tasks": [
+    {
+      "title": "Open the latest report of a submission",
+      "steps": [
+        "Find the submission by its number, [[Your reference]] or an animal: type it in the search.",
+        "Select the report number in [[Report]]. The PDF opens or downloads."
+      ]
+    },
+    {
+      "title": "See every version of a report",
+      "steps": [
+        "Select the accession number. Its page lists every released version, the current one first."
+      ]
+    },
+    {
+      "title": "Find submissions still at the laboratory",
+      "steps": [
+        "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only released reports are shown. Results are read in the report, never on these pages.",
+    "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
+    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "With no access set, or after its last day, no submission is shown: ask the laboratory."
+  ],
+  "sections": [
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Number",
+          "description": "The laboratory's accession number. Opens the submission's page with every released report version."
+        },
+        {
+          "label": "Received",
+          "description": "The day the laboratory received the submission."
+        },
+        {
+          "label": "Your reference",
+          "description": "Your own number for the submission, as written on the form."
+        },
+        {
+          "label": "Animals",
+          "description": "The animals of the submission, with their species."
+        },
+        {
+          "label": "Status",
+          "description": "Received, In progress, Preliminary (a report is released and some tests are still to come), Final (the final report is released) or Cancelled."
+        },
+        {
+          "label": "Report",
+          "description": "The current report version (its number, the accession number, R and the version's number): opens the PDF. Not released yet when there is none."
+        }
+      ]
+    },
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Part of the accession number, your reference, or an animal's name or number."
+        },
+        {
+          "label": "Status",
+          "description": "Any status, or one of them. An invalid filter shows no rows."
+        },
+        {
+          "label": "Show",
+          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (status neither Cancelled nor Final); or those of them with status Preliminary. The home page's counts open these."
+        }
+      ]
+    },
+    {
+      "title": "Who sees what",
+      "paragraphs": [
+        "A client portal account sees the submissions its own organization sent: all of them with access to the whole organization, or those sent from the sites its access lists. Another organization's submission is never shown and its address answers as not found. Laboratory staff use the laboratory's own pages."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/portal.py",
+    "reports/portal_views.py",
+    "reports/templates/reports/portal/accession_list.html",
+    "clients/portal.py"
+  ]
+}

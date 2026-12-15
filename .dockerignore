@@ -10,10 +10,12 @@
 !CHANGELOG.md
 !README.md
 !accessions/**/*.py
+!results/**/*.py
 !accounts/**/*.py
 !animals/**/*.py
 !catalog/**/*.py
 !terminology/**/*.py
+!turnaround/**/*.py
 !attachments/**/*.py
 !clients/**/*.py
 !config/**/*.py
@@ -24,6 +26,7 @@
 !labels/**/*.py
 !labels/fonts/*.ttf
 !labels/fonts/LICENSE
+!reports/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**

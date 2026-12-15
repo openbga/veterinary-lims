@@ -71,6 +71,9 @@ def test_the_first_administrator_finds_an_empty_workspace_and_adds_the_first_cli
     expect(page.get_by_role("heading", level=1, name="Dashboard")).to_be_visible()
     # The laboratory's name is the one setup was given.
     expect(page.locator(".vr-topbar")).to_contain_text(LAB_NAME)
+    # Administrator dashboard item (rule 26): the panel is on the client services dashboard, which
+    # the administrator also has.
+    page.goto("/?view=client_services")
     recent = page.get_by_role("region", name="Recently added organizations")
     expect(recent).to_contain_text("No client organizations yet")
 
@@ -88,7 +91,7 @@ def test_the_first_administrator_finds_an_empty_workspace_and_adds_the_first_cli
     form.get_by_role("button", name="Create organization", exact=True).click()
     expect(page.get_by_text("Example First Client added.")).to_be_visible()
     assert Client.objects.get().name == "Example First Client"
-    page.goto("/")
+    page.goto("/")  # the kept choice: the client services dashboard
     expect(page.get_by_role("region", name="Recently added organizations")).to_contain_text(
         "Example First Client"
     )

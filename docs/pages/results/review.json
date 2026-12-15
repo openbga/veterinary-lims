@@ -1,0 +1,132 @@
+{
+  "id": "results-review",
+  "routes": [
+    "results:review"
+  ],
+  "title": "Review an order's results",
+  "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
+  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "tasks": [
+    {
+      "title": "Accept the results",
+      "steps": [
+        "Check the animal, the values, the flags and the comment.",
+        "Under Decision, choose [[Accept the results]] and select [[Save review]].",
+        "Leave [[Reason for returning]] empty."
+      ]
+    },
+    {
+      "title": "Return the results to the entrant",
+      "steps": [
+        "Choose [[Return them to the entrant]].",
+        "In [[Reason for returning]], say what the entrant should check or correct.",
+        "Select [[Save review]]. The order goes back in progress."
+      ]
+    },
+    {
+      "title": "Leave without deciding",
+      "steps": [
+        "Select [[Cancel]]. Nothing is saved."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Accepting locks the results: they change only through an amendment.",
+    "You cannot review an order if you entered or changed any of its values. Writing its comment or marking it complete does not count, so you may add an interpretive comment and still review.",
+    "If the order, its accession, specimen or comment changed since the page was shown, nothing is saved. Your decision and reason stay on the page: check, then save again.",
+    "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
+    "If your session ends while you type, what you typed is given back after you sign in. Saving it is checked against the page as it stood."
+  ],
+  "sections": [
+    {
+      "title": "Page content",
+      "items": [
+        {
+          "label": "Returned before",
+          "description": "Shown when the latest earlier review returned the order: who, when and the reason."
+        },
+        {
+          "label": "Animal and specimen",
+          "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
+        },
+        {
+          "label": "Results to review",
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+        },
+        {
+          "label": "Comment on the order",
+          "description": "The order's comment, or that there is none."
+        },
+        {
+          "label": "History of the results",
+          "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+        }
+      ]
+    },
+    {
+      "title": "Decision",
+      "items": [
+        {
+          "label": "Decision",
+          "description": "Required. Accept the results, which locks them, or Return them to the entrant."
+        },
+        {
+          "label": "Reason for returning",
+          "description": "Required to return the order: what the entrant should check or correct. It is kept in the order's history. Leave it empty to accept; a reason with an acceptance is refused. Do not repeat a person's details here."
+        },
+        {
+          "label": "Save review",
+          "description": "Records the decision, who made it and when. After it you return to the review queue."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the review queue without saving."
+        }
+      ]
+    },
+    {
+      "title": "What a decision does",
+      "paragraphs": [
+        "Accepting makes the order reviewed. Its results change only through an amendment.",
+        "Returning puts the order back in progress. An entrant changes the values that need it, each with a reason, and marks the order complete again. It then waits in the review queue again.",
+        "Each review is added to the order's history as Reviewed: results accepted or Returned to the entrant, with the reviewer, the time and, for a return, the reason. Earlier reviews are never changed."
+      ]
+    },
+    {
+      "title": "Refusals",
+      "items": [
+        {
+          "label": "You entered or changed a value",
+          "description": "Nobody reviews an order they entered or changed a value of. Someone else reviews it. Opening the page for such an order sends you back to its results with the reason."
+        },
+        {
+          "label": "Order not complete, or reviewed already",
+          "description": "Only a complete order is reviewed. A reviewed order changes only through an amendment."
+        },
+        {
+          "label": "Something changed since the page was shown",
+          "description": "Refused, with nothing saved, when the order (its values, status or review), its accession, its specimen or its comment changed. Every change found is listed. The page is drawn again with what is current and your decision and reason kept."
+        },
+        {
+          "label": "Session ended",
+          "description": "When a session limit ends while you work, what you typed is kept and given back after you sign in. The save is checked against the page as it stood when you typed."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/review_views.py",
+    "results/reviews.py",
+    "results/forms.py",
+    "results/permissions.py",
+    "results/review_selectors.py",
+    "results/templates/results/review_form.html",
+    "results/urls.py"
+  ]
+}

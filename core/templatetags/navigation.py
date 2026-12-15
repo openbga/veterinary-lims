@@ -96,14 +96,41 @@ STAFF_NAV = (
             "accessions:specimen-detail",
             "accessions:specimen-decide",
             "accessions:specimen-correct",
+            "accessions:derived-add",
+            "accessions:derived-correct",
             "accessions:order-add",
+            "accessions:order-panel",
             "accessions:order-detail",
             "accessions:order-cancel",
             "labels:accession",
+            "reports:release",
+            "reports:version",
+        ),
+    ),
+    NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),
+    NavItem(
+        "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
+    ),
+    NavItem(
+        "result-entry",
+        "Result entry",
+        "results:worklists",
+        "pencil-square",
+        (
+            "results:worklist",
+            "results:order",
+            "results:enter",
+            "results:comment",
+            "results:complete",
+            "results:returned",
         ),
     ),
     NavItem(
-        "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
+        "result-review",
+        "Review results",
+        "results:review-queue",
+        "check2",
+        ("results:review",),
     ),
     NavItem(
         "external-identifiers",
@@ -118,6 +145,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem("scan", "Scan a specimen", "labels:scan", "upc-scan"),
+    NavItem(
+        "turnaround",
+        "Turnaround",
+        "turnaround:worklist",
+        "calendar3",
+        (
+            "turnaround:monthly",
+            "turnaround:settings",
+            "turnaround:weekdays",
+            "turnaround:holiday-create",
+            "turnaround:holiday-edit",
+            "turnaround:target-edit",
+        ),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -169,6 +210,18 @@ STAFF_NAV = (
             "catalog:test-revision",
             "catalog:component-create",
             "catalog:component-edit",
+        ),
+    ),
+    NavItem(
+        "panels",
+        "Panels",
+        "catalog:panel-list",
+        "collection",
+        (
+            "catalog:panel-create",
+            "catalog:panel-detail",
+            "catalog:panel-edit",
+            "catalog:panel-revision",
         ),
     ),
     NavItem(
@@ -266,7 +319,16 @@ STAFF_NAV = (
     NavItem("accounts-roles", "Accounts & roles", "admin:index", "people"),
 )
 
-PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
+PORTAL_NAV = (
+    NavItem("portal-home", "Home", "portal:home"),
+    NavItem(
+        "portal-reports",
+        "Reports",
+        "portal_reports:accessions",
+        "file-earmark-text",
+        ("portal_reports:accession",),
+    ),
+)
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
 # links to readable pages outside their menu. Admin's operational roles are expanded by
@@ -275,7 +337,20 @@ PORTAL_NAV = (NavItem("portal-home", "Home", "portal:home"),)
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
     ("clients", "Clients", ("clients", "animals")),
-    ("desk", "Accessioning", ("accessions", "worklists", "external-identifiers", "scan")),
+    (
+        "desk",
+        "Accessioning",
+        (
+            "accessions",
+            "specimens",
+            "worklists",
+            "result-entry",
+            "result-review",
+            "external-identifiers",
+            "scan",
+            "turnaround",
+        ),
+    ),
     (
         "reference",
         "Reference data",
@@ -285,6 +360,7 @@ STAFF_SECTIONS = (
             "specimen-types",
             "units",
             "tests",
+            "panels",
             "choice-lists",
             "code-maps",
             "reference-intervals",
@@ -310,14 +386,19 @@ STAFF_MENU_ROLES = {
     "dashboard": ROLES,
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
+    "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
+    "turnaround": ROLES,
+    "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
+    "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,
     "specimen-types": ROLES,
     "units": ROLES,
     "tests": ROLES,
+    "panels": ROLES,
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
@@ -335,8 +416,8 @@ STAFF_MENU_ROLES = {
 }
 
 # Items that also need an explicit capability (accounts.roles.CAPABILITIES): shown only to an
-# account that holds it, directly or through a group. None in the frame.
-CAPABILITY_ITEMS = {}
+# account that holds it, directly or through a group.
+CAPABILITY_ITEMS = {"result-review": "review_results"}
 
 
 def visible_staff_items(user, roles=None, request=None, capabilities=None):

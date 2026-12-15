@@ -18,6 +18,15 @@ from . import test_intervals
 from . import test_review_upgrade as previous_upgrade
 from . import test_round2_interval_boundaries as boundaries
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 setting = rules.setting
 demo_env = previous_upgrade.demo_env
 calendar = boundaries.calendar

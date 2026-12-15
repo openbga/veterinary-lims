@@ -86,6 +86,7 @@ def _record(actor, accession, *, animal=0, type_code, **values):
                 subject=subjects[animal].pk,
                 specimen_type=specimen_type.pk,
                 type_shown=specimen_type.name,
+                is_demonstration=True,
                 **values,
             )
     except ValidationError:

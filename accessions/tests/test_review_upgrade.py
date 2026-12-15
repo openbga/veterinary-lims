@@ -24,6 +24,9 @@ from core import demo, security_settings, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 ACCESSION_MODELS = (Accession, Subject, AccessionCounter, AccessionSettings)
 
 
@@ -71,6 +74,14 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     demo_environment, demo_clock, monkeypatch
 ):
     demo_clock(12)
+    # Exercise the seed in the receipt release, before turnaround configuration and results
+    # existed (rule 26).
+    monkeypatch.setattr(
+        seeding,
+        "SEED_APPS",
+        # Ruled (26): nor released reports, which came after results.
+        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
+    )
     original_models = (
         Lab,
         User,
@@ -124,8 +135,21 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "labels_labelprint",
             "labels_printedspecimen",
         }
+        specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
+        # The independent review item's results tables.
+        specimen_tables |= {"results_review", "results_ordercompletion"}
+        # Ruled (26): the release reports item's tables, built on accessions.
+        specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
         added = set(connection.introspection.table_names()) - tables_before
-        assert added == accession_tables | specimen_tables | external_tables | label_tables
+        turnaround_tables = {
+            "turnaround_completion",
+            "turnaround_holiday",
+            "turnaround_target",
+            "turnaround_workingweek",
+        }
+        assert added == (
+            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+        )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)
 
@@ -140,6 +164,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         MigrationExecutor(connection).migrate(latest)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_fresh_seed_and_repeat_and_reset_of_a_used_demo(demo_environment, demo_clock):
     now = demo_clock(12)
@@ -181,6 +206,7 @@ def test_fresh_seed_and_repeat_and_reset_of_a_used_demo(demo_environment, demo_c
     )
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 @pytest.mark.parametrize("command", ["seed_demo", "reset_demo"])
 def test_demo_can_seed_accessions_in_the_early_morning(command, demo_environment, demo_clock):

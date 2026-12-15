@@ -1,0 +1,92 @@
+{
+  "id": "results-comment",
+  "routes": [
+    "results:comment"
+  ],
+  "title": "Order comment",
+  "purpose": "Write the comment printed with an order's results, or change it with a reason.",
+  "summary": "The comment on an order, written apart from its results: the first needs no reason, a change does, and the earlier text stays in the order's history. Saving it changes no result and does not start or complete the order.",
+  "tasks": [
+    {
+      "title": "Write the comment",
+      "steps": [
+        "Type it in [[Comment]].",
+        "Select [[Save comment]]."
+      ]
+    },
+    {
+      "title": "Change or clear the comment",
+      "steps": [
+        "Change the text in [[Comment]], or empty it to clear the comment.",
+        "Write why in [[Reason for change]] and select [[Save comment]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "If someone else changes the comment while this page is open, nothing is saved: the comment as it reads now is shown above the box, which keeps what you typed.",
+    "A line break typed is kept as one; saving the text as it is saved is refused as nothing changed.",
+    "Results entry never changes the comment, and saving the comment never refuses results being entered.",
+    "If your session ends while this page is open, what you typed is offered back when you open the page again in this browser."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Comment",
+          "description": "Printed with the order's results, up to 2000 characters. Empty clears a saved comment. Do not repeat a person's details."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Shown once a comment is saved: required to change it, and kept with the earlier text in the order's history."
+        },
+        {
+          "label": "The comment now reads",
+          "description": "Shown when someone else changed the comment after this page was opened: their text, who saved it and when. Read it before saving again."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Save comment",
+          "description": "Saves the comment and records who and when in the order's history."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the order's results without changing anything."
+        }
+      ]
+    },
+    {
+      "title": "When the save is refused",
+      "items": [
+        {
+          "label": "Changed since the page was shown",
+          "description": "Someone saved the comment meanwhile. Compare it with your text in the box, then save again or cancel."
+        },
+        {
+          "label": "Nothing changed",
+          "description": "The text reads as the saved comment."
+        },
+        {
+          "label": "Cancelled, reviewed or rejected",
+          "description": "A cancelled order or accession, a reviewed order, and a specimen that may not take tests take no comment."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Technologists, pathologists and supervisors (and administrators). Other staff roles are refused this page."
+      ]
+    }
+  ],
+  "sources": [
+    "results/views.py",
+    "results/forms.py",
+    "results/services.py",
+    "results/templates/results/comment_form.html"
+  ]
+}

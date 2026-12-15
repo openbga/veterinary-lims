@@ -59,3 +59,51 @@ def subject_at_specimen_schema(actor, animal):
         sex=animal.sex,
         birth_date=animal.birth_date,
     )
+
+
+def specimen_at_specimen_schema(actor, subject, specimen_type):
+    """Record a pending specimen on the subject using only the predecessor's columns (today's
+    specimen service also writes the derived specimens item's columns, which 0004 lacks)."""
+    apps = (
+        MigrationExecutor(connection)
+        .loader.project_state([("accessions", "0004_specimen_database_rules")])
+        .apps
+    )
+    number = (
+        apps.get_model("accessions", "Accession")
+        .objects.values_list("number", flat=True)
+        .get(pk=subject.accession_id)
+    )
+    return apps.get_model("accessions", "Specimen").objects.create(
+        accession_id=subject.accession_id,
+        subject_id=subject.pk,
+        specimen_type_id=specimen_type.pk,
+        created_by_id=actor.pk,
+        sequence=1,
+        code=f"{number}-1",
+        coolant_state="cold",
+    )
+
+
+@contextmanager
+def order_panel_column():
+    """Let today's order and seed services write into a predecessor database that lacks accessions
+    0031 (an order's panel, the panels item): add the column while the block runs, when it is
+    missing, and drop it again before the caller migrates or tests a guard."""
+    with connection.cursor() as cursor:
+        columns = {
+            column.name
+            for column in connection.introspection.get_table_description(
+                cursor, "accessions_orderedtest"
+            )
+        }
+    if "panel_revision_id" in columns:
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE accessions_orderedtest ADD COLUMN panel_revision_id bigint")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE accessions_orderedtest DROP COLUMN panel_revision_id")

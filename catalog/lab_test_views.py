@@ -178,8 +178,8 @@ class _Names:
         return value
 
 
-def _entries(events, labels_for, title_for):
-    names = _Names(events)
+def _entries(events, labels_for, title_for, names_for=_Names):
+    names = names_for(events)
     entries = []
     for event in events:
         before, after = event.before or {}, event.after or {}

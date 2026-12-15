@@ -24,6 +24,15 @@ from core.models import AuditEvent, Lab
 from external_ids.models import ExternalIdentifier, ExternalSystem, RecordKind
 from external_ids.services import add_identifier, create_system, update_system
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 APP = "external_ids"
 MIGRATION = (APP, "0001_external_identifiers")
 EXTERNAL_MODELS = (ExternalSystem, ExternalIdentifier)
@@ -188,6 +197,7 @@ def test_reverse_refuses_an_independent_record_or_audit_event(
         "accessions-guard-after-empty-external",
     ],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_unapply_preserves_guard_order(
     restore_migrations,
     demo_environment,
@@ -199,8 +209,14 @@ def test_unapply_preserves_guard_order(
     external_removed,
 ):
     # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    migrate("results", "zero")
+    migrate("turnaround", "zero")
     migrate("labels", "zero")
-    monkeypatch.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "labels"))
+    monkeypatch.setattr(
+        seeding,
+        "SEED_APPS",
+        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
+    )
     if external_kept:
         command("seed_demo")
     else:
@@ -277,6 +293,28 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
+    # review lane (only an installed app added; no security fact changes).
+    reports = b'    "reports",\n'
+    assert contents.count(reports) == 1
+    contents = contents.replace(reports, b"")
+    assert sha256(contents).hexdigest() == (
+        "a0f81606a24a98952fb0a9ee8ee5f7dfa436d598291cbfe4e72d5ae6e4f4ae4c"
+    )
+    # Ruled (381d4ef): removing results restores the exact settings of main with turnaround.
+    results = b'    "results",\n'
+    assert contents.count(results) == 1
+    contents = contents.replace(results, b"")
+    assert sha256(contents).hexdigest() == (
+        "8a4208f7735e706df89afe19ab4ba86d39b45f8ce77aa0f90fb768d4cb3cb3a7"
+    )
+    # Ruled (b2fe7c9): removing turnaround restores the exact labels-lane settings.
+    turnaround = b'    "turnaround",\n'
+    assert contents.count(turnaround) == 1
+    contents = contents.replace(turnaround, b"")
+    assert sha256(contents).hexdigest() == (
+        "186fa20a65a82f73ce118b672ac8f17c131e62d252639f4c4bbaba03b6f64cbd"
     )
     # Ruled (6acc60d): removing labels restores the exact premises-lane settings.
     labels = b'    "labels",\n'

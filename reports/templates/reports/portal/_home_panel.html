@@ -1,0 +1,26 @@
+{% load ui %}{% comment %}
+The portal home's work and reports, above the organization's details: New reports (the current
+report, released in the last 30 days and not opened by this account) and At the laboratory
+(neither cancelled nor final, with the part that is preliminary and the oldest date received),
+each one row and one tap to the Reports list filtered to it. Without an access in
+force, neither count: the laboratory has not given the account access to any work. Context
+(reports.portal_panels.home_panel): portal_work (reports.portal.HomeFigures), portal_work_urls.
+{% endcomment %}
+{% panel title="Your work at the laboratory" heading_id="portal-work-heading" class="mb-3" %}
+  {% if not portal_work.access %}
+  <p class="mb-0">The laboratory has not given this account access to any work. Ask the laboratory if you should see your organization's submissions and reports.</p>
+  {% else %}
+  <ul class="list-unstyled mb-0 vr-portal-work">
+    <li class="mb-2">
+      {% if portal_work.new %}<a class="btn btn-outline-secondary w-100 text-start" href="{{ portal_work_urls.new }}">{% icon name="file-earmark-text" %}<strong>{{ portal_work.new }}</strong> new report{{ portal_work.new|pluralize }}<span class="visually-hidden">: open the list</span></a>
+      {% else %}<span class="vr-muted">No new reports</span>{% endif %}
+    </li>
+    <li>
+      {% if portal_work.at_laboratory %}<a class="btn btn-outline-secondary w-100 text-start" href="{{ portal_work_urls.laboratory }}">{% icon name="clock-history" %}<strong>{{ portal_work.at_laboratory }}</strong> at the laboratory<span class="vr-muted"> · since <time datetime="{{ portal_work.oldest|date:'c' }}">{{ portal_work.oldest|date:"Y-m-d" }}</time></span><span class="visually-hidden">: open the list</span></a>
+      {% if portal_work.preliminary %}<a class="btn btn-outline-secondary w-100 text-start mt-2" href="{{ portal_work_urls.preliminary }}">{% icon name="file-earmark-text" %}<strong>{{ portal_work.preliminary }}</strong> of them with a preliminary report<span class="visually-hidden">: open the list</span></a>{% endif %}
+      {% else %}<span class="vr-muted">Nothing at the laboratory</span>{% endif %}
+    </li>
+  </ul>
+  <p class="vr-muted small mt-3 mb-0">New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.</p>
+  {% endif %}
+{% endpanel %}

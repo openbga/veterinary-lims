@@ -11,6 +11,7 @@ from django.db import DatabaseError, connection
 from django.db.migrations.recorder import MigrationRecorder
 from django.utils import timezone
 
+from accessions.tests.migration_helpers import order_panel_column
 from accounts.grant_ends import database_today
 from accounts.models import User
 from accounts.setup import setup_lab
@@ -24,6 +25,16 @@ from catalog.models import Component, TestRevision
 from core import demo
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
+from results import seed as results_seed
+
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -39,14 +50,22 @@ RULES = {
 
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
+    if number == "0006":
+        # Rule 26: below 0006 the results app (whose tables name an interval) is unapplied with
+        # it; back at the latest catalog, results is brought to its latest too.
+        call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def seed():
-    call_command("seed_demo", verbosity=0, stdout=StringIO())
+    # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
+    # unapplied with it; today's order seed writes that column, added for the seed alone.
+    with order_panel_column():
+        call_command("seed_demo", verbosity=0, stdout=StringIO())
 
 
 def reset():
-    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    with order_panel_column():
+        call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
 
 
 @pytest.fixture
@@ -57,13 +76,15 @@ def demo_env(monkeypatch):
 
 
 @pytest.fixture
-def before_intervals():
+def before_intervals(interval_release_seed):
     try:
         migrate("0004")
         assert TABLE not in connection.introspection.table_names()
         yield
     finally:
-        migrate("0006")
+        # Rule 26: back to the latest schema. Catalog 0006 was the latest before the panels item;
+        # its 0007 and 0008 (and accessions 0031 and 0032) are not reversed under seeded records.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
 
 
 def catalog_state():
@@ -123,6 +144,7 @@ def assert_seeded_intervals(day):
     ("zone", "hour"),
     [("America/New_York", 4), ("Pacific/Kiritimati", 10), ("Pacific/Honolulu", 10)],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgrade_seed_and_reset_preserve_the_expected_records(
     before_intervals, demo_env, settings, monkeypatch, zone, hour
 ):
@@ -135,6 +157,7 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
         with monkeypatch.context() as previous:
             # Prior seed_demo uses this same phase with only the test catalog.
             previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+            previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
             seed()
         before_catalog, before_audit = catalog_state(), audit_state()
         assert all(before_catalog)
@@ -170,6 +193,8 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
         )
         visitor_audit = AuditEvent.objects.get(after__source="Synthetic visitor edit")
         stamp += timedelta(days=1)
+        # reset_demo requires the whole installed schema, including dependents of catalog 0006.
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
         reset()
         white_cells = assert_seeded_intervals(day + timedelta(days=1))
         assert white_cells.pk == after_intervals[0]["id"]
@@ -193,9 +218,11 @@ def test_setup_lab_ships_no_intervals_and_cannot_be_reset(demo_env):
         reset()
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_env, monkeypatch):
     with monkeypatch.context() as previous:
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
     component = Component.objects.get(test__code="CBC", code="WBC")
     update_component(
@@ -228,6 +255,7 @@ def test_seed_uses_its_local_day_when_the_database_is_a_day_ahead(
         assert_seeded_intervals(day)
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.parametrize("guarded_number", ["0005", "0006"])
 @pytest.mark.parametrize("kept", ["row", "audit"])
 def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
@@ -235,6 +263,7 @@ def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
 ):
     with monkeypatch.context() as previous:
         previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
         seed()
     migrate(guarded_number)
     actor = User.objects.get(username="demo_supervisor")

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One revision of a panel, exactly as it was frozen: its name, code, tests and species. Context
+(catalog.panel_views.panel_revision, drawn from one reading): panel, revision (PanelRevision, with
+created_by), frozen (its content: panel {id, code, name}, tests [{id, code, name}] by code,
+species [{id, code, common_name}] by code, each named as it read then), in_force, panel_url,
+revision_label. Nothing here reads the panel as it is now, apart from its name in the breadcrumbs.
+{% endcomment %}
+{% block title %}Revision {{ revision.number }} · {{ panel.name }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% url 'catalog:panel-list' as panels_url %}{% breadcrumbs section="Panels" section_url=panels_url record=panel.name record_url=panel_url current=revision_label %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if in_force %}{% status label="In force" tone="success" plain=True %}{% else %}{% status label="Earlier revision" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Made {{ revision.created_at|date:"Y-m-d H:i" }} by {{ revision.created_by.get_full_name|default:revision.created_by.username }}</li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% if not in_force %}
+{% notice tone="neutral" label="Earlier revision" %}A later revision of this panel is in force. Orders placed while this one was in force keep it.{% endnotice %}
+{% endif %}
+{% panel title="Panel as it was" heading_id="revision-panel-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Name" value=frozen.panel.name %}
+    {% fact label="Code" class="vr-id" value=frozen.panel.code %}
+    {% fact label="Offered for species" wide=True %}{% for item in frozen.species %}{{ item.common_name }}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
+    {% fact label="Reason" value=revision.reason empty="None given" wide=True %}
+  </dl>
+{% endpanel %}
+{% panel title="Tests as they were" heading_id="revision-tests-heading" count=frozen.tests|length table=True class="mb-3" %}
+  {% list_results items=frozen.tests empty_title="No tests" empty_body="This revision lists no tests." %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="revision-tests-heading">
+      <thead><tr><th scope="col">Test</th><th scope="col">Code</th></tr></thead>
+      <tbody>
+        {% for line in frozen.tests %}
+        <tr>
+          <th scope="row"><a href="{% url 'catalog:test-detail' line.id %}">{{ line.name }}</a></th>
+          <td class="vr-id">{{ line.code }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

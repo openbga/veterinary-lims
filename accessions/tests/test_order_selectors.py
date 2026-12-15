@@ -89,6 +89,7 @@ def test_orders_received_together_keep_the_order_they_were_placed_in(
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("without_review_rules")
 def test_the_worklist_is_the_orders_still_to_work_of_the_sections_tests(
     cs, received, add, chem, titre, cbc, clinpath, serology
 ):

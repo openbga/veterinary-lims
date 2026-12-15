@@ -1,0 +1,136 @@
+{
+  "id": "catalog-panel-list",
+  "routes": [
+    "catalog:panel-list"
+  ],
+  "title": "Panels",
+  "purpose": "Find the panels the laboratory offers, each a named set of tests ordered on a specimen at once, and open one to see its tests, revisions and history.",
+  "summary": "The panels the laboratory offers: named sets of tests that are ordered on a specimen at once. Each shows its code, how many tests it orders and the species it is offered for. Open one to see its tests.",
+  "tasks": [
+    {
+      "title": "Find a panel",
+      "steps": [
+        "Type a name, code or the name or code of a test in [[Search]] and select [[Apply]].",
+        "Select the panel's name to open its page."
+      ]
+    },
+    {
+      "title": "Find the panels offered for one species",
+      "steps": [
+        "Set [[Species]] to the species and select [[Apply]]. Panels that name no species are offered for every species, so they are listed too."
+      ]
+    },
+    {
+      "title": "Show only retired panels",
+      "steps": [
+        "Set [[Status]] to Retired and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Add a panel",
+      "steps": [
+        "Select [[New panel]], fill in the form and select [[Create panel]].",
+        "The panel's page opens, with its first revision."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New panel]]; client portal accounts and accounts without a laboratory role are refused.",
+    "A panel that names no species shows Every species, and the species filter keeps it.",
+    "Search also looks at the names and codes of a panel's tests. A panel that matches on several tests is listed once.",
+    "A retired panel stays in the list and on the orders made from it. It is not offered for new orders.",
+    "A panel is never deleted. Retire it from its edit form instead."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the panel's name or code, or the name or code of any of its tests, ignoring case."
+        },
+        {
+          "label": "Species",
+          "description": "Shown next to the search: Any species, or one species. Keeps the panels that name that species and the panels that name none, which are offered for every species. Retired species are in the choices."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search. All statuses and All include active and retired panels; Active or Retired keeps only panels with that setting."
+        },
+        {
+          "label": "New panel",
+          "description": "Laboratory supervisors and Administrators add a panel here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Panel row link",
+          "description": "The panel's name opens its page. The Panels link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Panel",
+          "description": "The name staff order the panel by. The default sort is name, ascending. This column is always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The laboratory's short code. Sortable."
+        },
+        {
+          "label": "Tests",
+          "description": "How many tests the panel orders. Sortable."
+        },
+        {
+          "label": "Species",
+          "description": "The species the panel is offered for, or Every species when it names none. Not sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all panels and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the unfiltered list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching panels, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Panel column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "An invalid filter shows no rows and the message Correct the highlighted filter above. No panels are hidden by an invalid filter. When nothing matches, the list says No panels match these filters; when the laboratory has none, it says No panels yet and offers New panel to those who may add one.",
+        "A panel names the species it is offered for, or none, which means every species. The Species filter treats a panel that names none as offered for every species, so it appears for any species you choose."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/panel_views.py",
+    "catalog/panel_forms.py",
+    "catalog/panel_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/panel_list.html"
+  ]
+}

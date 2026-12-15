@@ -25,6 +25,9 @@ from core.models import AuditEvent
 
 from .test_views import drawn_value, receive_data, receive_url
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 STRICT = ["REPEATABLE READ", "SERIALIZABLE"]
 
 
@@ -103,6 +106,7 @@ def test_the_database_refuses_a_subject_or_an_owner_change_at_a_stricter_isolati
     assert Subject.objects.count() == 1
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_ordinary_work_at_read_committed_goes_on_seed_and_reset_included(monkeypatch):
     assert STRICTER_ISOLATION  # the message names the rule

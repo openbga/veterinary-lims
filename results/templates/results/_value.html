@@ -1,0 +1,6 @@
+{% load ui %}{% comment %}
+One result line's value as pages show it: the value with its unit (or Not done and the reason), the
+flag, and under it the reference interval kept with it or why there is none. Context: row (a dict
+of results.views._rows or results.panels.order_panel: value, flag, limits, note), empty (text for
+a line with nothing entered).
+{% endcomment %}{% if row.value %}<div>{{ row.value }}{% if row.flag %} {% status label=row.flag tone="warning" plain=True %}{% endif %}</div>{% if row.limits %}<div class="vr-muted small">Interval {{ row.limits }}</div>{% endif %}{% if row.note %}<div class="vr-muted small">{{ row.note }}</div>{% endif %}{% else %}<span class="vr-muted">{{ empty|default:"Not entered" }}</span>{% endif %}

@@ -30,6 +30,9 @@ STAFF = [
     "/animals/{animal}/identifiers/new/",
     "/animals/{animal}/identifiers/{identifier}/",
     "/accessions/",
+    "/accessions/?status=received&specimens=none",
+    "/accessions/specimens/",
+    "/accessions/specimens/?decision=pending&cancelled=no",
     "/accessions/new/",
     "/accessions/new/?submitter={clinic}",
     "/accessions/{accession}/",
@@ -40,11 +43,16 @@ STAFF = [
     "/accessions/specimens/{specimen}/",
     "/accessions/specimens/{specimen}/decide/",
     "/accessions/specimens/{specimen}/correct/",
+    "/accessions/{derived_accession}/",
+    "/accessions/specimens/{derived}/",
+    "/accessions/specimens/{derived_parent}/derive/",
+    "/accessions/specimens/{derived}/correct-derived/",
     "/accessions/rejection-reasons/",
     "/accessions/rejection-reasons/new/",
     "/accessions/rejection-reasons/{rejection_reason}/",
     "/accessions/rejection-reasons/{rejection_reason}/edit/",
     "/accessions/specimens/{orderable}/orders/new/",
+    "/accessions/specimens/{orderable}/orders/panel/",
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
     "/accessions/worklists/",
@@ -72,6 +80,23 @@ STAFF = [
     "/labels/accessions/{accession}/",
     "/labels/scan/",
     "/labels/size/",
+    "/turnaround/",
+    "/turnaround/?section={worklist_section}&deadline=overdue",
+    "/turnaround/?section={worklist_section}&deadline=today",
+    "/turnaround/monthly/",
+    "/turnaround/settings/",
+    "/turnaround/settings/weekdays/",
+    "/turnaround/settings/holidays/new/",
+    "/turnaround/settings/holidays/{holiday}/",
+    "/turnaround/settings/targets/{test}/",
+    "/results/worklists/",
+    "/results/worklists/{worklist_section}/",
+    "/results/orders/{order}/",
+    "/results/orders/{order}/enter/",
+    "/results/orders/{order}/comment/",
+    "/results/orders/{order}/complete/",
+    "/results/returned/",
+    "/reports/versions/{report_version}/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -96,6 +121,11 @@ STAFF = [
     "/tests/{test}/components/new/",
     "/tests/{test}/components/{component}/",
     "/tests/{test}/revisions/1/",
+    "/panels/",
+    "/panels/{catalog_panel}/",
+    "/panels/new/",
+    "/panels/{catalog_panel}/edit/",
+    "/panels/{catalog_panel}/revisions/1/",
     "/choice-lists/",
     "/choice-lists/{choice_list}/",
     "/choice-lists/new/",
@@ -135,7 +165,13 @@ STAFF = [
 ]
 # The client portal's pages: the portal account's home, and the home of an account narrowed to
 # the sites of its organization.
-PORTAL = {"demo_client": ["/portal/"], "demo_client_farm": ["/portal/"]}
+PORTAL = {
+    "demo_client": ["/portal/", "/portal/accessions/", "/portal/accessions/{portal_accession}/"],
+    "demo_client_farm": ["/portal/", "/portal/accessions/"],
+}
+# Pages of an account that holds the capability to review and release results (the admin role
+# does not): the release page of the accession the demonstration leaves reviewed and unreleased.
+RELEASERS = ["/reports/accessions/{unreleased}/release/"]
 
 # Controls a finger must hit. A link is exempt only when it sits in running text.
 PROBE = """() => {
@@ -183,14 +219,16 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from accessions.specimen_models import Decision, RejectionReason, Specimen
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
-    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
+    from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client
     from terminology.models import CodeMap
+    from turnaround.models import Holiday
 
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
     order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     orderable = order.specimen_id
     worklist_section = Section.objects.get(code="CLINPATH").pk
     rejection_reason = RejectionReason.objects.order_by("label").first().pk
@@ -203,9 +241,16 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     test = Test.objects.get(code="CBC")
     component = test.components.order_by("order").first().pk
     choice_list = ChoiceList.objects.order_by("name").first().pk
+    catalog_panel = Panel.objects.get(code="LIVER").pk
     code_map = CodeMap.objects.order_by("pk").first().pk
     interval = ReferenceInterval.objects.order_by("pk").first().pk
+    holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from reports.models import ReportVersion
+
+    report_version = ReportVersion.objects.order_by("pk").first().pk
+    unreleased = Accession.objects.get(client_reference="CAH-8821").pk
+    portal_accession = Accession.objects.get(client_reference="CAH-8904").pk
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.get(value="V-20944")
@@ -233,16 +278,21 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 animal=animal.pk,
                 identifier=identifier,
                 test=test.pk,
+                catalog_panel=catalog_panel,
                 component=component,
                 choice_list=choice_list,
                 accession=accession,
                 code_map=code_map,
                 interval=interval,
+                holiday=holiday,
                 species_dog=species_dog,
                 specimen=specimen,
                 rejection_reason=rejection_reason,
                 order=order.pk,
                 orderable=orderable,
+                derived_accession=derived.accession_id,
+                derived=derived.pk,
+                derived_parent=derived.parent_id,
                 worklist_section=worklist_section,
                 ext_identifier=ext_identifier.pk,
                 ext_accession=ext_accession,
@@ -251,6 +301,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 ext_animal=ext_animal,
                 ext_system=ext_system,
                 ext_retired=ext_retired,
+                report_version=report_version,
             )
         )
         check(page, url, problems)
@@ -282,11 +333,18 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     page.get_by_role("dialog").get_by_role("button", name="Correct external identifier").wait_for()
     check(page, "correct identifier dialog", problems)
 
+    page.context.clear_cookies()
+    sign_in(page, "demo_pathologist", demo.password)
+    for url in RELEASERS:
+        response = page.goto(url.format(unreleased=unreleased))
+        assert response.status == 200, url
+        check(page, f"{url} as demo_pathologist", problems)
+
     for username, urls in PORTAL.items():
         page.context.clear_cookies()
         sign_in(page, username, demo.password)
         for url in urls:
-            page.goto(url)
+            page.goto(url.format(portal_accession=portal_accession))
             check(page, f"{url} as {username}", problems)
         check_portal_bar(page, f"{username}", problems)
 
@@ -303,13 +361,18 @@ LISTS = [
     "/units/",
     "/animals/",
     "/tests/",
+    "/panels/",
     "/choice-lists/",
     "/accessions/",
+    "/accessions/specimens/",
     "/code-maps/",
     "/intervals/",
     "/accessions/rejection-reasons/",
     "/accessions/worklists/{worklist_section}/",
     "/external-identifiers/systems/",
+    "/turnaround/",
+    "/results/worklists/{worklist_section}/",
+    "/results/returned/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
@@ -345,6 +408,31 @@ def post_announcement():
             starts_at=timezone.now(),
         ),
     )
+
+
+@pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")
+def test_review_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone):
+    """The review queue and an order's review page (for a reviewer; others are refused)."""
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.get(status="complete", test__code="HW-AG")
+    page.set_viewport_size(phone)
+    sign_in(page, "demo_pathologist", demo.password)
+    problems = []
+    for url in (
+        "/results/review/",
+        "/results/review/?reviewer=any",
+        f"/results/orders/{order.pk}/review/",
+    ):
+        page.goto(url)
+        expect(page.locator("table.vr-table tbody tr").first).to_be_visible()
+        check(page, url, problems)
+    page.goto(f"/results/orders/{order.pk}/review/")
+    page.get_by_label("Return them to the entrant", exact=True).check()
+    page.get_by_role("button", name="Save review", exact=True).click()
+    expect(page.get_by_text("Say why the order is returned to the entrant.").first).to_be_visible()
+    check(page, "refused review", problems)
+    assert not problems, "\n".join(problems)
 
 
 @pytest.mark.parametrize("phone", PHONES, ids=lambda size: f"{size['width']}px")

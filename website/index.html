@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for veterinary diagnostic laboratories. Its frame is built: sign-in, roles, client organizations with a portal and an audit trail. The work from accession to report is planned on a public roadmap.">
+  <meta name="description" content="Free, open-source veterinary diagnostic LIMS for specimen tracking, independent result review and PDF reports that clients can download from a portal.">
   <meta name="theme-color" content="#f2ebe4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1d1815" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <title>OpenBGA Veterinary LIMS · Free, open-source LIMS for veterinary diagnostic laboratories</title>
+  <title>OpenBGA Veterinary LIMS · Free, open-source veterinary lab software</title>
   <link rel="canonical" href="https://openbga.github.io/veterinary-lims/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenBGA Veterinary LIMS">
-  <meta property="og:title" content="OpenBGA Veterinary LIMS: every accession, from receipt to report">
-  <meta property="og:description" content="A free, open-source LIMS for veterinary diagnostic laboratories. The frame is built; the laboratory work is planned on a public roadmap.">
+  <meta property="og:title" content="OpenBGA Veterinary LIMS · Free, open-source veterinary lab software">
+  <meta property="og:description" content="Free, open-source veterinary diagnostic LIMS for specimen tracking, independent result review and PDF reports that clients can download from a portal.">
   <meta property="og:url" content="https://openbga.github.io/veterinary-lims/">
   <meta property="og:image" content="https://openbga.github.io/veterinary-lims/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "OpenBGA Veterinary LIMS",
-      "description": "Free, open-source laboratory information management system for veterinary diagnostic laboratories. The frame is built: sign-in, roles, client organizations with a portal and an audit trail. Accessions, results, review and reports are planned.",
+      "description": "Free, open-source veterinary diagnostic LIMS for specimen tracking, independent result review and PDF reports that clients can download from a portal.",
       "url": "https://openbga.github.io/veterinary-lims/",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "Laboratory information management system for veterinary diagnostic laboratories",
@@ -42,6 +42,12 @@
       "sameAs": "https://github.com/openbga/veterinary-lims"
     }
   </script>
+  <!-- Shared OpenBGA project-site analytics -->
+  <script async src="https://plausible.io/js/pa-As5SrVpCQgama4d7wsW_9.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,7 +58,7 @@
       <span class="wordmark"><span class="wordmark-parent">OpenBGA</span> <span class="wordmark-name">Veterinary LIMS</span></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="#status">Status</a>
+      <a href="#status">Example</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#next">Next</a>
       <a href="#screens">Screens</a>
@@ -68,9 +74,9 @@
       <div class="wrap">
         <div class="hero-inner">
           <div class="hero-description">
-            <h1 id="intro-title">Every accession,<br>from receipt to report.</h1>
-            <p>OpenBGA Veterinary LIMS is a laboratory information management system for veterinary diagnostic laboratories.</p>
-            <p>One installation serves one laboratory and its clients: practices, producers, owners and agencies.</p>
+            <h1 id="intro-title">Open-source veterinary diagnostic LIMS</h1>
+            <p>OpenBGA Veterinary LIMS tracks each animal's specimens from submission to report. Staff enter results against the laboratory's reference intervals for the species. After independent review, clients can download the released reports from their portal.</p>
+            <p>One installation serves one laboratory and its clients. You can host it yourself without a licence fee or choose <a href="https://bgasoft.com/openbga/#hosting">paid hosting from BGASoft</a>.</p>
             <div class="actions">
               <a class="button" href="https://openbga-veterinary-lims.onrender.com/">Try the demo</a>
               <a class="button button-quiet" href="#start">Run it yourself</a>
@@ -101,10 +107,11 @@
 
     <section class="section" id="status" aria-labelledby="status-title">
       <div class="wrap standing">
-        <h2 id="status-title">Where the<br>project stands.</h2>
+        <h2 id="status-title">Veterinary specimen tracking</h2>
         <div class="prose">
-          <p>The repository today holds the frame of the application: sign-in, roles, client organizations with portal access, the audit trail, page help and a public demo with invented records. The laboratory work is built one roadmap item at a time along the journey from an accession to a report the client reads in the portal; the first steps, the laboratory's species and breeds, sections, specimen types and units, the animals with their identifiers, its test catalog and its reference intervals, accessions received with their animals and their specimens decided on receipt, the maps from its records to external code systems, tests ordered on specimens with each section's worklist, and the specimens' labels and scanning, are built.</p>
-          <p>The <a href="roadmap/">roadmap</a> lists what is built, what comes next and what waits for a decision. Nothing here makes a laboratory accredited or compliant: the software records what people did, and the laboratory answers for its own procedures.</p>
+          <p>In the <a href="https://openbga-veterinary-lims.onrender.com/">public demo</a>, a practice sends two specimens for a recheck. Staff record both under one accession. They enter the serum test results first. A second person reviews them before the laboratory releases a preliminary report with the other test still pending.</p>
+          <p>Sign in as <code>demo_client</code> and open Reports. Find the practice's reference <code>CAH-8904</code> to compare the preliminary PDF with the final report after both tests were reviewed.</p>
+          <p>Nothing here makes a laboratory accredited or compliant. The software records what people did, and the laboratory answers for its own procedures.</p>
         </div>
       </div>
     </section>
@@ -112,71 +119,79 @@
     <section class="section band" id="capabilities" aria-labelledby="capabilities-title">
       <div class="wrap">
         <div class="section-intro">
-          <h2 id="capabilities-title">Built and<br>planned.</h2>
-          <p>Each capability carries its status. A planned one links to its item on the roadmap.</p>
+          <h2 id="capabilities-title">Veterinary lab features</h2>
+          <p>Follow a submission from <a href="roadmap/#accessioning-and-specimen-tracking">specimen receipt</a> to <a href="roadmap/#independent-review-and-reports">report release</a>, or check how the lab sets <a href="roadmap/#test-catalog-and-reference-intervals">reference intervals by species</a>.</p>
         </div>
         <ul class="capabilities">
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Clients and portal access</h3>
-            <p>Keep practices, producers, owners and agencies with their sites, contacts and account numbers. Give each client's people a portal account limited to their organization or their sites.</p>
+            <p>Record the sites, contacts and account numbers for each practice, producer, owner or agency. Limit a portal account to one clinic or grant access across the organization.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Sign-in and roles</h3>
-            <p>Staff sign in with an authenticator app where the laboratory requires it, or through the laboratory's own single sign-on once each person links their account. Roles and explicit grants decide who may do each step, and the server checks every one.</p>
+            <p>The lab can require an authenticator app or let staff link their accounts to its single sign-on service. The server checks each action against the person's roles and permissions.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>A record of every change</h3>
-            <p>Each change records who made it and when, and what people opened is recorded apart. Nothing is deleted.</p>
+            <p>The audit trail shows who changed a record and when. Corrections preserve the earlier value and the reason for the change. A separate log records access.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Species and breeds</h3>
-            <p>Keep the laboratory's species, each with a short code that never changes, and its breeds. Setup loads common species by name; a retired species stays on the records that use it.</p>
+            <p>Start with 17 common species and add the breeds your lab works with. Each species keeps its code. Retiring a species leaves it on existing records.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Sections, specimen types and units</h3>
-            <p>Keep the laboratory's sections, the specimen types it receives with their container and coolant, and the units its results print, each symbol exactly as written. Codes never change, and a retired record stays on the records that use it.</p>
+            <p>Set up lab sections and record the container and coolant for each specimen type. Unit symbols print exactly as entered. Codes stay on historical records after retirement.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Animals and their identifiers</h3>
-            <p>Record each animal under the practice, producer or owner it belongs to, numbered once, with its species, breed, sex and age. Keep its microchip, official ear tag and other identifiers exactly as written, and find it by any of them.</p>
+            <p>Look up an animal by microchip, ear tag or a client's identifier. Its record keeps its permanent lab number, species, breed, sex and age under the practice, producer or owner.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Test catalog</h3>
-            <p>Keep the tests the laboratory offers, the species and specimen types each is for, and the lines its result reports: numeric with a unit, a choice from the laboratory's lists, or text. Every change is kept as a revision, so results keep what they were entered against.</p>
+            <p>Choose which species and specimen types each test covers. Define each result as a number with a unit, a list choice or text. An order keeps the catalog revision that applied when staff placed it.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Accessions with their animals</h3>
-            <p>Receive a submission and number it at once. Record the submitter, the owner, the premises of collection with its premises identification number, who pays and each animal, with a copy of its species, breed, sex and age at collection. Correct or cancel it with a reason; a number is never given twice.</p>
+            <p>Give each submission a unique accession number. Record the submitter, owner, payer and collection premises, including its identifier. Each accession preserves the animal's details at collection. Corrections and cancellations require a reason.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Code maps to external terminologies</h3>
-            <p>Link the laboratory's species, breeds, tests, units and other records to codes in the external code systems its messages will use, with the days each map applies. The product ships no codes: the laboratory enters its own under its own licences.</p>
+            <p>Map local species, breeds, tests and units to external codes for a specific period. Your lab supplies the licensed terminology and can preview a CSV import before saving it.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Reference intervals</h3>
-            <p>Keep the laboratory's own reference intervals for numeric results by species and, where they differ, by sex, age and breed. The most specific one applies, and a preview shows which. The product ships none.</p>
+            <p>Your lab sets the limits for each species and can narrow them by sex, age and breed. Preview which interval applies to an animal on the collection date.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Specimens and their condition on arrival</h3>
-            <p>Record each specimen for its animal, identified from the accession number, with the coolant and container problems found on arrival. Accept it, accept it with a deviation and a statement for the report, or reject it with a reason from the laboratory's list.</p>
+            <p>Link each specimen to an animal and record any container or coolant issues. Accept it, record a deviation with a statement for the report, or reject it with a reason from the lab's list.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Derived specimens</h3>
+            <p>Follow a slide back to its block and the specimen received. Each aliquot, block or slide has its own identifier, type, date made and test orders.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Tests ordered and section worklists</h3>
-            <p>Order tests from the catalog on an accepted specimen, offered by the animal's species and the specimen's type; anything else needs a reason. Routine or STAT, who asked, cancellation with a reason, and each section's worklist on a phone or a desktop.</p>
+            <p>Order a test or an entire panel for an accepted specimen. The catalog matches tests to the animal's species and specimen type. Exceptions and cancellations need a reason. Each section's worklist puts STAT orders first.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Identifiers from other systems</h3>
-            <p>Keep the numbers a practice, a referral laboratory or a state office gives an accession, an animal or a specimen, as written and with the system they come from, and find the record by any of them. Nothing is fetched from those systems.</p>
+            <p>Find an accession, animal or specimen using a number from a practice, referral lab or state office. Staff record the original identifier and its source. The LIMS does not fetch data from the other system.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
@@ -184,33 +199,45 @@
             <p>Print an accession's labels at the laboratory's label size, each with the specimen identifier as text, a Code 128 barcode and a QR code, the animal and the specimen type. Reprints are recorded. Scan a label, or type it, to open the specimen.</p>
           </li>
           <li>
-            <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Turnaround targets and overdue work</h3>
+            <p>See which orders are due today or overdue in each section. The laboratory sets its working days, holidays and business-day targets. Staff can compare completions by test and month of receipt.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Results by species</h3>
-            <p>Enter results from a section's worklist. Numeric results are flagged against the laboratory's own reference intervals for the animal's species, sex and age.</p>
-            <p class="more"><a href="roadmap/#enter-results-with-species-reference-intervals">Results on the roadmap</a></p>
+            <p>Enter results from a worklist or an accession. Each number stays as typed, with a high or low flag when it falls outside the matching interval. If no interval matches, staff can see that too.</p>
           </li>
           <li>
-            <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
-            <h3>Independent review and versioned reports</h3>
-            <p>Results are released only after someone who did not enter them has reviewed them. Each report version is numbered and kept as issued, and an amendment cites the version it replaces.</p>
-            <p class="more"><a href="roadmap/#independent-review-of-results">Review and reports on the roadmap</a></p>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Dashboards by role</h3>
+            <p>Client services can find specimens awaiting a decision. Technologists can open urgent and overdue orders. Supervisors can compare monthly rejection rates. Administrators can check scheduled jobs and email delivery.</p>
           </li>
           <li>
-            <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Independent review</h3>
+            <p>Someone who did not enter the results reviews each complete order. Accepting locks the results. Returning sends the order back to the entrant with a reason.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Versioned reports</h3>
+            <p>Release reviewed results in a preliminary report while tests are pending. Each preliminary or final version has its own number and PDF. Earlier versions stay available as issued.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Reports in the client portal</h3>
-            <p>Practices read and download their reports from a phone or desktop. An email tells them a report is ready and carries no results.</p>
-            <p class="more"><a href="roadmap/#reports-in-the-client-portal">Portal reports on the roadmap</a></p>
+            <p>Clients see submissions for their organization or permitted sites. They can open the current report and download earlier versions. Each download leaves an access record.</p>
           </li>
           <li>
             <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
             <h3>Microbiology, pathology and herds</h3>
-            <p>Cultures with isolates and susceptibility, narrative pathology signed out by a pathologist, and herd and flock testing with pooled specimens. Each is its own item on the roadmap.</p>
+            <p>Plans include recording culture and susceptibility results, pathologist sign-out of narrative reports and tracking which animals contributed to a pooled specimen.</p>
             <p class="more"><a href="roadmap/#cultures-and-isolates">Cultures</a> · <a href="roadmap/#narrative-pathology-reports-and-pathologist-sign-out">Pathology</a> · <a href="roadmap/#herds-flocks-pens-and-tanks-as-subjects">Herds</a></p>
           </li>
           <li>
             <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
-            <h3>Billing up to the invoice</h3>
-            <p>Charges are written as tests are ordered, at the prices in effect, to the organization that pays. Issued invoices export as CSV for the laboratory's accounting system.</p>
+            <h3>Laboratory billing and invoices</h3>
+            <p>The plan would price tests when staff order them and let billing export issued invoices to the lab's accounting system as a CSV file.</p>
             <p class="more"><a href="roadmap/#price-lists-and-charges-on-accessions">Billing on the roadmap</a></p>
           </li>
         </ul>
@@ -220,27 +247,27 @@
     <section class="section" id="next" aria-labelledby="next-title">
       <div class="wrap">
         <div class="section-intro">
-          <h2 id="next-title">Built next: from<br>accession to report.</h2>
-          <p>The roadmap builds one complete journey before anything is widened. Each item adds one step, in this order.</p>
+          <h2 id="next-title">Next on<br>the roadmap.</h2>
+          <p>Choose a planned feature to see how it would work, what it depends on and where its scope ends.</p>
         </div>
         <!-- roadmap:next -->
-        <p class="journey-note">After the last step, the demo shows a working laboratory: an accession received, tested, reviewed and reported, and the report read by the client in the portal. <a href="roadmap/#next">Each step on the roadmap</a></p>
+        <p class="journey-note"><a href="roadmap/#next">Read the next steps on the roadmap</a></p>
       </div>
     </section>
 
     <section class="section band" id="screens" aria-labelledby="screens-title">
       <div class="wrap">
         <div class="section-intro">
-          <h2 id="screens-title">The frame,<br>as it runs today.</h2>
-          <p>Four screens from the public demo, in the light or dark theme your system uses.</p>
+          <h2 id="screens-title">Screens from<br>the demo.</h2>
+          <p>Four screens from the public demo, shown in your system's light or dark theme.</p>
         </div>
 
         <div class="features">
         <div class="feature">
           <div class="feature-text">
             <p class="eyebrow">Sign-in</p>
-            <h3>Accounts the laboratory issues.</h3>
-            <p>There is no open sign-up: an administrator creates each staff and portal account. The laboratory can require an authenticator app, and failed sign-ins are limited.</p>
+            <h3>Accounts the laboratory issues</h3>
+            <p>An administrator creates each staff and portal account, and there is no open sign-up. The laboratory can require an authenticator app, and failed sign-ins are limited.</p>
           </div>
           <figure class="shot">
             <div class="window"><picture>
@@ -254,8 +281,8 @@
         <div class="feature">
           <div class="feature-text">
             <p class="eyebrow">Client organizations</p>
-            <h3>Know each client.</h3>
-            <p>An organization keeps its kind, account number, sites, contacts with their responsibilities, portal accounts and a history of every change. Practices, producers, animal owners, agencies and referring laboratories each have their kind.</p>
+            <h3>Each client's record</h3>
+            <p>An organization has a kind (practice, producer, animal owner, agency or referring laboratory), an account number, sites, contacts with their responsibilities, portal accounts and a history of every change.</p>
           </div>
           <figure class="shot">
             <div class="window"><picture>
@@ -269,8 +296,8 @@
         <div class="feature">
           <div class="feature-text">
             <p class="eyebrow">Client portal</p>
-            <h3>A portal for each client.</h3>
-            <p>A portal account belongs to one organization and sees the whole of it or only listed sites, until an optional last day. Its home shows what the laboratory has on file for the organization and how to reach the laboratory.</p>
+            <h3>Portal access for clients</h3>
+            <p>A portal account belongs to one organization. It sees the whole organization or only listed sites, until an optional last day. Its home shows what the laboratory has on file for the organization and how to reach the laboratory.</p>
           </div>
           <figure class="shot">
             <div class="window"><picture>
@@ -284,8 +311,8 @@
         <div class="feature">
           <div class="feature-text">
             <p class="eyebrow">On a phone</p>
-            <h3>Made for one hand.</h3>
-            <p>Pages work at phone width in light and dark, with the main actions in a bar within reach of the thumb and targets of at least 44 pixels.</p>
+            <h3>Works on a phone</h3>
+            <p>Pages work at phone width in light and dark. The main actions sit in a bar within reach of the thumb, and targets are at least 44 pixels.</p>
           </div>
           <figure class="shot shot-phone">
             <div class="window"><picture>
@@ -302,7 +329,7 @@
     <section class="section" id="free" aria-labelledby="free-title">
       <div class="wrap">
         <div class="section-intro">
-          <h2 id="free-title">Free to use.<br>Open to change.</h2>
+          <h2 id="free-title">Free to use<br>and change.</h2>
           <div>
             <p>OpenBGA Veterinary LIMS is licensed under the GNU Affero General Public License, version 3 only. There is no licence fee and no per-user pricing.</p>
             <p>If you offer a modified version to others over a network, set <code>SOURCE_CODE_URL</code> so the application's footer leads them to its source.</p>
@@ -317,7 +344,7 @@
           <div class="support-paid">
             <h3>Hosting and support</h3>
             <p>BGASoft, the laboratory software company behind OpenBGA, offers paid hosting, support and implementation to organizations that run this software.</p>
-            <p><a href="https://bgasoft.com/openbga/">Hosting</a> · <a href="https://bgasoft.com/services/open-source-support/">Support and implementation</a></p>
+            <p><a href="https://bgasoft.com/openbga/#hosting">Compare hosting plans</a> · <a href="https://bgasoft.com/services/open-source-support/">Support and implementation</a></p>
           </div>
         </div>
         <p class="links">
@@ -332,9 +359,9 @@
       <div class="wrap">
       <div class="start-inner">
         <div>
-          <h2 id="start-title">Try it in<br>a few minutes.</h2>
-          <p>The <a href="https://openbga-veterinary-lims.onrender.com/">public demo</a> has example records for a veterinary diagnostic laboratory. Its sign-in page lists shared accounts and a password. Its records are invented and erased daily.</p>
-          <p>To run it on your own machine with Docker Compose, use the commands here. The trial listens only on your machine and is meant for evaluation. Use synthetic data in both.</p>
+          <h2 id="start-title">Try the demo<br>or run it yourself.</h2>
+          <p>The <a href="https://openbga-veterinary-lims.onrender.com/">public demo</a> has example records for a veterinary diagnostic laboratory. Its sign-in page lists shared accounts and a password. The records are invented and erased daily.</p>
+          <p>To run it on your own machine with Docker Compose, use the commands here. The trial listens only on your machine and is meant for evaluation. Use synthetic data in the demo and in your own trial.</p>
           <ul class="next-steps">
             <li><a href="https://github.com/openbga/veterinary-lims/blob/main/README.md#local-development">Develop locally without Docker<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-arrow-right"></use></svg></a></li>
             <li><a href="https://github.com/openbga/veterinary-lims/blob/main/README.md#set-up-your-laboratory">Set up your laboratory<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-arrow-right"></use></svg></a></li>
@@ -361,8 +388,8 @@ unset DEMO_PASSWORD</code></pre>
 
     <section class="section" id="project" aria-labelledby="project-title">
       <div class="wrap project">
-        <h2 id="project-title">Meet the project.</h2>
-        <p>OpenBGA Veterinary LIMS is maintained in <a href="https://github.com/openbga/veterinary-lims">openbga/veterinary-lims</a>. It uses Django and PostgreSQL, with pages in the browser for laboratory staff and a portal for clients. It is part of <a href="https://github.com/openbga">OpenBGA</a>, the open-source projects of <a href="https://bgasoft.com">BGASoft</a>, beside <a href="https://openbga.github.io/lab-ops/">OpenBGA Lab Ops</a>, <a href="https://openbga.github.io/qm-lims/">OpenBGA QM LIMS</a> and <a href="https://openbga.github.io/environmental-lims/">OpenBGA Environmental LIMS</a>.</p>
+        <h2 id="project-title">About the project</h2>
+        <p>OpenBGA Veterinary LIMS is maintained in <a href="https://github.com/openbga/veterinary-lims">openbga/veterinary-lims</a>. It uses Django and PostgreSQL, with pages in the browser for laboratory staff and a portal for clients. It is one of the open-source projects of <a href="https://bgasoft.com">BGASoft</a> under <a href="https://github.com/openbga">OpenBGA</a>, with <a href="https://openbga.github.io/lab-ops/">OpenBGA Lab Ops</a>, <a href="https://openbga.github.io/qm-lims/">OpenBGA QM LIMS</a> and <a href="https://openbga.github.io/environmental-lims/">OpenBGA Environmental LIMS</a>.</p>
         <p class="links">
           <a class="text-link" href="roadmap/">See the roadmap</a>
           <a class="text-link" href="https://github.com/openbga/veterinary-lims/blob/main/docs/product.md">Product scope</a>

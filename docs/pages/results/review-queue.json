@@ -1,0 +1,109 @@
+{
+  "id": "results-review-queue",
+  "routes": [
+    "results:review-queue"
+  ],
+  "title": "Review results",
+  "purpose": "List the complete orders waiting for independent review and open them to accept or return the results.",
+  "summary": "The orders an entrant marked complete, waiting for a reviewer. STAT orders come first, then the longest waiting. Open one to accept its results or return them.",
+  "tasks": [
+    {
+      "title": "Review the next order",
+      "steps": [
+        "Select the accession number of the first order you may review.",
+        "Decide on its review page."
+      ]
+    },
+    {
+      "title": "See every complete order",
+      "steps": [
+        "Set [[Waiting for]] to Any reviewer and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find an order",
+      "steps": [
+        "Type an accession, specimen, animal or test in [[Search]], or set [[Priority]], and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An order whose values you entered or changed shows a note and opens its results page. Someone else reviews it.",
+    "Reviewing needs a staff role and the capability Can review and release results. Without it the page is refused.",
+    "An order leaves the list when it is reviewed, or returned to its entrant. It comes back when it is marked complete again.",
+    "Orders on a cancelled accession are not listed.",
+    "The dashboard's Waiting for your review counts this list as it opens, with its STAT part and the oldest time an order was marked complete."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the accession number, specimen code, the animal's number or name, and the test's code or name."
+        },
+        {
+          "label": "Waiting for",
+          "description": "Your review, the default, lists only the orders whose values you did not enter or change, which you may review. Any reviewer lists every complete order."
+        },
+        {
+          "label": "Priority",
+          "description": "Any priority, STAT or Routine."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Accession",
+          "description": "The accession number. It opens the order's review page. For an order you entered or changed, it opens the results page instead, with a note that someone else reviews it."
+        },
+        {
+          "label": "Animal",
+          "description": "The animal and its species."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen code and type."
+        },
+        {
+          "label": "Test",
+          "description": "The test name and code."
+        },
+        {
+          "label": "Priority",
+          "description": "STAT or Routine."
+        },
+        {
+          "label": "Marked complete",
+          "description": "When the order was last marked complete, or Not recorded for an order completed before completions were recorded."
+        },
+        {
+          "label": "Flags",
+          "description": "How many lines are flagged, or None."
+        }
+      ]
+    },
+    {
+      "title": "Order of the list",
+      "paragraphs": [
+        "STAT orders come first. Within each group, the order waiting longest since it was marked complete comes first; an order with no recorded time comes before the others. You can sort by another column."
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "A person with a staff role who holds the capability Can review and release results, granted in the account administration. Other accounts are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "results/review_views.py",
+    "results/review_selectors.py",
+    "results/forms.py",
+    "results/permissions.py",
+    "results/templates/results/review_queue.html",
+    "results/urls.py"
+  ]
+}

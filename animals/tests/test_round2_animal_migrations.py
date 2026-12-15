@@ -17,6 +17,15 @@ from animals.tests.test_review_animal_rules import execute, refused
 from core import demo, seeding
 from core.models import AuditEvent, Lab
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 PREVIOUS = "0002_database_rules"
 TABLES = "0003_animals_and_identifiers"
 RULES = "0004_animal_database_rules"
@@ -274,16 +283,21 @@ def test_service_history_blocks_rollback_after_truncating_animal_and_identifier_
 
 @pytest.mark.django_db(transaction=True)
 def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, monkeypatch):
-    # The demonstration without its reference intervals, here and in the reset below: seeded,
-    # their own guard on catalog.0006 would refuse first. Without them 0006 and 0005 unapply
-    # (empty) and one of the guards named below refuses; migrate(LATEST) applies them again.
+    # The demonstration without its reference intervals and results, here and in the reset
+    # below: seeded, their own guards (catalog.0006, results.0002) would refuse first. Without
+    # them those migrations unapply (empty) and one of the guards named below refuses;
+    # migrate(LATEST) applies them again.
     from catalog import demo_intervals
+    from results import seed as results_seed
 
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
-    # The order migrations would refuse first on any accession record, even a rejection reason.
+    # An order or turnaround seed record would bring its own rollback guard into this test.
     monkeypatch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
+        seeding,
+        "SEED_APPS",
+        tuple(app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround"}),
     )
+    monkeypatch.setattr(results_seed, "seed_records", lambda ctx: None)
     call_command("seed_demo", verbosity=0)
     baseline = seed_state()
     history = rows(AuditEvent)

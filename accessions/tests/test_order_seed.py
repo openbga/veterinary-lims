@@ -19,6 +19,9 @@ from core.models import AuditEvent
 
 from .conftest import PASSWORD
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 
 @pytest.fixture
 def seeded(db, monkeypatch):
@@ -59,21 +62,37 @@ def test_exactly_one_order_is_stat_one_outside_the_rule_and_one_cancelled(seeded
 
 @pytest.mark.django_db
 def test_nothing_is_ordered_on_a_specimen_that_takes_no_test(seeded):
-    takes_none = Specimen.objects.exclude(decision__in=["accepted", "deviation"])
+    takes_none = Specimen.objects.filter(parent__isnull=True).exclude(
+        decision__in=["accepted", "deviation"]
+    )
     assert takes_none.exists()  # the rejected and the undecided specimens are there
     assert not OrderedTest.objects.filter(specimen__in=takes_none).exists()
     cancelled = Accession.objects.filter(status="cancelled")
     assert not OrderedTest.objects.filter(accession__in=cancelled).exists()
-    # No open order on a specimen that is not accepted: the same rule the database holds.
+    # No open order on a received specimen that is not accepted. A derived specimen follows
+    # its received ancestor and has no receipt decision of its own.
     assert (
-        not OrderedTest.objects.exclude(status="cancelled")
+        not OrderedTest.objects.filter(specimen__parent__isnull=True)
+        .exclude(status="cancelled")
         .exclude(specimen__decision__in=["accepted", "deviation"])
         .exists()
     )
 
 
+@pytest.fixture
+def seeded_orders_only(db, monkeypatch):
+    """The seed without the results item's, which enters results and so moves two accessions to
+    in progress (results/tests/test_seed.py): what the order seed alone leaves."""
+    from core import seeding
+
+    monkeypatch.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "results"))
+    monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
+    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    call_command("seed_demo", verbosity=0)
+
+
 @pytest.mark.django_db
-def test_accession_statuses_are_still_received_or_cancelled(seeded):
+def test_accession_statuses_are_still_received_or_cancelled(seeded_orders_only):
     statuses = sorted(Accession.objects.values_list("status", flat=True))
     assert statuses == ["cancelled"] + ["received"] * 5
     assert not AuditEvent.objects.filter(action="accession.status_followed").exists()
@@ -110,6 +129,7 @@ def test_a_second_run_adds_nothing_and_changes_no_configuration(seeded):
     )
 
 
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db
 def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     """Each order stands or falls alone (its own savepoint), and the run says how many it left."""

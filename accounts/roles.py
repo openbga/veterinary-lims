@@ -27,10 +27,10 @@ ROLE_LABELS = {
     "client_services": "Client services",
     "billing": "Billing",
 }
-# codename: label. Each is a permission declared in accounts.User.Meta.permissions. The frame
-# defines none: feature work adds a capability where one step needs a named person rather than a
-# role (signing out a report, say), with a migration for the permission.
-CAPABILITIES = {}
+# codename: label. Each is a permission declared in accounts.User.Meta.permissions, added where one
+# step needs a named person rather than a role, with a migration for the permission.
+# review_results: independent review of results (results.permissions; accounts migration 0005).
+CAPABILITIES = {"review_results": "Can review and release results"}
 
 
 def effective_roles(user):

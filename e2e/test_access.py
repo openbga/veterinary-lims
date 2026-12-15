@@ -65,11 +65,15 @@ STAFF_ITEMS = [
     "Client organizations",
     "Animals",
     "Accessions",
+    "Specimens",
+    "Turnaround",
+    "Result entry",
     "Species",
     "Sections",
     "Specimen types",
     "Units",
     "Tests",
+    "Panels",
     "Choice lists",
     "Code maps",
     "Reference intervals",
@@ -84,7 +88,10 @@ def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_
     expect(
         page.get_by_role("heading", level=1, name="Example Companion Animal Hospital")
     ).to_be_visible()
-    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(["Home"])
+    # Ruled (26): the portal menu gains Reports (Reports in the client portal).
+    expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(
+        ["Home", "Reports"]
+    )
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)
     for path in ("/clients/", "/clients/new/", "/lab/profile/", "/lab/announcements/"):
@@ -225,7 +232,7 @@ def test_accession_pages_are_read_by_every_staff_role_and_changed_by_the_receive
 
     accession = Accession.objects.filter(status="received").first()
     sign_in_as(role)
-    for path in ("/accessions/", f"/accessions/{accession.pk}/"):
+    for path in ("/accessions/", "/accessions/specimens/", f"/accessions/{accession.pk}/"):
         assert page.goto(path).status == 200, f"{role} {path}"
     for path in (
         "/accessions/new/",
@@ -244,6 +251,7 @@ def test_a_portal_account_is_refused_the_accession_pages(page: Page, sign_in_as)
     sign_in_as("client")
     for path in (
         "/accessions/",
+        "/accessions/specimens/",
         "/accessions/new/",
         "/accessions/numbering/",
         f"/accessions/{accession.pk}/",
@@ -271,12 +279,14 @@ def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_th
     from accessions.specimen_models import Decision, RejectionReason, Specimen
 
     accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = Specimen.objects.filter(accession=accession, parent__isnull=True).first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.get(decision=Decision.PENDING)
     reason = RejectionReason.objects.first()
     sign_in_as(role)
     for path in (
         f"/accessions/specimens/{specimen.pk}/",
+        f"/accessions/specimens/{derived.pk}/",
         "/accessions/rejection-reasons/",
         f"/accessions/rejection-reasons/{reason.pk}/",
     ):
@@ -285,6 +295,8 @@ def test_specimen_pages_are_read_by_every_staff_role_and_changed_by_the_roles_th
         (f"/accessions/{accession.pk}/specimens/new/", records),
         (f"/accessions/specimens/{pending.pk}/decide/", records),
         (f"/accessions/specimens/{specimen.pk}/correct/", corrects),
+        (f"/accessions/specimens/{derived.parent_id}/derive/", records),
+        (f"/accessions/specimens/{derived.pk}/correct-derived/", corrects),
         ("/accessions/rejection-reasons/new/", keeps),
         (f"/accessions/rejection-reasons/{reason.pk}/edit/", keeps),
     ):
@@ -336,19 +348,21 @@ def test_a_portal_account_is_refused_the_label_pages(page: Page, sign_in_as):
 def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change(
     page: Page, sign_in_as
 ):
-    from accessions.models import Accession
     from accessions.services import cancel_accession
     from accessions.specimen_models import Specimen
     from accounts.models import User
 
-    accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
+    derived = (
+        Specimen.objects.select_related("accession", "parent").filter(parent__isnull=False).first()
+    )
+    accession = derived.accession
     cancel_accession(
         actor=User.objects.get(username="demo_admin"),
         accession_id=accession.pk,
         expected_revision=accession.revision,
         reason="Synthetic cancellation for the specimen sweep",
     )
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = derived.parent
     sign_in_as("supervisor")
     record = re.compile(rf"/accessions/{accession.pk}/#specimens-heading$")
     page.goto(f"/accessions/{accession.pk}/specimens/new/")
@@ -360,9 +374,9 @@ def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change
     ).to_be_visible()
     expect(page.get_by_role("link", name="Add specimen")).to_have_count(0)
     page.goto(f"/accessions/specimens/{specimen.pk}/")
-    for action in ("Correct specimen", "Record decision"):
+    for action in ("Correct specimen", "Record decision", "Add derived specimen"):
         expect(page.get_by_role("link", name=action, exact=True)).to_have_count(0)
-    for path in ("correct", "decide"):
+    for path in ("correct", "decide", "derive"):
         page.goto(f"/accessions/specimens/{specimen.pk}/{path}/")
         expect(page).to_have_url(re.compile(rf"/accessions/specimens/{specimen.pk}/$"))
         expect(
@@ -371,13 +385,19 @@ def test_a_cancelled_accession_takes_no_specimen_and_its_specimens_do_not_change
             )
         ).to_be_visible()
 
+    page.goto(f"/accessions/specimens/{derived.pk}/correct-derived/")
+    expect(page).to_have_url(re.compile(rf"/accessions/specimens/{derived.pk}/$"))
+    for action in ("Correct derived specimen", "Add derived specimen", "Order tests"):
+        expect(page.get_by_role("link", name=action, exact=True)).to_have_count(0)
+
 
 def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
     from accessions.models import Accession
     from accessions.specimen_models import RejectionReason, Specimen
 
     accession = Accession.objects.filter(status="received", specimens__isnull=False).first()
-    specimen = Specimen.objects.filter(accession=accession).first()
+    specimen = Specimen.objects.filter(accession=accession, parent__isnull=True).first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     reason = RejectionReason.objects.first()
     sign_in_as("client")
     for path in (
@@ -385,6 +405,9 @@ def test_a_portal_account_is_refused_the_specimen_pages(page: Page, sign_in_as):
         f"/accessions/specimens/{specimen.pk}/",
         f"/accessions/specimens/{specimen.pk}/decide/",
         f"/accessions/specimens/{specimen.pk}/correct/",
+        f"/accessions/specimens/{derived.pk}/",
+        f"/accessions/specimens/{derived.parent_id}/derive/",
+        f"/accessions/specimens/{derived.pk}/correct-derived/",
         "/accessions/rejection-reasons/",
         "/accessions/rejection-reasons/new/",
         f"/accessions/rejection-reasons/{reason.pk}/",
@@ -421,6 +444,7 @@ def test_order_pages_are_read_by_every_staff_role_and_changed_by_the_roles_that_
         assert page.goto(path).status == 200, f"{role} {path}"
     for path, allowed in (
         (f"/accessions/specimens/{order.specimen_id}/orders/new/", orders),
+        (f"/accessions/specimens/{order.specimen_id}/orders/panel/", orders),
         (f"/accessions/orders/{order.pk}/cancel/", cancels),
     ):
         status = page.goto(path).status
@@ -446,6 +470,10 @@ def test_a_cancelled_accession_takes_no_order_and_its_orders_do_not_change(page:
     expect(page).to_have_url(re.compile(rf"/accessions/specimens/{order.specimen_id}/$"))
     expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
     expect(page.get_by_role("link", name="Order tests", exact=True)).to_have_count(0)
+    page.goto(f"/accessions/specimens/{order.specimen_id}/orders/panel/")
+    expect(page).to_have_url(re.compile(rf"/accessions/specimens/{order.specimen_id}/$"))
+    expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
+    expect(page.get_by_role("link", name="Order a panel", exact=True)).to_have_count(0)
     page.goto(f"/accessions/orders/{order.pk}/cancel/")
     expect(page).to_have_url(re.compile(rf"/accessions/orders/{order.pk}/$"))
     expect(page.get_by_role("alert").get_by_text(notice)).to_be_visible()
@@ -462,12 +490,64 @@ def test_a_portal_account_is_refused_the_order_pages(page: Page, sign_in_as):
     sign_in_as("client")
     for path in (
         f"/accessions/specimens/{order.specimen_id}/orders/new/",
+        f"/accessions/specimens/{order.specimen_id}/orders/panel/",
         f"/accessions/orders/{order.pk}/",
         f"/accessions/orders/{order.pk}/cancel/",
         "/accessions/worklists/",
         f"/accessions/worklists/{section.pk}/",
     ):
         assert page.goto(path).status == 403, path
+
+
+@pytest.mark.parametrize(
+    ("role", "keeps"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("client_services", False),
+        ("technologist", False),
+        ("pathologist", False),
+        ("billing", False),
+    ],
+)
+def test_panel_pages_are_read_by_every_staff_role_and_changed_by_the_keepers(
+    page: Page, sign_in_as, role, keeps
+):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    sign_in_as(role)
+    for path in ("/panels/", f"/panels/{panel.pk}/", f"/panels/{panel.pk}/revisions/1/"):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    assert page.goto(f"/panels/{panel.pk}/revisions/99/").status == 404
+    for path in ("/panels/new/", f"/panels/{panel.pk}/edit/"):
+        assert page.goto(path).status == (200 if keeps else 403), f"{role} {path}"
+    page.goto(f"/panels/{panel.pk}/")
+    expect(page.get_by_role("link", name="Edit panel")).to_have_count(1 if keeps else 0)
+
+
+def test_a_portal_account_is_refused_the_panel_pages(page: Page, sign_in_as):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    sign_in_as("client")
+    for path in (
+        "/panels/",
+        "/panels/new/",
+        f"/panels/{panel.pk}/",
+        f"/panels/{panel.pk}/edit/",
+        f"/panels/{panel.pk}/revisions/1/",
+    ):
+        assert page.goto(path).status == 403, path
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_panel_pages(page: Page, demo: Lab):
+    from catalog.models import Panel
+
+    panel = Panel.objects.get(code="LIVER")
+    for path in ("/panels/", "/panels/new/", f"/panels/{panel.pk}/"):
+        page.goto(path)
+        expect(page).to_have_url(re.compile(rf"/accounts/login/\?next={re.escape(path)}$"))
 
 
 def external_pages():
@@ -609,3 +689,300 @@ def test_a_cancelled_accession_takes_no_new_or_corrected_identifier_but_one_can_
             1
         )
         assert page.goto(f"/external-identifiers/{identifier.pk}/end/").status == 200
+
+
+@pytest.mark.parametrize(
+    ("role", "can_edit"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("technologist", False),
+        ("pathologist", False),
+        ("client_services", False),
+        ("billing", False),
+        ("client", False),
+        ("client_farm", False),
+    ],
+)
+def test_turnaround_routes_enforce_the_read_and_write_roles(page: Page, sign_in_as, role, can_edit):
+    from catalog.models import Test
+    from turnaround.models import Holiday
+
+    test = Test.objects.get(code="CBC")
+    holiday = Holiday.objects.first()
+    sign_in_as(role)
+    staff = role not in {"client", "client_farm"}
+    for path in ("/turnaround/", "/turnaround/monthly/"):
+        assert page.goto(path).status == (200 if staff else 403), (role, path)
+    for path in (
+        "/turnaround/settings/",
+        "/turnaround/settings/weekdays/",
+        "/turnaround/settings/holidays/new/",
+        f"/turnaround/settings/holidays/{holiday.pk}/",
+        f"/turnaround/settings/targets/{test.pk}/",
+    ):
+        assert page.goto(path).status == (200 if can_edit else 403), (role, path)
+
+
+@pytest.mark.parametrize(
+    ("role", "enters"),
+    [
+        ("admin", True),
+        ("supervisor", True),
+        ("technologist", True),
+        ("pathologist", True),
+        ("client_services", False),
+        ("billing", False),
+    ],
+)
+def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_that_may(
+    page: Page, sign_in_as, role, enters
+):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as(role)
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+    ):
+        assert page.goto(path).status == 200, f"{role} {path}"
+    for path in (
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
+        f"/results/orders/{order.pk}/complete/",
+    ):
+        status = page.goto(path).status
+        assert status == (200 if enters else 403), f"{role} {path}"
+    page.goto(f"/results/orders/{order.pk}/")
+    button = page.get_by_role("link", name="Enter results", exact=True)
+    expect(button).to_have_count(1 if enters else 0)
+    # The comment's own page: one link, named as nothing else on the order's page.
+    comment = page.get_by_role("link", name=re.compile(r"^(Write a comment|Change the comment)$"))
+    expect(comment).to_have_count(1 if enters else 0)
+
+
+@pytest.mark.parametrize(
+    ("role", "reviews"),
+    [
+        ("admin", False),
+        ("supervisor", True),
+        ("technologist", False),
+        ("pathologist", True),
+        ("client_services", False),
+        ("billing", False),
+    ],
+)
+def test_the_review_pages_open_for_the_holders_of_the_review_capability_only(
+    page: Page, sign_in_as, role, reviews
+):
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.filter(status="complete", test__code="HW-AG").get()
+    sign_in_as(role)
+    for path in ("/results/review/", f"/results/orders/{order.pk}/review/"):
+        assert page.goto(path).status == (200 if reviews else 403), f"{role} {path}"
+    assert page.goto("/results/returned/").status == 200, role
+    nav = page.locator("#vr-nav").get_by_role("link", name="Review results", exact=True)
+    expect(nav).to_have_count(1 if reviews else 0)
+
+
+def test_a_staff_account_without_a_role_is_refused_the_results_pages(page: Page, demo: Lab):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
+        f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
+    ):
+        assert page.goto(path).status in (403, 404), path
+    assert page.goto("/results/returned/").status in (403, 404)
+
+
+def test_a_portal_account_is_refused_the_results_pages(page: Page, sign_in_as):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    sign_in_as("client")
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
+        f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
+        "/results/returned/",
+    ):
+        assert page.goto(path).status == 403, path
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_results_pages(page: Page, demo: Lab):
+    from accessions.order_models import OrderedTest
+    from catalog.models import Section
+
+    order = OrderedTest.objects.order_by("pk").first()
+    section = Section.objects.get(code="CLINPATH")
+    for path in (
+        "/results/worklists/",
+        f"/results/worklists/{section.pk}/",
+        f"/results/orders/{order.pk}/",
+        f"/results/orders/{order.pk}/enter/",
+        f"/results/orders/{order.pk}/comment/",
+        f"/results/orders/{order.pk}/complete/",
+        f"/results/orders/{order.pk}/review/",
+        "/results/review/",
+        "/results/returned/",
+    ):
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )
+
+
+def report_addresses():
+    """The reports pages: the release page of the accession the demonstration leaves reviewed and
+    unreleased, and the version page and PDF of the recheck's current version."""
+    from accessions.models import Accession
+    from reports.models import ReportVersion
+
+    unreleased = Accession.objects.get(client_reference="CAH-8821")
+    version = ReportVersion.objects.filter(accession__client_reference="CAH-8904").latest("number")
+    release = f"/reports/accessions/{unreleased.pk}/release/"
+    read = (f"/reports/versions/{version.pk}/", f"/reports/versions/{version.pk}/pdf/")
+    return unreleased, release, read
+
+
+@pytest.mark.parametrize(
+    ("role", "reads", "releases"),
+    [
+        ("admin", True, False),
+        ("supervisor", True, True),
+        ("technologist", True, False),
+        ("pathologist", True, True),
+        ("client_services", True, False),
+        ("billing", True, False),
+        ("client", False, False),
+        ("client_farm", False, False),
+    ],
+)
+def test_report_pages_are_read_by_every_staff_role_and_released_by_the_capability_holders(
+    page: Page, sign_in_as, role, reads, releases
+):
+    unreleased, release, read = report_addresses()
+    sign_in_as(role)
+    for path in read:
+        # The PDF is fetched with the page's cookies: a browser would turn it into a download.
+        status = page.request.get(path).status
+        assert status == (200 if reads else 403), f"{role} {path}"
+    assert page.goto(read[0]).status == (200 if reads else 403), f"{role} {read[0]}"
+    assert page.goto(release).status == (200 if releases else 403), f"{role} {release}"
+    if not reads:
+        return
+    # The release link of the accession's Reports panel follows the same rule as the page.
+    page.goto(f"/accessions/{unreleased.pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reports"))
+    expect(panel).to_be_visible()
+    link = panel.get_by_role("link", name=f"Release report for {unreleased.number}")
+    expect(link).to_have_count(1 if releases else 0)
+
+
+def test_a_staff_account_without_a_role_is_refused_the_reports_pages(page: Page, demo: Lab):
+    unreleased, release, read = report_addresses()
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    for path in (release, *read):
+        assert page.goto(path).status in (403, 404), path
+    assert page.request.get(read[1]).status in (403, 404)
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_reports_pages(page: Page, demo: Lab):
+    _unreleased, release, read = report_addresses()
+    for path in (release, *read):
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )
+
+
+def portal_report_addresses():
+    """The client portal's reports pages: the list, and the recheck's accession page and current
+    version's PDF (an accession and a version of the hospital's organization)."""
+    from accessions.models import Accession
+    from reports.models import ReportVersion
+
+    recheck = Accession.objects.get(client_reference="CAH-8904")
+    version = ReportVersion.objects.filter(accession=recheck).latest("number")
+    return (
+        "/portal/accessions/",
+        f"/portal/accessions/{recheck.pk}/",
+        f"/portal/reports/{version.pk}/pdf/",
+    )
+
+
+@pytest.mark.parametrize(
+    "role", ["admin", "supervisor", "technologist", "pathologist", "client_services", "billing"]
+)
+def test_the_portal_reports_pages_are_refused_to_every_staff_role(page: Page, sign_in_as, role):
+    listing, accession, pdf = portal_report_addresses()
+    sign_in_as(role)
+    assert page.goto(listing).status == 403, f"{role} {listing}"
+    assert page.goto(accession).status == 403, f"{role} {accession}"
+    assert page.request.get(pdf).status == 403, f"{role} {pdf}"
+
+
+def test_a_staff_account_without_a_role_is_refused_the_portal_reports_pages(page: Page, demo: Lab):
+    listing, accession, pdf = portal_report_addresses()
+    make_user("e2e_no_role", demo.password)
+    sign_in(page, "e2e_no_role", demo.password)
+    assert page.goto(listing).status == 403
+    assert page.goto(accession).status == 403
+    assert page.request.get(pdf).status == 403
+
+
+def test_a_portal_account_reads_its_own_reports_and_finds_another_organization_s_missing(
+    page: Page, sign_in_as
+):
+    listing, accession, pdf = portal_report_addresses()
+    sign_in_as("client")
+    assert page.goto(listing).status == 200
+    assert page.goto(accession).status == 200
+    response = page.request.get(pdf)
+    assert response.status == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith("attachment;")
+    assert response.body().startswith(b"%PDF-")
+    assert page.request.head(pdf).status == 405
+    page.context.clear_cookies()
+
+    # The farm's account has its own list; the hospital's accession and report are missing for it.
+    sign_in_as("client_farm")
+    assert page.goto(listing).status == 200
+    assert page.goto(accession).status == 404
+    assert page.request.get(pdf).status == 404
+
+
+def test_anonymous_visitors_are_sent_to_sign_in_from_the_portal_reports_pages(
+    page: Page, demo: Lab
+):
+    for path in portal_report_addresses():
+        page.goto(path)
+        expect(page).to_have_url(
+            re.compile(rf"/accounts/login/\?next={re.escape(path)}$"), timeout=10_000
+        )

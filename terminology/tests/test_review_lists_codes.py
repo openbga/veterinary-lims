@@ -927,6 +927,7 @@ def test_the_every_selectors_are_lazy_reads_that_take_no_lock():
 # C. The announcement wording -----------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_turnaround_announcement")
 def test_the_seed_announces_the_supervisor_with_the_exact_new_ending():
     from core.management.commands.seed_demo import ANNOUNCED_ACCOUNTS
 

@@ -4,9 +4,290 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-09)
+## December 2026 (2026-12-08 to 2026-12-12)
 
 ### High impact
+
+- **Added:** Order a panel of tests at once (2026-12-11, Catalog)
+
+  Laboratory supervisors keep panels under **Reference data**, **Panels**. A panel has a code that
+  never changes, a name, the tests it orders and the species it is offered for. Each change needs a
+  reason and keeps the earlier version. A panel is retired, never deleted.
+
+  On a specimen's page, choose **Order a panel** to order all of its tests at once. Each test is
+  judged as it is when ordered on its own. A test outside the catalog's rule for this animal and
+  specimen needs a reason. A panel is not ordered for another species, even with a reason: order its
+  tests one by one instead. A test already ordered on the specimen stops the whole panel, so nothing
+  is ordered twice. Each order shows the panel it came from, as the panel stood then. A test of a
+  panel is cancelled on its own with a reason; the panel's other orders stay.
+
+  The demonstration has three panels. The practice dog's chemistry profile and heartworm antigen are
+  ordered together as the canine wellness screen. An existing demonstration gets the example panels at
+  its next reset.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migrations `catalog.0007_panels`
+  and `catalog.0008_panel_rules` add panels and their revisions. `accessions.0031_order_panel` and
+  `accessions.0032_order_panel_rules` record on each order the panel revision it came from; existing
+  orders name none. Reversing the accessions migrations requires an empty accessions app, as before.
+  Reversing the catalog migrations requires no panel and no panel history, and, since it reverses the
+  accessions migrations first, an empty accessions app too.
+
+  </details>
+
+- **Added:** Reports in the client portal (2026-12-11, Reports)
+
+  Client portal accounts have a Reports page: the submissions the laboratory received from their
+  organization that the account may see (all of them with access to the whole organization, or those
+  sent from the sites its access lists), newest first, each with its number, the client's reference,
+  the animals, the date received and its status, and its current report version, which opens in one
+  tap. Each submission's page lists every released version, the current one first and the others
+  marked as replaced. Only released reports are shown and no result appears on these pages. Another
+  organization's submission, version or file answers as not found, and an account with no access in
+  force sees none. Each report opened in the portal is recorded as an access record.
+
+- **Added:** Trace derived specimens and order tests on them (2026-12-11, Accessions)
+
+  Open a specimen and choose **Add derived specimen** to record an aliquot, tissue cassette, block,
+  slide, culture isolate or nucleic acid extract. Record its type and the date it was made. Each
+  derived specimen gets a permanent identifier under its parent. A slide made from block
+  `26-000123-1.2`, for example, could be `26-000123-1.2.1`.
+
+  The specimen page links to its ancestors and children. The accession groups each family together.
+  Receipt conditions and any deviation stay on the received specimen. Staff can order tests on each
+  derived specimen using its own type and the animal's species. Corrections require a reason.
+
+  Labels, result entry, turnaround lists and identifiers from other systems include derived
+  specimens; a derived specimen's results are judged for the animal on the day its received
+  specimen was collected. The Orders panel and the Specimen sort of the worklists use numeric
+  specimen identifiers, and labels print in that order. Specimens created by the demonstration
+  seed and preparations made from them carry a demonstration label.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migration
+  `accessions.0030_derived_specimens` extends the specimen table. Existing specimens keep their
+  identifiers, decisions, orders and history. An existing demonstration gets the specimen labels
+  at its next reset. Reversal requires an empty accessions app and no
+  accession history. Report code can use
+  `accessions.specimen_selectors.specimens_with_lineage(accession)` for print order.
+
+  </details>
+
+- **Added:** Dashboards by role, starting with client services (2026-12-10, Dashboard)
+
+  The dashboard is now one page per role: Administrator, Laboratory supervisor, Pathologist,
+  Technologist, Client services and Billing. Each answers, in this order, what needs you now, what is
+  at risk and, for the roles that manage the laboratory, how it is doing. If you hold more than one
+  role, choose the dashboard under the title. Each choice has its own address, and the dashboard
+  opens on your last choice. Without a choice, it opens on the first role you hold, in the order
+  above.
+
+  The Client services dashboard shows, as needing you now: specimens not decided yet on accessions
+  that are not cancelled, with the part received before today and the oldest time of receipt;
+  accessions with status Received and no specimen recorded; and active organizations without an
+  active contact. As at risk: specimens accepted with a deviation where the client is not recorded as
+  consulted. Under Received today: the accessions received today that are not cancelled, with the STAT
+  part. Each count, and each part, opens its list with the same filters, and the list shows the same
+  number when you open it. A figure that cannot be counted says so while the rest of the page shows. A
+  group with nothing in it says "Nothing waiting" or "Nothing at risk". The page gives the time the
+  figures were counted, and counts them again each time it opens. Queue definitions explains each
+  figure. Until a role's own dashboard is built, its dashboard shows the announcements and Recently
+  added organizations. Turnaround by section stays on every staff role's dashboard.
+
+  A new Specimens list under Accessioning, read by every staff role, lists received specimens with
+  their accession, animal, specimen type, time of receipt, decision, time decided and reason for
+  rejecting. Filter by decision (May take tests means accepted, with or without a deviation), by
+  whether the accession is cancelled, by the dates received and decided (the laboratory's days),
+  whether the client was consulted and the reason for rejecting. Search by specimen identifier,
+  accession number or animal. The Accessions list can now show accessions with no specimen recorded,
+  and leave out or show only cancelled ones.
+
+  <details><summary>Technical notes</summary>
+
+  No migration. Each app declares its dashboard figures in its own `dashboard.py` with
+  `core.dashboards.Figure`. A figure gives its label, definition, roles or capability, group, the
+  list it opens as a `core.lists.ListQuery` with its filters, its parts and the field of its oldest
+  record. Each figure's count, parts and oldest date come from one aggregate query in its own
+  savepoint, counted for people who may open its list. The dashboard choice is saved as the
+  `dashboard.view` preference. The demonstration seed receives two more invented accessions the minute
+  it runs, so that every client services figure shows a count. An existing demonstration shows them
+  after its next reset.
+
+  </details>
+
+- **Added:** Enter results with species reference intervals (2026-12-10, Results)
+
+  Technologists, pathologists, laboratory supervisors and administrators enter results on an ordered
+  test, from Result entry (each section's list of open orders, STAT first and then the oldest
+  received) or from the Results panel on the accession's page. There is one line for each component
+  of the test as it was ordered: a number kept exactly as typed, with `<` or `>` before it when the
+  value lies below or above what the method measures; a value chosen from the component's list; or
+  text. A line not done keeps the reason instead of a value. The order's comment is written on its
+  own page, linked from the order's results and the entry page; a change needs a reason and keeps
+  the earlier text, and it never changes the results or their order.
+
+  A number is compared, when it is saved, with the reference interval for the animal's species, sex,
+  breed and age on the collection day, as the accession copied them. The result keeps which interval
+  it was, its limits and its unit, and shows low or high when the value lies outside it; a value
+  equal to a limit lies within. A value after `<` or `>` is flagged only when every value it allows
+  lies outside the interval. A result for which no interval matches says so, and an interval kept in
+  another unit is not compared. Entry refuses a number it would have to round, a decimal comma, an
+  exponent, a plus sign and other scripts' digits, and says what to change.
+
+  The entrant marks the order complete once every line has a value or the reason it was not done;
+  that first completion is the time Turnaround counts against the order's due date.
+  Changing a saved value, before or after completion, needs a reason; the earlier value is kept and
+  the order's results page shows the history of every value with who changed it, when and why. An
+  entry page left open while someone else saves the order's results, or while a unit or a list value
+  is corrected in the catalog, saves nothing, keeps what was typed and shows what changed; a comment
+  page left open while someone else changes the comment does the same, with their text shown above
+  yours. The order moves to in progress with its first result, and the accession with it. The
+  completion page shows the age each number was judged at. Every staff role reads results; portal
+  accounts see none. What is typed on the entry and completion pages is not kept when the session
+  ends; enter it again after signing in. What is typed on the comment page is offered back.
+
+  <details><summary>Technical notes</summary>
+
+  A new app, `results`, with migrations `results.0001_results` and
+  `results.0002_result_database_rules`: result lines, their revisions, the comment on an order, and
+  the reference interval each number was judged against (a foreign key to
+  `catalog.ReferenceInterval`, which can then no longer be deleted). Database triggers keep a
+  result's order, component and first entry, refuse any deletion, keep revisions append-only and
+  numbered without a gap, require each revision to record its result as written (the first entry's
+  included, however many commit together), check that a number equals the number its text writes,
+  that a copied unit symbol or choice label is the record's when written, and that the copy of the
+  reference interval (its revision, limits, unit and demonstration mark) is the interval's when
+  written, check that a line belongs to the order's test revision with its kind, unit and list, and
+  refuse saving at an isolation stricter than READ COMMITTED. For a person who may enter results on
+  an order that takes them, the entry page's form may post as many fields as its order's lines need,
+  up to a fixed cap
+  (`core.request_limits.FIELD_LIMITS`); every other form and caller keeps
+  `DATA_UPLOAD_MAX_NUMBER_FIELDS`. Reversing either migration is refused while any result,
+  revision, comment or their history exists. The app is added to `INSTALLED_APPS`, so the release
+  settings digest changes. The demonstration seed enters invented values, marked as demonstration
+  values, only on the example orders it placed in the same run, each example whole or not at all,
+  judged against the catalog seed's invented intervals, one of them with no interval that matches;
+  an existing demonstration shows them after its next reset.
+
+  </details>
+
+- **Added:** Independent review of results (2026-12-10, Results)
+
+  A complete order's results are reviewed by someone who did not enter them. Review results lists
+  the complete orders the reader may review, STAT first and then the longest waiting since they
+  were marked complete; Waiting for: Any reviewer shows every complete order. It is open to a person with a staff
+  role who holds the new capability Can review and release results, given to the person or to a role
+  group in the account administration; no role gives it, the administrator's included, and nobody
+  holds it until it is given. Waiting for your review, with its STAT part and the oldest time marked
+  complete, is on the dashboard of each holder, whatever the role, under Needs you now; Returned to
+  you, with the oldest return, is on the Technologist dashboard.
+
+  The review page shows the animal and specimen, every line with its value, flag, the reference
+  interval it was judged against and the age it was judged at, the comment, who entered or changed
+  the values, when the order was marked complete, earlier returns and the full history. The reviewer
+  accepts the results, which locks them: they change only through an amendment, and entry, the
+  comment and the completion are refused. Or the reviewer returns them to the entrant with a reason:
+  the order goes back in progress, its results page says who returned it, when and why, and Returned
+  results (linked from Result entry, with Returned to: You) lists it until an entrant changes what is
+  needed, with a reason, and marks it complete again; it then waits for review again. Each review
+  records who and when in the order's history.
+
+  While an order is reviewed, the collection date its results were judged on (the accession's, or the
+  specimen's own, also for an order on a specimen made from it) is not corrected, and its specimen is
+  not rejected or retyped; other details of the accession stay correctable. Someone who entered or
+  changed any value of an order never reviews it, also when they change a value while the review page
+  is open; the server refuses it, and writing the comment is not entering a value. A review page left
+  open while the values, the comment, the accession or the specimen change saves nothing, keeps the
+  decision and reason, and says what changed. If the session ends by a limit, what was typed is
+  offered back after signing in and is checked against the page as it stood. The demonstration's
+  supervisor and pathologist hold the capability: the chemistry profile is reviewed, the heartworm
+  antigen waits for review, and the blood count is returned to the technologist.
+
+  <details><summary>Technical notes</summary>
+
+  Migrations `results.0003_review_and_completion` (tables `results_review` and
+  `results_ordercompletion`; the completions of orders already complete are taken from their
+  completion events) and `results.0004_review_database_rules`, and `accounts.0005_review_results_capability`
+  (the permission `accounts.review_results`, the first entry of `accounts.roles.CAPABILITIES`; a
+  model-state change only). Database triggers keep reviews and completions append-only and numbered
+  without a gap, refuse a review of an order that is not complete, at another revision than the
+  order's, or by the author of any revision of its results, require at commit that an order is
+  reviewed exactly when its latest review accepts it, refuse an order becoming reviewed any other
+  way, and keep a reviewed order, its results, their revisions and its comment unchanged, reading
+  the order under a row lock so a write and a review wait for each other whatever path writes; each
+  refuses an isolation stricter than READ COMMITTED. Reversing either results migration is refused
+  while a review, a completion or their history exists. The dashboard figures are declared in `results/dashboard.py` through
+  the lists' `core.lists.ListQuery` (`REVIEW_QUEUE`, `RETURNED`); Waiting for your review counts
+  through `measure` so that its oldest time is the queue's longest waiting.
+
+  </details>
+
+- **Added:** Release preliminary and final reports (2026-12-10, Accessions)
+
+  A holder of Can review and release results releases an accession's report from the Reports panel
+  on the accession's page, in numbered versions: the accession number, R and the version's number
+  (`26-000123-R1`, `26-000123-R2`), never given twice. A version is preliminary while a test ordered
+  is not reviewed yet or a specimen is not decided, and lists those tests as pending without their
+  values; it is final once every test is reviewed or cancelled and every specimen accepted or
+  rejected, and names the preliminary versions it replaces. The release page shows exactly what the
+  version will hold; a release is refused, with nothing saved, when a test is reviewed or returned, a
+  detail changes or another version is released while the page is open, when nothing changed since
+  the last version, when there is nothing to report yet (no reviewed test, cancelled order or
+  rejected specimen), and for a cancelled accession; a PDF that cannot be made refuses the release
+  with a message. A version after the first needs new laboratory work since the last one (a test
+  reviewed, an order it reports as pending cancelled, or a specimen decided that lets the report be
+  final); a changed detail alone waits for amended reports (a later item).
+
+  A released version is a frozen copy of what it reports and a PDF made from that copy, each with
+  its SHA-256 checksum, and it never changes. The PDF prints the laboratory's name and address; the
+  report number, the kind and the page number on every page; the submitter and the owner; the
+  animals with species, breed, sex and age at collection; the collection premises with its premises
+  identification number and location identifier; the specimens with their collection and receipt
+  dates, a derived specimen (an aliquot, block or slide) under the specimen it was made from, its
+  results with the deviation statement of the specimen as received; rejected specimens with their
+  reasons and deviation statements; each test with its values, units, reference intervals, flags and
+  comment, the panel it was ordered from and who reviewed it; who released the version; and a clear
+  end of report. Every staff role reads each version on its own page and downloads its PDF,
+  and each download is recorded.
+
+  The accession's status follows its released versions: Preliminary once a version is released,
+  Final once the final version is, and Preliminary again from a test ordered after the final version
+  until a version reports it; the Accessions list shows and filters both. An accession with a released
+  version is no longer cancelled. The Accessions list gains the filter Report: Reviewed, not yet
+  released, for accessions with a reviewed test that no released version reports, and the
+  dashboards of holders of Can review and release results count them as Reviewed, not yet released,
+  with the oldest review. Deviations without client consultation now counts only accessions with no
+  final report; the Specimens list gains the filter Final report. The demonstration has a recheck
+  accession with a preliminary and a final version, and its first accession waits to be released.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `accessions.0050_report_statuses` adds the statuses Preliminary and Final (reversing it is
+  refused while accession records exist). New app `reports` with migrations `reports.0001_reports`
+  (tables) and `reports.0002_report_rules`
+  (database rules: versions and the orders they report are kept as written; numbers
+  without a gap; checksums, kinds and the versions replaced agree with the accession when written).
+  Reversing either refuses while a version, its rows or its history exist. The PDF is drawn with
+  ReportLab, already a dependency; no package is added.
+
+  </details>
+
+- **Added:** Find overdue orders by section (2026-12-09, Turnaround)
+
+  Follow dashboard counts to orders due today or overdue. Compare completions by test and month
+  of receipt using the laboratory's working week, holidays and business-day targets.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations to install the turnaround calendar, test targets and first-completion records.
+  Once any turnaround records or audit history exist, the migration refuses reversal to preserve them.
+  Existing finished orders without a recorded completion time appear as unknown in monthly counts.
+  The target service accepts the same code spellings as the test catalog and returns a field error
+  for invalid or unknown codes. A holiday correction returns a validation error if the holiday is missing.
+
+  </details>
 
 - **Added:** Specimen labels and scanning (2026-12-09, Accessions)
 
@@ -421,6 +702,99 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Administrator dashboard (2026-12-11, Dashboard)
+
+  The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on
+  are running. As needing you now: scheduled jobs whose last run failed, with the oldest last success
+  among them; email notices that failed, with those waiting to be retried beside them; and
+  announcements showing now. The first two open the Scheduled jobs page, which shows the same counts,
+  and the third opens Announcements filtered to Showing. As at risk: the scheduler's state in words
+  with its time: running, not started since a given time, or never run. An administrator chooses
+  the other roles' dashboards as anyone with several roles does. The Administrator dashboard no
+  longer shows Recently added organizations.
+
+  <details><summary>Technical notes</summary>
+
+  The demonstration seed adds one failed email notice, marked with the error `DemonstrationFailure`.
+  An existing demonstration shows it after its next reset.
+
+  </details>
+
+- **Added:** Bench dashboard for technologists (2026-12-11, Dashboard)
+
+  The Technologist dashboard shows what to pick up next and where work is piling up. A Pathologist
+  sees the same until the Pathologist dashboard is built. Each section with open orders has a row:
+  its open orders as its worklist counts them, the oldest order's days since receipt, and the STAT,
+  overdue and due-today parts. The count opens the section's worklist, STAT opens it filtered to
+  STAT, and Overdue and Due today open Turnaround for that section. Rows with STAT orders come first,
+  then the oldest. A retired section keeps its row, marked retired, until its open orders are done.
+  A note says when a deadline is counted with a demonstration target or holiday. Sections with
+  nothing open fold into one line that opens Worklists. Specimens not
+  decided yet follows. On this dashboard the section rows take the place of the Turnaround by section
+  panel and of Recently added organizations.
+
+- **Changed:** Counts, urgency and progress on result entry worklists (2026-12-11, Result entry)
+
+  Each section's result entry list now shows how many open orders are Overdue, Due today and Ready
+  to complete above the table; selecting a count shows just those orders. Overdue and due-today
+  rows have a coloured edge, with Overdue or Due today in words beside their due date, and Lines
+  entered shows a bar beside "N of M". A new Lines entered filter narrows the list
+  to orders not started, partly entered or ready to complete.
+
+- **Changed:** Dashboard figures as headline tiles (2026-12-11, Dashboard)
+
+  Each dashboard figure is now a tile, with its count in large type and its status in words; a
+  figure with work in it has a coloured edge on the left, and one at zero has none. The tiles sit
+  side by side on wide screens and one under another on a phone. On the Technologist dashboard the
+  sections with open orders form a table above the tiles: each row's count has a bar that compares it
+  with the busiest section, and its STAT, Overdue and Due today parts sit at the end of the row. The
+  groups now run the full width of the page, one under another. The figures, their counts and the
+  lists they open are unchanged.
+
+- **Added:** Laboratory supervisor dashboard (2026-12-11, Dashboard)
+
+  The Laboratory supervisor dashboard shows where work is piling up in the sections you lead, what is
+  stuck at receipt and how receipt is going. Each section you lead has a row as on the Technologist
+  dashboard, with one more part: orders placed outside the catalog's rule, opening the worklist
+  filtered to them. If you lead no section, every section is shown and the page says so. At risk:
+  specimens not decided since before today, and deviations without client consultation.
+
+  Receipt outcomes compare this month to date with last month, each a calendar month in the
+  laboratory's time zone. They show specimens decided, and those rejected and accepted with a
+  deviation, as counts and as shares of those decided to one decimal place, with the five most used
+  rejection reasons. Below them, a table of the last twelve whole months has its rejected share
+  drawn as a line. A specimen counts in the month of its current decision, and specimens of cancelled
+  accessions count. Every count opens the Specimens list filtered to those dates, that decision and,
+  for a reason, that reason.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `accessions.0051_specimen_decided_at_index` adds an index on specimens' decision times;
+  it changes no rows. The demonstration seed receives one more invented accession in the previous
+  month and decides its specimens then. An existing demonstration shows it after its next reset.
+
+  </details>
+
+- **Added:** The client portal home shows new reports and work at the laboratory (2026-12-11, Home)
+
+  Above the organization's details, the client portal home now answers what is new from the laboratory
+  and what is still there. New reports counts the submissions whose current report was released in
+  the last 30 days and not opened by the account; At the laboratory counts those neither cancelled
+  nor final, with the part that is preliminary and the date the oldest was received. Each
+  count is one row and one tap to the Reports list, which gains a Show filter for it. Both count only
+  what the account may see (its organization's work, or the work sent from its sites); an account
+  with no access in force reads that the laboratory has not given it access to any work. No animal
+  name, owner name or result is shown on the home page.
+
+- **Changed:** Due dates and row actions on result entry worklists (2026-12-10, Result entry)
+
+  Each section's result entry list now shows the due date the Turnaround page calculates, with
+  Overdue or Due today beside it, and filters by Deadline (Overdue, Due today, No target) or sorts by
+  Due date. A row whose lines all have a result reads Ready to complete. People who enter results
+  start from the row itself: Enter results opens the order's entry form, and Mark complete opens the
+  completion page of an order that is ready, without first opening the order's results. The Received
+  column is hidden by default on narrower screens; show it again from Columns.
+
 - **Added:** External identifiers on accessions, animals and specimens (2026-12-09, Accessions)
 
   The External identifiers panel on accessions, animals and specimens lists the numbers other systems give them: a practice's
@@ -481,3 +855,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Fixed:** Review recovered specimen changes (2026-12-09, Accessions)
 
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
+
+### Low impact
+
+- **Fixed:** Find released reports in the public demo (2026-12-12)
+
+  The project site shows where to compare preliminary and final reports in the demo client portal.
+
+- **Fixed:** Section rows' parts on one line (2026-12-11, Dashboard)
+
+  On a wide screen, a section row's parts now sit on one line at the end of the row, including the
+  Laboratory supervisor dashboard's four: STAT, Ordered outside the rule, Overdue and Due today. Due
+  today no longer wraps onto a line of its own. On a phone the parts still wrap beneath the section's
+  name.
+
+- **Fixed:** The last possible date in a list's date filter (2026-12-11, Accessions)
+
+  A "Received to" of 31 December 9999 on the Accessions list no longer fails with an error. It keeps
+  every accession received up to then, as any other date does. The Specimens list's date filters
+  work the same way.

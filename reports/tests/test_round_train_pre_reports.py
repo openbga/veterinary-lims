@@ -1,0 +1,70 @@
+"""T2 evidence from the real PostgreSQL schema before the reports tables exist."""
+
+from functools import partial
+
+import pytest
+from django.apps import apps
+from django.db import ProgrammingError, connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test.utils import CaptureQueriesContext
+
+from accessions import orders
+from accessions.models import Accession, Status
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.tests.order_fixtures import place
+from core.models import AuditEvent
+from reports.selectors import reported_status
+from results.tests.conftest import enter
+
+
+@pytest.fixture
+def predecessor_schema():
+    """The 5b08fdb app leaves, with the current Python app registry still installed."""
+    for target in (
+        ("reports", None),
+        ("results", "0002_result_database_rules"),
+        ("accounts", "0004_single_sign_on"),
+        ("accessions", "0032_order_panel_rules"),
+    ):
+        MigrationExecutor(connection).migrate([target])
+
+
+@pytest.mark.django_db(transaction=True)
+def test_order_and_results_services_work_in_the_predecessor_schema(
+    predecessor_schema, specimen, panel, tech, monkeypatch
+):
+    assert apps.is_installed("reports")
+    assert reported_status in orders.REPORTED_STATUS.values()
+    names = set(connection.introspection.table_names())
+    assert {"accessions_orderedtest", "results_result"} <= names
+    assert {"reports_reportversion", "reports_reportedorder"}.isdisjoint(names)
+    assert Accession.objects.get(pk=specimen.accession_id).status == Status.RECEIVED
+
+    with monkeypatch.context() as forced:
+        # Exercise the existing report-reader branch on ordinary ordering, as an unconditional
+        # reader would. Everything else follows the actual order service and uses PostgreSQL.
+        forced.setattr(orders, "follow_orders", partial(orders.follow_orders, released=True))
+        with (
+            CaptureQueriesContext(connection) as attempted,
+            pytest.raises(ProgrammingError, match="reports_reportversion") as failure,
+        ):
+            place(tech, specimen, panel)
+    assert failure.value.__cause__.sqlstate == "42P01"  # undefined_table
+    assert any('FROM "reports_reportversion"' in query["sql"] for query in attempted)
+    assert not OrderedTest.objects.exists()
+    assert not AuditEvent.objects.filter(action="orderedtest.ordered").exists()
+
+    with CaptureQueriesContext(connection) as normal:
+        (order,) = place(tech, specimen, panel)
+        assert Accession.objects.get(pk=specimen.accession_id).status == Status.RECEIVED
+        enter(tech, order, {"ALB": "31.5"})
+    assert not any('"reports_reportversion"' in query["sql"] for query in normal)
+    order.refresh_from_db()
+    assert order.status == OrderStatus.IN_PROGRESS
+    assert Accession.objects.get(pk=specimen.accession_id).status == Status.IN_PROGRESS
+    assert AuditEvent.objects.get(action="orderedtest.ordered").object_id == str(order.pk)
+    change = AuditEvent.objects.get(action="accession.status_followed")
+    assert (change.before["status"], change.after["status"]) == (
+        Status.RECEIVED,
+        Status.IN_PROGRESS,
+    )

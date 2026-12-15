@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Release an accession's next report version: what it would be (preliminary or final, its number,
+the versions it replaces) and the copy it would hold, drawn from the same reading as the form's
+claim; why it cannot be released now, when something refuses it. Context (reports.views.release,
+drawn from one reading): form (reports.forms.ReleaseForm, carrying the signed claim of the copy
+shown), accession, refusals, kind, kind_title, is_final, code, replaced, replaces_text, report
+(reports.display.shown), crumbs, cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
+  {% if kind %}<li>{% if is_final %}{% status label="Final" tone="success" plain=True %}{% else %}{% status label="Preliminary" tone="hold" plain=True %}{% endif %}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% if refusals %}
+{% notice tone="warning" label="Not released" heading="This report cannot be released now" %}
+<ul class="mb-0">{% for message in refusals %}<li>{{ message }}</li>{% endfor %}</ul>
+{% endnotice %}
+<p><a class="btn btn-outline-secondary" href="{{ cancel_url }}">Back to the accession <span class="vr-id">{{ accession.number }}</span></a></p>
+{% else %}
+{% form_page form=form cancel_url=cancel_url submit_label="Release report" no_required_note=True %}
+  <fieldset class="vr-form-section">
+    <legend>Release {{ kind_title|lower }} <span class="vr-id">{{ code }}</span></legend>
+    <p>{% if is_final %}Every test is reviewed or cancelled and every specimen accepted or rejected: this is the final report.{% else %}Some tests are not reviewed yet, or a specimen is not decided yet: this is a preliminary report, which lists them as pending.{% endif %} {{ replaces_text }}</p>
+    <p class="vr-muted mb-0">The version keeps exactly what is shown below and the PDF made from it, with its checksum. It never changes. Released by you, now.</p>
+  </fieldset>
+  {{ form.shown }}
+{% endform_page %}
+{% endif %}
+<h2 class="h5 mt-4" id="release-preview-heading">What the report holds</h2>
+{% include "reports/_content.html" with id_prefix="release" %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

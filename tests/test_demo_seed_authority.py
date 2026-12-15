@@ -178,9 +178,11 @@ def test_announced_authority_is_derived_from_the_seed():
         "portal": None,
     }
     assert seed_demo.seeded_authority("demo_supervisor")["roles"] == {"supervisor"}
-    # The frame defines no capability, so nobody is announced with one.
+    # The independent review item: the supervisor and the pathologist review results, nobody else
+    # is announced with a capability.
     for name, _ in seed_demo.ANNOUNCED_ACCOUNTS:
-        assert seed_demo.seeded_authority(name)["capabilities"] == set()
+        expected = {"review_results"} if name in ("demo_supervisor", "demo_pathologist") else set()
+        assert seed_demo.seeded_authority(name)["capabilities"] == expected
 
 
 def test_announced_reach_is_derived_from_the_seed(demo_env):
@@ -191,6 +193,9 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": True,
+        "enters results": True,
+        "reviews results": True,
     }
     assert seed_demo.seeded_reach("demo_client_services") == {
         "manages client organizations": True,
@@ -198,6 +203,9 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": True,
         "records specimens": True,
+        "keeps turnaround settings": False,
+        "enters results": False,
+        "reviews results": False,
     }
     assert seed_demo.seeded_reach("demo_technologist") == {
         "manages client organizations": False,
@@ -205,14 +213,20 @@ def test_announced_reach_is_derived_from_the_seed(demo_env):
         "records animals": True,
         "receives accessions": False,
         "records specimens": True,
+        "keeps turnaround settings": False,
+        "enters results": True,
+        "reviews results": False,
     }
-    for name in ("demo_pathologist", "demo_billing"):
+    for name, enters in (("demo_pathologist", True), ("demo_billing", False)):
         assert seed_demo.seeded_reach(name) == {
             "manages client organizations": False,
             "keeps species and breeds": False,
             "records animals": False,
             "receives accessions": False,
             "records specimens": False,
+            "keeps turnaround settings": False,
+            "enters results": enters,
+            "reviews results": enters,  # the pathologist holds the capability; billing does not
         }
     assert seed_demo.seeded_reach("demo_client_farm") == {
         "organizations": {"EXDAIRY"},

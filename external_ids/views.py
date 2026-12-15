@@ -190,7 +190,7 @@ def _record_crumbs(kind, record):
         crumbs.append(
             (record.accession.number, record_url(RecordKind.ACCESSION, record.accession_id))
         )
-    crumbs.append((record_label(kind, record), record_url(kind, record.pk)))
+    crumbs.append((record_label(kind, record, shown=True), record_url(kind, record.pk)))
     return crumbs
 
 
@@ -257,7 +257,7 @@ IDENTIFIER_TITLES = {
 }
 
 
-def _identifier_history(identifier):
+def _identifier_history(identifier, kind, record):
     events = AuditEvent.objects.filter(
         object_type="external_ids.externalidentifier", object_id=str(identifier.pk)
     ).select_related("actor")
@@ -269,7 +269,9 @@ def _identifier_history(identifier):
             changes.append(("Identifier", before.get("value") or "—", after.get("value") or "—"))
         detail = None
         if event.action == "external_identifier.added":
-            detail = f"{after.get('value')} on {after.get('record_label')}."
+            # The record as the page shows it (a demonstration specimen with its label); the
+            # stored payload names it plainly. An identifier never moves to another record.
+            detail = f"{after.get('value')} on {record_label(kind, record, shown=True)}."
         entries.append(
             {
                 "title": IDENTIFIER_TITLES.get(event.action, event.action),
@@ -326,7 +328,7 @@ def identifier_add(request, kind, pk):
     require_identifier_changer(request.user, kind)
     record = _record(kind, pk)
     back = record_url(kind, record.pk)
-    label = record_label(kind, record)
+    label = record_label(kind, record, shown=True)
     if not _is_open(kind, record) and request.method != "POST":
         messages.error(request, _closed_message(kind))
         return redirect(back)
@@ -381,18 +383,18 @@ def identifier_detail(request, pk):
         current = not identifier.is_ended
         context = {
             # Never the value in a title (ExternalIdentifier.__str__): it is in the facts.
-            "page_title": f"{identifier.system.scheme} on {record_label(kind, record)}",
+            "page_title": f"{identifier.system.scheme} on {record_label(kind, record, shown=True)}",
             "identifier": identifier,
             "system": identifier.system,
             "record": record,
-            "record_label": record_label(kind, record),
+            "record_label": record_label(kind, record, shown=True),
             "record_url": record_url(kind, record.pk),
             "crumbs": [*_record_crumbs(kind, record), (identifier.system.scheme, None)],
             "can_correct": may_change and current and open_,
             "can_end": may_change and current,
             "closed_notice": None if open_ else _closed_message(kind),
             "ended_notice": ENDED_NOTICE,
-            "history": _identifier_history(identifier),
+            "history": _identifier_history(identifier, kind, record),
             **roles,
         }
     return render(request, "external_ids/identifier_detail.html", context)
@@ -419,7 +421,7 @@ def _change_page(request, identifier, kind, record, form, *, title, submit, keep
             "submit_label": submit,
             "form": form,
             "identifier": identifier,
-            "record_label": record_label(kind, record),
+            "record_label": record_label(kind, record, shown=True),
             "keep": keep,
             "keep_id": identifier.pk,
             "crumbs": [

@@ -12,6 +12,15 @@ from . import test_interval_database_rules as db_rules
 from . import test_review_interval_transactions as races
 from . import test_review_upgrade as previous_upgrade
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 demo_env = previous_upgrade.demo_env
 setting = db_rules.setting
 pytestmark = pytest.mark.django_db(transaction=True)

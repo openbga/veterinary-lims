@@ -19,14 +19,17 @@ what exists.
 | --- | --- |
 | `config` | Runtime settings, URL configuration, logging and the digests the security settings compare |
 | `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, single sign-on through the laboratory's OpenID Connect provider for linked staff accounts, the account administration console and the initial setup command |
-| `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
+| `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the dashboards by role and the registry of figures each app declares in its `dashboard.py` (`core.dashboards`, counted through the list's own `core.lists.ListQuery`), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
-| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
+| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
+| `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
+| `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -507,6 +510,17 @@ the lock modes, is what keeps ordinary changes from deadlocking; a deadlock or s
 failure PostgreSQL still raises (raw SQL, a migration) is answered on the page with the stale-form
 message, keeping what was typed, never as a server error.
 
+A `Panel` (`catalog.panel_models`, `catalog.panels`) is a named set of tests with a code that never
+changes and the species it is offered for (none: every species), kept by the catalog keepers.
+Every change to its name, tests or species freezes a `PanelRevision` (schema
+`vl.panel-revision/1`: the panel, its tests and its species by id and code with their names as
+read under lock) that becomes `Panel.current_revision`; retiring or reactivating it alone writes
+none. A panel change takes the account, the panel `FOR UPDATE`, the tests it names `FOR SHARE` in
+ascending id, then the species `FOR SHARE` (step 5); ordering a panel takes the panel `FOR SHARE`
+before its tests. No service takes a panel after a test. The database
+(`catalog/migrations/0008_panel_rules.py`) refuses a change of a panel's id or code, its deletion,
+any change to a revision, and a current revision that is not its own newest one.
+
 Ordering asks `catalog.selectors.orderable_tests(species=, specimen_type=)` (active tests offered
 for the species, or for every species when they name none, that accept the specimen type and
 report an active component) and `test_applies` for one test. A species or specimen type is matched
@@ -780,15 +794,14 @@ microsecond.
 
 ### Specimens
 
-A specimen (`accessions.specimen_models.Specimen`) is one specimen of one of its accession's
+A received specimen (`accessions.specimen_models.Specimen`) is one specimen of one of its accession's
 animals: its type (`catalog.SpecimenType`, chosen from `catalog.selectors.offered_specimen_types`;
 a retired type a specimen holds stays), the number of containers, its own collection date only
 where it differs from the accession's, the coolant as found and the container problems on arrival,
 and the receipt decision: pending, accepted, accepted with a deviation (the text, whether the
 client was consulted and asked for testing to go ahead, and the statement the report prints) or
 rejected with a `RejectionReason` and a note. Its identifier is the accession number, a hyphen and
-its place (`accessions.numbering.format_specimen_code`); a derived specimen will extend it with a
-point. The records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3, as reproduced in the FDA and
+its place (`accessions.numbering.format_specimen_code`). The records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3, as reproduced in the FDA and
 Vet-LIRN white paper (2022-08-15); they record what the laboratory did.
 
 `accessions.specimens` holds the acting account, refuses an isolation stricter than READ
@@ -819,6 +832,32 @@ lock), a rejection reason's code change, and deleting either; they refuse at a s
 too. Model constraints keep each decision complete. Reversing migration 0003 or 0004 is refused,
 after it holds both tables, while any specimen, rejection reason or audit event of one exists.
 
+### Derived specimens
+
+A derived specimen is a `Specimen` with a parent in the same table. This keeps one specimen
+identity for lineage, catalog matching and ordered tests. Its subject and accession match the
+parent. Its own catalog type describes the material used for testing. Its kind is one of aliquot,
+tissue cassette, tissue block, slide, culture isolate or nucleic acid extract. It has a date made.
+The received ancestor owns the receipt facts, decision and any deviation statement. Acceptance
+with or without a deviation permits derivation. A specimen with descendants keeps its animal
+and remains testable. Dates made run from the day of receipt through today in the laboratory's
+time zone. A correction must preserve the order of receipt and preparation throughout the family.
+Cancelling the accession freezes the whole family.
+
+`accessions.derived` locks the actor, accession, parent and, for a correction, the child before
+checking the catalog type. Under the accession lock the next child takes the next number under
+that parent. Identifiers can nest within the specimen identifier's 40-character limit. Database
+rules keep the parent, animal relationship, identifier and sibling place consistent. Derived
+specimens take orders through the existing specimen foreign key. The catalog matches the derived
+specimen's type and its accession subject's species. Each specimen has its own orders.
+
+Report callers authorize the reader, then call
+`accessions.specimen_selectors.specimens_with_lineage(accession)` with an accession or its ID.
+It returns one entry per specimen in numeric, depth-first order, with each parent before its
+children. Each entry has the `specimen`, a tuple of `ancestors` from the received specimen to
+the immediate parent, and a tuple of direct `children`. One query reads the family and its
+display fields regardless of depth.
+
 ### Ordered tests
 
 An order (`accessions.order_models.OrderedTest`) is one catalog test on one specimen. It keeps the
@@ -843,6 +882,18 @@ the tests drawn. The kept-typing store holds one revision number, so the copy ke
 digest of the claim as its `kept_revision`. A different digest on recovery flags a stale copy.
 Two different claims can share a digest, in which case recovery misses the change. The service
 still checks the specimen and selected test revisions from the submitted signed claim under lock.
+
+`accessions.orders.order_panel` orders every test of a panel on one specimen in one transaction, or
+none. After the specimen it takes the panel `FOR SHARE` and reads its tests from the panel's current
+revision, which must be the one the form showed; the panel must be active and offered for the
+animal's species. Each test is then judged by the same rule as `order_tests`: a retired test, one
+that reports nothing or one of a retired section refuses the panel, a test outside the catalog's
+rule for this species and specimen type needs the reason, and a test already open on the specimen
+refuses the panel (the person cancels it or orders the other tests singly). Each order keeps the
+panel revision it came from (`OrderedTest.panel_revision`, fixed once saved and required to list
+the order's test: `accessions/migrations/0032_order_panel_rules.py`) and is cancelled on its own.
+Reversing 0031 or 0032 is refused while any accessions record or its history exists, as for the
+app's other migrations, so a way down never leaves the accessions app part-applied.
 
 The accession's status follows its orders from one function, `follow_orders`, called in every
 order change's transaction under the accession's lock: received while no order has results, in
@@ -961,6 +1012,195 @@ anything else. It sends `Permissions-Policy: camera=(self)` (every other page ke
 and loads only `static/js/scan.js`, which uses the browser's own `BarcodeDetector` and says so where
 the browser has none; the content security policy is unchanged.
 
+### Results
+
+A result (`results.models.Result`) is one line of an order: one per component of the order's
+frozen test revision (`catalog.revisions.revision_components`), never the test as it is today. It
+holds the value as typed, the qualifier (`<` or `>`), the number read from it exactly as a Decimal
+(`results.values.read_number`, the one reading of typed numbers: ASCII digits, no rounding, no
+decimal comma, exponent or plus sign, at most the component's decimal places), the choice and its
+label as chosen, or the text; or the reason the line was not done. A number keeps what it was
+judged against: the collection day and age in days, the reference interval found by
+`results.intervals` (the one call to `catalog.selectors.interval_for`, with the subject as the
+accession copied it on the specimen's collection day), its revision, limits, unit and
+demonstration mark, the judgement (compared, no interval, or another unit: not compared) and the
+flag. A qualified value is flagged only by what it says for certain. Every save of a line writes a
+`ResultRevision` with the next number, holding every value field as it then was, who and when,
+and from the second on the reason; the comment on an order (`OrderComment`) is audited with its
+text before and after.
+
+`results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
+then locks after `accessions.orders` and into the catalog's order, never going back up either: the
+order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results
+FOR UPDATE, then the components of the lines saved FOR SHARE (catalog step 3, so an interval added
+or ended for one waits), reference intervals read without locks, then units and choice values FOR
+SHARE (step 5). Every save of results and the completion take a new order revision, which the
+entry form carries; the form also claims the revision of each unit and choice value it showed,
+compared under those locks for every line given (changed or not), first and whatever else is
+wrong (the order closed, a line of another test, a form the page itself refuses, compared by
+`compare_claims` under the same locks), with every refusal reported together. A page drawn again
+after a refusal says what changed (the order closed or saved, a unit or value corrected or
+retired, the comment changed) from its own final reading only (`services.from_reading`). The
+comment has its own page and service (`save_comment`): it carries the comment's own revision,
+locks the order as above and then the comment, stores the text with LF line endings and compares
+after the same normalization; it changes neither the order's revision nor its status, and results
+entry never writes it. The entry page's role check, data and claim
+come from one reading; its form may post as many fields as the order's lines need
+(`core.request_limits.FIELD_LIMITS`, read in process_view after authentication and before CSRF
+parses the body, only for an entrant on an order that takes results, and up to a fixed cap). The
+first save of results moves the
+order to in progress and calls
+`accessions.orders.follow_orders`; `complete_order` moves it to complete once every line has a
+result, and the turnaround trigger records that first completion's instant in the same
+transaction; each completion is also recorded (`OrderCompletion`: who and when), so the review
+queue knows since when an order has waited. A reviewed order is refused.
+
+`results.selectors` gives the next items an order's lines in print order with their results
+(`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
+who entered or changed any value (`value_authors`). Triggers in
+`results/migrations/0002_result_database_rules.py` keep a result's order, component, kind and first
+entry, refuse deletion, keep revisions append-only and numbered without a gap, require each
+revision to record its result as it is when written (so the first revision is the first entry's
+even when later changes commit with it) and a result to change again only once that revision is
+kept, check at commit (deferred) that a result's latest revision is kept, check that a number
+equals the number its text writes and that a copied unit symbol or choice label is the record's
+when written (read FOR SHARE), check that a line belongs to the order's test revision with its
+kind, unit and list, and refuse a stricter isolation. The tables name, from migration 0001, the
+reference interval a number was judged against (`interval`, PROTECT, with a CHECK that it and its
+copy go together), and 0002 holds the copy true when written: revision, limits as written,
+demonstration mark, the unit's symbol, the interval's component the line's, "judged" only in the
+interval's unit. The units (the number's and the interval's, ascending id) and then the choice
+value are read FOR SHARE whatever path writes; the interval row is read, not locked (what the copy
+holds never changes; its revision changes under the component's lock, which the service holds FOR
+SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
+history exists.
+
+#### Independent review
+
+`results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to
+the entrant with a reason, which puts it back in progress; each takes the order's next revision,
+writes a `Review` (decision, reason, the order's revision decided on, who and when) and an audit
+event on the order (`orderedtest.reviewed`, `orderedtest.returned`), and makes the accession's
+status follow its orders. The reviewer has a staff role and the capability Can review and release
+results (`results.permissions.require_reviewer`; `accounts.roles.CAPABILITIES`, permission
+`accounts.review_results`), decided on the acting account as the change holds it, and is never an
+author of any revision of the order's results (`value_authors`), read under the order's lock. The
+service takes the results lock order (account, accession FOR UPDATE, specimen FOR SHARE, order FOR
+UPDATE, then the comment FOR SHARE); the results are read, not locked, because every writer of
+one holds the order. The review page carries the order's revision and a claim of the accession's,
+the specimen's, its received specimen's (whose collection day it shows; a derived specimen has
+none of its own) and the comment's revisions it showed, compared under those locks; a page drawn
+again after a refusal says what changed from its own reading only (`review_views.from_reading`).
+Its form keeps the revision and the claim with what is typed when a session ends by a limit
+(`kept_revision`, `kept_claim`). While an order is reviewed, a correction of the accession or of a
+specimen is refused exactly when it would change an input of the order's judgement (the collection
+day its specimen takes, the animal's copied species, sex and breed, and its age on that day), worked
+out by result entry's own `results.intervals.order_judgement_inputs` (registered with
+`accessions.orders.register_judgement_inputs`) before and after the change under the accession's
+lock, which a review holds too.
+
+`results.review_selectors` gives the review queue (`review_queue`, complete orders with the time
+of their latest completion and whether the reader entered a value), the returned orders
+(`returned_orders`), the dashboard figures from one aggregate query each (`review_figures`,
+`returned_figures`) with the addresses of the lists that show exactly their rows, and the review
+state a report reads (`review_state`, `accession_review_states`, `reviewed_by`). Triggers in
+`results/migrations/0004_review_database_rules.py` keep reviews and completions append-only and
+numbered without a gap, refuse a review of an order that is not complete, at another revision, or
+by an author of a value (holding the order FOR NO KEY UPDATE first, so a value saved meanwhile is
+seen), check at commit (deferred) that an order is reviewed exactly when its latest review accepts
+it and that the review moved it to a later revision, refuse an order becoming reviewed except
+through such a review, and lock a reviewed order: neither its row nor its results, their revisions
+or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
+while a review, a completion or their history exists.
+
+## Reports
+
+A report version (`reports.models.ReportVersion`) is one release of an accession's report by a
+holder of Can review and release results, numbered `<accession number>-R<n>` from 1 without a gap.
+It keeps the frozen copy of what it reports as canonical JSON (`content`, built by
+`reports.content.read_accession`: the laboratory's name and address, the accession, submitter and
+owner, the collection premises as `accessions.selectors.collection_premises` gives them, the
+animals as the accession copied them, the specimens as
+`accessions.specimen_selectors.specimens_with_lineage` lists them with their decisions (a derived
+specimen under its parent, with what it is, what it was made from, the day it was made and its
+received specimen's deviation statement), and each order reviewed (its lines, comment and
+reviewer), pending or cancelled, with the panel it was ordered from as the order shows it; values
+of an order not reviewed are never copied), the release's details (`release`: number, kind, time, releaser's name and the versions it
+replaces with their kinds), the PDF drawn from both (`reports.pdf`, nothing fetched from outside;
+the report number and page number on every page and an end of report) and the SHA-256 of the copy
+and of the PDF. `ReportedOrder` records how the version reports each of the accession's orders
+(reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
+(`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
+counts against. Each download of a version's PDF is served by
+`attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
+record), never for a HEAD or a refusal.
+
+`reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
+and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
+review is; counted over the Accessions list's rows (`accessions.views.ACCESSION_LIST`) at
+`?report=unreleased`, its oldest the earliest unreported accepting review
+(`oldest_unreleased_review`). It narrows the accessions app's Deviations without client
+consultation to accessions with no final version by a registered refinement, not the frame: the
+reports app registers the Specimens list's filter Final report
+(`accessions.specimen_list.register_list_filter`, applied in that list's refine, as
+`accessions.forms.register_list_filter` is on the Accessions list) and adds `final_report=no` to
+the figure's filters through `accessions.dashboard.narrow_deviations`, so the figure's link,
+count and definition carry it and the accessions app imports nothing of reports. Everything a later
+app registers with accessions (those filters, that narrowing, the reported status rule and the
+results app's judgement readers) goes through `accessions.registry.Registry`, which keeps each
+registration per key and app (another app's never displaces an installed one's; keys and readers
+are compared, not hashed) and uses those of the apps installed: an app switched off in the
+settings, at start, adds nothing. Several narrowings of one figure by one app all apply.
+
+`reports.services.release_report` holds the acting account, refuses an isolation stricter than
+READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
+reviews and its cancellation takes that row first), reads the copy under that lock, decides the
+kind from it (final when every specimen is decided and every order reviewed or cancelled) and
+compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
+refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
+and a copy equal to the latest version's. A version may follow a final one when a test was
+ordered since. In the same transaction the accession's status follows through its one status rule,
+`accessions.orders.follow_orders`, which asks the rule the reports app registers
+(`reports.selectors.reported_status`, Preliminary or Final; used only while reports is installed,
+decided when it would be asked, as the judgement readers are) once a version exists; an accession with
+a released version is not cancelled. Triggers in `reports/migrations/0002_report_rules.py` keep versions, reported
+orders append-only, number versions without a gap, check the code, the checksums,
+the PDF header, the release details and the versions replaced, that the kind agrees with the
+accession's specimens and orders (read under the accession's row FOR SHARE), and that each version
+reports every order once (deferred to commit); they refuse a stricter isolation. Reversing either
+migration is refused while a version, its rows or its history exist.
+
+### Reports in the client portal
+
+`reports.portal` decides what a portal account sees, from its access as `clients.portal.
+current_access` reads it: the accessions its organization submitted (`client_scope` on the
+submitter), all of them with a whole-organization grant, those submitted from one of
+`portal_sites` with a site grant, none without an access in force; and the versions of those
+accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
+versions (`reports.selectors.accession_versions`) and serves a version's PDF through
+`attachments.downloads.file_response`, noting an access record of kind File with the version as the
+record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+`reports.portal.home_figures` gives the portal home its two counts (New reports: the current
+version, released on one of the laboratory's last 30 days, that the account has no File access
+record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part
+whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
+Show filter applies; the home draws them through `core.panels` ("portal.home").
+
+## Turnaround
+
+Each order uses the code in its frozen test revision to find the laboratory's numeric target.
+The catalog's free-text target remains the wording for submitters. A missing numeric target
+leaves the order unscheduled. The initial working week is Monday through Friday, with no
+holidays. The receipt day and month boundaries use the configured laboratory time zone.
+Targets count working days after receipt. Zero means the first working day on or after receipt.
+
+Open queues and monthly counts both calculate the deadline using the rules in effect when
+read. This lets a supervisor correct a holiday and see its effect immediately, including on
+earlier months. The month is the accession's receipt month. A completion on or before the due
+day counts as on time. The first transition into Complete or Reviewed records the instant in
+the order's transaction. Orders already finished at installation have an unknown completion
+time. A review after completion preserves the original instant.
+
 ## Stored records and files
 
 Audit events record who acted, when and why. Database triggers protect history: audit events,
@@ -1037,9 +1277,7 @@ Run server tests with PostgreSQL, collect static files before testing templates,
 and portal journeys at desktop and phone widths. Use a separate database for restore checks. The
 contributor guide lists the test commands. [Contributing](../CONTRIBUTING.md)
 
-Pull requests and a weekly run on `main` also go through static analysis, a dependency audit, a
-secret scan and a scan of the container image, and build a software bill of materials. The audit
-and the image scan do not run on pushes to `main`, so an advisory published for a dependency does
-not stop an unrelated fix from deploying. Static analysis and the secret scan do run on those
-pushes: an alert never fails static analysis, and the secret scan depends only on the commits
-pushed. [Security policy](../SECURITY.md#what-is-checked)
+Run the full test suites locally or start them manually on GitHub. On pushes to `main`, GitHub
+tests the packaged application, runs static analysis and scans for secrets. Dependency and image
+scans run separately so a new advisory cannot block deployment of an unrelated fix. The
+[security policy](../SECURITY.md#what-is-checked) lists the triggers for each check.

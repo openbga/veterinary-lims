@@ -1,0 +1,90 @@
+{
+  "id": "accessions-derived-add",
+  "routes": [
+    "accessions:derived-add"
+  ],
+  "title": "Add derived specimen",
+  "purpose": "Record material the laboratory made from the specimen shown.",
+  "summary": "Record the preparation, its type and the day it was made. It takes its animal and accession from the parent and receives its own identifier.",
+  "tasks": [
+    {
+      "title": "Record a preparation",
+      "steps": [
+        "Check the parent identifier and animal above the form.",
+        "Choose the [[Kind]] and [[Specimen type]] and enter the [[Date made]].",
+        "Select [[Record derived specimen]] to open its record."
+      ]
+    },
+    {
+      "title": "Use a different parent",
+      "steps": [
+        "Select [[Cancel]] and open the intended parent specimen.",
+        "Open its Add derived specimen form. You can also start from a preparation already recorded."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The identifier adds a dot and the next number under the parent. The first preparation made from a block ending in .2 ends in .2.1.",
+    "The original received specimen must be accepted or accepted with a deviation. A cancelled accession cannot take new preparations.",
+    "Each preparation has its own test orders. Record receipt decisions on the original received specimen."
+  ],
+  "sections": [
+    {
+      "title": "Preparation",
+      "items": [
+        {
+          "label": "Kind",
+          "description": "Required. Choose the preparation made from the parent. The choices are Aliquot, Tissue cassette, Tissue block, Slide, Culture isolate or Nucleic acid extract."
+        },
+        {
+          "label": "Specimen type",
+          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the animal's species when offering tests. If the chosen type is renamed before saving, check its current name and save again."
+        },
+        {
+          "label": "Date made",
+          "description": "Required. Enter the laboratory day on which the preparation was made. The earliest day is the day of receipt for a received parent or the parent's date made for a derived parent. The latest is today in the laboratory's time zone."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Parent specimen",
+          "description": "The identifier and animal above the form identify the immediate parent. The parent, animal and accession carry into the new specimen. A preparation from a demonstration specimen carries the same demonstration label. Open another parent's page to change where the preparation belongs."
+        },
+        {
+          "label": "Record derived specimen",
+          "description": "Assigns the next identifier under the parent, records who made the entry and when, and opens the new specimen. Each identifier is permanent. A further preparation is refused if its identifier would exceed the supported length."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the parent specimen without saving."
+        },
+        {
+          "label": "Refused save",
+          "description": "A field error or message above the form explains what needs attention. A change to the parent or its eligibility can prevent the save. If the parent changed, compare the current details shown above the form before submitting again."
+        },
+        {
+          "label": "Typing after sign-in",
+          "description": "After a session limit, sign in and reopen the same form in the same browser. The form restores your entries and checks the record you originally saw. If the original type wording cannot be confirmed, choose the specimen type again."
+        },
+        {
+          "label": "Access",
+          "description": "Client services staff, Technologists, Laboratory supervisors and Administrators can record a preparation on an open accession. Other laboratory roles can read the resulting specimen. Client portal accounts cannot open this form."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/derived_forms.py",
+    "accessions/derived_views.py",
+    "accessions/templates/accessions/derived_form.html",
+    "accessions/derived.py",
+    "accessions/specimen_models.py",
+    "accessions/specimen_permissions.py",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_derived_forms.py"
+  ]
+}

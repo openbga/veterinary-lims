@@ -30,3 +30,52 @@ def _migrations_restored(request):
     targets = executor.loader.graph.leaf_nodes()
     if executor.migration_plan(targets):
         executor.migrate(targets)
+
+
+@pytest.fixture
+def before_turnaround_announcement(monkeypatch):
+    """Scope earlier releases' exact wording checks to the responsibilities they published."""
+    from core.management.commands import seed_demo
+
+    accounts = dict(seed_demo.ANNOUNCED_ACCOUNTS)
+    supervisor = accounts["demo_supervisor"]
+    # Ruled (26): the independent review item's addition first, then the earlier ones.
+    assert supervisor.endswith(", and reviews results")
+    supervisor = supervisor.removesuffix(", and reviews results")
+    # Ruled (26): verify each precise addition, latest first (the results item, then turnaround),
+    # and restore the earlier list's final conjunction after each.
+    for added in (" and results", ", working days, holidays and turnaround targets"):
+        assert supervisor.endswith(added)
+        earlier, last = supervisor.removesuffix(added).rsplit(", ", 1)
+        supervisor = f"{earlier} and {last}"
+    accounts["demo_supervisor"] = supervisor
+    # Ruled (26): the independent review item's addition to the pathologist's sentence.
+    pathologist = accounts["demo_pathologist"]
+    assert pathologist.endswith("; reviews results")
+    accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
+    monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))
+
+
+@pytest.fixture
+def seed_before_reports(monkeypatch):
+    """Rule 26: tests written for the seed before released reports count the accessions,
+    specimens and orders the earlier seeds make, or seed with the results app unapplied (which
+    takes the reports tables down with it). They seed without the reports example
+    (reports.seed); the reports app and its pages stay installed."""
+    monkeypatch.setattr("reports.seed.seed_records", lambda ctx: 0)
+
+
+@pytest.fixture
+def seed_before_portal(monkeypatch):
+    """Rule 26: tests written for the seed before the client portal's reports count the report
+    versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
+    which releases one more; its pages stay installed."""
+    monkeypatch.setattr("reports.seed._dairy", lambda ctx, accounts: None)
+
+
+@pytest.fixture
+def seed_without_supervisor_example(monkeypatch):
+    """Rule 26: tests written for the seed before the Laboratory supervisor dashboard count the
+    hospital's accessions. They seed without that item's previous-month example
+    (accessions.dashboard.seed._last_month, one more hospital accession); its pages stay."""
+    monkeypatch.setattr("accessions.dashboard.seed._last_month", lambda *args: 0)

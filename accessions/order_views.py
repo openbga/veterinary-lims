@@ -1,6 +1,6 @@
 """Staff pages for ordered tests: the Orders panel on an accession's page and on a specimen's page,
-ordering tests on a specimen, an order's page with its history, cancelling an order, and the
-sections' worklists.
+ordering tests on a specimen, ordering a panel on one, an order's page with its history, cancelling
+an order, and the sections' worklists.
 
 Every staff role reads; ORDER_ROLES order tests on an accepted specimen of an open accession and
 CANCEL_ROLES cancel an order before it has results (accessions.orders checks again, on the account
@@ -22,9 +22,11 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response
 from core.models import AuditEvent
+from core.panels import page_panels
+from turnaround.selectors import order_deadline
 
 from .models import Priority, Status
-from .order_forms import CancelOrderForm, OrderTestsForm, WorklistFilter
+from .order_forms import CancelOrderForm, OrderPanelForm, OrderTestsForm, WorklistFilter
 from .order_models import OrderedTest
 from .order_permissions import (
     CANCEL_ROLES,
@@ -49,6 +51,7 @@ from .orders import (
     cancel_order,
     order_tests,
 )
+from .orders import order_panel as order_panel_tests
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
 from .specimens import is_conflict
@@ -56,22 +59,23 @@ from .specimens import is_conflict
 NOT_TESTABLE = "Tests are ordered only on an accepted specimen."
 
 
-def _errors(form, exc):
+def _errors(form, exc, rename=None):
     if hasattr(exc, "message_dict"):
         for name, errors in exc.message_dict.items():
+            name = (rename or {}).get(name, name)
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
 
 
-def _call(form, service, **kwargs):
-    """Run `service`; a refusal goes on `form` with what was typed kept, and so does a deadlock
-    or serialization failure PostgreSQL raised (nothing was saved). Returns the result or
-    None."""
+def _call(form, service, rename=None, **kwargs):
+    """Run `service`; a refusal goes on `form` with what was typed kept (on the field `rename`
+    maps the service's key to, if any), and so does a deadlock or serialization failure
+    PostgreSQL raised (nothing was saved). Returns the result or None."""
     try:
         return service(**kwargs)
     except ValidationError as exc:
-        _errors(form, exc)
+        _errors(form, exc, rename)
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
@@ -135,12 +139,21 @@ def specimen_order_panel(specimen, roles):
 # --- History ------------------------------------------------------------------------------------
 
 
-def status_followed(before, after):
-    """The accession history's changes and detail for an accession.status_followed event."""
+def status_followed(before, after, marked=()):
+    """The accession history's changes and detail for an accession.status_followed event.
+
+    The stored cause names the specimen by its plain identifier, always as its last words ("... on
+    26-000123-1.2": accessions.orders and results.services write it so). When that identifier is
+    one of `marked`, the accession's demonstration specimens, the page shows it with its label;
+    the stored text is not changed."""
     shown = [
         Status(state["status"]).label if state.get("status") else "" for state in (before, after)
     ]
     detail = after.get("cause") or None
+    if detail:
+        named = next((code for code in marked if detail.endswith(f" on {code}")), None)
+        if named is not None:
+            detail = f"{detail} (demonstration)"
     return [("Status", *shown)], detail
 
 
@@ -161,7 +174,7 @@ def _order_history(order):
             priority = Priority(after["priority"]).label if after.get("priority") else ""
             detail = (
                 f"{after.get('test_name')} ({after.get('test_code')}), revision "
-                f"{after.get('test_revision')}, on {after.get('specimen')}: {priority}."
+                f"{after.get('test_revision')}, on {order.specimen.display_code}: {priority}."
             )
             if after.get("outside_rule"):
                 detail += f" Outside the catalog's rule: {after.get('outside_reason')}"
@@ -207,7 +220,7 @@ def order_add(request, pk):
             )
             if orders is not None:
                 codes = ", ".join(order.test_code for order in orders)
-                messages.success(request, f"Ordered on {specimen.code}: {codes}.")
+                messages.success(request, f"Ordered on {specimen.display_code}: {codes}.")
                 return redirect("accessions:detail", pk=specimen.accession_id)
     # What the page shows and what its claim vouches for come from this one reading (rule 30),
     # and recovered typing is taken in it (accounts.kept).
@@ -228,7 +241,7 @@ def order_add(request, pk):
             request,
             "accessions/order_form.html",
             {
-                "page_title": f"Order tests on {specimen.code}",
+                "page_title": f"Order tests on {specimen.display_code}",
                 "submit_label": "Order tests",
                 "form": form,
                 "accession": accession,
@@ -238,8 +251,75 @@ def order_add(request, pk):
                 "crumbs": [
                     ("Accessions", reverse("accessions:list")),
                     (accession.number, _accession_url(accession)),
-                    (specimen.code, specimen_url),
+                    (specimen.display_code, specimen_url),
                     ("Order tests", None),
+                ],
+                "cancel_url": specimen_url,
+            },
+        )
+
+
+@transaction.non_atomic_requests  # the page is drawn in its own reading (one_reading)
+@login_required
+def order_panel_add(request, pk):
+    """Order every test of one panel on a specimen, as order_add orders tests."""
+    require_orderer(request.user)
+    form = None
+    if request.method == "POST":
+        specimen = _order_specimen(pk)
+        if specimen.accession.is_cancelled:
+            messages.error(request, CANCELLED_ACCESSION)
+            return redirect("accessions:specimen-detail", pk=specimen.pk)
+        form = OrderPanelForm(request.POST, specimen=specimen)
+        if form.is_valid():
+            orders = _call(
+                form,
+                order_panel_tests,
+                rename={"tests": "panel"},
+                actor=request.user,
+                specimen_id=specimen.pk,
+                **form.values(),
+            )
+            if orders is not None:
+                codes = ", ".join(order.test_code for order in orders)
+                first = orders[0]
+                messages.success(
+                    request,
+                    f"Ordered {first.panel_name} ({first.panel_code}) on "
+                    f"{specimen.display_code}: {codes}.",
+                )
+                return redirect("accessions:detail", pk=specimen.accession_id)
+    # What the page shows and what its claim vouches for come from this one reading (rule 30),
+    # and recovered typing is taken in it (accounts.kept).
+    with one_reading():
+        specimen = _order_specimen(pk)
+        accession = specimen.accession
+        specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
+        if form is None:
+            if accession.is_cancelled:
+                messages.error(request, CANCELLED_ACCESSION)
+                return redirect(specimen_url)
+            if not specimen.is_testable:
+                messages.error(request, NOT_TESTABLE)
+                return redirect(specimen_url)
+            form = OrderPanelForm(specimen=specimen)
+        form.offer(specimen)
+        return render(
+            request,
+            "accessions/order_panel_form.html",
+            {
+                "page_title": f"Order a panel on {specimen.display_code}",
+                "submit_label": "Order panel",
+                "form": form,
+                "accession": accession,
+                "specimen": specimen,
+                "keep": "order-panel",
+                "keep_id": specimen.pk,
+                "crumbs": [
+                    ("Accessions", reverse("accessions:list")),
+                    (accession.number, _accession_url(accession)),
+                    (specimen.display_code, specimen_url),
+                    ("Order a panel", None),
                 ],
                 "cancel_url": specimen_url,
             },
@@ -261,17 +341,18 @@ def order_detail(request, pk):
         accession = order.accession
         held = roles["user_roles"]
         context = {
-            "page_title": f"{order.test_name} on {order.specimen.code}",
+            "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),
             "days_waiting": days_since_receipt(accession),
+            "deadline": order_deadline(reader, order),
             "crumbs": [
                 ("Accessions", reverse("accessions:list")),
                 (accession.number, _accession_url(accession)),
                 (
-                    order.specimen.code,
+                    order.specimen.display_code,
                     reverse("accessions:specimen-detail", kwargs={"pk": order.specimen_id}),
                 ),
                 (order.test_code, None),
@@ -281,6 +362,7 @@ def order_detail(request, pk):
             and bool(held.intersection(CANCEL_ROLES)),
             "cancelled_notice": CANCELLED_ACCESSION,
             "history": _order_history(order),
+            **page_panels("accessions.order", order, roles),  # later apps' panels
             **roles,
         }
     return render(request, "accessions/order_detail.html", context)
@@ -310,7 +392,9 @@ def order_cancel(request, pk):
             reason=form.cleaned_data["reason"],
         )
         if done is not None:
-            messages.success(request, f"{done.test_code} on {done.specimen.code} cancelled.")
+            messages.success(
+                request, f"{done.test_code} on {done.specimen.display_code} cancelled."
+            )
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, OrderedTest, order.pk, ORDER_CHANGED)
@@ -318,7 +402,7 @@ def order_cancel(request, pk):
         request,
         "accessions/order_cancel_form.html",
         {
-            "page_title": f"Cancel {order.test_code} on {order.specimen.code}",
+            "page_title": f"Cancel {order.test_code} on {order.specimen.display_code}",
             "submit_label": "Cancel order",
             "form": form,
             "order": order,
@@ -352,7 +436,7 @@ WORKLIST_COLUMNS = {
     "queue": "queue",
     "accession": "accession__number",
     "received": "accession__received_at",
-    "specimen": "specimen__code",
+    "specimen": "specimen_order",
     "test": "frozen_test",  # the name and code ordered, as the column shows them
     "priority": "priority",
 }

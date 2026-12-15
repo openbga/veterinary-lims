@@ -300,11 +300,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from accounts.models import User
     from animals.models import Animal, Species
     from catalog.interval_models import ReferenceInterval
-    from catalog.models import ChoiceList, Section, SpecimenType, Test, Unit
+    from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
     from terminology.models import CodeMap
+    from turnaround.models import Holiday
 
     sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
@@ -325,7 +326,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     accession = Accession.objects.filter(status="received").first()
     from accessions.specimen_models import RejectionReason, Specimen
 
-    specimen = Specimen.objects.exclude(decision="pending").first()
+    specimen = Specimen.objects.filter(parent__isnull=True).exclude(decision="pending").first()
+    derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
     from accessions.order_models import OrderedTest
@@ -369,6 +371,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:component-edit": reverse(
             "catalog:component-edit", args=[cbc.pk, cbc.components.first().pk]
         ),
+        "catalog:panel-create": reverse("catalog:panel-create"),
+        "catalog:panel-edit": reverse(
+            "catalog:panel-edit", args=[Panel.objects.get(code="LIVER").pk]
+        ),
         "catalog:choice-list-create": reverse("catalog:choice-list-create"),
         "catalog:choice-list-edit": reverse("catalog:choice-list-edit", args=[choices.pk]),
         "catalog:choice-value-create": reverse("catalog:choice-value-create", args=[choices.pk]),
@@ -379,6 +385,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
+        "turnaround:weekdays": reverse("turnaround:weekdays"),
+        "turnaround:holiday-create": reverse("turnaround:holiday-create"),
+        "turnaround:holiday-edit": reverse(
+            "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
+        ),
+        "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),
@@ -388,8 +400,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:specimen-add": reverse("accessions:specimen-add", args=[accession.pk]),
         "accessions:specimen-decide": reverse("accessions:specimen-decide", args=[pending.pk]),
         "accessions:specimen-correct": reverse("accessions:specimen-correct", args=[specimen.pk]),
+        "accessions:derived-add": reverse("accessions:derived-add", args=[derived.parent_id]),
+        "accessions:derived-correct": reverse("accessions:derived-correct", args=[derived.pk]),
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
+        "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
+        "results:enter": reverse("results:enter", args=[order.pk]),
+        "results:comment": reverse("results:comment", args=[order.pk]),
+        "results:complete": reverse("results:complete", args=[order.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]

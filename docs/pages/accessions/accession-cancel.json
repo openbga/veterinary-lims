@@ -23,7 +23,7 @@
   ],
   "good_to_know": [
     "Cancelling does not delete anything. The accession keeps its number, its animals and every detail, and the number is never given again.",
-    "A cancelled accession is not changed after: it cannot be corrected or cancelled again.",
+    "A cancelled accession is not changed after: it cannot be corrected or cancelled again. An accession with a released report version is not cancelled at all.",
     "To fix a wrong detail, use [[Correct details]] on the accession instead of cancelling it.",
     "Only Client services staff, Laboratory supervisors and Administrators can cancel."
   ],

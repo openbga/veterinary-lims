@@ -37,6 +37,7 @@ from catalog.selectors import orderable_tests
 from .days import laboratory_date, laboratory_today, laboratory_zone
 from .models import Priority, Status
 from .order_models import OPEN_STATUSES, OrderedTest, OrderStatus
+from .specimen_selectors import lineage_places
 
 
 class Row(Func):
@@ -53,8 +54,8 @@ def _id(record):
 
 def with_order_details(queryset):
     """`queryset` of orders with their accession, specimen (its type, animal and copied species),
-    test (and section), frozen revision and the accounts that ordered and cancelled them read
-    along."""
+    test (and section), frozen revision, the panel revision it came from and the accounts that
+    ordered and cancelled them read along."""
     return queryset.select_related(
         "accession",
         "specimen__specimen_type",
@@ -62,16 +63,23 @@ def with_order_details(queryset):
         "specimen__subject__species",
         "test__section",
         "test_revision",
+        "panel_revision",
         "ordered_by",
         "cancelled_by",
     )
+
+
+def specimen_print_order():
+    """Sort orders by printed prefix and year, accession sequence, then numeric lineage path."""
+    series = Func(F("specimen__code"), Value("-"), Value(1), function="split_part")
+    return Row(series, F("accession__sequence"), lineage_places("specimen__code"))
 
 
 def accession_orders(accession):
     """Every order of `accession` (an Accession or its id), cancelled ones too, by specimen and
     then in the order they were placed."""
     return with_order_details(OrderedTest.objects.filter(accession_id=_id(accession))).order_by(
-        "specimen__sequence", "pk"
+        specimen_print_order(), "pk"
     )
 
 
@@ -114,6 +122,7 @@ def open_orders(today=None):
     return (
         with_frozen_test(queryset)
         .alias(
+            specimen_order=specimen_print_order(),
             urgency=Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1)),
         )
         .alias(queue=Row(F("urgency"), F("accession__received_at")))

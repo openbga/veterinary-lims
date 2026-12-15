@@ -144,11 +144,24 @@
   --vr-danger-text-rgb: 163, 38, 43;
   --vr-danger-bg: #f9e5e5;
   --vr-danger-border: #bf4448; /* the invalid field outline */
+  /* A figure tile's edge (section 12): the danger and warning pair is chosen to stay apart for
+     colour-blind readers (deutan ΔE ≥ 9.9 in both themes) and at 3:1 on every surface it meets. */
+  --vr-figure-edge-danger: var(--vr-danger-text);
+  --vr-figure-edge-warning: #c07a00;
   --vr-danger-solid: #a82a2e;
   --vr-on-danger: #fdf8f6;
   --vr-hold-text: #8d2c4f;
   --vr-hold-bg: #f6e6e9;
   --vr-hold-border: #bc7689;
+
+  /* A queue row's urgency edge and a progress bar (docs/ui-standards.md section 5, rules 11 and
+     12): 3:1 against the row's zebra, hover and phone card, and a fill 3:1 against its track. */
+  --vr-urgency-overdue: var(--vr-danger-text); /* the Overdue chip's red and an orange near the
+     Due today chip's, apart under deutan and tritan vision */
+  --vr-urgency-today: #c07a00;
+  --vr-bar-track: #ebe5df;
+  --vr-bar-fill: #4c8689;
+  --vr-bar-done: #3d7a4c;
 
   /* Line diagram: one accent colour per area of work (clients, service desk, records, setup),
      never a status */
@@ -266,7 +279,14 @@
   --vr-danger-text-rgb: 246, 179, 178;
   --vr-danger-bg: #47242a;
   --vr-danger-border: #ec8486;
+  --vr-figure-edge-danger: #d84a52; /* a figure tile's edge; apart for colour-blind readers */
+  --vr-figure-edge-warning: #c29526;
   --vr-danger-solid: #ec8486;
+  --vr-urgency-overdue: #d84a52; /* 3:1 on the hovered row too */
+  --vr-urgency-today: #c29526;
+  --vr-bar-track: #4a3f38;
+  --vr-bar-fill: #7eb8bc;
+  --vr-bar-done: #7fbf8d;
   --vr-on-danger: #1d0f0b;
   --vr-hold-text: #f2b6c5;
   --vr-hold-bg: #38252a;
@@ -421,6 +441,9 @@
   --vr-content-pad-y: 1rem;
   --vr-form-width: 48rem;
   --vr-fact-width: 11rem; /* one key-fact track (Record detail) */
+  --vr-urgency-edge: 0.25rem; /* a queue row's urgency edge */
+  --vr-bar-width: 4.5rem; /* the bar beside "3 of 7" */
+  --vr-bar-height: 0.375rem;
   --vr-scrollbar-size: 0.75rem;
   --vr-scrollbar-inset: 3px;
   --vr-scrollbar-inset-hover: 2px;
@@ -600,8 +623,15 @@
     --vr-hold-bg: #fffefd;
     --vr-hold-border: #bc7689;
     --vr-danger-border: #8f1f18;
+    --vr-figure-edge-danger: #8f1f18;
+    --vr-figure-edge-warning: #6e4a0e;
     --vr-danger-solid: #8f1f18;
     --vr-on-danger: #ffffff;
+    --vr-urgency-overdue: #8f1f18;
+    --vr-urgency-today: #6e4a0e;
+    --vr-bar-track: #ebe6e1;
+    --vr-bar-fill: #2f5f62;
+    --vr-bar-done: #24532f;
     --vr-line-clients: #6c7aa6;
     --vr-line-reference: #5e8a5e;
     --vr-line-records: #977e43;
@@ -2679,6 +2709,79 @@ a.vr-navlink[aria-current="page"]:hover {
   box-shadow: none;
 }
 
+/* Urgency edge (docs/ui-standards.md section 5, rule 11): an overdue or due-today queue row has a
+   solid edge at its rounded start in that state's colour; the row's due pill names the state in
+   words. The edge is a background image, which the row fills (background-color) and DataTables'
+   cell shadow leave alone. */
+.vr-table > tbody > tr[data-vr-urgency="overdue"] {
+  --vr-urgency: var(--vr-urgency-overdue);
+}
+
+.vr-table > tbody > tr[data-vr-urgency="today"] {
+  --vr-urgency: var(--vr-urgency-today);
+}
+
+.vr-table > tbody > tr[data-vr-urgency] {
+  --vr-urgency-image: linear-gradient(var(--vr-urgency), var(--vr-urgency));
+}
+
+.vr-table > tbody > tr[data-vr-urgency] > :first-child {
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
+}
+
+/* Progress (section 5, rule 12): "3 of 7", then a bar that repeats it. The bar is a <progress>
+   drawn here, without the browser's own look, and hidden from assistive technology. */
+.vr-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-progress-bar {
+  flex: none;
+  display: block;
+  width: var(--vr-bar-width);
+  height: var(--vr-bar-height);
+  border: 0;
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-track);
+  color: var(--vr-bar-fill);
+  overflow: hidden;
+  appearance: none;
+}
+
+.vr-progress-bar::-webkit-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-track);
+}
+
+.vr-progress-bar::-webkit-progress-value {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-fill);
+}
+
+.vr-progress-bar::-moz-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-bar-fill);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar {
+  color: var(--vr-bar-done);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar::-webkit-progress-value {
+  background: var(--vr-bar-done);
+}
+
+.vr-progress[data-vr-progress="full"] > .vr-progress-bar::-moz-progress-bar {
+  background: var(--vr-bar-done);
+}
+
 /* A muted sub-line under a cell value (a city under an organization, a role under a name). */
 .vr-sub {
   display: block;
@@ -3116,6 +3219,57 @@ a.vr-navlink[aria-current="page"]:hover {
   outline-offset: calc(-1 * var(--vr-focus-offset));
 }
 
+/* Count chips (section 5, rule 10): linked counts above a work queue, each the list with one
+   filter applied. The current chip takes the current-item treatment. */
+.vr-count-chips > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vr-space-2);
+  margin: 0 0 var(--vr-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.vr-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-1);
+  min-height: var(--vr-control-height-sm);
+  padding: var(--vr-space-0-5);
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface);
+  box-shadow: var(--vr-shadow-panel);
+  color: var(--vr-text);
+  font-size: var(--vr-font-size-2);
+  text-decoration: none;
+}
+
+.vr-count-chip:hover {
+  background: var(--vr-surface-hover);
+  color: var(--vr-text-strong);
+  text-decoration: none;
+}
+
+.vr-count-chip-figure {
+  min-width: var(--vr-space-6);
+  padding: var(--vr-space-0-5) var(--vr-space-2);
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--vr-font-weight-bold);
+}
+
+.vr-count-chip[aria-current="true"],
+.vr-count-chip[aria-current="true"]:hover {
+  background: var(--vr-ink);
+  color: var(--vr-on-ink);
+}
+
+.vr-count-chip[aria-current="true"] > .vr-count-chip-figure {
+  background: transparent;
+}
+
 /* Columns dialog: visibility checkbox, label and move controls per column, as rounded rows. */
 .vr-columns-list {
   list-style: none;
@@ -3187,6 +3341,15 @@ a.vr-navlink[aria-current="page"]:hover {
 
 .vr-table-card table.table.dataTable.vr-table > tbody > tr > :last-child {
   box-shadow: none;
+}
+
+/* The urgency edge (section 5, rule 11) on a grid DataTables presents, restated at the weight of
+   the cell rules above so no later DataTables rule can paint over it. */
+.vr-table-card table.table.dataTable.vr-table > tbody > tr[data-vr-urgency] > :first-child {
+  background-image: var(--vr-urgency-image);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: var(--vr-urgency-edge) 100%;
 }
 
 .vr-table-card .dt-container .dt-paging,
@@ -5091,12 +5254,6 @@ details.card:not([open]) > summary.card-header {
   align-items: start;
 }
 
-@container dashboard (min-width: 56rem) {
-  .vr-dashboard-panels {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-
 .vr-dashboard-panels > .card {
   min-width: 0;
 }
@@ -5235,6 +5392,298 @@ details.card:not([open]) > summary.card-header {
 
 .vr-dashboard-definitions dd {
   margin: 0;
+}
+
+/* A figure's parts (STAT, received before today): their own links under the figure's row. */
+.vr-figure-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--vr-space-2);
+  margin: 0;
+  padding: 0 var(--vr-space-3) var(--vr-space-1) calc(var(--vr-space-3) + var(--vr-space-8) + var(--vr-space-2-5));
+  list-style: none;
+}
+
+.vr-figure-parts a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-1);
+  min-height: var(--vr-touch-target);
+  color: var(--vr-text-muted);
+  font-size: var(--vr-font-size-1);
+}
+
+.vr-figure-parts a strong {
+  color: var(--vr-pen);
+}
+
+.vr-figure-parts a[data-zero],
+.vr-figure-parts a[data-zero] strong {
+  color: var(--vr-text-muted);
+  font-weight: var(--vr-font-weight-regular);
+}
+
+.vr-queue-link[data-tone="hold"] {
+  --vr-queue-ink: var(--vr-hold-text);
+  --vr-queue-tint: var(--vr-hold-bg);
+}
+
+/* Headline tiles (docs/ui-standards.md section 12): each figure of a group is one tile, its icon
+   and label, then the count large, then its status; the tile is one link, its parts their own
+   links beneath. A figure with work in it has an edge in its tone; one with none has no edge. */
+.vr-figure-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--vr-space-3);
+}
+
+.vr-figure-tiles + .vr-figure-table,
+.vr-figure-table + .vr-figure-tiles {
+  margin-top: var(--vr-space-4);
+}
+
+.vr-figure-tiles > .vr-figure {
+  --vr-figure-edge: transparent;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-surface-2);
+  box-shadow: inset var(--vr-space-1) 0 0 var(--vr-figure-edge);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="danger"]) {
+  --vr-figure-edge: var(--vr-figure-edge-danger);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="warning"]) {
+  --vr-figure-edge: var(--vr-figure-edge-warning);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="info"]) {
+  --vr-figure-edge: var(--vr-info-text);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="hold"]) {
+  --vr-figure-edge: var(--vr-hold-text);
+}
+
+.vr-figure-tiles > .vr-figure:has(> .vr-queue-link[data-tone="progress"]) {
+  --vr-figure-edge: var(--vr-progress-text);
+}
+
+.vr-queue-list.vr-figure-tiles li .vr-queue-link {
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon label"
+    "count count"
+    "status status";
+  align-content: start;
+  row-gap: var(--vr-space-1-5);
+  padding: var(--vr-space-3) var(--vr-space-3) var(--vr-space-2) var(--vr-space-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.vr-queue-list.vr-figure-tiles li .vr-queue-link:hover {
+  background: var(--vr-surface-hover);
+}
+
+.vr-figure-tiles .vr-queue-copy {
+  display: contents;
+}
+
+.vr-figure-tiles .vr-queue-icon {
+  grid-area: icon;
+}
+
+.vr-figure-tiles .vr-queue-copy > strong {
+  grid-area: label;
+  color: var(--vr-queue-ink);
+}
+
+.vr-figure-tiles .vr-queue-copy > small {
+  grid-area: status;
+}
+
+.vr-figure-tiles .vr-queue-count {
+  grid-area: count;
+  color: var(--vr-pen);
+  font-size: var(--vr-font-size-8);
+  line-height: var(--vr-line-height-tight);
+}
+
+.vr-figure-tiles[data-group="now"] .vr-queue-count {
+  font-size: var(--vr-font-size-9);
+}
+
+.vr-figure-tiles .vr-queue-chevron {
+  display: none;
+}
+
+.vr-figure-tiles .vr-figure-parts {
+  padding: 0 var(--vr-space-3) var(--vr-space-1) var(--vr-space-4);
+}
+
+/* The section table (section 12): one row per section with work, its name and open orders as
+   one link with a bar that repeats the count against the largest row, then its parts (STAT,
+   overdue, due today) as chips, each its own link. On a phone a row stacks its chips beneath. */
+.vr-figure-table {
+  display: grid;
+  gap: var(--vr-space-0-5);
+}
+
+.vr-figure-table > .vr-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  border-radius: var(--vr-radius-lg);
+}
+
+.vr-figure-table > .vr-figure:nth-child(odd) {
+  background: var(--vr-row-stripe);
+}
+
+.vr-queue-list.vr-figure-table li .vr-queue-link {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(var(--vr-space-8), var(--vr-space-12)) auto;
+  background: transparent;
+}
+
+.vr-queue-list.vr-figure-table li .vr-queue-link:hover {
+  background: var(--vr-row-hover);
+}
+
+.vr-figure-table .vr-queue-count {
+  color: var(--vr-pen);
+  font-size: var(--vr-font-size-5);
+  text-align: end;
+}
+
+.vr-figure-table .vr-figure-parts {
+  padding: 0 var(--vr-space-2) var(--vr-space-1);
+}
+
+.vr-figure-table .vr-figure-parts a {
+  padding: 0 var(--vr-space-2);
+}
+
+.vr-figure-table .vr-figure-parts a strong {
+  min-width: var(--vr-space-4);
+  text-align: end;
+}
+
+@container dashboard (min-width: 44rem) {
+  .vr-figure-table > .vr-figure:not(.vr-figure-folded, .vr-figure-notice) {
+    /* The parts take their own width (four of them on the supervisor's rows) up to 60%. */
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  }
+
+  .vr-figure-table .vr-figure-parts {
+    justify-content: end;
+    padding: 0 var(--vr-space-3) 0 0;
+  }
+}
+
+.vr-figure-bar {
+  width: 100%;
+  height: var(--vr-space-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--vr-radius-pill);
+  appearance: none;
+  background: var(--vr-surface-2);
+  color: var(--vr-queue-ink);
+}
+
+.vr-figure-bar::-webkit-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-surface-2);
+}
+
+.vr-figure-bar::-webkit-progress-value {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-queue-ink);
+}
+
+.vr-figure-bar::-moz-progress-bar {
+  border-radius: var(--vr-radius-pill);
+  background: var(--vr-queue-ink);
+}
+
+
+/* Receipt outcomes on the supervisor dashboard: a comparison, the reasons, a twelve-month table
+   and the rejected share drawn as one line from that table (one series: no legend). */
+.vr-figure-panel {
+  padding: var(--vr-space-2) var(--vr-space-3);
+}
+
+.vr-outcomes-title {
+  margin: 0 0 var(--vr-space-2);
+  font-size: var(--vr-font-size-3);
+}
+
+.vr-outcomes h4 {
+  margin: var(--vr-space-3) 0 var(--vr-space-1);
+  font-size: var(--vr-font-size-2);
+}
+
+.vr-outcomes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--vr-touch-target);
+  min-width: var(--vr-touch-target);
+  justify-content: flex-end;
+}
+
+.vr-outcomes-reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--vr-space-3);
+}
+
+.vr-outcomes-reasons ol {
+  margin: 0;
+  padding-left: var(--vr-space-4);
+}
+
+.vr-outcomes-chart {
+  margin: 0 0 var(--vr-space-2);
+}
+
+.vr-outcomes-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 12rem;
+}
+
+.vr-outcomes-axis {
+  stroke: var(--vr-text-muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-outcomes-line {
+  fill: none;
+  stroke: var(--vr-info-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-outcomes-point {
+  fill: var(--vr-info-text);
+  stroke: var(--vr-surface, transparent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-dashboard-clear {
+  display: flex;
+  align-items: center;
+  gap: var(--vr-space-2);
 }
 
 .vr-dashboard-recent {
@@ -5496,6 +5945,19 @@ details.card:not([open]) > summary.card-header {
     padding: var(--vr-space-3) var(--vr-space-4);
     border-radius: var(--vr-radius-lg);
     background: var(--vr-row-fill);
+  }
+
+  /* The stacked-row card carries a row's urgency edge at its start, and its first cell none. */
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+    background-image: var(--vr-urgency-image);
+    background-position: left top;
+    background-repeat: no-repeat;
+    background-size: var(--vr-urgency-edge) 100%;
+  }
+
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child,
+  .vr-table-card table.table.dataTable.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    background-image: none;
   }
 
   table.vr-table:not(.vr-table-scroll) > tbody > tr + tr {
@@ -5982,6 +6444,7 @@ p.vr-entry-contact {
   .vr-grid-toolbar,
   .vr-grid-filter,
   .vr-chips,
+  .vr-count-chips,
   .vr-bulkbar,
   .vr-pagination,
   .vr-section-tabs,
@@ -6325,4 +6788,25 @@ p.vr-entry-contact {
   object-fit: cover;
   border-radius: var(--bs-border-radius);
   background: var(--bs-secondary-bg);
+}
+
+/* ================================================================ Forced colours */
+
+/* Forced colours drop gradients, so the urgency edge (docs/ui-standards.md section 5, rule 11)
+   becomes a solid border in the system text colour; the due pill still names the state. On a
+   phone the stacked-row card carries it, and its first cell none. */
+@media (forced-colors: active) {
+  .vr-table > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 575.98px) {
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+    border-left: var(--vr-urgency-edge) solid CanvasText;
+  }
+
+  table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] > :first-child {
+    border-left: 0;
+  }
 }

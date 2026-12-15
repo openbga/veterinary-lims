@@ -38,7 +38,7 @@
     {
       "title": "Page and fields",
       "paragraphs": [
-        "A line above the form gives the specimen identifier, the accession number, its collection date and when it was received. The form is grouped as Receipt decision, Accepted with a deviation and Rejected. Surrounding spaces are removed from the text fields. The page opens from Record decision on the specimen's page, and Cancel returns to that page.",
+        "A line above the form gives the specimen identifier, the accession number, its collection date and when it was received. Seeded specimens carry a demonstration label beside the identifier. The form is grouped as Receipt decision, Accepted with a deviation and Rejected. Surrounding spaces are removed from the text fields. The page opens from Record decision on the specimen's page, and Cancel returns to that page.",
         "The record supports ISO/IEC 17025:2017 §7.4.3 (deviations on receipt recorded, the customer consulted and the results recorded, with a disclaimer in the report naming the results a deviation may affect), as reproduced in the FDA and Vet-LIRN white paper (2022). The software records what the laboratory did."
       ],
       "items": [

@@ -5,8 +5,14 @@
   ],
   "title": "Client portal home",
   "purpose": "See what the laboratory has on file for your organization, the sites and contacts your account may see, and how to reach the laboratory.",
-  "summary": "What the laboratory has on file for your organization: its details, the sites and contacts your account may see, and how to reach the laboratory. Announcements from the laboratory appear at the top.",
+  "summary": "What is new from the laboratory and what is still there, then what the laboratory has on file for your organization: its details, the sites and contacts your account may see, and how to reach the laboratory.",
   "tasks": [
+    {
+      "title": "Open your new reports",
+      "steps": [
+        "Select the [[new report]] count in [[Your work at the laboratory]]. The Reports list opens with only those submissions."
+      ]
+    },
     {
       "title": "Check your organization's details",
       "steps": [
@@ -33,12 +39,34 @@
     }
   ],
   "good_to_know": [
-    "You see only your own organization. Nothing about other organizations is shown.",
+    "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
+    "You see only your own organization: its whole work, or the work sent from the sites your account may see.",
     "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
-    "Your account's access decides what you see: the whole organization or listed sites. With no access set, or after its last day, you see no sites and only contacts for the whole organization.",
-    "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes about your organization and its sites are never shown here."
+    "With no access set, or after its last day, no work is counted, and you see no sites and only contacts for the whole organization.",
+    "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
   ],
   "sections": [
+    {
+      "title": "Your work at the laboratory",
+      "items": [
+        {
+          "label": "New reports",
+          "description": "Submissions whose current report version (the latest released) was released on one of the laboratory's last 30 days and has not been opened by this account (by the laboratory's record of each report opened). A replaced version not opened does not count. Opens the Reports list showing New reports. Reads No new reports at zero."
+        },
+        {
+          "label": "At the laboratory",
+          "description": "Submissions whose status is neither Cancelled nor Final, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
+        },
+        {
+          "label": "With a preliminary report",
+          "description": "The part of At the laboratory with status Preliminary: a report released and tests still to report. Opens the Reports list showing them."
+        },
+        {
+          "label": "No access",
+          "description": "Without an access in force, neither count is shown: the panel says the laboratory has not given this account access to any work."
+        }
+      ]
+    },
     {
       "title": "Page header",
       "items": [
@@ -147,6 +175,9 @@
     "core/lab_profile.py",
     "core/announcements.py",
     "clients/templates/clients/portal/home.html",
-    "templates/layouts/portal.html"
+    "templates/layouts/portal.html",
+    "reports/portal.py",
+    "reports/portal_panels.py",
+    "reports/templates/reports/portal/_home_panel.html"
   ]
 }

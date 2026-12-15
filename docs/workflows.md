@@ -4,7 +4,7 @@ This guide follows a submission from the client's practice to the report the cli
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
 catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
-condition on receipt, announcements, account administration and the public demonstration.
+condition on receipt, tracing derived specimens, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
 its fields, actions, permissions and messages. A demonstration installation uses synthetic
@@ -30,9 +30,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
-defines none. **Planned:** the capability **Can review and release results** lets its holder
-review results others entered and release reports ([planned journeys 5 and
-6](#5-review-results)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+defines one: **Can review and release results** lets a person with a staff role review results
+others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
+6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -205,6 +205,27 @@ choice list each have a code that never changes once saved, and each is retired 
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
+## Panels
+
+Laboratory supervisors and Administrators keep panels under **Reference data**, **Panels**. Every
+staff role reads them. A panel orders several tests at once.
+
+1. Choose **New panel**. Give its name, a code that never changes, the tests it orders and the
+   species it is offered for (none ticked means every species).
+2. A change to its name, tests or species needs a reason and is kept as a numbered revision. Open
+   an earlier revision to read the panel as it was. Retiring or reactivating it makes no revision.
+3. The panel's page warns when one of its tests is retired, reports nothing or belongs to a retired
+   section. The panel cannot be ordered until that test is removed or reactivated.
+
+To order one, open an accepted specimen and choose **Order a panel**. The page lists the panels
+offered for the animal's species with their tests. A panel is not ordered for another species, even
+with a reason: order its tests one by one instead. A test outside the catalog's rule for this
+animal and specimen type needs the reason, as when it is ordered on its own. A test already ordered
+on the specimen and not cancelled stops the whole panel: cancel that order first, or order the
+panel's other tests one by one. Every test of the panel is ordered, or none. Each order shows the
+panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
+with a reason; the panel's other orders stay.
+
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
@@ -325,6 +346,22 @@ reason, and an accepted one with a deviation carries its statement. A Laboratory
 the reasons under **Reference data**, **Rejection reasons**: each has a code that never changes and
 the wording the report prints, and is retired rather than deleted. The product ships no reasons.
 
+## Record a derived specimen
+
+1. Open the specimen used to make the new one. On an open accession, client services,
+   technologists, supervisors and administrators can choose **Add derived specimen** once the
+   received specimen has been accepted, including with a deviation.
+2. Choose the kind and the laboratory's specimen type, enter the date made, then save. A block
+   made from `26-000123-1` might be `26-000123-1.1`. Its first slide is `26-000123-1.1.1`.
+3. Open the new specimen to see its ancestors and any children. Follow the links back to the
+   received specimen for the receipt decision and any deviation. Open the accession to see all
+   its specimens in family order.
+4. Choose **Order tests** on the specimen used for the test. The catalog uses that specimen's
+   type and the animal's species. Each specimen keeps its own orders.
+5. Client services, supervisors and administrators can correct the kind, type or date with a
+   reason. The record keeps its parent and identifier. A received specimen with descendants
+   cannot be rejected or reassigned to another animal.
+
 ## Order tests on specimens
 
 Client services, Technologists, Laboratory supervisors and Administrators order tests on an
@@ -413,14 +450,127 @@ or an invisible character) prints the animal's number or the type's code instead
 so before printing. A Laboratory supervisor sets the label size under **Setup**, **Label size**; until
 then labels are 2 × 1 inches.
 
+## The dashboard
+
+Every staff person lands on the dashboard of their role. A person with several roles chooses
+another under the title; the choice has its own address and is kept for the next visit. Each
+dashboard answers what needs the person now, then what is at risk. Every count, and every part of
+one (STAT, received before today), opens its list with the same filters and the same number.
+
+Client services start the day from **Needs you now**: decide the specimens not decided yet
+(oldest first; the part received before today has waited longest), record the specimens of
+accessions that have none, and add a contact to active organizations that lack one. Under
+**At risk**, open the deviations where the client is not recorded as consulted, call the client
+and correct the specimen with what was agreed. **Received today** counts the day's accessions,
+with the STAT part. The **Specimens** list under **Accessioning** gives every staff role the same
+filters: decision, cancelled or not, received and decided dates, client consulted and the reason
+for rejecting.
+
+Technologists start from their dashboard's section rows: the section with STAT orders first,
+then the one whose oldest order has waited longest. The count opens that section's worklist;
+STAT, Overdue and Due today open the same orders filtered.
+
+Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
+the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
+follow a count to the specimens behind it.
+
+Administrators start from whether the laboratory's jobs and email are running: failed jobs and
+notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
+
+## Turnaround targets and overdue work
+
+From the dashboard, follow a section's overdue or due-today count to its open orders.
+Open **Turnaround** under **Accessioning** to include other deadlines or sections. STAT
+orders come first and use the same business-day target as routine orders.
+
+A supervisor or administrator can set the laboratory's working weekdays, add a named holiday,
+and set a whole number of business days for a test. A new laboratory starts with Monday through
+Friday as working days. A one-day target counts the first working day after the local date of
+receipt. A zero-day target falls on the receipt day if it is worked, or the next working day.
+An order without a numeric target has no due date. The catalog's text for submitters stays
+independent of this calculation.
+
+For monthly counts, choose the month in which the laboratory received the accession. Completion
+on the due day counts as on time. The report identifies orders missing a target or a completion
+time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
+Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
+change an earlier month's figures.
+
+## Enter results
+
+Technologists, pathologists and laboratory supervisors (and administrators) enter results.
+
+1. Under **Accessioning**, open **Result entry** and choose the section, or open the accession and
+   use its **Results** panel. A section's list shows its open orders, STAT first and then the oldest
+   received, with how many lines have a result.
+2. Open the order and choose **Enter results**. There is one line for each component of the test as
+   it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
+   what the method measures), choose a value from the list, or write text. Write **Not done
+   because** instead of a value for a line that was not done. A comment on the order has its own
+   page: choose **Write a comment** (or **Change the comment**, with a reason) on the order's page.
+3. Choose **Save results**. Each number is compared with the reference interval for the animal's
+   species, sex, breed and age on the collection day, as the accession copied them; the result
+   keeps that interval and shows low or high, or says that no interval matches. The order and the
+   accession move to **In progress**.
+4. When every line has a value or a reason it was not done, choose **Mark complete**. The time of
+   the first completion is what **Turnaround** counts against the order's due date.
+5. To change a saved value, type the new one and give the reason. The earlier value stays in the
+   order's history, which the order's results page shows with who changed it, when and why.
+
+A number is kept exactly as typed: entry refuses what it would have to round or could misread (a
+decimal comma, an exponent, a plus sign, more decimal places than the line reports) and says what
+to change. A value after **<** or **>** is flagged only when every value it allows lies outside the
+interval. If someone else saves the order, or a unit or list value is corrected in the catalog,
+while the form is open, nothing is saved and what was typed is kept. A cancelled order or
+accession, a reviewed order and a specimen that may not take tests take no results.
+
+## Release a report
+
+A holder of **Can review and release results** releases an accession's report once at least one
+of its tests is reviewed.
+
+1. On the accession, the **Reports** panel lists the versions released so far. Choose **Release
+   report**.
+2. The page shows what the next version will hold and whether it is **preliminary** (some tests are
+   not reviewed yet, or a specimen is not decided; they are listed as pending, without values) or
+   **final** (every test reviewed or cancelled and every specimen accepted or rejected), with the
+   versions it replaces. When it cannot be released (nothing reviewed yet, nothing new since the
+   last version, a cancelled accession, the laboratory's address missing) it says why.
+3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
+   made from what the page showed and kept with its checksum. It never changes. If a test is
+   reviewed or returned, or a detail changes, while the page is open, nothing is released and the
+   page shows the report as it reads now.
+4. Each version's page shows what it reports, what it replaces and what replaced it; choose
+   **Download PDF**. Every staff role reads and downloads every version, and each download is
+   recorded.
+
+The PDF carries the laboratory's name and address, the report number and the page number on every
+page, and ends with **End of report** and the number. A test ordered after the final version is
+reported by a next version, which replaces the final one. The accession's status follows: it reads
+**Preliminary** once a version is released and **Final** once the final one is, and **Preliminary**
+again from a test ordered after the final version until a version reports it. An accession with a
+released version is no longer cancelled. The **Accessions** list's filter **Report:
+Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+
 ## What a portal account sees
 
-A portal account signs in at the same page and lands on the portal home. It shows the
+A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
+at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
+and not opened by the account) and what is **at the laboratory** (neither cancelled nor final, with
+the part that is preliminary); each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
 contacts who serve the whole organization. Staff-only notes and site instructions are never
 shown. The portal has a top navigation bar and no sidebar.
+
+**Reports** lists the submissions the laboratory received from the organization that the account may
+see (all of them with access to the whole organization, or those sent from its sites), newest
+first, each with its number, your reference, the animals, the date received, its status and its
+current report, which opens in one tap. Search by your reference, the accession number or an
+animal. Tap an accession to see every released version, the current one first and the others
+marked as replaced. Only released reports are shown, and results are read in the report. Each report
+opened is recorded by the laboratory. An account with no access in force sees no submission.
 
 ## Announcements
 
@@ -472,6 +622,8 @@ calves sharing a farm tag and one animal deactivated. Nine tests across clinical
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+Three panels show panels: a canine wellness screen, a liver profile with bile acids added in its
+second revision, and a retired feline screen.
 Invented reference intervals for the blood count and the chemistry profile, for dogs and cats, show
 the intervals: most by species, some by sex, by age and by breed, one ended and replaced and one
 due to be replaced next month, each marked as demonstration values.
@@ -483,10 +635,16 @@ system, each marked **Demonstration value**, show the code maps, one record with
 has ended.
 The specimens on those accessions show each decision: serum and urine accepted, whole blood accepted with a deviation for the STAT cat, feces rejected for the heifer
 with five example rejection reasons to choose from, a serum collected the day before its
-submission, and a citrate plasma not decided yet. Identifiers from other systems show the
+submission, and a citrate plasma not decided yet. The surveillance calf's serum has two
+demonstration aliquots, and a portion taken from the first has its own BVDV-PCR order, still open
+and waiting for its results. Identifiers from other systems show the
 hospital's visit numbers on its accessions (one corrected with its reason) and patient numbers on
 its animals, the agency's record number on its survey, and a referral laboratory's number ended on
-the accession and added to its specimen, with one system retired. The sign-in page lists the
+the accession and added to its specimen, with one system retired. The dog's chemistry profile and
+heartworm antigen, ordered together as the wellness screen, have results and are complete: one
+value low, one high, one with no matching interval, one below what is measured, one line not done, a comment, and one value changed with its
+reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
+value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
@@ -515,35 +673,24 @@ Built: see [Order tests on specimens](#order-tests-on-specimens).
 
 #### 4. Work a section's worklist and enter results
 
-**Planned** ([Enter results with species reference intervals](roadmap.md#enter-results-with-species-reference-intervals)).
-
-1. In **Worklists**, choose the section. Open orders show STAT first, then by days since receipt.
-2. Open an order. Each component is one row: type the value, choose from the list or write text.
-   Numeric values are flagged low or high against the interval for the animal's species, sex and age,
-   and the interval is shown beside the value. A row with no interval says so.
-3. Mark a line **Not done** with a reason where it cannot be reported.
-4. Choose **Complete** when every line has a value or is not done. The order moves to review.
-5. To change a value before review, change it and give the reason. The earlier value stays in the
-   order's history.
+Built: see [Enter results](#enter-results).
 
 #### 5. Review results
 
-**Planned** ([Independent review of results](roadmap.md#independent-review-of-results)).
-
-1. Holders of **Can review and release results** open **Review**. Orders they entered or changed are
-   not listed.
-2. Open an order: values, flags, intervals, comments and history are on one page.
-3. Choose **Accept**, or **Return** with a reason to send it back to the entrant.
+1. Holders of **Can review and release results** open **Review results**: complete orders whose
+   values they neither entered nor changed, STAT first and then the longest waiting. **Waiting
+   for: Any reviewer** shows every complete order.
+2. Open an order: the animal, values, flags, intervals, the age each number was judged at, the
+   comment, who entered the values and the history are on one page.
+3. Choose **Accept the results**, which locks them, or **Return them to the entrant** with a
+   reason, and **Save review**. The server refuses a reviewer who entered or changed a value, and a
+   page left open while the values, comment, accession or specimen changed.
+4. The entrant finds the order in **Returned results** (from **Result entry**), changes what is
+   needed with a reason and marks it complete again; it waits for review again.
 
 #### 6. Release a report
 
-**Planned** ([Release preliminary and final reports](roadmap.md#release-preliminary-and-final-reports)).
-
-1. On the accession, choose **Report**. The preview shows what the next version will contain and
-   whether it is preliminary (tests pending, listed) or final.
-2. Choose **Release**. The version takes its number, such as `26-000123-R1`, and its PDF is made and
-   kept. It never changes.
-3. **Versions** lists every version with what it replaces. Download any of them.
+Built: see [Release a report](#release-a-report).
 
 #### 7. Amend a released report
 
@@ -574,13 +721,7 @@ Built: see [Order tests on specimens](#order-tests-on-specimens).
 
 #### 9. Find and read a report
 
-**Planned** ([Reports in the client portal](roadmap.md#reports-in-the-client-portal)).
-
-1. Open **Reports**. Each accession is a row with its number, your reference, the animals, the date
-   received and its status.
-2. Search by your reference, the accession number or the animal's name.
-3. Tap an accession, then the current report version to open its PDF. Earlier versions are listed
-   below it, marked as replaced.
+Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 

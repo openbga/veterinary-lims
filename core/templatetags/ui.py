@@ -215,6 +215,19 @@ def due_pill_values(values, body, slots, has_body):
     return {"kind": kind, "label": label, "tone": TONES[kind]}
 
 
+def progress_values(values, body, slots, has_body):
+    """The bar's value and max (a <progress> needs a max above zero) and its state."""
+    done, total = int(values["done"] or 0), int(values["total"] or 0)
+    state = "full" if total and done >= total else ("some" if done else "none")
+    return {
+        "done": done,
+        "total": total,
+        "state": state,
+        "shown": min(done, total),
+        "bar_max": total or 1,
+    }
+
+
 def form_actions_values(values, body, slots, has_body):
     return {"extra": body}
 
@@ -318,6 +331,8 @@ COMPONENTS = {
         I + "due_pill.html", ("due", "soon_days", "today", "plain"), derive=due_pill_values
     ),
     "status": Component(I + "status.html", ("label", "tone", "plain", "title")),
+    "progress": Component(I + "progress.html", ("done", "total"), derive=progress_values),
+    "count_chips": Component(I + "count_chips.html", ("chips", "label")),
     "brand": Component(I + "brand.html", ("href", "name", "variant")),
     "breadcrumbs": Component(
         I + "breadcrumbs.html",
@@ -509,3 +524,16 @@ def role_label(name):
     from accounts.roles import ROLE_LABELS
 
     return ROLE_LABELS.get(name, str(name).replace("_", " ").capitalize())
+
+
+@register.filter
+def urgency(due, today):
+    """A queue row's urgency edge, data-vr-urgency (docs/ui-standards.md section 5, rule 11):
+    "overdue", "today" or "" by core.due.urgency, the due pill's own rule.
+
+    {% with edge=order.due_day|urgency:today %}
+      <tr{% if edge %} data-vr-urgency="{{ edge }}"{% endif %}>
+    """
+    from core.due import urgency as due_urgency
+
+    return due_urgency(due or None, today=today or None)

@@ -16,7 +16,9 @@ ROOT = Path(settings.BASE_DIR)
 SPRITE = ROOT / "static/img/icons.svg"
 APP_CSS = ROOT / "static/css/app.css"
 
-SVG_TEMPLATES = {"templates/includes/icon.html"}
+# The icon include, and the one data drawing that is not an icon: a series drawn as a line from
+# the table beside it (the supervisor's receipt outcomes; docs/ui-standards.md section 1).
+SVG_TEMPLATES = {"templates/includes/icon.html", "templates/includes/line_chart.html"}
 
 # SVG data URIs app.css may keep, by the path or filter that identifies each, with the reason.
 DATA_URIS = {

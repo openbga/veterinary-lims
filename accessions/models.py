@@ -57,11 +57,15 @@ class Priority(models.TextChoices):
 
 
 class Status(models.TextChoices):
-    """Where the accession stands. Changed only by accessions.services; the items that order
-    tests and release reports add their values (in progress, preliminary, final, amended)."""
+    """Where the accession stands. Set by accessions.services (cancelling) and by the one status
+    rule, accessions.orders.follow_orders: received and in progress from its orders; preliminary
+    and final once a report version is released (what the released versions say, through the
+    rule the reports app registers). The amended reports item adds amended."""
 
     RECEIVED = "received", "Received"
     IN_PROGRESS = "in_progress", "In progress"
+    PRELIMINARY = "preliminary", "Preliminary"
+    FINAL = "final", "Final"
     CANCELLED = "cancelled", "Cancelled"
 
 
@@ -297,6 +301,12 @@ class Accession(models.Model):
     @property
     def is_stat(self):
         return self.priority == Priority.STAT
+
+    @property
+    def is_reported(self):
+        """Whether a report version of it is released (Preliminary or Final): it is then not
+        cancelled."""
+        return self.status in (Status.PRELIMINARY, Status.FINAL)
 
     @property
     def owner_shown(self):

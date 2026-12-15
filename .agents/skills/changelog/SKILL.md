@@ -23,8 +23,8 @@ conflict. `CHANGELOG.md` is generated and never edited by hand. The parser and t
 | Refactor, tests, CI, agent instructions, contributor and internal docs, roadmap | No |
 | Page help under `docs/pages/` | With the page change it describes. The CI check counts `docs/pages/` as application source, so a help-only pull request needs an entry or the `no-changelog` label |
 
-A pull request with nothing observable carries the `no-changelog` label and says so in its
-description. One coherent change is usually one entry; a large pull request that delivers
+If a pull request changes application source but has no observable effect, explain why and
+request the `no-changelog` label. One coherent change is usually one entry. A pull request that delivers
 separate capabilities may add one entry for each.
 
 ## The file
@@ -94,9 +94,9 @@ uv run python manage.py changelog          # writes CHANGELOG.md from changelog.
 uv run python manage.py changelog --check  # fails when an entry is invalid or CHANGELOG.md is stale
 ```
 
-Commit the entry and the regenerated `CHANGELOG.md` together. CI runs the check in the
-`application` job, and the `changelog` workflow fails a pull request that changes application
-source without adding a file under `changelog.d/`, unless it carries the `no-changelog` label.
+Commit the entry and the regenerated `CHANGELOG.md` together. On pull requests into `main`, the
+`application` job checks the generated file. It also requires a new entry for application changes
+unless Dependabot opened the pull request or it carries the `no-changelog` label.
 `tests/test_changelog.py` covers parsing, ordering and the page.
 
 ## A branch that edited CHANGELOG.md by hand

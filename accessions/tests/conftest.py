@@ -138,3 +138,29 @@ def receive(cs, clinic, today):
         )
 
     return run
+
+
+@pytest.fixture
+def seed_without_dashboards(monkeypatch):
+    """The demonstration seed as earlier items wrote their tests against it: without the
+    dashboards item's examples (accessions.dashboard.seed), which tests/test_dashboard_figures.py
+    and accessions/tests/test_dashboard_seed.py cover."""
+    from core import seeding
+
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != "accessions.dashboard")
+    )
+
+
+@pytest.fixture
+def without_review_rules(db):
+    """Ruled (26): tests of the accessions app's own rules that write an order's status directly
+    (reviewed among the others), written before independent review. They run without the review
+    item's rule on an order's status (results migration 0004), which now makes an order reviewed
+    only through its review and keeps it so; the test's transaction rolls the change back."""
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "ALTER TABLE accessions_orderedtest DISABLE TRIGGER results_order_review_state"
+        )

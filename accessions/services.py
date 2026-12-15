@@ -21,7 +21,8 @@ veterinarian it decides from FOR SHARE, then the accession FOR UPDATE, then its 
 change (clients.services.update_site) takes the acting account and then the site FOR UPDATE, so a
 receipt or correction naming it as collection premises and a change of its kind or status wait
 for each other, and whichever comes second decides from what the first left. A cancellation
-takes the acting account, then the accession FOR UPDATE.
+takes the acting account, then the accession FOR UPDATE, and is refused once a report version is
+released (its status is then preliminary or final, set under the same lock).
 
 Arguments are typed at this boundary: a flag is a bool, a revision a whole number, an id a whole
 number or the record, and an iterable is read once.
@@ -59,6 +60,7 @@ from .animal_records import (
 from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
+from .orders import REPORTED, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
 from .specimens import follow_accession_correction
 
@@ -88,6 +90,11 @@ PERSONAL_FIELDS = ("veterinarian_licence", "owner_name")
 ACCESSION_CHANGED = "This accession changed. Reload and review the current record."
 NO_CHANGE = "Change at least one detail before saving."
 CANCELLED = "This accession is cancelled. A cancelled accession is not changed."
+REPORT_RELEASED = (
+    "A report of this accession is released: an accession is cancelled only before its first "
+    "report version. Nothing was changed."
+)
+
 ALREADY_CANCELLED = "This accession is already cancelled."
 NO_ANIMALS = "Choose at least one animal, or record a new one."
 SUBMITTER_INACTIVE = (
@@ -668,6 +675,9 @@ def correct_accession(
             raise ValidationError(CANCELLED)
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
+        # The independent review item: what reviewed results were judged against, read under the
+        # accession's lock before the change.
+        reviewed = reviewed_facts(accession_id)
         subjects = list(
             Subject.objects.select_for_update(of=("self",))
             .filter(accession_id=accession_id)
@@ -710,6 +720,7 @@ def correct_accession(
         follow_accession_correction(
             actor=current, accession=accession, before=locked, reason=reason
         )
+        refuse_changing_what_was_reviewed(reviewed, accession_id)
         return accession
 
 
@@ -729,6 +740,8 @@ def cancel_accession(*, actor, accession_id, expected_revision, reason):
             raise ValidationError(ACCESSION_CHANGED)
         if accession.status == Status.CANCELLED:
             raise ValidationError(ALREADY_CANCELLED)
+        if accession.status in REPORTED:
+            raise ValidationError(REPORT_RELEASED)
         before = {"status": accession.status, "number": accession.number}
         accession.status = Status.CANCELLED
         accession.cancel_reason = reason

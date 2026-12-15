@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://openbga.github.io/veterinary-lims/"
+VISIT_COUNTER = "https://plausible.io/js/pa-As5SrVpCQgama4d7wsW_9.js"
 
 
 def _builder():
@@ -36,16 +37,19 @@ def test_site_builds_with_every_link_resolved(site):
     assert (site / "index.html").is_file() and (site / "roadmap" / "index.html").is_file()
 
 
-def test_site_counts_no_visits(site):
-    """No analytics until this site is registered with a counter of its own: the only script on
-    a page is its structured data, and nothing is loaded from another site."""
+def test_site_loads_only_the_shared_visit_counter(site):
+    """The site is registered with the visit counter the OpenBGA project sites share: beside its
+    structured data, a page carries that counter's loader and the short script that starts it,
+    and nothing else is loaded from another site."""
+    counter = [f' async src="{VISIT_COUNTER}"', ""]
     for page in sorted(site.rglob("*.html")):
         markup = page.read_text()
         scripts = re.findall(r"<script\b([^>]*)>", markup)
-        assert scripts in ([], [' type="application/ld+json"']), page
-        assert not re.search(r'(src|href)="(https?:)?//[^"]+\.js', markup), page
-        assert "plausible" not in markup and "analytics" not in markup.lower(), page
-    assert "plausible" not in (ROOT / "tools/website/build.py").read_text()
+        assert scripts in (counter, [' type="application/ld+json"', *counter]), page
+        loaded = re.findall(r'(?:src|href)="((?:https?:)?//[^"]+\.js)"', markup)
+        assert loaded == [VISIT_COUNTER], page
+        (started,) = re.findall(r"<script>(.*?)</script>", markup, flags=re.S)
+        assert "plausible.init()" in started, page
 
 
 def test_no_other_product_is_named_except_as_a_link_to_it(site):
@@ -111,15 +115,51 @@ def test_roadmap_items_render_as_cards_with_their_fields():
     assert 'href="https://github.com/openbga/veterinary-lims/blob/main/docs/product.md"' in page
 
 
+def test_roadmap_preserves_the_column_labels_when_rows_stack_on_a_phone():
+    page = builder.render_roadmap(
+        FRAME,
+        '## Built\n\n| ID | Title | "Decision" & reason |\n'
+        "| --- | --- | --- |\n| 1 | Test | Ready |",
+    )
+    assert '<td data-label="Title">Test</td>' in page
+    assert '<td data-label="&quot;Decision&quot; &amp; reason">Ready</td>' in page
+
+
 def test_roadmap_summary_names_each_stage_and_counts_the_rest():
     many = "## Next\n\n" + "\n\n".join(f"### Item {n}\n\n- **Delivers:** x." for n in range(9))
     page = builder.render_roadmap(FRAME, ITEMS.split("## Next")[0] + many)
     board = page.split('aria-label="Roadmap at a glance">')[1].split("</nav>")[0]
     assert "<li>Clients</li>" in board  # a stage without items lists its table's first column
     assert '<li><a href="#item-5">Item 5</a></li>' in board and "Item 6" not in board
-    assert '<li class="more">and 3 more</li>' in board
+    assert '<li class="more"><a href="#next">and 3 more</a></li>' in board
+    index = page.split('<details class="feature-index">')[1].split("</details>")[0]
+    assert re.findall(r'href="#([^"]+)"', index) == [f"item-{n}" for n in range(9)]
+    assert '<details class="feature-index">' not in builder.render_roadmap(FRAME, ITEMS)
     # A stage with neither shows its opening sentence.
     assert "<p>Not ready to build.</p>" in builder.render_roadmap(FRAME, ITEMS)
+
+
+def test_built_workflows_are_reachable_from_the_roadmap_index(site):
+    _, sections = builder.parse_roadmap((ROOT / "docs/roadmap.md").read_text())
+    built = next(section for section in sections if section.slug == "built")
+    page = (site / "roadmap" / "index.html").read_text()
+    board = page.split('aria-label="Roadmap at a glance">')[1].split("</nav>")[0]
+    assert built.items
+    for topic in built.items:
+        assert f'href="#{topic.slug}"' in board
+    assert 'href="#roadmap-index"' in page
+
+
+def test_roadmap_metadata_describes_the_canonical_page(site):
+    page = (site / "roadmap" / "index.html").read_text()
+    canonical = SITE_URL + "roadmap/"
+    assert f'<link rel="canonical" href="{canonical}">' in page
+    assert f'<meta property="og:url" content="{canonical}">' in page
+    title = re.search(r"<title>([^<]+)</title>", page)[1]
+    description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
+    assert f'<meta property="og:title" content="{title}">' in page
+    assert f'<meta property="og:description" content="{description}">' in page
+    assert f'<meta name="description" content="{description}">' not in OVERVIEW
 
 
 @pytest.mark.parametrize(
@@ -167,9 +207,17 @@ def test_overview_lists_the_next_items_in_the_roadmaps_order(site):
 def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_roadmap():
     tiles = re.findall(r"<li>\s*<span class=\"mark mark-(\w+)\">(.*?)</li>", OVERVIEW, re.S)
     assert {kind for kind, _ in tiles} == {"built", "planned"}
+    status = {re.search(r"<h3>(.*?)</h3>", tile)[1]: kind for kind, tile in tiles}
+    assert status["Versioned reports"] == "built"
+    assert status["Reports in the client portal"] == "built"
     for kind, tile in tiles:
         links = re.findall(r'href="roadmap/#[^"]+"', tile)
         assert (kind == "planned") == bool(links), tile
+
+
+def test_overview_links_to_the_demo_and_paid_hosting():
+    assert 'href="https://openbga-veterinary-lims.onrender.com/"' in OVERVIEW
+    assert 'href="https://bgasoft.com/openbga/#hosting"' in OVERVIEW
 
 
 def test_structured_data_says_the_software_is_free_and_agpl(site):
@@ -177,6 +225,9 @@ def test_structured_data_says_the_software_is_free_and_agpl(site):
     data = json.loads(block[1])
     assert data["@type"] == "SoftwareApplication" and data["name"] == "OpenBGA Veterinary LIMS"
     assert data["isAccessibleForFree"] is True
+    description = re.search(r'<meta name="description" content="([^"]+)">', OVERVIEW)[1]
+    assert data["description"] == html.unescape(description)
+    assert f'<meta property="og:description" content="{description}">' in OVERVIEW
     assert data["author"] == {
         "@type": "Organization",
         "name": "BGASoft Inc.",

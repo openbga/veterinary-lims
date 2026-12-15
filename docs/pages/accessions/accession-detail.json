@@ -19,7 +19,8 @@
       "title": "Add a specimen",
       "steps": [
         "In the [[Specimens]] panel select [[Add specimen]].",
-        "Fill in the specimen, how it arrived and the decision, then select [[Record specimen]]. It appears in the panel with its identifier."
+        "Fill in the specimen, how it arrived and the decision, then select [[Record specimen]]. It appears in the panel with its identifier.",
+        "For material made in the laboratory, open the parent in [[Specimens]] and select [[Add derived specimen]]."
       ]
     },
     {
@@ -45,8 +46,8 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Only Client services staff, Supervisors and Administrators see [[Correct details]] and [[Cancel accession]], and not once it is cancelled.",
-    "Client services staff, Technologists, Supervisors and Administrators see [[Add specimen]] and the order buttons in [[Orders]], and not once cancelled. Only an accepted specimen takes tests.",
+    "Every staff role reads this page. Client services staff, Supervisors and Administrators see [[Correct details]] until it is cancelled, and [[Cancel accession]] until a report is released.",
+    "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
     "The animals' species, breed, sex and age are copies from the day it was received. Changing the animal's own record later does not change them.",
     "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
@@ -65,7 +66,7 @@
         },
         {
           "label": "Cancel accession",
-          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled."
+          "description": "Opens the cancellation form. Shown to the same roles while the accession is not cancelled and no report version of it is released (its status is then Preliminary or Final)."
         },
         {
           "label": "Cancelled notice",
@@ -172,7 +173,7 @@
       "items": [
         {
           "label": "Specimens",
-          "description": "The specimens recorded on the accession, in their order on it, with a count. The note above the table says a rejected or undecided specimen takes no tests and that a collection date is shown where it differs from the accession's. A specimen is never removed from the accession."
+          "description": "All received and derived specimens on this accession, with a count. Each received specimen and its entire branch appear together. Siblings are listed in the order their identifiers were issued."
         },
         {
           "label": "Add specimen",
@@ -184,7 +185,7 @@
         },
         {
           "label": "Specimen",
-          "description": "The specimen's identifier, linked to its page: the accession number, a hyphen and its place on the accession, for example 26-000123-1. It is never changed or given again."
+          "description": "The identifier opens the specimen. Received specimens are numbered within the accession. A derived identifier adds a dot and a number to its parent’s identifier. Its row shows its kind and its parent. Demonstration specimens are labelled."
         },
         {
           "label": "Animal (specimens)",
@@ -199,16 +200,16 @@
           "description": "How many tubes, cups, jars or bags it came in."
         },
         {
-          "label": "Collected",
-          "description": "The specimen's own collection date when it differs from the accession's; otherwise As the accession."
+          "label": "Collected or made",
+          "description": "For a received specimen, its own collection date when different from the accession’s, otherwise As the accession. For a derived specimen, Made followed by the date the laboratory made it."
         },
         {
           "label": "On arrival",
-          "description": "The coolant as it was found on arrival, with each container problem (Broken, Leaked, Unlabelled, Wrong tube) as a warning mark below it."
+          "description": "The coolant as it was found on arrival, with each container problem (Broken, Leaked, Unlabelled, Wrong tube) as a warning mark below it. Containers and On arrival show a dash for derived specimens."
         },
         {
-          "label": "Decision",
-          "description": "Not decided yet, Accepted, Accepted with a deviation or Rejected, as a mark, with the rejection reason below it for a rejected specimen. Accepted, with or without a deviation, can take tests; a rejected or undecided specimen cannot."
+          "label": "Receipt decision",
+          "description": "The receipt decision with the rejection reason when rejected. A derived row shows Source specimen and the decision on the received specimen. Only an accepted source, including one with a deviation, can provide material for testing."
         }
       ]
     },
@@ -217,15 +218,19 @@
       "items": [
         {
           "label": "Orders",
-          "description": "Every test ordered on the accession's specimens, cancelled ones too, by specimen and then in the order they were placed, with a count. A note says tests are ordered on an accepted specimen and an order is cancelled with a reason before its results are entered. An order is never removed."
+          "description": "Every test ordered on this accession’s received and derived specimens, including cancelled orders. The panel lists each parent's orders before its children's orders, with siblings in numeric identifier order."
         },
         {
           "label": "Order tests on",
-          "description": "One button for each specimen that may take tests, followed by its identifier. Opens the form to order tests on it. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled, for accepted specimens and those accepted with a deviation only. Not shown to other roles; the server refuses their requests too."
+          "description": "A button for each specimen eligible for testing. Client services staff, Technologists, Laboratory supervisors and Administrators can order on a specimen that was accepted, including with a deviation, or on material made from it, while the accession is open."
+        },
+        {
+          "label": "Order a panel",
+          "description": "Panels are ordered from a specimen's own page, not from this panel. Open the specimen, then select Order a panel in its Orders panel."
         },
         {
           "label": "Test (orders)",
-          "description": "The test's name, linked to the order's page, with its code as the order's test revision froze it, and an Outside the catalog's rule mark when the test was ordered although the catalog does not offer it for the animal's species or the specimen type."
+          "description": "The test's name, linked to the order's page, with its code as the order's test revision froze it, Panel and the panel's code when it was ordered from a panel, and an Outside the catalog's rule mark when the test was ordered although the catalog does not offer it for the animal's species or the specimen type."
         },
         {
           "label": "Specimen (orders)",
@@ -250,6 +255,44 @@
         {
           "label": "Orders and the accession's status",
           "description": "The accession's status follows its orders: Received while none has results, In progress once one has. The History lists such a change as Status followed its orders. A cancelled accession keeps its orders as they were, and they leave the worklists. An empty panel says No tests ordered yet."
+        }
+      ]
+    },
+    {
+      "title": "Results",
+      "items": [
+        {
+          "label": "Results panel",
+          "description": "Each order that is not cancelled, with how many of its lines have a value or a reason they were not done, its low and high flags, and its status. Values invented by the demonstration say so."
+        },
+        {
+          "label": "Test",
+          "description": "Opens the order's results, with their reference intervals and history."
+        },
+        {
+          "label": "Enter results",
+          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        }
+      ]
+    },
+    {
+      "title": "Reports",
+      "items": [
+        {
+          "label": "Reports panel",
+          "description": "The accession's released report versions, the current one first, each with its number (the accession number, R and the version's number), preliminary or final, when and by whom it was released as the version records it, and whether it is current or replaced and by which version. Every staff role sees it."
+        },
+        {
+          "label": "Report number",
+          "description": "Opens the version's page: what it reports, as it was released."
+        },
+        {
+          "label": "PDF",
+          "description": "Downloads the version's PDF, exactly as released. Each download is an access record: who and when."
+        },
+        {
+          "label": "Release report",
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule)."
         }
       ]
     },
@@ -298,6 +341,10 @@
     "accessions/templates/accessions/_decision.html",
     "accessions/templates/accessions/_orders_panel.html",
     "external_ids/templates/external_ids/_identifiers_panel.html",
-    "labels/views.py"
+    "labels/views.py",
+    "results/panels.py",
+    "results/templates/results/_accession_panel.html",
+    "reports/panels.py",
+    "reports/templates/reports/_accession_panel.html"
   ]
 }

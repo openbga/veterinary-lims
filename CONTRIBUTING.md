@@ -82,15 +82,30 @@ uv run --group e2e python manage.py collectstatic --noinput
 uv run --group e2e pytest -c e2e/pytest.ini e2e
 ```
 
-On Linux, add `--with-deps` to the browser installation command. CI runs the application checks,
-browser journeys and a container test for a fresh database migration, sign-in, static assets
-and health endpoints.
+On Linux, add `--with-deps` to the browser installation command.
+
+### What runs on GitHub
+
+Run the unit tests and browser journeys that cover your change locally. Include the commands
+and results in the pull request. To run both complete suites on GitHub, select **Actions →
+full tests → Run workflow** and choose the branch.
+
+Pull requests into `main` run one application job. It checks formatting and lint with Ruff,
+runs Django system checks, checks for missing migrations, collects static files and verifies
+that Docker includes every installed application. When migration files change, it also applies
+the migrations to an empty database.
+
+The same job checks that the changelog is current and that application changes include a release
+note. Dependabot and the `no-changelog` label exempt a pull request only from adding a note.
+Adding or removing that label reruns the job.
+
+On pushes to `main`, GitHub builds the container and tests migrations, demo setup, the sign-in
+page, static files and health endpoints.
 
 ### Security checks
 
-Every pull request also runs the security checks listed in the
-[security policy](SECURITY.md#what-is-checked): static analysis, a dependency audit, a secret scan
-and a container image scan. To run the last three before pushing, install
+The [security policy](SECURITY.md#what-is-checked) explains when GitHub runs static analysis,
+the dependency audit, the secret scan and the container image scan. To run the last three locally, install
 [gitleaks](https://github.com/gitleaks/gitleaks), [Grype](https://github.com/anchore/grype) and
 [Syft](https://github.com/anchore/syft). The commands write their output under `build/`, which Git
 ignores. The dependency audit lists a copy of the files Git would commit, so that local state such

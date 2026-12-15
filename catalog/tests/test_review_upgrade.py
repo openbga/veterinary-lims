@@ -22,6 +22,15 @@ from catalog.services import create_unit, update_section
 from core import demo
 from core.models import AuditEvent, Lab
 
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
+
 SHARED = "synthetic-review-password-only"
 ADMIN_ONLY = "separate-review-admin-password"
 CATALOG_TABLES = {"catalog_section", "catalog_specimentype", "catalog_unit"}
@@ -150,7 +159,11 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(app for app in seeding.SEED_APPS if app not in ("accessions", "external_ids")),
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("accessions", "external_ids", "turnaround")
+        ),
     )
     try:
         # Empty: a clean round trip.
@@ -221,16 +234,16 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
     enough: here every catalog row is gone (TRUNCATE, as reset_demo erases) but the history is
     kept, and the reverse still refuses.
 
-    Seeded without the demonstration's reference intervals (a later item, whose own guards would
-    refuse first): this test is about the guards of the items before them."""
+    Seeded without the demonstration's reference intervals and results (later items, whose own
+    guards would refuse first): this test is about the guards of the items before them."""
     import catalog.demo_intervals
+    import results.seed
 
     patch = pytest.MonkeyPatch()
     patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
-    # Leave the accession tables and their history empty so the catalog guard decides both times.
-    patch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
-    )
+    # The catalog's guard must receive the reversal; later, populated apps refuse their own.
+    patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))
+    patch.setattr(results.seed, "seed_records", lambda ctx: None)
     try:
         call_command("seed_demo", verbosity=0)
         # As the hosted demonstration stands after a scheduled reset: every id numbered from 1.

@@ -5,13 +5,14 @@ Client portal home: the account's own organization as the laboratory has it on f
 may see, the contacts on file, and how to reach the laboratory. Context (clients.portal.home):
 client (the account's own organization, never another), sites (clients.portal.portal_sites),
 access (its portal access in force, or None), contacts (clients.portal.portal_contacts), logo (the
-laboratory's current logo facts, or None); lab from the workspace context. Feature work adds the
-organization's submissions and reports here, scoped the same way.
+laboratory's current logo facts, or None); lab from the workspace context; extra_panels (core.panels,
+"portal.home": the reports app's work and reports, above the organization's details).
 {% endcomment %}
 {% block page_meta %}{% page_meta %}{% if client.account_number %}<li>Account <span class="vr-id">{{ client.account_number }}</span></li>{% endif %}<li>{% if access and access.whole_organization %}Whole organization{% elif access %}{{ sites|length }} site{{ sites|length|pluralize }}{% else %}Access not set{% endif %}</li>{% endpage_meta %}{% endblock %}
 {% block page_intro %}<p class="vr-page-intro">What {{ lab.name|default:"the laboratory" }} has on file for your organization.</p>{% endblock %}
 {% block content %}
 {% announcements %}
+{% for panel in extra_panels %}{% include panel %}{% endfor %}
 <div class="row g-3">
   <div class="col-lg-7">
     {% panel title="Your organization" heading_id="portal-organization-heading" class="mb-3" %}

@@ -1,0 +1,178 @@
+"""Staff pages of released reports: releasing an accession's next version, reading a version, and
+downloading its PDF.
+
+The release page is for holders of the capability Can review and release results with a staff
+role (reports.permissions.require_releaser); every staff role reads a version and downloads its
+PDF. reports.services decides again, under lock, on the account as it holds it.
+
+The release page draws, from one reading (core.concurrency.one_reading), the copy the next
+version would hold, the refusals that apply to it now, and the claim of that very copy (rule 30):
+what the page shows and what its claim vouches for cannot disagree. A refused release is drawn
+again from a new reading, with the refusal said and the claim of what it shows now.
+"""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError, transaction
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
+
+from accessions.specimens import CONFLICT, is_conflict
+from attachments.downloads import file_response
+from core import access
+from core.concurrency import one_reading, reading_account
+from core.lab_profile_views import menu_reading
+from core.models import AccessKind
+
+from . import display, services
+from .content import content_sha256, read_accession
+from .forms import ReleaseForm, claim_text, parse_claim
+from .models import CODE_SEPARATOR, Kind, ReportVersion
+from .permissions import require_reader, require_releaser
+from .selectors import accession_versions, version_file, version_reading
+from .services import ReleaseClaim
+
+
+def _accession_url(pk):
+    return reverse("accessions:detail", kwargs={"pk": pk}) + "#reports-heading"
+
+
+def _crumbs(accession, last):
+    return [
+        ("Accessions", reverse("accessions:list")),
+        (accession.number, _accession_url(accession.pk)),
+        ("Reports", _accession_url(accession.pk)),
+        (last, None),
+    ]
+
+
+def _put(form, exc):
+    found = exc.message_dict if hasattr(exc, "message_dict") else {None: exc.messages}
+    for errors in found.values():
+        for error in errors:
+            if error not in form.non_field_errors():
+                form.add_error(None, error)
+
+
+@transaction.non_atomic_requests  # one_reading opens its own transaction
+@login_required
+def release(request, pk):
+    """Release the accession's next version (reports.services.release_report)."""
+    refusal = None
+    if request.method == "POST":
+        with one_reading():
+            require_releaser(reading_account(request))
+        posted = ReleaseForm(request.POST)
+        posted.is_valid()
+        claim = parse_claim(posted.cleaned_data.get("shown"), pk)
+        try:
+            if claim is None:
+                raise ValidationError(services.SHOWN_MISSING)
+            done = services.release_report(actor=request.user, accession_id=pk, shown=claim)
+        except ValidationError as exc:
+            refusal = exc
+        except OperationalError as exc:
+            if not is_conflict(exc):
+                raise
+            refusal = ValidationError(CONFLICT)
+        else:
+            version = done.version
+            messages.success(
+                request,
+                f"{version.code} is released as the {version.get_kind_display().lower()} report.",
+            )
+            return redirect(reverse("reports:version", kwargs={"pk": version.pk}))
+    with one_reading():
+        reader = reading_account(request)
+        require_releaser(reader)
+        roles = menu_reading(request, reader)
+        reading = read_accession(pk)
+        if reading is None:
+            raise Http404
+        accession = reading.accession
+        versions = accession_versions(pk)
+        refusals = services.refusals(reading, versions)
+        claim = ReleaseClaim(content_sha256(reading.content), len(versions))
+        form = ReleaseForm({"shown": claim_text(pk, claim)})
+        form.is_valid()
+        if refusal is not None:
+            _put(form, refusal)
+        number = len(versions) + 1
+        replaced = [version.code for version in versions]
+        return render(
+            request,
+            "reports/release.html",
+            {
+                "page_title": f"Release report: {accession.number}",
+                "accession": accession,
+                "form": form,
+                "refusals": refusals,
+                "kind": reading.kind,
+                "kind_title": display.KIND_TITLES.get(reading.kind, ""),
+                "is_final": reading.kind == Kind.FINAL,
+                "code": f"{accession.number}{CODE_SEPARATOR}{number}",
+                "replaced": replaced,
+                "replaces_text": display.replaces_text(
+                    reading.kind, replaced, [version.kind for version in versions]
+                ),
+                "report": display.shown(reading.content),
+                "crumbs": _crumbs(accession, "Release"),
+                "cancel_url": _accession_url(pk),
+                **roles,
+            },
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+def version(request, pk):
+    """A released version: its frozen copy as it reads, its release and checksums, the PDF to
+    download, and the accession's other versions."""
+    with one_reading():
+        reader = reading_account(request)
+        require_reader(reader)
+        roles = menu_reading(request, reader)
+        reading = version_reading(pk)
+        if reading is None:
+            raise Http404
+        found = reading.version
+        release = reading.release
+        return render(
+            request,
+            "reports/version.html",
+            {
+                "page_title": f"Report {found.code}",
+                "version": found,
+                "accession": found.accession,
+                "release": {**release, "released": display.moment(release["released_at"])},
+                "kind_title": display.KIND_TITLES[found.kind],
+                "replaces_text": display.replaces_text(
+                    found.kind, release["replaces"], release.get("replaced_kinds")
+                ),
+                "replaced_by": reading.replaced_by,
+                "report": display.shown(reading.content),
+                "versions": list(reversed(accession_versions(found.accession_id))),
+                "crumbs": _crumbs(found.accession, found.code),
+                **roles,
+            },
+        )
+
+
+@transaction.non_atomic_requests
+@require_GET  # a HEAD sends no file: it is not a download, and records none
+@login_required
+def version_pdf(request, pk):
+    """The version's PDF, exactly the bytes released, served as every download is
+    (attachments.downloads.file_response); each download an access record (core.access, kind File,
+    the version as the record), written with the answer, never for a refusal."""
+    with one_reading():
+        require_reader(reading_account(request))
+        found = version_file(pk)
+    if found is None:
+        raise Http404
+    filename, data, _digest = found
+    access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
+    return file_response(data, content_type="application/pdf", size=len(data), filename=filename)

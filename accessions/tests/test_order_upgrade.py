@@ -7,17 +7,16 @@ an empty database reverses cleanly and upgrades again."""
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from unittest.mock import patch
 
 import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.loader import MigrationLoader
+from django.utils import timezone
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import RejectionReason, Specimen
-from accessions.specimens import add_specimen
 from core.models import AuditEvent
 
 from .migration_helpers import BEFORE_FIELDS, subject_at_specimen_schema
@@ -28,6 +27,7 @@ pytest_plugins = ["accessions.tests.order_fixtures"]
 WAIT = 15
 BEFORE_ORDERS = ("accessions", "0004_specimen_database_rules")
 WITHOUT_RULES = ("accessions", "0005_ordered_tests")
+ORDER_RELEASE = ("accessions", "0006_ordered_test_database_rules")
 RULES = ("accessions_orderedtest_rules", "accessions_orderedtest_is_kept")
 SPECIMEN_RULE = "accessions_specimen_keeps_orders"
 
@@ -82,33 +82,54 @@ def indexes():
 
 
 @pytest.fixture
-def record_specimen(rex, cs, serum):
-    """Receive an accession and record an accepted specimen on it, in the caller's transaction;
-    needs no accession fixture, so the database starts empty."""
+def historical_specimen(rex, cs, serum):
+    """One accepted serum as the specimen release stored it, using that release's columns."""
+    models = MigrationLoader(connection).project_state(BEFORE_ORDERS).apps
+    specimen_model = models.get_model("accessions", "Specimen")
 
     def record():
         subject = subject_at_specimen_schema(cs, rex)
-        return add_specimen(
-            actor=cs,
+        return specimen_model.objects.create(
             accession_id=subject.accession_id,
-            subject=subject.pk,
-            specimen_type=serum.pk,
-            type_shown=serum.name,
+            subject_id=subject.pk,
+            specimen_type_id=serum.pk,
+            created_by_id=cs.pk,
+            sequence=1,
+            code=f"{subject.accession.number}-1",
             coolant_state="cold",
             decision="accepted",
+            decided_at=timezone.now(),
+            decided_by_id=cs.pk,
         )
 
-    with patch.object(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS)):
-        yield record
+    return record
+
+
+def order_at_release(specimen, test, actor):
+    """An order row as the ordered-tests release stored it, using that release's columns (rule 26:
+    today's model also writes the panels item's column, which 0005 and 0006 lack)."""
+    model = (
+        MigrationLoader(connection)
+        .project_state(ORDER_RELEASE)
+        .apps.get_model("accessions", "OrderedTest")
+    )
+    return model.objects.create(
+        accession_id=specimen.accession_id,
+        specimen_id=specimen.pk,
+        test_id=test.pk,
+        test_revision_id=test.current_revision_id,
+        ordered_by_id=actor.pk,
+    )
 
 
 @pytest.fixture
-def record_an_order(record_specimen, cs, chem):
-    """The same, and an order of a test on the specimen."""
+def record_an_order(historical_specimen, cs, chem):
+    """The same, and an order of a test on the specimen, written with that release's columns
+    in the caller's transaction (today's services read the columns of later releases)."""
 
     def record():
-        specimen = record_specimen()
-        place(cs, specimen, chem)
+        specimen = historical_specimen()
+        order_at_release(specimen, chem, cs)
         return specimen
 
     return record
@@ -125,7 +146,7 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0021_collection_premises_rules"
+    assert applied()[-1] == leaf() == "0051_specimen_decided_at_index"  # the supervisor item's leaf
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
@@ -152,16 +173,20 @@ def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(r
 
 @pytest.mark.django_db(transaction=True)
 def test_accessions_and_specimens_from_before_upgrade_and_take_orders(
-    restore, record_specimen, cs, chem
+    restore, historical_specimen, cs, chem
 ):
     migrate([BEFORE_ORDERS])
-    specimen = record_specimen()
+    specimen = historical_specimen()
     accession = specimen.accession
-    before = list(Accession.objects.values(*BEFORE_FIELDS)), list(Specimen.objects.values())
+    old_fields = [field.attname for field in specimen._meta.concrete_fields]
+    before = (
+        list(Accession.objects.values(*BEFORE_FIELDS)),
+        list(type(specimen).objects.values(*old_fields)),
+    )
     migrate()
     assert (
         list(Accession.objects.values(*BEFORE_FIELDS)),
-        list(Specimen.objects.values()),
+        list(Specimen.objects.values(*old_fields)),
     ) == before
     (order,) = place(cs, specimen, chem)
     assert OrderedTest.objects.get().pk == order.pk
@@ -204,9 +229,12 @@ def test_reversing_is_refused_while_anything_is_kept(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(restore, record_an_order):
+def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(
+    restore, historical_specimen, cs, chem
+):
     migrate([WITHOUT_RULES])
-    record_an_order()
+    specimen = historical_specimen()
+    order_at_release(specimen, chem, cs)
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_ORDERS])
     assert applied()[-1] == WITHOUT_RULES[1]
@@ -215,10 +243,10 @@ def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(restore, record
 
 @pytest.mark.django_db(transaction=True)
 def test_the_guard_of_0005_refuses_an_order_row_written_without_the_rules(
-    restore, record_specimen, cs, chem
+    restore, historical_specimen, cs, chem
 ):
     migrate([WITHOUT_RULES])  # the triggers are gone: a row goes in as written
-    specimen = record_specimen()
+    specimen = historical_specimen()
     with connection.cursor() as cursor:
         cursor.execute(
             "INSERT INTO accessions_orderedtest (accession_id, specimen_id, test_id, "

@@ -1,0 +1,94 @@
+{
+  "id": "accessions-derived-correct",
+  "routes": [
+    "accessions:derived-correct"
+  ],
+  "title": "Correct derived specimen",
+  "purpose": "Correct a preparation's kind, material or date made and record why it changed.",
+  "summary": "Correct the preparation details with a reason. The history keeps the old values, the new values and who made the correction.",
+  "tasks": [
+    {
+      "title": "Correct preparation details",
+      "steps": [
+        "Check the derived and parent identifiers above the form.",
+        "Change the [[Kind]], [[Specimen type]] or [[Date made]].",
+        "Enter the [[Reason for correction]] and select [[Save corrections]]."
+      ]
+    },
+    {
+      "title": "Review a refused correction",
+      "steps": [
+        "Read the message beside the field or above the form. The form keeps your entries.",
+        "If the record changed, compare its current details before selecting [[Save corrections]] again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The parent, identifier, animal and accession stay fixed throughout the specimen's history.",
+    "A preparation with an open test order keeps its specimen type. Changing the kind leaves the catalog material unchanged.",
+    "A corrected date must be on or before the day that any immediate child was made."
+  ],
+  "sections": [
+    {
+      "title": "Preparation",
+      "items": [
+        {
+          "label": "Kind",
+          "description": "Required. Choose the preparation made from the parent. The choices are Aliquot, Tissue cassette, Tissue block, Slide, Culture isolate or Nucleic acid extract."
+        },
+        {
+          "label": "Specimen type",
+          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the animal's species when offering tests. If the chosen type is renamed before saving, check its current name and save again. A specimen can keep its existing type after the laboratory retires it. An open test order prevents a type change."
+        },
+        {
+          "label": "Date made",
+          "description": "Required. Enter the laboratory day on which the preparation was made. The earliest day is the day of receipt for a received parent or the parent's date made for a derived parent. The latest is today in the laboratory's time zone. The date must also be on or before the earliest recorded date of a child."
+        }
+      ]
+    },
+    {
+      "title": "Change record and access",
+      "items": [
+        {
+          "label": "Parent specimen",
+          "description": "The identifiers above the form show the derived specimen and its immediate parent, with the animal for this lineage."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required. Explain why the recorded preparation details changed. The history keeps the reason as written. Keep people's names and contact details out of it."
+        },
+        {
+          "label": "Save corrections",
+          "description": "Records the previous and corrected values with your account, the time and your reason. Returns to the derived specimen. An unchanged form is refused."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the derived specimen without saving your entries."
+        },
+        {
+          "label": "Refused save",
+          "description": "If the specimen or parent changed, compare its current details above the form with the entries you kept. Select its identifier to open the full record before saving again. A cancelled accession keeps the preparation as recorded."
+        },
+        {
+          "label": "Typing after sign-in",
+          "description": "After a session limit, sign in and reopen the same form in the same browser. The form restores your entries and checks the record you originally saw. If the original type wording cannot be confirmed, choose the specimen type again. A change to the parent also requires you to check it and choose the type again."
+        },
+        {
+          "label": "Access",
+          "description": "Client services staff, Laboratory supervisors and Administrators can correct a preparation on an open accession. Technologists can record preparations. Other staff roles can read the specimen. Client portal accounts have no access."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/derived_forms.py",
+    "accessions/derived_views.py",
+    "accessions/templates/accessions/derived_form.html",
+    "accessions/derived.py",
+    "accessions/specimen_models.py",
+    "accessions/specimen_permissions.py",
+    "accounts/kept.py",
+    "accessions/tests/specimens/test_derived_forms.py"
+  ]
+}

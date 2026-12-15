@@ -30,6 +30,9 @@ from core.models import AuditEvent
 from .test_database import insert, other_thread
 from .test_views import correct_data
 
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
 UTC = dt.UTC
 
 
@@ -349,6 +352,7 @@ def test_the_database_refuses_a_blank_cancellation_reason(receive, rex, cs, blan
         ("UTC", utc(2027, 1, 1, 0, 0)),  # New Year's first minute
     ],
 )
+@pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_the_demonstration_seeds_at_any_hour_in_any_zone(monkeypatch, settings, zone, moment):
     settings.TIME_ZONE = zone
     monkeypatch.setenv("DEMO_PASSWORD", "synthetic-test-password-only")
@@ -765,6 +769,21 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
+        ("turnaround", "0001_initial"),
+        ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
+        ("reports", "0001_reports"),
+        ("results", "0004_review_database_rules"),  # the independent review item
+        ("results", "0003_review_and_completion"),
+        ("results", "0002_result_database_rules"),  # the enter results item
+        ("results", "0001_results"),
+        (
+            "accessions",
+            "0051_specimen_decided_at_index",
+        ),  # Ruled (26): the supervisor dashboard item
+        ("accessions", "0050_report_statuses"),  # Ruled (26): the release reports item
+        ("accessions", "0032_order_panel_rules"),  # the panels item
+        ("accessions", "0031_order_panel"),
+        ("accessions", "0030_derived_specimens"),
         ("accessions", "0021_collection_premises_rules"),
         ("accessions", "0020_accession_collection_premises"),
         ("accessions", "0006_ordered_test_database_rules"),

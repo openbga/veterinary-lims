@@ -1,0 +1,101 @@
+{
+  "id": "catalog-panel-revision",
+  "routes": [
+    "catalog:panel-revision"
+  ],
+  "title": "Panel revision",
+  "purpose": "Read one revision of a panel exactly as it was frozen: its name, code, species and the tests it ordered.",
+  "summary": "One revision of a panel exactly as it was frozen: its name, species and the tests it ordered. A revision is never changed afterward.",
+  "tasks": [
+    {
+      "title": "See what a panel ordered at one point",
+      "steps": [
+        "Read [[Panel as it was]] for the name, code and species.",
+        "Read [[Tests as they were]] for the tests it ordered."
+      ]
+    },
+    {
+      "title": "Find out whether this is the revision in force",
+      "steps": [
+        "Look under the title: In force means this is the newest, and Earlier revision means a later one is in force."
+      ]
+    },
+    {
+      "title": "Go back to the panel",
+      "steps": [
+        "Select the panel's name in the breadcrumb to open its page and its other revisions."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Nothing on it can be edited. To change the panel, edit it on its own page, which freezes a new revision.",
+    "The page shows the panel as it was, not as it is now. A test is named as it was called then, even if it has been renamed since.",
+    "An order placed from a panel keeps the revision in force when it was ordered. Its page links here.",
+    "A later revision never changes an earlier one."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "In force / Earlier revision",
+          "description": "In force marks the panel's newest revision, the one new orders are made from. Earlier revision marks one that a later revision has replaced; the page then shows a notice that orders placed while this one was in force keep it."
+        },
+        {
+          "label": "Made",
+          "description": "When the revision was made, as year-month-day and time, and the person whose change made it."
+        }
+      ]
+    },
+    {
+      "title": "Panel as it was",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The panel's name when the revision was made."
+        },
+        {
+          "label": "Code",
+          "description": "The panel's code. It never changes."
+        },
+        {
+          "label": "Offered for species",
+          "description": "The species the panel was offered for, or Every species when none was named."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with the change that made this revision, or None given. Adding a panel asks for no reason."
+        }
+      ]
+    },
+    {
+      "title": "Tests as they were",
+      "paragraphs": [
+        "Lists the tests the panel ordered in this revision, by code, with a count. A test's name links to the test's page as it is now."
+      ],
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test's name as it read when the revision was made."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code. It never changes."
+        }
+      ]
+    },
+    {
+      "title": "Rules and consistency",
+      "paragraphs": [
+        "A revision is numbered from 1 for each panel, and never changed or deleted: the database refuses an attempt to do either. A number the panel has no revision for answers as not found. Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The revision and the panel's details are read together."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/panel_views.py",
+    "catalog/panels.py",
+    "catalog/panel_models.py",
+    "catalog/templates/catalog/panel_revision.html"
+  ]
+}

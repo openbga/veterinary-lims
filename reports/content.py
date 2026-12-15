@@ -1,0 +1,291 @@
+"""What a report version reports: the frozen copy of an accession, read once, and its kind.
+
+read_accession(accession) reads what a report prints of an accession as the database holds it
+now: the laboratory's name and address, the accession's details, the submitter and the owner, the
+collection premises as accessions.selectors.collection_premises gives them, the animals with
+their species, breed, sex and age at collection as the accession copied them, each specimen with
+its collection and receipt dates and its receipt decision (a rejected specimen with its reason, an
+accepted one with a deviation with the statement for the report), and each ordered test on it:
+reviewed (its lines with their values, units, reference intervals and flags as saved, its comment,
+and who reviewed it and when), pending (not reviewed yet: only named), or cancelled (only named).
+Specimens are listed as accessions.specimen_selectors.specimens_with_lineage gives them: each
+received specimen followed by the specimens made from it, a derived one (an aliquot, block,
+slide...) with what it is, the specimen it was made from, the day it was made and, when its
+received specimen was accepted with a deviation, that statement, which its results may be affected
+by. A test ordered from a panel names the panel as the order shows it (its code and name as the
+panel's revision froze them).
+Values of a test not yet reviewed are never copied. The caller holds the accession (the release,
+FOR UPDATE, so that every writer of its specimens, orders, results and reviews waits: they take
+the accession's row first) or reads it in one snapshot (a page, core.concurrency.one_reading).
+
+The copy is plain JSON: text, whole numbers, booleans and lists, with dates as ISO dates and
+instants as ISO date-times in the laboratory's zone (accessions.days) with their offset, so that
+the PDF and every page drawn from it read the same whatever the settings say later. canonical()
+writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF-8.
+
+kind_of(content) decides from that copy alone: final when the accession has a specimen, every
+specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
+rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
+same against the accession's rows when a version is written, reports migration 0002).
+"""
+
+import hashlib
+import json
+from typing import NamedTuple
+
+from accessions.days import laboratory_zone
+from accessions.models import Accession
+from accessions.order_models import OrderStatus
+from accessions.selectors import accession_subjects, collection_premises, with_parties
+from accessions.specimen_models import Decision
+from accessions.specimen_selectors import specimens_with_lineage
+from core.models import Lab
+from results import display
+from results.models import OrderComment
+from results.review_selectors import reviewed_by
+from results.selectors import accession_results
+
+from .models import Kind, ReportedState
+
+# The copy's layout; a later change to what a version holds takes the next number, and the PDF
+# and the pages draw each version by its own.
+FORMAT = 1
+DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
+
+
+def canonical(value):
+    """`value` as the one JSON text its checksum is taken over."""
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def instant(moment):
+    """An aware datetime as the copy keeps it: in the laboratory's zone, to the second."""
+    if moment is None:
+        return ""
+    return moment.astimezone(laboratory_zone()).isoformat(timespec="seconds")
+
+
+def person(account):
+    """How a report names a staff account: its first and last names joined by a space, spaces at
+    either end left out, or its username when that leaves nothing. The database composes the
+    releaser's name the same way when a version is written (reports migration 0002)."""
+    if account is None:
+        return ""
+    return f"{account.first_name} {account.last_name}".strip(" ") or account.username
+
+
+class Reading(NamedTuple):
+    """An accession as a version would report it now."""
+
+    accession: Accession
+    content: dict
+    kind: str | None  # Kind.PRELIMINARY or Kind.FINAL; None when there is no specimen
+    orders: list  # [(order id, ReportedState value, accepting review id or None)]
+    reviewed: int  # how many orders are reported as reviewed
+
+
+def _laboratory():
+    lab = Lab.objects.filter(pk=1).first()
+    if lab is None:
+        return {"name": "", "address": [], "phone": "", "email": ""}
+    return {
+        "name": lab.name,
+        "address": list(lab.address_lines),
+        "phone": lab.phone,
+        "email": lab.email,
+    }
+
+
+def _premises(accession):
+    printed = collection_premises(accession)
+    if printed is None:
+        return None
+    return {
+        "site_name": printed.site_name,
+        "premises_number": printed.premises_number,
+        "location_identifier": printed.location_identifier,
+        "demonstration": printed.demonstration,
+    }
+
+
+def _animals(accession):
+    animals = []
+    for subject in accession_subjects(accession):
+        animal = subject.animal
+        animals.append(
+            {
+                "place": subject.sequence,
+                "number": animal.number if animal is not None else "",
+                "name": animal.name if animal is not None else "",
+                "species": subject.species.common_name,
+                "breed": subject.breed_shown or "",
+                "sex": subject.get_sex_display(),
+                "age": subject.age_text,
+            }
+        )
+    return animals
+
+
+def specimen_rows(accession):
+    """The accession's specimens in the order a report lists them, each with its lineage
+    (accessions.specimen_selectors.specimens_with_lineage): a received specimen, then every
+    specimen made from it, each under its parent."""
+    return specimens_with_lineage(accession)
+
+
+def _lineage(row):
+    """What a copy adds for a derived specimen (none for a received one): what it is, the
+    specimen it was made from, the day it was made, and its received specimen with that
+    specimen's deviation statement (its results may be affected by it), or ""."""
+    if row.parent is None:
+        return {}
+    specimen, received = row.specimen, row.received
+    return {
+        "derived": specimen.get_kind_display(),
+        "parent": row.parent.display_code,
+        "made_on": specimen.made_on.isoformat() if specimen.made_on else "",
+        "received": received.display_code,
+        "received_statement": (
+            received.report_statement if received.decision == Decision.DEVIATION else ""
+        ),
+    }
+
+
+def _line(line):
+    result = line.result
+    if result is None:  # a reviewed order has every line; kept for a copy read otherwise
+        return {"code": line.component.code, "name": line.component.name, "value": ""}
+    if result.not_done_reason:
+        value = f"Not done: {result.not_done_reason}"
+    else:
+        value = result.value_text
+    return {
+        "code": line.component.code,
+        "name": line.component.name,
+        "value": value,
+        "unit": result.unit_symbol,
+        "interval": display.limits_label(result),
+        "flag": display.flag_label(result),
+        "note": display.judgement_note(result),
+        "demo": result.is_demo,
+    }
+
+
+def _state(order):
+    if order.status == OrderStatus.REVIEWED:
+        return ReportedState.REVIEWED
+    if order.status == OrderStatus.CANCELLED:
+        return ReportedState.CANCELLED
+    return ReportedState.PENDING
+
+
+def kind_of(content):
+    """Kind.FINAL or Kind.PRELIMINARY for a copy of read_accession; None without a specimen."""
+    specimens = content["specimens"]
+    if not specimens:
+        return None
+    # A specimen without a receipt decision of its own (a derived one follows its source) is not
+    # waiting for one.
+    decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
+    closed = all(
+        test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        for specimen in specimens
+        for test in specimen["tests"]
+    )
+    return Kind.FINAL if decided and closed else Kind.PRELIMINARY
+
+
+def read_accession(accession_id):
+    """Reading of the accession with this id (see the module); None when there is none."""
+    accession = with_parties(Accession.objects.filter(pk=accession_id)).first()
+    if accession is None:
+        return None
+    orders = accession_results(accession)
+    accepted = reviewed_by(
+        [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
+    )
+    comments = {
+        comment.order_id: comment.text
+        for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
+    }
+    by_specimen, reported = {}, []
+    for order, lines in orders:
+        state = _state(order)
+        review = accepted.get(order.pk) if state == ReportedState.REVIEWED else None
+        if state == ReportedState.REVIEWED and review is None:
+            state = ReportedState.PENDING  # reviewed without its accepting review: not reported
+        test = {
+            "order": order.pk,
+            "code": order.test_code,
+            "name": order.test_name,
+            "state": state,
+        }
+        if order.panel_revision_id is not None:  # as the order shows the panel it came from
+            test.update({"panel": order.panel_code, "panel_name": order.panel_name})
+        if state == ReportedState.REVIEWED:
+            test.update(
+                {
+                    "lines": [_line(line) for line in lines],
+                    "comment": comments.get(order.pk, ""),
+                    "reviewed_by": person(review.reviewed_by),
+                    "reviewed_at": instant(review.reviewed_at),
+                }
+            )
+        by_specimen.setdefault(order.specimen_id, []).append(test)
+        reported.append((order.pk, state, review.pk if review is not None else None))
+
+    specimens = []
+    for row in specimen_rows(accession):
+        specimen = row.specimen
+        entry = {
+            "code": specimen.display_code,
+            "animal": specimen.subject.sequence,
+            "type": specimen.specimen_type.name,
+            "collected_on": specimen.collection_date.isoformat(),
+            "received_at": instant(accession.received_at),
+            # A derived specimen has no receipt decision of its own: "".
+            "decision": specimen.decision or "",
+            "decision_label": specimen.get_decision_display() if specimen.decision else "",
+            "statement": specimen.report_statement
+            if specimen.decision == Decision.DEVIATION
+            else "",
+            "rejection_reason": (
+                specimen.rejection_reason.label if specimen.decision == Decision.REJECTED else ""
+            ),
+            "tests": by_specimen.get(specimen.pk, []),
+            **_lineage(row),
+        }
+        specimens.append(entry)
+
+    content = {
+        "format": FORMAT,
+        "laboratory": _laboratory(),
+        "accession": {
+            "number": accession.number,
+            "client_reference": accession.client_reference,
+            "purpose": accession.get_purpose_display(),
+            "priority": accession.get_priority_display(),
+            "collected_on": accession.collected_on.isoformat(),
+            "received_at": instant(accession.received_at),
+        },
+        "submitter": {
+            "organization": accession.submitter.name,
+            "site": accession.submitter_site.name if accession.submitter_site_id else "",
+            "veterinarian": accession.veterinarian.name if accession.veterinarian_id else "",
+            "licence": accession.veterinarian_licence,
+        },
+        "owner": accession.owner_shown or "",
+        "premises": _premises(accession),
+        "animals": _animals(accession),
+        "specimens": specimens,
+    }
+    reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
+    return Reading(accession, content, kind_of(content), reported, reviewed)
+
+
+def content_sha256(content):
+    return sha256_text(canonical(content))

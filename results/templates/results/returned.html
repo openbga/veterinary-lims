@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Orders returned to the entrant by a reviewer and not complete again, on accessions that are not
+cancelled, STAT first and then the oldest return, with the accession, animal and species,
+specimen, test, priority, when the order was returned and why, and how many lines are flagged.
+Each row opens the order's results, where an entrant changes what is needed and marks it complete
+again. Filter Returned to: You keeps the orders whose values the reader entered or changed (the
+dashboard's Returned to you). Context (core.lists.list_response): page_obj (OrderedTest,
+results.review_selectors.returned_orders), filter_form (results.forms.ReturnedFilter), q, sort,
+per_page, active_filters and the toolbar context.
+{% endcomment %}
+{% block breadcrumbs %}{% url 'results:worklists' as worklists_url %}{% breadcrumbs section="Result entry" section_url=worklists_url current="Returned results" %}{% endblock %}
+{% block content %}
+{% panel title="Returned results" table=True hidden_title=True %}
+  <p class="vr-muted small">A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again.</p>
+  {% grid_toolbar label="Filter the list" grid="results.returned" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are hidden by an invalid filter." no_results_title="No returned orders match these filters" empty_title="Nothing returned" empty_body="Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="results.returned" data-vr-grid-version="1" aria-label="Orders returned to the entrant">
+      <thead>
+        <tr>
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+          <th scope="col" data-vr-col="animal" data-vr-col-label="Animal">Animal</th>
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
+          {% sort_header label="Returned" asc="returned" desc="-returned" col="returned" %}
+          <th scope="col" data-vr-col="reason" data-vr-col-label="Reason">Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: returned results of {{ order.test_code }} on {{ order.specimen.display_code }}</span></a></th>
+          <td><div>{{ order.specimen.subject.animal.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species.common_name }}</span></div></td>
+          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
+          <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td class="vr-nowrap"><time datetime="{{ order.returned_at|date:'c' }}">{{ order.returned_at|date:"Y-m-d H:i" }}</time></td>
+          <td>{{ order.return_reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

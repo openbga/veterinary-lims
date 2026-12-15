@@ -26,7 +26,17 @@ from core import demo, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 from external_ids import seed as external_ids_seed
+from results import seed as results_seed
 from terminology import seed as terminology_seed
+
+
+@pytest.fixture(autouse=True)
+def seed_before_panels(monkeypatch):
+    """Rule 26: these releases' demonstrations had no panels (the panels item); seed without them,
+    so the order seed orders the panel's tests one by one as before."""
+    monkeypatch.setattr("catalog.demo_panels.seed_demo_panels", lambda ctx: None)
+    monkeypatch.setattr("accessions.order_seed.seed_panel_order", lambda *args, **kwargs: None)
+
 
 pytestmark = pytest.mark.django_db
 
@@ -242,6 +252,13 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             # Both seeds read accession records with the premises column, absent at catalog 0002.
             previous_release.setattr(accession_seed, "seed_records", lambda ctx: None)
             previous_release.setattr(external_ids_seed, "seed_records", lambda ctx: None)
+            previous_release.setattr(
+                seeding,
+                "SEED_APPS",
+                tuple(app for app in seeding.SEED_APPS if app != "turnaround"),
+            )
+            # Rule 26: nor results, whose seed enters values on the orders.
+            previous_release.setattr(results_seed, "seed_records", lambda context: None)
             call_command("seed_demo", verbosity=0)
         references = stored_rows(REFERENCE_MODELS)
         audit = stored_rows((AuditEvent,))
@@ -279,16 +296,15 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
 def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_works(
     demo_env, monkeypatch
 ):
-    # Seeded without the demonstration's reference intervals, whose own guard (0006) would
-    # otherwise refuse first: this test is about 0004's guard.
+    # Seeded without the demonstration's reference intervals and results, whose own guards
+    # (catalog 0006, results 0002) would otherwise refuse first: this test is about 0004's guard.
     import catalog.demo_intervals
 
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
-        # The order migrations guard every accession record, including specimens and setup rows.
-        patch.setattr(
-            seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "accessions")
-        )
+        # Only the catalog release's seed, so an order or turnaround guard cannot refuse first.
+        patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))
+        patch.setattr(results_seed, "seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     seeded = stored_rows(TEST_CATALOG_MODELS)
     assert all(seeded.values())
@@ -383,11 +399,15 @@ def test_setup_creates_no_catalog_and_a_matching_demo_name_does_not_allow_reset(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env):
+def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypatch):
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    call_command("seed_demo", verbosity=0)
+    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
+    # first with its own wording; this rehearsal is about the catalog's.
+    with monkeypatch.context() as patch:
+        patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:

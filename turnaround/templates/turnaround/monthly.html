@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url 'turnaround:worklist' as list_url %}{% breadcrumbs section="Turnaround" section_url=list_url current=page_title %}{% endblock %}
+{% block content %}
+{% form_page form=form method="get" submit_label="Show counts" no_required_note=True %}{% endform_page %}
+{% if month %}
+{% panel title="Orders by test" table=True class="mt-3" %}
+<p class="vr-muted">Orders received in {{ month|date:"F Y" }}, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded.{% if rows.0.uses_demo_calendar %} The calendar includes demonstration holidays.{% endif %}</p>
+{% list_results items=rows empty_title="No orders for this month" empty_body="Choose another receipt month to see its counts." %}
+<div class="vr-table-wrap"><table class="table table-hover vr-table" aria-label="Monthly turnaround counts">
+  <thead><tr><th scope="col">Test</th><th scope="col">Total</th><th scope="col">Open with target</th><th scope="col">On time</th><th scope="col">Late</th><th scope="col">No target</th><th scope="col">Completion unknown</th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <th scope="row">{{ row.test_code }}{% if row.is_demo_target %} · Demonstration target{% endif %}</th>
+    <td>{{ row.total }}</td><td>{{ row.open_count }}</td><td>{{ row.on_time }}</td><td>{{ row.late }}</td><td>{{ row.no_target }}</td><td>{{ row.unknown_completion }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endlist_results %}
+{% endpanel %}
+{% endif %}
+{% endblock %}

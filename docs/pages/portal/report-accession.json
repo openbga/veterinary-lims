@@ -1,0 +1,84 @@
+{
+  "id": "portal-report-accession",
+  "routes": [
+    "portal_reports:accession"
+  ],
+  "title": "Submission",
+  "purpose": "Read every released report version of one submission and open its PDFs.",
+  "summary": "One submission the laboratory received from your organization: its released report versions, the current one first, each to open as a PDF, and the submission's details.",
+  "tasks": [
+    {
+      "title": "Open the current report",
+      "steps": [
+        "Select [[Open report]] at the top, or [[PDF]] on the row marked Current."
+      ]
+    },
+    {
+      "title": "Open an earlier version",
+      "steps": [
+        "Select [[PDF]] on its row. A replaced version is kept as it was released."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
+    "A replaced version says which version replaced it. Use the current one.",
+    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "A submission the laboratory cancelled has no report: the page says it was cancelled."
+  ],
+  "sections": [
+    {
+      "title": "Reports",
+      "items": [
+        {
+          "label": "Report",
+          "description": "The version's number: the accession number, R and the version's number."
+        },
+        {
+          "label": "Kind",
+          "description": "Preliminary or Final."
+        },
+        {
+          "label": "Released",
+          "description": "When the laboratory released it, in the laboratory's time zone with its offset."
+        },
+        {
+          "label": "Status",
+          "description": "Current, or Replaced by the version named."
+        },
+        {
+          "label": "PDF",
+          "description": "Opens or downloads the version's PDF, exactly as released."
+        }
+      ]
+    },
+    {
+      "title": "Submission",
+      "items": [
+        {
+          "label": "Accession number, Your reference, Submitting site",
+          "description": "As the laboratory recorded them on receipt."
+        },
+        {
+          "label": "Collected and Received",
+          "description": "The collection date and when the laboratory received the submission."
+        },
+        {
+          "label": "Animals",
+          "description": "The animals of the submission, with their species."
+        }
+      ]
+    },
+    {
+      "title": "Who sees what",
+      "paragraphs": [
+        "Only client portal accounts that may see the submission: its organization's accounts with access to the whole organization or to the site it was sent from. Any other address answers as not found."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/portal_views.py",
+    "reports/selectors.py",
+    "reports/templates/reports/portal/accession.html"
+  ]
+}
