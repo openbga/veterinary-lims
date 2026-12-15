@@ -1,5 +1,5 @@
-"""Staff pages of released reports: releasing an accession's next version, reading a version, and
-downloading its PDF.
+"""Staff pages of released reports: releasing an accession's next version, opening and
+withdrawing an amendment, reading a version, and downloading its PDF.
 
 The release page is for holders of the capability Can review and release results with a staff
 role (reports.permissions.require_releaser); every staff role reads a version and downloads its
@@ -28,7 +28,7 @@ from core.lab_profile_views import menu_reading
 from core.models import AccessKind
 
 from . import amendments, display, services
-from .amendment_forms import AmendmentForm
+from .amendment_forms import AmendmentForm, WithdrawForm
 from .content import content_sha256, read_accession
 from .forms import ReleaseForm, claim_text, parse_claim
 from .models import CODE_SEPARATOR, Kind, ReportVersion
@@ -118,6 +118,71 @@ def amend(request, pk):
                 "form": form,
                 "cancel_url": cancel_url,
                 "crumbs": _crumbs(page.accession, "Open amendment"),
+                **menu_reading(request, reader),
+            },
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+def amend_withdraw(request, pk):
+    """Withdraw the open amendment, with a reason, while nothing is corrected under it."""
+    data = request.POST if request.method == "POST" else None
+    form = None
+    if data is not None:
+        with one_reading():
+            require_supervisor(reading_account(request))
+        form = WithdrawForm(data)
+        if form.is_valid():
+            try:
+                done = amendments.withdraw_amendment(
+                    actor=request.user,
+                    accession_id=pk,
+                    amendment_id=form.cleaned_data["amendment"],
+                    reason=form.cleaned_data["reason"],
+                )
+            except ValidationError as exc:
+                if set(exc.messages) & {amendments.NOT_OPEN, amendments.CORRECTED}:
+                    messages.error(request, " ".join(exc.messages))
+                    return redirect(_accession_url(pk))
+                _put(form, exc)
+            except OperationalError as exc:
+                if not is_conflict(exc):
+                    raise
+                form.add_error(None, CONFLICT)
+            else:
+                code = done.amendment.base.code
+                messages.success(request, f"Amendment to report {code} withdrawn.")
+                return redirect(_accession_url(pk))
+    with one_reading():
+        reader = reading_account(request)
+        require_supervisor(reader)
+        instruction = amendments.open_instruction(pk)
+        if instruction is None:
+            if not ReportVersion.objects.filter(accession_id=pk).exists():
+                raise Http404
+            messages.error(request, amendments.NOT_OPEN)
+            return redirect(_accession_url(pk))
+        if refusal := amendments.withdrawal_refusal(instruction):
+            messages.error(request, refusal)
+            return redirect(_accession_url(pk))
+        if form is None:
+            form = WithdrawForm(initial={"amendment": instruction.pk})
+        elif form.cleaned_data.get("amendment") != instruction.pk:
+            messages.error(request, amendments.NOT_OPEN)
+            return redirect(_accession_url(pk))
+        accession = instruction.base.accession
+        return render(
+            request,
+            "reports/withdraw.html",
+            {
+                "page_title": "Withdraw amendment",
+                "instruction": instruction,
+                "accession": accession,
+                "orders": list(amendments.selected_orders(instruction)),
+                "form": form,
+                "cancel_url": _accession_url(pk),
+                "crumbs": _crumbs(accession, "Withdraw amendment"),
                 **menu_reading(request, reader),
             },
         )

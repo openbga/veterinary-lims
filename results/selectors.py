@@ -188,6 +188,7 @@ class HistoryEntry(NamedTuple):
 ORDER_TITLES = {
     "orderedtest.results_started": "Results started",
     "orderedtest.reopened": "Reopened for amendment",
+    "orderedtest.amendment_withdrawn": "Amendment withdrawn",
     "orderedtest.completed": "Marked complete",
     "orderedtest.reviewed": "Reviewed: results accepted",
     "orderedtest.returned": "Returned to the entrant",
@@ -201,8 +202,9 @@ COMMENT_TITLES = {
 def order_history(order):
     """The history of `order`'s results, oldest first: each revision of each line (its values,
     and for a change its reason), the comment as written and changed, and the order's moves to in
-    progress and complete, and its reviews (accepted, or returned with the reason). The order's
-    own history (ordered, cancelled) is accessions'."""
+    progress and complete, and its reviews (accepted, or returned with the reason), its reopening
+    for an amendment and the amendment's withdrawal, each with its reason. The order's own
+    history (ordered, cancelled) is accessions'."""
     names = {
         line.component_id: f"{line.name} ({line.code})"
         for line in revision_components(order.test_revision)
@@ -246,6 +248,11 @@ def order_history(order):
             title, detail = ORDER_TITLES[event.action], ""
             if event.action == "orderedtest.reopened" and after.get("report"):
                 detail = f"Amendment to report {after['report']}"
+            elif event.action == "orderedtest.amendment_withdrawn":
+                detail = (
+                    f"Amendment to report {after.get('report', '')} withdrawn. "
+                    "The order returns to its reported review."
+                )
         entries.append(
             HistoryEntry(
                 at=event.occurred_at,

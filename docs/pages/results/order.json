@@ -160,7 +160,7 @@
     {
       "title": "History",
       "paragraphs": [
-        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Reopened for amendment names the report being amended and the supervisor's reason. Nothing is deleted: a value is changed, never removed."
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Reopened for amendment names the report being amended and the supervisor's reason. Amendment withdrawn names the same report and the reason it was withdrawn, when the order returns to its reported review. Nothing is deleted: a value is changed, never removed."
       ]
     },
     {

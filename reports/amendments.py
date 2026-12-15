@@ -1,8 +1,9 @@
-"""Opening and reading an amendment of the latest released version.
+"""Opening, reading and withdrawing an amendment of the latest released version.
 
-Keep one immutable instruction per base version. It is open until a release names it.
-The supervisor corrects report details at opening, so an effect on an unselected result
-rejects the entire instruction. Later result edits and reviews use their usual services.
+Keep one open immutable instruction per accession. It is open until a release names it or a
+supervisor withdraws it before anything is corrected under it. The supervisor corrects report
+details at opening, so an effect on an unselected result rejects the entire instruction. Later
+result edits and reviews use their usual services.
 """
 
 import datetime
@@ -34,12 +35,20 @@ from jobs.locks import share_lock
 from results.corrections import Correction
 from results.intervals import order_judgement_inputs
 from results.models import TEXT_MAX, Result, ResultRevision
+from results.review_models import Review
 from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
 from .content import DECIDED, content_sha256, instant, person, printed_result, read_accession
-from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
+from .models import (
+    Amendment,
+    AmendmentTarget,
+    AmendmentWithdrawal,
+    ReportedOrder,
+    ReportedState,
+    ReportVersion,
+)
 from .permissions import require_supervisor
 
 NOT_AVAILABLE = "Open an amendment on the latest released report. Only one can be open at a time."
@@ -47,6 +56,11 @@ STALE = "This report or accession changed. Reopen the amendment form and check t
 EMPTY = "Select a released result to correct or change a report detail."
 NOT_ELIGIBLE = "Choose results reported as reviewed in the version being amended."
 WAITING = "Correct, complete and independently review every reopened order before release."
+NOT_OPEN = "This amendment is no longer open. Check the reports of this accession."
+CORRECTED = (
+    "Something was corrected under this amendment. Complete, review and release it instead "
+    "of withdrawing it."
+)
 SUBJECT_FIELDS = (
     "amended_name",
     "species",
@@ -123,7 +137,9 @@ class Proposal(NamedTuple):
 
 
 def _current(accession_id):
-    return Amendment.objects.filter(base__accession_id=accession_id, successor__isnull=True)
+    return Amendment.objects.filter(
+        base__accession_id=accession_id, successor__isnull=True, withdrawal__isnull=True
+    )
 
 
 def open_instruction(accession_id):
@@ -132,6 +148,16 @@ def open_instruction(accession_id):
         .select_related("opened_by", "base")
         .defer("base__content", "base__release", "base__pdf")
         .first()
+    )
+
+
+def withdrawals(accession_id):
+    """The accession's withdrawn amendments, oldest first, with who opened and withdrew each."""
+    return (
+        AmendmentWithdrawal.objects.filter(amendment__base__accession_id=accession_id)
+        .select_related("amendment__base", "amendment__opened_by", "withdrawn_by")
+        .defer("amendment__base__content", "amendment__base__release", "amendment__base__pdf")
+        .order_by("withdrawn_at", "pk")
     )
 
 
@@ -188,7 +214,11 @@ def correction_of(order_id):
     """Read in one snapshot, or under the accession and order locks."""
     targets = list(
         _targets()
-        .filter(reported__order_id=order_id, amendment__successor__isnull=True)
+        .filter(
+            reported__order_id=order_id,
+            amendment__successor__isnull=True,
+            amendment__withdrawal__isnull=True,
+        )
         .select_related("amendment__base")
         .defer("amendment__base__pdf", "amendment__base__content", "amendment__base__release")
     )
@@ -420,6 +450,16 @@ def _prepare_details(page, proposed, animal_changes):
     return details
 
 
+def _reason(reason, purpose):
+    if (
+        not isinstance(reason, str)
+        or not (reason := storable(reason).strip())
+        or len(reason) > TEXT_MAX
+    ):
+        raise ValidationError({"reason": f"Give a reason of 1 to {TEXT_MAX} characters {purpose}."})
+    return reason
+
+
 def _affected(page, selected, before, proposed):
     """Check every order, including those on descendants, before any row is changed."""
     rejudge = set()
@@ -604,14 +644,7 @@ def open_amendment(
     require_supervisor(actor)
     if type(accession_id) is not int or not isinstance(shown, str):
         raise ValidationError(STALE)
-    if (
-        not isinstance(reason, str)
-        or not (reason := storable(reason).strip())
-        or len(reason) > TEXT_MAX
-    ):
-        raise ValidationError(
-            {"reason": f"Give a reason of 1 to {TEXT_MAX} characters for the report."}
-        )
+    reason = _reason(reason, "for the report")
     if not isinstance(results, (list, tuple, set)) or any(type(pk) is not int for pk in results):
         raise ValidationError(NOT_ELIGIBLE)
     selected = set(results)
@@ -664,6 +697,100 @@ def open_amendment(
             reason=reason,
         )
         return instruction
+
+
+def withdrawal_refusal(instruction):
+    """Why the open `instruction` cannot be withdrawn now, or None. A detail named at opening
+    or any new revision of a selected result is a correction, which only a release closes.
+    Read in one snapshot, or under the accession lock as withdraw_amendment does.
+    """
+    if instruction.details:
+        return CORRECTED
+    targets = list(
+        AmendmentTarget.objects.filter(amendment=instruction).select_related(
+            "original__result", "reported__order"
+        )
+    )
+    latest = {}
+    for order_id, review_id in (
+        Review.objects.filter(order_id__in={t.reported.order_id for t in targets})
+        .order_by("order_id", "-number")
+        .distinct("order_id")
+        .values_list("order_id", "pk")
+    ):
+        latest[order_id] = review_id
+    if len(targets) != instruction.target_count or any(
+        target.rejudged
+        or target.original.result.revision != target.original.number
+        or target.reported.order.status != OrderStatus.IN_PROGRESS
+        or latest.get(target.reported.order_id) != target.reported.review_id
+        for target in targets
+    ):
+        return CORRECTED
+    return None
+
+
+@transaction.atomic
+def withdraw_amendment(*, actor, accession_id, amendment_id, reason):
+    """Close the open amendment unused, and return its reopened orders to their reviews.
+
+    The released version stays current and unchanged. The withdrawal is appended to the
+    instruction; nothing about its opening is rewritten.
+    """
+    from .services import _require_read_committed
+
+    if not isinstance(actor, User):
+        raise PermissionDenied
+    require_supervisor(actor)
+    if type(accession_id) is not int or type(amendment_id) is not int:
+        raise ValidationError(NOT_OPEN)
+    reason = _reason(reason, "for withdrawing the amendment")
+    with holding(actor) as current:
+        require_supervisor(current)
+        _require_read_committed()
+        if Accession.objects.select_for_update().filter(pk=accession_id).first() is None:
+            raise ValidationError(NOT_OPEN)
+        instruction = _current(accession_id).select_related("base").first()
+        if instruction is None or instruction.pk != amendment_id:
+            raise ValidationError(NOT_OPEN)
+        reopened = set(instruction.targets.values_list("reported__order_id", flat=True))
+        orders = list(
+            OrderedTest.objects.select_for_update(of=("self",))
+            .filter(pk__in=reopened)
+            .order_by("pk")
+        )
+        if refusal := withdrawal_refusal(instruction):
+            raise ValidationError(refusal)
+        withdrawal = AmendmentWithdrawal.objects.create(
+            amendment=instruction, withdrawn_by=current, reason=reason
+        )
+        code = instruction.base.code
+        for order in orders:
+            previous = {"status": order.status, "revision": order.revision}
+            order.revision += 1
+            order.status = OrderStatus.REVIEWED
+            order.save(update_fields=["revision", "status"])
+            record_event(
+                actor=current,
+                action="orderedtest.amendment_withdrawn",
+                obj=order,
+                before=previous,
+                after={
+                    "status": order.status,
+                    "revision": order.revision,
+                    "amendment": instruction.pk,
+                    "report": code,
+                },
+                reason=reason,
+            )
+        record_event(
+            actor=current,
+            action="amendment.withdrawn",
+            obj=instruction,
+            after={"report": code, "orders": [order.pk for order in orders]},
+            reason=reason,
+        )
+        return withdrawal
 
 
 def _detail_labels(instruction, animals, base, current):

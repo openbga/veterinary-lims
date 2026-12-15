@@ -146,6 +146,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "reports_reportnoticeroute",
             "reports_amendment",
             "reports_amendmenttarget",
+            "reports_amendmentwithdrawal",
         }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {

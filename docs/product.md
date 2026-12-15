@@ -67,7 +67,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete and opens report amendments. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments. Holds are planned |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
@@ -279,8 +279,8 @@ names the one it replaces.
 
 ### Amendments
 
-A supervisor can open one amendment on the latest preliminary or final version. The reason
-appears on the report. The supervisor names the result lines to correct or changes the report
+A supervisor can open one amendment at a time on the latest preliminary or final version. The
+reason appears on the report. The supervisor names the result lines to correct or changes the report
 details of the accession and its animals. A correction on an accession leaves the shared animal
 record unchanged. The submitting organization and site stay fixed.
 
@@ -295,6 +295,15 @@ changes includes every printed detail that differs from the amended version, inc
 corrections made since its release outside the amendment. The portal keeps showing the released
 details until the new version is released. Staff and clients can still read each replaced version
 and download its original PDF.
+
+A supervisor can withdraw an amendment opened in error, with a reason, before anything is
+corrected under it: no detail correction at opening and no new revision of a selected result.
+The released version stays current and unchanged, and no version is released. Each reopened
+order returns to the review its released version reports, with the withdrawal and its reason in
+the order's history. Releases and Correct details are available again, and another amendment
+can be opened on the same version. Once something is corrected, the amendment is completed,
+reviewed and released instead. The amendment keeps its opening record; the withdrawal is added
+to it with who withdrew it, when and why.
 
 ## Notifications
 

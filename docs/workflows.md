@@ -740,6 +740,11 @@ Built: see [Release a report](#release-a-report).
    releasing the amendment. It stays preliminary if work remains. The earlier versions stay
    readable and each names the version that replaced it.
 
+If the amendment was opened in error and nothing has been corrected under it yet, a supervisor
+chooses **Withdraw amendment** in **Reports** instead and gives a reason. The released report stays
+current, each reopened order is reviewed again as reported, and the withdrawal is listed in
+**Reports** and in each order's **History**. After a correction, finish and release the amendment.
+
 #### 8. Later staff journeys
 
 **Planned**, each in the roadmap item named:

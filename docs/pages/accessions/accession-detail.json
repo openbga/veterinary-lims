@@ -302,6 +302,14 @@
         {
           "label": "Amendment open",
           "description": "Shows who opened it, when and why, the earlier report and any selected orders with their status. Follow these links for corrections. Every selected order needs completion and a fresh independent review before release."
+        },
+        {
+          "label": "Withdraw amendment",
+          "description": "Shown to a supervisor or administrator while nothing has been corrected under the open amendment. Opens a form for the reason. The released report stays current and each reopened order returns to its review."
+        },
+        {
+          "label": "Withdrawn amendments",
+          "description": "Each amendment withdrawn without a release: the report it was for, who opened and withdrew it, when, and the reason for withdrawing it."
         }
       ]
     },

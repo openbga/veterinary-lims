@@ -105,6 +105,7 @@ STAFF_NAV = (
             "labels:accession",
             "reports:release",
             "reports:amend",
+            "reports:amend-withdraw",
             "reports:version",
         ),
     ),
