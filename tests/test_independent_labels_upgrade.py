@@ -161,7 +161,7 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
 @pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, monkeypatch):
-    # Isolate the labels and accessions guards from later apps on this parent.
+    # Ruled (26): isolate the labels and accessions guards from other apps on this parent.
     migrate("submissions", "zero")
     migrate("results", "zero")
     migrate("turnaround", "zero")
