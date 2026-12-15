@@ -40,6 +40,7 @@ from clients.services import update_site
 from core.audit import record_event
 from core.models import AuditEvent
 
+from .migration_helpers import current_subject_columns
 from .test_views import correct_data, receive_data, receive_url
 
 PIN = demonstration_number("ZZ1234")
@@ -1333,7 +1334,8 @@ def test_the_rule_is_refused_to_be_dropped_while_an_accession_exists(restore, pl
 @pytest.mark.django_db(transaction=True)
 def test_the_column_is_refused_to_be_dropped_while_an_accession_exists(restore, receive, rex):
     migrate([AT_0020])  # an empty database: only the rule goes
-    receive(animals=[rex.pk])
+    with current_subject_columns():
+        receive(animals=[rex.pk])
     before = applied()
     with pytest.raises(DatabaseError, match=KEPT):
         migrate([BEFORE])
