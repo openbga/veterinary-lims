@@ -1,4 +1,8 @@
-"""Each clock is laboratory-local. Counts for all five sources equal their stored members."""
+"""Each clock is laboratory-local. Counts for all five sources equal their stored members.
+
+Turnaround counts an order by its first completion, whatever its status now. An open order
+counts late once its due day is before the laboratory day of counting.
+"""
 
 from datetime import datetime, timedelta
 
@@ -7,7 +11,8 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
-from accessions.days import day_start
+from accessions.days import day_start, laboratory_today
+from accessions.order_models import OrderStatus
 from accessions.orders import cancel_order
 from accessions.services import cancel_accession
 from indicators.counting import MEASURES, capture, empty_totals, live_totals, records
@@ -21,14 +26,22 @@ from turnaround.services import save_holiday, save_target, save_weekdays
 pytestmark = pytest.mark.django_db
 
 
-def compare(first):
+def compare(first, counted_on=None):
     """Check the live grouped reading against the scheduler and all its drill-downs."""
     end = following(first)
-    stored, members = capture(first, end)
-    assert live_totals(first, end).get(first, empty_totals()) == stored
+    counted_on = counted_on or laboratory_today()
+    stored, members = capture(first, end, counted_on)
+    assert live_totals(first, end, counted_on).get(first, empty_totals()) == stored
     for key, measure in MEASURES.items():
-        assert records(measure, first, end).count() == stored[key], key
+        assert records(measure, first, end, counted_on).count() == stored[key], key
+    turnaround = [row for row in members if row.family == "turnaround"]
+    assert stored["counted"] == stored["finished"] + stored["overdue"]
+    assert stored["counted"] + stored["not-yet-due"] == len(turnaround)
     return stored, members
+
+
+def outcomes(members):
+    return {row.record_id: row.outcome for row in members if row.family == "turnaround"}
 
 
 def test_cancelled_accession_keeps_only_receipt_outcomes(
@@ -55,27 +68,45 @@ def test_cancelled_accession_keeps_only_receipt_outcomes(
     assert len(rows) == 2 and all(item.cancelled for item in rows)
 
 
-def test_open_and_cancelled_orders_cannot_enter_finished_count(period, second, sup):
+def test_open_order_waits_until_past_due_and_cancelled_order_never_counts(period, second, sup):
     save_target(actor=sup, test_code=second.test.code, business_days=0, expected_revision=0)
-    assert compare(period)[0]["finished"] == 0
+    # Due on the day of receipt at the earliest: not yet past due on that day.
+    totals, members = compare(period)
+    assert totals["finished"] == totals["counted"] == totals["overdue"] == 0
+    assert totals["not-yet-due"] == totals["sections"]["SEROLOGY"]["not-yet-due"] == 1
+    assert outcomes(members) == {second.pk: "not-yet-due"}
+    (row,) = [item for item in members if item.family == "turnaround"]
+    assert row.evidence["completed"] is None
+    totals, members = compare(period, following(period))
+    assert totals["counted"] == totals["overdue"] == 1
+    assert totals["on-time"] == totals["finished"] == totals["not-yet-due"] == 0
+    assert outcomes(members) == {second.pk: "overdue"}
     cancel_order(
         actor=sup, order_id=second.pk, expected_revision=second.revision, reason="Ordered twice."
     )
-    totals, _ = compare(period)
+    totals, _ = compare(period, following(period))
     assert totals["received"] == totals["decided"] == 1
-    assert not totals["sections"] and not totals["finished"]
+    assert not totals["sections"] and not totals["counted"] and not totals["not-yet-due"]
 
 
-def test_no_target_and_returned_result_stay_out(period, second, tech, releaser, sup):
+def test_no_target_stays_out_and_a_returned_order_keeps_its_first_completion(
+    period, second, tech, releaser, sup
+):
     enter(tech, second, {"RESULT": "1:64"})
     complete(tech, second)
     totals, _ = compare(period)
-    assert not totals["reviewed"] and not totals["finished"]
+    assert not totals["reviewed"] and not totals["finished"] and not totals["not-yet-due"]
     save_target(actor=sup, test_code=second.test.code, business_days=1, expected_revision=0)
     assert compare(period)[0]["finished"] == 1
+    first = second.turnaround_completion.completed_at
     review(releaser, second, decision="returned", reason="Check example notes.")
-    totals, _ = compare(period)
-    assert not totals["reviewed"] and not totals["finished"]
+    second.refresh_from_db()
+    assert second.status == OrderStatus.IN_PROGRESS
+    totals, members = compare(period, following(period))
+    assert not totals["reviewed"] and not totals["overdue"]
+    assert totals["finished"] == totals["counted"] == 1
+    (row,) = [item for item in members if item.family == "turnaround"]
+    assert datetime.fromisoformat(row.evidence["completed"]) == first
 
 
 def test_working_days_holidays_and_due_day_inclusive_as_in_turnaround(
@@ -98,7 +129,7 @@ def test_working_days_holidays_and_due_day_inclusive_as_in_turnaround(
     (expected,) = monthly_counts(sup, period)
     assert current["on-time"] == expected["on_time"] == 1
     assert current["finished"] == expected["on_time"] + expected["late"] == 1
-    finished = next(row for row in members if row.family == "finished")
+    finished = next(row for row in members if row.family == "turnaround")
     assert finished.evidence["due"] == completed.isoformat() and finished.outcome == "on-time"
     assert current["sections"]["SEROLOGY"]["on-time"] == 1
 
@@ -131,7 +162,7 @@ def test_review_once_per_month_and_amended_release_at_exact_cutoff(
     with timezone.override("Asia/Kathmandu"):
         earlier, rows = compare(period)
         newer, _ = compare(next_month)
-        both = live_totals(period, following(next_month))
+        both = live_totals(period, following(next_month), laboratory_today())
     assert both == {period: earlier, next_month: newer}
     assert earlier["reviewed"] == newer["reviewed"] == 1
     assert earlier["received"] == earlier["decided"] == 1
@@ -153,6 +184,53 @@ def test_old_installation_has_no_known_first_completion(period, second, tech, re
     save_target(actor=sup, test_code=second.test.code, business_days=10, expected_revision=0)
     (turnaround,) = monthly_counts(sup, period)
     assert turnaround["unknown_completion"] == 1
-    totals, _ = compare(period)
+    totals, _ = compare(period, following(period))
     assert totals["reviewed"] == 1
     assert totals["finished"] == totals["on-time"] == 0
+    # Finished at an unknown time, so neither open nor counted late.
+    assert totals["counted"] == totals["overdue"] == totals["not-yet-due"] == 0
+
+
+def test_an_amendment_reopening_the_order_keeps_its_first_completion(
+    period, accession, second, tech, releaser, sup
+):
+    finish(second, tech, releaser)
+    save_target(actor=sup, test_code=second.test.code, business_days=100, expected_revision=0)
+    release(releaser, accession)
+    first = second.turnaround_completion.completed_at
+    before, _ = compare(period)
+    assert before["finished"] == before["on-time"] == before["counted"] == 1
+    amend(sup, accession, line(second, "RESULT"))
+    second.refresh_from_db()
+    assert second.status == OrderStatus.IN_PROGRESS
+    after, members = compare(period, following(period))
+    assert after["finished"] == after["on-time"] == after["counted"] == 1
+    assert after["overdue"] == after["not-yet-due"] == 0
+    assert outcomes(members) == {second.pk: "on-time"}
+    (row,) = [item for item in members if item.family == "turnaround"]
+    assert datetime.fromisoformat(row.evidence["completed"]) == first
+    # The Turnaround page's report counts by status now, so it shows the order open.
+    (report,) = monthly_counts(sup, period)
+    assert (report["open_count"], report["on_time"], report["late"]) == (1, 0, 0)
+
+
+def test_open_orders_count_late_once_past_due_and_wait_while_not_yet_due(
+    period, order, second, sup
+):
+    save_target(actor=sup, test_code=order.test.code, business_days=1, expected_revision=0)
+    save_target(actor=sup, test_code=second.test.code, business_days=100, expected_revision=0)
+    receipt, _ = compare(period)
+    assert receipt["counted"] == receipt["on-time"] == receipt["overdue"] == 0
+    assert receipt["not-yet-due"] == 2
+    close = following(period)
+    totals, members = compare(period, close)
+    assert totals["counted"] == totals["overdue"] == 1
+    assert totals["on-time"] == totals["finished"] == 0
+    assert totals["not-yet-due"] == 1
+    assert outcomes(members) == {order.pk: "overdue", second.pk: "not-yet-due"}
+    clinpath, serology = totals["sections"]["CLINPATH"], totals["sections"]["SEROLOGY"]
+    assert (clinpath["counted"], clinpath["overdue"], clinpath["not-yet-due"]) == (1, 1, 0)
+    assert (serology["counted"], serology["overdue"], serology["not-yet-due"]) == (0, 0, 1)
+    rows = {row.record_id: row.evidence for row in members if row.family == "turnaround"}
+    assert rows[order.pk]["due"] < close.isoformat() <= rows[second.pk]["due"]
+    assert rows[order.pk]["completed"] is rows[second.pk]["completed"] is None

@@ -21,10 +21,15 @@ class MonthlyRevision(models.Model):
     totals = models.JSONField()
 
     @property
+    def counted_on(self):
+        """The laboratory day of the count. An open order due before it was counted late."""
+        return self.counted_at.astimezone(ZoneInfo(self.zone)).date()
+
+    @property
     def kind(self):
         if self.number > 1:
             return "Recount"
-        if self.counted_at.astimezone(ZoneInfo(self.zone)).date() > following(self.month):
+        if self.counted_on > following(self.month):
             return "Catch-up"
         return "Month close"
 

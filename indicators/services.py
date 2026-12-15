@@ -43,7 +43,8 @@ def _lock(first, *, wait):
 
 
 def _append(first, actor, now, *, prior=None, reason=""):
-    totals, members = capture(first, following(first))
+    # An open order past its due day on the laboratory day of this count is late.
+    totals, members = capture(first, following(first), laboratory_date(now))
     if prior:
         # Read again after the last lock and the potentially long scan.
         current = User.objects.filter(pk=actor.pk).first()

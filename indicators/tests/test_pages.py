@@ -141,6 +141,65 @@ def test_live_preview_then_closed_charts_and_lists_match_every_measure(
     assert_links(client, page, -2)
 
 
+def turnaround_lists(client, page, index):
+    """Follow each turnaround row's link for one column: {measure: {order: outcome label}}."""
+    (panel,) = [panel for panel in page.context["panels"] if panel["key"] == "on-time"]
+    lists = {}
+    for row in panel["rows"]:
+        if row.get("percent"):
+            continue
+        cell = row["cells"][index]
+        response = client.get(cell["url"])
+        assert response.status_code == 200, cell
+        records = response.context["page_obj"]
+        assert records.paginator.count == cell["value"]
+        lists[row["key"]] = {entry["record_id"]: entry["label"] for entry in records}
+    return lists
+
+
+def test_open_orders_past_due_and_not_yet_due_link_to_their_rows_live_and_saved(
+    client, period, order, second, sup, tech, releaser, monkeypatch
+):
+    save_target(actor=sup, test_code=order.test.code, business_days=1, expected_revision=0)
+    save_target(actor=sup, test_code=second.test.code, business_days=100, expected_revision=0)
+    later = day_start(period + timedelta(days=20)) + timedelta(hours=9)
+    monkeypatch.setattr(timezone, "now", lambda: later)
+    client.force_login(sup)
+    late = "Open past due (counted late)"
+    waiting = "Open, not yet due"
+    expected = {
+        "on-time": {},
+        "counted": {order.pk: late},
+        "finished": {},
+        "overdue": {order.pk: late},
+        "not-yet-due": {second.pk: waiting},
+    }
+    page = client.get(OVERVIEW)
+    assert turnaround_lists(client, page, -1) == expected
+    live = client.get(page.context["columns"][-1].link("overdue"))
+    html = live.content.decode()
+    assert f'before <time datetime="{laboratory_today()}">' in html
+    assert late in html and "<td>—</td>" in html
+    instant = day_start(following(period)) + timedelta(minutes=3)
+    monkeypatch.setattr(timezone, "now", lambda: instant)
+    client.force_login(sup)
+    assert services.close_months(now=instant)["closed"] == 12
+    finish(second, tech, releaser)
+    page = client.get(OVERVIEW)
+    saved = page.context["columns"][-2]
+    assert saved.revision and saved.revision.counted_on == following(period)
+    assert turnaround_lists(client, page, -2) == expected
+    for code, key, ids in (
+        ("CLINPATH", "overdue", {order.pk}),
+        ("SEROLOGY", "not-yet-due", {second.pk}),
+    ):
+        rows = client.get(saved.link(key, section=code)).context["page_obj"]
+        assert {entry["record_id"] for entry in rows} == ids
+    html = client.get(saved.link("not-yet-due")).content.decode()
+    assert f'before <time datetime="{following(period)}">' in html
+    assert_links(client, page, -2)
+
+
 def test_empty_history_no_denominator_and_invalid_direct_queries(client, sup):
     client.force_login(sup)
     assert "No closed months yet" in client.get(HISTORY).content.decode()

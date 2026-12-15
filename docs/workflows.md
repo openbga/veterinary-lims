@@ -483,9 +483,14 @@ As a supervisor or administrator, open **Laboratory indicators** from the superv
 The newest column covers this month through today. Scroll to compare the twelve full months
 before it. Each line runs from oldest to newest. A dash and a gap mean there was no denominator.
 
-1. Choose **Orders finished on time** and expand a section. Open **Finished** to see each
-   eligible order, its target, due day and first completion. **On time** lists the subset
-   completed by the due day. Both use the accession's receipt month.
+1. Choose **Orders finished on time** and expand a section. All its rows use the accession's
+   receipt month and orders with a numeric target. Open **Finished** to see each order with a
+   known first completion, its target, due day and first completion, even if an amendment has
+   since reopened it. **On time** lists those first completed by the due day.
+   **Open past due (counted late)** lists open orders whose due day had passed on the day of
+   counting. **Counted** adds these to **Finished**, and the share divides **On time** by it.
+   **Open, not yet due** lists open orders still within their target. They stay outside the
+   share until they finish or pass their due day. Once they finish, count a saved month again.
 2. Check workload by month of receipt for accessions, current decision for received specimens
    and accepted review for orders. Cancelled orders and cancelled accessions are excluded.
    Receipt shares still include decisions on cancelled accessions. Select a rejection reason
@@ -518,8 +523,10 @@ For monthly counts, choose the month in which the laboratory received the access
 on the due day counts as on time. The report identifies orders missing a target or a completion
 time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
 The Turnaround page calculates deadlines when opened, so changing a holiday, weekday or
-target can change an earlier month's figures there. Laboratory indicators keep saved counts
-as they were.
+target can change an earlier month's figures there. Its report counts only orders Complete or
+Reviewed now as on time or late, so an order reopened by an amendment shows as open. Laboratory
+indicators keep saved counts as they were, count an order by its first completion and count an
+open order past its due day as late.
 
 ## Enter results
 

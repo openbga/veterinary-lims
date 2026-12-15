@@ -11,8 +11,9 @@
       "title": "Check a section’s turnaround",
       "steps": [
         "Choose [[Orders finished on time]].",
-        "Expand the section by name. Compare [[On time]] with [[Finished]] in the same column.",
-        "Select either count to check individual due days and completion times."
+        "Expand the section by name. Compare [[On time]] with [[Counted]] in the same column.",
+        "Check [[Open past due (counted late)]] and [[Open, not yet due]] for orders still waiting.",
+        "Select any count to check individual due days and completion times."
       ]
     },
     {
@@ -35,7 +36,7 @@
     "A dash means the share has no denominator. A zero percentage means there were records to measure.",
     "Cancelled accessions still contribute to receipt outcomes. Workload and turnaround exclude them.",
     "[[To date]] and [[Preview]] figures can change. A saved count keeps its records and the deadlines used at the time.",
-    "An order can finish on time even if its report is released later."
+    "Turnaround uses each order’s first completion, even if an amendment reopened it or the report came later. Open orders past their due day count as late."
   ],
   "sections": [
     {
@@ -59,11 +60,11 @@
         },
         {
           "label": "Preview",
-          "description": "An earlier whole month awaiting its first scheduled count. The figures use current records and settings. If the month closes before you follow the link, the saved count opens."
+          "description": "An earlier whole month awaiting its first scheduled count. The figures use current records and settings, and compare open orders with today. If the month closes before you follow the link, the saved count opens."
         },
         {
           "label": "Saved months",
-          "description": "A linked month heading opens the latest saved count. The job uses the records, working calendar and targets in force when it runs. A later correction, changed target or holiday leaves that count intact. Count history includes earlier counts and their dates."
+          "description": "A linked month heading opens the latest saved count. The job uses the records, working calendar and targets in force when it runs, and compares open orders with their due day on that day. A later correction, changed target, holiday or finished order leaves that count intact. Count history includes earlier counts and their dates."
         },
         {
           "label": "Counts and shares",
@@ -114,11 +115,35 @@
       "items": [
         {
           "label": "Orders finished on time",
-          "description": "Finished counts orders on accessions received in the month, currently Complete or Reviewed, with a known first completion time and a numeric business-day target for the ordered test code. Exclude cancelled orders and cancelled accessions. Open orders, missing targets and unknown completion times are outside the denominator."
+          "description": "Orders on accessions received in the month with a numeric business-day target for the ordered test code. Each is in exactly one group: finished on time, finished late, open past due or open and not yet due. Cancelled orders, orders on cancelled accessions, orders without a numeric target and orders finished at an unknown time are left out."
+        },
+        {
+          "label": "Day of counting",
+          "description": "Open orders are compared with their due day on the laboratory day of counting: today for To date and Preview, and the day the count ran for a saved month, as dated in Count history. An order is past due when its due day is before that day."
+        },
+        {
+          "label": "Finished",
+          "description": "Orders with a known first completion time, whatever their status now. An order that an amendment or a returned review put back to In progress stays here, timed by its first completion. An order finished before first completions were recorded has no known time and is left out."
+        },
+        {
+          "label": "Open past due (counted late)",
+          "description": "Ordered or In progress orders never completed, whose due day is before the day of counting. They have missed their due day, so they count in Counted and never in On time."
+        },
+        {
+          "label": "Open, not yet due",
+          "description": "Ordered or In progress orders never completed, due on the day of counting or later. They stay outside the share. A saved count keeps this number so the month can be reconciled. Count a saved month again once they finish to include them."
+        },
+        {
+          "label": "Counted",
+          "description": "Finished plus Open past due (counted late). This is the denominator of the share."
         },
         {
           "label": "On time",
-          "description": "Among Finished, count those whose first completion fell on or before the local due day. Divide On time by Finished. Count working days after receipt, skipping holidays. A zero-day target means the first working day on or after receipt. Later reviews leave the first completion time unchanged."
+          "description": "Among Finished, count those whose first completion fell on or before the local due day. Divide On time by Counted. Count working days after receipt, skipping holidays. A zero-day target means the first working day on or after receipt. Later reviews leave the first completion time unchanged."
+        },
+        {
+          "label": "Compared with Monthly turnaround",
+          "description": "The monthly report on the Turnaround page counts On time and Late only for orders Complete or Reviewed now, so a reopened order appears there under Open with target, and it never counts an open order as late. It also recalculates with today’s calendar and targets. With the same calendar and targets, Finished plus both open rows here equals that report’s Total less No target and Completion unknown, unless an order finished at an unknown time was reopened."
         },
         {
           "label": "Amended reports",
@@ -139,6 +164,8 @@
     "indicators/services.py",
     "indicators/charts.py",
     "turnaround/selectors.py",
+    "turnaround/templates/turnaround/monthly.html",
+    "reports/amendments.py",
     "accessions/dashboard/outcomes.py",
     "reports/models.py",
     "results/review_models.py"

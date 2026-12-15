@@ -64,7 +64,7 @@
         },
         {
           "label": "Orders finished on time",
-          "description": "By receipt month. Of completed or reviewed orders with a target and known first completion, count those first completed on or before the due day. Cancelled orders and accessions are excluded."
+          "description": "By receipt month, for orders with a numeric target. Finished orders count by their first completion, even if an amendment has since reopened them. Open orders whose due day was before the day of this count are counted late. Open, not yet due stays outside the share so the month can be compared with Monthly turnaround. Cancelled orders and accessions are excluded."
         },
         {
           "label": "Amended reports",

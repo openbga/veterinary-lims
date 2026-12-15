@@ -1252,10 +1252,14 @@ history are paginated in the database.
 A close or recount holds the acting account and a transaction advisory lock for the month.
 A recount must name the latest revision and give a reason. One query captures identifiers,
 labels, dates and outcomes from the same sources as the live figures, including the due day
-calculated by Turnaround. No copy of results or client details is needed. The totals come
-from those records. Both commit with the attributed audit event. Database triggers require
-the event and prevent later additions, edits and deletions. The migration refuses reversal
-while counts or their history exist.
+calculated by Turnaround. A turnaround outcome also depends on the laboratory day of counting:
+the day of the close or recount (its saved time and zone), or today for a live page. An order
+with a known first completion is on time or late whatever its status now. An order never
+completed is past due, and counted late, once its due day is before that day. Otherwise it is
+saved as not yet due, outside the share. No copy of results or client details is needed. The
+totals come from those records. Both commit with the attributed audit event. Database triggers
+require the event and prevent later additions, edits and deletions. The migration refuses
+reversal while counts or their history exist.
 
 ## Stored records and files
 

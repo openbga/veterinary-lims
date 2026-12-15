@@ -130,6 +130,7 @@ def _code(request, field):
 
 
 def _period(request, month):
+    """The month's dates, any saved count and the laboratory day the rows are counted on."""
     try:
         first = parse_month(month)
     except ValueError as exc:
@@ -139,7 +140,7 @@ def _period(request, month):
         if not re.fullmatch("[1-9][0-9]{0,9}", number) or "through" in request.GET:
             raise Http404
         selected = get_object_or_404(MonthlyRevision, month=first, number=number)
-        return first, following(first), selected
+        return first, following(first), selected, selected.counted_on
     today = laboratory_today()
     try:
         through = date.fromisoformat(request.GET.get("through", ""))
@@ -153,7 +154,9 @@ def _period(request, month):
         if first < today.replace(day=1)
         else None
     )
-    return first, following(first) if selected else through + timedelta(days=1), selected
+    if selected:
+        return first, following(first), selected, selected.counted_on
+    return first, through + timedelta(days=1), None, today
 
 
 @transaction.non_atomic_requests
@@ -172,13 +175,13 @@ def records(request, month, measure):
             or (reason and measure != "rejected")
         ):
             raise Http404
-        first, end, selected = _period(request, month)
+        first, end, selected, counted_on = _period(request, month)
         if selected and "revision" not in request.GET:
             return redirect(
                 presentation.Period.saved(selected).link(measure, section=section, reason=reason)
             )
         rows = counting.records(
-            indicator, first, end, revision=selected, section=section, reason=reason
+            indicator, first, end, counted_on, revision=selected, section=section, reason=reason
         )
         page = _page(request, rows)
         page.object_list = [presentation.record(row, selected) for row in page]
@@ -196,6 +199,7 @@ def records(request, month, measure):
                 "section": section,
                 "reason": reason,
                 "family": indicator.family,
+                "counted_on": counted_on,
                 "zone": selected.zone if selected else laboratory_zone(),
             },
         )

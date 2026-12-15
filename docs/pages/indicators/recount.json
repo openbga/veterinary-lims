@@ -23,7 +23,7 @@
     }
   ],
   "good_to_know": [
-    "The new count uses today’s records, calendar and targets. This can change several measures at once.",
+    "The new count uses today’s records, calendar and targets. Orders finished since leave Open, not yet due and join the turnaround share.",
     "A correction can move a record to another month. Check both months and count each affected closed month again if needed.",
     "If someone counted the same month while you worked, your form keeps its text. Compare the latest count before starting again."
   ],

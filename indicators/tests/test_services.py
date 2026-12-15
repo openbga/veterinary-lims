@@ -18,6 +18,7 @@ from indicators.months import following
 from jobs import runner
 from jobs.actor import system_account_id
 from jobs.models import JobOutcome
+from reports.tests.conftest import finish
 from turnaround.services import save_target
 
 pytestmark = pytest.mark.django_db
@@ -87,7 +88,7 @@ def test_reason_staleness_and_immutable_counts(counted, sup, second):
     next_count = again(sup, counted, f"   {WHY} ")
     assert next_count.number == 2 and next_count.reason == WHY and next_count.actor == sup
     assert next_count.totals["finished"] == next_count.totals["on-time"] == 0
-    assert not next_count.members.filter(family="finished").exists()
+    assert not next_count.members.filter(family="turnaround").exists()
     counted.refresh_from_db()
     assert counted.totals["on-time"] == 1
     assert list(counted.members.order_by("id").values()) == original
@@ -97,6 +98,35 @@ def test_reason_staleness_and_immutable_counts(counted, sup, second):
     with pytest.raises(ValidationError, match="latest figures"):
         again(sup, counted)
     assert MonthlyRevision.objects.filter(month=counted.month).count() == 2
+
+
+def test_close_counts_open_orders_by_due_day_and_a_recount_adds_them_once_finished(
+    period, order, second, tech, releaser, sup, monkeypatch
+):
+    save_target(actor=sup, test_code=order.test.code, business_days=1, expected_revision=0)
+    save_target(actor=sup, test_code=second.test.code, business_days=100, expected_revision=0)
+    instant = day_start(following(period)) + timedelta(minutes=3)
+    monkeypatch.setattr(timezone, "now", lambda: instant)
+    assert services.close_months(now=instant)["closed"] == 12
+    closed = MonthlyRevision.objects.get(month=period)
+    assert closed.counted_on == following(period)
+    figures = {key: closed.totals[key] for key in ("counted", "overdue", "not-yet-due")}
+    assert figures == {"counted": 1, "overdue": 1, "not-yet-due": 1}
+    assert closed.totals["on-time"] == closed.totals["finished"] == 0
+    saved = set(closed.members.filter(family="turnaround").values_list("record_id", "outcome"))
+    assert saved == {(order.pk, "overdue"), (second.pk, "not-yet-due")}
+    finish(second, tech, releaser)
+    recounted = again(sup, closed)
+    figures = {key: recounted.totals[key] for key in ("counted", "finished", "on-time", "overdue")}
+    assert figures == {"counted": 2, "finished": 1, "on-time": 1, "overdue": 1}
+    assert recounted.totals["not-yet-due"] == 0
+    rows = set(recounted.members.filter(family="turnaround").values_list("record_id", "outcome"))
+    assert rows == {(order.pk, "overdue"), (second.pk, "on-time")}
+    closed.refresh_from_db()
+    assert closed.totals["not-yet-due"] == 1
+    assert (
+        set(closed.members.filter(family="turnaround").values_list("record_id", "outcome")) == saved
+    )
 
 
 def test_cannot_change_delete_or_add_to_closed_evidence(counted):
@@ -155,8 +185,8 @@ def test_audit_rollback_on_recount_and_first_close(counted, sup, monkeypatch):
 def test_stale_account_and_authority_checked_after_scan(counted, sup, monkeypatch):
     read = services.capture
 
-    def deactivate(first, end):
-        captured = read(first, end)
+    def deactivate(*args):
+        captured = read(*args)
         User.objects.filter(pk=sup.pk).update(is_active=False)
         return captured
 

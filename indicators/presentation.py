@@ -68,7 +68,7 @@ def periods(today):
             continue
         dates = list(group)
         end = min(following(dates[-1]), today + timedelta(days=1))
-        live = live_totals(dates[0], end)
+        live = live_totals(dates[0], end, today)
         for first in dates:
             last = min(following(first) - timedelta(days=1), today)
             columns.append(Period(first, last, live.get(first, empty_totals())))
@@ -95,8 +95,9 @@ SERIES = (
     (
         "on-time",
         "Orders finished on time",
-        "By receipt month, using the first completion and the test’s business-day target.",
-        "finished",
+        "By receipt month, using the first completion and the test’s business-day target. "
+        "Open orders past their due day count as late. Those not yet due wait outside the share.",
+        "counted",
     ),
     ("amended", "Amended reports", "By release month, including replaced versions.", "released"),
 )
@@ -110,10 +111,17 @@ ROW_LABELS = {
     "deviation": "Deviations",
     "rejected": "Rejected",
     "on-time": "On time",
+    "counted": "Counted",
     "finished": "Finished",
+    "overdue": "Open past due (counted late)",
+    "not-yet-due": "Open, not yet due",
     "amended": "Amended",
     "released": "Released",
 }
+
+# Rows between a denominator and its share, each with its own records. Together with
+# the share's numerator and denominator they account for every order the series reads.
+PARTS = {"on-time": ("finished", "overdue", "not-yet-due")}
 
 
 def _series(columns, key, title, detail, denominator, *, section="", anchor=""):
@@ -145,7 +153,13 @@ def _series(columns, key, title, detail, denominator, *, section="", anchor=""):
             {**part, "value": share(part["value"], whole["value"])}
             for part, whole in zip(numerator["cells"], total["cells"], strict=True)
         ]
-        rows.extend([total, {"label": "Share", "cells": percentages, "percent": True}])
+        rows.extend(
+            [
+                total,
+                *(row(part) for part in PARTS.get(key, ())),
+                {"label": "Share", "cells": percentages, "percent": True},
+            ]
+        )
     values = [cell["value"] for cell in rows[-1]["cells"]]
     chart = line_chart([col.first for col in columns], values, percent=bool(denominator))
     caption = ""
@@ -202,13 +216,15 @@ TARGETS = {
     "accessions": "accessions:detail",
     "specimens": "accessions:specimen-detail",
     "reviewed": "accessions:order-detail",
-    "finished": "accessions:order-detail",
+    "turnaround": "accessions:order-detail",
     "versions": "reports:version",
 }
 OUTCOMES = {
     **dict(Decision.choices),
     "on-time": "On time",
     "late": "Late",
+    "overdue": "Open past due (counted late)",
+    "not-yet-due": "Open, not yet due",
     "preliminary": "Preliminary",
     "final": "Final",
     "amended": "Amended",
@@ -220,7 +236,7 @@ def record(row, revision):
     facts = row["evidence"]
     zone = ZoneInfo(revision.zone) if revision else laboratory_zone()
     for name in ("at", "completed"):
-        if name in facts:
+        if facts.get(name):  # An open order has no completion.
             facts[name] = datetime.fromisoformat(facts[name]).astimezone(zone)
     return {
         **row,

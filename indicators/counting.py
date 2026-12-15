@@ -4,6 +4,9 @@ The scheduler reads all five sources in ONE statement at READ COMMITTED. A targe
 decision or an acceptance committed midway cannot split the count and its records.
 A page uses the same projections inside one_reading, grouping in PostgreSQL so it
 never loads a year's worth of individual records.
+
+Turnaround also depends on the laboratory day of counting: an open order whose due day
+is before it counts as late. A close uses its own day, a page uses today.
 """
 
 from dataclasses import dataclass
@@ -13,7 +16,7 @@ from django.db.models.functions import Coalesce, JSONObject, TruncDate, TruncMon
 
 from accessions.days import day_start, laboratory_zone
 from accessions.models import Accession, Status
-from accessions.order_models import OrderedTest, OrderStatus
+from accessions.order_models import OPEN_STATUSES, OrderedTest, OrderStatus
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import received_specimens
 from reports.models import ReportVersion
@@ -24,7 +27,10 @@ from turnaround.selectors import with_due_days
 from .models import Member
 
 FIELDS = ("family", "record_id", "outcome", "section_code", "reason_code", "cancelled", "evidence")
-ORDER_FAMILIES = ("reviewed", "finished")
+ORDER_FAMILIES = ("reviewed", "turnaround")
+# Each turnaround order has exactly one outcome. Orders not yet due stay out of the share.
+FINISHED = ("on-time", "late")
+COUNTED = (*FINISHED, "overdue")
 
 
 @dataclass(frozen=True)
@@ -42,8 +48,15 @@ MEASURES = {
     "decisions": Measure("Receipt decisions", "specimens", {}),
     "rejected": Measure("Rejected", "specimens", {"outcome": Decision.REJECTED}),
     "deviation": Measure("Accepted with a deviation", "specimens", {"outcome": Decision.DEVIATION}),
-    "finished": Measure("Finished with a target and known completion", "finished", {}),
-    "on-time": Measure("Finished on time", "finished", {"outcome": "on-time"}),
+    "counted": Measure("Finished or open past due", "turnaround", {"outcome__in": COUNTED}),
+    "on-time": Measure("Finished on time", "turnaround", {"outcome": "on-time"}),
+    "finished": Measure(
+        "Finished with a target and known first completion",
+        "turnaround",
+        {"outcome__in": FINISHED},
+    ),
+    "overdue": Measure("Open past due, counted late", "turnaround", {"outcome": "overdue"}),
+    "not-yet-due": Measure("Open, not yet due", "turnaround", {"outcome": "not-yet-due"}),
     "released": Measure("Versions released", "versions", {}),
     "amended": Measure("Amended versions", "versions", {"outcome": "amended"}),
 }
@@ -91,23 +104,30 @@ def _source(
     )
 
 
-def sources(first, end):
+def sources(first, end, counted_on):
     """The dates of the four clocks and the query each measure narrows.
 
     Worklists group orders under the test's current section. Its code and name are
     copied at close. The numeric target is looked up by the ordered revision's code.
+
+    A known first completion decides turnaround, whatever the order's status now: an
+    amendment that reopens the order leaves it. An order never completed is open. It
+    is late once its due day is before `counted_on`, the laboratory day of counting.
+    An order finished at an unknown time stays out, even after it reopens.
     """
     reviewed = (
         Review.objects.filter(decision=ReviewDecision.ACCEPTED)
         .exclude(order__status=OrderStatus.CANCELLED)
         .exclude(order__accession__status=Status.CANCELLED)
     )
-    finished = (
+    turnaround = (
         with_due_days(
             OrderedTest.objects.filter(
-                status__in=(OrderStatus.COMPLETE, OrderStatus.REVIEWED),
-                turnaround_completion__completed_at__isnull=False,
-            ).exclude(accession__status=Status.CANCELLED)
+                Q(turnaround_completion__completed_at__isnull=False)
+                | Q(status__in=OPEN_STATUSES, turnaround_completion__isnull=True)
+            )
+            .exclude(status=OrderStatus.CANCELLED)
+            .exclude(accession__status=Status.CANCELLED)
         )
         .filter(target_days__isnull=False)
         .alias(
@@ -147,9 +167,9 @@ def sources(first, end):
             test="order__test_revision__content__test__code",
             demo="order__specimen__is_demonstration",
         ),
-        "finished": _source(
-            finished,
-            "finished",
+        "turnaround": _source(
+            turnaround,
+            "turnaround",
             "accession__received_at",
             first,
             end,
@@ -157,7 +177,9 @@ def sources(first, end):
             section="test__section",
             outcome=Case(
                 When(completed_day__lte=F("due_day"), then=Value("on-time")),
-                default=Value("late"),
+                When(completed_day__isnull=False, then=Value("late")),
+                When(due_day__lt=counted_on, then=Value("overdue")),
+                default=Value("not-yet-due"),
                 output_field=CharField(),
             ),
             test="frozen_code",
@@ -190,13 +212,14 @@ def _members(family, rows):
     return rows.values(*FIELDS)
 
 
-def records(measure, first, end, *, revision=None, section="", reason=""):
-    """The caller has checked the supervisor and the chosen revision."""
+def records(measure, first, end, counted_on, *, revision=None, section="", reason=""):
+    """The caller has checked the supervisor and the chosen revision. A saved count
+    lists its saved records. A live list uses the same day of counting as its figure."""
     family = measure.family
     if revision:
         rows = Member.objects.filter(revision=revision, family=family)
     else:
-        rows = sources(first, end)[family]
+        rows = sources(first, end, counted_on)[family]
     rows = rows.filter(**measure.filters)
     if section:
         rows = rows.filter(section_code=section)
@@ -211,11 +234,24 @@ def empty_totals():
     return {**dict.fromkeys(MEASURES, 0), "sections": {}, "reasons": {}}
 
 
+# The measures each section of an order measure breaks down.
+SECTION_MEASURES = tuple(key for key, m in MEASURES.items() if m.family in ORDER_FAMILIES)
+
+
+def _matches(row, filters):
+    """Python's reading of a measure's filters, as records() applies them in SQL."""
+    for lookup, wanted in filters.items():
+        field, _, test = lookup.partition("__")
+        if (row[field] not in wanted) if test == "in" else (row[field] != wanted):
+            return False
+    return True
+
+
 def _count(totals, row, n, section_name, reason_name):
     section = None
     if row["section_code"]:
         section = totals["sections"].setdefault(
-            row["section_code"], {"name": section_name, "reviewed": 0, "finished": 0, "on-time": 0}
+            row["section_code"], {"name": section_name, **dict.fromkeys(SECTION_MEASURES, 0)}
         )
     if row["reason_code"]:
         reason = totals["reasons"].setdefault(
@@ -223,18 +259,16 @@ def _count(totals, row, n, section_name, reason_name):
         )
         reason["count"] += n
     for key, measure in MEASURES.items():
-        if row["family"] == measure.family and all(
-            row[field] == value for field, value in measure.filters.items()
-        ):
+        if row["family"] == measure.family and _matches(row, measure.filters):
             totals[key] += n
             if section:
                 section[key] += n
 
 
-def live_totals(first, end):
+def live_totals(first, end, counted_on):
     """Group just the open period. A caller may also need months awaiting first close."""
     totals = {}
-    for family, rows in sources(first, end).items():
+    for family, rows in sources(first, end, counted_on).items():
         grouped = rows.values(
             "measured_month",
             "family",
@@ -252,9 +286,9 @@ def live_totals(first, end):
     return totals
 
 
-def capture(first, end):
+def capture(first, end, counted_on):
     """One statement for a month's membership. The saved totals come from those very rows."""
-    projections = [_members(name, rows) for name, rows in sources(first, end).items()]
+    projections = [_members(name, rows) for name, rows in sources(first, end, counted_on).items()]
     totals = empty_totals()
     members = []
     for row in projections[0].union(*projections[1:], all=True).iterator():

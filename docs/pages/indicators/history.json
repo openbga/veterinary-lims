@@ -24,7 +24,7 @@
   ],
   "good_to_know": [
     "Only saved months appear. Months marked Preview on Laboratory indicators are waiting for the scheduled jobs.",
-    "A catch-up uses the calendar and targets in effect when the job runs. Check [[Counted]] for the actual time.",
+    "A catch-up uses the records, calendar and targets in effect when the job runs. Check [[Counted]] for the actual time.",
     "The latest count has the largest count number for its month. Earlier counts stay readable."
   ],
   "sections": [
@@ -41,7 +41,7 @@
         },
         {
           "label": "Counted",
-          "description": "The date and time of the count in the laboratory’s current time zone. A later count may include corrected records, a different calendar or different targets."
+          "description": "The date and time of the count in the laboratory’s current time zone. Open orders were compared with their due day on this date. A later count may include corrected records, orders finished since, a different calendar or different targets."
         },
         {
           "label": "Counted by",

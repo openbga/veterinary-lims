@@ -25,6 +25,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
 
   Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
+  Turnaround counts each order by its first completion and open orders past their due day as late, and shows those not yet due.
 
   <details><summary>Technical notes</summary>
 
