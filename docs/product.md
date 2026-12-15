@@ -300,8 +300,9 @@ security notices unchanged. Before each attempt, the laboratory checks that the 
 or contact still qualifies at the same address.
 
 The email gives the laboratory name, accession number, the client's reference if supplied and
-a link to the portal. It includes no results, animal names, owner names or report attachment
-([open decision](roadmap.md#open-decisions) 5).
+a link to the portal. It adds no results, animal names, owner names or report attachment
+([open decision](roadmap.md#open-decisions) 5). The client's reference is sent as recorded, so
+staff keep personal details out of it.
 
 ## Record keeping, audit and history
 

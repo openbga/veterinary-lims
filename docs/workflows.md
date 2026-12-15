@@ -579,7 +579,8 @@ opened is recorded by the laboratory. An account with no access in force sees no
 
 When a preliminary or final report is ready, the laboratory can email you its name, the
 accession number, your reference if supplied and a link to the submission in the portal.
-Sign in to open the PDF. The message contains no results, animal names, owner names or PDF.
+Sign in to open the PDF. The message adds no results, animal names, owner names or PDF. Your
+reference is sent as the laboratory recorded it.
 
 1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
 2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
