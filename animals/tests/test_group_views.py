@@ -1,12 +1,15 @@
 """Group pages, the client panel and the premises selector."""
 
+import html
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from animals.groups import create_group
+from animals.groups import create_group, update_group
 from animals.models import AnimalGroup
+from animals.tests.test_groups import confirmed
 from clients.models import Client, ClientSite
 from core.models import AuditEvent
 
@@ -203,3 +206,179 @@ def test_group_list_filters_and_paging_have_bounded_queries(client, keeper, grou
         and len(response.context["page_obj"]) == 25
     )
     assert "GR-000031" in response.content.decode()
+
+
+# --- Same-named groups at one premises -----------------------------------------------------------
+
+
+def offered(response):
+    """The signed token of what the page's notice shows, which "save anyway" sends back."""
+    return response.context["form"]["confirm_duplicates_offered"].value()
+
+
+def edit_data(group, **changes):
+    data = {
+        "premises": group.premises_id,
+        "species": group.species_id,
+        "name": group.name,
+        "kind": group.kind,
+        "production_class": group.production_class,
+        "expected_revision": group.revision,
+        "reason": "Typed reason stays",
+    }
+    if group.is_active:
+        data["is_active"] = "on"
+    return data | changes
+
+
+def notice_of(response):
+    assert response.status_code == 200
+    body = html.unescape(response.content.decode())
+    assert "Check group" in body and 'role="alert"' in body
+    assert "tick the box at the end of the form and save again" in body
+    assert "This is a different group: save anyway" in body
+    assert not response.context["form"]["confirm_duplicates"].value()
+    return body
+
+
+def test_same_name_is_refused_with_typing_kept_and_saved_when_confirmed(
+    client, keeper, form, group
+):
+    client.force_login(keeper)
+    assert (
+        'name="confirm_duplicates"'
+        not in client.get(reverse("animal:group-create")).content.decode()
+    )
+    data = form | {"name": " ELM   pen ", "kind": "pen", "production_class": "Typed class"}
+    first = client.post(reverse("animal:group-create"), data)
+    body = notice_of(first)
+    detail = reverse("animal:group-detail", args=[group.pk])
+    assert f'<a href="{detail}">{group.number} Elm pen</a>' in body
+    assert "an active group with this name at this premises" in body
+    assert "Typed class" in body and "ELM   pen" in body  # what was typed is kept
+    assert AnimalGroup.objects.count() == 1 and AuditEvent.objects.count() == 1
+
+    unticked = client.post(
+        reverse("animal:group-create"), data | {"confirm_duplicates_offered": offered(first)}
+    )
+    notice_of(unticked)
+    forged = client.post(
+        reverse("animal:group-create"),
+        data | {"confirm_duplicates_offered": "forged", "confirm_duplicates": "on"},
+    )
+    notice_of(forged)
+    assert AnimalGroup.objects.count() == 1
+
+    saved = client.post(
+        reverse("animal:group-create"),
+        data | {"confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"},
+    )
+    assert saved.status_code == 302 and AnimalGroup.objects.count() == 2
+    twin = AnimalGroup.objects.exclude(pk=group.pk).get()
+    event = AuditEvent.objects.get(action="animal_group.created", object_id=str(twin.pk))
+    assert event.after["confirmed_duplicate_of"] == [group.number]
+    shown = html.unescape(
+        client.get(reverse("animal:group-detail", args=[twin.pk])).content.decode()
+    )
+    assert f"Confirmed as a different group from {group.number}" in shown
+
+
+def test_a_group_with_the_name_added_after_the_notice_asks_again_on_the_page(
+    client, keeper, form, group, farm, chicken
+):
+    client.force_login(keeper)
+    data = form | {"name": "Elm pen"}
+    first = client.post(reverse("animal:group-create"), data)
+    notice_of(first)
+    other = confirmed(
+        create_group,
+        actor=keeper,
+        client_id=farm.client_id,
+        premises_id=farm.pk,
+        species_id=chicken.pk,
+        kind="pen",
+        name="elm pen",
+    )
+    again = client.post(
+        reverse("animal:group-create"),
+        data | {"confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"},
+    )
+    body = notice_of(again)
+    assert "active groups with this name at this premises" in body
+    assert f"{group.number} Elm pen" in body and f"{other.number} elm pen" in body
+    assert offered(again) != offered(first) and AnimalGroup.objects.count() == 2
+    saved = client.post(
+        reverse("animal:group-create"),
+        data | {"confirm_duplicates_offered": offered(again), "confirm_duplicates": "on"},
+    )
+    assert saved.status_code == 302 and AnimalGroup.objects.count() == 3
+
+
+@pytest.mark.parametrize("change", ["rename", "reactivate"])
+def test_rename_and_reactivation_ask_on_the_edit_page(client, keeper, group, change):
+    client.force_login(keeper)
+    values = dict(
+        actor=keeper,
+        client_id=group.client_id,
+        premises_id=group.premises_id,
+        species_id=group.species_id,
+        kind="pen",
+    )
+    if change == "rename":
+        subject = create_group(**values, name="Oak pen")
+        holder, changes = group, {"name": "elm PEN"}
+    else:
+        subject = update_group(
+            actor=keeper,
+            group_id=group.pk,
+            expected_revision=1,
+            reason="Sold",
+            premises_id=group.premises_id,
+            name=group.name,
+            kind=group.kind,
+            species_id=group.species_id,
+            production_class="",
+            is_active=False,
+        )
+        holder, changes = create_group(**values, name="Elm pen"), {"is_active": "on"}
+    url = reverse("animal:group-edit", args=[subject.pk])
+    data = edit_data(subject, **changes)
+    first = client.post(url, data)
+    body = notice_of(first)
+    assert f"{holder.number} Elm pen" in body and "Typed reason stays" in body
+    # The page still shows the stored record, inactive or with its stored name.
+    if change == "reactivate":
+        assert "This group stays on past accessions" in body
+    assert first.context["page_title"] == f"Edit {subject.name}"
+    stored = AnimalGroup.objects.get(pk=subject.pk)
+    assert (stored.revision, stored.name, stored.is_active) == (
+        subject.revision,
+        subject.name,
+        subject.is_active,
+    )
+    saved = client.post(
+        url, data | {"confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
+    )
+    assert saved.status_code == 302
+    event = AuditEvent.objects.filter(action="animal_group.updated").latest("pk")
+    assert event.after["confirmed_duplicate_of"] == [holder.number]
+
+
+@pytest.mark.parametrize("role", ["billing", "pathologist", "portal", "none"])
+def test_refused_roles_get_no_notice(role, group, make_user, client, form, clinic):
+    user = (
+        make_user("guest", client=clinic)
+        if role == "portal"
+        else make_user(role, role)
+        if role != "none"
+        else make_user(role)
+    )
+    client.force_login(user)
+    data = form | {
+        "name": group.name,
+        "confirm_duplicates_offered": "x",
+        "confirm_duplicates": "on",
+    }
+    response = client.post(reverse("animal:group-create"), data)
+    assert response.status_code == 403 and group.number not in response.content.decode()
+    assert AnimalGroup.objects.count() == 1 and AuditEvent.objects.count() == 1

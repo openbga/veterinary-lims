@@ -235,8 +235,12 @@ Every staff role can read them.
    or premises**. Under **Groups**, choose **Add group**.
 2. Choose the premises, enter the group’s name and select its kind and one species. Add a
    production class if given. Choose **Create group** and check the permanent group number.
+   If an active group of the organization at that premises already has the name (letter case
+   and spacing aside), the form lists it and keeps what you typed: use that group, or tick
+   **This is a different group: save anyway** and save again.
 3. To change the register, open the group by its number and choose **Edit group**. Give a reason.
    Clear **Active** to stop offering it on new receipts. Its organization and number stay fixed.
+   A new name, another premises or making the group active again is checked the same way.
 
 On **Receive accession**, choose the group’s premises as **Collection premises**. Under
 **Group at collection**, choose the group and enter the numbers in the group, affected and

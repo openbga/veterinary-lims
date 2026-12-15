@@ -8,7 +8,9 @@ link: animal:group-list
 ---
 Under **Clients**, open **Groups** to record a herd, flock, pen, tank, lot or other group
 at a client’s premises. Give it one species and, if known, a production class. Changes need
-a reason. Earlier accessions keep the group and premises details recorded at receipt.
+a reason. Earlier accessions keep the group and premises details recorded at receipt. If an
+active group of the organization already has the name at that premises, the form names it and
+saves only when you confirm this is a different group.
 
 On **Receive accession**, select the group and its collection premises. Record the numbers in
 the group, affected and dead. Leave an unknown count blank. A zero means none were reported.

@@ -719,6 +719,16 @@ from that reading. The database verifies that copy and keeps it fixed. Three nul
 `numeric(19,0)` counts distinguish a blank from zero. Corrections keep the earlier counts, actor
 and reason. The service and database both check each count against a known group size.
 
+Group names are not unique: creating a group, or an edit that leaves it active under another name
+or premises or makes it active again, looks for other active groups of the organization with the
+same name (`animals.group_selectors.name_key`: NFKC, case folded, spaces collapsed) at the same
+premises. Every change to a group first takes the organization's group-name lock
+(`animals.groups.hold_group_names`, an advisory lock, after the acting account and before any row
+lock), so those groups are read as one consistent state. When there are any, the service raises
+`DuplicateGroup` with a token signed (its own salt) over the acting account, organization,
+premises, group, name key and the sorted ids of the groups shown, and saves only when a confirmed
+save sends back a token whose facts still hold; the audit event names the groups confirmed.
+
 A report with a group uses format 2. It adds a list of groups, records counts as decimal strings
 or null and refers to the group on a specimen by its place on the accession. Animal-only reports
 keep format 1. Both pages and PDFs read the released copy, including the group’s original

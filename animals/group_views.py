@@ -17,10 +17,16 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
-from .animal_views import _errors, _stale
+from .animal_views import _errors, _offered, _stale
 from .group_forms import GroupEditForm, GroupFilter, GroupForm
 from .group_selectors import client_option, site_option
-from .groups import GROUP_CHANGED, create_group, update_group
+from .groups import (
+    GROUP_CHANGED,
+    DuplicateGroup,
+    create_group,
+    read_confirmation,
+    update_group,
+)
 from .models import AnimalGroup, GroupKind
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
 
@@ -81,12 +87,20 @@ def _history(group):
             ):
                 if before[field] != after[field]:
                     changes.append((label, _shown(before, field), _shown(after, field)))
+        detail = None
+        if after.get("confirmed_duplicate_of"):
+            detail = (
+                "Confirmed as a different group from "
+                f"{', '.join(after['confirmed_duplicate_of'])}, which had the same name at the "
+                "same premises."
+            )
         yield {
             "title": "Group changed" if changes else "Group created",
             "at": event.occurred_at,
             "actor": event.actor,
             "reason": event.reason,
             "changes": changes,
+            "detail": detail,
         }
 
 
@@ -128,6 +142,17 @@ def group_detail(request, pk):
     return render(request, "animals/group_detail.html", context)
 
 
+def _confirmation(form):
+    """What a posted form sends the service: when the person ticked "save anyway" on a notice
+    whose token this application signed for a group, the flag and the token, for the service to
+    compare with what holds now under its lock. Otherwise nothing, and a same-named group shows
+    the notice again."""
+    token = form.data.get("confirm_duplicates_offered", "")
+    if form.cleaned_data.get("confirm_duplicates") and read_confirmation(token) is not None:
+        return {"confirm_duplicates": True, "confirmation": token}
+    return {}
+
+
 @login_required
 def group_form(request, pk=None):
     require_animal_keeper(request.user)
@@ -147,22 +172,33 @@ def group_form(request, pk=None):
             (client.name, reverse("clients:client-detail", args=[client.pk])),
         ]
     form_class = GroupEditForm if group else GroupForm
-    form = form_class(
-        request.POST if request.method == "POST" else None,
-        instance=group,
-        client=client,
-        initial={"expected_revision": group.revision} if group else {},
-    )
+    data = request.POST if request.method == "POST" else None
+    initial = {"expected_revision": group.revision} if group else {}
+    duplicates = data is not None and bool(data.get("confirm_duplicates_offered"))
+    form = form_class(data, instance=group, client=client, initial=initial, duplicates=duplicates)
+    holders = []
     if form.is_bound and form.is_valid():
         try:
             if group:
-                saved = update_group(actor=request.user, group_id=pk, **form.details())
+                saved = update_group(
+                    actor=request.user, group_id=pk, **_confirmation(form), **form.details()
+                )
             else:
                 saved = create_group(
                     actor=request.user,
                     client_id=form.cleaned_data["premises"].client_id,
+                    **_confirmation(form),
                     **form.details(),
                 )
+        except DuplicateGroup as exc:
+            holders = exc.holders
+            if group:
+                # The form's checks copied what was posted onto the group: read it again.
+                group = get_object_or_404(AnimalGroup.objects.select_related("client"), pk=pk)
+            form = form_class(
+                _offered(data, exc), instance=group, client=client, initial=initial, duplicates=True
+            )
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
         else:
@@ -184,6 +220,7 @@ def group_form(request, pk=None):
             "form": form,
             "object": group,
             "client": client,
+            "holders": holders,
             "inactive_notice": INACTIVE,
             "crumbs": [*crumbs, ("Edit" if group else title, None)],
             "cancel_url": crumbs[-1][1],
