@@ -162,6 +162,22 @@ def test_components_are_complete_ordered_and_revisions_frozen(keeper, antibody_t
     assert importing.preview_file(actor=keeper, kind="tests", data=data).counts["unchanged"] == 1
 
 
+def test_a_row_can_add_a_component_and_retire_its_test(keeper, antibody_test):
+    row = file_rows(export(keeper, "tests"))[0]
+    lines = json.loads(row["components"])
+    added = {**lines[0], "code": "ADDED", "name": "Added line", "order": len(lines) + 1}
+    data = pack([{**row, "is_active": "false", "components": json.dumps([*lines, added])}])
+    preview = importing.preview_file(actor=keeper, kind="tests", data=data)
+    assert preview.ready, preview.rows[0].errors
+    assert preview.rows[0].changes[0] == ("is_active", "Yes", "No")
+    apply(keeper, "tests", data, "Copied from the source")
+    antibody_test.refresh_from_db()
+    assert not antibody_test.is_active
+    assert antibody_test.components.filter(code="ADDED", is_active=True).exists()
+    content = antibody_test.current_revision.content
+    assert "ADDED" in {line["code"] for line in content["components"]}
+
+
 def test_same_names_breed_key_and_spreadsheet_text_roundtrip(keeper):
     data = pack(
         [

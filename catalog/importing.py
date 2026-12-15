@@ -84,13 +84,14 @@ def _differences(row, obj, fields, *, prefix="", relations=None):
 def _existing(row, obj, fields, update, id_name, actor, reason, *, relations=None):
     changes = _differences(row, obj, fields, relations=relations)
     if changes:
-        update(
+        return update(
             actor=actor,
             expected_revision=obj.revision,
             reason=reason,
             **{id_name: obj.pk},
             **changes,
         )
+    return None
 
 
 def _simple(row, state, actor, reason, kind):
@@ -174,16 +175,22 @@ def _test(row, state, actor, reason):
             f"Include every existing component, including {min(missing)}. Set is_active to false "
             "to retire a component."
         )
-    _existing(
+    # A retired test refuses new and reactivated components, so a row that also retires the test
+    # applies the retirement after its components.
+    retiring = obj.is_active and fields.get("is_active") is False
+    changes_at = len(row.changes)
+    updated = _existing(
         row,
         obj,
-        fields,
+        {**fields, "is_active": True} if retiring else fields,
         lab_tests.update_test,
         "test_id",
         actor,
         reason,
         relations={"species": state.species_ids[obj.pk], "specimen_types": state.type_ids[obj.pk]},
     )
+    if retiring:
+        row.changes.insert(changes_at, ("is_active", _display(True), _display(False)))
     for index in dependency_order(existing, incoming, "name"):
         line = lines[index]
         code = line["code"]
@@ -205,6 +212,14 @@ def _test(row, state, actor, reason):
                     )
         except ValidationError as exc:
             raise ValidationError([f"{code}: {msg}" for msg in csv_format.messages(exc)]) from exc
+    if retiring:
+        lab_tests.update_test(
+            actor=actor,
+            test_id=obj.pk,
+            expected_revision=(updated or obj).revision,
+            reason=reason,
+            is_active=False,
+        )
     return obj
 
 
