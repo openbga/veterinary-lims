@@ -52,6 +52,26 @@ def test_correction_withdrawal_and_recording(sup, match, details):
                 model.objects.all()._raw_delete("default")
 
 
+def test_a_correction_or_revision_that_changes_nothing_is_refused(sup, match, policy, details):
+    first = document(actor=sup, action="record", match_id=match.pk, expected_entry=0, **details)
+    with pytest.raises(ValidationError, match="Change at least one detail"):
+        document(
+            actor=sup,
+            action="correct",
+            match_id=match.pk,
+            expected_entry=first.pk,
+            reason="Nothing changed",
+            **details,
+        )
+    assert match.entries.get() == first
+    current = match.condition
+    with pytest.raises(ValidationError, match="Change at least one detail"):
+        policy(expected_revision=current.revision, reason="Nothing changed")
+    assert Condition.objects.filter(code=current.code).count() == 1
+    revised = policy(expected_revision=current.revision, reason="New edition", list_version="2")
+    assert revised.revision == current.revision + 1
+
+
 def test_retire(sup, policy, reviewer, complete_order_of, order):
     first = policy()
     retire(actor=sup, code=first.code, expected_revision=1, reason="Replaced by another policy.")
@@ -239,7 +259,7 @@ def test_closed_sets_match_clock_and_existing_entries_are_protected_by_postgres(
         match_id=match.pk,
         expected_entry=first.pk,
         reason="Correct details",
-        **details,
+        **{**details, "person": "Other recipient"},
     )
     with pytest.raises(IntegrityError, match="latest entry"), transaction.atomic():
         Notification.objects.create(

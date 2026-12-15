@@ -37,6 +37,19 @@ CATALOG_CHANGED = "The catalog line or its choices changed. Reload and check the
 INACTIVE = "This test, line, unit or choice list is no longer active. Choose an active line."
 KINDS = (ResultKind.NUMERIC, ResultKind.TEXT, ResultKind.CHOICE)
 VALUES = "Enter at least one matching value."
+NO_CHANGE = "Change at least one detail before saving."
+POLICY_FIELDS = (
+    "is_active",
+    "name",
+    "category",
+    "authority",
+    "source",
+    "list_version",
+    "target_minutes",
+    "component_id",
+    "unit_symbol",
+    "test_revision_id",
+)
 
 
 def _whole(value, *, minimum=1):
@@ -217,27 +230,38 @@ def publish(
         if previous and previous.component_id != component_id:
             raise ValidationError("Each condition keeps its test line. Start a different code.")
         require_manager(current)
-        return _write_policy(
-            Condition(
-                code=code,
-                revision=expected_revision + 1,
-                is_active=True,
-                name=_required("name", name),
-                category=_required("category", category),
-                authority=_required("authority", authority),
-                source=_required("source", source),
-                list_version=_required("list_version", list_version),
-                target_minutes=target_minutes,
-                component=line.component,
-                unit_symbol=line.component.unit.symbol if line.component.unit_id else "",
-                test_revision_id=line.component.test.current_revision_id,
-                rule_count=len(rules),
-                published_by=current,
-                published_at=database_time(),
-                reason=_reason(reason, previous is not None),
-            ),
-            rules,
+        condition = Condition(
+            code=code,
+            revision=expected_revision + 1,
+            is_active=True,
+            name=_required("name", name),
+            category=_required("category", category),
+            authority=_required("authority", authority),
+            source=_required("source", source),
+            list_version=_required("list_version", list_version),
+            target_minutes=target_minutes,
+            component=line.component,
+            unit_symbol=line.component.unit.symbol if line.component.unit_id else "",
+            test_revision_id=line.component.test.current_revision_id,
+            rule_count=len(rules),
+            published_by=current,
+            published_at=database_time(),
+            reason=_reason(reason, previous is not None),
         )
+        if previous is not None and _same_policy(previous, condition, rules):
+            raise ValidationError(NO_CHANGE)
+        return _write_policy(condition, rules)
+
+
+def _rule_keys(rules):
+    return {(rule.value, rule.choice_id, rule.qualifier, rule.number) for rule in rules}
+
+
+def _same_policy(previous, condition, rules):
+    """Whether a revision would repeat the current one: same details, test revision and values."""
+    return all(
+        getattr(previous, name) == getattr(condition, name) for name in POLICY_FIELDS
+    ) and _rule_keys(previous.rules.all()) == _rule_keys(rules)
 
 
 @transaction.atomic
@@ -362,6 +386,11 @@ def document(*, actor, match_id, expected_entry, action, reason="", **details):
         now = database_time()
         if last and now < last.recorded_at:
             raise ValidationError("The database clock moved back. Try again after the last entry.")
+        details = _prior_notification(action, details, now)
+        if action == Action.CORRECT and all(
+            getattr(last, name) == value for name, value in details.items()
+        ):
+            raise ValidationError(NO_CHANGE)
         entry = Notification(
             match=match,
             previous=last,
@@ -369,7 +398,7 @@ def document(*, actor, match_id, expected_entry, action, reason="", **details):
             recorded_at=now,
             action=action,
             reason=_reason(reason, action != Action.RECORD),
-            **_prior_notification(action, details, now),
+            **details,
         )
         entry.full_clean(exclude=["previous", "notified_at"], validate_constraints=False)
         entry.save(force_insert=True)
