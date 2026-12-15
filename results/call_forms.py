@@ -49,8 +49,8 @@ def _choice_label(revision):
         f"{order.specimen.display_code} · {order.test_code} · {component.name} "
         f"({component.code}) · revision {revision.number}"
     )
-    if revision.number != result.revision:
-        title += " (earlier revision)"
+    if revision.corrected_at is not None:
+        title += f" (corrected at {timezone.localtime(revision.corrected_at):%Y-%m-%d %H:%M})"
     note = " · ".join(
         label
         for label in (display.critical_label(revision), display.judgement_note(revision))

@@ -578,14 +578,17 @@ Technologists, Pathologists, Laboratory supervisors and Administrators can recor
    **Telephone** or **In person**, enter the actual call time in the laboratory's time zone,
    and say whether the recipient read the results back. Select each revision given and save.
    Your account is the caller. If a selected result changed, check the new revision before saving.
+   If you gave a critical value before it was corrected, select that earlier revision: its label
+   shows when it was corrected, and the call time must come before then.
 4. For another conversation, record another call. To fix an error, the caller with entry access
    or a supervisor can choose **Correct call**, make the correction and give a reason. Choose
    **Withdraw this call** for a whole record entered in error. The history keeps every version.
 
 The list clears a result once a current call record names that revision. Removing the last such
-link puts it back. A new critical revision appears even if its rounded value is unchanged. The
-laboratory sets its own deadlines. Recording a call sends no message and leaves review, release
-and reports unchanged.
+link puts it back. A new critical revision appears even if its rounded value is unchanged. A call
+about an earlier revision never clears a later one, but the log shows that the recipient was
+given a value since corrected. The laboratory sets its own deadlines. Recording a call sends no
+message and leaves review, release and reports unchanged.
 
 ## Release a report
 

@@ -1039,7 +1039,8 @@ time is the save time of the earliest revision still on that list.
 A call records the caller, recipient, method, time and read-back answer for one accession.
 `results.calls` holds the actor, then the accession, any call being corrected, and the selected
 orders, current results and exact revisions in key order within each table. It rejects changed
-selections. Only a correction can retain an earlier revision already given on that call.
+selections. A superseded revision can be given only if it was critical and its correction was
+saved after the call time, or, on a correction, if the call already names it.
 Corrections keep the caller and name the recorder and reason. A withdrawal supersedes the call
 without carrying any lines. PostgreSQL preserves each version and checks the links at commit.
 The audit event in the same transaction carries only identifiers. Neither a call nor its absence
