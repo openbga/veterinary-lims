@@ -18,7 +18,12 @@ from accessions.group_subjects import (
 )
 from accessions.models import Accession, AccessionCounter, Subject
 from accessions.selectors import collection_premises, search_accessions
-from accessions.services import ACCESSION_CHANGED, NO_CHANGE, correct_accession
+from accessions.services import (
+    ACCESSION_CHANGED,
+    NO_CHANGE,
+    OWNER_KEEPS_GROUP,
+    correct_accession,
+)
 from accessions.tests.test_views import correct_data, drawn_value, receive_data, receive_url
 from animals.groups import create_group, update_group
 from animals.models import AnimalGroup
@@ -190,6 +195,19 @@ def test_group_belongs_to_an_authorized_active_party_at_its_premises(
     assert accession.submitter == farm and accession.owner is None
     with pytest.raises(ValidationError, match=KEEP_PREMISES):
         correction(cs, accession, collection_premises=None)
+
+
+@pytest.mark.parametrize("change", [None, "other"])
+def test_an_owner_correction_that_leaves_the_group_premises_outside_asks_to_keep_the_owner(
+    cs, receive, details, farm, other, change
+):
+    record = receive(**details)
+    with pytest.raises(ValidationError) as refused:
+        correction(cs, record, owner=None if change is None else other.pk)
+    assert refused.value.message_dict == {"owner": [OWNER_KEEPS_GROUP]}
+    record.refresh_from_db()
+    assert record.owner_id == farm.pk and record.revision == 1
+    assert not AuditEvent.objects.filter(action="accession.corrected").exists()
 
 
 @pytest.mark.parametrize("role", ["pathologist", "billing", "technologist"])
@@ -450,6 +468,22 @@ def test_frozen_premises_on_correction_and_fields_cannot_change_the_group(
     response = client.post(animal_url, correct_data(animal_only, group_total=7, history="Extra"))
     assert "no group" in str(response.context["form"].errors)
     assert not AuditEvent.objects.filter(action="accession.corrected").exists()
+
+
+def test_the_correction_page_asks_to_keep_the_owner_of_a_group_at_its_premises(
+    client, cs, receive, details, farm
+):
+    client.force_login(cs)
+    record = receive(**details)
+    url = reverse("accessions:correct", args=[record.pk])
+    response = client.post(url, correct_data(record, owner="", client_reference="TYPED-REF"))
+    assert response.status_code == 200
+    errors = response.context["form"].errors
+    assert errors["owner"] == [OWNER_KEEPS_GROUP] and "collection_premises" not in errors
+    assert OWNER_KEEPS_GROUP in response.content.decode()
+    assert 'value="TYPED-REF"' in response.content.decode()
+    record.refresh_from_db()
+    assert record.owner_id == farm.pk and record.revision == 1
 
 
 def test_two_posted_choices_cannot_select_a_group_by_field_order(client, cs, herd, farm, premises):

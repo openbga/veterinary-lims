@@ -147,6 +147,10 @@ OWNER_KEEPS_ANIMALS = (
     "This accession has animals of the owner organization. Keep the owner, or cancel the "
     "accession and receive it again."
 )
+OWNER_KEEPS_GROUP = (
+    "This accession has a group of the owner organization. Keep the owner, or cancel the "
+    "accession and receive it again."
+)
 PREFIX_FORMAT = "Use up to four capital letters A to Z."
 STRICTER_ISOLATION = (
     "Accessions are changed only at READ COMMITTED isolation: what this change decides from is "
@@ -448,7 +452,8 @@ def _check_premises(accession, stored, errors, shown=None):
     prints them; one the
     accession already names may have been deactivated or taken out of kind premises since, and
     stays, while it is still the submitter's or the owner's (an owner correction that would leave
-    it outside both is refused, as the database refuses it, migration 0021)."""
+    it outside both is refused, as the database refuses it, migration 0021). A group's accession
+    keeps its premises (KEEP_PREMISES), so that refusal asks it to keep the owner instead."""
     from clients.models import ClientSite
 
     if accession.collection_premises_id is None:
@@ -457,7 +462,10 @@ def _check_premises(accession, stored, errors, shown=None):
     owners = {accession.submitter_id, accession.owner_id}
     if site is not None and site.pk == stored.get("collection_premises"):
         if site.client_id not in owners:
-            errors["collection_premises"] = PREMISES_KEEPS_OWNER
+            if _has_group(accession):
+                errors["owner"] = OWNER_KEEPS_GROUP
+            else:
+                errors["collection_premises"] = PREMISES_KEEPS_OWNER
         return
     if site is None or site.client_id not in owners or not site.is_premises or not site.is_active:
         errors["collection_premises"] = PREMISES_NOT_OFFERED
@@ -465,6 +473,15 @@ def _check_premises(accession, stored, errors, shown=None):
         errors["collection_premises"] = PREMISES_SHOWN_MISSING
     elif shown != (site.name, site.premises_number, site.location_identifier):
         errors["collection_premises"] = PREMISES_CHANGED.format(label=site.premises_label)
+
+
+def _has_group(accession):
+    """Whether a received accession has a group subject (Subject.is_group). Its subjects are
+    decided at receipt and never change, so they are read here without their lock."""
+    return (
+        accession.pk is not None
+        and Subject.objects.filter(accession_id=accession.pk, group__isnull=False).exists()
+    )
 
 
 def _born_after(label, number, birth_date):
