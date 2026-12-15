@@ -118,10 +118,12 @@ def test_a_pathologist_sees_the_bench_and_the_panel_has_moved(client, make_user,
         keys = [f["key"] for f in response.context["figures"]]
         # Ruled (rule 26: independent review): that item declares Returned to you for the two
         # bench roles; Waiting for your review needs the capability, which these accounts lack.
+        # The critical results item adds Critical results without a call for both roles.
         assert keys == [
             "accessions.sections",
             "accessions.undecided",
             "results.returned_to_you",
+            "results.critical_without_call",
         ], role
         assert response.context["turnaround"] is None
         assert response.context["recent_clients"] is None
