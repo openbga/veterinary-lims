@@ -3,10 +3,10 @@
 [![Checks](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml)
 
 OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for
-veterinary diagnostic laboratories in the United States. It is built to take a submission from a
-client for one animal, several animals or a group, through specimens, tests by laboratory section,
-results, independent review and a versioned report that the client reads in a portal, with species
-mattering at every step. Each deployment serves one laboratory.
+veterinary diagnostic laboratories. It is built to take a submission from a client for one animal,
+several animals or a group, through specimens, tests by laboratory section, results, independent
+review and a versioned report that the client reads in a portal, with species mattering at every
+step. Each deployment serves one laboratory.
 
 The project is at its first milestone: the frame that this work builds on, the laboratory's
 species and breeds, sections, specimen types and units, animals with their identifiers, the test
