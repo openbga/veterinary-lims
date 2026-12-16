@@ -20,7 +20,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
-from . import choice_lists, lab_tests
+from . import choice_lists, lab_tests, titres
 from .contention import answer_contention
 from .forms import StatusFilter
 from .lab_test_forms import (
@@ -90,6 +90,7 @@ COMPONENT_LABELS = {
     "name": "Name",
     "unit": "Unit",
     "decimals": "Decimal places",
+    "titre": "Titre settings",
     "order": "Print order",
     "is_active": "Active",
 }
@@ -164,6 +165,8 @@ class _Names:
     def shown(self, name, value):
         if isinstance(value, bool):
             return "Yes" if value else "No"
+        if name == "titre":
+            return titres.describe(value)
         if name in self.records:
             records = self.records[name]
             if isinstance(value, list):
@@ -327,6 +330,8 @@ def test_detail(request, pk):
                 "-is_active", "order", "code", "pk"
             )
         )
+        for component in components:
+            component.titre_label = titres.describe(component.titre)
         revisions = list(test.revisions.select_related("created_by").order_by("-number"))
         context = {
             "page_title": test.name,
@@ -359,7 +364,11 @@ def test_revision(request, pk, number):
         frozen = revision.content["test"]
         kinds = dict(ResultKind.choices)
         lines = [
-            {**line, "kind_label": kinds.get(line["kind"], line["kind"])}
+            {
+                **line,
+                "kind_label": kinds.get(line["kind"], line["kind"]),
+                "titre_label": titres.describe(line.get("titre")),
+            }
             for line in revision.content["components"]
         ]
         context = {

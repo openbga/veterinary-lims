@@ -5,7 +5,7 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the values, flags, intervals, titre interpretations and comment, then accept the results or return them to the entrant. Only someone who never entered or changed a value on this order can review it.",
   "tasks": [
     {
       "title": "Accept the results",
@@ -51,7 +51,7 @@
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
         },
         {
           "label": "Comment on the order",
@@ -118,6 +118,13 @@
       "paragraphs": [
         "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
       ]
+    },
+    {
+      "title": "Notification records",
+      "paragraphs": [
+        "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
+        "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
+      ]
     }
   ],
   "sources": [
@@ -127,6 +134,11 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html",
+    "conditions/services.py",
+    "conditions/permissions.py"
   ]
 }

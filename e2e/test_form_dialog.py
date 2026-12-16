@@ -6,7 +6,7 @@ import re
 import pytest
 from conftest import NARROW
 from django.urls import reverse
-from helpers import field
+from helpers import field, sign_out
 from PIL import Image
 from playwright.sync_api import Locator, Page, expect
 
@@ -337,6 +337,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    from conditions.models import Condition, Match
+
+    condition = Condition.objects.get(code="DEMO-A")
+    waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
+    recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -408,6 +413,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "conditions:condition-create": reverse(
+            "conditions:condition-create", args=[condition.component_id]
+        ),
+        "conditions:condition-revise": reverse("conditions:condition-revise", args=[condition.pk]),
+        "conditions:condition-retire": reverse("conditions:condition-retire", args=[condition.pk]),
+        "conditions:notification-record": reverse(
+            "conditions:notification-record", args=[waiting.pk]
+        ),
+        "conditions:notification-correct": reverse(
+            "conditions:notification-correct", args=[recorded.pk]
+        ),
+        "conditions:notification-withdraw": reverse(
+            "conditions:notification-withdraw", args=[recorded.pk]
+        ),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
@@ -428,13 +447,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
+    portal_paths = {"portal_reports:preferences": reverse("portal_reports:preferences")}
+    assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
+        "A form route was added or removed. Update this test."
+    )
     dialog = page.locator("#vr-form-dialog")
-    for name, path in paths.items():
-        page.goto(path)
-        expect(dialog, name).to_be_visible()
-        expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
-        dialog.get_by_role("link", name="Cancel", exact=True).click()
-        expect(dialog, name).to_be_hidden()
-        expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+    for routes in (paths, portal_paths):
+        if routes is portal_paths:
+            sign_out(page)
+            sign_in_as("client")
+        for name, path in routes.items():
+            page.goto(path)
+            expect(dialog, name).to_be_visible()
+            expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
+            dialog.get_by_role("link", name="Cancel", exact=True).click()
+            expect(dialog, name).to_be_hidden()
+            expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
     assert page.console_errors == []

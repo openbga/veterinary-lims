@@ -67,7 +67,7 @@ accession, accession_url, days_waiting, deadline, crumbs, can_cancel, cancelled_
         <tr>
           <th scope="row">{{ line.name }}</th>
           <td class="vr-id">{{ line.code }}</td>
-          <td>{% if line.kind == "numeric" %}Numeric{% if line.decimals is not None %}, {{ line.decimals }} decimal place{{ line.decimals|pluralize }}{% endif %}{% elif line.kind == "choice" %}Choice from a list{% else %}Text{% endif %}</td>
+          <td>{{ line.kind_label }}{% if line.decimals is not None %}, {{ line.decimals }} decimal place{{ line.decimals|pluralize }}{% endif %}</td>
           <td>{{ line.unit_symbol|default:"—" }}</td>
         </tr>
         {% endfor %}
