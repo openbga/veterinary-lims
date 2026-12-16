@@ -12,6 +12,7 @@ from django.test import Client as Browser
 from django.utils import timezone
 
 from accounts.models import User
+from assistants import base
 from assistants.models import Activity, Client, Connection, Credential, Policy
 
 ISSUER = "https://lab.example"
@@ -106,6 +107,7 @@ def test_code_exchange_and_refresh_are_bound_to_the_approved_request(browser, en
         resource=RESOURCE,
         tools=["whoami"],
         expires_at=timezone.now() + timedelta(days=1),
+        standing=base.standing(enabled),
     )
     code, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     Credential.objects.create(
@@ -147,7 +149,6 @@ def test_code_exchange_and_refresh_are_bound_to_the_approved_request(browser, en
     assert tokens["scope"] == granted
     assert tokens["token_type"] == "Bearer"
     assert 0 < tokens["expires_in"] <= 900
-    assert send(approval) == {"error": "invalid_grant"}
     refresh = {
         "client_id": client.client_id,
         "grant_type": "refresh_token",
@@ -163,6 +164,8 @@ def test_code_exchange_and_refresh_are_bound_to_the_approved_request(browser, en
     assert send(refresh) == {"error": "invalid_grant"}
     connection.refresh_from_db()
     assert connection.ended_at
+    # A used code is refused too (presented again on an open connection, it ends it).
+    assert send(approval) == {"error": "invalid_grant"}
     history = str(list(Activity.objects.values()))
     for secret in (code, verifier, tokens["access_token"], tokens["refresh_token"]):
         assert secret not in history

@@ -90,7 +90,7 @@ The application is the authorization server for this one address. It accepts the
 code flow with PKCE (S256) only, matches return addresses exactly and returns the issuer with the
 code (RFC 9207). Tokens are issued for this deployment's `/mcp` address (RFC 8707) and refused for
 any other. An access token lasts at most 15 minutes. A refresh token is replaced at each use;
-presenting a replaced one again ends the connection. Codes and tokens are kept only as SHA-256
+presenting a replaced one again, or a used code again, ends the connection. Codes and tokens are kept only as SHA-256
 digests. Registration of clients by the clients themselves and tokens copied by hand are not
 supported.
 
@@ -102,12 +102,17 @@ its `Origin`, if any, is the deployment's. Clients of the earlier revisions that
 `initialize` handshake are answered too. Browser cookies are removed before the server reads the
 request, so a signed-in browser session is never accepted there.
 
-Each call is checked as the person stands at that moment. A call gets no answer (401) when the
-account is deactivated, no longer holds a role allowed to connect, has a password marked as
-compromised, lacks a second factor the laboratory's rule requires of it, or, for a portal account,
-when its portal access has ended. A connection past its lifetime or inactivity limit, or whose
-assistant is no longer allowed, ends. A connection over its calls per minute gets 429 with
-`Retry-After: 60`.
+Each call and renewal is checked as the person stands at that moment. It gets no answer (401),
+and the connection ends, when the account is deactivated, no longer holds a role allowed to
+connect, has a password marked as compromised, lacks a second factor the laboratory's rule
+requires of it, or, for a portal account, when its portal access has ended. The connection also
+ends at its next use if, since it was approved, the person's password changed, the account was
+deactivated or its password was marked as compromised, even when the account has since been
+restored, as these end the person's sessions too. Granting the role, the access or the account
+again never revives an ended connection; the assistant asks for a new approval. A connection past
+its lifetime or inactivity limit, or whose assistant is no longer allowed, ends. Only an accepted
+request counts as use for the inactivity limit. A connection over its calls per minute gets 429
+with `Retry-After: 60`.
 
 ## Connections and activity
 

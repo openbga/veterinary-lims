@@ -75,6 +75,9 @@ class Connection(models.Model):
     tools = _codes()
     approved_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField()
+    # A digest of the account's stored password at approval (assistants.base.standing): a new
+    # password ends the connection at its next use, as it ends the person's sessions.
+    standing = models.CharField(max_length=64)
     last_used_at = models.DateTimeField(null=True)
     window_start = models.DateTimeField(null=True)
     calls = models.PositiveIntegerField(default=0)

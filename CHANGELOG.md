@@ -22,12 +22,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   confirm it is them and approve a page that names the assistant and where the decision goes back to,
   with a warning when that is a program on their own computer. The assistant acts as them and nobody
   else. In this release it can ask only whom it acts for: their name and roles or organization, the
-  laboratory's name and the kinds of look-up it may use. Nothing from an accession or any other
-  record leaves. Every call is checked against the account as it stands then. **Assistant
-  connections** in the account menu lists a person's connections and ends any of them.
-  Administrators end anyone's connection with a reason and list and export every approval, refusal,
-  renewal, end and call under **Assistant activity**, without the content of what was asked or
-  answered.
+  laboratory's name and the kinds of look-up it may use. Nothing from an accession or any other record
+  leaves. Every call is checked against the account as it stands then. A connection the person can no
+  longer use ends, and so does one whose person changed their password or was deactivated or marked
+  compromised since approving it. **Assistant connections** in the account menu lists a person's
+  connections and ends any of them. Administrators end anyone's connection with a reason and list and
+  export every approval, refusal, renewal, end and call under **Assistant activity**, without the
+  content of what was asked or answered.
 
   <details><summary>Technical notes</summary>
 

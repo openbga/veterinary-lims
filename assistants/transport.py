@@ -271,5 +271,7 @@ def _answer(request, message, malformed=None):
         audit = {"outcome": Activity.Outcome.INVALID}
 
     audit.setdefault("operation", operation)
+    if audit.get("outcome", Activity.Outcome.ALLOWED) == Activity.Outcome.ALLOWED:
+        authorization.mark_used(connection)
     base.record(Activity.Action.CALL, connection=connection, **audit)
     return response

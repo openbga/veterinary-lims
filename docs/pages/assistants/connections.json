@@ -29,7 +29,8 @@
     "Only your own connections are listed, including ones that have ended. Nobody else's appear here.",
     "Each approval is a separate connection. Ending one leaves the others as they are.",
     "You can end a connection even when your account is no longer allowed to connect new assistants.",
-    "A connection the laboratory's limits ended shows Expired or Ended. Your assistant must ask you to approve it again."
+    "A connection the laboratory's limits ended shows Expired or Ended. Your assistant must ask you to approve it again.",
+    "A new password, or a deactivation of your account or a mark of your password as compromised, ends your connections at their next use, even once your account is restored."
   ],
   "sections": [
     {

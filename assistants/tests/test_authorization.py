@@ -191,11 +191,16 @@ def test_only_the_bound_client_callback_resource_and_verifier_can_exchange_once(
     ):
         assert exchange(code, **changes) is None
     assert connection.credentials.count() == 1
-    assert exchange(code)
+    tokens = exchange(code)
+    assert tokens
     assert exchange(code) is None
     assert connection.credentials.count() == 3
     refusals = Activity.objects.filter(action="token", outcome="denied", connection=connection)
     assert refusals.count() == 5
+    # A code presented again ends what was issued from it.
+    connection.refresh_from_db()
+    assert connection.ended_at and connection.end_reason.startswith("A used authorization code")
+    assert call(tokens)[2] == 401 and renew(tokens) is None
 
 
 @pytest.mark.parametrize("value", ["x" * 42, "x" * 129, " " * 43])
@@ -295,6 +300,51 @@ def test_access_and_refresh_use_current_account_and_deployment(issued, settings,
     assert renew(tokens) is None
     connection.refresh_from_db()
     assert connection.calls == 0 and connection.last_used_at is None
+    # The person's standing ends the connection; another deployment's token is only refused.
+    assert bool(connection.ended_at) is (change != "issuer")
+
+
+@pytest.mark.parametrize("change", ["password", "deactivated", "marked", "role"])
+def test_a_lapse_ends_the_connection_even_once_the_account_is_restored(issued, change):
+    """Restoring the person never revives a connection: the assistant asks for a new approval."""
+    connection, tokens = issued
+    person = User.objects.get(pk=connection.user_id)
+    if change == "password":
+        person.set_password("synthetic-new-passphrase-1")
+        person.save()
+    elif change == "deactivated":
+        person.is_active = False
+        person.save(update_fields=["is_active"])
+        person.is_active = True
+        person.save(update_fields=["is_active"])
+    elif change == "marked":
+        admin = User.objects.create_user("admin", "admin@example.invalid")
+        CompromisedPassword.objects.create(
+            user=person, marked_by=admin, reason="Synthetic mark", password=person.password
+        )
+        person.set_password("synthetic-new-passphrase-2")
+        person.save()
+        assert not CompromisedPassword.objects.filter(lifted_at=None).exists()
+    else:
+        group = person.groups.get()
+        person.groups.clear()
+        assert call(tokens)[2] == 401
+        person.groups.add(group)
+    assert base.eligible(person, Policy.objects.get())
+    assert call(tokens)[2] == 401
+    assert renew(tokens) is None
+    connection.refresh_from_db()
+    assert connection.ended_at and connection.end_reason
+    assert Activity.objects.filter(connection=connection, action="ended").count() == 1
+
+
+def test_an_unchanged_account_keeps_its_connection(issued):
+    connection, tokens = issued
+    person = User.objects.get(pk=connection.user_id)
+    person.first_name = "Renamed"
+    person.save()
+    assert call(tokens)[2] == 0
+    assert renew(tokens)
 
 
 def test_expired_portal_grant_refuses_calls_and_renewal(choice):
@@ -310,6 +360,10 @@ def test_expired_portal_grant_refuses_calls_and_renewal(choice):
     grant.save(update_fields=["ends_at"])
     assert call(tokens)[2] == 401
     assert renew(tokens) is None
+    grant.ends_at = None
+    grant.save(update_fields=["ends_at"])
+    assert call(tokens)[2] == 401
+    assert Connection.objects.get(user=user).ended_at
 
 
 def test_calls_share_the_current_minute_limit_across_rotation(issued, monkeypatch):
@@ -317,16 +371,16 @@ def test_calls_share_the_current_minute_limit_across_rotation(issued, monkeypatc
     Policy.objects.update(calls_per_minute=1)
     first, policy, status = call(tokens)
     assert status == 0 and policy.calls_per_minute == 1
-    assert first.calls == 1 and first.last_used_at == first.window_start
+    # Authorizing a call is not use: only an accepted answer marks it (transport).
+    assert first.calls == 1 and first.last_used_at is None
     fresh = renew(tokens)
     now = first.window_start + timedelta(seconds=59)
     monkeypatch.setattr(timezone, "now", lambda: now)
     limited, _, status = call(fresh)
     assert status == 429 and limited == connection
-    assert limited.last_used_at == first.last_used_at
     now += timedelta(seconds=1)
     second, _, status = call(fresh)
-    assert status == 0 and second.calls == 1 and second.last_used_at == now
+    assert status == 0 and second.calls == 1 and second.window_start == now
 
 
 def test_authorized_call_and_usage_count_share_the_callers_transaction(issued):

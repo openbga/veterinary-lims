@@ -75,6 +75,7 @@ class Migration(migrations.Migration):
                 ),
                 ("approved_at", models.DateTimeField(default=django.utils.timezone.now)),
                 ("expires_at", models.DateTimeField()),
+                ("standing", models.CharField(max_length=64)),
                 ("last_used_at", models.DateTimeField(null=True)),
                 ("window_start", models.DateTimeField(null=True)),
                 ("calls", models.PositiveIntegerField(default=0)),

@@ -118,6 +118,7 @@ def approve(
         tools=list(tools),
         approved_at=now,
         expires_at=now + timedelta(days=policy.lifetime_days),
+        standing=base.standing(account),
     )
     code = _issue(connection, Credential.Kind.CODE, now, now + _CODE_LIFE, challenge=challenge)
     base.record(Activity.Action.APPROVAL, connection=connection)
@@ -155,9 +156,12 @@ def _active_until(connection, credential, policy, now):
     if credential is None or connection.ended_at is not None:
         return None
     if credential.used_at is not None:
+        # Return normally so the refusal and the ending both commit. A code presented again also
+        # ends what was issued from it (OAuth 2.1 §4.1.3).
         if credential.kind == Credential.Kind.REFRESH:
-            # Return normally so the refusal and the ending both commit.
             base.end(connection, reason="A replaced refresh token was presented again.")
+        elif credential.kind == Credential.Kind.CODE:
+            base.end(connection, reason="A used authorization code was presented again.")
         return None
     until = base.live_until(connection, policy)
     if now >= until:
@@ -178,7 +182,14 @@ def _active_until(connection, credential, policy, now):
     if not policy.is_enabled or not clients.current(client, policy):
         base.end(connection, reason="The laboratory no longer allows this assistant.")
         return None
+    # The person's standing ends a connection for good, as it ends their sessions: granting the
+    # role, the access or the account again later needs a new approval.
+    lapsed = base.lapsed(connection)
+    if lapsed:
+        base.end(connection, reason=lapsed)
+        return None
     if not base.eligible(connection.user, policy):
+        base.end(connection, reason="The person could no longer connect.")
         return None
     return until
 
@@ -271,6 +282,11 @@ def authorize_call(raw_token):
         return connection, policy, 429
 
     connection.calls += 1
-    connection.last_used_at = now
-    connection.save(update_fields=["window_start", "calls", "last_used_at"])
+    connection.save(update_fields=["window_start", "calls"])
     return connection, policy, 0
+
+
+def mark_used(connection):
+    """Only an accepted request counts as use for the inactivity limit."""
+    connection.last_used_at = timezone.now()
+    connection.save(update_fields=["last_used_at"])

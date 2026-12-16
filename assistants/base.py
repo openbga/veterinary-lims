@@ -1,5 +1,7 @@
 """The current authority for a connection and its content-free event history."""
 
+import hashlib
+import secrets
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -8,6 +10,7 @@ from django.db import connection as database
 from django.utils import timezone
 
 from accounts.compromised import is_marked
+from accounts.models import CompromisedPassword, Deactivation
 from accounts.roles import ROLES
 from clients.portal import current_access
 from core import demo, second_factor
@@ -88,6 +91,26 @@ def eligible(user, policy):
     # The administrator decides who may connect by actual group membership. Being
     # able to do a supervisor's work does not grant a supervisor's connection.
     return user.groups.filter(name__in=set(ROLES).intersection(policy.roles)).exists()
+
+
+def standing(user):
+    """What a new password changes. A digest, so no password hash is copied."""
+    return hashlib.sha256(user.password.encode()).hexdigest()
+
+
+def lapsed(connection):
+    """Why the person's account changed since approval in a way that ends their sessions for
+    good: a new password, a deactivation or a mark of the password as compromised. Restoring the
+    account later does not restore the connection. Blank when none happened."""
+    user = connection.user
+    if not secrets.compare_digest(connection.standing, standing(user)):
+        return "The person's password changed after the approval."
+    since = connection.approved_at
+    if Deactivation.objects.filter(user_id=user.pk, deactivated_at__gte=since).exists():
+        return "The person's account was deactivated after the approval."
+    if CompromisedPassword.objects.filter(user_id=user.pk, marked_at__gte=since).exists():
+        return "The person's password was marked as compromised after the approval."
+    return ""
 
 
 def live_until(connection, policy):

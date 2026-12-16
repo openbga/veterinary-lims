@@ -11,6 +11,7 @@ from django.test import Client as Browser
 from django.utils import timezone
 
 from accounts.models import User
+from assistants import base
 from assistants.models import Activity, Client, Connection, Credential, Policy
 
 ISSUER = "https://lab.example"
@@ -43,6 +44,7 @@ def reader(db, settings):
         resource=ISSUER + "/mcp",
         tools=["whoami"],
         expires_at=timezone.now() + timedelta(days=1),
+        standing=base.standing(owner),
     )
     token = secrets.token_urlsafe(32)
     Credential.objects.create(
@@ -230,3 +232,16 @@ def test_rate_limit_and_eligibility_apply_to_every_request(reader):
     assert Activity.objects.get(request_ref=limited["X-Request-ID"]).outcome == "limited"
     User.objects.filter(username="owner").update(is_active=False)
     assert _modern(reader, "tools/list").status_code == 401
+
+
+def test_only_an_accepted_request_counts_as_use(reader):
+    """A client sending only invalid requests cannot hold a connection past its inactivity limit."""
+    connection = Connection.objects.get()
+    assert _send(reader, b"{").status_code == 400
+    assert _modern(reader, "tools/call", params={"name": "nothing"}).status_code == 400
+    connection.refresh_from_db()
+    assert connection.last_used_at is None and connection.calls == 2
+    assert _modern(reader, "tools/list").status_code == 200
+    connection.refresh_from_db()
+    assert connection.last_used_at >= connection.window_start
+    assert Activity.objects.filter(outcome=Activity.Outcome.INVALID).count() == 2
