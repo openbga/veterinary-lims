@@ -152,6 +152,9 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "reports_reportedorder",
             "reports_reportnoticepreference",
             "reports_reportnoticeroute",
+            "reports_amendment",
+            "reports_amendmenttarget",
+            "reports_amendmentwithdrawal",
         }
         # The notification records item depends on independent review.
         specimen_tables |= {

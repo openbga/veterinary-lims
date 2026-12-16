@@ -731,10 +731,11 @@ of its tests is reviewed.
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
 reported by a next version, which replaces the final one. The accession's status follows: it reads
-**Preliminary** once a version is released and **Final** once the final one is, and **Preliminary**
-again from a test ordered after the final version until a version reports it. An accession with a
+**Preliminary** while work is pending, **Final** once complete or **Amended** for a complete
+amendment. A later test makes the accession **Preliminary** again until it is reported or cancelled. An accession with a
 released version is no longer cancelled. The **Accessions** list's filter **Report:
-Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+Reviewed, not yet released** finds accessions whose latest accepting review has yet to be
+reported. It includes orders reviewed again for an amendment.
 
 Each release records [report emails](#report-emails) for the submitting organization.
 The report stays released even if delivery fails.
@@ -771,8 +772,8 @@ current schedule again if it still applies. No entry deletes a specimen or repor
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
 at the laboratory**, counts the **new reports** (current versions released in the last 30 days
-that the account has yet to download) and what is **at the laboratory** (neither cancelled nor
-final, with the part that is preliminary). Each count opens the Reports list filtered to it. Below, it shows the
+that the account has yet to download) and what is **at the laboratory** (excluding cancelled,
+final and completed amended submissions). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
@@ -784,7 +785,9 @@ see (all of them with access to the whole organization, or those sent from its s
 first, each with its number, your reference, the animals, the date received, its status and its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
-marked as replaced. Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
+marked as replaced. A report marked **Amended** explains the correction and names the version it
+replaces. Until release you still see the old reference, animal details and dates, even in search.
+Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
 Each download is recorded.
 Downloading the current version in any format clears it from **New reports** for your account.
 An account without current access sees no accessions.
@@ -820,10 +823,11 @@ your current access to the accession itself.
 
 ## Report emails
 
-When a preliminary or final report is ready, the laboratory can email you its name, the
+When a preliminary, final or amended report is ready, the laboratory can email you its name, the
 accession number, your reference if supplied and a link to the submission in the portal.
-Sign in to open the PDF. The message adds no results, animal names, owner names or PDF. Your
-reference is sent as the laboratory recorded it.
+Sign in to open the PDF. The message says when a report was amended. It adds no correction
+reason, results, animal names, owner names or PDF. Your reference is sent as the laboratory
+recorded it.
 
 1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
 2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
@@ -876,9 +880,10 @@ retry it. With email off, notices stay **Not sent**.
 ## The public demonstration
 
 As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
-and look for **Report ready** under **Email notices**. The demonstration records six notices
-as **Not sent** for the practice's two releases and the farm's preliminary report. A separate
-example shows a failed account notice.
+and look for **Report ready** under **Email notices**. The demonstration records eight notices
+as **Not sent** for the practice's two releases and the farm's two preliminary versions. A
+separate example shows a failed account notice. As `demo_client_farm`, open `DF-0912` to read
+the latest amendment and download the original report.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -970,14 +975,24 @@ Built: see [Release a report](#release-a-report).
 
 #### 7. Amend a released report
 
-**Planned** ([Amended reports](roadmap.md#amended-reports)).
+1. As a supervisor, open the accession and choose **Open amendment** in **Reports**. Confirm
+   the number of the current report. Enter a reason that the client can read.
+2. Select the result lines that need correction, change accession or animal details, or do both.
+   Animal changes apply to this accession only. Include every line whose judgement changes,
+   including on derived specimens. Choose **Open amendment** to fix the selection and reason.
+3. Follow each order link in **Reports**. An entrant uses **Enter results** to correct selected
+   values with a reason. The earlier values stay in **History**. If a change to the animal or
+   date already caused a new judgement, check it before continuing.
+4. Choose **Mark complete**. Someone who has never entered or changed values for that order
+   reviews it again (journey 5). If only report details changed, go straight to release.
+5. Choose **Release report**. Check the report number, reason and list of changes before
+   releasing the amendment. It stays preliminary if work remains. The earlier versions stay
+   readable and each names the version that replaced it.
 
-1. As a supervisor, open the accession and choose **Amend**. Give the reason and choose the results,
-   or the accession and animal details, to correct.
-2. Correct each value with its reason. The original stays in the history.
-3. Someone who did not make the corrections reviews the orders again (journey 5).
-4. Release the next version (journey 6). It is headed as an amendment to the version it replaces,
-   with the reason. The replaced version stays readable and is marked as replaced.
+If the amendment was opened in error and nothing has been corrected under it yet, a supervisor
+chooses **Withdraw amendment** in **Reports** instead and gives a reason. The released report stays
+current, each reopened order is reviewed again as reported, and the withdrawal is listed in
+**Reports** and in each order's **History**. After a correction, finish and release the amendment.
 
 #### 8. Later staff journeys
 

@@ -110,6 +110,8 @@ def shown(content):
             }
         )
     accession = content["accession"]
+    if amendment := content.get("amendment"):
+        content = {**content, "amendment": {**amendment, "opened": moment(amendment["opened_at"])}}
     return {
         **content,
         "accession": {**accession, "received": moment(accession["received_at"])},

@@ -1,0 +1,125 @@
+"""One signed correction, independent re-review, release and portal history on a fresh demo."""
+
+import re
+
+import pytest
+from conftest import View
+from helpers import contrast_failures, field, sign_in, sign_out, theme_samples
+from playwright.sync_api import Page, expect
+from test_phone_layout import check
+from test_reports import accession_named, fits, open_accession, reports_panel, theme_is, versions_of
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+WHY = "The clinic confirmed the reference and a reading were transcribed incorrectly."
+REFERENCE = "CAH-8904-B"
+
+
+def intact_word(region):
+    """The word Replaced must stay together even on the narrowest supported phone."""
+    label = region.get_by_text("Replaced", exact=True).first
+    expect(label).to_be_visible()
+    assert label.evaluate("""label => {
+        const range = document.createRange();
+        const nodes = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+        while (nodes.nextNode()) {
+            const node = nodes.currentNode, offset = node.data.indexOf("Replaced");
+            if (offset === -1) continue;
+            range.setStart(node, offset);
+            range.setEnd(node, offset + "Replaced".length);
+            return range.getClientRects().length === 1;
+        }
+        return false;
+    }""")
+
+
+def test_a_supervisor_corrects_one_result_and_a_pathologist_releases_an_amendment(
+    page: Page, demo, view: View
+):
+    accession = accession_named("CAH-8904")
+    order = accession.orders.get(test__code="BILE-ACIDS")
+    _, original = versions_of(accession)
+    saved_pdf = bytes(original.pdf)
+    sign_in(page, "demo_supervisor", demo.password)
+    open_accession(page, accession)
+    panel = reports_panel(page)
+    intact_word(panel)
+    panel.get_by_role("link", name="Open amendment").click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    theme_is(page, view)
+    fits(page, view)
+    expect(dialog).to_contain_text(original.code)
+    selected = dialog.get_by_role("checkbox", name="BILE-ACIDS / POST")
+    selected.check()
+    dialog.get_by_role("button", name="Open amendment").click()
+    reason = field(dialog, "Reason for amendment")
+    expect(reason).to_have_attribute("aria-invalid", "true")
+    expect(selected).to_be_checked()
+    reason.fill(WHY)
+    field(dialog, "Client's reference").fill(REFERENCE)
+    problems = contrast_failures(theme_samples(page))
+    if view.phone:
+        check(page, "Open amendment", problems)
+    assert not problems, problems
+    dialog.get_by_role("button", name="Open amendment").click()
+    expect(dialog).to_be_hidden()
+    expect(panel).to_contain_text(WHY)
+    expect(panel.get_by_role("link", name="Open amendment")).to_have_count(0)
+    expect(panel.get_by_role("link", name=re.compile("Release report"))).to_have_count(0)
+    panel.get_by_role("link", name="BILE-ACIDS / POST").click()
+    expect(page).to_have_url(re.compile(rf"/results/orders/{order.pk}/$"))
+    expect(page.get_by_role("link", name="Mark complete", exact=True)).to_have_count(0)
+    page.get_by_role("link", name="Enter results", exact=True).click()
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("group", name=re.compile(r" PRE$"))).to_have_count(0)
+    reading = field(dialog, "Bile acids, after a meal")
+    expect(reading).to_have_value("41.5")
+    reading.fill("41.2")
+    field(dialog, "Reason for changing saved values").fill("Corrected against the original record.")
+    dialog.get_by_role("button", name="Save results", exact=True).click()
+    expect(dialog).to_be_hidden()
+    page.get_by_role("link", name="Mark complete", exact=True).click()
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="Mark complete", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(page.get_by_role("main")).to_contain_text("41.2")
+    assert order.results.get(component__code="PRE").revision == 1
+    assert order.results.get(component__code="POST").revision == 2
+    sign_out(page, who=r"^(Demo |Account)")
+
+    sign_in(page, "demo_pathologist", demo.password)
+    page.goto(f"/results/orders/{order.pk}/review/")
+    expect(page.get_by_role("main")).to_contain_text(WHY)
+    page.get_by_label("Accept the results", exact=True).check()
+    page.get_by_role("button", name="Save review", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/results/review/$"))
+    open_accession(page, accession)
+    panel.get_by_role("link", name=re.compile("^Release report")).click()
+    expect(page.get_by_role("main")).to_contain_text(f"Amendment to report {original.code}")
+    expect(page.get_by_role("main")).to_contain_text("BILE-ACIDS / POST")
+    page.get_by_role("button", name="Release report", exact=True).click()
+    current = versions_of(accession)[-1]
+    assert current.amendment.base == original and current.number == 3
+    expect(page).to_have_url(re.compile(rf"/reports/versions/{current.pk}/$"))
+    expect(page.get_by_role("main")).to_contain_text(WHY)
+    expect(page.get_by_role("main")).to_contain_text("Amendment opened by")
+    expect(page.get_by_role("main")).to_contain_text(REFERENCE)
+    fits(page, view)
+    assert not contrast_failures(theme_samples(page))
+    sign_out(page, who=r"^(Demo |Account)")
+
+    sign_in(page, "demo_client", demo.password)
+    page.goto(f"/portal/accessions/{accession.pk}/")
+    expect(page.get_by_role("main")).to_contain_text("Amended (final)")
+    expect(page.get_by_role("main")).to_contain_text(f"Replaced by {current.code}")
+    expect(page.get_by_role("main")).to_contain_text(REFERENCE)
+    if view.phone:
+        for width in (360, 430):
+            page.set_viewport_size({**view.viewport, "width": width})
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            intact_word(page.get_by_role("main"))
+    with page.expect_download() as download:
+        page.get_by_role("link", name=f"PDF of {original.code}", exact=True).click()
+    assert download.value.path().read_bytes() == saved_pdf
+    assert page.console_errors == []

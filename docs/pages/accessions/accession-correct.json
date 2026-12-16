@@ -43,8 +43,8 @@
     }
   ],
   "good_to_know": [
-    "The number, the submitting organization and the animals never change here. To change those, cancel the accession and receive it again.",
-    "A corrected collection date works each animal's age again from what was copied on receipt; species, breed and sex stay. It is refused while reviewed results were judged on it.",
+    "Keep the number, the submitter and the animals. To correct a released report, ask a supervisor to use Open amendment in the accession’s Reports panel.",
+    "A corrected collection date updates the animals’ ages. If it affects a reviewed result, correct the report through an amendment. Release any open amendment before making a separate correction here.",
     "The history says that the licence number or the owner's name changed, never the values.",
     "The owner organization can change only while every animal stays one of the submitter's or the owner's, and the collection premises stays a site of the submitter or the owner.",
     "A correction needs a reason and at least one changed detail. If someone else changed the accession after you opened the form, saving is refused."
@@ -114,7 +114,7 @@
         },
         {
           "label": "Save corrections",
-          "description": "Saves the changed details and records an audit event with the earlier and new values and your reason. Refused with Change at least one detail before saving. when nothing changed. Cancel returns to the accession."
+          "description": "Saves the changed details and records an audit event with the earlier and new values and your reason. Refused with Change at least one detail before saving. when nothing changed. Cancel returns to the accession. A correction here leaves released versions unchanged. While an amendment is open, finish and release it first."
         }
       ]
     },

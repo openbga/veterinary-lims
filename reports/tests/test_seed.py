@@ -69,7 +69,19 @@ def test_the_seed_gives_the_farm_a_preliminary_report_from_its_premises(monkeypa
     run_seed(monkeypatch)
     farm = Accession.objects.get(client_reference="DF-0912")
     assert (farm.submitter.account_number, farm.submitter_site.code) == ("EXDAIRY", "NORTH")
-    (version,) = ReportVersion.objects.filter(accession=farm)
+    version, amended = ReportVersion.objects.filter(accession=farm).order_by("number")
+    assert amended.code == f"{farm.number}-R2" and amended.kind == Kind.PRELIMINARY
+    assert amended.amendment.base_id == version.pk
+    assert amended.amendment.opened_by.username == "demo_supervisor"
+    target = amended.amendment.targets.get()
+    assert target.original.result.component.code == "BVDV-NOTE"
+    assert target.original.result.revisions.count() == 2
+    assert target.reported.review_id != amended.reported_orders.get(state="reviewed").review_id
+    assert json.loads(version.content)["accession"]["client_reference"] == "DF-0921"
+    assert json.loads(amended.content)["accession"]["client_reference"] == "DF-0912"
+    assert json.loads(amended.release)["replaces"] == [version.code]
+    assert "Demonstration note checked" in amended.content
+    assert "Demonstration note checked" not in version.content
     assert (version.code, version.kind) == (f"{farm.number}-R1", Kind.PRELIMINARY)
     states = dict(
         ReportedOrder.objects.filter(version=version).values_list("order__test__code", "state")

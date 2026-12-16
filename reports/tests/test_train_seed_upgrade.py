@@ -15,7 +15,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 from django.utils import timezone
 
-from accessions.models import Accession, Status
+from accessions.models import Accession, Status, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
@@ -47,11 +47,17 @@ BASE_ACCESSIONS = ("accessions", "0032_order_panel_rules")
 BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
+BASE_JOBS = ("jobs", "0001_initial")
+NOTICE_JOBS = ("jobs", "0002_report_notices")
 CATALOG = ("catalog", "0009_titre_settings")
 CALCULATIONS = ("catalog", "0010_calculation_settings")
 CRITICAL_LIMITS = ("catalog", "0011_critical_limits")
 ACCESSIONS = ("accessions", "0050_report_statuses")
-ACCESSIONS_LEAF = ("accessions", "0057_official_forms")
+DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
+AMEND = ("accessions", "0052_amended_reports")
+ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
+# An empty merge migration with the accession guard joins 0052 and 0057.
+ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -60,14 +66,17 @@ RESULTS_LEAF = ("results", "0007_critical_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
+REPORT_AMEND = ("reports", "0004_amended_reports")
 REPORT_FORMS = ("reports", "0012_official_forms")
 CATALOG_FORMS = ("catalog", "0014_official_forms")
 # Empty merge migrations join the catalog leaves (0009 and 0014 in 0015, then 0010 with 0015 in
-# 0016, then 0011 with 0016 in 0017) and the reports leaves (0003, 0012).
+# 0016, then 0011 with 0016 in 0017) and the reports leaves (0003 and 0012 in 0013, then 0004
+# with 0013 in 0014).
 CATALOG_MERGE = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
 CALCULATIONS_MERGE = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
 CATALOG_LEAF = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
-REPORTS_LEAF = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
@@ -125,16 +134,22 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_CATALOG):
+    targets = (BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_JOBS, BASE_CATALOG)
+    for target in (NO_REPORTS, *targets):
         _migrate(target)
-    assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_CATALOG} <= _applied()
+    assert set(targets) <= _applied()
     assert {
         ACCESSIONS,
+        DASHBOARD,
+        AMEND,
+        ACCESSIONS_FORMS,
+        ACCESSIONS_LEAF,
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
         CALCULATED_RESULTS,
         RESULTS_LEAF,
+        CATALOG_FORMS,
         CATALOG,
         CALCULATIONS,
         CATALOG_MERGE,
@@ -144,44 +159,58 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_TABLES,
         REPORT_RULES,
         REPORT_NOTICES,
+        REPORT_AMEND,
         REPORT_FORMS,
+        REPORTS_MERGE,
         REPORTS_LEAF,
+        NOTICE_JOBS,
     }.isdisjoint(_applied())
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
-    assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
+    assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(cursor, "accessions_subject")
+        assert "amended_name" not in {c.name for c in columns}
+        notices = connection.introspection.get_table_description(cursor, "jobs_notice")
+        assert next(c for c in notices if c.name == "recipient_id").null_ok is False
 
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
     # Compare every field the predecessor had using its own models, then verify the
-    # added titre, calculation and critical fields separately after the upgrade.
-    historical = (
-        MigrationExecutor(connection).loader.project_state([BASE_RESULTS, BASE_CATALOG]).apps
-    )
-    before = (
-        Lab,
-        Accession,
-        Specimen,
-        OrderedTest,
-        historical.get_model("catalog", "Component"),
-        historical.get_model("catalog", "ReferenceInterval"),
-        TestRevision,
-        historical.get_model("results", "Result"),
-        historical.get_model("results", "ResultRevision"),
-        AuditEvent,
+    # added titre, calculation, critical and amendment fields separately after the upgrade.
+    historical = MigrationExecutor(connection).loader.project_state(list(_applied())).apps
+    before = tuple(
+        historical.get_model(m._meta.label)
+        for m in (
+            Lab,
+            Accession,
+            Subject,
+            Specimen,
+            OrderedTest,
+            Component,
+            ReferenceInterval,
+            TestRevision,
+            Result,
+            ResultRevision,
+            AuditEvent,
+        )
     )
     saved = rows(*before)
-    assert OrderedTest.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
+    old_order = historical.get_model("accessions.OrderedTest")
+    assert old_order.objects.filter(status=OrderStatus.COMPLETE).count() >= 2
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    prior = ("accessions", "0051_specimen_decided_at_index")
-    assert prior in _applied()
-    assert prior in {node.key for node in graph.node_map[ACCESSIONS_LEAF].parents}
+    assert {AMEND, ACCESSIONS_FORMS} == {
+        node.key for node in graph.node_map[ACCESSIONS_LEAF].parents
+    }
+    for parent in (AMEND, ACCESSIONS_FORMS):
+        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
+        assert DASHBOARD in {node.key for node in graph.node_map[parent].parents}
     # Each app's latest migrations, in the order the upgrade applies them.
     for steps in (
-        [ACCESSIONS, prior, ACCESSIONS_LEAF],
+        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF],
         [ACCOUNTS],
         [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, RESULTS_LEAF],
         [
@@ -193,7 +222,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CRITICAL_LIMITS,
             CATALOG_LEAF,
         ],
-        [REPORT_RULES, REPORT_FORMS, REPORT_NOTICES, REPORTS_LEAF],
+        [REPORT_RULES, REPORT_FORMS, REPORT_NOTICES, REPORTS_MERGE, REPORT_AMEND, REPORTS_LEAF],
+        [NOTICE_JOBS],
         [RETENTION, RETENTION_LEAF],
     ):
         app, leaf = steps[0][0], steps[-1]
@@ -202,8 +232,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert plan[-len(steps) :] == steps
         assert set(steps) <= _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
-    assert {"preliminary", "final"} <= set(_status_check().split("'"))
+    assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
     assert not ResultCall.objects.exists()
     assert not Component.objects.filter(titre__isnull=False).exists()
@@ -282,30 +313,25 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     installed = _applied()
     assert SUBMISSIONS in installed
     assert CUSTODY in installed
-    for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
+    # The empty retention app and an independent later report rule (reports 0012, with the merge
+    # migrations after it) reverse before a guard refuses. Before the accession guard, so do the
+    # empty submissions child and empty custody (Ruled (34)); before the report guard, the amended
+    # reports rules, with no amendment recorded. A different app's migration can have reversed
+    # before the refusal, and a reset requires the full current schema, so restore it each time.
+    later = {RETENTION, RETENTION_LEAF, REPORT_FORMS, REPORTS_MERGE, REPORTS_LEAF}
+    for target, reversed_first in (
+        (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
+        (REPORT_TABLES, later | {REPORT_AMEND}),
+        (NO_REPORTS, later | {REPORT_AMEND}),
+    ):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
-    assert rows(*before, ReportVersion, ReportedOrder) == saved
-    # The empty submissions child, the empty retention app, empty custody (Ruled (34)) and an
-    # independent later report rule (reports 0012, with the merge migration after it) reverse
-    # before the accession guard refuses. A reset requires the full current schema, so restore
-    # exactly those first.
-    assert _applied() == installed - {
-        SUBMISSIONS,
-        REPORT_FORMS,
-        REPORTS_LEAF,
-        RETENTION,
-        RETENTION_LEAF,
-        CUSTODY,
-    }
-    _migrate(SUBMISSIONS)
-    _migrate(REPORTS_LEAF)
-    _migrate(RETENTION_LEAF)
-    _migrate(CUSTODY)
-    assert _applied() == installed
+        assert _applied() == installed - reversed_first
+        call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+        assert _applied() == installed
+        assert rows(*before, ReportVersion, ReportedOrder) == saved
     assert EMPTY_RETENTION.items() <= table_counts().items()
-    assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
     _release_examples(client)

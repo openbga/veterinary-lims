@@ -1,6 +1,8 @@
 {
   "id": "portal-preferences",
-  "routes": ["portal_reports:preferences"],
+  "routes": [
+    "portal_reports:preferences"
+  ],
   "title": "Preferences",
   "purpose": "Choose whether this portal account receives an email when a new version of a report is ready.",
   "summary": "Turn emails about new reports on or off for your own portal account. Your choice leaves access to reports unchanged.",
@@ -24,7 +26,8 @@
     "Report emails are on by default. Sign in to read the report. The email contains no results or PDF.",
     "The laboratory can also list you as a Results and reports contact. Ask the laboratory to update that contact if you still receive emails.",
     "This choice leaves security emails unchanged.",
-    "If you see [[Email is off]], you can still save your choice. The laboratory is not sending report emails."
+    "If you see [[Email is off]], you can still save your choice. The laboratory is not sending report emails.",
+    "An amendment email tells you the report changed. Open the report to see the reason and the changes."
   ],
   "sections": [
     {
@@ -32,7 +35,7 @@
       "items": [
         {
           "label": "Email me when a report is ready",
-          "description": "Checked by default. You can receive an email at your account address for each new preliminary or final version your account may read. The laboratory checks your access, preference and address again before sending. Turning emails back on does not send missed notices."
+          "description": "Checked by default. You can receive an email at your account address for each new preliminary, final or amended version your account may read. The laboratory checks your access, preference and address again before sending. Turning emails back on does not send missed notices."
         },
         {
           "label": "What the email includes",

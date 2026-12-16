@@ -42,6 +42,7 @@ from catalog.panels import create_panel, update_panel
 from catalog.services import update_section
 from core.models import AuditEvent
 
+from .migration_helpers import current_subject_columns
 from .order_fixtures import NOT_ORDERERS, ORDERERS, cancel, messages, place, shown
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
@@ -1094,13 +1095,17 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
     # The app's own guard, as for 0030: a way down never leaves the app part-applied.
     order_from(cs, specimen, screen)
     before = applied()
-    # The tip has the same whole-app guard. The tests below also target the earlier rules.
-    assert before[-5:] == [
+    # Ruled (26): the release reports item's 0050 follows them. The tip (0058, merging 0052 and
+    # 0057) has the same whole-app guard and refuses first. The tests below also target the
+    # earlier rules.
+    assert before[-7:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
+        "0052_amended_reports",
         "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1126,8 +1131,9 @@ def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, 
 def test_the_guard_of_0031_refuses_too_when_0032_is_already_down(restore, request):
     migrate(BEFORE_RULES)  # an empty accessions app: 0032 goes, the column stays
     assert "panel_revision_id" in columns() and not rule_present()
-    cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
-    order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
+    with current_subject_columns():
+        cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
+        order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
     before = applied()
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
@@ -1143,12 +1149,14 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-5:] == [
+    assert applied()[-7:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
+        "0052_amended_reports",
         "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.

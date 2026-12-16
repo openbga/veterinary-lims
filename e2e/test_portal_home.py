@@ -66,10 +66,10 @@ def test_a_farm_account_opens_its_new_report_and_its_work_at_the_laboratory(
     assert listed(page) == [farm.number]
 
     # Opened from the list in one tap, the report is no longer new.
-    report = page.get_by_role("link", name=re.compile(rf"^{farm.number}-R1 \(preliminary"))
+    report = page.get_by_role("link", name=re.compile(rf"^{farm.number}-R2 \(amended preliminary"))
     with page.expect_download() as download:
         report.click()
-    assert download.value.suggested_filename == f"{farm.number}-R1.pdf"
+    assert download.value.suggested_filename == f"{farm.number}-R2.pdf"
     page.goto("/portal/")
     panel = work_panel(page)
     expect(panel).to_contain_text("No new reports")

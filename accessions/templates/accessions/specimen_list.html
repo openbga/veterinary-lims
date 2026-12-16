@@ -29,7 +29,7 @@ toolbar context (inline, more, more_open, active, placeholder).
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a></th>
           <td><a class="vr-id" href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% if specimen.accession.status == "cancelled" %} {% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</td>
-          <td><span class="vr-id">{{ specimen.subject.animal.number }}</span> {{ specimen.subject.animal.name }}</td>
+          <td><span class="vr-id">{{ specimen.subject.animal.number }}</span> {{ specimen.subject.animal_name }}</td>
           <td>{{ specimen.specimen_type.name }}</td>
           <td class="vr-nowrap"><time datetime="{{ specimen.accession.received_at|date:'c' }}">{{ specimen.accession.received_at|date:"Y-m-d H:i" }}</time></td>
           <td>{% include "accessions/_decision.html" with plain=True %}{% if specimen.decision == "deviation" and not specimen.client_consulted %}<small class="d-block vr-muted">Client not consulted</small>{% endif %}</td>

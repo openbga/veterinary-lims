@@ -58,7 +58,7 @@
         },
         {
           "label": "Animal, species, sex, breed",
-          "description": "As the accession copied them at receipt, not as the animal's record reads today."
+          "description": "As recorded on this accession, including any corrections made through an amendment. The animal’s separate record can differ."
         },
         {
           "label": "Age at collection",
@@ -104,7 +104,7 @@
         },
         {
           "label": "In progress",
-          "description": "Some results are entered; the accession is in progress too. A returned order is in progress again."
+          "description": "Results have been entered or the order was returned or reopened. A released report stays available while its correction is in progress."
         },
         {
           "label": "Complete",
@@ -123,6 +123,10 @@
     {
       "title": "Notices",
       "items": [
+        {
+          "label": "Selected results on this order",
+          "description": "Shows the earlier report number and the reason for amendment. Only the listed lines may change. After correction the order requires another completion and independent review."
+        },
         {
           "label": "Reviewed",
           "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
@@ -146,11 +150,11 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason."
+          "description": "In the Comment panel: opens the comment's own page. Shown to those who enter results while the order takes them; a change needs a reason. The comment stays locked during an amendment."
         },
         {
           "label": "Mark complete",
-          "description": "Shown when the order is in progress and every line has a value or a reason it was not done."
+          "description": "Shown when the order is in progress and every line has a value or a reason it was not done. An order reopened for amendment also needs a correction to a selected result or a new assessment based on corrected details."
         },
         {
           "label": "Review results",
@@ -165,7 +169,7 @@
     {
       "title": "History",
       "paragraphs": [
-        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Nothing is deleted: a value is changed, never removed.",
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Reopened for amendment names the report being amended and the supervisor's reason. Amendment withdrawn names the same report and the reason it was withdrawn, when the order returns to its reported review. Nothing is deleted: a value is changed, never removed.",
         "Each recalculation keeps its own input values and revision numbers. A correction can leave the rounded answer unchanged. Compare the two sets of inputs to see what changed."
       ]
     },
@@ -188,6 +192,8 @@
     "results/reviews.py",
     "results/review_selectors.py",
     "results/permissions.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
     "catalog/calculations.py",
     "results/calculations.py",
     "results/services.py",

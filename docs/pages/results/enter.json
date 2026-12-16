@@ -8,18 +8,11 @@
   "summary": "Enter or correct results for this order. Calculated lines show their formula and the inputs last saved. Changing a saved value requires a reason.",
   "tasks": [
     {
-      "title": "Enter a number",
+      "title": "Enter a number or a reported titre",
       "steps": [
-        "Type the number in the line's field, in the unit shown beside it.",
-        "For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
-        "Select [[Save results]]. Check any calculated lines that use the number you entered."
-      ]
-    },
-    {
-      "title": "Enter a reported titre",
-      "steps": [
-        "Type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
-        "Select [[Save results]] and check the saved dilution and interpretation."
+        "Type a number in the line's field, in the unit shown beside it. For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
+        "For a titre, type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
+        "Select [[Save results]]. Check any saved dilution and interpretation, and any calculated lines that use the numbers you entered."
       ]
     },
     {
@@ -40,6 +33,14 @@
       "steps": [
         "Select [[Write a comment]] or [[Change the comment]] above the form: the comment is saved on its own page, never with the results."
       ]
+    },
+    {
+      "title": "Correct a result selected for amendment",
+      "steps": [
+        "Check the report number and reason under [[Selected results on this order]]. Match the listed codes to the results you need to correct.",
+        "Change only selected lines. Give a reason for changing saved results and save. The other lines and the order comment stay locked.",
+        "Check all selected results, mark the order complete and leave it for independent review."
+      ]
     }
   ],
   "good_to_know": [
@@ -53,6 +54,10 @@
     {
       "title": "Fields",
       "items": [
+        {
+          "label": "Selected results on this order",
+          "description": "For an open amendment, the earlier report number, reason and line codes identify which results may be corrected. A real correction is required on the order before completion. Reverting to all the original values does not count."
+        },
         {
           "label": "Qualifier",
           "description": "Numeric lines: = for a measured value, < or > when the value lies below or above what the method measures. It is saved before the number, as typed. One space may follow it; a tab, a line break or a second space is refused."
@@ -87,7 +92,7 @@
         },
         {
           "label": "Write a comment, Change the comment",
-          "description": "Opens the comment's own page."
+          "description": "Opens the comment's own page. Unavailable on an order reopened for amendment."
         },
         {
           "label": "Reason for changing saved values",
@@ -158,6 +163,8 @@
     "results/values.py",
     "results/intervals.py",
     "results/templates/results/entry_form.html",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
     "catalog/titres.py",
     "results/models.py",
     "results/display.py",

@@ -153,11 +153,16 @@ def test_single_version_actions_are_unclipped_and_return_keyboard_focus(
     from django.urls import reverse
 
     dairy = accession_named("DF-0912")
-    [version] = versions_of(dairy)
+    # The amended preliminary report R2 follows R1. Newest first, R1's menu is the one at the
+    # table's lower edge, where a clipped menu would show.
+    version, _ = versions_of(dairy)
     sign_in(page, "demo_client_farm", demo.password)
     page.goto(reverse("portal_reports:accession", kwargs={"pk": dairy.pk}))
     table = page.get_by_role("table", name="Report versions")
-    actions = table.get_by_role("button", name="Actions", exact=True)
+    row = table.get_by_role("row").filter(
+        has=page.get_by_role("rowheader", name=version.code, exact=True)
+    )
+    actions = row.get_by_role("button", name="Actions", exact=True)
     links = {
         label: table.get_by_role("link", name=f"{label} of {version.code}", exact=True)
         for label in FORMATS

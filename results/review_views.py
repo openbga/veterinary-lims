@@ -31,7 +31,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
 
-from . import reviews
+from . import corrections, reviews
 from . import services as entry
 from .forms import (
     ReturnedFilter,
@@ -184,6 +184,7 @@ def review(request, pk):
                 "order": order,
                 "accession": order.accession,
                 "rows": _rows(lines, order.specimen.subject),
+                "correction": corrections.correction_of(order),
                 "history": _history(order),
                 "crumbs": _crumbs(order, "Review"),
                 "cancel_url": reverse("results:review-queue"),
@@ -225,6 +226,7 @@ def _search(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(specimen__subject__amended_name__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )

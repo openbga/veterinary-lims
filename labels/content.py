@@ -35,7 +35,7 @@ def content(specimen):
     subject = specimen.subject
     animal = subject.animal
     number = animal.number if animal is not None else f"Animal {subject.sequence}"
-    name = fonts.composed(animal.name if animal is not None else "").strip()
+    name = fonts.composed(subject.animal_name).strip()
     name_left_out = bool(name) and not fonts.drawable(name)
     animal_line = f"{name} · {number}" if name and not name_left_out else number
     type_name = fonts.composed(specimen.specimen_type.name).strip()
