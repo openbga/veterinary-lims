@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "labels",
     "reports",
     "submissions",
+    "conditions",
 ]
 MIDDLEWARE = [
     # Outermost: marks every answer to a signed-in session not to be stored, whichever layer drew

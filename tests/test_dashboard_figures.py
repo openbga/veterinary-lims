@@ -198,6 +198,8 @@ def test_the_administrator_dashboard_on_the_seed(client, seeded):
     assert response.context["dashboard"].key == "admin"
     figures = {f["key"]: f for f in response.context["figures"]}
     assert figures["jobs.notices_failed"]["count"] == 1
+    assert figures["conditions.pending"]["count"] >= 1
+    assert figures["conditions.pending"]["oldest_at"] is not None
 
 
 def test_the_supervisor_dashboard_on_the_seed(client, seeded):
@@ -212,3 +214,5 @@ def test_the_supervisor_dashboard_on_the_seed(client, seeded):
     assert data["current"]["rejected"] + data["previous"]["rejected"] >= 1
     assert data["previous"]["rejected"] >= 1
     assert figures["accessions.deviation_unconsulted"]["count"] >= 1
+    assert figures["conditions.pending"]["count"] >= 1
+    assert figures["conditions.pending"]["oldest_at"] is not None

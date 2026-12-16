@@ -40,6 +40,7 @@ ACCESSIONS_DECIDED_INDEX = (
     "0051_specimen_decided_at_index",
 )  # Ruled (26): the supervisor dashboard item
 SUBMISSIONS = ("submissions", "0001_initial")
+REPORTS_NOTICES = ("reports", "0003_report_notices")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -215,7 +216,9 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    migrate(ACCESSIONS_BEFORE)
+    # Exercise the site guard after both the site-dependent notices and accession fields
+    # are gone. Its refusal must preserve every migration and every recorded row.
+    migrate(ACCESSIONS_BEFORE, ("reports", "0002_report_rules"))
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -260,6 +263,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
         SUBMISSIONS,
+        REPORTS_NOTICES,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -351,6 +355,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_RULE,
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
+        REPORTS_NOTICES,
     }
     migrate()
     assert accession_schema() == (True, True)

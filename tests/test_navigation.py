@@ -61,6 +61,7 @@ NON_PAGE_ROUTES = {
     "lab-logo-image",
     "lab-certificate-remove",
     "terminology:map-import-template",
+    "catalog:csv-file",
     "health",
     "lookup",
     "preference",
@@ -76,9 +77,13 @@ NON_PAGE_ROUTES = {
     "account-sso-callback",
     # Attachments: a binary download
     "attachments:download",
-    # Reports: a released version's PDF
+    # Reports: downloads of a released version
     "reports:version-pdf",
+    "reports:version-json",
+    "reports:version-csv",
     "portal_reports:pdf",
+    "portal_reports:json",
+    "portal_reports:csv",
     # Submission requests: frozen printable requisitions
     "submissions:pdf",
     "portal_submissions:pdf",
@@ -246,7 +251,8 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size", "submissions"},
+    "supervisor": COMMON_MENU
+    | {"label-size", "catalog-csv", "notification-records", "reportable-conditions", "submissions"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU | {"submissions"},

@@ -140,6 +140,18 @@ STAFF_NAV = (
         ("results:review",),
     ),
     NavItem(
+        "notification-records",
+        "Notification records",
+        "conditions:match-list",
+        "clock-history",
+        (
+            "conditions:match-detail",
+            "conditions:notification-record",
+            "conditions:notification-correct",
+            "conditions:notification-withdraw",
+        ),
+    ),
+    NavItem(
         "external-identifiers",
         "Find by identifier",
         "external_ids:find",
@@ -270,6 +282,19 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "reportable-conditions",
+        "Reportable conditions",
+        "conditions:condition-list",
+        "list-check",
+        (
+            "conditions:component-list",
+            "conditions:condition-detail",
+            "conditions:condition-create",
+            "conditions:condition-revise",
+            "conditions:condition-retire",
+        ),
+    ),
+    NavItem(
         "rejection-reasons",
         "Rejection reasons",
         "accessions:rejection-reason-list",
@@ -291,6 +316,7 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
+    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -342,6 +368,7 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
@@ -361,6 +388,7 @@ STAFF_SECTIONS = (
             "worklists",
             "result-entry",
             "result-review",
+            "notification-records",
             "external-identifiers",
             "scan",
             "turnaround",
@@ -379,8 +407,10 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "reportable-conditions",
             "rejection-reasons",
             "external-systems",
+            "catalog-csv",
         ),
     ),
     (
@@ -418,6 +448,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
@@ -426,6 +457,8 @@ STAFF_MENU_ROLES = {
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
+    "notification-records": ("supervisor",),
+    "reportable-conditions": ("supervisor",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles

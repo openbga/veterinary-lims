@@ -84,8 +84,12 @@
           "description": "May add and change client organizations, sites, contacts and portal access. Submission requests opens the list of portal requests to read, print or receive. Administrators can do this work too. A Laboratory supervisor can also withdraw a file from a record that carries files."
         },
         {
+          "label": "Laboratory supervisor and Administrator",
+          "description": "Can open Notification records and Reportable conditions. They can publish and retire the laboratory’s list entries and document prior notifications. A review capability alone does not grant access."
+        },
+        {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Read client organizations and the laboratory profile. These roles alone do not grant access to Submission requests."
+          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Submission requests, Notification records or Reportable conditions."
         },
         {
           "label": "Administrator",
@@ -149,6 +153,7 @@
     "core/preferences.py",
     "attachments/services.py",
     "submissions/selectors.py",
-    "accessions/permissions.py"
+    "accessions/permissions.py",
+    "conditions/permissions.py"
   ]
 }

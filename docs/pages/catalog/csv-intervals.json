@@ -1,0 +1,167 @@
+{
+  "id": "catalog-csv-intervals",
+  "routes": [
+    "catalog:csv-import"
+  ],
+  "match": {
+    "kind": "intervals"
+  },
+  "title": "Import reference intervals",
+  "purpose": "Preview a file of reference intervals and save all its changes together.",
+  "summary": "Laboratory supervisors and Administrators can review reference intervals before importing a file. The preview shows additions, changes and rows that need attention.",
+  "tasks": [
+    {
+      "title": "Preview and save a file",
+      "steps": [
+        "Choose a [[CSV file]] for this kind of record.",
+        "Select [[Preview]] and review the rows.",
+        "For corrections, enter a [[Reason for changes]].",
+        "Choose [[Import file]] to save all changes together."
+      ]
+    },
+    {
+      "title": "Prepare or correct the file",
+      "steps": [
+        "Choose [[Download starter]] for a named example.",
+        "Keep the version and column names. Replace the example and its file source.",
+        "Correct refused lines in your file, choose it again and select [[Preview]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Keep the exact unit symbol and decimal places. Once saved, only the source and end can change.",
+    "One refused row blocks the entire file. Records left out of the file stay in place.",
+    "A preview lasts 30 minutes. If a linked record changes, review the file again.",
+    "Keep the original file. History records its source, checksum and counts."
+  ],
+  "sections": [
+    {
+      "title": "File and format",
+      "items": [
+        {
+          "label": "CSV file",
+          "description": "Required UTF-8 CSV with a header and at least one record. Up to 1,024 KiB and 1,000 rows per file. A cell can hold up to 131,072 characters. Include each column exactly once. Empty cells clear optional values. Keep codes and numbers as text in your spreadsheet."
+        },
+        {
+          "label": "Download starter",
+          "description": "Download an invented example. Replace its row and file source with your data. Exports quote text that begins like a spreadsheet expression with an apostrophe and double a leading apostrophe. Preserve those quotes when transferring files."
+        },
+        {
+          "label": "schema",
+          "description": "Required on every row. Keep vl.catalog.intervals/1."
+        },
+        {
+          "label": "file_source",
+          "description": "Use the same name of 1 to 120 characters on every row. This is recorded with the file summary. Omit personal details."
+        }
+      ]
+    },
+    {
+      "title": "Columns and rules",
+      "items": [
+        {
+          "label": "test and component",
+          "description": "Required test code and component code within it. Import the test first. Only numeric components take intervals. Active or scheduled intervals need an active test and component."
+        },
+        {
+          "label": "species",
+          "description": "Required local code of the species. Import that species before this file. For a new interval in use or scheduled, the species must be active and offered for the test."
+        },
+        {
+          "label": "breed",
+          "description": "Optional breed name within the species, compared ignoring capitals. Leave blank for every breed. A new interval in use or scheduled needs an active breed when one is named."
+        },
+        {
+          "label": "sex",
+          "description": "Leave blank for every sex. Use male, female, male_castrated or female_spayed as offered by the species. Male and female also cover the corresponding castrated or spayed animals. Ended and withdrawn records can keep a former option."
+        },
+        {
+          "label": "age_from and age_under",
+          "description": "Optional lower bound included and upper bound excluded. Use up to six digits before the decimal point and two after. If you supply both bounds the upper must exceed the lower. For every age leave both blank."
+        },
+        {
+          "label": "age_from_unit and age_under_unit",
+          "description": "Give days, weeks, months or years for each supplied age. Leave the matching unit empty for an open bound."
+        },
+        {
+          "label": "low and high",
+          "description": "Give at least one limit. Use a period as the decimal point, up to 12 digits before it and 6 after it. The low limit cannot exceed the high limit. The number of decimal places is kept."
+        },
+        {
+          "label": "unit",
+          "description": "Exact component unit symbol, including capitalization, or blank for no unit. An interval from a former unit cannot be added under a new one. Leave the original limits and symbol together."
+        },
+        {
+          "label": "source",
+          "description": "Required origin of these limits, up to 200 characters. Separate from the source of the file. Correcting it requires a reason."
+        },
+        {
+          "label": "valid_from and valid_to",
+          "description": "Write YYYY-MM-DD. The first day is required. The optional end is the first day excluded. Equal dates restore a withdrawal. An end given to an existing record is today or later and cannot be cleared. Past ends stay fixed. An end close to today may already be fixed by the database date."
+        },
+        {
+          "label": "is_demo",
+          "description": "Required. Use true for invented demonstration values, false for the laboratory’s own values. The marker stays fixed. Demonstration values are labeled in the preview."
+        },
+        {
+          "label": "occurrence",
+          "description": "Start at 1. When a withdrawn row and another interval share the same test, component, species, breed, sex, ages with units and first day, keep their consecutive occurrence numbers from the export. These fields identify the row."
+        },
+        {
+          "label": "Conflicts",
+          "description": "The file cannot add intervals that would match the same subject equally on the same day. The import shortens existing periods before adding replacements. Ended or withdrawn rows can reference retired records. New limits require a new interval."
+        }
+      ]
+    },
+    {
+      "title": "Review and decision",
+      "items": [
+        {
+          "label": "Preview",
+          "description": "Checks the file without saving. File refused means to correct the format. Rows refused lists problems first, then the remaining rows in file order. No changes means every record already matches."
+        },
+        {
+          "label": "File source and SHA-256",
+          "description": "The source named in the file and a checksum of its bytes, including the header. Any edit to the file needs another preview."
+        },
+        {
+          "label": "Line and Record",
+          "description": "The starting line in the CSV, counting the header as line 1, and the test, component, subject, first day and occurrence number when readable."
+        },
+        {
+          "label": "Action and Details",
+          "description": "Add shows the incoming values. Change shows the differences. Unchanged leaves the record alone. Refused explains what to fix before choosing the file again."
+        },
+        {
+          "label": "Reason for changes",
+          "description": "Required for updates. Give up to 500 characters to explain all changes in this file. The reason stays with the audit events."
+        },
+        {
+          "label": "Import file",
+          "description": "Shown only for a valid preview that would change the catalog. Within 30 minutes, the same person can confirm. The server checks access and linked records again. A stale or refused import saves nothing. Check the new preview before retrying."
+        },
+        {
+          "label": "Cancel",
+          "description": "Close the dialog or return to Catalog CSV files without saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/permissions.py",
+    "animals/permissions.py",
+    "catalog/csv_views.py",
+    "catalog/csv_format.py",
+    "catalog/csv_state.py",
+    "catalog/importing.py",
+    "catalog/tests/test_catalog_csv.py",
+    "catalog/tests/test_catalog_csv_views.py",
+    "catalog/tests/test_catalog_csv_locks.py",
+    "catalog/templates/catalog/csv_import.html",
+    "catalog/models.py",
+    "catalog/interval_models.py",
+    "catalog/intervals.py",
+    "animals/vocabulary.py"
+  ]
+}

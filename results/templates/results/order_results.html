@@ -49,7 +49,8 @@ button).
   {% endfill %}
 
 {% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
-  <p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>
+  {% if has_numeric %}<p class="vr-muted small">Each number is judged when it is saved against the reference interval for the animal's species, sex, breed and age on the collection day, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>{% endif %}
+  {% if titre_hint %}<p class="vr-muted small">{{ titre_hint }}</p>{% endif %}
   {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="results-heading">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Entered</th></tr></thead>

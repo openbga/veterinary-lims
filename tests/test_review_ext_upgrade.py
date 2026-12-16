@@ -299,10 +299,14 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
-    # Removing the one submissions registration restores the exact parent (37d9f457).
+    # Removing the one submissions registration and the one application the notification
+    # records item adds (with no other settings change) restores the exact parent (37d9f457).
     submissions = b'    "submissions",\n'
     assert contents.count(submissions) == 1
     contents = contents.replace(submissions, b"")
+    conditions = b'    "conditions",\n'
+    assert contents.count(conditions) == 1
+    contents = contents.replace(conditions, b"")
     assert sha256(contents).hexdigest() == (
         "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
     )

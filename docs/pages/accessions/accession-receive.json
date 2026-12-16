@@ -81,7 +81,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "Optional, up to 60 characters. The submitter's own number for this submission, exactly as written."
+          "description": "Optional, up to 60 characters. The submitter's own number for this submission, exactly as written. Report emails include this reference. Keep personal and clinical details out of it."
         },
         {
           "label": "Submitting veterinarian",
@@ -207,6 +207,7 @@
     "accessions/templates/accessions/receive_start.html",
     "accessions/templates/accessions/receive_form.html",
     "animals/forms.py",
-    "animals/templates/animals/_duplicate_notice.html"
+    "animals/templates/animals/_duplicate_notice.html",
+    "reports/notices.py"
   ]
 }

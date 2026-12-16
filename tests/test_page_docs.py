@@ -50,10 +50,15 @@ NON_PAGE_ROUTES = {
     "lab-logo-remove": "POST action on the laboratory profile",
     "lab-logo-image": "Logo image previewed on the laboratory profile",
     "lab-certificate-remove": "POST action on the laboratory profile",
+    "catalog:csv-file": "CSV starters and complete exports explained on Catalog CSV files",
     "terminology:map-import-template": "CSV download of a blank import file; the import page "
     "explains it",
     "reports:version-pdf": "PDF download of a released report version; the version's page and "
     "the accession's Reports panel explain it",
+    "reports:version-json": "JSON copy of a released report version, explained on its page",
+    "reports:version-csv": "Results CSV of a released report version, explained on its page",
+    "portal_reports:json": "JSON copy of a released report version, explained on the submission",
+    "portal_reports:csv": "Results CSV of a released report version, explained on the submission",
     "portal_reports:pdf": "PDF download of a released report version in the client portal; the "
     "portal's Reports pages explain it",
 }

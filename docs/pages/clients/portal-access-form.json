@@ -34,7 +34,7 @@
     "Only Laboratory supervisors, Client services staff and Administrators can open this form. An account is only found under its own organization.",
     "Changing access that is already set needs a reason. If it changed since you opened the form, saving is refused and your input stays.",
     "After the last day, in the laboratory's time zone, the account sends no new requests and reads only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it.",
-    "This form only sets what an account sees. It does not open, deactivate or change the account itself."
+    "An active account can get an email for each released report it may read. Account holders can turn these emails off in portal Preferences."
   ],
   "sections": [
     {
@@ -45,11 +45,11 @@
       "items": [
         {
           "label": "Linked contact",
-          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused."
+          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused. Linking a contact does not control report emails. A Results and reports contact can receive these separately."
         },
         {
           "label": "What this account sees",
-          "description": "Required. Whole-organization access includes all requests for this organization, and the account may send a request with or without a site. Listed sites add requests from those active sites, and each new request must name one of them. A person can still read requests they sent for their current organization after access ends or is reset, but cannot send new ones. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization."
+          "description": "Required. Whole-organization access includes all requests for this organization, and the account may send a request with or without a site. Listed sites add requests from those active sites, and each new request must name one of them. A person can still read requests they sent for their current organization after access ends or is reset, but cannot send new ones. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization. For reports, listed sites must include the active submitting site. Without a site on the submission, only whole-organization access applies."
         },
         {
           "label": "Listed sites",
@@ -108,6 +108,7 @@
     "submissions/selectors.py",
     "submissions/views.py",
     "reports/portal.py",
-    "submissions/services.py"
+    "submissions/services.py",
+    "reports/notices.py"
   ]
 }
