@@ -776,6 +776,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("reports", "0009_necropsy_cases"),
         ("results", "0011_necropsy_cases"),
         ("reports", "0018_merge_0008_order_images_0017_merge"),  # joins the order images
+        ("referrals", "0001_referral_laboratories"),  # after the reports wrappers it extends
         ("reports", "0008_order_images"),
         ("results", "0010_order_images"),
         ("reports", "0017_merge_0007_narrative_0016_merge"),  # joins the narrative sign-out
@@ -790,7 +791,6 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0005_titre_results"),
         ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
         ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
-        ("referrals", "0001_referral_laboratories"),
         ("reports", "0005_add_on_tests"),
         ("reports", "0004_amended_reports"),
         ("retention", "0002_cancelled_records"),

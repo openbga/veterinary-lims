@@ -40,6 +40,7 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
         } == {
             ("results", "0010_order_images", False),
             ("reports", "0008_order_images", False),
+            ("referrals", "0001_referral_laboratories", False),
             ("reports", "0018_merge_0008_order_images_0017_merge", False),
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),

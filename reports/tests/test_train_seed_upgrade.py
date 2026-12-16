@@ -122,6 +122,8 @@ IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # The necropsy cases item adds reports 0009; another empty merge (0019) joins it to 0018.
 REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The referrals item wraps the correction rule after the reports migrations up to 0008.
+REFERRALS = ("referrals", "0001_referral_laboratories")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -332,6 +334,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CASES_MERGE,
         ],
         [NOTICE_JOBS],
+        [REFERRALS],
         [RETENTION, RETENTION_LEAF],
         [TURNAROUND_LEAF],
         [INDICATORS_LEAF],
@@ -628,18 +631,19 @@ BEFORE_INPUTS = (
         CULTURE_MERGE,
         NARRATIVE_SETTINGS,
         CATALOG_LEAF,
-        REPORTS_LEAF,
-        ADD_ONS,
-        ADD_ONS_MERGE,
         CULTURE_FINDINGS,
+        RESULTS_NARRATIVE,
+        RESULTS_IMAGES,
         INPUTS,
         REPORT_FINDINGS,
-        FINDINGS_MERGE,
-        RESULTS_NARRATIVE,
         REPORT_NARRATIVE,
-        NARRATIVE_MERGE,
-        RESULTS_IMAGES,
         REPORT_IMAGES,
+        ADD_ONS,
+        REFERRALS,
+        REPORTS_LEAF,
+        ADD_ONS_MERGE,
+        FINDINGS_MERGE,
+        NARRATIVE_MERGE,
         IMAGES_MERGE,
         RESULTS_CASES,
         REPORT_CASES,
