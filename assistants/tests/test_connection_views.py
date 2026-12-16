@@ -119,7 +119,7 @@ def test_activity_lists_and_exports_by_person_assistant_and_date(client, rows):
     lines = export.content.decode("utf-8-sig").splitlines()
     assert lines[0].startswith("Time,Account,Account kind,Assistant,Connection,Event")
     assert len(lines) == 3 and all(",second,Staff,Beta reader," in line for line in lines[1:])
-    assert ",'=cmd,Refused," in export.content.decode("utf-8-sig")
+    assert ",'=cmd,,,,Refused," in export.content.decode("utf-8-sig")
     ended = client.get(url, {"action": "ended", "format": "csv"}).content.decode("utf-8-sig")
     assert ",first,Staff,Alpha reader," in ended and ",first," in ended.splitlines()[1]
 

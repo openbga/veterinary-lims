@@ -37,7 +37,7 @@ what exists.
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
-| `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`) and what an assistant may ask (`assistants/registry.py`), each person's connections and the administrators' activity list |
+| `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
 Views and forms handle HTTP input, display and validation. Domain services use the Django ORM,
@@ -211,6 +211,10 @@ deactivation or a policy change either commits first and is seen, or waits. The 
 record is written in that transaction. Connections, codes and tokens keep only digests; database
 triggers (assistants migration 0002) refuse changes to an approval's terms, reviving an ended
 connection, reusing a code or token, and any change or deletion of an activity record.
+A look-up runs in that transaction under a savepoint, calls the same selectors and role checks as
+the page that shows the record, and passes its answer through its declaration
+(`assistants.schema.Tool.project`), which drops the classes not allowed now and refuses an
+undeclared field or a value of another type.
 
 ## Security settings
 
