@@ -1,0 +1,44 @@
+{
+  "id": "results-snippets",
+  "routes": ["results:snippets"],
+  "title": "My snippets",
+  "purpose": "Find and manage your own wording for narrative results.",
+  "summary": "Pathologists and administrators can keep personal snippets to insert into narrative results. Only your own snippets appear here.",
+  "tasks": [
+    {"title": "Keep wording for later", "steps": [
+      "Select [[New snippet]].",
+      "Enter a short [[Title]] and reusable wording in [[Snippet text]].",
+      "Select [[Create snippet]]."
+    ]},
+    {"title": "Find and change a phrase", "steps": [
+      "Type part of its title or wording in [[Search]] and select [[Apply]].",
+      "Open the title, then select [[Edit]].",
+      "Change the wording, give a [[Reason]] and select [[Save changes]]."
+    ]},
+    {"title": "Insert your text into a draft", "steps": [
+      "Open [[Enter results]] on an order with a narrative.",
+      "Choose a phrase in [[My snippets]] and a section in [[Insert into]].",
+      "Select [[Insert snippet]], check the wording and save the results."
+    ]}
+  ],
+  "good_to_know": [
+    "Other accounts cannot read your snippets. Once saved in a result, the copied wording becomes part of that result.",
+    "Retired snippets stay on this list for their history. You can insert only active ones.",
+    "Changing or retiring a snippet leaves every copy already inserted as it was."
+  ],
+  "sections": [
+    {"title": "Find a snippet", "items": [
+      {"label": "New snippet", "description": "Create wording for your account. Pathologists and administrators have this page even without permission to review results."},
+      {"label": "Search", "description": "Search the title and full text of your latest versions, including retired ones. The search ignores capitalization and takes up to 200 characters. Apply runs the search. Clear all shows the full list."},
+      {"label": "Filter and sort", "description": "On a phone, open this to search or sort. An invalid search shows an error and no rows. If no title matches, clear the search. An empty list means you have no snippets yet."}
+    ]},
+    {"title": "Columns", "items": [
+      {"label": "Title", "description": "Open the current text and its history. The initial sort is by title. Select Title or Last changed to change the order."},
+      {"label": "Snippet text", "description": "Preview of the first 100 characters, shortened with an ellipsis for longer snippets. Open the title to read the full wording."},
+      {"label": "Status", "description": "Active snippets appear in narrative entry. Retired snippets stay available to read."},
+      {"label": "Last changed", "description": "Date and time of the latest save in laboratory time."},
+      {"label": "Rows per page", "description": "Choose 25, 50 or 100. Page controls move through the matches. The table remembers your sort, page size and column choices."}
+    ]}
+  ],
+  "sources": ["results/urls.py", "results/narrative_views.py", "results/narrative_snippets.py", "results/templates/results/snippet_list.html", "core/grids.py", "core/lists.py", "core/forms.py"]
+}

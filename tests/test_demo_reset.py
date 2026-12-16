@@ -11,6 +11,7 @@ from accounts.models import User
 from clients.models import Client, ClientContact
 from core.announcements import announcements_for, save_announcement, withdraw_announcement
 from core.models import Announcement, AuditEvent, Lab
+from jobs.actor import system_account_id
 
 pytestmark = pytest.mark.django_db
 
@@ -27,9 +28,17 @@ def demo(monkeypatch):
 
 
 def state():
+    # The first close creates the scheduler with a fresh random suffix on every reset.
+    # Only that account's suffix varies. Keep comparing every account and its lock.
+    jobs = User.objects.get(pk=system_account_id())
+    assert jobs.username.startswith("scheduled-jobs-")
+    assert not jobs.is_active and not jobs.has_usable_password() and not jobs.groups.exists()
     return {
         "lab": list(Lab.objects.values_list("name", flat=True)),
-        "accounts": sorted(User.objects.values_list("username", "credentials_locked")),
+        "accounts": sorted(
+            ("scheduled-jobs" if user.pk == jobs.pk else user.username, user.credentials_locked)
+            for user in User.objects.all()
+        ),
         "clients": sorted(Client.objects.values_list("account_number", "name", "is_active")),
         "contacts": ClientContact.objects.count(),
         "audit": sorted(AuditEvent.objects.values_list("action", flat=True)),

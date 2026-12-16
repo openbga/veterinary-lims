@@ -4,6 +4,7 @@ from datetime import date, datetime
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from django.contrib.auth.models import Group
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -168,8 +169,26 @@ def test_the_bench_links_show_exactly_the_counted_orders_and_local_dates(
     monday = now == BEFORE_MIDNIGHT
     oldest = 4 if monday else 5
     monkeypatch.setattr(timezone, "now", lambda: now)
-    client.force_login(make_user("bench-review", *roles))
+    reader = make_user("bench-review", *roles)
+    client.force_login(reader)
     response = dashboard(client, view)
+    if view == "pathologist":
+        # The ordinary orders below stay on the bench. A person with both roles
+        # can still open the full bench by choosing the Technologist dashboard.
+        keys = {row["key"] for row in response.context["figures"]}
+        assert keys.isdisjoint({"accessions.sections", "accessions.undecided"})
+        for key in ("results.your_cases", "results.unassigned_cases"):
+            cases = figure(response, key)
+            assert cases["count"] == 0
+            page(client, cases["url"], [])
+        if "admin" not in roles:
+            assert (
+                client.get(reverse("dashboard"), {"view": "technologist"}).context["dashboard"].key
+                == "pathologist"
+            )
+            reader.groups.add(Group.objects.get_or_create(name="technologist")[0])
+        response = dashboard(client, "technologist")
+    assert "results.your_cases" not in {row["key"] for row in response.context["figures"]}
     sections = figure(response, "accessions.sections")
     assert sections["count"] == 5
     assert [row["label"] for row in sections["rows"]] == [

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui custody_panel %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "accessions/_status.html" with plain=True %}</li>
+  <li>{% status label="Legal case" tone="warning" plain=True %}</li>
+  <li>{{ chains|length }} specimen{{ chains|length|pluralize }}</li>
+  <li>{{ history|length }} signed entr{{ history|length|pluralize:"y,ies" }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'custody:pdf' accession.pk %}" download>{% icon name="download" %}Download PDF<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}{% notice tone="neutral" label="Cancelled" %}The custody record is read-only after cancellation.{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Legal case" heading_id="case-heading" %}
+    <dl class="vr-facts">
+      {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' accession.pk %}">{{ accession.number }}</a>{% endfact %}
+      {% fact label="Marked by" value=case.marked_name %}
+      {% fact label="Marked on" %}<time datetime="{{ case.marked_at|date:'c' }}">{{ case.marked_at|custody_time }}</time>{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Specimens" heading_id="specimens-heading" count=chains|length table=True class="mb-3" %}
+    {% list_results items=chains empty_title="No specimens yet" empty_body="Each specimen appears here once recorded on the accession." %}
+      <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="specimens-heading">
+        <thead><tr><th scope="col">Specimen</th><th scope="col">Transfers</th><th scope="col">Last recipient</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+        {% for chain in chains %}
+          <tr>
+            <th scope="row"><a class="vr-row-link vr-id vr-break-anywhere" href="{% url 'accessions:specimen-detail' chain.specimen.pk %}">{{ chain.specimen.display_code }}</a></th>
+            <td>{{ chain.transfers|length }}</td>
+            <td><span class="vr-verbatim">{{ chain.holder|default:"No transfers yet" }}</span></td>
+            <td>{% if accession.is_cancelled %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled>Record transfer</button>{% else %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'custody:record' accession.pk chain.specimen.pk %}">Record transfer<span class="visually-hidden"> for {{ chain.specimen.code }}</span></a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% history_panel title="Signed history" events=history empty_title="No signed entries yet" empty_body="Transfers and corrections will appear here in signing order." %}
+    {% for chain, entry in history %}
+      {% history_item title=chain.specimen.display_code extra="custody/_entry.html" %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

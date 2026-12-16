@@ -60,11 +60,13 @@ from jobs.locks import share_lock
 from .days import laboratory_date, laboratory_today
 from .models import Accession, Status, Subject
 from .numbering import format_specimen_code
+from .official import check_correction, mark_correction
 from .orders import (
     refuse_change_with_orders,
     refuse_changing_what_was_reviewed,
     reviewed_facts,
 )
+from .receipt_checks import RECEIPT_CHECKS
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -743,7 +745,11 @@ def correct_specimen(
         if specimen.decision != stored_decision:
             _decided(specimen, current)
         specimen.revision += 1
+        if "collected_on" in details:
+            mark_correction(specimen)
         save_unique(specimen)
+        if "collected_on" in details:
+            check_correction(accession, accession_changed=False)
         refuse_changing_what_was_reviewed(reviewed, accession.pk)
         record_event(
             actor=current,
@@ -779,6 +785,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
             }
         )
     if received > laboratory_date(before.received_at):
+        for check in RECEIPT_CHECKS.values():
+            check(accession, before)
         earlier = (
             Specimen.objects.filter(accession=accession, made_on__lt=received)
             .order_by("made_on", "pk")
@@ -804,6 +812,7 @@ def follow_accession_correction(*, actor, accession, before, reason):
         stored = audited(specimen)
         specimen.collected_on = None
         specimen.revision += 1
+        mark_correction(specimen)
         save_unique(specimen)
         record_event(
             actor=actor,

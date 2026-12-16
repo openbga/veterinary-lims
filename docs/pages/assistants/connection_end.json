@@ -1,0 +1,71 @@
+{
+  "id": "assistants-connection-end",
+  "routes": ["assistants:end"],
+  "title": "End connection",
+  "purpose": "End one person's assistant connection as an administrator, with a reason.",
+  "summary": "End one person's connection to an assistant, with a reason. Only the Administrator role can do this. Check the assistant, username and approval time first.",
+  "tasks": [
+    {
+      "title": "End this connection",
+      "steps": [
+        "Check the assistant, the username and the approval time in [[Access stops immediately]].",
+        "Write the [[Reason]].",
+        "Confirm it is you if asked, then select [[End connection]]."
+      ]
+    },
+    {
+      "title": "Leave the connection as it is",
+      "steps": [
+        "Select [[Cancel]] to return to All assistant connections."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only this connection ends. The person's other connections, including others to the same assistant, stay open.",
+    "Access stops at once. The account holder must approve a new connection to restore it, if they are still allowed to connect.",
+    "If the connection has already ended or expired, you are returned to the list with This connection has already ended."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Access stops immediately",
+          "description": "Names the assistant, the account's username and when the connection was approved, so you can tell apart several connections to the same assistant."
+        },
+        {
+          "label": "Reason",
+          "description": "Required, up to 1000 characters. Saved with the ended connection. Assistant activity records the end and who ended it but does not show the reason."
+        },
+        {
+          "label": "Confirm it is you",
+          "description": "Shown only when your last confirmation in this browser is not recent enough: Your password (if the account has a usable one) and Authenticator or recovery code (if it has an authenticator app). Nothing is ended until they are accepted. An account with no way to confirm sees a notice instead of End connection."
+        },
+        {
+          "label": "End connection",
+          "description": "Checks your Administrator role and the connection again, ends it and returns to All assistant connections with Ended the connection to the assistant's name. Recorded in Assistant activity as Connection ended, by you."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to All assistant connections without ending anything."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only staff with the Administrator role, from End connection on All assistant connections. Other accounts are refused. Account holders end their own connections on Assistant connections in the account menu, without a reason."
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/connection_views.py",
+    "assistants/connection_forms.py",
+    "assistants/templates/assistants/connection_end.html",
+    "assistants/base.py",
+    "assistants/activity_views.py",
+    "accounts/confirmation.py",
+    "assistants/tests/test_connection_views.py"
+  ]
+}

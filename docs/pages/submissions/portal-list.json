@@ -1,0 +1,112 @@
+{
+  "id": "submissions-portal-list",
+  "routes": [
+    "portal_submissions:list"
+  ],
+  "title": "Requests",
+  "purpose": "Find your requests and check which ones the laboratory has received.",
+  "summary": "Find your requests and check which ones the laboratory has received.",
+  "tasks": [
+    {
+      "title": "Find a waiting request",
+      "steps": [
+        "Choose Waiting for receipt in [[Status]].",
+        "If you know the number, enter it in [[Search]].",
+        "Select [[Apply]] and open the request number."
+      ]
+    },
+    {
+      "title": "Send a new request",
+      "steps": [
+        "Select [[New request]].",
+        "List the animals and specimens and choose the requested tests."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A request stays in the list after receipt.",
+    "A request number is different from an accession number.",
+    "After your access ends or is reset you can still read the requests you sent, but New request is not offered."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter all or part of a request number, reference, organization, site or sender as originally submitted. Search ignores capitalization and accepts up to 200 characters."
+        },
+        {
+          "label": "Status",
+          "description": "Any status shows the full history. Choose Waiting for receipt or Received to narrow the list. Waiting for receipt means the laboratory has yet to open an accession from this request. Received means it has done so once. A later cancellation leaves the request received."
+        },
+        {
+          "label": "Apply",
+          "description": "Apply both filters together. Invalid filters show no rows. Clear filters to see all available requests. An empty list means no visible requests or no matches."
+        },
+        {
+          "label": "Request",
+          "description": "Open the public request number to see the original and print the requisition. Return by the list breadcrumb to keep your filters."
+        },
+        {
+          "label": "New request",
+          "description": "Open the form to declare animals and specimens. Shown only for an active organization and an account with access in force. An inactive organization cannot submit a request."
+        },
+        {
+          "label": "No access to send requests",
+          "description": "Shown instead of New request when your access has passed its last day, was reset or was never set. Ask the laboratory for access. The list still shows the requests you sent."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Submitted",
+          "description": "Time of submission in the laboratory’s time zone. Most recent first by default."
+        },
+        {
+          "label": "Site",
+          "description": "The submitting site and its code, or its site number when it has no code. A dash means no site was supplied."
+        },
+        {
+          "label": "Reference",
+          "description": "The optional reference entered by the sender."
+        },
+        {
+          "label": "Submitted by",
+          "description": "The sender’s name at submission, or the account name if no full name was available."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Sort and pages",
+          "description": "Select a column heading to sort, except Status. Equal values use record order. Pages show 25, 50 or 100 rows. On a phone use Filter and sort for these options."
+        },
+        {
+          "label": "Columns",
+          "description": "Choose which columns to show and their order. The request number stays visible. The list remembers your layout, sort and page size."
+        },
+        {
+          "label": "Access",
+          "description": "You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one. Sending a new request needs access in force."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "submissions/portal_urls.py",
+    "submissions/views.py",
+    "submissions/selectors.py",
+    "submissions/models.py",
+    "submissions/tests/test_views.py",
+    "submissions/templates/submissions/list.html",
+    "submissions/templates/submissions/_status.html",
+    "core/lists.py",
+    "core/grids.py",
+    "core/preferences.py"
+  ]
+}

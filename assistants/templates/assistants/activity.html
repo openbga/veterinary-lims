@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Assistant activity (assistants.activity_views.activity), administrators only: every approval,
+refusal, renewal, ended connection and call, newest first, filtered by person, assistant, event,
+outcome and date, and exported as CSV with the same filters. A record names what was asked for,
+never the content of a request or of an answer.
+{% endcomment %}
+{% block page_intro %}<p class="vr-page-intro">What each person's assistants asked for and what happened to their connections. Requests and answers themselves are never kept.</p>{% endblock %}
+{% block page_actions %}{% if not filter_form.errors %}<a class="btn btn-outline-secondary" href="?{{ export_query }}">{% icon name="download" %} Export CSV</a>{% endif %}{% endblock %}
+{% block content %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% grid_toolbar label="Filter assistant activity" no_search=True grid="assistants.activity" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="events" filtered=active_filters invalid=filter_form.errors clear_url=request.path empty_title="No assistant activity yet" empty_body="Approvals, refusals, renewals, ended connections and requests appear here." %}
+  <div class="vr-table-wrap">
+    <table class="table vr-table" data-vr-grid="assistants.activity" data-vr-grid-version="1">
+      <thead><tr>
+        {% sort_header label="Time" asc="time" desc="-time" first="desc" col="time" locked=True %}
+        <th scope="col" data-vr-col="account">Account</th>
+        <th scope="col" data-vr-col="assistant">Assistant</th>
+        <th scope="col" data-vr-col="event">Event</th>
+        <th scope="col" data-vr-col="outcome">Outcome</th>
+        <th scope="col" data-vr-col="request">Request ID</th>
+      </tr></thead>
+      <tbody>
+        {% for row in page_obj %}
+        <tr>
+          <th scope="row" class="vr-nowrap"><time datetime="{{ row.occurred_at|date:'c' }}">{{ row.occurred_at|date:"Y-m-d H:i:s" }}</time></th>
+          <td>{% if row.account %}<span class="vr-break-anywhere">{{ row.account.get_username }}</span>{% if row.account.client_id %} <span class="vr-muted small">Portal</span>{% endif %}{% else %}<span class="vr-muted">Not known</span>{% endif %}</td>
+          <td>{% if row.client_name %}<span class="vr-break-anywhere">{{ row.client_name }}</span>{% if row.connection_id %}<div class="vr-muted small">Connection {{ row.connection_id }}</div>{% endif %}{% else %}<span class="vr-muted">Not known</span>{% endif %}</td>
+          <td>{{ row.get_action_display }}{% if row.operation %}<div class="small"><code>{{ row.operation }}</code></div>{% endif %}{% if row.ended_by %}<div class="vr-muted small">By {{ row.ended_by }}</div>{% endif %}</td>
+          <td>{% if row.outcome == "allowed" %}{% status label=row.get_outcome_display tone="success" plain=True %}{% else %}{% status label=row.get_outcome_display tone="warning" plain=True %}{% endif %}</td>
+          <td>{% if row.request_ref %}<code class="vr-break-anywhere">{{ row.request_ref }}</code>{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+  {% fill footer %}<p class="vr-muted small mb-0">The export holds the same events, with the account kind, connection, what was asked for and who ended a connection in columns of their own, for up to {{ export_limit }} events matching the filters, newest first.</p>{% endfill %}
+{% endpanel %}
+{% endblock %}

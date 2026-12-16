@@ -12,7 +12,7 @@ from core.forms import GroupedForm, SearchFilter, StyledForm
 
 from .models import MANUAL, MAX_AMOUNT, Item
 from .permissions import BILLING_ROLES
-from .pricing import STALE, publication
+from .pricing import STALE, later_list, publication
 
 
 def amount_field(label, *, required=False):
@@ -73,6 +73,7 @@ class PublishForm(GroupedForm, ClaimedForm):
 
     def __init__(self, *args, actor, **kwargs):
         self.catalog, self.latest, shown = publication(actor)
+        self.later = later_list(laboratory_today())
         super().__init__(*args, shown=shown, **kwargs)
         self.groups = [
             ("Publication", [("effective_on", "col-md-6"), ("currency", "col-md-6")]),

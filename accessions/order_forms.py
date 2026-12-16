@@ -28,8 +28,10 @@ from django.core import signing
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
+from django.utils.html import format_html
 
 from catalog.models import Component, Panel, Test
+from catalog.official_forms import keep_spaces
 from catalog.selectors import orderable_tests, panels_for_species
 from core.forms import (
     REASON_HELP,
@@ -45,7 +47,14 @@ from .add_ons import AMENDMENT_OPEN, CONFIRM, ONLY_ADD_ON, REQUESTER_MAX, AddOn,
 from .days import laboratory_zone
 from .forms import ReceivedAtField
 from .models import PERSON_NOTE, Priority
-from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestChannel, RequestedBy
+from .official import current_forms
+from .order_models import (
+    NARRATIVE_MAX,
+    OrderedTest,
+    OrderStatus,
+    RequestChannel,
+    RequestedBy,
+)
 from .order_selectors import active_test_ids, offered_tests
 
 SHOWN_SALT = "accessions.order-form.shown"
@@ -80,6 +89,34 @@ class ClaimInput(forms.HiddenInput):
 
     def format_value(self, value):
         return self.form.claim_token
+
+
+def _official_labels(claim, specimen, tests):
+    """Bind the forms shown on both order pages. No extra read for ordinary work."""
+    official = [test for test in tests if test.official_form is not None]
+    if not official:
+        return {}
+    available = current_forms(
+        specimen.subject_id, [test.pk for test in official], identifiers_only=True
+    )
+    labels = {}
+    claim["forms"] = {}
+    for test in official:
+        entry = available.get(test.pk)
+        if entry and entry.test_revision_id == test.current_revision_id:
+            claim["forms"][str(test.pk)] = entry.pk
+            labels[test.pk] = f" · Official form {entry.label}"
+        else:
+            labels[test.pk] = " · Official form needed on the accession"
+    return labels
+
+
+def _choice_label(name, form, *, native=False):
+    if not form:
+        return name
+    if native:
+        return name + keep_spaces(form)
+    return format_html('{}<span class="vr-verbatim">{}</span>', name, form)
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -294,6 +331,7 @@ class OrderTestsForm(OrderForm):
             "s": specimen.revision,
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
+        labels = _official_labels(claim, specimen, [*inside, *outside])
         self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
         digest = claim_digest(claim)
         self.codes_ordered = sorted(
@@ -312,7 +350,17 @@ class OrderTestsForm(OrderForm):
                 drawn = sorted([*drawn, *extra], key=lambda test: (test.name, test.pk))
             else:
                 field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
-            field.widget.choices = [(test.pk, field.label_from_instance(test)) for test in drawn]
+            field.widget.choices = [
+                (
+                    test.pk,
+                    _choice_label(
+                        field.label_from_instance(test),
+                        labels.get(test.pk),
+                        native=name == "other_tests",
+                    ),
+                )
+                for test in drawn
+            ]
         if self.is_bound:
             # Drawn again, the page carries the claim of what it shows now.
             self.data = self.data.copy()
@@ -352,6 +400,7 @@ class OrderTestsForm(OrderForm):
             # typed against records that changed since, or a page that was not drawn here.
             raise forms.ValidationError(SHOWN_STALE)
         self.add_on_shown = claim.get("a")
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         for test in chosen:
             number = claim["t"].get(str(test.pk))
@@ -370,6 +419,7 @@ class OrderTestsForm(OrderForm):
             "expected_revision": self.specimen_revision,
             "tests": sorted(chosen),
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "add_on": self.request_details(),
@@ -485,6 +535,7 @@ class OrderPanelForm(OrderForm):
                 for test in tests.values()
             },
         }
+        labels = _official_labels(claim, specimen, tests.values())
         self.claim_token = signing.dumps(claim, salt=PANEL_SALT)
         digest = claim_digest(claim)
         field = self.fields["panel"]
@@ -504,7 +555,12 @@ class OrderPanelForm(OrderForm):
                     note = OUTSIDE_NOTE
                 else:
                     note = ""
-                lines.append({"text": f"{test.name} ({test.code})", "note": note})
+                lines.append(
+                    {
+                        "text": _choice_label(f"{test.name} ({test.code})", labels.get(test.pk)),
+                        "note": note,
+                    }
+                )
             choices.append((panel.pk, Described(field.label_from_instance(panel), lines)))
         if self.is_bound:
             listed = {panel.pk for panel in drawn}
@@ -555,6 +611,7 @@ class OrderPanelForm(OrderForm):
                 raise forms.ValidationError(SHOWN_STALE)
             self.revisions_shown[pk] = shown
         self.add_on_shown = claim.get("a")
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         self.panel_revision_shown = number
         return data
@@ -567,6 +624,7 @@ class OrderPanelForm(OrderForm):
             "panel": data["panel"].pk,
             "panel_revision_shown": self.panel_revision_shown,
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "add_on": self.request_details(),
