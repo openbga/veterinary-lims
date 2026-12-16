@@ -34,11 +34,14 @@ from catalog.interval_models import ReferenceInterval
 from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
+from indicators.models import Member, MonthlyRevision
+from jobs.actor import system_account_id
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
 from reports.tests.test_upgrade import rows
 from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
 from results.tests.conftest import complete, enter, grant_review, review
+from turnaround.models import Completion
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -48,6 +51,10 @@ BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 BASE_JOBS = ("jobs", "0001_initial")
+BASE_TURNAROUND = ("turnaround", "0001_initial")
+TURNAROUND_LEAF = ("turnaround", "0002_dated_demonstration")
+NO_INDICATORS = ("indicators", None)
+INDICATORS_LEAF = ("indicators", "0001_monthly_indicators")
 NOTICE_JOBS = ("jobs", "0002_report_notices")
 CATALOG = ("catalog", "0009_titre_settings")
 CALCULATIONS = ("catalog", "0010_calculation_settings")
@@ -140,8 +147,15 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    targets = (BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_JOBS, BASE_CATALOG)
-    for target in (NO_REPORTS, *targets):
+    targets = (
+        BASE_RESULTS,
+        BASE_ACCOUNTS,
+        BASE_ACCESSIONS,
+        BASE_JOBS,
+        BASE_CATALOG,
+        BASE_TURNAROUND,
+    )
+    for target in (NO_INDICATORS, NO_REPORTS, *targets):
         _migrate(target)
     assert set(targets) <= _applied()
     assert {
@@ -174,6 +188,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ADD_ONS,
         ADD_ONS_MERGE,
         NOTICE_JOBS,
+        TURNAROUND_LEAF,
+        INDICATORS_LEAF,
     }.isdisjoint(_applied())
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
@@ -198,6 +214,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             Subject,
             Specimen,
             OrderedTest,
+            Completion,
             Component,
             ReferenceInterval,
             TestRevision,
@@ -244,6 +261,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ],
         [NOTICE_JOBS],
         [RETENTION, RETENTION_LEAF],
+        [TURNAROUND_LEAF],
+        [INDICATORS_LEAF],
     ):
         app, leaf = steps[0][0], steps[-1]
         assert graph.leaf_nodes(app) == [leaf]
@@ -253,6 +272,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
     assert not ResultCall.objects.exists()
@@ -282,6 +303,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         )
     _seed()
     assert rows(*before) == saved and not ReportVersion.objects.exists()
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
 
     accession = Accession.objects.get(client_reference="CAH-8821")
     reviewer = grant_review(User.objects.get(username="demo_pathologist"))

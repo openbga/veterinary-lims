@@ -524,7 +524,7 @@ def _place(
             outside_rule=is_outside,
             outside_reason=outside_reason if is_outside else "",
             ordered_by=current,
-            ordered_at=ordered_at,
+            ordered_at=ordered_at,  # Respect the demonstration's dated receipt clock.
         )
         save_unique(order)
         if request:

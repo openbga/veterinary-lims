@@ -14,6 +14,7 @@ from typing import NamedTuple
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import BooleanField, F, Func
+from django.utils import timezone
 
 from accessions.add_ons import check_receipt_correction
 from accessions.days import laboratory_today
@@ -682,6 +683,7 @@ def open_amendment(
         instruction = Amendment.objects.create(
             base=page.base,
             opened_by=current,
+            opened_at=timezone.now(),
             reason=reason,
             details=changes,
             target_count=len(selected),

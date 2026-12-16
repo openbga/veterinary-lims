@@ -769,6 +769,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
+        ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
         ("results", "0007_critical_results"),
         ("results", "0006_calculated_results"),

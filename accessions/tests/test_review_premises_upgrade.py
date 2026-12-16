@@ -57,6 +57,8 @@ REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
+# The monthly indicators' dated demonstration trigger depends on accessions 0030.
+TURNAROUND_DATED = ("turnaround", "0002_dated_demonstration")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -294,6 +296,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         RETENTION_LEAF,
         RETENTION,
         CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -380,6 +383,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION_LEAF,
         RETENTION,
         CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -405,6 +409,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION_LEAF,
         RETENTION,
         CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,

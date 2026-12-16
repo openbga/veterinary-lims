@@ -597,8 +597,8 @@ shows the number of distinct specimens and the oldest first due day. Select it t
 [Specimen retention](#specimen-retention) with **Due for disposal** applied.
 
 Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
-the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
-follow a count to the specimens behind it.
+the catalog's rule), then what is stuck at receipt. Under **How the laboratory is doing**, either
+current receipt share opens the corresponding monthly table.
 
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
@@ -606,6 +606,35 @@ notices open the Scheduled jobs page, and At risk says in words whether the sche
 Supervisors and administrators can open **Matches without a notification** under **At risk**.
 The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
 The oldest review is the earliest matching review still waiting for a notification record.
+
+## Monthly laboratory indicators
+
+As a supervisor or administrator, open **Laboratory indicators** from the supervisor dashboard.
+The newest column covers this month through today. Scroll to compare the twelve full months
+before it. Each line runs from oldest to newest. A dash and a gap mean there was no denominator.
+
+1. Choose **Orders finished on time** and expand a section. All its rows use the accession's
+   receipt month and orders with a numeric target. Open **Finished** to see each order with a
+   known first completion, its target, due day and first completion, even if an amendment has
+   since reopened it. **On time** lists those first completed by the due day.
+   **Open past due (counted late)** lists open orders whose due day had passed on the day of
+   counting. **Counted** adds these to **Finished**, and the share divides **On time** by it.
+   **Open, not yet due** lists open orders still within their target. They stay outside the
+   share until they finish or pass their due day. Once they finish, count a saved month again.
+2. Check workload by month of receipt for accessions, current decision for received specimens
+   and accepted review for orders. Cancelled orders and cancelled accessions are excluded.
+   Receipt shares still include decisions on cancelled accessions. Select a rejection reason
+   to see the specimens behind it.
+3. Under **Amended reports**, compare amended versions with all versions released that month.
+   Replaced versions still count. Choose a number for the versions.
+4. A month marked **Preview** uses current records while it awaits its first scheduled count.
+   Select a linked month to see the saved figures. If the lab corrected a holiday, for example,
+   choose **Count again**, explain why and save. **Count history** keeps both counts and the
+   records behind each one. The new count uses the records and settings at that time.
+
+In a fresh demonstration, try the two earlier months with releases from the dairy's SOUTH
+premises. Both contain a corrected report reference. The laboratory keeps its own indicator
+targets and decides what follow-up the figures call for.
 
 ## Turnaround targets and overdue work
 
@@ -623,8 +652,11 @@ independent of this calculation.
 For monthly counts, choose the month in which the laboratory received the accession. Completion
 on the due day counts as on time. The report identifies orders missing a target or a completion
 time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
-Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
-change an earlier month's figures.
+The Turnaround page calculates deadlines when opened, so changing a holiday, weekday or
+target can change an earlier month's figures there. Its report counts only orders Complete or
+Reviewed now as on time or late, so an order reopened by an amendment shows as open. Laboratory
+indicators keep saved counts as they were, count an order by its first completion and count an
+open order past its due day as late.
 
 ## Enter results
 
