@@ -59,6 +59,7 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | --- | --- |
 | Order tests on specimens | The catalog offers tests for the animal's species and the accepted specimen's type. Staff must explain exceptions. Each order records who requested it and whether it is routine or STAT. Only one order for the same test can be open per specimen. Staff can cancel it with a reason before result entry. |
 | Panels | Order a group of tests in one step. The LIMS places every order in the panel or none. Each order keeps the panel revision. Staff can cancel individual tests with a reason. |
+| Add-on tests after receipt | [Record an add-on](workflows.md#record-an-add-on-after-receipt) for an accepted specimen. Staff keep the requester's name, channel and time and confirm enough specimen remains. After a final report, the next version must be final and name the one it replaces. The reference to the previous report supports AAVLD Requirements 2018-07 §5.10.10. |
 | Turnaround targets and overdue work | Supervisors and administrators set working days, holidays and business-day targets by test. Staff can open orders due today or overdue in a section and compare turnaround by test and receipt month. |
 | Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
 | Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
@@ -171,17 +172,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   define them, so assistant access adds no figure of its own; search across all text; and every
   change, which stays in the application ([open decision](#open-decisions) 14). As later items add
   record types, each says which look-up and class it adds.
-
-### Add-on tests after receipt
-
-- **Delivers:** If a practice asks for another test on an accepted specimen, staff would record
-  who requested it, when and by which channel (phone, email or portal message). The record would
-  identify who checked that enough specimen remained. A request after final release would reopen
-  the accession. The new final report would name the version it replaces.
-- **Basis:** AAVLD Requirements, version 2018-07, §5.10.10 (a new report references the one it
-  replaces).
-- **Depends on:** Order tests on specimens; Amended reports.
-- **Leaves out:** requests for add-ons from the portal; charging for them.
 
 ### Cultures and isolates
 
@@ -667,7 +657,7 @@ the rules, accreditation and contracts that apply to it.
 | Source | Read | Note |
 | --- | --- | --- |
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08, read again 2026-12-12 for §7.11.6 (calculations and data transfers), p. 39 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
-| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10 and 2026-12-11 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
+| [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10, 2026-12-11 and 2026-12-12 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
 | [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09, read again 2026-12-11 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
 | [USDA VS Form 10-11 and instructions, May 2023](https://www.reginfo.gov/public/do/DownloadDocument?objectID=132832501) and [US 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-12 | Administrative fields in the blank form include animal identity, markings, home premises and veterinarian accreditation. The federal text was checked through 2026-12-10. Each laboratory specifies its own edition, fields and time limit. The software does not complete government forms. |
 | [US federal, 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. Paragraph (f) refers to timelines set at approval. Paragraphs (c), (e) and (h) cover the quality system, training and proficiency, approval renewal and certified staff. |

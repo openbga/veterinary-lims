@@ -774,7 +774,9 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0007_critical_results"),
         ("results", "0006_calculated_results"),
         ("results", "0005_titre_results"),
+        ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
         ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
+        ("reports", "0005_add_on_tests"),
         ("reports", "0004_amended_reports"),
         ("retention", "0002_cancelled_records"),
         ("retention", "0001_records"),
@@ -791,8 +793,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0001_results"),
         ("submissions", "0001_initial"),
         ("custody", "0001_legal_cases"),  # Ruled (34): before its parent accessions 0051.
+        ("accessions", "0059_merge_0053_add_on_tests_0058_merge"),
         ("accessions", "0058_merge_0052_amended_reports_0057_official_forms"),
         ("accessions", "0057_official_forms"),
+        ("accessions", "0053_add_on_tests"),
         ("accessions", "0052_amended_reports"),
         (
             "accessions",

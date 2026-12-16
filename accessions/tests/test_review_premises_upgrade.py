@@ -41,6 +41,8 @@ ACCESSIONS_DECIDED_INDEX = (
     "accessions",
     "0051_specimen_decided_at_index",
 )  # Ruled (26): the supervisor dashboard item
+ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
+REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -51,6 +53,9 @@ REPORTS_NOTICES = ("reports", "0003_report_notices")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 # Another joins the amended reports item's 0004 to them.
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
+# Empty-but-guarded and empty merges join the add-on tests item (accessions 0053, reports 0005).
+ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
 # The monthly indicators' dated demonstration trigger depends on accessions 0030.
 TURNAROUND_DATED = ("turnaround", "0002_dated_demonstration")
@@ -275,6 +280,10 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
         REPORTS_AMEND,
         REPORTS_MERGE,
@@ -359,6 +368,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
         REPORTS_AMEND,
         REPORTS_MERGE,
@@ -381,6 +394,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
         REPORTS_AMEND,
         REPORTS_MERGE,

@@ -35,9 +35,11 @@ BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
 AMEND = ("accessions", "0052_amended_reports")
+ORDERS = ("accessions", "0053_add_on_tests")
 JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
+ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
@@ -48,6 +50,9 @@ REPORT_FORMS = ("reports", "0012_official_forms")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 # Another joins the amended reports item's 0004 to them.
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
+# Merges join the add-on tests item (accessions 0053, reports 0005) to them.
+ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 # The titre, calculation and critical limit items, reversed with catalog 0008, and their merges.
 LATER_CATALOG = (
     ("catalog", "0009_titre_settings"),
@@ -73,6 +78,7 @@ UPGRADE_TABLES = {
     "accessions_officialorder": 0,
     "results_resultcall": 0,
     "results_callline": 0,
+    "accessions_addonrequest": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -124,7 +130,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, JOBS, NOTICES, REPORTS} & prior
+    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS} & prior
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -166,8 +172,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [ACCESSIONS_LEAF]
-    assert graph.leaf_nodes("reports") == [REPORTS_LEAF]
+    assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
+    assert graph.leaf_nodes("reports") == [ADD_ONS_MERGE]
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
@@ -190,6 +196,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             FORMS,
             AMEND,
             ACCESSIONS_LEAF,
+            ORDERS,
+            ORDERS_MERGE,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
             JOBS,
@@ -198,6 +206,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             REPORTS_MERGE,
             REPORTS,
             REPORTS_LEAF,
+            ADD_ONS,
+            ADD_ONS_MERGE,
             *LATER_RESULTS,
             RETENTION,
             RETENTION_LEAF,

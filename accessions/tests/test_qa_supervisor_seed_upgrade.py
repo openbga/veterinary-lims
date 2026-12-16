@@ -35,7 +35,8 @@ from indicators.tests.receipt_tables import receipt_tables
 
 BEFORE = ("accessions", "0032_order_panel_rules")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
-AFTER = "0058_merge_0052_amended_reports_0057_official_forms"
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+AFTER = "0059_merge_0053_add_on_tests_0058_merge"
 # Tables of later items that the upgrade creates empty, besides those of reviews and reports.
 LATER_EMPTY = {
     **EMPTY_SUBMISSION_TABLES,
