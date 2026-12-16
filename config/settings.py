@@ -53,6 +53,9 @@ INSTALLED_APPS = [
     "jobs",
     "labels",
     "reports",
+    "submissions",
+    "conditions",
+    "retention",
     "custody",
 ]
 MIDDLEWARE = [

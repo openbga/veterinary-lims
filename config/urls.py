@@ -160,5 +160,9 @@ urlpatterns = [
     path("attachments/", include("attachments.urls")),
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),
+    path("submissions/", include("submissions.urls")),
+    path("portal/requests/", include("submissions.portal_urls")),
+    path("conditions/", include("conditions.urls")),
+    path("retention/", include("retention.urls")),
     path("custody/", include("custody.urls")),
 ]

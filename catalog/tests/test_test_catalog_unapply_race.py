@@ -21,6 +21,10 @@ from core.models import AuditEvent
 from .test_unapply_race import in_thread, migrate, waiting_on_a_lock
 
 WAIT = 15
+# Reversing down to 0004's guard first reverses every later migration that stands on the
+# catalog, each after Django renders the project state. With every app's migrations that
+# takes longer than WAIT on a loaded runner, so the migrator gets this long to reach it.
+REACH = 120
 RULES = "0004_test_catalog_rules"
 TABLES = "0003_test_catalog"
 TEST_CATALOG_TABLES = (
@@ -42,9 +46,16 @@ def applied():
         return [row[0] for row in cursor.fetchall()]
 
 
-# Reference intervals' trigger on catalog_component (0006), which the reverse to 0003 drops
-# first, as it may on an empty database: not one of 0004's rules.
-LATER_TRIGGERS = ("catalog_component_interval_unit",)
+# Later migrations' triggers on these tables, which a reverse drops first, as it may on an
+# empty database: not one of 0004's rules. Reference intervals' trigger on catalog_component
+# (0006), the titre settings' triggers (0009: catalog_titre_settings, catalog_revision_titre)
+# and the official form policy on catalog_testrevision (0014: catalog_official_policy).
+LATER_TRIGGERS = (
+    "catalog_component_interval_unit",
+    "catalog_titre_settings",
+    "catalog_revision_titre",
+    "catalog_official_policy",
+)
 
 
 def rules():
@@ -70,7 +81,7 @@ def race(write, target, *, commit):
             with transaction.atomic():
                 write()
                 written.set()
-                assert release.wait(WAIT)
+                assert release.wait(REACH + WAIT)
                 if not commit:
                     raise RolledBack
         except RolledBack:
@@ -94,7 +105,9 @@ def race(write, target, *, commit):
         while "migrate" not in pids and time.monotonic() < deadline:
             time.sleep(0.01)
         try:
-            assert waiting_on_a_lock(pids["migrate"]), "the guard did not wait for the writer"
+            assert waiting_on_a_lock(pids["migrate"], REACH), (
+                "the guard did not wait for the writer"
+            )
             assert not reverse.done()
         finally:
             release.set()

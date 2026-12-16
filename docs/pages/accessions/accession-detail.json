@@ -12,6 +12,7 @@
       "steps": [
         "Read the facts at the top for the submitter, owner, collection date and how it arrived.",
         "Read the [[Animals]] table for each animal's species, breed, sex and age at collection.",
+        "In [[Official forms]], check the serial for each animal and test. Receivers can select [[Form details]], [[Record official form]] or [[Correct form]].",
         "Select an animal's number in the [[Animals]] table, a specimen's identifier in the [[Specimens]] panel, or the organization's name in the facts, to open it."
       ]
     },
@@ -115,7 +116,7 @@
         },
         {
           "label": "Collection premises",
-          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports are meant to print them, but no report does yet."
+          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Each released report and its PDF keep the site's name and any PIN and LID as they appeared at release. A later change to the site leaves that version unchanged."
         },
         {
           "label": "Bill to",
@@ -123,7 +124,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "The submitter's own number for the submission, as written, or Not given."
+          "description": "The submitter's own number for the submission, as written, or Not given. Report emails include this reference. Keep personal and clinical details out of it."
         },
         {
           "label": "Collection date",
@@ -140,6 +141,15 @@
         {
           "label": "How it came",
           "description": "Courier, Mail, Drop-off or Other."
+        }
+      ]
+    },
+    {
+      "title": "Submission request",
+      "items": [
+        {
+          "label": "Request number",
+          "description": "For an accession opened from a portal request, Client services staff, Laboratory supervisors and Administrators can open the request number to compare the original declaration with what arrived and read the reason for any differences."
         }
       ]
     },
@@ -165,6 +175,27 @@
         {
           "label": "Identifiers",
           "description": "The animal's active identifiers now, each with its scheme and value, one per line, or a dash. Unlike the other columns these are read from the animal's current record."
+        }
+      ]
+    },
+    {
+      "title": "Official forms",
+      "items": [
+        {
+          "label": "Animal, Test and Form",
+          "description": "Each row links the animal and test revision and lists the form number, edition, serial and draw date. Recorded shows who saved it and when. Replaced entries and earlier test revisions remain visible."
+        },
+        {
+          "label": "Form details",
+          "description": "Client services, Supervisors and Administrators can expand the row to see the recorded animal identifier, description, markings, home premises and veterinarian accreditation number. These staff can also read the reason."
+        },
+        {
+          "label": "Record official form",
+          "description": "Available to receivers on an open accession when the catalog has an active official test with a result line. Record one form per animal and test before ordering, including tests in a panel."
+        },
+        {
+          "label": "Correct form",
+          "description": "For an existing form, correct the latest entry with a reason. Check the current catalog revision first. Existing orders keep their original serial on every report. Before result entry, cancel an order and place it again to use a correction."
         }
       ]
     },
@@ -292,7 +323,7 @@
         },
         {
           "label": "Release report",
-          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule)."
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site."
         }
       ]
     },
@@ -359,6 +390,14 @@
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
     "reports/templates/reports/_accession_panel.html",
+    "accessions/official_views.py",
+    "accessions/official.py",
+    "accessions/templates/accessions/_official_panel.html",
+    "reports/content.py",
+    "reports/pdf.py",
+    "submissions/panels.py",
+    "submissions/templates/submissions/_accession_panel.html",
+    "reports/notices.py",
     "custody/panels.py",
     "custody/templatetags/custody_panel.py",
     "custody/templates/custody/_accession_panel.html",

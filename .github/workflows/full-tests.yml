@@ -1,20 +1,42 @@
 name: full tests
 on:
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full commit SHA reviewed for this run
+        type: string
+        required: true
 permissions:
   contents: read
+
 concurrency:
   group: full-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Split each suite by file. Every job has its own PostgreSQL database.
 jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the selected revision
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main && test "$CANDIDATE" = "$GITHUB_SHA" || {
+            echo "::error::Select main at the reviewed release commit."
+            exit 1
+          }
+          echo "Full suites for \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+
   unit:
+    needs: candidate
     name: unit (${{ matrix.shard }} of 4)
     timeout-minutes: 90
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3, 4]
     services:
@@ -49,11 +71,13 @@ jobs:
           uv run pytest "${files[@]}"
 
   browser:
+    needs: candidate
     name: browser (${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3]
     services:

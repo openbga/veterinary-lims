@@ -11,7 +11,8 @@
       "title": "Check what was ordered and where it stands",
       "steps": [
         "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
-        "Read [[Result lines]] for the lines the revision ordered lists."
+        "Read [[Result lines]] for the lines the revision ordered lists.",
+        "For an official test, check [[Official form]] for the number, edition and serial used on this order."
       ]
     },
     {
@@ -129,6 +130,10 @@
         {
           "label": "Ordered",
           "description": "When the order was placed and by whom."
+        },
+        {
+          "label": "Official form",
+          "description": "Shown for an official test, with the form number, edition and serial used when this order was placed. A later change on the accession or in the catalog leaves this order and its reports unchanged. Before result entry, cancel the order with a reason and reorder to use corrected paperwork."
         }
       ]
     },
@@ -137,7 +142,7 @@
       "items": [
         {
           "label": "Result lines panel",
-          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list or Text; the unit is a dash when there is none. With none it says No result lines."
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text or Titre. The unit is a dash when there is none. With none it says No result lines."
         }
       ]
     },
@@ -146,7 +151,7 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
         },
         {
           "label": "Results and history",
@@ -173,6 +178,8 @@
   "sources": [
     "accessions/order_urls.py",
     "accessions/order_views.py",
+    "catalog/revisions.py",
+    "results/display.py",
     "accessions/order_models.py",
     "accessions/orders.py",
     "accessions/order_permissions.py",
@@ -182,6 +189,8 @@
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
     "results/templates/results/_order_panel.html",
-    "catalog/panel_models.py"
+    "catalog/panel_models.py",
+    "accessions/official.py",
+    "accessions/official_models.py"
   ]
 }

@@ -20,7 +20,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
-from . import choice_lists, lab_tests
+from . import choice_lists, lab_tests, titres
 from .contention import answer_contention
 from .forms import StatusFilter
 from .lab_test_forms import (
@@ -44,6 +44,7 @@ from .models import (
     Test,
     Unit,
 )
+from .official_forms import requirements
 from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
 from .selectors import for_species
 
@@ -82,6 +83,7 @@ TEST_LABELS = {
     "section": "Section",
     "turnaround": "Turnaround target",
     "submitter_note": "Note for submitters",
+    "official_form": "Official paperwork",
     "species": "Offered for species",
     "specimen_types": "Specimen types accepted",
     "is_active": "Active",
@@ -90,6 +92,7 @@ COMPONENT_LABELS = {
     "name": "Name",
     "unit": "Unit",
     "decimals": "Decimal places",
+    "titre": "Titre settings",
     "order": "Print order",
     "is_active": "Active",
 }
@@ -162,8 +165,12 @@ class _Names:
         }
 
     def shown(self, name, value):
+        if name == "official_form":
+            return requirements(value)
         if isinstance(value, bool):
             return "Yes" if value else "No"
+        if name == "titre":
+            return titres.describe(value)
         if name in self.records:
             records = self.records[name]
             if isinstance(value, list):
@@ -327,11 +334,14 @@ def test_detail(request, pk):
                 "-is_active", "order", "code", "pk"
             )
         )
+        for component in components:
+            component.titre_label = titres.describe(component.titre)
         revisions = list(test.revisions.select_related("created_by").order_by("-number"))
         context = {
             "page_title": test.name,
             "list_url": reverse("catalog:test-list", query=return_list_params(request, TestFilter)),
             "test": test,
+            "official": requirements(test.official_form),
             "species": list(test.species.order_by("common_name")),
             "specimen_types": list(test.specimen_types.order_by("name")),
             "components": components,
@@ -359,7 +369,11 @@ def test_revision(request, pk, number):
         frozen = revision.content["test"]
         kinds = dict(ResultKind.choices)
         lines = [
-            {**line, "kind_label": kinds.get(line["kind"], line["kind"])}
+            {
+                **line,
+                "kind_label": kinds.get(line["kind"], line["kind"]),
+                "titre_label": titres.describe(line.get("titre")),
+            }
             for line in revision.content["components"]
         ]
         context = {
@@ -367,6 +381,7 @@ def test_revision(request, pk, number):
             "test": test,
             "revision": revision,
             "frozen": frozen,
+            "official": requirements(revision.official_form),
             "lines": lines,
             "in_force": test.current_revision_id == revision.pk,
             "revision_label": f"Revision {revision.number}",

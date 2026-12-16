@@ -14,11 +14,15 @@ PANELS = {
     "accessions.accession": (
         ("results.panels.accession_panel", "results/_accession_panel.html"),
         ("reports.panels.accession_panel", "reports/_accession_panel.html"),
+        ("submissions.panels.accession_panel", "submissions/_accession_panel.html"),
         ("custody.panels.accession_panel", "custody/_accession_panel.html"),
     ),
     "accessions.order": (("results.panels.order_panel", "results/_order_panel.html"),),
     # The client portal's home (record: the signed-in portal account).
-    "portal.home": (("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),),
+    "portal.home": (
+        ("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),
+        ("submissions.panels.home_panel", "submissions/_home_panel.html"),
+    ),
 }
 
 
