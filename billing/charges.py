@@ -5,9 +5,12 @@ locks. Billing's own actions take the same accession lock and recheck a claim
 before any write. Only financial history records carry amounts or manual text.
 """
 
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
@@ -34,6 +37,10 @@ from .pricing import _checked_text, _effective, _money, hold_lists
 STALE = "The accession, charges or prices changed. Reopen the form to check the current details."
 CANCELLED = "This accession was cancelled. Its charges are closed."
 NO_CURRENCY = "Publish a price list to set the laboratory currency first."
+CREDIT_LIMIT = (
+    "Enter a credit up to the accession’s priced total of {total} {currency}. "
+    "Assign missing prices first if they should be credited."
+)
 
 
 def _active(accession):
@@ -46,6 +53,7 @@ def _audit(action, row, **details):
         action=f"billing.{action}",
         obj=row,
         after={"charge": row.pk if isinstance(row, Charge) else row.charge_id, **details},
+        reason=getattr(row, "reason", ""),
     )
 
 
@@ -304,6 +312,14 @@ def add_charge(
         if kind == Item.CREDIT:
             if not amount:
                 raise ValidationError({"amount": "Enter a positive credit."})
+            # The accession is locked, so its active lines cannot change before this one is saved.
+            total = _active(accession).aggregate(
+                total=Coalesce(Sum(Coalesce("assigned__amount", "amount")), Decimal("0.00"))
+            )["total"]
+            if amount > total:
+                raise ValidationError(
+                    {"amount": CREDIT_LIMIT.format(total=total, currency=currency)}
+                )
             amount = amount.copy_negate()
     else:
         raise ValidationError("Choose one named fee, manual charge or credit.")

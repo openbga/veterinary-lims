@@ -259,3 +259,22 @@ def test_panel_amount_claim_does_not_survive_one_cancelled_member(
         _resolve(clerk, accession, line, amount=D("3.14"), shown=old)
     assigned = _resolve(clerk, accession, line, amount=D("3.32"))
     assert assigned.amount == D("3.32")
+
+
+def test_a_credit_is_capped_at_the_priced_total(clerk, titre, chem, tech, specimen, accession):
+    price(clerk, tests={titre.pk: D("4.00")})
+    place(tech, specimen, titre, chem)  # the chemistry order waits for a price
+    with pytest.raises(ValidationError, match="priced total of 4.00 USD"):
+        _adjust(clerk, accession, kind=Item.CREDIT, amount=D("4.01"), description="Allowance")
+    _adjust(clerk, accession, kind=Item.CREDIT, amount=D("1.50"), description="Allowance")
+    with pytest.raises(ValidationError, match="priced total of 2.50 USD"):
+        _adjust(clerk, accession, kind=Item.CREDIT, amount=D("2.51"), description="Allowance")
+    decision = _resolve(clerk, accession, Charge.objects.get(amount__isnull=True), amount=D("1"))
+    last = _adjust(clerk, accession, kind=Item.CREDIT, amount=D("3.50"), description="Allowance")
+    assert priced_total(charges(clerk)) == D("0.00")
+    # Each manual decision's audit event carries the reason recorded with it.
+    events = AuditEvent.objects.filter(object_id__in=[str(last.pk), str(decision.pk)])
+    assert dict(events.values_list("action", "reason")) == {
+        "billing.charged": "Approved additional service",
+        "billing.price_assigned": "Confirmed at intake",
+    }

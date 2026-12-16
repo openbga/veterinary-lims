@@ -25,7 +25,7 @@
     }
   ],
   "good_to_know": [
-    "Credits subtract automatically. Enter a positive number.",
+    "Credits subtract automatically. Enter a positive number up to the accession’s priced total. Assign missing prices first if they should be credited.",
     "A named fee uses the list in effect today. The option appears only when that list offers fees.",
     "A new entry on a completed accession is ready when recorded. Entries during pending work wait for completion."
   ],
@@ -51,7 +51,7 @@
         },
         {
           "label": "Amount",
-          "description": "Required for a manual charge or credit. Enter 0 to 9999999999.99 with up to two decimal places. A credit must be positive."
+          "description": "Required for a manual charge or credit. Enter 0 to 9999999999.99 with up to two decimal places. A credit must be positive and no more than the accession’s priced total."
         },
         {
           "label": "Reason",

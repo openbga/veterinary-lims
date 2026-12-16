@@ -1005,12 +1005,15 @@ still require the usual roles and capabilities.
    its effective date until another takes effect. The latest publication wins for the same
    date. New forms start with the last publication, which may have a future date. Check all
    amounts and give a reason for a revision. Earlier orders keep their original prices.
+   When a later-dated list is already published, the form and the confirmation say when it
+   takes effect. A list dated earlier applies to new orders only until then.
 4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
    on the line. Supply the amount and reason. An unpriced order can proceed through release.
    An older order placed before this feature was installed has no automatic line.
 5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
    **Add charge or credit**. Give a reason. A named fee takes its current price. For other
-   lines enter a description and amount. Enter credits as positive amounts to subtract.
+   lines enter a description and amount. Enter credits as positive amounts to subtract. A
+   credit cannot exceed the accession’s priced total.
    To change the organization, ask Client services to correct **Bill to** on the accession.
    The history keeps earlier assignments and the prices stay fixed.
 

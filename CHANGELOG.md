@@ -147,7 +147,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Price lists and accession charges (2026-12-12, Charges)
 
-  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice.
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice. A credit cannot exceed the accession’s priced total, and the price list form names any later-dated list.
 
   <details><summary>Technical notes</summary>
 

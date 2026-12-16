@@ -29,7 +29,8 @@
     "The first publication sets one permanent currency for this laboratory.",
     "A blank price sends that test or panel to Billing for a decision. Enter 0 to make no charge.",
     "The new list starts with the last publication, even if that date is in the future.",
-    "A new publication never changes earlier orders."
+    "A new publication never changes earlier orders.",
+    "If a later-dated list is already published, the form says when it takes effect. A list dated earlier applies to new orders only until then."
   ],
   "sections": [
     {

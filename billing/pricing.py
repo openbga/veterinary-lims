@@ -42,6 +42,12 @@ def _effective(day):
     return PriceList.objects.filter(effective_on__lte=day).first()
 
 
+def later_list(day):
+    """The first published list dated after the day, which replaces any list dated earlier for
+    new orders from its own effective date."""
+    return PriceList.objects.filter(effective_on__gt=day).order_by("effective_on", "number").first()
+
+
 def _checked_text(value, field, *, required=True, limit=2000):
     if not isinstance(value, str):
         raise ValidationError({field: "Enter text."})
@@ -166,5 +172,6 @@ def publish(
         action="billing.published",
         obj=price_list,
         after={"number": number, "effective_on": effective_on.isoformat(), "entries": len(entries)},
+        reason=price_list.reason,
     )
     return price_list
