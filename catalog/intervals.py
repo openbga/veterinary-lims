@@ -409,6 +409,18 @@ def limits_label(interval):
     return f"From {low}{unit}"
 
 
+def critical_label(low, high, unit_symbol):
+    """The two strict comparisons, using only the supplied limits and unit."""
+    parts = []
+    if low is not None:
+        parts.append(f"below {low:f}")
+    if high is not None:
+        parts.append(f"above {high:f}")
+    if not parts:
+        return ""
+    return f"Critical {' or '.join(parts)} {unit_symbol}".rstrip()
+
+
 def subject_label(interval):
     """Who the interval is for: "Dog · Female, intact or spayed · 6 months to under 1 year ·
     Beagle"; the parts it does not set are left out."""
@@ -499,10 +511,10 @@ def _age_days(amount, unit, field):
     return amount * DAYS_PER_UNIT[unit], unit
 
 
-def _check_subject(interval, species):
+def _check_subject(interval, species, *, historical):
     if interval.sex and interval.sex not in IntervalSex.values:
         raise ValidationError({"sex": "Choose a sex from the list."})
-    if interval.sex in NEUTERED_SEXES and not species.neutered_sex_values:
+    if not historical and interval.sex in NEUTERED_SEXES and not species.neutered_sex_values:
         offered = ", ".join(
             label.lower() for value, label in sex_choices(species) if value != Sex.UNKNOWN
         )
@@ -524,6 +536,14 @@ def _check_limits(interval):
         raise ValidationError({"low": NEEDS_LIMIT})
     if interval.low is not None and interval.high is not None and interval.low > interval.high:
         raise ValidationError({"high": LOW_ABOVE_HIGH})
+    if (
+        interval.critical_low is not None
+        and interval.critical_high is not None
+        and interval.critical_low > interval.critical_high
+    ):
+        raise ValidationError(
+            {"critical_high": "The critical low limit cannot exceed the critical high limit."}
+        )
 
 
 def _refuse_conflicts(interval):
@@ -593,14 +613,18 @@ def create_interval(
     breed=None,
     low=None,
     high=None,
+    critical_low=None,
+    critical_high=None,
     valid_to=None,
     reason="",
     is_demo=False,
+    restore_ended=False,
 ):
     """Add a reference interval for a numeric component of an active test, in the component's
     unit. `age_from` and `age_under` are amounts of their units, as typed (6 and months).
     Refused when another interval would match some subject equally (see the module docstring).
-    `is_demo` marks the demonstration's invented values; only the demonstration seed sets it.
+    `is_demo` marks invented values. A file may restore an ended or withdrawn interval under
+    retired records. It must still match the unit, component kind, breed and overlap rules.
 
     `unit_shown` is required: the unit wording the limits were typed or written for. A
     UnitShown (a unit and the revision of its wording, or NO_UNIT) for numbers a person typed,
@@ -629,20 +653,26 @@ def create_interval(
     unit = _held_unit(held.unit_id)
     _check_claim(unit_shown, unit)
     species = Species.objects.get(pk=species_id)
-    if not species.is_active:
+    historical = (
+        restore_ended
+        and isinstance(unit_shown, UnitWritten)
+        and valid_to is not None
+        and (valid_to <= today() or valid_to == valid_from)
+    )
+    if not historical and not species.is_active:
         raise ValidationError({"species": SPECIES_RETIRED.format(species=species)})
     if breed_id is not None:
         breed = Breed.objects.filter(pk=breed_id).first()
         if breed is None or breed.species_id != species.pk:
             raise ValidationError({"breed": BREED_OF_OTHER.format(species=species)})
-        if not breed.is_active:
+        if not historical and not breed.is_active:
             raise ValidationError({"breed": BREED_RETIRED.format(breed=breed.name)})
-    if not held.is_active:
+    if not historical and not held.is_active:
         raise ValidationError({"component": COMPONENT_RETIRED})
-    if not held.test.is_active:
+    if not historical and not held.test.is_active:
         raise ValidationError({"component": TEST_RETIRED})
     offered = list(held.test.species.values_list("pk", flat=True))
-    if offered and species.pk not in offered:
+    if not historical and offered and species.pk not in offered:
         raise ValidationError(
             {
                 "species": NOT_OFFERED.format(
@@ -652,7 +682,11 @@ def create_interval(
         )
     from_days, from_unit = _age_days(age_from, age_from_unit, "age_from")
     under_days, under_unit = _age_days(age_under, age_under_unit, "age_under")
-    if valid_to is not None and valid_from is not None and valid_to <= valid_from:
+    if (
+        valid_to is not None
+        and valid_from is not None
+        and (valid_to < valid_from or (valid_to == valid_from and not historical))
+    ):
         raise ValidationError({"valid_to": ENDS_BEFORE})
     interval = ReferenceInterval(
         component=held,
@@ -665,6 +699,8 @@ def create_interval(
         breed_id=breed_id,
         low=_limit(low, "low"),
         high=_limit(high, "high"),
+        critical_low=_limit(critical_low, "critical_low"),
+        critical_high=_limit(critical_high, "critical_high"),
         unit=unit,
         source=(source or "").strip(WHITESPACE),
         valid_from=valid_from,
@@ -672,7 +708,7 @@ def create_interval(
         is_demo=bool(is_demo),
         created_by=actor,
     )
-    _check_subject(interval, species)
+    _check_subject(interval, species, historical=historical)
     _check_limits(interval)
     interval.full_clean(exclude=["created_by"])
     _refuse_conflicts(interval)

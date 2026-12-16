@@ -23,6 +23,7 @@ from django.utils import timezone
 from packaging.requirements import Requirement
 
 from accounts.models import AccountSession, SignInEvent, SingleSignOnLink, User
+from core import seeding
 from core.audit import record_event
 from core.models import AuditEvent
 
@@ -443,6 +444,12 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setenv("DEMO_PASSWORD", "a-long-unique-passphrase-93")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
+    # The report examples include an amendment, whose rules refuse to be unapplied while it
+    # exists. Unapplying the sign-on migration takes the report migrations with it, so this
+    # test seeds the demonstration without them.
+    monkeypatch.setattr(
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
+    )
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
     options = {"announce_accounts": True, "stdout": StringIO(), "verbosity": 0}

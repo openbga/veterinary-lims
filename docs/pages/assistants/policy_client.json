@@ -1,0 +1,117 @@
+{
+  "id": "assistants-policy-client",
+  "routes": ["assistants:client-add", "assistants:client-edit"],
+  "title": "Add or edit an assistant",
+  "purpose": "Register an assistant by its exact client ID and return addresses, rename it, change its addresses or block it, with a reason.",
+  "summary": "Register one assistant the laboratory allows, with its exact client ID and return addresses, or change or block one already registered. Only the Administrator role can open this form.",
+  "tasks": [
+    {
+      "title": "Register an assistant",
+      "steps": [
+        "Enter the [[Assistant name]] people will see and the exact [[Client ID]] from the assistant's provider.",
+        "Enter each exact [[Return addresses]] entry on its own line.",
+        "Leave [[Active]] checked, write the [[Reason]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Block an assistant",
+      "steps": [
+        "Clear [[Active]], write the [[Reason]] and select [[Save changes]]. Its open connections end."
+      ]
+    },
+    {
+      "title": "Change an assistant's return addresses",
+      "steps": [
+        "Add or remove lines in [[Return addresses]], write the [[Reason]] and select [[Save changes]].",
+        "Connections approved with a removed address end."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Renaming an assistant, removing a return address or clearing Active ends the connections affected. Making it active again does not bring them back.",
+    "The client ID cannot be changed after registration. To use another one, register a new assistant.",
+    "A registration replaces any metadata document for the same client ID. Registering it ends connections that were approved through that metadata.",
+    "Never enter a secret. The client ID is a public identifier."
+  ],
+  "sections": [
+    {
+      "title": "Registration",
+      "paragraphs": [
+        "The form is titled Add assistant when registering and Edit assistant when changing a registration. Both return to Assistant access."
+      ],
+      "items": [
+        {
+          "label": "Assistant name",
+          "description": "Required, up to 120 printable characters, otherwise Enter an assistant name of up to 120 printable characters. Shown to the person on the approval page and in connection lists. Renaming ends the assistant's open connections."
+        },
+        {
+          "label": "Client ID",
+          "description": "Required when adding: up to 512 visible ASCII characters without spaces, otherwise Enter up to 512 visible ASCII characters without spaces. Must not already be registered (An assistant already has this client ID). Read-only when editing; a different ID is refused with Register a new assistant to use another client ID."
+        },
+        {
+          "label": "Return addresses",
+          "description": "Required, one per line, up to 2048 characters each; at least one, otherwise Enter at least one return address. Each must be an exact HTTPS address with a host name, or, for a program on the person's computer, http://127.0.0.1 or http://[::1] with a fixed port. An address carrying OAuth response parameters such as code or state is refused. Duplicates are dropped. A request must use one of these addresses exactly. Removing an address ends the connections approved with it."
+        },
+        {
+          "label": "Active",
+          "description": "Checked to start. Cleared, the client ID cannot connect, even through a metadata host, and its open connections end."
+        }
+      ]
+    },
+    {
+      "title": "Effects of a save",
+      "items": [
+        {
+          "label": "Connections that end",
+          "description": "Open connections to this client ID end when the registration is inactive, was renamed, no longer lists the return address they were approved with, or were approved through a metadata document before this registration existed. Each ends with your reason and is recorded in Assistant activity."
+        },
+        {
+          "label": "Approvals in progress",
+          "description": "Any save of a registration makes every approval page already open out of date. A person who then selects Approve connection is refused and starts again from their assistant."
+        },
+        {
+          "label": "History",
+          "description": "Recorded on Assistant access as Assistant registered or Assistant registration changed, with the values before and after and the reason. Last set by on Assistant access is not changed."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Reason",
+          "description": "Required, up to 2000 characters; a blank reason is refused with Give a reason for this change. Kept with the change in History. Leave out credentials."
+        },
+        {
+          "label": "Confirm it is you",
+          "description": "Shown only when your last confirmation in this browser is not recent enough: Your password (if the account has a usable one) and Authenticator or recovery code (if it has an authenticator app). Nothing is saved until they are accepted. An account with no way to confirm sees a notice instead of Save changes."
+        },
+        {
+          "label": "Save changes",
+          "description": "Checks your Administrator role again, saves and returns to Assistant access with Assistant access saved, or No changes to save when nothing changed."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to Assistant access without saving."
+        },
+        {
+          "label": "Changed meanwhile",
+          "description": "If this registration changed after you opened the form, saving is refused with These settings changed while the form was open, and your input is kept. Reopen the form to compare before saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/policy_views.py",
+    "assistants/policy_forms.py",
+    "assistants/policy.py",
+    "assistants/clients.py",
+    "assistants/consent.py",
+    "assistants/models.py",
+    "assistants/base.py",
+    "accounts/confirmation.py",
+    "assistants/templates/assistants/policy_form.html",
+    "assistants/tests/test_policy.py"
+  ]
+}

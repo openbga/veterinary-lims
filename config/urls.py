@@ -154,6 +154,7 @@ urlpatterns = [
     path("code-maps/", include("terminology.urls")),
     path("external-identifiers/", include("external_ids.urls")),
     path("turnaround/", include("turnaround.urls")),
+    path("indicators/", include("indicators.urls")),
     path("results/", include("results.urls")),
     path("portal/", include("clients.portal_urls")),
     path("portal/", include("reports.portal_urls")),
@@ -161,6 +162,14 @@ urlpatterns = [
     path("attachments/", include("attachments.urls")),
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),
+    path("submissions/", include("submissions.urls")),
+    path("portal/requests/", include("submissions.portal_urls")),
+    path("conditions/", include("conditions.urls")),
+    path("retention/", include("retention.urls")),
+    path("custody/", include("custody.urls")),
+    # Assistant access: the protocol's and OAuth's own addresses at the root, as they must be,
+    # and its pages under lab/ and account/ (assistants.middleware hides them while off).
+    path("", include("assistants.urls")),
     path("referrals/", include("referrals.urls")),
     path("billing/", include("billing.urls")),
 ]

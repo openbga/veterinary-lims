@@ -37,7 +37,7 @@
         },
         {
           "label": "Ready from / Ready through",
-          "description": "Both are required. The default runs from the first day of this month through today. Change selection on the preview returns the dates and payer you chose. The end may equal or follow the start."
+          "description": "Both are required. The default runs from the first day of this month through today. Change selection on the preview returns the dates and payer you chose. The end may equal or follow the start, up to the laboratory’s today."
         },
         {
           "label": "Preview invoice",

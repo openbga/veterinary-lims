@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+{% panel title="Critical results without a call" table=True hidden_title=True %}
+  <p class="vr-muted small">Open an accession’s call log to check the results given. Each new critical revision needs its own record.</p>
+  {% grid_toolbar label="Filter critical results" grid="results.critical" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="results" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above." no_results_title="No critical results match this search" empty_title="No critical results waiting for a call" empty_body="A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="results.critical" data-vr-grid-version="1" aria-label="Critical results without a call">
+      <thead>
+        <tr>
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+          <th scope="col" data-vr-col="critical" data-vr-col-label="Critical">Critical</th>
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
+          <th scope="col" data-vr-col="line" data-vr-col-label="Test and line">Test and line</th>
+          <th scope="col" data-vr-col="result" data-vr-col-label="Result">Result</th>
+          {% sort_header label="Marked" asc="marked" desc="-marked" col="marked" %}
+          {% if can_enter %}<th scope="col" data-vr-col="actions" data-vr-col-label="Actions" data-vr-col-locked><span class="visually-hidden">Actions</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in page_obj %}{% with order=result.order line=result.ordered_component %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:call-log' order.accession_id %}">{{ order.accession.number }}<span class="visually-hidden"> call log for {{ line.code }} on {{ order.specimen.display_code }}</span></a></th>
+          <td><div>{% status label=result.get_critical_flag_display tone="danger" plain=True %}{% if result.interval_is_demo %}<div class="vr-muted small">Demonstration limits</div>{% endif %}</div></td>
+          <td><div><span class="vr-id">{{ order.specimen.code }}</span>{% if order.specimen.is_demonstration %} (demonstration){% endif %}<div class="vr-muted small">{% firstof order.specimen.subject.label order.specimen.subject.animal.label %} {{ order.specimen.subject.species.common_name }}</div></div></td>
+          <td><div><a href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ line.code }}</a><div class="vr-muted small">{{ line.name }}</div></div></td>
+          <td><div>{{ result.value_text }} {{ result.unit_symbol }}{% if result.is_demo %} (demonstration value){% endif %}<div class="vr-muted small">Revision {{ result.revision }}</div></div></td>
+          <td><time datetime="{{ result.changed_at|date:'c' }}">{{ result.changed_at|date:"Y-m-d H:i" }}</time></td>
+          {% if can_enter %}<td><a class="btn btn-sm btn-outline-secondary" href="{% url 'results:record-call' order.accession_id %}">Record call<span class="visually-hidden"> for {{ line.code }} on {{ order.specimen.display_code }}</span></a></td>{% endif %}
+        </tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

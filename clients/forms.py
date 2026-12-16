@@ -168,7 +168,8 @@ class ContactForm(StyledForm, forms.ModelForm):
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         help_text="Choosing Billing lets linked portal accounts with whole-organization access "
         "download all invoices and credit notes while the contact and organization are active. "
-        "Responsibilities do not record authority to receive results.",
+        "Responsibilities do not record authority to receive results. A Results and reports "
+        "contact with an email address is emailed a portal link when a report is released.",
     )
     sites = SiteChoices(
         label="Sites served",

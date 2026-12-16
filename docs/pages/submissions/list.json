@@ -1,0 +1,109 @@
+{
+  "id": "submissions-list",
+  "routes": [
+    "submissions:list"
+  ],
+  "title": "Submission requests",
+  "purpose": "Find a portal request and compare it with a shipment.",
+  "summary": "Find a portal request and compare it with a shipment. Client services, Laboratory supervisors and Administrators can use this list.",
+  "tasks": [
+    {
+      "title": "Find a waiting request",
+      "steps": [
+        "Choose Waiting for receipt in [[Status]].",
+        "If you know the number, enter it in [[Search]].",
+        "Select [[Apply]] and open the request number."
+      ]
+    },
+    {
+      "title": "Compare a shipment",
+      "steps": [
+        "Read the number on the requisition and find it in [[Search]].",
+        "Select [[Apply]] and open the number.",
+        "Select [[Receive request]] to record what arrived."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A request stays in the list after receipt.",
+    "A request number is different from an accession number.",
+    "A cancelled accession keeps its original receipt. The request cannot be received a second time."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter all or part of a request number, reference, organization, site or sender as originally submitted. Search ignores capitalization and accepts up to 200 characters."
+        },
+        {
+          "label": "Status",
+          "description": "Any status shows the full history. Choose Waiting for receipt or Received to narrow the list. Waiting for receipt means the laboratory has yet to open an accession from this request. Received means it has done so once. A later cancellation leaves the request received."
+        },
+        {
+          "label": "Apply",
+          "description": "Apply both filters together. Invalid filters show no rows. Clear filters to see all available requests. An empty list means no visible requests or no matches."
+        },
+        {
+          "label": "Request",
+          "description": "Open the public request number to see the original and print the requisition. Return by the list breadcrumb to keep your filters."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Submitted",
+          "description": "Time of submission in the laboratory’s time zone. Most recent first by default."
+        },
+        {
+          "label": "Organization",
+          "description": "The submitting organization as it was named when the request was sent."
+        },
+        {
+          "label": "Site",
+          "description": "The submitting site and its code, or its site number when it has no code. A dash means no site was supplied."
+        },
+        {
+          "label": "Reference",
+          "description": "The optional reference entered by the sender."
+        },
+        {
+          "label": "Submitted by",
+          "description": "The sender’s name at submission, or the account name if no full name was available."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Sort and pages",
+          "description": "Select a column heading to sort, except Status. Equal values use record order. Pages show 25, 50 or 100 rows. On a phone use Filter and sort for these options."
+        },
+        {
+          "label": "Columns",
+          "description": "Choose which columns to show and their order. The request number stays visible. The list remembers your layout, sort and page size."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services, Laboratory supervisors and Administrators can open this page. They can see requests for all submitting organizations."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "submissions/urls.py",
+    "submissions/views.py",
+    "submissions/selectors.py",
+    "submissions/models.py",
+    "submissions/tests/test_views.py",
+    "submissions/templates/submissions/list.html",
+    "submissions/templates/submissions/_status.html",
+    "core/lists.py",
+    "core/grids.py",
+    "core/preferences.py"
+  ]
+}

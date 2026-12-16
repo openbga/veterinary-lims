@@ -1,0 +1,27 @@
+{% load ui %}
+{% panel title="Section results" heading_id="sections-heading" count=page.sections|length table=True class="mb-3" %}
+  <p class="vr-muted small">This case and orders in other sections on its derived specimens. Only approved results appear here.</p>
+  <div class="vr-table-wrap">
+    <table class="table vr-table" aria-labelledby="sections-heading">
+      <thead><tr><th scope="col">Order</th><th scope="col">Section</th><th scope="col">Results</th></tr></thead>
+      <tbody>
+        {% for row in page.display_sections %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'results:order' row.order %}">{{ row.specimen }} · {{ row.code }}</a><div class="vr-muted">{{ row.test }}</div></th>
+          <td>{{ row.section }}</td>
+          <td class="vr-wrap"><div>
+            {% if row.review %}
+              {% for line in row.lines %}
+                <div><strong>{{ line.name }}</strong> {{ line.value|linebreaksbr }} {{ line.unit }}{% if line.demo %} (demonstration value){% endif %}</div>
+                {% if line.interval or line.flag or line.note %}<div>{{ line.interval }} {{ line.flag }} {{ line.note }}</div>{% endif %}
+              {% endfor %}
+              {% if row.comment %}<div>{{ row.comment|linebreaksbr }}</div>{% endif %}
+              {% for picture in row.pictures %}{% include "results/_order_picture.html" with picture=picture only %}{% endfor %}
+            {% else %}Awaiting review{% endif %}
+          </div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endpanel %}

@@ -1,0 +1,71 @@
+{
+  "id": "results-case-open",
+  "routes": [
+    "results:case-open"
+  ],
+  "title": "Record necropsy case",
+  "purpose": "Save the first supplied findings on a body order.",
+  "summary": "Check the animal and order before entering the supplied gross findings. A case stays with this order and keeps the time and author of its first entry.",
+  "tasks": [
+    {
+      "title": "Record the findings",
+      "steps": [
+        "Check the animal, specimen and test shown above the form.",
+        "Enter the supplied wording in [[Gross findings]].",
+        "Select [[Record necropsy case]] and check the saved wording."
+      ]
+    },
+    {
+      "title": "Leave an order unchanged",
+      "steps": [
+        "If this is the wrong order, choose [[Cancel]].",
+        "Check the specimen type and order before choosing another record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Use a received, accepted specimen with the laboratory’s type code BODY. The name can differ.",
+    "Use [[Record necropsy case]] first on an order with one text component. Saving ordinary results first leaves that order without a case and prevents adding one later.",
+    "The findings can appear in a preliminary report after independent sign-out."
+  ],
+  "sections": [
+    {
+      "title": "On this page",
+      "items": [
+        {
+          "label": "Gross findings",
+          "description": "Required. Supply only the wording intended for independent review and release. The result cannot be marked Not done."
+        },
+        {
+          "label": "Record necropsy case",
+          "description": "Records the first text result and opens the case. Use Results and history for corrections with a reason before approval. Released results need an amendment."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave the form without saving."
+        }
+      ]
+    },
+    {
+      "title": "Access and changes",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/case_views.py",
+    "results/case_forms.py",
+    "results/case_models.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/permissions.py",
+    "results/signout.py",
+    "results/templates/results/case_form.html",
+    "results/templates/results/_case_sections.html",
+    "reports/case_records.py",
+    "reports/tests/test_necropsy_cases.py"
+  ]
+}

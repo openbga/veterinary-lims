@@ -30,6 +30,7 @@ STAFF = [
     "/animals/{animal}/identifiers/new/",
     "/animals/{animal}/identifiers/{identifier}/",
     "/accessions/",
+    "/submissions/",
     "/accessions/?status=received&specimens=none",
     "/accessions/specimens/",
     "/accessions/specimens/?decision=pending&cancelled=no",
@@ -37,7 +38,9 @@ STAFF = [
     "/accessions/new/?submitter={clinic}",
     "/accessions/{accession}/",
     "/accessions/{accession}/correct/",
+    "/accessions/{accession}/official-form/",
     "/accessions/{accession}/cancel/",
+    "/custody/{accession}/mark/",
     "/accessions/numbering/",
     "/accessions/{accession}/specimens/new/",
     "/accessions/specimens/{specimen}/",
@@ -105,6 +108,8 @@ STAFF = [
     "/labels/scan/",
     "/labels/size/",
     "/turnaround/",
+    "/retention/",
+    "/retention/classes/",
     "/turnaround/?section={worklist_section}&deadline=overdue",
     "/turnaround/?section={worklist_section}&deadline=today",
     "/turnaround/monthly/",
@@ -113,14 +118,36 @@ STAFF = [
     "/turnaround/settings/holidays/new/",
     "/turnaround/settings/holidays/{holiday}/",
     "/turnaround/settings/targets/{test}/",
+    "/retention/?state=review",
+    "/retention/{specimen}/",
+    "/retention/{derived}/",
+    "/retention/{specimen}/location/",
+    "/retention/classes/{test}/",
+    "/retention/classes/{test}/set/",
     "/results/worklists/",
     "/results/worklists/{worklist_section}/",
     "/results/orders/{order}/",
+    "/results/accessions/{accession}/calls/",
     "/results/orders/{order}/enter/",
     "/results/orders/{order}/comment/",
     "/results/orders/{order}/complete/",
+    "/results/pathology/",
     "/results/returned/",
+    "/results/critical/",
     "/reports/versions/{report_version}/",
+    "/conditions/",
+    "/conditions/?status=pending",
+    "/conditions/{waiting}/",
+    "/conditions/{recorded}/",
+    "/conditions/{waiting}/record/",
+    "/conditions/{recorded}/correct/",
+    "/conditions/{recorded}/withdraw/",
+    "/conditions/list/",
+    "/conditions/list/new/",
+    "/conditions/list/new/{condition_component}/",
+    "/conditions/list/{condition}/",
+    "/conditions/list/{condition}/revise/",
+    "/conditions/list/{condition}/retire/",
     "/species/",
     "/species/{species}/",
     "/species/new/",
@@ -155,6 +182,8 @@ STAFF = [
     "/choice-lists/new/",
     "/choice-lists/{choice_list}/edit/",
     "/choice-lists/{choice_list}/values/new/",
+    "/catalog-csv/",
+    "/catalog-csv/species/import/",
     "/code-maps/",
     "/code-maps/{code_map}/",
     "/code-maps/new/",
@@ -190,7 +219,13 @@ STAFF = [
 # The client portal's pages: the portal account's home, and the home of an account narrowed to
 # the sites of its organization.
 PORTAL = {
-    "demo_client": ["/portal/", "/portal/accessions/", "/portal/accessions/{portal_accession}/"],
+    "demo_client": [
+        "/portal/",
+        "/portal/requests/",
+        "/portal/requests/new/",
+        "/portal/accessions/",
+        "/portal/accessions/{portal_accession}/",
+    ],
     "demo_client_farm": ["/portal/", "/portal/accessions/"],
     "demo_client_invoices": ["/portal/", "/portal/invoices/"],
 }
@@ -285,6 +320,11 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     from reports.models import ReportVersion
 
     report_version = ReportVersion.objects.order_by("pk").first().pk
+    from conditions.models import Condition, Match
+
+    condition = Condition.objects.get(code="DEMO-A")
+    waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
+    recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
     unreleased = Accession.objects.get(client_reference="CAH-8821").pk
     portal_accession = Accession.objects.get(client_reference="CAH-8904").pk
     from external_ids.models import ExternalIdentifier, ExternalSystem
@@ -347,6 +387,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 ext_system=ext_system,
                 ext_retired=ext_retired,
                 report_version=report_version,
+                condition=condition.pk,
+                condition_component=condition.component_id,
+                waiting=waiting.pk,
+                recorded=recorded.pk,
             )
         )
         check(page, url, problems)
@@ -398,6 +442,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/submissions/",
     "/portal/invoices/",
     "/billing/invoices/",
     "/billing/charges/",
@@ -405,6 +450,9 @@ LISTS = [
     "/referrals/",
     "/referrals/laboratories/",
     "/clients/",
+    "/conditions/",
+    "/conditions/list/",
+    "/conditions/list/new/",
     "/lab/announcements/",
     "/species/",
     "/sections/",
@@ -422,8 +470,13 @@ LISTS = [
     "/accessions/worklists/{worklist_section}/",
     "/external-identifiers/systems/",
     "/turnaround/",
+    "/retention/",
+    "/retention/classes/",
     "/results/worklists/{worklist_section}/",
+    "/results/pathology/",
     "/results/returned/",
+    "/results/critical/",
+    "/results/snippets/",
 ]
 THUMBBAR = 64  # the phone bottom bar, --vr-thumbbar-height
 SHEET = "Filter and sort"
