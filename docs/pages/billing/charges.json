@@ -28,6 +28,12 @@
         "Choose Invoiced under [[Status]] and select [[Apply]].",
         "Open the invoice number to check the original payer or issue a credit note."
       ]
+    },
+    {
+      "title": "Find lines that need a billing contact",
+      "steps": [
+        "Open [[More filters]], set [[Billing contact]] to Ready without a billing contact, then select [[Apply]]."
+      ]
     }
   ],
   "good_to_know": [
@@ -54,6 +60,10 @@
         {
           "label": "Type",
           "description": "Test and Panel are priced on placement. Accession fee and STAT surcharge are optional automatic fees. Named fee, Manual charge and Credit are recorded individually with a reason."
+        },
+        {
+          "label": "Billing contact",
+          "description": "Ready without a billing contact keeps ready, unissued lines whose current bill-to organization is inactive or has no active contact with the Billing responsibility."
         },
         {
           "label": "Accession",

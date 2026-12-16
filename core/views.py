@@ -1,19 +1,21 @@
+from contextlib import nullcontext
 from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, connection
+from django.db import IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
 
 from accessions.days import laboratory_today
-from accounts.roles import has_role, require_staff, roles_and_capabilities
+from accounts.roles import ROLES, has_role, require_staff, roles_and_capabilities
 from clients.models import Client
 from turnaround.selectors import section_deadlines
 
 from . import changelog, dashboards, preferences
+from .concurrency import one_reading, reading_account
 from .models import AuditEvent, Lab
 from .templatetags.navigation import ITEMS, ROUTE_ITEMS, visible_staff_items
 
@@ -52,15 +54,39 @@ def _keep_choice(request, current):
             raise
 
 
+@transaction.non_atomic_requests
 @login_required
 def dashboard(request):
     if request.user.client_id:
         return redirect("portal:home")
-    require_staff(request.user)
+    selection = _dashboard_selection(request)
+    billing = selection[0].key == "billing"
+    with one_reading() if billing else nullcontext():
+        if billing:
+            # The financial totals and the permission to read them share one snapshot.
+            reading_account(request)
+            if request.user.client_id:
+                return redirect("portal:home")
+            selection = _dashboard_selection(request)
+        current, keep, choices, roles, capabilities = selection
+        response = _render_dashboard(request, current, choices, roles, capabilities)
+    if keep:
+        _keep_choice(request, current)
+    add_never_cache_headers(response)  # counted on each request
+    return response
+
+
+def _dashboard_selection(request):
     roles, capabilities = roles_and_capabilities(request.user)
+    if roles.isdisjoint(ROLES):
+        raise PermissionDenied("Your role does not permit this action.")
     current, keep, choices = _dashboard_choice(request, roles)
+    return current, keep, choices, roles, capabilities
+
+
+def _render_dashboard(request, current, choices, roles, capabilities):
     board = dashboards.counted(current, request.user, roles, capabilities, laboratory_today())
-    response = render(
+    return render(
         request,
         "core/dashboard.html",
         {
@@ -80,10 +106,6 @@ def dashboard(request):
             ),
         },
     )
-    if keep:
-        _keep_choice(request, current)
-    add_never_cache_headers(response)  # counted on each request
-    return response
 
 
 def health(request):

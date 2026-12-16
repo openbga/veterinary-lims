@@ -91,7 +91,11 @@ ANNOUNCED_ACCOUNTS = (
         "pathologist: results; reads client organizations, reference data and accessions; "
         "reviews results",
     ),
-    ("demo_billing", "billing: reads client organizations, reference data and accessions"),
+    (
+        "demo_billing",
+        "billing: reads client organizations, reference data and accessions. Publishes price "
+        "lists, manages accession charges and issues invoices and credit notes.",
+    ),
     ("demo_client", "client portal of a companion-animal hospital, whole organization"),
     ("demo_client_farm", "client portal of a dairy farm, one premises only"),
 )

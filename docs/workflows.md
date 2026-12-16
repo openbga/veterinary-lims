@@ -687,6 +687,15 @@ Supervisors and administrators can open **Matches without a notification** under
 The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
 The oldest review is the earliest matching review still waiting for a notification record.
 
+Billing staff start with **Ready to invoice**. Select the **Charge lines** count to see unissued
+lines that a final report made ready, or the **Bill-to organizations** count to see their current
+payers. Check **Final with no charges** for accessions first finalized on or after the first price
+list's effective date with no recorded charge except credits. Earlier work predates billing and
+is not counted. Under **At risk**, open ready charges for inactive payers or
+payers without an active contact who has the Billing responsibility. **Issued invoices and
+credit notes** shows counts and signed amounts by type for this month through today and the
+previous whole month. The months use the laboratory's local issue dates.
+
 ## Monthly laboratory indicators
 
 As a supervisor or administrator, open **Laboratory indicators** from the supervisor dashboard.

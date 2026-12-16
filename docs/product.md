@@ -71,8 +71,9 @@ across the laboratory and follow each count to its records. A scheduled count pr
 closed month. Counting it again requires a reason and keeps the earlier figures.
 The Administrator and Laboratory supervisor dashboards both show **Matches without a
 notification**, the overdue portion and the oldest matching review.
-The other roles' dashboards are **Planned** in
-their own roadmap items, and show announcements and recently added organizations until then.
+The Billing dashboard shows ready charges, final reports with no charges and ready charges
+whose payer has no active Billing contact or is inactive. It also shows the count and signed
+amount of invoices and credit notes for this month to date and the previous calendar month.
 
 | Role | Work |
 | --- | --- |
