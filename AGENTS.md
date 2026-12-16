@@ -4,6 +4,8 @@ Start with [Contributing](CONTRIBUTING.md), the [product scope](docs/product.md)
 the [architecture](docs/architecture.md) and the source and tests for the change.
 One deployment serves one laboratory and its client organizations.
 
+Branch from `develop` and target it for new changes. Promote reviewed `develop` to `main` for releases.
+
 1. Document the behaviour a laboratory can rely on. Use synthetic examples: invented laboratories,
    clients, people, animals and results. The deploying laboratory sets its own policies; never say
    or imply that the software makes a laboratory accredited, compliant or validated. Retain the
@@ -23,9 +25,8 @@ One deployment serves one laboratory and its client organizations.
    operator help, the changelog or release checks.
 9. Follow the verification commands in CONTRIBUTING.md. Use PostgreSQL for authorization,
    concurrency and history tests. Collect static assets before template and browser tests.
-   Run affected tests locally and record the tested commit and results. Start independent
-   review while CI runs. Let the integration owner coordinate full runs across repositories.
-   Reserve full GitHub suites for integrated batches, release candidates or a specific
-   high-risk change that needs broader verification.
+   Run the affected tests and journeys locally. Record the commit, commands and results
+   for review. For workflow-only edits, check the YAML and relevant workflow tests.
+   GitHub runs only security scans for development. Reserve full GitHub suites for releases.
 10. Update the affected operator help under docs/pages/ when a field, action, permission or
     workflow changes. Record observable changes in changelog.d/ and regenerate CHANGELOG.md.

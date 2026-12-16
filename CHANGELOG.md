@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-12)
+## December 2026 (2026-12-08 to 2026-12-15)
 
 ### High impact
 
@@ -760,6 +760,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Use the main branch for installations (2026-12-15)
+
+  The default branch on GitHub is now `develop` for work in progress. The Docker trial
+  and both Render Blueprints continue to use `main`.
+
+  <details><summary>Technical notes</summary>
+
+  For a new installation, clone with `--branch main`. Existing deployments that track
+  `main` need no change.
+
+  </details>
 
 - **Added:** Download report data and results (2026-12-12)
 

@@ -7,8 +7,8 @@ report vulnerabilities through the [security policy](SECURITY.md).
 ## Before you start
 
 Search existing issues and pull requests. Discuss new workflows, schema changes and dependencies
-in an issue before starting implementation. Branch from `main` and open your pull request
-against `main`. The [product scope](docs/product.md) and [architecture](docs/architecture.md)
+in an issue before starting implementation. Branch from `develop` and open your pull request
+against `develop`. The [product scope](docs/product.md) and [architecture](docs/architecture.md)
 describe the intended scope and the design constraints; the [roadmap](docs/roadmap.md) lists the
 planned work.
 
@@ -26,8 +26,8 @@ planned work.
   desktop in both light and dark themes. Update the operator help in `docs/pages/` for changes
   to a page, field, action, permission or workflow.
 - For a change visible to users, deployers or integrators, add a release note and regenerate
-  `CHANGELOG.md`. For internal-only changes, explain this in the pull request so a maintainer
-  can apply the `no-changelog` label if needed.
+  `CHANGELOG.md`. Explain internal-only changes in the PR. The `no-changelog` exemption
+  applies only to release PRs without observable changes.
 
 ### Release notes
 
@@ -89,35 +89,18 @@ On Linux, add `--with-deps` to the browser installation command.
 
 ### What runs on GitHub
 
-Run affected unit tests and browser journeys locally. Record the tested commit, commands and
-results on the PR. Request independent review while the checks run. The application job
-runs changed unit tests and matching files such as `clients/tests/test_views.py` for a
-change to `clients/views.py`. CI changes run the workflow tests. Changes such as permissions
-and migrations add authorization and history tests. Changes to the presentation site, its
-build scripts or the roadmap trigger a site build.
+Development uses local verification. Run the affected tests and browser journeys before
+opening a PR into `develop`. Include a regression test and cover affected callers and
+failure cases. Broaden the local checks for migrations, access control or shared code.
+For workflow-only changes, run `actionlint` and the relevant workflow tests locally.
+Record the tested commit, commands and results for the reviewer.
 
-For changes to access control, audit history, migrations or shared contracts, run the
-affected regression and browser journeys before merge. Ask the reviewer to check scope
-and failure cases. Use the full suites if the impact reaches several modules or is unclear.
+GitHub scans pushes for secrets and scans fork PRs whose pushes happened elsewhere.
+A ready PR touching dependency or scanner inputs also gets a dependency audit.
 
-The complete suites run on `main` every Tuesday at 04:10 UTC. Let the integration owner
-coordinate exceptional runs so only one broad batch starts across projects at a time. In
-**Actions → full tests → Run workflow**, choose `integration` on `main` for an integrated
-batch or `high-risk` for a reviewed branch that needs the full suites before merge.
-Enter the full commit SHA. The run stops before starting the suites if the branch has moved.
-Reuse matching results and resolve any integration failure before promotion.
-
-Pull requests into `main` run one application job. It checks formatting and lint with Ruff,
-runs Django system checks, checks for missing migrations, collects static files and verifies
-that Docker includes every installed application. When migration files change, it also applies
-the migrations to an empty database.
-
-The same job checks that the changelog is current and that application changes include a release
-note. Dependabot and the `no-changelog` label exempt a pull request only from adding a note.
-Adding or removing that label reruns the job.
-
-On pushes to `main`, GitHub builds the container and tests migrations, demo setup, the sign-in
-page, static files and health endpoints.
+A ready PR into `main` runs the application checks, including migration and changelog
+checks, packaging tests and the website build. A push to `main` tests the packaged
+container. Reserve full GitHub test suites for releases.
 
 ### Security checks
 
@@ -205,7 +188,8 @@ stored history or migrations. Include before and after screenshots for interface
 
 ## Before publishing a release
 
-Choose `release` in **Actions → full tests → Run workflow** on `main` and enter the full SHA of
+Promote the reviewed `develop` branch to `main` by pull request. In
+**Actions → full tests → Run workflow**, select `main` and enter the full SHA of
 the reviewed release candidate. Verify that the unit and browser suites, container smoke test
 and security checks passed for that commit. Record the run link with the SHA and tag only the
 tested revision. If the candidate changes, repeat verification before publication.
