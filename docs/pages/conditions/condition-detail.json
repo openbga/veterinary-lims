@@ -1,0 +1,115 @@
+{
+  "id": "conditions-condition-detail",
+  "routes": [
+    "conditions:condition-detail"
+  ],
+  "title": "Reportable condition",
+  "purpose": "Supervisors and administrators can see the policy that applied at review and how the laboratory changed it over time.",
+  "summary": "Supervisors and administrators can see the policy that applied at review and how the laboratory changed it over time.",
+  "tasks": [
+    {
+      "title": "Check which values match",
+      "steps": [
+        "Read [[Test]], [[Component]] and [[Matching values]].",
+        "Check [[Source]], [[Category]] and [[Authority to notify]] against the laboratory’s list."
+      ]
+    },
+    {
+      "title": "See a previous decision",
+      "steps": [
+        "In [[History]], follow the link to a revision.",
+        "Choose [[Current revision]] to return to the latest entry."
+      ]
+    },
+    {
+      "title": "Change future matches",
+      "steps": [
+        "Select [[Revise condition]] to publish new details or [[Retire condition]] to stop matching this code.",
+        "Explain the change and save it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The laboratory’s list version and the numbered revision of this condition are separate.",
+    "A revision affects only future acceptances. A match already recorded keeps its original policy and target.",
+    "An earlier revision is read-only. Only the latest revision can be changed."
+  ],
+  "sections": [
+    {
+      "title": "Laboratory policy",
+      "items": [
+        {
+          "label": "Active",
+          "description": "The latest active revision can match a new accepted review. Inactive means this code has been retired."
+        },
+        {
+          "label": "Earlier revision",
+          "description": "The policy as it stood for an earlier review. Select Current revision to open the latest decision."
+        },
+        {
+          "label": "Revision and List version",
+          "description": "The revision counts changes to this local code. List version identifies the edition named by the laboratory."
+        },
+        {
+          "label": "Authority to notify",
+          "description": "The intended authority according to this source. A match never sends a message."
+        },
+        {
+          "label": "Category and Source",
+          "description": "The laboratory’s grouping and its reference for this revision."
+        },
+        {
+          "label": "Test and Component",
+          "description": "The test revision and line when this policy was published."
+        },
+        {
+          "label": "Matching values",
+          "description": "Any one of these alternatives is enough. Numbers require the same unit and qualifier. Text is case sensitive. Choices match by identity even after a label change."
+        },
+        {
+          "label": "Target",
+          "description": "Times use the laboratory time zone. The elapsed target runs continuously from the first matching review of this result revision. It includes nights, weekends and holidays and does not determine any reporting obligation."
+        }
+      ]
+    },
+    {
+      "title": "Actions and history",
+      "items": [
+        {
+          "label": "Revise condition",
+          "description": "Available on the latest revision with an eligible test line. Also returns an inactive code to use after a new publication."
+        },
+        {
+          "label": "Unavailable test line",
+          "description": "A new revision requires a current active test, line and applicable unit or list with active choices. Retire the condition to stop future matches."
+        },
+        {
+          "label": "Retire condition",
+          "description": "Available on a current active condition. Earlier records and their pending status stay in place."
+        },
+        {
+          "label": "History",
+          "description": "Lists each publication and retirement, with who saved it and when, the list version and any reason. Select a revision to read its full details."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/templates/conditions/condition_detail.html",
+    "conditions/templates/conditions/_revision.html"
+  ]
+}

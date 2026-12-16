@@ -202,9 +202,8 @@ CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
         JOIN results_resultrevision v ON v.id = t.original_id
         JOIN results_result r ON r.id = v.result_id
         JOIN results_resultrevision n ON n.result_id = r.id AND n.number = r.revision
-        WHERE p.order_id = test_id AND NOT EXISTS (
-            SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id
-        ) AND referrals_source_changed(v.id, n.id)
+        WHERE p.order_id = test_id AND reports_amendment_open(t.amendment_id)
+          AND referrals_source_changed(v.id, n.id)
     )
 $$ LANGUAGE sql STABLE;
 

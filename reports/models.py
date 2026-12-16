@@ -153,6 +153,13 @@ class ReportedOrder(models.Model):
         editable=False,
     )
     state = models.CharField(max_length=20, choices=ReportedState.choices, editable=False)
+    case_approval = models.ForeignKey(
+        "results.CaseApproval",
+        on_delete=models.PROTECT,
+        related_name="+",
+        null=True,
+        editable=False,
+    )
     review = models.ForeignKey(
         "results.Review",
         on_delete=models.PROTECT,
@@ -190,14 +197,16 @@ class ReportedOrder(models.Model):
 
 
 class Amendment(models.Model):
-    """A supervisor's immutable instruction. Open until the next release names it.
+    """A supervisor's immutable instruction. Open until the next release names it or a
+    supervisor withdraws it (AmendmentWithdrawal).
 
-    One per base version. Only the latest version may be amended. Detail changes are
-    recorded at opening, with their original and corrected values, outside the audit log.
+    One open at a time, on the latest version. A withdrawn one leaves that version current,
+    so another can be opened on it. Detail changes are recorded at opening, with their
+    original and corrected values, outside the audit log.
     """
 
-    base = models.OneToOneField(
-        ReportVersion, on_delete=models.PROTECT, related_name="correction", editable=False
+    base = models.ForeignKey(
+        ReportVersion, on_delete=models.PROTECT, related_name="amendments", editable=False
     )
     opened_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", editable=False
@@ -206,6 +215,7 @@ class Amendment(models.Model):
     reason = models.TextField(editable=False)
     details = models.JSONField(default=dict, editable=False)
     target_count = models.PositiveIntegerField(editable=False)
+    case_summaries = models.JSONField(default=list, db_default=[], editable=False)
 
     class Meta:
         constraints = [
@@ -213,7 +223,8 @@ class Amendment(models.Model):
                 condition=Q(reason__regex=NOT_BLANK_PATTERN), name="amendment_reason"
             ),
             models.CheckConstraint(
-                condition=Q(target_count__gt=0) | ~Q(details={}), name="amendment_has_changes"
+                condition=Q(target_count__gt=0) | ~Q(details={}) | ~Q(case_summaries=[]),
+                name="amendment_has_changes",
             ),
         ]
 
@@ -235,6 +246,30 @@ class AmendmentTarget(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["amendment", "original"], name="amendment_line_once"),
+        ]
+
+
+class AmendmentWithdrawal(models.Model):
+    """A supervisor's decision to close an open amendment without a release, kept as written.
+
+    Allowed only while nothing was corrected under it. Its reopened orders return to the
+    acceptance the base version reports, which stays the current report.
+    """
+
+    amendment = models.OneToOneField(
+        Amendment, on_delete=models.PROTECT, related_name="withdrawal", editable=False
+    )
+    withdrawn_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", editable=False
+    )
+    withdrawn_at = models.DateTimeField(default=timezone.now, editable=False)
+    reason = models.TextField(editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(reason__regex=NOT_BLANK_PATTERN), name="amendment_withdrawal_reason"
+            ),
         ]
 
 

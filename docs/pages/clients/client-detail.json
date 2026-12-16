@@ -217,7 +217,7 @@
         },
         {
           "label": "Sees",
-          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site. Without current portal access, an account can see no submissions or shared reports. An active account can receive emails for reports it may read. Turning them off in portal Preferences leaves separate contact emails unchanged."
+          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site. Without current portal access, an account sees no accessions or shared reports and sends no new requests until access is set again. An active account can receive emails for reports it may read. Turning them off in portal Preferences leaves separate contact emails unchanged."
         },
         {
           "label": "Linked contact",
@@ -276,6 +276,7 @@
     "animals/selectors.py",
     "animals/permissions.py",
     "animals/record_urls.py",
+    "submissions/selectors.py",
     "reports/notices.py",
     "reports/portal.py",
     "reports/recipients.py"

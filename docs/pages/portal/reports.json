@@ -17,13 +17,13 @@
     {
       "title": "Find earlier versions",
       "steps": [
-        "Select the accession number. Its page lists the versions you may read, newest first."
+        "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version you may read, starting with the current one."
       ]
     },
     {
       "title": "Find submissions still at the laboratory",
       "steps": [
-        "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
+        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision, identification or case summary."
       ]
     },
     {
@@ -37,7 +37,7 @@
   "good_to_know": [
     "Only released reports are shown. An amended report corrects an earlier version. Open the current PDF for the reason, changes and results.",
     "For a report marked [[Shared with you]], you see only the released versions that the laboratory shared with your account.",
-    "Each report you open is recorded by the laboratory with who opened it and when.",
+    "Downloading the current version in any format clears it from [[New reports]] for your account. The laboratory records who downloaded each file and when.",
     "With no access set, or after its last day, no submission is shown: ask the laboratory.",
     "An email link opens the submission in the portal. It gives no additional access and carries no results or PDF."
   ],
@@ -47,7 +47,7 @@
       "items": [
         {
           "label": "Number",
-          "description": "Select the accession number to see all the versions available to you. Shared with you marks a report from another organization."
+          "description": "The laboratory's accession number. Opens the submission's page, where each version available to you has PDF, JSON and results CSV downloads. Shared with you marks a report from another organization."
         },
         {
           "label": "Received",
@@ -93,7 +93,7 @@
         },
         {
           "label": "Show",
-          "description": "All submissions; New reports (the current report, released in the last 30 days and not opened by this account); At the laboratory (Received, In progress or Preliminary); or those of them with status Preliminary. The home page's counts open these."
+          "description": "All submissions; New reports (the current report, released in the last 30 days with no PDF, JSON or CSV downloaded by this account); At the laboratory (Received, In progress or Preliminary); or those of them with status Preliminary. The home page's counts open these."
         }
       ]
     },
@@ -110,11 +110,13 @@
     "reports/portal.py",
     "reports/portal_views.py",
     "reports/templates/reports/portal/accession_list.html",
+    "reports/templates/reports/portal/accession.html",
     "clients/portal.py",
     "reports/notice_views.py",
     "reports/notices.py",
     "reports/portal_urls.py",
     "templates/layouts/portal.html",
+    "reports/content.py",
     "reports/recipients.py",
     "reports/tests/test_report_deliveries.py"
   ]

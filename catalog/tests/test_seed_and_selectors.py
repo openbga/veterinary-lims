@@ -63,7 +63,13 @@ def test_the_demonstration_seed_shows_each_kind_with_one_retired(monkeypatch):
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     call_command("seed_demo", verbosity=0)
     assert Section.objects.count() == len(DEMO_SECTIONS)
-    assert SpecimenType.objects.count() == len(DEMO_SPECIMEN_TYPES)
+    body = SpecimenType.objects.get(code="BODY")
+    assert body.is_active and body.divisible and body.name == "Body"
+    original = SpecimenType.objects.exclude(pk=body.pk)
+    assert original.count() == len(DEMO_SPECIMEN_TYPES)
+    assert set(original.values_list("code", flat=True)) == {
+        code for code, *_ in DEMO_SPECIMEN_TYPES
+    }
     assert Unit.objects.count() == len(DEMO_UNITS)
     retired = {(model, code) for model, code, _reason in RETIRED}
     for model in (Section, SpecimenType, Unit):

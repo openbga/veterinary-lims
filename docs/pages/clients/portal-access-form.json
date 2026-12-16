@@ -5,7 +5,7 @@
   ],
   "title": "Portal access",
   "purpose": "Set which contact a client portal account is linked to, what the account may see of its organization, and the last day of that access.",
-  "summary": "Set what a portal account sees of its organization: the whole organization or only listed sites, until an optional last day. It always sees what it sent itself.",
+  "summary": "Set which sites or organization a portal account can see and when that access ends. Without access in force the account sends no new requests but can still read its own.",
   "tasks": [
     {
       "title": "Set access for a new portal account",
@@ -30,10 +30,10 @@
     }
   ],
   "good_to_know": [
-    "Until access is saved, an account sees only what it sent itself. The page says Access not set, also after the account moved here from another organization.",
+    "Until access is saved, an account sends no requests and sees only what it sent itself. The page says Access not set, also after the account moved here from another organization.",
     "Only Laboratory supervisors, Client services staff and Administrators can open this form. An account is only found under its own organization.",
     "Changing access that is already set needs a reason. If it changed since you opened the form, saving is refused and your input stays.",
-    "After the last day ends, in the laboratory's time zone, the account sees only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it to give it again.",
+    "After the last day, in the laboratory's time zone, the account sends no new requests and reads only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it.",
     "A report addressed to one contact needs a matching [[Linked contact]] as well as current portal access. Changing the link can change which shared copies this account can read."
   ],
   "sections": [
@@ -49,7 +49,7 @@
         },
         {
           "label": "What this account sees",
-          "description": "Required. The whole organization covers its submissions and all its sites. Listed sites only limits submissions to active submitting sites on that list. For a report shared by another organization, the account needs access to the named recipient site instead. Without a site, only whole-organization accounts qualify. A report shared with a named contact also needs a matching link."
+          "description": "Required. Whole-organization access includes all requests for this organization, and the account may send a request with or without a site. Listed sites add requests from those active sites, and each new request must name one of them. A person can still read requests they sent for their current organization after access ends or is reset, but cannot send new ones. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization. For reports, listed sites must include the active submitting site. Without a site on the submission, only whole-organization access applies. A report shared by another organization needs access to its named recipient site, or whole-organization access when it names none, and a matching link when it names a contact."
         },
         {
           "label": "Listed sites",
@@ -77,11 +77,11 @@
       "items": [
         {
           "label": "Access not set",
-          "description": "Information notice: until the access is saved, the account sees only what it sends itself. Shown when no access exists, when it was granted for another organization (the account moved), or when it grants nothing."
+          "description": "Information notice: until the access is saved, the account sends no requests and sees only what it sent itself. Shown when no access exists, when it was granted for another organization (the account moved), or when it grants nothing."
         },
         {
           "label": "Access ended",
-          "description": "Warning notice: the last day has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+          "description": "Warning notice: the last day has passed, so the account sends no new requests and sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
         },
         {
           "label": "Save access",
@@ -112,8 +112,11 @@
     "clients/portal.py",
     "accounts/grant_ends.py",
     "clients/templates/clients/portal_access_form.html",
-    "reports/notices.py",
+    "submissions/selectors.py",
+    "submissions/views.py",
     "reports/portal.py",
+    "submissions/services.py",
+    "reports/notices.py",
     "reports/recipients.py",
     "reports/tests/test_delivery_notices.py"
   ]

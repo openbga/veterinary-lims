@@ -18,6 +18,7 @@ FIGURES = {
     "Accessions with no specimen": "/accessions/?status=received&specimens=none",
     "Mail and fax not recorded": "/reports/deliveries/?show=pending",
     "Active organizations without an active contact": "/clients/?active=yes&contacts=none",
+    "Requests waiting for receipt": "/submissions/?status=waiting",
     "Deviations without client consultation": (
         "/accessions/specimens/?decision=deviation&consulted=no&cancelled=no"
     ),
@@ -283,6 +284,7 @@ def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, d
         expect(row).to_be_visible()
         assert box(row)["height"] >= 44
     expect(panel_of(page, "At risk")).to_contain_text("Never run on this deployment")
+    expect(panel_of(page, "At risk")).to_contain_text("Matches without a notification")
     fits(page, view)
 
     failed = figure_count(page, "Email notices that failed")
@@ -303,8 +305,8 @@ def test_the_administrator_dashboard_opens_the_scheduled_jobs_page(page: Page, d
 
 def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page, demo, view: View):
     """The demo supervisor leads Clinical pathology and Serology: only their rows, with the part
-    ordered outside the rule; the outcomes compare this month and last, and each count opens the
-    Specimens list with it."""
+    ordered outside the rule. The two current shares open the historical indicators and
+    each count opens exactly its measured records."""
     sign_in(page, "demo_supervisor", demo.password)
     now = panel_of(page, "Needs you now")
     expect(now).not_to_contain_text("You lead no section")
@@ -327,22 +329,71 @@ def test_the_supervisor_dashboard_sections_risk_and_receipt_outcomes(page: Page,
         tops = {round(box(parts.nth(i))["y"]) for i in range(4)}
         assert len(tops) == 1, f"the parts sit on {len(tops)} lines"
     expect(panel_of(page, "At risk")).to_contain_text("Specimens not decided since before today")
+    expect(panel_of(page, "At risk")).to_contain_text("Matches without a notification")
     expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")
     expect(page.get_by_role("region", name="Turnaround by section")).to_have_count(0)
     doing = panel_of(page, "How the laboratory is doing")
-    expect(doing.get_by_role("table", name="Receipt outcomes, this month and last")).to_be_visible()
-    expect(doing.get_by_role("img", name=re.compile("Rejected share"))).to_have_count(1)
+    expect(doing.get_by_role("table")).to_have_count(0)
+    expect(doing.get_by_role("img")).to_have_count(0)
+    for label in ("Rejected", "Accepted with a deviation"):
+        expect(doing.get_by_role("link", name=re.compile(label + r"\s+\d+\.\d%"))).to_be_visible()
+    fits(page, view)
+    for row, col, title in (("Decisions", 0, "Receipt decisions"), ("Rejected", 1, "Rejected")):
+        page.goto("/")
+        panel_of(page, "How the laboratory is doing").get_by_role(
+            "link", name=re.compile("^Rejected")
+        ).click()
+        expect(page.get_by_role("img", name=re.compile("^Rejected share"))).to_have_count(1)
+        table = page.get_by_role("table", name="Rejected share", exact=True)
+        link = table.get_by_role("row", name=re.compile("^" + row)).get_by_role("link").nth(col)
+        expected = number(link.inner_text())
+        link.click()
+        expect(page.get_by_role("heading", level=1, name=title, exact=True)).to_be_visible()
+        assert list_count(page) == expected
+        fits(page, view)
+    assert page.console_errors == []
+
+
+def test_pathologist_opens_filtered_case_lists_and_takes_a_case(page: Page, demo, view: View):
+    from django.urls import reverse
+
+    from accessions.order_models import OrderedTest
+    from results.pathology_models import CaseAssignment
+
+    sign_in(page, "demo_pathologist", demo.password)
+    expect(page.get_by_text("Open orders by section", exact=True)).to_have_count(0)
+    expect(page.get_by_text("Necropsies without a preliminary report", exact=True)).to_have_count(0)
+    expect(figure_row(page, "Waiting for your review")).to_be_visible()
     fits(page, view)
 
-    for name in (
-        r"^Specimens decided this month: (\d+)$",
-        r"^Rejected in [A-Z][a-z]+ \d{4}: (\d+)$",
-    ):
-        page.goto("/")
-        link = page.get_by_role("link", name=re.compile(name)).first
-        expected = number(link.get_attribute("aria-label").rsplit(":", 1)[1])
-        link.click()
-        expect(page.get_by_role("heading", level=1, name="Specimens")).to_be_visible()
-        assert list_count(page) == expected, name
-        fits(page, view)
+    waiting = figure_count(page, "Your cases waiting on other sections")
+    assert waiting > 0
+    part = page.get_by_role(
+        "link", name=re.compile(r"^Your cases waiting on other sections, Only one open:")
+    )
+    count = number(part.get_attribute("aria-label"))
+    assert count == waiting
+    part.click()
+    assert list_count(page) == count
+    expect(page.get_by_role("heading", name="Pathology cases", level=1)).to_be_visible()
+    fits(page, view)
+    page.go_back()
+
+    unassigned = figure_count(page, "Cases nobody has taken")
+    assert unassigned > 0
+    figure_row(page, "Cases nobody has taken").click()
+    assert list_count(page) == unassigned
+    order = OrderedTest.objects.get(test__code="DEMO-NARR")
+    page.get_by_role("rowheader").get_by_role(
+        "link", name=re.compile("Demonstration pathology report")
+    ).click()
+    expect(page).to_have_url(reverse("results:order", args=[order.pk]))
+    page.get_by_role("link", name="Take case", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="Take case", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(page.get_by_role("region", name="Case assignment")).to_contain_text("Demo Pathologist")
+    assert CaseAssignment.objects.get(order=order).pathologist.username == "demo_pathologist"
+    fits(page, view)
     assert page.console_errors == []

@@ -1095,14 +1095,20 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
     # The app's own guard, as for 0030: a way down never leaves the app part-applied.
     order_from(cs, specimen, screen)
     before = applied()
-    # A refused reverse stops at the last migration, keeping the whole app intact.
-    assert before[-6:] == [
+    # Ruled (26): the release reports item's 0050 follows them. The tip (0058, merging 0052 and
+    # 0057) and 0059 (merging it with the add-on tests item's 0053) have the same whole-app
+    # guard; the tip refuses first. The tests below also target the
+    # earlier rules.
+    assert before[-9:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
         "0053_add_on_tests",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1146,13 +1152,16 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-6:] == [
+    assert applied()[-9:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
         "0053_add_on_tests",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.

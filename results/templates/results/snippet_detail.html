@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if snippet.retired %}{% status label="Retired" tone="neutral" plain=True %}{% else %}{% status label="Active" tone="success" plain=True %}{% endif %}</li>
+  <li>Version {{ snippet.number }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if not snippet.retired %}
+    <a class="btn btn-outline-danger" href="{% url 'results:snippet-retire' snippet.pk %}">Retire snippet</a>
+    <a class="btn btn-primary" href="{% url 'results:snippet-edit' snippet.pk %}">{% icon name="pencil-square" %}Edit</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Snippet text" heading_id="snippet-heading" %}
+    <p class="vr-wrap">{{ snippet.text|linebreaksbr }}</p>
+    <p class="vr-muted small">{% if snippet.retired %}This snippet is retired. Existing results keep the text you inserted.{% else %}Only you can insert this wording into a narrative result. A saved result keeps its own copy.{% endif %}</p>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history %}
+    {% for row in history %}
+      {% if row.number == 1 %}
+        {% history_item title="Snippet created" at=row.recorded_at actor=request.user detail=row.detail reason=None changes=None by=None extra=None %}
+      {% elif row.retired %}
+        {% history_item title="Snippet retired" at=row.recorded_at actor=request.user reason=row.reason detail=None changes=None by=None extra=None %}
+      {% else %}
+        {% history_item title="Snippet changed" at=row.recorded_at actor=request.user reason=row.reason changes=row.changes detail=None by=None extra=None %}
+      {% endif %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}

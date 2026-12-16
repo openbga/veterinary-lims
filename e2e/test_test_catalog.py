@@ -282,6 +282,7 @@ def test_the_tests_list_filters_by_species_section_and_component(page: Page, dem
     expect(rows.filter(has_text="Chemistry profile")).to_have_count(1)
     expect(rows.filter(has_text="Urinalysis")).to_have_count(1)
     expect(rows.filter(has_text="Heartworm antigen")).to_have_count(0)
+    expect(rows.filter(has_text="Demonstration titre")).to_have_count(0)
     expect(rows.filter(has_text="Bovine viral diarrhea virus PCR")).to_have_count(0)
 
     page.goto("/tests/")
@@ -289,9 +290,11 @@ def test_the_tests_list_filters_by_species_section_and_component(page: Page, dem
     pick(field(scope, "Section"), label="Serology")
     scope.get_by_role("button", name="Apply").click()
     expect(page).to_have_url(re.compile(r"section="))
-    expect(rows).to_have_count(1)
-    expect(rows.first).to_contain_text("Heartworm antigen")
-    expect(rows.first).to_contain_text("Dog")
+    expect(rows).to_have_count(2)
+    for name in ("Heartworm antigen", "Demonstration titre"):
+        row = rows.filter(has_text=name)
+        expect(row).to_have_count(1)
+        expect(row).to_contain_text("Dog")
 
     page.goto("/tests/")
     scope = open_filter_sheet(page) if view.phone else page

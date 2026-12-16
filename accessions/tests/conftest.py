@@ -152,19 +152,26 @@ def seed_without_dashboards(monkeypatch):
     )
 
 
+# The rules on an order's status: the review item's (results migration 0004) and the amended
+# reports item's (reports migration 0004, which replaces the first and adds the others).
+ORDER_STATUS_TRIGGERS = (
+    "results_order_review_state",
+    "reports_review_at_insert",
+    "reports_reopen_order",
+    "reports_restore_order",
+    "reports_correction_required",
+)
+
+
 @pytest.fixture
 def without_review_rules(db):
-    """Accessions and turnaround originally exercised direct order status writes
-    before independent review. Use the genuine pre-review schema, which lacks
-    both review and amendment rules, only for those historical checks.
-    """
-    from django.db import connection, transaction
-    from django.db.migrations.executor import MigrationExecutor
+    """Ruled (26): accessions, turnaround and notification records tests write an order's status
+    directly (reviewed among the others), as written before independent review and amendments.
+    They run without the review and amendment rules on an order's status (ORDER_STATUS_TRIGGERS).
+    Every other table and rule stays, so later items' guards still hold; the test's transaction
+    rolls the change back."""
+    from django.db import connection
 
-    # PostgreSQL rolls the migration and test rows back together, even on a failure.
-    with transaction.atomic():
-        MigrationExecutor(connection).migrate([("results", "0002_result_database_rules")])
-        try:
-            yield
-        finally:
-            transaction.set_rollback(True)
+    with connection.cursor() as cursor:
+        for trigger in ORDER_STATUS_TRIGGERS:
+            cursor.execute(f"ALTER TABLE accessions_orderedtest DISABLE TRIGGER {trigger}")
