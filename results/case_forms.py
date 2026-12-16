@@ -1,13 +1,14 @@
-"""The case record's four actions. Never repopulate the signing password."""
+"""The case record's four actions. Never repopulate the signing password or code."""
 
 from django import forms
 
 from accessions.forms import DATE
 from accounts import confirmation
 from core.forms import StyledForm
+from core.widgets import ListOrOtherField
 
 from . import signout
-from .case_models import Disposition
+from .case_models import DISPOSITION_MAX, DISPOSITIONS
 from .case_selectors import opening_claim
 from .models import TEXT_MAX
 from .narrative_forms import SectionText
@@ -35,12 +36,15 @@ class CaseForm(StyledForm, forms.Form):
                     self.initial["text"] = previous.text
             elif action == "disposition":
                 previous = page.disposition
-                self.fields["disposition"] = forms.ChoiceField(
+                self.fields["disposition"] = ListOrOtherField(
+                    DISPOSITIONS,
                     label="Body disposition",
-                    choices=[("", "Choose disposition"), *Disposition.choices],
-                    widget=forms.Select(attrs={"class": "form-select"}),
-                    help_text="Only staff can see the disposition and its history.",
+                    max_length=DISPOSITION_MAX,
+                    empty_label="Choose disposition",
+                    help_text="Choose Other to describe another disposition on one line. Only "
+                    "staff can see the disposition and its history.",
                 )
+                self.fields["disposition"].widget.attrs["class"] = "form-select"
                 self.fields["date"] = forms.DateField(
                     label="Disposition date",
                     widget=DATE,
@@ -50,6 +54,9 @@ class CaseForm(StyledForm, forms.Form):
                     self.initial.update(date=previous.date, disposition=previous.disposition)
             else:
                 self.fields[signout.FIELD] = confirmation.password_field()
+                # As on the review page: a code too while the account has an authenticator app.
+                if confirmation.read(reader).app:
+                    self.fields[signout.CODE_FIELD] = confirmation.code_field()
         if previous:
             self.fields["reason"] = _text(
                 "Reason", "Staff can read this reason in the case history.", rows=2

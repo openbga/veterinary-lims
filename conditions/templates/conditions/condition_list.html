@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'conditions:match-list' %}">Notification records</a>
+<a class="btn btn-primary" href="{% url 'conditions:component-list' %}">New condition</a>
+{% endblock %}
+{% block content %}
+{% panel title="Reportable conditions" hidden_title=True table=True %}
+  {% grid_toolbar label="Filter conditions" grid="conditions.policies" %}
+  {% list_results items=page_obj noun="conditions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the filter to see conditions." no_results_title="No conditions match these filters" empty_title="No conditions yet" empty_body="Choose New condition to add the first entry from your laboratory’s list." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="conditions.policies" data-vr-grid-version="1" aria-label="Reportable conditions">
+      <thead><tr>
+        {% sort_header label="Condition" asc="name" desc="-name" col="name" locked=True %}
+        <th scope="col" data-vr-col="state" data-vr-col-label="Status">Status</th>
+        {% sort_header label="List version" asc="version" desc="-version" col="version" %}
+        {% sort_header label="Category" asc="category" desc="-category" col="category" priority="low" %}
+        {% sort_header label="Authority" asc="authority" desc="-authority" col="authority" %}
+        {% sort_header label="Target" asc="target" desc="-target" col="target" %}
+        {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+      </tr></thead>
+      <tbody>
+      {% for policy in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'conditions:condition-detail' policy.pk %}">{{ policy.name }}</a><div class="vr-muted small">{{ policy.code }} · Revision {{ policy.revision }}</div></th>
+          <td>{% if policy.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
+          <td>{{ policy.list_version }}</td>
+          <td>{{ policy.category }}</td>
+          <td>{{ policy.authority }}</td>
+          <td>{{ policy.target_minutes }} min</td>
+          <td>{{ policy.test_code }} · {{ policy.line.code }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

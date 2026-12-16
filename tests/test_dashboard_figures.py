@@ -30,6 +30,7 @@ CLIENT_SERVICES = {
     "clients.no_contact",
     "accessions.deviation_unconsulted",
     "accessions.received_today",
+    "submissions.waiting",
 }
 
 
@@ -108,8 +109,22 @@ def test_every_declared_figure_counts_what_its_list_shows(client, staff, seeded)
                     zero = [s for s in index.context["sections"] if not s.open_count]
                     assert len(zero) == figure["folded"]["count"]
             elif figure["kind"] == "panel":
-                for url, count in declared.links(figure["data"]):
-                    assert _listed(client, url) == count, (figure["key"], url)
+                data = figure["data"]
+                if declared.links:
+                    for url, count in declared.links(data):
+                        assert _listed(client, url) == count, (figure["key"], url)
+                else:
+                    assert figure["key"] == "accessions.receipt_outcomes"
+                    destination = client.get(data["url"])
+                    assert destination.status_code == 200
+                    for series in destination.context["panels"]:
+                        if series["key"] in ("deviation", "rejected"):
+                            share = series["rows"][2]["cells"][-1]["value"]
+                            assert share == data["current"][series["key"] + "_share"]
+                        for row in series["rows"]:
+                            if not row.get("percent"):
+                                cell = row["cells"][-1]
+                                assert _listed(client, cell["url"]) == cell["value"]
             else:
                 assert client.get(figure["url"]).status_code == 200, figure["key"]
     declared = {figure.key for figure in dashboards.figures() if not figure.capability}
@@ -133,6 +148,7 @@ def test_the_client_services_dashboard_on_the_seed(client, seeded):
         "Specimens not decided yet",
         "Accessions with no specimen",
         "Active organizations without an active contact",
+        "Requests waiting for receipt",
     ]
     undecided = groups["now"]["figures"][0]
     assert (
@@ -203,6 +219,8 @@ def test_the_administrator_dashboard_on_the_seed(client, seeded):
     assert response.context["dashboard"].key == "admin"
     figures = {f["key"]: f for f in response.context["figures"]}
     assert figures["jobs.notices_failed"]["count"] == 1
+    assert figures["conditions.pending"]["count"] >= 1
+    assert figures["conditions.pending"]["oldest_at"] is not None
 
 
 def test_the_supervisor_dashboard_on_the_seed(client, seeded):
@@ -213,10 +231,14 @@ def test_the_supervisor_dashboard_on_the_seed(client, seeded):
     assert response.context["dashboard"].key == "supervisor"
     figures = {f["key"]: f for f in response.context["figures"]}
     data = figures["accessions.receipt_outcomes"]["data"]
-    assert data["current"]["decided"] > 0 and data["previous"]["decided"] > 0
-    assert data["current"]["rejected"] + data["previous"]["rejected"] >= 1
-    assert data["previous"]["rejected"] >= 1
+    columns = client.get(data["url"]).context["columns"]
+    assert data["current"]["decided"] == columns[-1].totals["decisions"] > 0
+    assert columns[-2].totals["decisions"] > 0
+    assert data["current"]["rejected"] + columns[-2].totals["rejected"] >= 1
+    assert columns[-2].totals["rejected"] >= 1
     assert figures["accessions.deviation_unconsulted"]["count"] >= 1
+    assert figures["conditions.pending"]["count"] >= 1
+    assert figures["conditions.pending"]["oldest_at"] is not None
 
 
 def test_pathologist_dashboard_uses_cases_and_keeps_review_capability_separate(client, seeded):

@@ -28,11 +28,13 @@ from .models import SignOff, SignOffMeaning
 
 
 def roles_label(account):
-    """The account's roles as a sign-off records them: "Supervisor, Technical staff". The admin
-    role is named on its own (the roles its work includes are not repeated); "" for none."""
-    held = effective_roles(account)
-    if "admin" in held:
-        return ROLE_LABELS["admin"]
+    """The account's roles as a sign-off records them: the role groups it belongs to,
+    "Supervisor, Technical staff". The roles the admin role's work includes are not added, but a
+    role the account also holds itself is named: "Administrator, Pathologist". "" for none, and
+    for an account that holds no work role (inactive, or a portal account)."""
+    if not effective_roles(account):
+        return ""
+    held = set(account.groups.values_list("name", flat=True))
     return ", ".join(ROLE_LABELS[role] for role in ROLES if role in held)
 
 
@@ -56,16 +58,17 @@ def checksum_of(content):
     return hashlib.sha256(content.encode()).hexdigest()
 
 
-def sign(*, signer, meaning, record_type, record_id, facts, request_ref=""):
+def sign(*, signer, meaning, record_type, record_id, facts, request_ref="", signed_at=None):
     """Write `signer`'s sign-off of the record (`record_type`, `record_id`) whose facts are
     `facts` (a JSON-serializable dict: what the signer was shown and signs), with `meaning`
     (SignOffMeaning). `signer` is the account as the caller's transaction holds it; the caller
-    has decided that it may sign and checked its password. Returns the SignOff."""
+    has decided that it may sign and checked its password. `signed_at` lets the caller date the
+    sign-off with the time of the change it signs (default: now). Returns the SignOff."""
     if not connection.in_atomic_block:
         raise RuntimeError("A sign-off is written in the transaction of the change it signs.")
     if meaning not in SignOffMeaning.values:
         raise ValueError(f"Unknown meaning {meaning!r}.")
-    signed_at = timezone.now()
+    signed_at = signed_at or timezone.now()
     who = {
         "id": signer.pk,
         "name": name_of(signer),

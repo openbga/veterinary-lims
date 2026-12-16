@@ -3,10 +3,10 @@
 [![Checks](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/openbga/veterinary-lims/actions/workflows/checks.yml)
 
 OpenBGA Veterinary LIMS is a free, open-source laboratory information management system for
-veterinary diagnostic laboratories in the United States. It is built to take a submission from a
-client for one animal, several animals or a group, through specimens, tests by laboratory section,
-results, independent review and a versioned report that the client reads in a portal, with species
-mattering at every step. Each deployment serves one laboratory.
+veterinary diagnostic laboratories. It is built to take a submission from a client for one animal,
+several animals or a group, through specimens, tests by laboratory section, results, independent
+review and a versioned report that the client reads in a portal, with species mattering at every
+step. Each deployment serves one laboratory.
 
 The project is at its first milestone: the frame that this work builds on, the laboratory's
 species and breeds, sections, specimen types and units, animals with their identifiers, the test
@@ -63,7 +63,7 @@ With Docker Compose installed, run these commands in Bash or Zsh. The applicatio
 PostgreSQL listen on your machine's loopback interface. This configuration is for evaluation.
 
 ```sh
-git clone https://github.com/openbga/veterinary-lims.git
+git clone --branch main https://github.com/openbga/veterinary-lims.git
 cd veterinary-lims
 docker compose --profile app up --build --wait
 # Type a password of at least 15 characters, not a common or predictable one, and press Enter.
@@ -92,6 +92,8 @@ agency, an animal owner and an inactive former client, and a few animals with th
 `docker compose --profile app down`. Its database stays in a named volume.
 
 ## Local development
+
+The default branch is `develop`. Use it for pull requests. Deploy from `main`.
 
 Install Python 3.14, uv and PostgreSQL 17, or run PostgreSQL with the included Compose file.
 From a clone of the repository:

@@ -8,12 +8,14 @@ from unittest.mock import patch
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
+from django.urls import reverse
 
 from accessions.models import Status, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession, correct_accession
 from accessions.tests.test_order_concurrency import race
-from animals.services import update_breed, update_species
+from animals.models import Animal
+from animals.services import update_animal, update_breed, update_species
 from core.models import AuditEvent
 from reports import amendments
 from reports.models import Amendment, AmendmentTarget, ReportVersion
@@ -22,7 +24,7 @@ from reports.tests.conftest import claim_now, finish, pdf_text, release
 from reports.tests.test_database import next_row, refused, row_of
 from results.models import Result, ResultRevision
 from results.review_selectors import returned_orders, review_queue, reviewed_by
-from results.selectors import entry_progress
+from results.selectors import entry_progress, order_history
 from results.tests.conftest import FULL_PANEL, complete, enter, grant_review, review, write_comment
 from results.tests.test_verify_interval_upgrade import study
 
@@ -459,6 +461,65 @@ def test_live_edit_back_to_the_published_detail_is_not_an_amendment(original, ac
     assert before == (accession.revision, AuditEvent.objects.count())
     assert not Amendment.objects.exists()
     assert amendments.proposal(accession.pk).base == original
+
+
+def test_corrections_since_the_base_are_named_and_the_reopening_keeps_its_reason(
+    client, original, accession, reviewed_order, rex, tech, sup, releaser, cs
+):
+    """An ordinary correction and an animal rename after R1 print in R2, so R2 names them."""
+    order = reviewed_order
+    accession.refresh_from_db()
+    correct_accession(
+        actor=cs,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Corrected the desk record",
+        client_reference="Desk change",
+        owner_name="Synthetic Owner",
+    )
+    animal = Animal.objects.get(pk=rex.pk)
+    update_animal(
+        actor=cs,
+        animal_id=animal.pk,
+        expected_revision=animal.revision,
+        reason="Corrected the animal's name",
+        name="Rexie",
+    )
+    accession.refresh_from_db()
+    amend(sup, accession, line(order))
+    enter(tech, order, {"ALB": "32.0"}, reason="Transposed digits on the worksheet")
+    complete(tech, order)
+    review(releaser, order)
+    amended = release(releaser, accession).version
+    base = json.loads(original.content)
+    content = json.loads(amended.content)
+    assert (base["accession"]["client_reference"], base["owner"], base["animals"][0]["name"]) == (
+        "",
+        "",
+        "Rex",
+    )
+    assert (
+        content["accession"]["client_reference"],
+        content["owner"],
+        content["animals"][0]["name"],
+    ) == ("Desk change", "Synthetic Owner", "Rexie")
+    assert content["amendment"]["changes"] == [
+        "Accession — Client's reference",
+        "Accession — Owner's name",
+        f"Animal {rex.number} — animal name",
+        f"{order.specimen.display_code} — BIOPANEL / ALB",
+    ]
+    reopened = [entry for entry in order_history(order) if entry.title == "Reopened for amendment"]
+    assert [(entry.actor, entry.reason, entry.detail) for entry in reopened] == [
+        (sup, REASON, f"Amendment to report {original.code}")
+    ]
+    opened = AuditEvent.objects.get(action="amendment.opened")
+    assert opened.reason == REASON and opened.after["report"] == original.code
+    client.force_login(releaser)
+    response = client.get(reverse("results:order", args=[order.pk]))
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert REASON in html and f"Amendment to report {original.code}" in html
 
 
 def test_birth_date_is_checked_against_an_unordered_specimen(

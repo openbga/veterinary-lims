@@ -12,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from accessions.order_models import OrderStatus
 from accessions.specimens import is_conflict
-from accounts.roles import has_role, require_role, require_staff
+from accounts.roles import require_staff
 from core import access
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -54,7 +54,7 @@ def _history(case):
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,
-                "detail": f"{entry.get_disposition_display()} · {entry.date}",
+                "detail": f"{entry.disposition} · {entry.date}",
             }
         )
     for entry in CaseSummary.objects.filter(case=case).select_related("recorded_by"):
@@ -125,10 +125,12 @@ def case_detail(request, pk):
                     else TOC
                 ),
                 "enters": active and can_enter(reader),
+                # The body's disposition is still recorded after a cancellation.
+                "disposes": can_enter(reader),
                 "reviews": reviewer
                 and order.status == OrderStatus.COMPLETE
                 and reader.pk not in value_authors(order),
-                "signer": reviewer and has_role(reader, "pathologist"),
+                "signer": reviewer and signout.is_pathologist(reader),
                 "releaser": reviewer and order.status == OrderStatus.REVIEWED,
                 "blocked": page.refusal(reader),
                 "active": active,
@@ -140,13 +142,13 @@ def case_detail(request, pk):
 def _form(request, pk, action):
     reader = reading_account(request)
     if action == "sign":
-        require_role(reader, "pathologist")
+        signout.require_pathologist(reader)
         require_reviewer(reader)
     else:
         require_entrant(reader)
     order, page = _read(pk, opening=action == "open")
     blocked = ""
-    if order.is_cancelled or order.accession.is_cancelled:
+    if action != "disposition" and (order.is_cancelled or order.accession.is_cancelled):
         blocked = "This order or its accession is cancelled."
     elif action == "open" and not can_open(order):
         blocked = UNAVAILABLE
@@ -167,7 +169,7 @@ def _form(request, pk, action):
 @transaction.non_atomic_requests
 @login_required
 @never_cache
-@sensitive_post_parameters(signout.FIELD)
+@sensitive_post_parameters(signout.FIELD, signout.CODE_FIELD)
 def case_form(request, pk, action):
     title, save, done = ACTIONS[action]
     refused = None

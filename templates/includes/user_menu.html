@@ -5,6 +5,7 @@
 {% url 'account_email' as email_url %}
 {% url 'account-sessions' as sessions_url %}
 {% url 'account-sign-ins' as sign_ins_url %}
+{% url 'assistants:connections' as assistant_url %}
 {% load single_sign_on %}{% single_sign_on_provider as sso_provider %}
 <div class="dropdown">
   <button class="btn btn-sm vr-topbar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -27,6 +28,7 @@
     {% endif %}
     {% if not session_held %}
     {% if sessions_url %}<a class="dropdown-item" href="{{ sessions_url }}">{% icon name="shield-lock" %}Where you are signed in</a>{% endif %}
+    {% if assistant_url %}<a class="dropdown-item" href="{{ assistant_url }}">{% icon name="link-45deg" %}Assistant connections</a>{% endif %}
     {% if sign_ins_url %}<a class="dropdown-item" href="{{ sign_ins_url }}">{% icon name="clock-history" %}Sign-in history</a>{% endif %}
     {% endif %}
     {% if logout_url %}

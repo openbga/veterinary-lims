@@ -17,7 +17,7 @@ CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
         WHERE p.order_id = test_id
           AND reports_printed_images(r.image_manifest) IS DISTINCT FROM
               reports_printed_images(results_image_manifest(test_id))
-          AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+          AND reports_amendment_open(t.amendment_id)
     )
 $$ LANGUAGE sql STABLE;
 

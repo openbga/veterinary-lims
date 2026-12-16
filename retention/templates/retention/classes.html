@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui navigation %}
+{% block content %}
+{% section_tabs "retention" %}
+{% panel title="Retention classes" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter retention classes" grid="retention.classes" %}
+  {% list_results items=page_obj noun="tests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No catalog tests yet" no_results_title="No tests match these filters" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="retention.classes" data-vr-grid-version="1" aria-label="Retention classes">
+      <thead>
+        <tr>
+          {% sort_header label="Test" asc="test" desc="-test" col="test" locked=True %}
+          {% sort_header label="Test name" asc="name" desc="-name" col="name" %}
+          {% sort_header label="Class" asc="class" desc="-class" col="class" %}
+          {% sort_header label="Standard days" asc="days" desc="-days" col="days" class="text-end" %}
+          {% sort_header label="Positive days" asc="positive" desc="-positive" col="positive" class="text-end" %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for test in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'retention:class-detail' test.pk %}">{{ test.code }}</a></th>
+          <td><div>{{ test.name }}{% if not test.is_active %} {% status label="Retired" tone="neutral" plain=True %}{% endif %}</div></td>
+          <td>{% if test.version %}{{ test.class_name }} (v{{ test.version }}){% else %}{% status label="No class" tone="neutral" plain=True %}{% endif %}</td>
+          <td class="text-end">{{ test.days|default:"—" }}</td>
+          <td class="text-end">{{ test.positive_days|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

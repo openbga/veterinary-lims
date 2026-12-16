@@ -111,11 +111,13 @@ def test_cancelled_accessions_and_retired_sections(client, make_user, cs, bench,
 
 
 def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_user, bench):
-    expected = {
+    # Waiting for your review requires a capability these accounts lack.
+    expected_keys = {
         "technologist": [
             "accessions.sections",
             "accessions.undecided",
             "results.returned_to_you",
+            "retention.due",
             "results.critical_without_call",
         ],
         "pathologist": [
@@ -126,12 +128,12 @@ def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_use
             "results.critical_without_call",
         ],
     }
-    for role in expected:
+    for role, expected in expected_keys.items():
         client.force_login(make_user(f"bench-{role}-page", role))
         response = client.get(reverse("dashboard"))
         assert response.context["dashboard"].key == role
         keys = [f["key"] for f in response.context["figures"]]
-        assert keys == expected[role]
+        assert keys == expected, role
         assert response.context["turnaround"] is None
         assert response.context["recent_clients"] is None
         html = response.content.decode()

@@ -14,7 +14,7 @@
 {% elif action == "summary" and page.summary %}
   {% notice tone="neutral" label="Current summary" %}{{ page.summary.text|linebreaksbr }}{% endnotice %}
 {% elif action == "disposition" and page.disposition %}
-  {% notice tone="neutral" label="Current disposition" %}{{ page.disposition.get_disposition_display }} · {{ page.disposition.date|date:"Y-m-d" }}{% endnotice %}
+  {% notice tone="neutral" label="Current disposition" %}{{ page.disposition.disposition }} · {{ page.disposition.date|date:"Y-m-d" }}{% endnotice %}
 {% endif %}
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked %}{% endform_page %}
 {% endblock %}

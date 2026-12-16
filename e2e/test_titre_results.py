@@ -49,7 +49,7 @@ def test_the_order_keeps_its_titre_settings_through_review(page: Page, demo, vie
     expect(dialog).not_to_contain_text("Each number")
     dialog.locator("[data-vr-documentation-toggle]").click()
     help_panel = page.locator("#vr-documentation")
-    expect(help_panel).to_contain_text("Enter a reported titre")
+    expect(help_panel).to_contain_text("Enter a number or a reported titre")
     help_panel.get_by_role("heading", level=2).press("Escape")
     expect(help_panel).to_be_hidden()
     value = field(dialog, "Reported titre")

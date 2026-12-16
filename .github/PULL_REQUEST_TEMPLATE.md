@@ -1,6 +1,7 @@
 ## What changed and why
 
-<!-- One coherent change. Link the issue if there is one. A security problem is not reported here: follow SECURITY.md. -->
+<!-- Target develop for new work and main for release promotions.
+     One coherent change. Link the issue if there is one. A security problem is not reported here: follow SECURITY.md. -->
 
 ## How it was verified
 
@@ -8,7 +9,7 @@
 
 ## Before / after
 
-<!-- UI changes: before (main) and after (this branch) screenshots, light and dark, at a
+<!-- UI changes: before (base branch) and after (this branch) screenshots, light and dark, at a
 desktop and a phone width. Delete this section when nothing visible changed. -->
 
 ## Checklist

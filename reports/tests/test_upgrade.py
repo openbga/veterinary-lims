@@ -56,7 +56,10 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
         assert ("results", "0012_pathology_assignments") not in applied()
         with monkeypatch.context() as before_reports:
             before_reports.setattr(
-                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
+                seeding,
+                "SEED_APPS",
+                # The two dated indicator examples also require released reports.
+                tuple(app for app in seeding.SEED_APPS if app not in ("reports", "indicators")),
             )
             # Assignments depend on report history and had no example on this predecessor.
             before_reports.setattr("results.pathology_seed.seed_pathology", lambda *a, **kw: None)

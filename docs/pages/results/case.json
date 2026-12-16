@@ -113,7 +113,7 @@
       "paragraphs": [
         "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
         "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
-        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+        "A cancelled case is closed to changes except its disposition, which staff can still record. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
   ],

@@ -11,7 +11,7 @@
       "title": "Sign the current summary",
       "steps": [
         "Read [[Case summary]]. Check each order in [[Section results]].",
-        "Enter [[Your password]] again.",
+        "Enter [[Your password]] again. If your account has an authenticator app, also enter [[Authenticator or recovery code]].",
         "Select [[Sign case summary]]. Check the signer and time on the case."
       ]
     },
@@ -45,6 +45,10 @@
           "description": "Required each time. After too many attempts, wait before trying again."
         },
         {
+          "label": "Authenticator or recovery code",
+          "description": "Shown when your account has an authenticator app. Required with your password each time. An unused recovery code also works and is then used up. Signing does not confirm your identity for any other change."
+        },
+        {
           "label": "Sign case summary",
           "description": "Signs the summary and its reviews together. Each case on the accession needs its own signed summary before a final report."
         },
@@ -57,7 +61,7 @@
     {
       "title": "Access and changes",
       "paragraphs": [
-        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "An independent member of the Pathologist role with Can review and release results can sign. The administrator role alone does not sign. An author of any covered result, image or summary revision cannot sign, so a laboratory with one pathologist needs a second one to sign that pathologist's cases.",
         "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
@@ -71,6 +75,7 @@
     "results/cases.py",
     "results/permissions.py",
     "results/signout.py",
+    "accounts/confirmation.py",
     "results/templates/results/case_form.html",
     "results/templates/results/_case_sections.html",
     "reports/case_records.py",

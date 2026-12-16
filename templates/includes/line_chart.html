@@ -2,14 +2,14 @@
 One series drawn as a line from a table shown beside it (docs/ui-standards.md section 1: the one
 drawing that is data, not an icon). `chart`: width, height, pad, right, baseline, top, lines (each
 "x,y x,y …", one per run of known values: a gap where a value is missing) and points (x, y, share,
-month), as accessions.dashboard.outcomes builds it; `title` names it for screen readers, `caption`
-says how to read it. One series: no legend; the table is the data.
+month), unit (default %), as indicators.charts builds it; `title` names it for screen readers, `caption`
+says how to read it. Give each series a unique `title_id` when drawing several charts. One series: no legend; the table is the data.
 {% endcomment %}<figure class="vr-outcomes-chart">
-    <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="line-chart-title">
-      <title id="line-chart-title">{{ title }}; 0% to {{ chart.top }}%</title>
+    <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="{{ title_id|default:'line-chart-title' }}">
+      <title id="{{ title_id|default:'line-chart-title' }}">{{ title }} · 0{{ chart.unit|default_if_none:'%' }} to {{ chart.top }}{{ chart.unit|default_if_none:'%' }}</title>
       <line class="vr-outcomes-axis" x1="{{ chart.pad }}" x2="{{ chart.right }}" y1="{{ chart.baseline }}" y2="{{ chart.baseline }}"></line>
       {% for line in chart.lines %}<polyline class="vr-outcomes-line" points="{{ line }}"></polyline>{% endfor %}
-      {% for point in chart.points %}<circle class="vr-outcomes-point" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.month|date:"F Y" }}: {{ point.share }}%</title></circle>{% endfor %}
+      {% for point in chart.points %}<circle class="vr-outcomes-point" cx="{{ point.x }}" cy="{{ point.y }}" r="6"><title>{{ point.month|date:"F Y" }} · {{ point.share }}{{ chart.unit|default_if_none:'%' }}</title></circle>{% endfor %}
     </svg>
     <figcaption class="vr-muted">{{ caption }}</figcaption>
   </figure>

@@ -36,7 +36,7 @@ BEGIN
     IF previous IS NOT NULL AND NOT EXISTS (
         SELECT FROM reports_amendment m
         WHERE m.case_summaries @> jsonb_build_array(previous)
-        AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = m.id)
+        AND reports_amendment_open(m.id)
     ) THEN
         RAISE EXCEPTION 'Changing a released summary needs a named amendment.'
             USING ERRCODE = 'check_violation';
@@ -67,6 +67,29 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER reports_verify_case_targets BEFORE INSERT ON reports_amendment
     FOR EACH ROW WHEN (NEW.case_summaries <> '[]'::jsonb)
     EXECUTE FUNCTION reports_case_targets();
+
+-- A summary corrected under the amendment is a correction too: only a release closes it. Runs
+-- after reports_withdraw_amendment (triggers fire in name order), which holds the accession that
+-- every summary writer takes first.
+CREATE FUNCTION reports_withdraw_case_summaries() RETURNS trigger AS $$
+BEGIN
+    IF EXISTS (
+        SELECT FROM reports_amendment m
+        CROSS JOIN LATERAL jsonb_array_elements_text(m.case_summaries) AS named(id)
+        JOIN results_casesummary s ON s.id = named.id::bigint
+        WHERE m.id = NEW.amendment_id AND EXISTS (
+            SELECT FROM results_casesummary later
+            WHERE later.case_id = s.case_id AND later.number > s.number
+        )
+    ) THEN
+        RAISE EXCEPTION 'Something was corrected under this amendment. Complete and release it '
+            'instead of withdrawing it.' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER reports_withdraw_case_summaries BEFORE INSERT ON reports_amendmentwithdrawal
+    FOR EACH ROW EXECUTE FUNCTION reports_withdraw_case_summaries();
 
 CREATE FUNCTION reports_case_link() RETURNS trigger AS $$
 DECLARE
@@ -165,6 +188,8 @@ DROP TRIGGER reports_verify_cases ON reports_reportversion;
 DROP FUNCTION reports_verify_cases();
 DROP TRIGGER reports_case_link ON reports_reportedorder;
 DROP FUNCTION reports_case_link();
+DROP TRIGGER reports_withdraw_case_summaries ON reports_amendmentwithdrawal;
+DROP FUNCTION reports_withdraw_case_summaries();
 DROP TRIGGER reports_verify_case_targets ON reports_amendment;
 DROP FUNCTION reports_case_targets();
 DROP TRIGGER results_summary_scope ON results_casesummary;

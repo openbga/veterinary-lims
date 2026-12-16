@@ -66,12 +66,10 @@ def test_the_seed_keeps_three_panels_and_orders_the_wellness_screen_on_the_dogs_
         ("WELLNESS", 1)
     }
     # The seven examples and the derived portion's order, plus the three standalone result examples.
-    assert (
-        OrderedTest.objects.exclude(pk__in=audited_pathology_order_ids())
-        .exclude(test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"])
-        .count()
-        == 8
+    original = OrderedTest.objects.exclude(pk__in=audited_pathology_order_ids()).exclude(
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
     )
+    assert original.count() == 8
     finding = OrderedTest.objects.get(test__code="DEMO-FIND")
     assert finding.panel_revision_id is None
     assert (

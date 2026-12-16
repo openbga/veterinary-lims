@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% if revision %}{% url "indicators:overview" as home %}{% url "indicators:history" as history %}{% breadcrumbs section="Laboratory indicators" section_url=home record="Count history" record_url=history current=page_title %}{% endif %}{% endblock %}
+{% block page_meta %}{% if revision %}{% page_meta %}
+  <li>{% status label=revision.kind tone="neutral" %}</li>
+  <li><time datetime="{{ revision.counted_at|date:'c' }}">{{ revision.counted_at|date:"Y-m-d H:i T" }}</time></li>
+  <li>{{ revision.actor.get_full_name|default:revision.actor.get_username }}</li>
+  <li>Month in {{ zone }}</li>
+{% endpage_meta %}{% endif %}{% endblock %}
+{% block page_intro %}{% if not revision %}<p class="vr-page-intro">Twelve full months and the current month through <time datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"Y-m-d" }}</time> in {{ zone }}.</p>{% endif %}{% endblock %}
+{% block page_actions %}
+{% if not revision %}<a class="btn btn-outline-secondary" href="{% url 'indicators:history' %}">Count history</a>
+{% elif revision.pk == latest.pk %}<a class="btn btn-primary" href="{% url 'indicators:recount' revision.pk %}">Count again</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if revision %}
+  {% if revision.pk != latest.pk %}{% notice tone="neutral" label="Earlier count" %}These figures are preserved. <a href="{% url 'indicators:revision' latest.pk %}">Use the latest count</a> to count again.{% endnotice %}{% endif %}
+  {% if revision.reason %}{% notice tone="neutral" label="Reason" %}{{ revision.reason|linebreaksbr }}{% endnotice %}{% endif %}
+{% elif previews %}
+  {% notice tone="info" label="Preview" %}The scheduled jobs have yet to close the months marked Preview. Their figures can change.{% endnotice %}
+{% endif %}
+{% page_toc items=toc %}
+{% for panel in panels %}
+  {% include "indicators/_series.html" with series=panel %}
+  {% for section in panel.sections %}{% include "indicators/_series.html" with series=section %}{% endfor %}
+{% endfor %}
+{% panel title="Rejection reasons" heading_id="reasons" %}
+  <p class="vr-muted">The five most used reasons in each month.</p>
+  <div class="vr-outcomes vr-outcomes-reasons">
+    {% for column in reasons %}
+    <div>
+      <h3 class="vr-outcomes-title">{{ column.first|date:"F Y" }}{% if not revision and forloop.first %} to date{% endif %}</h3>
+      {% with items=column.reasons %}
+      {% if items %}<ol>{% for reason in items %}
+        <li><a href="{{ reason.url }}" aria-label="{{ column.first|date:'F Y' }}, {{ reason.label }} ({{ reason.code }}), {{ reason.count }} rejected"><span>{{ reason.label }} ({{ reason.code }}) <strong>{{ reason.count }}</strong></span></a></li>
+      {% endfor %}</ol>{% else %}<p class="vr-muted">None rejected.</p>{% endif %}
+      {% endwith %}
+    </div>
+    {% endfor %}
+  </div>
+{% endpanel %}
+{% endblock %}

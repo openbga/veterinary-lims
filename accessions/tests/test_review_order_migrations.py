@@ -23,7 +23,12 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
-from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
+from .migration_helpers import (
+    BEFORE_FIELDS,
+    before_official_forms,
+    current_receipt_columns,
+    order_panel_column,
+)
 from .test_order_seed import audited_pathology_order_ids
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
@@ -125,6 +130,9 @@ def seed_previous_release(target, monkeypatch):
             outside_rule=bool(values.get("outside_reason")),
             **values,
         )
+        # The 0005 historical model predates both the add-on request and that property.
+        assert row.requested_by != "add_on"
+        row.is_add_on = False
         before = orders.audited(row)
         record_event(actor=actor, action="orderedtest.ordered", obj=row, after=before)
         if then is not None:  # The release's one withdrawn order.
@@ -144,7 +152,7 @@ def seed_previous_release(target, monkeypatch):
             )
         return row
 
-    with monkeypatch.context() as previous:
+    with before_official_forms(), monkeypatch.context() as previous:
         previous.setattr(seed, "seed_derived_specimens", lambda *_: None)
         previous.setattr(specimen_seed, "add_specimen", add_received)
         # Ruled (26): these releases had no review; the independent review item's reading of what
@@ -441,10 +449,6 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
     events = AuditEvent.objects.filter(action="orderedtest.ordered")
-    assert (
-        events.exclude(
-            object_id__in=[str(pk) for pk in (titre.pk, calculation.pk, finding.pk, *pathology_ids)]
-        ).count()
-        == 7
-    )
+    later_ids = [str(pk) for pk in (titre.pk, calculation.pk, finding.pk, *pathology_ids)]
+    assert events.exclude(object_id__in=later_ids).count() == 7
     assert events.filter(object_id=str(titre.pk)).count() == 1
