@@ -771,8 +771,11 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
         ("results", "0005_titre_results"),
+        ("reports", "0003_report_notices"),
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
+        ("conditions", "0002_cancelled_accessions"),
+        ("conditions", "0001_notification_records"),
         ("results", "0004_review_database_rules"),  # the independent review item
         ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item

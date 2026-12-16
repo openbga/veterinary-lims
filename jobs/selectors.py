@@ -8,7 +8,7 @@ from datetime import timedelta
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from .models import JobOutcome, JobState, Notice, NoticeStatus
+from .models import JobOutcome, JobState, Notice, NoticeStatus, NotSentReason
 from .registry import JOBS, notice_links
 
 # A run every few minutes is expected; past this, the page warns that the jobs are not running.
@@ -60,6 +60,25 @@ def notice_counts(now=None):
         sent=Count("pk", filter=Q(status=NoticeStatus.SENT, created_at__gte=since)),
         not_sent=Count("pk", filter=Q(status=NoticeStatus.NOT_SENT, created_at__gte=since)),
     )
+
+
+def unsent_reports(now=None):
+    """Recent report notices deliberately not sent. Group by reason, keeping them out of
+    the attention table so that even a large demonstration cannot hide a failed notice."""
+    rows = (
+        Notice.objects.filter(
+            topic="reports.release",
+            status=NoticeStatus.NOT_SENT,
+            created_at__gte=(now or timezone.now()) - RECENT,
+        )
+        .values("not_sent_reason")
+        .annotate(count=Count("pk"))
+        .order_by("not_sent_reason")
+    )
+    return [
+        {"reason": NotSentReason(row["not_sent_reason"]).label, "count": row["count"]}
+        for row in rows
+    ]
 
 
 def notices_needing_attention(viewer):

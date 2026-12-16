@@ -22,7 +22,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
@@ -31,8 +31,8 @@ more roles. Client portal accounts belong to one organization and hold no role.
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
 defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
-6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+others entered ([journey 5](#5-review-results)) and release reports
+([journey 6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -480,6 +480,10 @@ follow a count to the specimens behind it.
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
 
+Supervisors and administrators can open **Matches without a notification** under **At risk**.
+The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
+The oldest review is the earliest matching review still waiting for a notification record.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.
@@ -536,6 +540,31 @@ A value between them is **Suspect**. A qualified value gets an interpretation on
 qualifier makes it certain. If the value could span outcomes or the order has no rule for that
 species, the result says why. Review, history and reports show the dilution and the saved outcome.
 
+## Record a notification
+
+Only Laboratory supervisors and Administrators can use **Reportable conditions** and
+**Notification records**. The laboratory decides which conditions belong on the list, what
+action to take and which channel to use. Saving an entry sends nothing.
+
+1. In **Reportable conditions**, choose **New condition** and select a test line. Enter the
+   laboratory's code and name, list version, category, authority, target in elapsed minutes and
+   source. Include the jurisdiction and date in the citation.
+2. Enter an exact text, select one or more choices, or give one number per line with its qualifier.
+   Choose **Publish condition**. An accepted review can now match this condition. Use **Revise
+   condition** or **Retire condition** with a reason to change future matching.
+3. Open **Notification records** and select **Pending** or **Overdue**. Check the reviewed
+   value, list version and authority on the match. Time runs from the first matching review,
+   including nights and weekends. A list change leaves pending matches in place.
+4. After a notification has been made, choose **Record notification**. Enter the authority,
+   person reached, person who notified them, time, channel, case class and follow-up. The system
+   separately records your account and the time you save.
+5. Use **Correct notification** to replace a mistaken entry or **Withdraw notification record**
+   if the record does not belong here. Give the reason. Withdrawal restores the pending match
+   with its original review time. Both actions leave all prior entries in history.
+
+When an accession is cancelled, its matches become read-only under **Earlier review**.
+A specimen marked as a demonstration can match only in the sealed demonstration.
+
 ## Release a report
 
 A holder of **Can review and release results** releases an accession's report once at least one
@@ -564,6 +593,9 @@ again from a test ordered after the final version until a version reports it. An
 released version is no longer cancelled. The **Accessions** list's filter **Report:
 Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
 
+Each release records [report emails](#report-emails) for the submitting organization.
+The report stays released even if delivery fails.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
@@ -583,6 +615,27 @@ current report, which opens in one tap. Search by your reference, the accession 
 animal. Tap an accession to see every released version, the current one first and the others
 marked as replaced. Only released reports are shown, and results are read in the report. Each report
 opened is recorded by the laboratory. An account with no access in force sees no submission.
+
+## Report emails
+
+When a preliminary or final report is ready, the laboratory can email you its name, the
+accession number, your reference if supplied and a link to the submission in the portal.
+Sign in to open the PDF. The message adds no results, animal names, owner names or PDF. Your
+reference is sent as the laboratory recorded it.
+
+1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
+2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
+3. Select **Save preferences**. You return to Home. Your portal access and security emails stay
+   the same.
+
+The laboratory also sends notices to active contacts with an email address and the **Results
+and reports** responsibility at the submitting organization. A contact with no sites listed
+receives notices for the whole organization. Otherwise the submission must come from an active
+site they serve. Ask the laboratory to change this contact if you still receive emails.
+
+An address shared by a contact and an account gets one notice per version. Before each attempt
+the laboratory checks that at least one original account or contact still qualifies at the same
+address. Changing your address does not forward an old notice.
 
 ## Announcements
 
@@ -614,12 +667,16 @@ after, never a password.
 
 Forms and pages use the deployment's time zone (`TIME_ZONE`). The laboratory profile records the
 zone selected at setup; an administrator can align the profile's copy with
-`setup_lab --sync-timezone`. Email notices identify the change and tell the recipient to sign in;
-they never carry record content. A notice is recorded with the change and sent after it commits;
-a failure leaves the change in place and the scheduled jobs retry it. With email off, notices are
-recorded as not sent.
+`setup_lab --sync-timezone`. The application records each email notice with the change and
+sends it after the change commits. A failure leaves the change in place and the scheduled jobs
+retry it. With email off, notices stay **Not sent**.
 
 ## The public demonstration
+
+As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
+and look for **Report ready** under **Email notices**. The demonstration records six notices
+as **Not sent** for the practice's two releases and the farm's preliminary report. A separate
+example shows a failed account notice.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -662,6 +719,9 @@ value is invented and marked as a demonstration value. The sign-in page lists th
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
+
+On a fresh demonstration, the supervisor's **Notification records** include two invented
+conditions, one with a prior notification recorded. Both use invented demonstration values.
 
 ## Planned journeys
 
@@ -729,7 +789,6 @@ Built: see [Release a report](#release-a-report).
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
 ### Clients
 
@@ -739,11 +798,7 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 
-**Planned** ([Report-ready email notices](roadmap.md#report-ready-email-notices)).
-
-When a version is released you get an email naming the laboratory, the accession number and your
-reference, with a link to the portal. It carries no results. Sign in to read the report (journey 9).
-Turn the notice off under **Preferences**.
+Built. See [Report emails](#report-emails).
 
 #### 11. Later client journeys
 

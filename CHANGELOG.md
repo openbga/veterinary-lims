@@ -8,6 +8,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Get an email when reports are ready (2026-12-12, Reports)
+
+  Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
+
+  <details><summary>Technical notes</summary>
+
+  Stop the old scheduler before upgrading. Run `python manage.py migrate`, update the web service
+  and restart scheduled jobs on the same release. Old workers cannot handle report notices.
+  Stop the scheduler again before rolling back and keep the schema and existing notices.
+  The migrations add report notice routes and account preferences and allow a contact without
+  an account to receive a notice. Existing releases generate no email. Review contact responsibilities
+  and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
+  origin. Portal accounts start with report emails on and can turn them off in Preferences.
+  The demonstration keeps report emails off.
+
+  </details>
+
 - **Added:** Record and report titres (2026-12-12, Tests)
 
   Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and
@@ -21,6 +38,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   No series or cutoffs ship with a new laboratory. Fresh and reset demonstrations include
   an invented example under **DEMO-TITRE**.
+
+  </details>
+
+- **Added:** Track matches without a notification (2026-12-12, Notification records)
+
+  Supervisors and administrators can check matches against the laboratory’s list and record notifications already made through its own channels.
+
+  <details><summary>Technical notes</summary>
+
+  Apply the conditions migrations and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. Both migrations refuse reversal while records or their history exist. A cancelled accession keeps read-only matches. Demonstration specimens can match only in a sealed demonstration. Recording a notification sends no message.
 
   </details>
 

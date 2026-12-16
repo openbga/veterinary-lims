@@ -46,6 +46,7 @@ RESULTS = ("results", "0004_review_database_rules")
 RESULTS_LEAF = ("results", "0005_titre_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
+REPORTS_LEAF = ("reports", "0003_report_notices")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -106,7 +107,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_CATALOG} <= _applied()
     assert (
-        not {ACCESSIONS, ACCOUNTS, RESULTS, RESULTS_LEAF, CATALOG, REPORT_TABLES, REPORT_RULES}
+        not {
+            ACCESSIONS,
+            ACCOUNTS,
+            RESULTS,
+            RESULTS_LEAF,
+            CATALOG,
+            REPORT_TABLES,
+            REPORT_RULES,
+            REPORTS_LEAF,
+        }
         & _applied()
     )
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
@@ -137,7 +147,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     graph = MigrationExecutor(connection).loader.graph
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES):
         # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
-        leaf = {ACCESSIONS: ACCESSIONS_LEAF, RESULTS: RESULTS_LEAF}.get(target, target)
+        leaf = {
+            ACCESSIONS: ACCESSIONS_LEAF,
+            RESULTS: RESULTS_LEAF,
+            REPORT_RULES: REPORTS_LEAF,
+        }.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert {target, leaf} <= _applied()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
