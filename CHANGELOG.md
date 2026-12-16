@@ -220,7 +220,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   On **Receive accession**, select the group and its collection premises. Record the numbers in
   the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
-  **Correct details** can change those counts before the accession's first report is released.
+  **Correct details** can change those counts, with a reason, until a final report is released.
   Choose the group when recording a specimen. Its number and name identify the group on labels,
   worklists and reports. Portal access still follows the submitting organization and site, and an organization a report
   is shared with sees the group once a shared version names it. Assistant look-ups of an accession
@@ -242,6 +242,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Receive many animals on one accession (2026-12-12, Accessions)
 
   Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+  An existing animal's age matches when it is exact or counts completed units (3 years at 3 years
+  and 2 months), and its name matches whatever the case.
 
   <details><summary>Technical notes</summary>
 

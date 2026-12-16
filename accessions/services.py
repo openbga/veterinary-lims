@@ -51,7 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
-from .add_ons import check_receipt_correction
+from .add_ons import check_receipt_correction, final_released
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -111,7 +111,7 @@ REPORT_RELEASED = (
     "A report of this accession is released: an accession is cancelled only before its first "
     "report version. Nothing was changed."
 )
-GROUP_COUNTS_RELEASED = "A report has been released. Group counts are locked in this form."
+GROUP_COUNTS_RELEASED = "A final report has been released. Group counts are locked in this form."
 
 ALREADY_CANCELLED = "This accession is already cancelled."
 NO_ANIMALS = "Choose at least one animal or group, or record a new animal."
@@ -764,8 +764,8 @@ def correct_accession(
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
     organization and the animals never change; a corrected collection date works each animal's
     age again from the basis copied at receipt. A newly chosen collection premises needs
-    `premises_shown`, as on receipt. Group counts can change here until the first report is
-    released. The history keeps every earlier value, except
+    `premises_shown`, as on receipt. Group counts can change here, with the reason, until a final
+    report is released. The history keeps every earlier value, except
     the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
@@ -822,7 +822,8 @@ def correct_accession(
                 raise ValidationError(GROUP_REQUIRED)
             supplied = check_group_counts(group_counts)
             if supplied != counts_of(group):
-                if locked.is_reported:
+                # Read under the accession's lock, which a release takes too.
+                if final_released(locked):
                     raise ValidationError(GROUP_COUNTS_RELEASED)
                 counts = supplied
         if counts is None and _compared(accession) == compared:

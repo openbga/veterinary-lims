@@ -12,6 +12,7 @@ from accessions.services import ACCESSION_CHANGED, GROUP_COUNTS_RELEASED, correc
 from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import correct_specimen
 from accessions.tests.order_fixtures import place
+from accessions.tests.test_add_ons import request_for
 from accessions.tests.test_views import correct_data
 from animals.groups import create_group
 from animals.models import AnimalGroup
@@ -303,15 +304,42 @@ def test_counts_in_a_release_claim_are_rechecked_after_correction(cs, record, re
     assert saved["affected"] == "0" and saved["dead"] is None and saved["total"] == "31"
 
 
-@pytest.mark.parametrize("kind", [Kind.PRELIMINARY, Kind.FINAL])
-def test_a_first_release_refuses_group_count_changes_and_keeps_its_copy(
-    kind, cs, record, ready, releaser, parent, tech, titre
+def test_a_preliminary_release_allows_a_count_correction_with_its_reason(
+    cs, record, ready, releaser, parent, tech, titre
 ):
-    if kind == Kind.PRELIMINARY:
-        place(tech, parent, titre)
+    place(tech, parent, titre)
     version = release(releaser, record).version
-    assert version.kind == kind
+    assert version.kind == Kind.PRELIMINARY
     record.refresh_from_db()
+    counts = counts_of(record.subjects.get())
+    stored_copy, stored_pdf = version.content, bytes(version.pdf)
+    correct_accession(
+        actor=cs,
+        accession_id=record.pk,
+        expected_revision=record.revision,
+        group_counts={**counts, "group_total": 31},
+        reason="Farm recounted the pen",
+    )
+    assert counts_of(record.subjects.get()) == {**counts, "group_total": 31}
+    event = AuditEvent.objects.get(action="accession.corrected")
+    assert (event.actor, event.reason) == (cs, "Farm recounted the pen")
+    assert event.before["group"]["group_total"] == counts["group_total"]
+    assert event.after["group"]["group_total"] == 31
+    version.refresh_from_db()
+    assert version.content == stored_copy and bytes(version.pdf) == stored_pdf
+
+
+@pytest.mark.parametrize("pending", [False, True])
+def test_a_final_release_refuses_group_count_changes_and_keeps_its_copy(
+    pending, cs, record, ready, releaser, parent, tech, titre
+):
+    version = release(releaser, record).version
+    assert version.kind == Kind.FINAL
+    if pending:
+        # An add-on after the final report makes the accession preliminary again.
+        place(cs, parent, titre, requested_by="add_on", add_on=request_for(parent))
+    record.refresh_from_db()
+    assert record.status == ("preliminary" if pending else "final")
     revision, reference = record.revision, record.client_reference
     counts = counts_of(record.subjects.get())
     stored_copy = version.content

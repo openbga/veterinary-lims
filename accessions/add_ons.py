@@ -74,6 +74,17 @@ def add_on_state(specimen):
     return AddOnState(hashlib.sha256(json.dumps(state).encode()).hexdigest(), report)
 
 
+def final_released(accession):
+    """Whether a final version of `accession` is released, read through the reports app's reader.
+    A release after a final one is final too, so this never becomes false again."""
+    if not accession.is_reported:
+        return False
+    for read in REPORT_READERS.values():
+        if report := read(accession.pk):
+            return report.final
+    return False
+
+
 def checked_request(requested_by, add_on, specimen, ordered_at):
     """Under the placement locks, return the request to keep on every order or None."""
     if requested_by != RequestedBy.ADD_ON:

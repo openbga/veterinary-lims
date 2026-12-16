@@ -16,6 +16,7 @@ from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField,
 from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
+from .add_ons import final_released
 from .group_forms import GROUP_FIELDS, add_counts, add_group_choice, clean_group, extract_group
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .registry import Registry
@@ -567,7 +568,7 @@ class CorrectForm(AccessionDetailsForm):
         stored = self.instance
         self.group_subject = stored.subjects.filter(kind="group").first()
         if self.group_subject:
-            add_counts(self, self.group_subject, locked=stored.is_reported)
+            add_counts(self, self.group_subject, locked=final_released(stored))
             # Show the same name and numbers as the group receipt even after a site rename.
             saved = self.group_subject.group_snapshot["premises"]
             site = copy(stored.collection_premises)

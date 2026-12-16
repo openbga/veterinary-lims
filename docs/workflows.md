@@ -287,7 +287,8 @@ and their orders carry the group’s identity. The report gives the group detail
 results for that accession. Group results use no individual age, sex or breed.
 
 A change to the group or premises leaves earlier receipts alone. Correct the counts on the
-accession with a reason. A released copy keeps the counts it printed. A client’s access still
+accession with a reason until a final report is released. A released copy keeps the counts it
+printed. A client’s access still
 depends on the submitting organization and submitting site.
 
 ## Catalog CSV files
