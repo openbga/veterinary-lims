@@ -110,6 +110,10 @@
         {
           "label": "No interval applies",
           "description": "Shown when no interval of the component matches the animal on the day. Add one from the Reference intervals list, or check the sex, age, breed and day."
+        },
+        {
+          "label": "Critical limits",
+          "description": "Shown when the laboratory sets either limit. The same unit applies to both sets of limits. They are fixed for this interval and are independent of the ordinary Low and High flags. End the interval and add a replacement to change them."
         }
       ]
     },
@@ -130,6 +134,8 @@
     "catalog/templates/catalog/interval_preview.html",
     "animals/vocabulary.py",
     "catalog/tests/test_intervals.py",
-    "catalog/tests/test_interval_views.py"
+    "catalog/tests/test_interval_views.py",
+    "catalog/interval_models.py",
+    "results/intervals.py"
   ]
 }

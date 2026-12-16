@@ -1,6 +1,6 @@
 {% load ui %}{% comment %}
 The portal home's work and reports, above the organization's details: New reports (the current
-report, released in the last 30 days and not opened by this account) and At the laboratory
+report, released in the last 30 days and not downloaded by this account) and At the laboratory
 (neither cancelled nor final, with the part that is preliminary and the oldest date received),
 each one row and one tap to the Reports list filtered to it. Without an access in
 force, neither count: the laboratory has not given the account access to any work. Context
@@ -21,6 +21,6 @@ force, neither count: the laboratory has not given the account access to any wor
       {% else %}<span class="vr-muted">Nothing at the laboratory</span>{% endif %}
     </li>
   </ul>
-  <p class="vr-muted small mt-3 mb-0">New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.</p>
+  <p class="vr-muted small mt-3 mb-0">New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final.</p>
   {% endif %}
 {% endpanel %}

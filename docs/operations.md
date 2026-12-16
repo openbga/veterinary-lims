@@ -83,6 +83,21 @@ supply an isolated restored database.
    serves `/ready/`. Sign in and open a known client organization. Record the result of the
    drill.
 
+## Enable critical limits after an upgrade
+
+1. Run `python manage.py migrate` first. Confirm that `catalog.0011_critical_limits` and
+   `results.0007_critical_results` are applied. Existing intervals start with no critical
+   limits. Leave those fields empty during the rollout.
+2. Replace every process that can write results, including web instances, workers and
+   scheduled or manual commands. Let any in-flight work on the older release finish.
+3. Only then let supervisors add intervals with critical limits. Each matching result must
+   now save the limits it used, even when the number is inside the ordinary interval and
+   carries no flag. PostgreSQL rejects an older writer that omits those limits.
+
+After activation, keep the migrated database and use an application version that supports
+critical limits and the call log for any rollback. Reversing these migrations is blocked
+where it would discard limits, saved comparisons or call history.
+
 ## Recover production
 
 For a bad application release, check whether the previous revision works with the current
@@ -104,6 +119,17 @@ after changing them, and do not replace them while it starts or runs. Bytecode c
 unchecked-hash mode is not compared with its source, so do not ship the configuration that way.
 The [safeguards reference](safeguards.md) separates what the application does from what stays
 with the laboratory and its host.
+
+## Assistant access
+
+Assistant access is off until an administrator turns it on in Setup > Assistant access
+([assistant access](assistant-access.md)). Before then, and whenever `PUBLIC_URL` is not an HTTPS
+origin with no path, its addresses (`/mcp`, `/oauth/authorize`, `/oauth/token` and the two
+`/.well-known/` metadata addresses) answer 404. To offer it, set `PUBLIC_URL` to the laboratory's
+public HTTPS origin, route those addresses from the root, and keep query strings, headers and
+bodies on them out of proxy and platform logs. On a sealed public demonstration, list the client
+IDs allowed in `ASSISTANT_DEMO_CLIENTS` (comma-separated; empty allows none). Fetching a client's
+metadata document needs outbound HTTPS from the web service to the hosts the administrator lists.
 
 ## Marking a password as compromised
 
@@ -305,10 +331,17 @@ server delays a save by about one timeout, and the rest wait for the scheduled j
 Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
 same image, settings and database as the web service. One run sends waiting email notices and
 retries those that could not be sent (`send_notices`), and removes typing kept across a sign-out
-once 24 hours have passed since that sign-out (`remove_kept_typing`). Without it, notices are
+once 24 hours have passed since that sign-out (`remove_kept_typing`). It also closes completed
+months for Laboratory indicators (`close_indicators`). Without the scheduler, notices are
 still sent once right after each change, and kept typing is no longer given back after its 24
-hours but stays in the database until a run removes it. Feature work adds its periodic jobs to
-`jobs/registry.py`.
+hours but stays in the database until a run removes it. Unclosed months show a live preview.
+
+The first indicator run closes the last twelve full calendar months in the laboratory time
+zone. Each later run fills missing months, including gaps after a long interruption. It uses
+the records, calendar and targets available when it runs. A close after the first day of the
+following month is marked **Catch-up**. Check the actual dates in **Count history**. Each
+month commits separately. A busy month waits for the next run. To resume after a failure,
+run `python manage.py run_scheduled_jobs --job close_indicators`. Existing counts stay intact.
 
 - Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
   exits normally.

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if preview %}
+  {% if preview.file_errors %}
+    {% notice tone="danger" label="File refused" blocking=True %}{% for message in preview.file_errors %}<p>{{ message }}</p>{% endfor %}Nothing was imported. Correct the file and choose it again.{% endnotice %}
+  {% else %}
+    {% with counts=preview.counts %}
+    {% if counts.refused %}
+      {% notice tone="danger" label="Rows refused" blocking=True %}{{ counts.refused }} of {{ preview.rows|length }} row{{ preview.rows|length|pluralize }} refused. Nothing was imported. Correct the file and choose it again.{% endnotice %}
+    {% elif confirm %}
+      {% notice tone="info" label="Ready to import" %}{{ counts.created }} to add, {{ counts.updated }} to change and {{ counts.unchanged }} unchanged. Review the rows before saving. The preview expires in 30 minutes.{% endnotice %}
+    {% else %}
+      {% notice tone="neutral" label="No changes" %}Every row already matches the catalog. Nothing was imported.{% endnotice %}
+    {% endif %}
+    {% endwith %}
+    {% panel title="Preview" table=True class="mb-3" %}
+      <p class="small vr-break-anywhere">File source <strong>{{ preview.source|default:"Missing" }}</strong><br>SHA-256 <code class="vr-request-id">{{ preview.sha256 }}</code></p>
+      <div class="vr-table-wrap">
+        <table class="table vr-table">
+          <thead><tr><th scope="col">Line</th><th scope="col">Record</th><th scope="col">Action</th><th scope="col">Details</th></tr></thead>
+          <tbody>
+          {% for row in preview.ordered_rows %}
+            <tr>
+              <th scope="row">Line {{ row.line }}</th>
+              <td class="vr-wrap vr-break-anywhere"><div>{{ row.identifier|default:"—" }}{% if row.values.is_demo %}<br>{% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</div></td>
+              <td>
+                {% if row.errors %}{% status label="Refused" tone="danger" plain=True %}
+                {% elif row.action == "unchanged" %}{% status label="Unchanged" tone="neutral" plain=True %}
+                {% elif row.action == "updated" %}{% status label="Change" tone="warning" plain=True %}
+                {% else %}{% status label="Add" tone="success" plain=True %}{% endif %}
+              </td>
+              <td class="vr-wrap vr-break-anywhere"><div>
+                {% if row.errors %}
+                  {% for error in row.errors %}<div>{{ error }}</div>{% endfor %}
+                {% elif row.changes %}
+                  {% for field, before, after in row.changes %}<div><strong>{{ field }}</strong> from {{ before|default:"blank" }} to {{ after|default:"blank" }}</div>{% endfor %}
+                {% elif row.action == "created" %}
+                  {% for field, value in row.details %}<div><strong>{{ field }}</strong> {{ value }}</div>{% endfor %}
+                {% else %}Matches the catalog{% endif %}
+              </div></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endpanel %}
+  {% endif %}
+{% endif %}
+{% if confirm %}
+  {% form_page form=form submit_label="Import file" cancel_url=cancel_url no_required_note=not_required %}
+    <fieldset class="vr-form-section">
+      {{ form.payload }}{{ form.token }}
+      {% if form.reason %}{{ form.reason.as_field_group }}{% endif %}
+      <p>All changes are saved together. History keeps the file source, checksum and counts. The uploaded file is discarded.</p>
+    </fieldset>
+  {% endform_page %}
+{% else %}
+  {% form_page form=form multipart=True submit_label="Preview" cancel_url=cancel_url %}
+    <fieldset class="vr-form-section">
+      {{ form.file.as_field_group }}
+      <p><a href="{% url 'catalog:csv-file' fmt.key 'starter' %}">Download starter</a> for {{ fmt.label|lower }}. Replace the invented example and file source. Keep the format <span class="vr-id vr-id-wrap">{{ fmt.schema }}</span>.</p>
+      {% if fmt.requires != "None" %}<p>Set up first — {{ fmt.requires }}.</p>{% endif %}
+      <p>Preview checks every row without saving. You can review changes and give a reason before importing.</p>
+    </fieldset>
+  {% endform_page %}
+{% endif %}
+{% endblock %}

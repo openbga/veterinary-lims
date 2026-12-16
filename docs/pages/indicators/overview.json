@@ -1,0 +1,173 @@
+{
+  "id": "indicators-overview",
+  "routes": [
+    "indicators:overview"
+  ],
+  "title": "Laboratory indicators",
+  "purpose": "Compare workload, receipt decisions, order completion and amended reports over thirteen months.",
+  "summary": "Compare workload, receipt decisions, order completion and amended reports over thirteen months. Laboratory supervisors and Administrators can open the records behind each number.",
+  "tasks": [
+    {
+      "title": "Check a section’s turnaround",
+      "steps": [
+        "Choose [[Orders finished on time]].",
+        "Expand the section by name. Compare [[On time]] with [[Counted]] in the same column.",
+        "Check [[Open past due (counted late)]] and [[Open, not yet due]] for orders still waiting.",
+        "Select any count to check individual due days and completion times."
+      ]
+    },
+    {
+      "title": "Trace rejected specimens",
+      "steps": [
+        "Choose [[Rejected share]]. Select a count for the month you want.",
+        "For the most common reasons this month and last, choose [[Rejection reasons]]. Select a reason to see the specimens."
+      ]
+    },
+    {
+      "title": "Check what changed after a recount",
+      "steps": [
+        "Select a linked month heading for its latest saved figures.",
+        "Select [[Count history]] to compare earlier counts and their reasons."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The table starts with the newest month. The line runs from oldest to newest. Scroll within the table for earlier months.",
+    "A dash means the share has no denominator. A zero percentage means there were records to measure.",
+    "Cancelled accessions still contribute to receipt outcomes. Workload and turnaround exclude them.",
+    "[[To date]] and [[Preview]] figures can change. A saved count keeps its records and the deadlines used at the time.",
+    "Turnaround uses each order’s first completion, even if an amendment reopened it or the report came later. Open orders past their due day count as late."
+  ],
+  "sections": [
+    {
+      "title": "Reading the figures",
+      "items": [
+        {
+          "label": "Who can see the figures",
+          "description": "Laboratory supervisors and Administrators can see the whole laboratory, including sections they do not lead. Other staff and portal accounts have no access."
+        },
+        {
+          "label": "On this page",
+          "description": "Jump to a measure or the most common rejection reasons. Expand the section headings under the two order measures for their own figures. Sections with counted work stay listed after retirement."
+        },
+        {
+          "label": "Month",
+          "description": "The table shows the last twelve complete calendar months and the current month through today. Each month starts at local midnight on the first and ends just before the next month starts. The laboratory time zone appears at the top."
+        },
+        {
+          "label": "To date",
+          "description": "Calculated on each visit. A link keeps the last day shown. The figures can change between visits as records change."
+        },
+        {
+          "label": "Preview",
+          "description": "An earlier whole month awaiting its first scheduled count. The figures use current records and settings, and compare open orders with today. If the month closes before you follow the link, the saved count opens."
+        },
+        {
+          "label": "Saved months",
+          "description": "A linked month heading opens the latest saved count. The job uses the records, working calendar and targets in force when it runs, and compares open orders with their due day on that day. A later correction, changed target, holiday or finished order leaves that count intact. Count history includes earlier counts and their dates."
+        },
+        {
+          "label": "Counts and shares",
+          "description": "Select any count, including zero, for its list. A share links to the numerator. Each percentage is rounded to one decimal place, with a tie rounded up. No denominator gives a dash in the table and a gap in the line. The chart uses the same values and gives its range below. The lab keeps its own goals separately."
+        }
+      ]
+    },
+    {
+      "title": "Workload",
+      "items": [
+        {
+          "label": "Accessions received",
+          "description": "Received counts each accession once by its receipt date. Cancelled accessions are excluded."
+        },
+        {
+          "label": "Specimens decided",
+          "description": "Decided counts each received specimen with a decision by the date of its current decision. A changed decision moves to the new date. Pending and derived specimens and specimens on cancelled accessions are excluded."
+        },
+        {
+          "label": "Orders reviewed",
+          "description": "Reviewed counts each order once in a month with an accepted review. A return does not count. Two acceptances in the same month count once, using the latest time. An acceptance in a later month counts there too. Cancelled orders and orders of cancelled accessions are excluded. Both order measures use the section the test belongs to at counting time."
+        }
+      ]
+    },
+    {
+      "title": "Receipt outcomes",
+      "items": [
+        {
+          "label": "Decisions",
+          "description": "Both shares use all received specimens with a decision that month, including decisions on cancelled accessions. A change of decision moves a specimen to the new decision month. A correction that leaves the decision unchanged keeps its date. Pending and derived specimens have no decision."
+        },
+        {
+          "label": "Rejected share",
+          "description": "Rejected is the number rejected among Decisions. The share divides Rejected by Decisions."
+        },
+        {
+          "label": "Deviation share",
+          "description": "Deviations counts those accepted with a deviation, whether or not consultation was recorded. Divide Deviations by Decisions for the share."
+        },
+        {
+          "label": "Rejection reasons",
+          "description": "This month and last each show up to five reasons, most rejections first. Ties use the reason wording and then the code. The code distinguishes reasons with the same wording. None rejected means no rejections were counted."
+        }
+      ]
+    },
+    {
+      "title": "Turnaround and reports",
+      "items": [
+        {
+          "label": "Orders finished on time",
+          "description": "Orders on accessions received in the month with a numeric business-day target for the ordered test code. Each is in exactly one group: finished on time, finished late, open past due or open and not yet due. Cancelled orders, orders on cancelled accessions, orders without a numeric target and orders finished at an unknown time are left out."
+        },
+        {
+          "label": "Day of counting",
+          "description": "Open orders are compared with their due day on the laboratory day of counting: today for To date and Preview, and the day the count ran for a saved month, as dated in Count history. An order is past due when its due day is before that day."
+        },
+        {
+          "label": "Finished",
+          "description": "Orders with a known first completion time, whatever their status now. An order that an amendment or a returned review put back to In progress stays here, timed by its first completion. An order finished before first completions were recorded has no known time and is left out."
+        },
+        {
+          "label": "Open past due (counted late)",
+          "description": "Ordered or In progress orders never completed, whose due day is before the day of counting. They have missed their due day, so they count in Counted and never in On time."
+        },
+        {
+          "label": "Open, not yet due",
+          "description": "Ordered or In progress orders never completed, due on the day of counting or later. They stay outside the share. A saved count keeps this number so the month can be reconciled. Count a saved month again once they finish to include them."
+        },
+        {
+          "label": "Counted",
+          "description": "Finished plus Open past due (counted late). This is the denominator of the share."
+        },
+        {
+          "label": "On time",
+          "description": "Among Finished, count those whose first completion fell on or before the local due day. Divide On time by Counted. Count working days after receipt, skipping holidays. A zero-day target means the first working day on or after receipt. Later reviews leave the first completion time unchanged."
+        },
+        {
+          "label": "Compared with Monthly turnaround",
+          "description": "The monthly report on the Turnaround page counts On time and Late only for orders Complete or Reviewed now, so a reopened order appears there under Open with target, and it never counts an open order as late. It also recalculates with today’s calendar and targets. With the same calendar and targets, Finished plus both open rows here equals that report’s Total less No target and Completion unknown, unless an order finished at an unknown time was reopened."
+        },
+        {
+          "label": "Amended reports",
+          "description": "Released counts every version released during the month, including preliminary, final and replaced versions. Amended counts versions issued to amend an earlier report. Divide Amended by Released. Opening an amendment alone does not count."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "indicators/urls.py",
+    "indicators/views.py",
+    "indicators/models.py",
+    "indicators/templates/indicators/overview.html",
+    "indicators/templates/indicators/_series.html",
+    "indicators/counting.py",
+    "indicators/months.py",
+    "indicators/presentation.py",
+    "indicators/services.py",
+    "indicators/charts.py",
+    "turnaround/selectors.py",
+    "turnaround/templates/turnaround/monthly.html",
+    "reports/amendments.py",
+    "accessions/dashboard/outcomes.py",
+    "reports/models.py",
+    "results/review_models.py"
+  ]
+}

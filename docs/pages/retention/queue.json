@@ -1,0 +1,122 @@
+{
+  "id": "retention-queue",
+  "routes": [
+    "retention:queue"
+  ],
+  "title": "Specimen retention",
+  "purpose": "Find current dates, location references and recorded disposal events for received and derived specimens.",
+  "summary": "Find current dates, location references and recorded disposal events for received and derived specimens. Technologists, supervisors and administrators can use the list.",
+  "tasks": [
+    {
+      "title": "Find records due today or earlier",
+      "steps": [
+        "Select [[Due for disposal]].",
+        "Select a specimen identifier to open the retention record."
+      ]
+    },
+    {
+      "title": "Find records ready for review",
+      "steps": [
+        "Select [[Needs review]].",
+        "Open the specimen. A supervisor confirms its classes with Review retention."
+      ]
+    },
+    {
+      "title": "Look up an earlier entry",
+      "steps": [
+        "Set [[Status]] to Disposal recorded.",
+        "Enter part of a specimen ID, accession or last location in [[Search]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Check a test’s class",
+      "steps": [
+        "Select [[Retention classes]] and open the test code."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Each specimen appears once, even if several orders contribute to the date.",
+    "A record without a first due day shows Needs review only when a supervisor can review it now. Otherwise its status names what is missing.",
+    "The two counts show the whole list. Selecting a count clears other filters."
+  ],
+  "sections": [
+    {
+      "title": "Find specimens",
+      "items": [
+        {
+          "label": "Specimens and Retention classes",
+          "description": "Technologists, Laboratory supervisors and Administrators can open this page. Portal accounts have no access. Specimens opens this list. Retention classes opens the tests and their current class versions."
+        },
+        {
+          "label": "Search",
+          "description": "Find part of a specimen identifier, accession number or last location reference, ignoring capitals. Use up to 200 characters. The list starts with all specimens, including derived and cancelled records."
+        },
+        {
+          "label": "Status",
+          "description": "Due for disposal includes current first due days up to and including today. Scheduled shows later dates. Disposal recorded shows entries without a withdrawal, including those that read Review disposal entry. Needs review shows records without a current date that a supervisor can review now: the accession is final, the latest final report includes every noncancelled order on the specimen as reviewed, and each test has a class. It leaves out recorded disposals, cancelled accessions, specimens without eligible orders, records awaiting a final report and tests without a class."
+        },
+        {
+          "label": "Due for disposal and Needs review",
+          "description": "Each count opens its own filter with no other search or filters. The first also matches the Technologist dashboard. A zero count still opens the filtered list."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Specimen and Accession",
+          "description": "The specimen identifier opens its retention record. The accession number opens the original submission. A derived specimen has its own entry."
+        },
+        {
+          "label": "Status",
+          "description": "Due today and Overdue use the laboratory day. A changed record with an existing disposal entry reads Review disposal entry. A record without a current date that cannot be reviewed yet names the reason: Accession cancelled, No eligible orders, Awaiting final report or No retention class. Other rows show Scheduled, Needs review or Disposal recorded."
+        },
+        {
+          "label": "First due day",
+          "description": "Earliest date first by default, then rows without a date. The date follows the longest confirmed period after final release. It is blank after a recorded disposal or while a date is unresolved."
+        },
+        {
+          "label": "Location reference",
+          "description": "The last reference entered for this specimen, including corrections. A dash means no reference yet."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply and Clear all",
+          "description": "Apply searches and filters the full list. An invalid filter shows no rows. Remove a filter with its chip, or use Clear all to remove all filters and search. Clear filters is also available when nothing matches."
+        },
+        {
+          "label": "Filter and sort",
+          "description": "On a phone, this opens the filters and the sort links. Select a sortable heading to sort, then again to reverse. Ties follow record creation order."
+        },
+        {
+          "label": "Columns and Rows per page",
+          "description": "Choose visible columns and their order. The identifier stays visible. Pages show 25, 50 or 100 rows. Your account remembers the layout, page size and sort."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/templates/retention/queue.html",
+    "retention/forms.py",
+    "core/lists.py",
+    "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "retention/templates/retention/_status.html",
+    "retention/templatetags/retention_status.py",
+    "core/due.py",
+    "retention/lists.py",
+    "retention/dashboard.py",
+    "retention/tests/test_views.py"
+  ]
+}

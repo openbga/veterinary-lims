@@ -35,10 +35,10 @@ class Migration(migrations.Migration):
                 ("target_count", models.PositiveIntegerField(editable=False)),
                 (
                     "base",
-                    models.OneToOneField(
+                    models.ForeignKey(
                         editable=False,
                         on_delete=django.db.models.deletion.PROTECT,
-                        related_name="correction",
+                        related_name="amendments",
                         to="reports.reportversion",
                     ),
                 ),
@@ -130,6 +130,52 @@ class Migration(migrations.Migration):
             model_name="amendmenttarget",
             constraint=models.UniqueConstraint(
                 fields=("amendment", "original"), name="amendment_line_once"
+            ),
+        ),
+        migrations.CreateModel(
+            name="AmendmentWithdrawal",
+            fields=[
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                (
+                    "withdrawn_at",
+                    models.DateTimeField(default=django.utils.timezone.now, editable=False),
+                ),
+                ("reason", models.TextField(editable=False)),
+                (
+                    "amendment",
+                    models.OneToOneField(
+                        editable=False,
+                        on_delete=django.db.models.deletion.PROTECT,
+                        related_name="withdrawal",
+                        to="reports.amendment",
+                    ),
+                ),
+                (
+                    "withdrawn_by",
+                    models.ForeignKey(
+                        editable=False,
+                        on_delete=django.db.models.deletion.PROTECT,
+                        related_name="+",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
+            ],
+        ),
+        migrations.AddConstraint(
+            model_name="amendmentwithdrawal",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    (
+                        "reason__regex",
+                        "[^\\u0009\\u000a\\u000b\\u000c\\u000d\\u001c\\u001d\\u001e\\u001f\\u0020\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+                    )
+                ),
+                name="amendment_withdrawal_reason",
             ),
         ),
         migrations.RunSQL(CREATE, DROP),

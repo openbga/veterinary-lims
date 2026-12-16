@@ -24,6 +24,13 @@
       ]
     },
     {
+      "title": "Check official paperwork before ordering",
+      "steps": [
+        "Check the form number, edition and individual serial beside each official test.",
+        "If a form is missing, ask a receiver to use [[Record official form]] or [[Correct form]] on the accession. Reopen the order page and check the serial again."
+      ]
+    },
+    {
       "title": "Order a panel with a test outside the catalog's rule",
       "steps": [
         "Choose the panel. A test marked as outside the catalog's rule is ordered only with a reason.",
@@ -34,12 +41,6 @@
       "title": "Order a panel when a test is already ordered",
       "steps": [
         "Cancel the open order first, or order the panel's other tests one by one with [[Order tests]]. The panel is refused as a whole while one of its tests is ordered and not cancelled."
-      ]
-    },
-    {
-      "title": "Leave without ordering",
-      "steps": [
-        "Select [[Cancel]] to return to the specimen. Nothing is ordered."
       ]
     }
   ],
@@ -73,6 +74,19 @@
         {
           "label": "Reason for ordering outside the catalog's rule",
           "description": "Only when a test of the chosen panel is outside the catalog's rule for this animal and specimen type. Required then, up to 2000 characters, and kept with each such order as written. Left empty in that case it is refused. Written when every test of the panel is offered, it is refused with Only for a test the catalog does not offer for this animal and specimen. Every test chosen is offered: leave this empty. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        }
+      ]
+    },
+    {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official form",
+          "description": "The serial must refer to the latest form for this animal and the test's current revision. Check that the form's draw date matches the specimen's collection date. A derived specimen uses its received ancestor's date."
+        },
+        {
+          "label": "Missing or changed paperwork",
+          "description": "If a test lacks a matching form, its required fields or its dates are invalid, or someone changed the form, no orders in this save are placed. An outside-catalog reason cannot replace paperwork. Return to the accession and check the latest form."
         }
       ]
     },
@@ -169,6 +183,8 @@
     "catalog/selectors.py",
     "accessions/templates/accessions/order_panel_form.html",
     "templates/core/record_form.html",
+    "accessions/official.py",
+    "accessions/official_models.py",
     "accessions/add_ons.py",
     "reports/add_ons.py",
     "accessions/tests/test_add_ons.py"

@@ -1,0 +1,40 @@
+{
+  "id": "custody-mark",
+  "routes": ["custody:mark"],
+  "title": "Mark as legal case",
+  "purpose": "Permanently mark an existing accession as a legal case.",
+  "summary": "Check the accession number and confirm that this submission needs a custody record. You cannot remove the designation later.",
+  "tasks": [
+    {
+      "title": "Start a custody record",
+      "steps": [
+        "Check the accession number against the submission.",
+        "Select [[I confirm this accession is a legal case.]] and choose [[Mark as legal case]]."
+      ]
+    },
+    {
+      "title": "Return to the accession",
+      "steps": ["If the number is wrong, select [[Cancel]]. Find the correct submission in Accessions."]
+    }
+  ],
+  "good_to_know": [
+    "Only Client services staff, Laboratory supervisors and Administrators can mark cases.",
+    "The designation leaves the accession status, reports and retention settings unchanged.",
+    "A client portal account cannot see the designation or custody record."
+  ],
+  "sections": [
+    {
+      "title": "Designation",
+      "items": [
+        {"label": "Accession", "description": "The fixed number identifies the submission and all of its specimens, including those entered later."},
+        {"label": "I confirm this accession is a legal case.", "description": "Required. Check the box only after confirming the accession number. Cancelling the form makes no change."},
+        {"label": "Mark as legal case", "description": "Records your name and the time and opens the custody record. You cannot mark a cancelled accession or one already marked. If another person changes the accession, reopen it and check the current details first."},
+        {"label": "Cancel", "description": "Closes the form without marking the accession. From a direct link, returns to the accession."}
+      ]
+    }
+  ],
+  "sources": [
+    "custody/urls.py", "custody/views.py", "custody/forms.py", "custody/services.py",
+    "custody/templates/custody/mark.html", "accessions/permissions.py", "custody/tests/test_custody.py"
+  ]
+}

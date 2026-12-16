@@ -13,11 +13,12 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 
-from accessions.dashboard.outcomes import _chart
 from accessions.specimen_list import SPECIMEN_LIST
 from accessions.specimens import correct_specimen
 from core import dashboards
 from core.lists import ListQuery
+from indicators.charts import line_chart
+from indicators.tests.receipt_tables import receipt_tables
 
 pytestmark = pytest.mark.django_db
 KEY = "accessions.receipt_outcomes"
@@ -44,7 +45,7 @@ def test_failure_in_a_panel_leaves_other_figures_readable(client, sup, monkeypat
 
     def broken_link(user, today):
         data = declaration.measure(user, today)
-        data["current"]["decided_url"] = reverse_lazy("qa-missing-list")
+        data["url"] = reverse_lazy("qa-missing-list")
         return data
 
     change = {
@@ -64,7 +65,7 @@ def test_failure_in_a_panel_leaves_other_figures_readable(client, sup, monkeypat
 @pytest.mark.parametrize("share", [None, Decimal("0.0"), Decimal("50.0")])
 def test_chart_accepts_a_table_of_one_month_or_none(length, share):
     day = date(2024, 2, 1)
-    chart = _chart([{"first": day, "rejected_share": share}] * length)
+    chart = line_chart([day] * length, [share] * length, percent=True)
     if not length or share is None:
         assert chart is None
         return
@@ -82,21 +83,23 @@ def test_chart_and_adjacent_table_convey_values_and_gaps_without_colour(
     future = timezone.now() + timedelta(days=70)
     monkeypatch.setattr(timezone, "now", lambda: future)
     client.force_login(sup)
-    response = board(client)
-    data = panel(response)["data"]
+    response = client.get(panel(board(client))["data"]["url"])
+    data = receipt_tables(response)
     chart = data["chart"]
     assert [(p["month"], p["share"]) for p in chart["points"]] == [
-        (m["first"], m["rejected_share"]) for m in data["months"] if m["rejected_share"] is not None
+        (m["first"], m["rejected_share"])
+        for m in [*data["months"], data["current"]]
+        if m["rejected_share"] is not None
     ]
     html = response.content.decode()
-    assert 'role="img" aria-labelledby="line-chart-title"' in html
-    assert 'id="line-chart-title">Rejected share' in html
-    assert "A gap is a month with none decided." in html
-    assert '<th scope="col" class="text-end">Rejected share</th>' in html
-    assert "0.0%</td>" in html and "—</td>" in html
+    assert 'role="img" aria-labelledby="rejected-chart-title"' in html
+    assert 'id="rejected-chart-title">Rejected share' in html
+    assert "A gap means there was no denominator." in html
+    assert '<th scope="row">Share</th>' in html
+    assert "0.0%</a>" in html and "—</span>" in html
 
 
-def test_history_with_counted_specimens_keeps_the_group_out_of_the_empty_state(
+def test_history_is_on_indicators_and_the_dashboard_groups_only_current_figures(
     client, sup, add, monkeypatch
 ):
     add(decision="accepted")
@@ -104,11 +107,11 @@ def test_history_with_counted_specimens_keeps_the_group_out_of_the_empty_state(
     monkeypatch.setattr(timezone, "now", lambda: future)
     client.force_login(sup)
     response = board(client)
-    data = panel(response)["data"]
+    data = receipt_tables(client.get(panel(response)["data"]["url"]))
     assert data["current"]["decided"] == data["previous"]["decided"] == 0
     assert sum(m["decided"] for m in data["months"]) == 1
     doing = next(g for g in response.context["figure_groups"] if g["key"] == "doing")
-    assert b"Nothing counted yet" not in response.content and not doing["clear"]
+    assert b"Nothing counted yet" in response.content and doing["clear"]
 
 
 def test_workload_comparison_includes_its_share_of_all_decided(client, sup, add):
@@ -116,8 +119,8 @@ def test_workload_comparison_includes_its_share_of_all_decided(client, sup, add)
     client.force_login(sup)
     response = board(client)
     assert panel(response)["data"]["current"]["decided"] == 1
-    html = response.content.decode()
-    row = html.split('<th scope="row">Specimens decided</th>')[1].split("</tr>", 1)[0]
+    html = client.get(panel(response)["data"]["url"]).content.decode()
+    row = html.split('<th scope="row">Decisions</th>')[1].split("</tr>", 1)[0]
     # Ruled (S7): the shares are of specimens decided, given for the rejected and deviation rows;
     # the decided row is the workload they are shares of, and shows its counts only.
     assert "%" not in row and "no share" not in row
@@ -143,7 +146,7 @@ def test_administrator_can_choose_supervisor_and_a_denied_list_is_never_measured
     response = board(client)
     assert response.status_code == 200 and response.context["dashboard"].key == "supervisor"
     assert KEY not in {f["key"] for f in response.context["figures"]}
-    assert b'aria-label="Receipt outcomes, this month and last"' not in response.content
+    assert b'data-figure="accessions.receipt_outcomes"' not in response.content
     assert client.get(reverse("accessions:specimen-list")).status_code == 403
     spy.assert_not_called()
 
@@ -205,8 +208,8 @@ def test_a_committed_correction_never_puts_a_rejection_reason_beside_zero_reject
         return result
 
     with connection.execute_wrapper(between):
-        response = board(client)
-    current = panel(response)["data"]["current"]
+        response = client.get(reverse("indicators:overview"))
+    current = receipt_tables(response)["current"]
     assert committed
     assert current["rejected"] == sum(r["count"] for r in current["reasons"])
 
@@ -221,7 +224,7 @@ def test_people_without_a_staff_list_cannot_open_the_supervisor_panel(
         client.force_login(make_user("qa-no-role"))
     response = board(client)
     assert response.status_code in (302, 403)
-    assert b'aria-label="Receipt outcomes, this month and last"' not in response.content
+    assert b'data-figure="accessions.receipt_outcomes"' not in response.content
     assert client.get(reverse("accessions:specimen-list")).status_code in (302, 403)
 
 
@@ -231,7 +234,7 @@ def test_chart_segments_follow_the_displayed_table_shares_and_skip_missing_value
         {"first": date(2024, index, 1), "rejected_share": share}
         for index, share in enumerate(shares, start=1)
     ]
-    chart = _chart(months)
+    chart = line_chart([m["first"] for m in months], shares, percent=True)
     points = chart["points"]
     assert [point["month"] for point in points] == [months[i]["first"] for i in (0, 1, 3)]
     assert [point["share"] for point in points] == [shares[i] for i in (0, 1, 3)]
