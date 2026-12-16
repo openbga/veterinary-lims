@@ -127,8 +127,8 @@ renewal, ended connection and call: the time, the account, the assistant and con
 event, what was asked for by name, the outcome and the request ID. It never holds the content of a
 request or of an answer. A request that names neither an account nor a connection, such as one
 with an unknown token, is not kept there, since anyone can send one; the request log has it. Nor
-is a call with a token of a connection that has already ended, whose ending is recorded. A refused
-or rate-limited call is kept once a minute for each connection and outcome; repeats within that
-minute are left to the request log. The list filters by person, assistant, event, outcome and date, and
+is a code or token of a connection that has already ended, whose ending is recorded. A refused or
+rate-limited call, and a refused token exchange or renewal, is kept once a minute for each
+connection and outcome; repeats within that minute are left to the request log. The list filters by person, assistant, event, outcome and date, and
 **Export CSV** downloads the same rows. The database refuses to change or delete an activity
 record, an ended connection or the terms a connection was approved on.

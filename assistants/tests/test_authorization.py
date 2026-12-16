@@ -199,8 +199,9 @@ def test_only_the_bound_client_callback_resource_and_verifier_can_exchange_once(
     assert connection.ended_at is None and call(tokens)[2] == 0
     assert exchange(code) is None
     assert connection.credentials.count() == 3
+    # Six refusals within a minute: one row, so a code copied from a log cannot grow the table.
     refusals = Activity.objects.filter(action="token", outcome="denied", connection=connection)
-    assert refusals.count() == 6
+    assert refusals.count() == 1
     # A code presented again ends what was issued from it.
     connection.refresh_from_db()
     assert connection.ended_at and connection.end_reason.startswith("A used authorization code")
@@ -272,6 +273,22 @@ def test_renewal_checks_client_and_resource_and_reuse_ends_every_token(issued):
     assert call(tokens)[2] == call(fresh)[2] == 401
     assert renew(fresh) is None
     assert Activity.objects.filter(connection=connection, action="ended").count() == 1
+    # Codes and tokens of an ended connection answer as unknown and add no row.
+    rows = Activity.objects.count()
+    for _ in range(3):
+        assert renew(tokens) is None and renew(fresh) is None
+    assert Activity.objects.count() == rows
+
+
+def test_repeated_token_refusals_are_kept_once_a_minute(issued, monkeypatch):
+    connection, tokens = issued
+    for _ in range(3):
+        assert renew(tokens, client_id="another") is None
+    refusals = Activity.objects.filter(action="refresh", outcome="denied", connection=connection)
+    assert refusals.count() == 1
+    monkeypatch.setattr(base, "REFUSAL_INTERVAL", timedelta(0))
+    assert renew(tokens, client_id="another") is None
+    assert refusals.count() == 2
 
 
 def test_malformed_and_unknown_inputs_are_never_recorded_as_actor_or_operation(choice):

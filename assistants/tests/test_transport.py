@@ -11,7 +11,7 @@ from django.test import Client as Browser
 from django.utils import timezone
 
 from accounts.models import User
-from assistants import base, transport
+from assistants import base
 from assistants.models import Activity, Client, Connection, Credential, Policy
 
 ISSUER = "https://lab.example"
@@ -256,7 +256,7 @@ def test_repeated_refusals_are_kept_once_a_minute_and_ended_tokens_not_at_all(re
     assert Activity.objects.filter(outcome=Activity.Outcome.LIMITED).count() == 1
     # Once the interval has passed, the next limited call is kept again.
     with monkeypatch.context() as later:
-        later.setattr(transport, "REFUSAL_INTERVAL", timedelta(0))
+        later.setattr(base, "REFUSAL_INTERVAL", timedelta(0))
         assert _modern(reader, "tools/list").status_code == 429
     assert Activity.objects.filter(outcome=Activity.Outcome.LIMITED).count() == 2
 

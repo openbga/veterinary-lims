@@ -152,6 +152,23 @@ def record(
     )
 
 
+REFUSAL_INTERVAL = timedelta(minutes=1)
+
+
+def refused_recently(connection, action, outcome):
+    """Keep a refusal to one row per connection, action, outcome and minute. The caller holds
+    the connection's row lock, so parallel refusals cannot both add one."""
+    return (
+        connection is not None
+        and Activity.objects.filter(
+            connection=connection,
+            action=action,
+            outcome=outcome,
+            occurred_at__gt=timezone.now() - REFUSAL_INTERVAL,
+        ).exists()
+    )
+
+
 def end(connection, *, actor=None, reason):
     """The caller has authorized and locked this connection under the policy gate."""
     if connection.ended_at is not None:

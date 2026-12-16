@@ -203,6 +203,9 @@ def _active_until(connection, credential, policy, now, *, client_id=None):
 def _redeem(*, kind, raw, client_id, resource, scope, redirect_uri=None, verifier=None):
     action = Activity.Action.REFRESH if kind == Credential.Kind.REFRESH else Activity.Action.TOKEN
     connection, credential, policy = _held(raw, kind)
+    if connection is not None and connection.ended_at is not None:
+        # As for an unknown code or token: the ending is recorded and nothing can revive it.
+        return None
     now = timezone.now()
     until = _active_until(connection, credential, policy, now, client_id=client_id)
     seconds = int(min(_ACCESS_LIFE, until - now).total_seconds()) if until else 0
@@ -218,12 +221,15 @@ def _redeem(*, kind, raw, client_id, resource, scope, redirect_uri=None, verifie
             )
         )
     ):
-        base.record(action, connection=connection, outcome=Activity.Outcome.DENIED)
+        # A code or token copied from a log cannot add a row with every request.
+        if not base.refused_recently(connection, action, Activity.Outcome.DENIED):
+            base.record(action, connection=connection, outcome=Activity.Outcome.DENIED)
         return None
 
     # Rotation carries the original approval. An explicit scope must match it exactly.
     if scope is not None and not valid_scope(scope):
-        base.record(action, connection=connection, outcome=Activity.Outcome.DENIED)
+        if not base.refused_recently(connection, action, Activity.Outcome.DENIED):
+            base.record(action, connection=connection, outcome=Activity.Outcome.DENIED)
         return {"error": "invalid_scope"}
 
     credential.used_at = now
