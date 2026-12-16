@@ -56,7 +56,7 @@ Each staff role has its own dashboard, and a person with several roles chooses w
 Client services dashboard counts receipt work, including requests waiting for receipt,
 specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
-consulted, and accessions received today. Each count opens its list with the same filters. The
+consulted, report versions with mail or fax still to record, and accessions received today. Each count opens its list with the same filters. The
 Technologist dashboard has a row for each section with open orders, with its STAT, overdue
 and due-today parts. Technologists also see how many specimens are due for disposal and the
 earliest due date. The Pathologist dashboard shows assigned cases that still need sign-out,
@@ -78,12 +78,12 @@ amount of invoices and credit notes for this month to date and the previous cale
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
 | Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
-| Client services | Keeps client organizations, sites, contacts and portal access; records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
+| Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
-| Client portal account | Submits requests, prints requisitions and reads its organization's work and released reports within its portal access. Linked Billing contacts with whole-organization access can download issued invoices and credit notes. |
+| Client portal account | Submits requests, prints requisitions and reads its organization’s work and the report versions shared with it within its portal access. Linked Billing contacts with whole-organization access can download issued invoices and credit notes. |
 
 ## Capabilities
 
@@ -123,8 +123,16 @@ no staff roles.
 A portal account sees the accessions its organization submitted, narrowed to its sites (the site
 each was submitted from) when its access is narrowed; an accession with no site needs access to the
 whole organization. It sees only released report versions, never results that are not yet
-released. Another organization's accession answers as not found. Each report download is an access
-record.
+released. A recipient from another organization sees only versions released to that recipient
+for portal delivery. The organization must remain active. A named site must be active and within
+the account’s access. With no named site, the account needs access to the whole organization.
+A named contact must remain active, serve the selected site and be linked to the account.
+Neither ownership nor billing grants access. Each download leaves an access record.
+
+[Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record)
+also covers staff handling of mail and fax. A replacement or revocation requires a reason and
+stops access and outstanding deliveries under that recipient. Other valid routes remain in force.
+Adding the same recipient again authorizes only future releases.
 
 A portal account with access in force may submit a request and print its original requisition.
 An account limited to listed sites names one of them; only whole-organization access sends a
@@ -138,10 +146,6 @@ responsibility can download [invoices and credit notes](roadmap.md#invoices-in-t
 issued to its organization as payer. The organization must be active. A single PDF can cover
 several sites. Listed-site access cannot open it. **New invoices** counts all issued copies
 this account has yet to download.
-
-**Planned.** An organization named on
-an accession as a recipient with portal delivery sees that accession too
-([Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record)).
 
 ## Entities and relationships
 
@@ -366,8 +370,8 @@ facts used in every review and result assessment unchanged.
 The new version identifies the report it amends, the reason and what changed. The list of
 changes includes every printed detail that differs from the amended version, including
 corrections made since its release outside the amendment. The portal keeps showing the released
-details until the new version is released. Staff and clients can still read each replaced version
-and download its original PDF, JSON and results CSV.
+details until the new version is released. Staff and clients can still read the earlier versions
+they have access to and download each one’s original PDF, JSON and results CSV.
 
 A supervisor can withdraw an amendment opened in error, with a reason, before anything is
 corrected under it: no detail correction at opening and no new revision of a selected result.
@@ -399,18 +403,20 @@ The outbox records security notices for account holders and report notices for c
 Scheduled jobs retry failed deliveries. The demonstration and submissions with demonstration
 specimens keep report emails off.
 
-Each release records one notice per address for the submitting organization's active portal
-accounts that can read the accession and its active **Results and reports** contacts with email.
+Each release records one notice per address for active portal accounts that can read that
+version, including additional recipients, and the submitting organization’s active **Results
+and reports** contacts with email.
 A contact serves the whole organization or lists the active site the submission came from.
 Portal accounts can turn off report emails in **Preferences**. That choice leaves contact and
 security notices unchanged. Before each attempt, the laboratory checks that the original account
-or contact still qualifies at the same address.
+or contact still qualifies at the same address through an original delivery route.
 
-The email gives the laboratory name, accession number, the client's reference if supplied and
-a link to the portal. For an amendment it says the report was amended and omits the reason.
-It adds no results, animal names, owner names or report attachment
-([open decision](roadmap.md#open-decisions) 5). The client's reference is sent as recorded, so
-staff keep personal details out of it.
+The email gives the laboratory name, accession number and a link to the portal. A notice for
+the submitter can include the client reference, sent as recorded, so staff keep personal
+details out of it. A notice for an additional recipient leaves it out, even if the same
+address also serves the submitter. For an amendment the message says the report was amended
+and omits the reason. It adds no results, animal names, owner names or report attachment
+([open decision](roadmap.md#open-decisions) 5).
 
 ## Prices and charges
 
@@ -541,7 +547,7 @@ Each requirement below is built by exactly one roadmap item.
 | 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) ([built](roadmap.md#built)) |
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) ([built](roadmap.md#built)) |
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) ([built](roadmap.md#built)) |
-| 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
+| 39 | Recipients besides the submitter and a delivery record | [Built](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | Machine-readable copy of each report version ([built](roadmap.md#built), [format](report-data-v1.md)) |
 | 42 | Catalog and reference data import and export | Catalog and reference data import from CSV ([built](roadmap.md#built)) |

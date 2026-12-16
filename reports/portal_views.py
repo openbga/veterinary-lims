@@ -1,8 +1,8 @@
 """Client portal accessions, released report versions, and PDF, JSON and CSV downloads.
 
 Each view requires a client account. In one database reading, reports.portal limits accessions
-and versions to the submitting organization and applies any site limits in the active grant.
-A request outside that scope returns 404.
+and versions to the submitting organization, with any site limits in the active grant, and to
+versions delivered to it as an additional recipient. A request outside that scope returns 404.
 
 Reports and the submission offer direct PDF downloads. A version's Actions menu offers its
 JSON copy and results CSV. Each successful download records one File access event on the
@@ -34,7 +34,7 @@ from .portal import (
     only_at_laboratory,
     only_new,
     only_preliminary,
-    portal_accessions,
+    portal_scope,
     portal_versions,
     public_details,
     public_subjects,
@@ -45,7 +45,7 @@ COLUMNS = {
     "number": "number",
     "received": "public_received",
     "reference": "public_reference",
-    "status": "status",
+    "status": "public_status",
 }
 
 
@@ -79,40 +79,38 @@ def _reader(request):
     return reader
 
 
-def _latest(field):
+def _latest(versions, field):
     return Subquery(
-        ReportVersion.objects.filter(accession_id=OuterRef("pk"))
-        .order_by("-number")
-        .values(field)[:1]
+        versions.filter(accession_id=OuterRef("pk")).order_by("-number").values(field)[:1]
     )
 
 
-def _refine(user):
+def _refine(user, scope):
     """The list's filters that are not a plain match: Show (the portal home's counts open these,
     reports.portal.home_figures counts with the same functions) and the search."""
 
     def refine(queryset, cleaned):
         show = cleaned.get("show")
         if show == "new":
-            queryset = only_new(queryset, user)
+            queryset = only_new(queryset, user, scope.versions)
         elif show == "laboratory":
             queryset = only_at_laboratory(queryset)
         elif show == "preliminary":
             queryset = only_preliminary(queryset)
-        return _search(queryset, cleaned)
+        return _search(queryset, cleaned, scope)
 
     return refine
 
 
-def _search(queryset, cleaned):
+def _search(queryset, cleaned, scope):
     text = (cleaned.get("q") or "").strip()
     if text:
         animals = (
-            public_subjects()
+            public_subjects(scope)
             .filter(accession_id=OuterRef("pk"))
             .filter(
                 Q(public_name__icontains=text)
-                | Q(animal__number__icontains=text)
+                | Q(public_number__icontains=text)
                 | Q(group_snapshot__name__icontains=text)
                 | Q(group_snapshot__number__icontains=text)
             )
@@ -130,11 +128,12 @@ def accession_list(request):
     report version to open in one tap."""
     with one_reading():
         reader = _reader(request)
-        rows = public_details(portal_accessions(reader)).annotate(
-            report_pk=_latest("pk"),
-            report_code=_latest("code"),
-            report_kind=_latest("kind"),
-            report_amendment=_latest("amendment_id"),
+        scope = portal_scope(reader)
+        rows = public_details(scope).annotate(
+            report_pk=_latest(scope.versions, "pk"),
+            report_code=_latest(scope.versions, "code"),
+            report_kind=_latest(scope.versions, "kind"),
+            report_amendment=_latest(scope.versions, "amendment_id"),
         )
         return list_response(
             request,
@@ -143,13 +142,13 @@ def accession_list(request):
             default_sort="-received",
             form_class=PortalAccessionFilter,
             search_fields=(),  # _search: number, reference and animal
-            filter_fields={"status": "status"},
+            filter_fields={"status": "public_status"},
             template="reports/portal/accession_list.html",
             title="Reports",
-            placeholder="Number, your reference, animal or group",
+            placeholder="Number, client reference, animal or group",
             inline=("show", "status"),
             extra={"has_access": has_access(reader)},
-            refine=_refine(reader),
+            refine=_refine(reader, scope),
         )
 
 
@@ -160,15 +159,11 @@ def accession(request, pk):
     current one marked and the others marked as replaced."""
     with one_reading():
         reader = _reader(request)
-        found = (
-            public_details(portal_accessions(reader))
-            .select_related("submitter_site")
-            .filter(pk=pk)
-            .first()
-        )
+        scope = portal_scope(reader)
+        found = public_details(scope).filter(pk=pk).first()
         if found is None:
             raise Http404
-        versions = list(reversed(accession_versions(found)))
+        versions = list(reversed(accession_versions(found, versions=scope.versions)))
         return render(
             request,
             "reports/portal/accession.html",
@@ -192,8 +187,11 @@ def version_pdf(request, pk):
     if found is None:
         raise Http404
     code, data, size = found
+    response = file_response(
+        data, content_type="application/pdf", size=size, filename=f"{code}.pdf"
+    )
     access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
-    return file_response(data, content_type="application/pdf", size=size, filename=f"{code}.pdf")
+    return response
 
 
 @transaction.non_atomic_requests

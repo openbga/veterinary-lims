@@ -139,6 +139,9 @@ STAFF = [
     "/results/returned/",
     "/results/critical/",
     "/reports/versions/{report_version}/",
+    "/reports/deliveries/",
+    "/reports/accessions/{accession}/recipients/",
+    "/reports/accessions/{accession}/recipients/add/",
     "/conditions/",
     "/conditions/?status=pending",
     "/conditions/{waiting}/",
@@ -448,6 +451,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
+    "/reports/deliveries/",
     "/submissions/",
     "/portal/invoices/",
     "/billing/invoices/",
@@ -554,9 +558,12 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     from billing_examples import billing_examples
     from portal_invoice_examples import portal_invoice_examples
 
+    from reports.tests.delivery_examples import pending_delivery
+
     billing_examples()
     portal_invoice_examples(demo.password)
     post_announcement()
+    pending_delivery()
     page.set_viewport_size(phone)
     signed_in = None
     problems = []

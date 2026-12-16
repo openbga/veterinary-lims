@@ -8,6 +8,8 @@ the page."""
 
 from django.urls import reverse
 
+from clients.permissions import MANAGE_ROLES
+
 from .add_ons import new_add_ons
 from .amendments import open_instruction, selected_orders, withdrawal_refusal, withdrawals
 from .content import read_accession
@@ -37,6 +39,7 @@ def accession_panel(accession, roles):
     return {
         "report_versions": list(reversed(versions)),  # the current one first
         "report_release_url": url,
+        "manage_recipients": bool(set(MANAGE_ROLES).intersection(roles["user_roles"])),
         "report_amend_url": start,
         "report_add_ons": versions[-1] if added else None,
         "amendment_blocked": added and "supervisor" in roles["user_roles"],

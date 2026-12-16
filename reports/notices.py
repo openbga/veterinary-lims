@@ -12,7 +12,8 @@ from collections import defaultdict
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator, validate_email
-from django.db.models import Q
+from django.db import IntegrityError
+from django.db.models import BigIntegerField, Q, Value
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, salted_hmac
 
@@ -27,7 +28,8 @@ from jobs.locks import AccessBusy, share_lock
 from jobs.models import NoticeStatus
 
 from .models import ReportNoticePreference, ReportNoticeRoute, ReportVersion
-from .portal import portal_readers
+from .portal import portal_readers, recipient_readers
+from .recipients import hold_delivery_parties
 
 TOPIC = "reports.release"
 READY = "report_ready"
@@ -41,13 +43,26 @@ def mail_enabled():
     return outbox.mail_enabled() and not demonstration()
 
 
-def _accounts(accession):
+def _accounts(version, accession, ids=None):
+    """A null delivery is always the original submitter route, including legacy notices."""
+
+    def enabled(accounts):
+        if ids is not None:
+            accounts = accounts.filter(pk__in=ids)
+        return (
+            accounts.exclude(report_notice_preference__enabled=False)
+            .exclude(email="")
+            .only("pk", "email")
+            .order_by()
+        )
+
+    submitted = portal_readers(accession).annotate(
+        delivery_id=Value(None, output_field=BigIntegerField())
+    )
     return (
-        portal_readers(accession)
-        .exclude(report_notice_preference__enabled=False)
-        .exclude(email="")
-        .only("pk", "email")
-        .order_by("pk")
+        enabled(submitted)
+        .union(enabled(recipient_readers(version)), all=True)
+        .order_by("pk", "delivery_id")
     )
 
 
@@ -85,7 +100,7 @@ def record(version, *, has_demonstration_specimen):
     """Called once from release_report, with the accession locked, before commit."""
     accession = version.accession
     groups = defaultdict(list)
-    for audience in (_accounts(accession), _contacts(accession)):
+    for audience in (_accounts(version, accession), _contacts(accession)):
         for person in audience:
             address = person.email.strip()
             try:
@@ -114,10 +129,21 @@ def record(version, *, has_demonstration_specimen):
                     version=version,
                     address_digest=digest,
                     account=person if isinstance(person, User) else None,
+                    delivery_id=person.delivery_id if isinstance(person, User) else None,
                     contact=person if isinstance(person, ClientContact) else None,
                 )
             )
-    ReportNoticeRoute.objects.bulk_create(routes)
+    try:
+        ReportNoticeRoute.objects.bulk_create(routes)
+    except IntegrityError as exc:
+        # A portal account can move after the audience query. The database refused the
+        # original organization. Roll the whole release back for a fresh preview.
+        diagnostic = getattr(exc.__cause__, "diag", None)
+        if getattr(diagnostic, "constraint_name", None) != "reports_notice_delivery":
+            raise
+        raise ValidationError(
+            "A recipient’s portal account changed. Check the release preview and try again."
+        ) from None
     outbox.send_after_commit(n.pk for n in notices if n.status == NoticeStatus.WAITING)
     return len(notices)
 
@@ -149,22 +175,32 @@ def _hold_routes(accounts, contacts):
         )
 
 
-def _address(notice, accession):
+def _address(notice, version, accession):
     accounts, contacts = {}, {}
     for route in ReportNoticeRoute.objects.filter(notice=notice, version_id=notice.object_id):
         if route.account_id:
-            accounts[route.account_id] = route.address_digest
+            accounts[route.account_id, route.delivery_id] = route.address_digest
         else:
             contacts[route.contact_id] = route.address_digest
-    _hold_routes(accounts, contacts)
-    for audience, original in ((_accounts(accession), accounts), (_contacts(accession), contacts)):
-        for person in audience.filter(pk__in=original):
+    account_ids = {pk for pk, _ in accounts}
+    _hold_routes(account_ids, contacts)
+    hold_delivery_parties({pk for _, pk in accounts if pk})
+    for audience, original in (
+        (_accounts(version, accession, account_ids), accounts),
+        (_contacts(accession).filter(pk__in=contacts), contacts),
+    ):
+        if not original:
+            continue
+        for person in audience:
+            route = (person.pk, person.delivery_id) if isinstance(person, User) else person.pk
             address = person.email.strip()
-            if any(
-                constant_time_compare(original[person.pk], _digest(notice.object_id, address, key))
+            if route in original and any(
+                constant_time_compare(original[route], _digest(notice.object_id, address, key))
                 for key in (settings.SECRET_KEY, *settings.SECRET_KEY_FALLBACKS)
             ):
-                return address
+                # One address can serve a submitter and an outside recipient. Keep the
+                # original, more limited message even if only the submitter still qualifies.
+                return address, any(delivery is not None for _, delivery in accounts)
     return None
 
 
@@ -186,9 +222,10 @@ def prepare(notice):
     if accession is None or notice.reference != accession.number:
         return None
     share_lock(ClientSite, [accession.submitter_site_id], nowait=True)
-    address = _address(notice, accession)
-    if not address:
+    route = _address(notice, version, accession)
+    if not route:
         return None
+    address, shared = route
     base = outbox.base_url()
     if "?" in base or not secure_url(base, loopback=settings.DEBUG):
         raise InvalidPortalURL
@@ -201,7 +238,7 @@ def prepare(notice):
     details = content["accession"]
     action = "amended" if version.amendment_id else "released"
     lines = [f"{laboratory} has {action} a report for accession {details['number']}."]
-    if reference := details["client_reference"]:
+    if not shared and (reference := details["client_reference"]):
         lines.append(f"Your reference: {reference}")
     link = base + reverse("portal_reports:accession", kwargs={"pk": accession.pk})
     lines.extend(["", "Sign in to the client portal to read the report.", link])

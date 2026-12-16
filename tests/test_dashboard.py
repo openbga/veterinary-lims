@@ -3,6 +3,7 @@
 import pytest
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import PermissionDenied
 from django.db.models.expressions import RawSQL
 from django.urls import reverse
 from django.utils import timezone
@@ -12,7 +13,7 @@ from accounts.models import User
 from accounts.roles import ROLES
 from clients.models import Client, ClientContact
 from clients.views import CLIENT_LIST
-from core import dashboards
+from core import dashboards, preferences
 from core.dashboards import Figure, Part
 from core.lists import ListQuery
 from core.models import UserPreference
@@ -68,6 +69,44 @@ def organizations(db):
         client=former, name="Former Contact", email="former@example.invalid", is_active=False
     )
     return bare
+
+
+def test_dashboard_roles_are_scoped_to_the_reader_even_when_a_nested_read_fails(
+    staff, django_assert_num_queries
+):
+    reader = staff("dash-reader", "client_services")
+    other = staff("dash-other", "technologist")
+    fresh = User.objects.get(pk=reader.pk)
+    with role_rules.dashboard_roles(reader):
+        with django_assert_num_queries(0):
+            role_rules.require_staff(reader)
+            role_rules.require_role(reader, "client_services")
+        with pytest.raises(PermissionDenied), role_rules.dashboard_roles(other):
+            role_rules.require_role(other, "client_services")
+        with django_assert_num_queries(0):
+            role_rules.require_role(reader, "client_services")
+        reader.groups.clear()
+        assert not role_rules.effective_roles(fresh)
+        assert not role_rules.held_roles(reader)
+    assert not role_rules.effective_roles(reader)
+
+
+def test_dashboard_membership_is_fresh_before_saving_a_choice_and_on_the_next_page(
+    client, staff, monkeypatch
+):
+    reader = staff("dash-changing", "client_services")
+    client.force_login(reader)
+    save = preferences.save
+
+    def change_before_save(request, key, value):
+        reader.groups.clear()
+        assert not role_rules.effective_roles(request.user)
+        return save(request, key, value)
+
+    monkeypatch.setattr(preferences, "save", change_before_save)
+    response = client.get(reverse("dashboard"), {"view": "client_services"})
+    assert response.context["dashboard"].key == "client_services"
+    assert client.get(reverse("dashboard")).status_code == 403
 
 
 def test_each_role_lands_on_its_own_dashboard_first_in_the_written_order(client, staff, db):

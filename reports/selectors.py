@@ -44,13 +44,15 @@ def _id(record):
     return getattr(record, "pk", record)
 
 
-def accession_versions(accession):
+def accession_versions(accession, *, versions=None):
     """The versions of `accession` (an Accession or its id), oldest first, without their copy or
     PDF, each with `is_current`, `replaced_by` (see the module), and, from its stored release
     details, `released_by_name` (who released it, as released) and `released_shown` (when, to the
     second with the offset kept, reports.display.moment). One query."""
+    if versions is None:
+        versions = ReportVersion.objects.all()
     versions = list(
-        ReportVersion.objects.filter(accession_id=_id(accession))
+        versions.filter(accession_id=_id(accession))
         .defer(None)
         .defer("content", "pdf")
         .order_by("number")

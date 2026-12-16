@@ -30,6 +30,12 @@ from accessions.tests.test_order_upgrade import applied, migrate
 
 MAIN = "dca456e"
 ROOT = Path(__file__).resolve().parents[2]
+EMPTY_DELIVERY_TABLES = {
+    "reports_reportrecipient": 0,
+    "reports_recipientrevocation": 0,
+    "reports_reportdelivery": 0,
+    "reports_reportdispatch": 0,
+}
 MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
@@ -171,6 +177,7 @@ def counts_after_reviews(before, historical):
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        **EMPTY_DELIVERY_TABLES,
         "accessions_addonrequest": 0,
         "billing_assignedprice": 0,
         "billing_charge": 0,

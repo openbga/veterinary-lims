@@ -127,6 +127,10 @@ IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # The necropsy cases item adds reports 0009; another empty merge (0019) joins it to 0018.
 REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The report recipients item adds reports 0006 after the add-on tests; another empty merge (0020)
+# joins it to 0019.
+DELIVERIES = ("reports", "0006_report_recipients")
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
 NO_REPORTS = ("reports", None)
@@ -247,6 +251,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         IMAGES_MERGE,
         REPORT_CASES,
         CASES_MERGE,
+        DELIVERIES,
+        DELIVERIES_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -353,6 +359,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             IMAGES_MERGE,
             REPORT_CASES,
             CASES_MERGE,
+            DELIVERIES,
+            DELIVERIES_MERGE,
         ],
         [NOTICE_JOBS],
         [REFERRALS],

@@ -343,6 +343,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Share reports and record deliveries (2026-12-12, Report deliveries)
+
+  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record. A recipient that is no longer available gets no copy and the release says why, and a copy sent before a revocation can still be recorded.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving this release. Migration `reports.0006_report_recipients`
+  keeps existing versions and notices under their original access rules. It cannot be reversed
+  once recipient or delivery history exists. Update all release workers before adding recipients.
+
+  </details>
+
 - **Added:** Sign specimen transfers for legal cases (2026-12-12, Accessions)
 
   Mark an accession as a legal case, sign transfers and corrections, and download a private PDF. Both copies show the laboratory time and UTC offset. **Correct handover** fixes a name two consecutive transfers share with one signed correction of each.

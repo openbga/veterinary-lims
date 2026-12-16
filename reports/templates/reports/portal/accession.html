@@ -8,11 +8,11 @@ accession): accession (one the account may see, with listed_subjects), versions 
 accession_versions, current first), current (the current version, or None).
 {% endcomment %}
 {% block breadcrumbs %}{% url 'portal_reports:accessions' as list_url %}{% breadcrumbs section="Reports" section_url=list_url current=accession.number %}{% endblock %}
-{% block page_meta %}{% page_meta %}<li>{% include "accessions/_status.html" with plain=True %}</li>{% if accession.public_reference %}<li>Your reference {{ accession.public_reference }}</li>{% endif %}{% endpage_meta %}{% endblock %}
+{% block page_meta %}{% page_meta %}<li>{% include "reports/portal/_status.html" with accession=accession only %}</li>{% if not accession.own_submission %}<li>Shared with you</li>{% endif %}{% if accession.public_reference %}<li>Client reference {{ accession.public_reference }}</li>{% endif %}{% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}Open report <span class="vr-id">{{ current.code }}</span></a>{% endif %}{% endblock %}
 {% block content %}
 {% panel title="Reports" heading_id="portal-versions-heading" count=versions|length table=True class="mb-3" %}
-  <p class="vr-muted small">A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions stay here as they were released.</p>
+  <p class="vr-muted small">A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released.</p>
   {% if accession.status == "cancelled" %}{% firstof "No report released" as empty_title %}{% firstof "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% firstof "No report released yet" as empty_title %}{% firstof "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
   {% list_results items=versions empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Report versions">
@@ -42,11 +42,11 @@ accession_versions, current first), current (the current version, or None).
 {% panel title="Submission" heading_id="portal-submission-heading" class="mb-3" %}
   <dl class="vr-facts mb-0">
     {% fact label="Accession number" %}<span class="vr-id">{{ accession.number }}</span>{% endfact %}
-    {% fact label="Your reference" value=accession.public_reference %}
-    {% fact label="Submitting site" value=accession.submitter_site.name %}
+    {% fact label="Client reference" value=accession.public_reference %}
+    {% fact label="Submitting site" value=accession.public_site %}
     {% fact label="Collected" %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
     {% fact label="Received" %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Animals and groups" wide=True %}{% for subject in accession.listed_subjects %}{% if subject.is_group %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% else %}{{ subject.public_name|default:subject.animal.number }} <span class="vr-muted">{{ subject.public_species }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
+    {% fact label="Animals and groups" wide=True %}{% for subject in accession.listed_subjects %}{% if subject.is_group %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% else %}{{ subject.public_name|default:subject.public_number }} <span class="vr-muted">{{ subject.public_species }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
   </dl>
 {% endpanel %}
 {% endblock %}

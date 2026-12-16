@@ -1,18 +1,7 @@
-"""What a client portal account may see of accessions and their released reports.
+"""A submitter sees its submissions. Others see just the versions currently shared with them.
 
-Every query starts from the signed-in account's access (clients.portal.current_access): under the
-roadmap's open decision 4 at its default, an account sees the accessions its own organization
-submitted, all of them with a whole-organization grant, and only those submitted from one of the
-sites it may see (clients.portal.portal_sites, by the accession's submitting site) with a site
-grant. An account with no access in force (none set, ended, or granting nothing) sees none: it
-has sent no accession itself. Another organization's accession, version or file is
-indistinguishable from a missing one (the views answer 404).
-
-Only released versions exist in reports.models (nothing unreleased can be read from them), and no
-page of the portal shows a result: the client reads them in the released report.
-
-These read; they decide the scope themselves (they are the portal's authorization) and are called
-in the page's one reading with the account read in it.
+Every portal read in one page uses the same account, access and snapshot. In particular a
+recipient's access to an accession never authorizes a query over all its report versions.
 """
 
 import datetime
@@ -25,6 +14,7 @@ from django.db.models import (
     DateField,
     DateTimeField,
     Exists,
+    F,
     Func,
     JSONField,
     Min,
@@ -47,29 +37,81 @@ from clients.models import ClientSite, PortalAccess
 from clients.portal import client_scope, current_access
 from core.models import AccessKind, AccessRecord
 
-from .models import ReportVersion
+from .models import DeliveryMethod, Kind, ReportDelivery, ReportVersion
+from .recipients import eligible_recipients
 
 NO_ACCESS = object()  # portal_accessions: read the account's access now
 
 
-def portal_accessions(user, access=NO_ACCESS):
-    """The accessions `user` (a portal account, as read for the page) may see. `access`, when
-    given, is the account's access as current_access read it in this reading (None: none in
-    force), so a page reads it once."""
+class PortalScope(NamedTuple):
+    accessions: object
+    versions: object
+    client_id: int | None
+
+
+def portal_scope(user, access=NO_ACCESS):
     if access is NO_ACCESS:
         access = current_access(user)
-    if access is None:
-        return Accession.objects.none()
-    accessions = client_scope(Accession.objects.all(), user, field="submitter_id")
-    if access.whole_organization:
-        return accessions
-    sites = client_scope(ClientSite.objects.filter(is_active=True), user).filter(
-        pk__in=access.sites.values("pk")
+    if access is None or not access.applies_to(user) or not user.is_active:
+        return PortalScope(
+            Accession.objects.none().annotate(
+                own_submission=Value(False), public_status=F("status")
+            ),
+            ReportVersion.objects.none(),
+            None,
+        )
+
+    submitted = client_scope(Accession.objects.all(), user, field="submitter_id")
+    recipients = eligible_recipients().filter(
+        Q(contact=None) | Q(contact_id=access.contact_id),
+        organization_id=user.client_id,
+        method=DeliveryMethod.PORTAL,
     )
-    return accessions.filter(submitter_site__in=sites)
+    if not access.whole_organization:
+        sites = client_scope(ClientSite.objects.filter(is_active=True), user).filter(
+            pk__in=access.sites.values("pk")
+        )
+        submitted = submitted.filter(submitter_site__in=sites)
+        recipients = recipients.filter(site__in=sites)
+    shared = ReportDelivery.objects.filter(recipient__in=recipients)
+    versions = ReportVersion.objects.filter(
+        Q(accession__in=submitted) | Q(pk__in=shared.values("version_id"))
+    )
+    accessions = Accession.objects.filter(
+        Q(pk__in=submitted) | Q(pk__in=shared.values("version__accession_id"))
+    )
+    # The submitter may follow work as it happens. Additional recipients see the state
+    # of their last released copy, including while an amendment or new order is open.
+    state = Case(
+        When(kind=Kind.PRELIMINARY, then=Value(Status.PRELIMINARY)),
+        When(amendment__isnull=False, then=Value(Status.AMENDED)),
+        default=Value(Status.FINAL),
+        output_field=CharField(),
+    )
+    latest = versions.filter(accession_id=OuterRef("pk")).order_by("-number")
+    return PortalScope(
+        accessions.annotate(
+            own_submission=Q(submitter_id=user.client_id),
+            public_status=Case(
+                When(submitter_id=user.client_id, then=F("status")),
+                default=Subquery(latest.annotate(state=state).values("state")[:1]),
+                output_field=CharField(),
+            ),
+        ),
+        versions,
+        user.client_id,
+    )
 
 
-def _released(*path, outer="pk"):
+def portal_accessions(user, access=NO_ACCESS):
+    return portal_scope(user, access).accessions
+
+
+def portal_versions(user):
+    return portal_scope(user).versions
+
+
+def _released(versions, *path, outer="pk"):
     """The latest public copy in this reading, including after a change to current records.
 
     Select only the public scalar. The content includes results and never belongs in a
@@ -82,67 +124,92 @@ def _released(*path, outer="pk"):
         output_field=TextField(),
     )
     return Subquery(
-        ReportVersion.objects.filter(accession_id=OuterRef(outer))
+        versions.filter(accession_id=OuterRef(outer))
         .order_by("-number")
         .annotate(public_value=value)
         .values("public_value")[:1]
     )
 
 
-def public_subjects():
+def public_subjects(scope):
     """Use the same labels for display and search, including during an amendment."""
     index = Cast(OuterRef("sequence") - 1, TextField())
+    versions = scope.versions
+
+    def submission(field):
+        return Case(When(accession__submitter_id=scope.client_id, then=F(field)))
+
     return (
-        Subject.objects.select_related("animal", "species")
+        Subject.objects.only("pk", "accession", "sequence")
         .annotate(
+            public_number=Coalesce(
+                _released(versions, "animals", index, "number", outer="accession_id"),
+                submission("animal__number"),
+                output_field=TextField(),
+            ),
             public_name=Coalesce(
-                _released("animals", index, "name", outer="accession_id"),
-                "amended_name",
-                "animal__name",
+                _released(versions, "animals", index, "name", outer="accession_id"),
+                submission("amended_name"),
+                submission("animal__name"),
                 output_field=TextField(),
             ),
             public_species=Coalesce(
-                _released("animals", index, "species", outer="accession_id"),
-                "species__common_name",
+                _released(versions, "animals", index, "species", outer="accession_id"),
+                submission("species__common_name"),
                 output_field=TextField(),
             ),
         )
+        .filter(Q(accession__submitter_id=scope.client_id) | Q(public_number__isnull=False))
         .order_by("sequence")
     )
 
 
-def _public_received():
+def _public_received(versions):
     # Released copies keep the timestamp to the second. Preserve the original receipt's
     # precise position among simultaneous receipts while it agrees with the released one.
-    released = Cast(_released("accession", "received_at"), DateTimeField())
+    released = Cast(_released(versions, "accession", "received_at"), DateTimeField())
     received = Func(
         Value("second"), "received_at", function="date_trunc", output_field=DateTimeField()
     )
     return Case(
+        When(own_submission=False, then=released),
         When(Exact(received, released), then="received_at"),
         default=Coalesce(released, "received_at"),
     )
 
 
-def public_details(accessions):
+def public_details(scope):
     """Use released details for display, sorting and search. Before the first release
     a submission has no amendment and the portal shows its receipt details as before.
     """
-    return accessions.annotate(
-        public_received=_public_received(),
-        public_collected=Coalesce(
-            Cast(_released("accession", "collected_on"), DateField()), "collected_on"
-        ),
-        public_reference=Coalesce(
-            _released("accession", "client_reference"),
-            "client_reference",
-            output_field=TextField(),
-        ),
-    ).prefetch_related(Prefetch("subjects", queryset=public_subjects(), to_attr="listed_subjects"))
+    versions = scope.versions
+    return (
+        scope.accessions.only("number", "status")
+        .annotate(
+            public_site=Coalesce(
+                _released(versions, "submitter", "site"),
+                Case(When(own_submission=True, then=F("submitter_site__name"))),
+                output_field=TextField(),
+            ),
+            public_received=_public_received(versions),
+            public_collected=Coalesce(
+                Cast(_released(versions, "accession", "collected_on"), DateField()),
+                Case(When(own_submission=True, then=F("collected_on"))),
+            ),
+            public_reference=Coalesce(
+                _released(versions, "accession", "client_reference"),
+                Case(When(own_submission=True, then=F("client_reference"))),
+                output_field=TextField(),
+            ),
+        )
+        .prefetch_related(
+            Prefetch("subjects", queryset=public_subjects(scope), to_attr="listed_subjects")
+        )
+    )
 
 
 def portal_readers(accession):
-    """The inverse of portal_accessions, for a release with many potential readers.
+    """The submitting organization's portal readers for a release.
     Match current_access in one query, using the same database clock for grant expiry.
     A grant narrowed to sites needs this accession's active submitting site."""
     scope = Q(whole_organization=True)
@@ -158,9 +225,34 @@ def portal_readers(accession):
     )
 
 
-def portal_versions(user):
-    """The released report versions of the accessions `user` may see (without copy or PDF)."""
-    return ReportVersion.objects.filter(accession__in=portal_accessions(user))
+def recipient_readers(version):
+    """One original notice route per delivery and eligible account, including overlaps.
+
+    The single join through the account's organization names a particular delivery.
+    A whole-organization grant still needs the exact link for a named contact.
+    """
+    valid = ReportDelivery.objects.filter(
+        version=version,
+        recipient__in=eligible_recipients().filter(method=DeliveryMethod.PORTAL),
+    )
+    return (
+        User.objects.annotate(
+            delivery_id=F("client__report_recipients__deliveries__pk"),
+        )
+        .alias(
+            named_contact_id=F("client__report_recipients__contact_id"),
+            named_site_id=F("client__report_recipients__site_id"),
+        )
+        .filter(
+            in_force("portal_access__ends_at"),
+            Q(named_contact_id=None) | Q(named_contact_id=F("portal_access__contact_id")),
+            Q(portal_access__whole_organization=True) | Q(portal_access__sites=F("named_site_id")),
+            is_active=True,
+            portal_access__client_id=F("client_id"),
+            delivery_id__in=valid.values("pk"),
+        )
+        .distinct()
+    )
 
 
 def has_access(user):
@@ -191,17 +283,15 @@ def _downloaded_by(user):
     )
 
 
-def only_new(accessions, user, today=None):
+def only_new(accessions, user, versions, today=None):
     """`accessions` narrowed to New reports: the current version (the latest released; a
     replaced one counts no more) released on one of the laboratory's last NEW_DAYS days
     (accessions.days, the laboratory's zone) and not downloaded by `user`, by its access records
     (core.access, kind File)."""
     today = today or laboratory_today()
-    later = ReportVersion.objects.filter(
-        accession_id=OuterRef("accession_id"), number__gt=OuterRef("number")
-    )
+    later = versions.filter(accession_id=OuterRef("accession_id"), number__gt=OuterRef("number"))
     fresh = (
-        ReportVersion.objects.filter(accession_id=OuterRef("pk"), released_at__gte=_since(today))
+        versions.filter(accession_id=OuterRef("pk"), released_at__gte=_since(today))
         .filter(~Exists(later))
         .exclude(_downloaded_by(user))
     )
@@ -212,13 +302,13 @@ def only_at_laboratory(accessions):
     """`accessions` narrowed to At the laboratory, by the accession's status (which the release
     sets through accessions.orders.follow_orders). Exclude Cancelled, Final and Amended.
     An accession reopened by another order is at the laboratory again."""
-    return accessions.exclude(status__in=(Status.CANCELLED, Status.FINAL, Status.AMENDED))
+    return accessions.exclude(public_status__in=(Status.CANCELLED, Status.FINAL, Status.AMENDED))
 
 
 def only_preliminary(accessions):
     """At the laboratory with status Preliminary (a version released, work still to report): the
     part the home names."""
-    return accessions.filter(status=Status.PRELIMINARY)
+    return accessions.filter(public_status=Status.PRELIMINARY)
 
 
 class HomeFigures(NamedTuple):
@@ -235,11 +325,12 @@ def home_figures(user, today=None):
     access = current_access(user)
     if access is None:
         return HomeFigures(False, 0, 0, 0, None)
-    accessions = portal_accessions(user, access)
-    new = only_new(accessions, user, today).aggregate(count=Count("pk"))["count"]
+    scope = portal_scope(user, access)
+    accessions, versions = scope.accessions, scope.versions
+    new = only_new(accessions, user, versions, today).aggregate(count=Count("pk"))["count"]
     waiting = only_at_laboratory(accessions).aggregate(
         count=Count("pk"),
-        preliminary=Count("pk", filter=Q(status=Status.PRELIMINARY)),
-        oldest=Min(_public_received()),
+        preliminary=Count("pk", filter=Q(public_status=Status.PRELIMINARY)),
+        oldest=Min(_public_received(versions)),
     )
     return HomeFigures(True, new, waiting["count"], waiting["preliminary"], waiting["oldest"])

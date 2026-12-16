@@ -16,6 +16,7 @@ from accessions.specimen_models import Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
     CUSTODY,
     EMPTY_CUSTODY,
+    EMPTY_DELIVERY_TABLES,
     EMPTY_RETENTION,
     EMPTY_SUBMISSION_TABLES,
     RETENTION,
@@ -64,6 +65,9 @@ PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
 INVOICES = ("billing", "0002_invoices")
+DELIVERIES = ("reports", "0006_report_recipients")
+# An empty merge migration joins the report recipients item to the necropsy cases merge.
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
@@ -136,6 +140,7 @@ UPGRADE_TABLES = {
     "billing_pricelist": 0,
     "billing_readiness": 0,
     "billing_reversal": 0,
+    **EMPTY_DELIVERY_TABLES,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -211,6 +216,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             BILLING,
             INVOICES,
             REFERRALS,
+            DELIVERIES,
         }
         & prior
     )
@@ -256,7 +262,18 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [GROUPS_MERGE]
-    assert graph.leaf_nodes("reports") == [CASES_MERGE]
+    assert graph.leaf_nodes("reports") == [DELIVERIES_MERGE]
+    assert {parent.key for parent in graph.node_map[DELIVERIES].parents} == {
+        ORDERS,
+        ("clients", "0003_site_premises_numbers"),
+        JOBS,
+        ADD_ONS,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[DELIVERIES_MERGE].parents} == {
+        DELIVERIES,
+        CASES_MERGE,
+    }
     assert graph.leaf_nodes("results") == [PATHOLOGY_ASSIGNMENTS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
@@ -347,6 +364,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES,
             CASE_REPORTS,
             CASES_MERGE,
+            DELIVERIES,
+            DELIVERIES_MERGE,
             PATHOLOGY_ASSIGNMENTS,
             RETENTION,
             RETENTION_LEAF,

@@ -297,10 +297,11 @@ ROLE_MENUS = {
         "submissions",
         "specimen-retention",
         "pathology-cases",
+        "report-deliveries",
     },
     "technologist": COMMON_MENU | {"specimen-retention"},
     "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},
-    "client_services": COMMON_MENU | {"submissions"},
+    "client_services": COMMON_MENU | {"submissions", "report-deliveries"},
     "billing": COMMON_MENU | {"price-lists", "charges", "invoices"},
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},

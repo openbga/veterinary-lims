@@ -44,7 +44,7 @@
   ],
   "good_to_know": [
     "Downloading the current PDF, JSON or CSV clears it from New reports for your account. New reports include current amendments. At the laboratory covers Received, In progress and Preliminary.",
-    "You can see your own requests for your current organization. Access to other requests depends on your organization or site access.",
+    "You can see your own requests for your current organization. Other requests and reports follow your organization or site access, plus any reports the laboratory shared with you.",
     "The laboratory keeps your organization, sites and contacts. You can change your own report emails in [[Preferences]].",
     "With no access in force, you cannot send requests and see no reports or sites, only contacts for the whole organization. You can still read your own requests.",
     "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
@@ -76,11 +76,11 @@
       "items": [
         {
           "label": "New reports",
-          "description": "Submissions whose current report version was released on one of the laboratory's last 30 days and has no PDF, JSON or CSV download by this account. Opens the Reports list showing New reports. Reads No new reports at zero."
+          "description": "Submissions whose latest report version available to you was released on one of the laboratory's last 30 days and has no PDF, JSON or CSV download by this account. Opens the Reports list showing New reports. Reads No new reports at zero."
         },
         {
           "label": "At the laboratory",
-          "description": "Received, In progress and Preliminary submissions, including amended preliminary reports. The oldest receipt uses the latest released date if there is a report. Select the count to see these submissions."
+          "description": "Received, In progress and Preliminary submissions, including amended preliminary reports. For reports shared with you, the status and receipt date come from the latest version you can read. Select the count to see the submissions."
         },
         {
           "label": "With a preliminary report",
@@ -210,7 +210,7 @@
       "items": [
         {
           "label": "Client portal accounts only",
-          "description": "An active account that belongs to a client organization. Staff accounts are refused, and an account that is inactive is refused. Every query starts from your own organization."
+          "description": "An active client account sees its own organization’s details. Work counts require current portal access. A shared report counts only while your organization, site and contact access match the copy the laboratory shared."
         }
       ]
     }
@@ -232,6 +232,7 @@
     "reports/notice_views.py",
     "reports/notices.py",
     "reports/portal_urls.py",
+    "reports/recipients.py",
     "billing/portal.py",
     "billing/templates/billing/portal/_home_panel.html",
     "billing/portal_views.py"
