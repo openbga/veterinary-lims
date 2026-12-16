@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from accessions.days import laboratory_date, laboratory_today
 from accessions.order_models import OrderedTest
+from accessions.services import cancel_accession
 from accessions.tests.conftest import PASSWORD
 from accessions.tests.order_fixtures import place
 from accessions.tests.test_order_concurrency import race
@@ -105,7 +106,7 @@ def disposition(actor, case, **kwargs):
         order_id=case.order_id,
         shown=kwargs.pop("shown", None) or read(case).claim(actor, "disposition"),
         date=kwargs.pop("date", laboratory_today()),
-        disposition=kwargs.pop("disposition", "return"),
+        disposition=kwargs.pop("disposition", "Return"),
         **kwargs,
     )
 
@@ -145,7 +146,7 @@ def test_gross_first_preliminary_and_independently_signed_final(
     original = downloads(preliminary)
     assert GROSS in "".join(pdf_text(original[0]))
     assert GROSS.encode() in original[1] and SUMMARY.encode() not in original[1]
-    assert b"disposition" not in original[1] and "return" not in preliminary.content
+    assert b"disposition" not in original[1] and "Return" not in preliminary.content
     assert GROSS in csv_rows(original[2])[0]["result"]
     assert json.loads(original[1])["schema"] == report_data.CASE_SCHEMA
     stale = claim_now(accession)
@@ -159,7 +160,7 @@ def test_gross_first_preliminary_and_independently_signed_final(
     assert final.kind == Kind.FINAL
     assert final.reported_orders.get().case_approval_id == signed.pk
     assert json.loads(final.release)["replaces"] == [preliminary.code]
-    disposition(tech, case, disposition="cremation", reason=PRIVATE)
+    disposition(tech, case, disposition="Cremation", reason=PRIVATE)
     assert case.first_recorded_at == first
     assert downloads(ReportVersion.objects.get(pk=preliminary.pk)) == original
     document, data, csv_file = downloads(final)
@@ -169,7 +170,7 @@ def test_gross_first_preliminary_and_independently_signed_final(
     assert set(public) == {"first_recorded_at", "summary"}
     assert set(public["summary"]) == {"text", "signed_by", "signed_at"}
     assert public["summary"]["text"] == SUMMARY
-    assert b"disposition" not in data and b"cremation" not in data
+    assert b"disposition" not in data and b"Cremation" not in data
     assert PRIVATE not in final.content and PRIVATE.encode() not in csv_file
     assert PRIVATE in client.get(url(case)).content.decode()
     assert AccessRecord.objects.filter(object_type="results.necropsycase", kind="history").exists()
@@ -356,18 +357,19 @@ def test_disposition_and_summary_history_refuse_stale_foreign_and_invalid_change
     ):
         with pytest.raises(ValidationError):
             disposition(tech, case, date=invalid)
-    with pytest.raises(ValidationError):
-        disposition(tech, case, disposition="other")
+    for invalid in ("", "   ", "Two\nlines", "x" * 81, None):
+        with pytest.raises(ValidationError, match="Other"):
+            disposition(tech, case, disposition=invalid)
     with pytest.raises(ValidationError):
         disposition(tech, case, reason=PRIVATE)
     entry = disposition(tech, case)
     with pytest.raises(ValidationError, match="changed"):
         disposition(tech, case, shown=first.claim(tech, "disposition"))
     with pytest.raises(ValidationError, match="reason"):
-        disposition(sup, case, disposition="disposal")
-    corrected = disposition(sup, case, disposition="disposal", reason=PRIVATE)
+        disposition(sup, case, disposition="Disposal")
+    corrected = disposition(sup, case, disposition="Disposal", reason=PRIVATE)
     assert corrected.recorded_by == sup and corrected.number == 2
-    assert entry.disposition == "return" and entry.number == 1
+    assert entry.disposition == "Return" and entry.number == 1
     with pytest.raises(ValidationError, match="changed"):
         draft(sup, case, shown=first.claim(tech, "summary"))
     saved = draft(tech, case)
@@ -391,7 +393,7 @@ def test_disposition_and_summary_history_refuse_stale_foreign_and_invalid_change
     with pytest.raises(PermissionDenied):
         draft(cs, case, "Example", reason=PRIVATE)
     with pytest.raises(PermissionDenied):
-        disposition(cs, case, disposition="return", reason=PRIVATE)
+        disposition(cs, case, disposition="Return", reason=PRIVATE)
     assert CaseSummary.objects.count() == CaseDisposition.objects.count() == 2
     assert all(
         marker not in str((e.before, e.after, e.reason))
@@ -478,6 +480,40 @@ def test_gross_correction_invalidates_the_exact_earlier_summary(
     assert updated.is_final and updated.amendment_id
     assert updated.reported_orders.get().case_approval == second
     assert downloads(ReportVersion.objects.get(pk=version.pk)) == original
+
+
+def test_another_disposition_is_typed_and_a_cancelled_case_still_records_one(
+    client, case, tech, cs, accession
+):
+    client.force_login(tech)
+    page = client.get(url(case, "-disposition"))
+    assert page.status_code == 200
+    data = {
+        "shown": Controls(page).inputs["shown"],
+        "disposition": "__other__",
+        "disposition_other": "  Released to the owner's veterinarian  ",
+        "date": laboratory_today().isoformat(),
+    }
+    assert client.post(url(case, "-disposition"), data).status_code == 302
+    typed = CaseDisposition.objects.get(case=case)
+    assert typed.disposition == "Released to the owner's veterinarian"
+    assert "Released to the owner&#x27;s veterinarian" in client.get(url(case)).content.decode()
+    accession.refresh_from_db()
+    cancel_accession(
+        actor=cs,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Submitted on the wrong accession.",
+    )
+    detail = client.get(url(case)).content.decode()
+    assert f'href="{url(case, "-disposition")}"' in detail
+    assert f'href="{url(case, "-summary")}"' not in detail
+    corrected = disposition(tech, case, disposition="Cremation", reason=PRIVATE)
+    assert corrected.number == 2
+    with pytest.raises(ValidationError):
+        draft(tech, case)
+    response = client.get(url(case, "-summary"))
+    assert response.status_code == 302
 
 
 @pytest.mark.django_db(transaction=True)

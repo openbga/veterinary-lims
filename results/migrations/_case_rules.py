@@ -44,9 +44,13 @@ BEGIN
     ELSE
         SELECT order_id INTO linked FROM results_necropsycase WHERE id = NEW.case_id;
     END IF;
+    -- A body's disposition is recorded even after its order or accession is cancelled.
     PERFORM FROM accessions_orderedtest o
         JOIN accessions_accession a ON a.id = o.accession_id
-        WHERE o.id = linked AND a.status <> 'cancelled' AND o.status <> 'cancelled'
+        WHERE o.id = linked AND (
+            TG_TABLE_NAME = 'results_casedisposition'
+            OR (a.status <> 'cancelled' AND o.status <> 'cancelled')
+        )
         FOR UPDATE OF a;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'A case requires a current order.' USING ERRCODE = 'check_violation';

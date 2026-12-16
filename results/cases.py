@@ -20,7 +20,7 @@ from core.audit import record_event
 from core.models import SignOffMeaning
 
 from . import services, signout
-from .case_models import CaseApproval, CaseDisposition, CaseSummary, Disposition, NecropsyCase
+from .case_models import DISPOSITION_MAX, CaseApproval, CaseDisposition, CaseSummary, NecropsyCase
 from .case_selectors import LOCKED, STALE, UNAVAILABLE, can_open, case_reading, opening_claim
 from .narrative import normalize
 from .permissions import require_entrant, require_reviewer
@@ -79,11 +79,15 @@ def open_case(*, actor, order_id, shown, gross, demo=False):
         return case
 
 
-def _locked(order_id):
+def _locked(order_id, *, cancelled=False):
     services._require_read_committed()
     order = services._locked_order(services._key(order_id, "order", OrderedTest), errors={})
     # A reviewed order is closed to result entry, but its summary and disposition are separate.
-    if services.closure(order) not in (None, services.REVIEWED):
+    # The body is still disposed of after a cancellation, so its disposition stays open then.
+    open_to = {None, services.REVIEWED}
+    if cancelled:
+        open_to |= {services.CANCELLED_ORDER, services.CANCELLED_ACCESSION}
+    if services.closure(order) not in open_to:
         raise ValidationError(UNAVAILABLE)
     page = case_reading(order)
     if not page:
@@ -105,11 +109,17 @@ def save_disposition(*, actor, order_id, shown, disposition, date, reason=""):
     _check(actor)
     with holding(actor) as current:
         _check(current)
-        page = _locked(order_id)
+        page = _locked(order_id, cancelled=True)
         _compare(shown, page.claim(current, "disposition"))
         previous = page.disposition
-        if not isinstance(disposition, str) or disposition not in Disposition.values:
-            raise ValidationError({"disposition": "Choose the recorded disposition."})
+        disposition = disposition.strip() if isinstance(disposition, str) else ""
+        if not disposition or len(disposition) > DISPOSITION_MAX or "\n" in disposition:
+            raise ValidationError(
+                {
+                    "disposition": "Choose the disposition, or choose Other and describe it on one "
+                    f"line of up to {DISPOSITION_MAX} characters."
+                }
+            )
         if type(date) is not datetime.date or not (
             laboratory_date(page.order.accession.received_at) <= date <= laboratory_today()
         ):

@@ -162,7 +162,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Record and sign necropsy cases (2026-12-12, Results)
 
-  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results.
+  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results. Record the body's disposition from a list or in your own words, also after a cancellation.
 
   <details><summary>Technical notes</summary>
 

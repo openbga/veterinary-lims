@@ -9,7 +9,7 @@
   <li>{{ order.accession.get_status_display }}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
-  {% if enters %}<a class="btn btn-outline-secondary" href="{% url 'results:case-disposition' order.pk %}">Record disposition</a>{% endif %}
+  {% if disposes %}<a class="btn btn-outline-secondary" href="{% url 'results:case-disposition' order.pk %}">Record disposition</a>{% endif %}
   {% if enters and not page.locked %}<a class="btn btn-outline-secondary" href="{% url 'results:case-summary' order.pk %}">Record summary</a>{% endif %}
   {% if signer and not blocked %}
     <a class="btn btn-primary" href="{% url 'results:case-sign' order.pk %}">Sign case summary</a>
@@ -49,7 +49,7 @@
     {% else %}<p class="vr-muted">No summary recorded. A report with signed gross findings stays preliminary until the summary is signed.</p>{% endif %}
   {% endpanel %}
   {% panel title="Body disposition" heading_id="disposition-heading" class="mb-3" %}
-    {% if page.disposition %}<p>{{ page.disposition.get_disposition_display }} · <time datetime="{{ page.disposition.date|date:'Y-m-d' }}">{{ page.disposition.date|date:"Y-m-d" }}</time></p>{% else %}<p>No disposition recorded.</p>{% endif %}
+    {% if page.disposition %}<p>{{ page.disposition.disposition }} · <time datetime="{{ page.disposition.date|date:'Y-m-d' }}">{{ page.disposition.date|date:"Y-m-d" }}</time></p>{% else %}<p>No disposition recorded.</p>{% endif %}
     <p class="vr-muted small">Staff only. This record does not affect release.</p>
   {% endpanel %}
   {% include "results/_case_sections.html" with page=page only %}

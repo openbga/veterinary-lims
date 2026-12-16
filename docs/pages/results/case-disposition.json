@@ -10,7 +10,7 @@
     {
       "title": "Record a disposition",
       "steps": [
-        "Check the animal and specimen. Choose the supplied [[Body disposition]].",
+        "Check the animal and specimen. Choose the supplied [[Body disposition]], or choose Other and describe it.",
         "Enter the [[Disposition date]] and select [[Record disposition]]."
       ]
     },
@@ -24,7 +24,7 @@
   ],
   "good_to_know": [
     "The date can be from the day of receipt through today in the laboratory’s time zone.",
-    "Staff can record a disposition after release.",
+    "Staff can record a disposition after release, and after the order or accession is cancelled.",
     "A receipt correction cannot move the receipt date past the current disposition. Changing disposition leaves signed summaries and reports unchanged."
   ],
   "sections": [
@@ -33,7 +33,7 @@
       "items": [
         {
           "label": "Body disposition",
-          "description": "Required. Choose Cremation, Disposal or Return from the supplied record."
+          "description": "Required. Choose Cremation, Disposal or Return from the supplied record. For anything else, choose Other and describe it on one line of up to 80 characters. The record keeps the wording as chosen or typed."
         },
         {
           "label": "Disposition date",
@@ -57,7 +57,7 @@
       "title": "Access and changes",
       "paragraphs": [
         "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
-        "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
+        "A cancelled order or accession still records its body's disposition: the body is still returned, cremated or disposed of. The summary and signatures stay closed. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
   ],

@@ -790,20 +790,25 @@ name changes. This is a local convention. It does not turn other orders into cas
 2. Under **Necropsy case**, check the animal and **Section results**. Links follow existing
    derived specimen records for that same animal, body and accession. Orders from other
    sections appear with their current review status. Cancelled orders are excluded.
-3. Select **Mark complete**. An independent pathologist with **Can review and release
-   results** checks the findings and chooses **Sign out and approve** with their password.
+3. Select **Mark complete**. An independent member of the Pathologist role with **Can review
+   and release results** checks the findings and chooses **Sign out and approve** with their
+   password.
    A releaser can now issue a preliminary report while the summary is pending.
 4. A result entrant chooses **Record summary**. Once the findings and linked results have
    independent approval, a pathologist with the review capability chooses **Sign case summary**,
-   checks the summary and results together and enters their password. Anyone who wrote or
-   changed the summary, a covered result or an image on a covered order cannot sign.
+   checks the summary and results together and enters their password, and a code when their
+   account has an authenticator app. Anyone who wrote or changed the summary, a covered result
+   or an image on a covered order cannot sign, so a laboratory with one pathologist needs a
+   second one to sign that pathologist's cases.
 5. Check **Release report**. Each case needs a current signed summary for a final version.
    A change to the linked orders or their approvals requires fresh sign-out. Previous
    reports keep their original wording and files.
 
 Staff can use **Record disposition** to record the supplied choice and date, including
-after release. Choose **Cremation**, **Disposal** or **Return** and a date from receipt
-through today. The disposition and its history stay with staff and do not affect release.
+after release and after the order or accession is cancelled. Choose **Cremation**,
+**Disposal** or **Return**, or choose **Other** and describe it on one line, and a date from
+receipt through today. The disposition and its history stay with staff and do not affect
+release.
 
 Before review, use **Results and history** to correct the gross findings. Give a reason
 for changes. To correct released wording, a supervisor selects the result or the case

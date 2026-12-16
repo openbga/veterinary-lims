@@ -52,7 +52,7 @@ def _history(case):
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,
-                "detail": f"{entry.get_disposition_display()} · {entry.date}",
+                "detail": f"{entry.disposition} · {entry.date}",
             }
         )
     for entry in CaseSummary.objects.filter(case=case).select_related("recorded_by"):
@@ -118,6 +118,8 @@ def case_detail(request, pk):
                     else TOC
                 ),
                 "enters": active and can_enter(reader),
+                # The body's disposition is still recorded after a cancellation.
+                "disposes": can_enter(reader),
                 "reviews": reviewer
                 and order.status == OrderStatus.COMPLETE
                 and reader.pk not in value_authors(order),
@@ -139,7 +141,7 @@ def _form(request, pk, action):
         require_entrant(reader)
     order, page = _read(pk, opening=action == "open")
     blocked = ""
-    if order.is_cancelled or order.accession.is_cancelled:
+    if action != "disposition" and (order.is_cancelled or order.accession.is_cancelled):
         blocked = "This order or its accession is cancelled."
     elif action == "open" and not can_open(order):
         blocked = UNAVAILABLE

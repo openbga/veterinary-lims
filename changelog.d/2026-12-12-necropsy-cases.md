@@ -5,7 +5,7 @@ impact: high
 title: Record and sign necropsy cases
 area: Results
 ---
-Release independently approved gross findings in a preliminary report and include a signed case summary with the section results.
+Release independently approved gross findings in a preliminary report and include a signed case summary with the section results. Record the body's disposition from a list or in your own words, also after a cancellation.
 
 ## Technical notes
 

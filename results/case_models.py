@@ -44,21 +44,22 @@ class CaseEntry(models.Model):
         ]
 
 
-class Disposition(models.TextChoices):
-    CREMATION = "cremation", "Cremation"
-    DISPOSAL = "disposal", "Disposal"
-    RETURN = "return", "Return"
+# The listed dispositions. "Other" keeps the laboratory's own wording on one line
+# (core.widgets.ListOrOtherField), so the record stores the text as chosen or typed.
+DISPOSITIONS = ("Cremation", "Disposal", "Return")
+DISPOSITION_MAX = 80
 
 
 class CaseDisposition(CaseEntry):
-    disposition = models.CharField(max_length=12, choices=Disposition.choices)
+    disposition = models.CharField(max_length=DISPOSITION_MAX)
     date = models.DateField()
 
     class Meta(CaseEntry.Meta):
         constraints = [
             *CaseEntry.Meta.constraints,
             models.CheckConstraint(
-                condition=Q(disposition__in=Disposition.values), name="case_disposition_value"
+                condition=Q(disposition__regex=NOT_BLANK_PATTERN) & ~Q(disposition__contains="\n"),
+                name="case_disposition_value",
             ),
         ]
 

@@ -322,7 +322,8 @@ and an extra row for each [signed case summary](report-data-v7.md).
 A necropsy case records supplied gross findings on one order. An independent pathologist
 signs out the findings, which can appear on a preliminary report. A final report needs
 an independent pathologist’s signed summary covering the current approved section results.
-The laboratory keeps the dated disposition and its correction history private.
+The laboratory keeps the dated disposition and its correction history private. The case
+order is identified by the local specimen type code `BODY`.
 
 ### Amendments
 
