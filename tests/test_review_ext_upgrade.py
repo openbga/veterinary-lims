@@ -300,6 +300,23 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Assistant access adds its application, its protocol-boundary middleware and the demo's
+    # allowed clients; removing exactly those restores the settings below.
+    for added in (
+        b'    "assistants",\n',
+        b"    # While assistant access is off its protocol and OAuth addresses do not exist; the\n"
+        b"    # protocol's addresses never read a browser's cookies (assistants.middleware).\n"
+        b'    "assistants.middleware.ProtocolBoundaryMiddleware",\n',
+        b"# A sealed public demonstration accepts no assistant until its operator names one"
+        b" by client ID\n# (assistants.base.demo_allows).\n"
+        b"ASSISTANT_DEMO_CLIENTS = tuple(\n"
+        b"    value.strip()\n"
+        b'    for value in os.environ.get("ASSISTANT_DEMO_CLIENTS", "").split(",")\n'
+        b"    if value.strip()\n"
+        b")\n",
+    ):
+        assert contents.count(added) == 1
+        contents = contents.replace(added, b"")
     # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
     # registration and the notification records application. Every prior byte remains pinned below.
     assert sha256(contents).hexdigest() == (

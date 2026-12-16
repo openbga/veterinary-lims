@@ -31,6 +31,7 @@
 !conditions/**/*.py
 !retention/**/*.py
 !custody/**/*.py
+!assistants/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**
