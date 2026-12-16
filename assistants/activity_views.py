@@ -21,7 +21,7 @@ from core.concurrency import one_reading, reading_account
 from core.forms import SearchFilter
 from core.grids import GridRequest, active_filters, shown
 
-from .models import Activity
+from .models import Activity, Disclosure
 
 EXPORT_LIMIT = 50_000
 CSV_COLUMNS = (
@@ -32,6 +32,9 @@ CSV_COLUMNS = (
     "Connection",
     "Event",
     "Asked for",
+    "Record opened",
+    "Rows returned",
+    "Classes returned",
     "Outcome",
     "Ended by",
     "Request ID",
@@ -92,6 +95,17 @@ def _spreadsheet_cell(value):
     return value
 
 
+def _record(row):
+    """The record a look-up opened, by its kind and id: never what was searched for."""
+    return f"{row.object_type} {row.object_id}" if row.object_type else ""
+
+
+def _classes(row):
+    return ", ".join(
+        Disclosure(key).label if key in Disclosure.values else key for key in row.classes
+    )
+
+
 def _ended_by(row):
     if row.action != Activity.Action.ENDED:
         return ""
@@ -115,6 +129,9 @@ def _export(rows):
                     row.connection_id or "",
                     row.get_action_display(),
                     row.operation,
+                    _record(row),
+                    "" if row.row_count is None else row.row_count,
+                    _classes(row),
                     row.get_outcome_display(),
                     _ended_by(row),
                     row.request_ref,
@@ -156,6 +173,8 @@ def activity(request):
         page = grid.page(rows, columns)
         for row in page:
             row.ended_by = _ended_by(row)
+            row.record = _record(row)
+            row.class_names = _classes(row)
     query = request.GET.copy()
     query.pop("page", None)
     query["format"] = "csv"

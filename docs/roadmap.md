@@ -145,7 +145,8 @@ The lab can set a date for access to end.
 | Accounts and sign-in | The lab creates staff and portal accounts and sets sign-in and session rules. Staff can link an existing account to the lab's OpenID Connect provider. The system supports authenticator apps, recovery codes, sign-in history, session lists and deactivation records. |
 | Roles and capabilities | The server checks staff roles for each action. Separate permissions, such as review and release, can go to a person or group. Personal grants can expire. |
 | Audit and access records | The change history records who did what and keeps earlier entries. Access records show what someone opened. Sign-offs preserve the signed content and its checksum. |
-| Assistant access (MCP), connections | Off until an administrator turns it on and names the staff roles, portal accounts and assistants allowed. A person [connects an AI assistant](assistant-access.md) that then acts as them, after confirming it is them; it can ask only whom it acts for. Each call rechecks the person. Each person ends their own connections; administrators end any with a reason and list and export every approval and call, without the content of what was asked or answered. |
+| Assistant access (MCP), connections | Off until an administrator turns it on and names the staff roles, portal accounts and assistants allowed. A person [connects an AI assistant](assistant-access.md) that then acts as them, after confirming it is them. Each call rechecks the person. Each person ends their own connections; administrators end any with a reason and list and export every approval and call, without the content of what was asked or answered. |
+| Assistant access (MCP), look-ups | The administrator switches on [groups of look-ups](assistant-access.md#what-an-assistant-can-look-up): accessions and specimens, animals, orders and worklists, results and reports, the catalog and client organizations. Portal accounts list their own submissions and released report versions. Each look-up applies the rules of the page that shows the same record; one the person may not open answers as not found. Pages hold at most 50 rows in a stated order, with each record's address. Every field is declared with a class: record facts, and owner and submitter details, premises identifiers and text people wrote, each off at the start. The settings page lists the fields each look-up returns, and the activity record keeps the record opened or the row count and the classes, never the search or the answer. Animal records are not human patient records (45 CFR §160.103). |
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
@@ -156,52 +157,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Assistant access (MCP), part 2: look-ups
-
-- **Delivers:** look-ups an assistant makes as the person, each with fixed wording, a described
-  input and a described answer. For staff: find accessions by number, client organization, status,
-  purpose and date received, and open one with its animals, its specimens and their receipt
-  decisions, and its ordered tests; find animals by name or identifier and open one; read a
-  section's worklist; find and open the results of an order with their reference intervals and
-  flags, its review, and the report versions of an accession with their status; find a record by an
-  identifier from another system; read the test catalog and its reference intervals; and find client
-  organizations by name or code and open one with its sites. For portal accounts, where the
-  laboratory lets them connect: the accessions the portal lists for them and the released report
-  versions of each, with nothing unreleased. The list of look-ups an assistant is given is the list
-  that person may use at that moment. Every look-up applies the rules of the page that shows the
-  same record: role, capability, and for a portal account its organization and sites. A record the
-  person may not open, another organization's included, answers as not found. Answers come in pages
-  of at most 50 rows in a stated order, and each record carries the address of its page in the
-  application. Every field a look-up can return is declared in one class: record facts (numbers,
-  statuses, species, breeds, sex and age, specimen types, tests, results with their units and flags,
-  dates, and organizations by name and code); owner and submitter details (an owner's name, a
-  veterinarian's licence, the names, addresses, emails and telephone numbers of contacts and sites);
-  premises and location identifiers; and text people wrote (history, deviation and rejection notes,
-  comments and markings). Record facts are returned when a look-up is on. The other three classes
-  are settings on the Assistant access page, each off at the start. A field with no class is never
-  returned, and a test fails the build when a look-up would return one. The administrator also
-  switches each group of look-ups on or off (accessions and specimens, animals, orders and
-  worklists, results and reports, the catalog, client organizations), and the page lists, for every
-  look-up, the fields it returns under the settings as they stand, from the declarations the server
-  itself uses. The wording of a look-up and the server's instructions to an assistant are fixed text
-  in the code and never contain anything from a record. Each look-up is recorded as every call is today, with
-  the record opened or the number of rows returned and the classes included, never the search text
-  or what was returned.
-- **Basis:** the Model Context Protocol specification, revision 2026-07-28, on tools (inputs
-  validated, access controlled and calls limited by the server; the list of tools may differ with
-  the authorization presented; a described answer is checked against its description). Animal
-  records are not human patient records (45 CFR §160.103), and owners, producers and veterinarians
-  are still people, so their details are a class of their own that starts off.
-- **Depends on:** Assistant access (MCP), connections; Release preliminary and final reports, for the look-ups
-  of results and reports; Reports in the client portal, for the portal account's look-ups.
-- **Port from:** OpenBGA Lab Ops, assistant access, part 2, where it is built, for the declaration
-  of fields in classes, the settings and the record of each look-up.
-- **Leaves out:** report files, attachments and labels; the history of a record and the records of
-  who opened it; accounts, roles and settings; counts and indicators, which belong to the pages that
-  define them, so assistant access adds no figure of its own; search across all text; and every
-  change, which stays in the application ([open decision](#open-decisions) 14). As later items add
-  record types, each says which look-up and class it adds.
 
 ### Antimicrobial susceptibility
 
@@ -575,9 +530,7 @@ assistant for their work want it to look up an accession, a specimen or a result
 text by hand, and the Model Context Protocol is the common way an assistant connects to an
 application. The server is part of the application, is off until the laboratory switches it on, and
 acts as the signed-in person with that person's permissions. Its two items led Later ([open
-decision](#open-decisions) 13). Connections are built, with nothing from a record leaving; look-ups
-of what the person may already open come next, once the journey in Next is complete and a look-up
-can reach results and reports. The laboratory decides which assistants connect and what they
+decision](#open-decisions) 13). Connections and look-ups of what the person may already open are built. The laboratory decides which assistants connect and what they
 receive, because whoever runs an assistant holds what is sent to it: the list of allowed assistants
 starts empty, and owner and submitter details, premises numbers and text people wrote start off.
 Each call is checked as the person stands at that moment, by the rules of the page that shows the
