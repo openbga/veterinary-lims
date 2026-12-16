@@ -46,7 +46,7 @@ def test_turn_on_access_and_register_an_assistant(page: Page, demo, width, theme
     page.get_by_role("link", name="Edit assistant access", exact=True).press("Enter")
     edit = page.get_by_role("dialog", name="Edit assistant access")
     expect(field(edit, "Enable assistant access")).to_be_focused()
-    for label in ("Enable assistant access", "Technologist"):
+    for label in ("Enable assistant access", "Technologist", "Animals", "Text people wrote"):
         field(edit, label).press("Space")
         expect(field(edit, label)).to_be_checked()
     field(edit, "End after inactivity").fill("31")
@@ -63,6 +63,12 @@ def test_turn_on_access_and_register_an_assistant(page: Page, demo, width, theme
     expect(main).to_contain_text("No one can connect")
     stored = Policy.objects.get()
     assert stored.is_enabled and stored.roles == ["technologist"] and stored.idle_days == 5
+    assert stored.groups == ["animals"] and stored.classes == ["text"]
+    tools = main.get_by_role("table", name="What an assistant can ask")
+    expect(tools.get_by_role("row", name=re.compile("Open an animal"))).to_contain_text("Markings")
+    expect(tools.get_by_role("row", name=re.compile("Open an accession"))).to_contain_text(
+        "None while off"
+    )
 
     main.get_by_role("link", name="Add assistant").press("Enter")
     add = page.get_by_role("dialog", name="Add assistant")
@@ -104,7 +110,9 @@ def test_approve_then_end_a_connection(page, demo, sign_in_as, settings, live_se
     settings.CSRF_TRUSTED_ORIGINS = [live_server.url]
     sign_in_as("technologist")
     user = User.objects.get(username="demo_technologist")
-    Policy.objects.create(changed_by=user, is_enabled=True, roles=["technologist"])
+    Policy.objects.create(
+        changed_by=user, is_enabled=True, roles=["technologist"], groups=["animals"]
+    )
     callback = live_server.url.replace("localhost", "127.0.0.1") + reverse("health")
     Client.objects.create(
         client_id="example-reader", name="Example reader", redirect_uris=[callback], changed_by=user
@@ -129,7 +137,8 @@ def test_approve_then_end_a_connection(page, demo, sign_in_as, settings, live_se
     expect(main.get_by_text("Example reader", exact=True)).to_be_visible()
     expect(main.get_by_text(urlsplit(callback).netloc, exact=True)).to_be_visible()
     expect(main).to_contain_text("Return to this computer")
-    expect(main).to_contain_text("Nothing from an accession or any other record")
+    expect(main.get_by_role("listitem").filter(has_text="Open an animal")).to_be_visible()
+    expect(main).to_contain_text("and nothing else")
     fits(page)
     page.get_by_role("button", name="Help", exact=True).press("Enter")
     help_dialog = page.get_by_role("dialog", name="Page documentation")
@@ -139,7 +148,8 @@ def test_approve_then_end_a_connection(page, demo, sign_in_as, settings, live_se
     page.get_by_role("button", name="Approve connection").press("Enter")
     expect(page).to_have_url(re.compile(re.escape(callback) + r"\?code="))
     row = Connection.objects.get(user=user)
-    assert row.tools == ["whoami"]
+    assert row.tools == ["whoami", "find_animals", "get_animal", "find_by_identifier"]
+    assert row.classes == []
 
     page.goto(reverse("assistants:connections"))
     fits(page)
