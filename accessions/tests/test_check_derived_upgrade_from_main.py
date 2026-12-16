@@ -34,8 +34,27 @@ MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
-LEAF = "0052_amended_reports"
+# The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them
+# and carries the same accession guard.
+LEAF = "0058_merge_0052_amended_reports_0057_official_forms"
+# Ruled (34): custody depends on the index. Upgrading adds two empty tables.
+CUSTODY = ("custody", "0001_legal_cases")
+EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
+RETENTION = ("retention", "0001_records")
+RETENTION_LEAF = ("retention", "0002_cancelled_records")
+EMPTY_RETENTION = {
+    "retention_retentionclass": 0,
+    "retention_schedule": 0,
+    "retention_appliedclass": 0,
+    "retention_event": 0,
+}
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
+# The submissions app is installed after 0051. Upgrading an old demo creates no requests.
+EMPTY_SUBMISSION_TABLES = {
+    "submissions_requestcounter": 0,
+    "submissions_submission": 0,
+    "submissions_receipt": 0,
+}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
 
@@ -149,6 +168,7 @@ def counts_after_reviews(before, historical):
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        "reports_amendmentwithdrawal": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}
@@ -176,7 +196,14 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     main_columns = set(specimen_rows()[0])
     assert main_columns.isdisjoint(NEW_COLUMNS)
     before_rows = specimen_rows()
-    before_counts = table_counts()
+    before_counts = {
+        **table_counts(),
+        "accessions_officialdeclaration": 0,
+        "accessions_officialorder": 0,
+    }
+    assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
@@ -189,13 +216,23 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "catalog_panel_species",
         "catalog_panel_tests",
         "catalog_panelrevision",
+        # The call log of the critical results item and the notification records item come after
+        # the reversed results migrations and are created empty too.
+        "results_resultcall",
+        "results_callline",
+        "conditions_condition",
+        "conditions_rule",
+        "conditions_match",
+        "conditions_notification",
     ):
         assert table not in before_counts
         expected_counts[table] = 0
+    refused_counts = dict(expected_counts)  # what a refused reverse to main keeps
+    expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
     assert table_counts() == expected_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
@@ -255,14 +292,21 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     with pytest.raises(IntegrityError, match="demonstration mark"), transaction.atomic():
         Specimen.objects.filter(pk=serum.pk).update(is_demonstration=True)
 
-    # The reverse is refused while the demonstration's rows exist; nothing changes.
+    # The reverse is refused while the demonstration's rows exist. Ruled (34): empty custody
+    # reverses before the accession guard refuses. All rows stay.
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([MAIN_LEAF])
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
-    assert applied()[-1] == LEAF
-    migrate()  # the dependent amendment tables were empty and reversed first
+    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
+    # Only the empty submissions, retention and custody apps and a dependent report rule (reports
+    # 0012, after the reports merge migrations) came down before the accession guard refused. The
+    # amendment tables follow accessions 0052, below the refusing merge, so they stay. Restore
+    # the rest before reset_demo checks for pending migrations, preserving every pre-upgrade
+    # count through both steps.
+    assert table_counts() == refused_counts
+    migrate()
     assert table_counts() == expected_counts
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
@@ -294,5 +338,5 @@ def test_an_empty_database_reverses_0030_to_main_and_upgrades_again():
         assert columns().isdisjoint(NEW_COLUMNS)
     finally:
         migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
     assert NEW_COLUMNS <= columns()

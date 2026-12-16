@@ -84,7 +84,9 @@ def _held_keeper(actor):
     return current
 
 
-def new_species(*, code, common_name, scientific_name="", group, neutered_sex_values=True):
+def new_species(
+    *, code, common_name, scientific_name="", group, neutered_sex_values=True, is_active=True
+):
     """Save a new species from these values as typed (code in capitals, names stripped), after
     the model's checks. No role check and no audit event: the caller does both."""
     species = Species(
@@ -93,6 +95,7 @@ def new_species(*, code, common_name, scientific_name="", group, neutered_sex_va
         scientific_name=scientific_name,
         group=group,
         neutered_sex_values=neutered_sex_values,
+        is_active=is_active,
     )
     _strip(species, ("common_name", "scientific_name"))
     species.full_clean()
@@ -102,7 +105,15 @@ def new_species(*, code, common_name, scientific_name="", group, neutered_sex_va
 
 @transaction.atomic
 def create_species(
-    *, actor, code, common_name, scientific_name="", group, neutered_sex_values=True, reason=""
+    *,
+    actor,
+    code,
+    common_name,
+    scientific_name="",
+    group,
+    neutered_sex_values=True,
+    is_active=True,
+    reason="",
 ):
     actor = _held_keeper(actor)
     species = new_species(
@@ -111,6 +122,7 @@ def create_species(
         scientific_name=scientific_name,
         group=group,
         neutered_sex_values=neutered_sex_values,
+        is_active=is_active,
     )
     record_event(
         actor=actor,
@@ -162,15 +174,19 @@ def _held_species(species_id):
 
 
 @transaction.atomic
-def add_breed(*, actor, species_id, name, code=""):
+def add_breed(*, actor, species_id, name, code="", is_active=True, reason=""):
     actor = _held_keeper(actor)
     species = _held_species(species_id)
-    if not species.is_active:
+    if not species.is_active and is_active is not False:
         raise ValidationError(SPECIES_RETIRED)
-    breed = Breed(species=species, name=(name or "").strip(), code=normalise_code(code))
+    breed = Breed(
+        species=species, name=(name or "").strip(), code=normalise_code(code), is_active=is_active
+    )
     breed.full_clean()
     save_unique(breed)
-    record_event(actor=actor, action="breed.created", obj=breed, after=snapshot(breed))
+    record_event(
+        actor=actor, action="breed.created", obj=breed, after=snapshot(breed), reason=reason
+    )
     return breed
 
 

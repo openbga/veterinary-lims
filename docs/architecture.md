@@ -29,8 +29,12 @@ what exists.
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
 | `labels` | Specimen labels: the laboratory's label size, the record of each print, the label's content and layout (`labels/content.py`, `labels/layout.py`), the PDF (`labels/render.py`, ReportLab with the vendored DejaVu Sans Condensed font in `labels/fonts`), and the Scan page |
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
+| `conditions` | The laboratory's versioned list, matches made in the transaction that accepts a review and the private record of prior notifications, corrections and withdrawals |
 | `indicators` | Monthly workload, receipt outcomes, turnaround and amended versions. Preserves each close and reasoned recount with its records. |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
+| `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
+| `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
+| `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -73,7 +77,7 @@ tests are ordered by the client services, technologist and supervisor roles and 
 by the client services and supervisor roles (`accessions/order_permissions.py`); every staff role
 reads them all, the section worklists included.
 Labels are printed by the roles that record specimens and the label size set by the supervisor
-role (`labels/permissions.py`); every staff role reads them all and scans. No portal page shows accessions yet.
+role (`labels/permissions.py`); every staff role reads them all and scans. Accessions in the portal use the reports app’s scope.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -95,7 +99,7 @@ Use the same scoped query in lists, pages, lookups, counts and actions. Portal r
 starts from the signed-in account's own organization, a record of another organization is
 indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
 no grant, an ended grant or a grant left from another organization sees only what it sent itself,
-no site and only the contacts who serve the whole organization. An account's kind is fixed for
+no site and only the contacts who serve the whole organization, and sends no new request. An account's kind is fixed for
 life (a database trigger refuses turning one into the other), and moving a portal account to
 another organization resets its portal access in the same transaction (`clients/signals.py`).
 Checking a record's URL alone is insufficient for a file download: the registered owner's
@@ -387,10 +391,30 @@ with sorted keys and no spaces. `checksum` is its SHA-256. The signer is kept by
 foreign key constraint, as for access records. Pages show who signed, with which roles and when,
 from the sign-off's own columns, and `intact()` compares those columns with the content and the
 content with the checksum. The trigger `sign_off_immutable` refuses `UPDATE` and `DELETE`, and
-`reset_demo`'s `TRUNCATE` is not seen by row triggers. The frame has no feature that signs yet. The
-laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
+`reset_demo`'s `TRUNCATE` is not seen by row triggers. The laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
 settings and the profile's contacts panel list, leaves it out, and `director()` reads it, so that
 signed records can show the name beside a signature. Naming a director gives no one any right.
+
+### Custody signatures
+
+The accession panel shows the designation to specimen recorders. Receivers mark a case and
+correct transfers. Each transfer and correction requires a fresh password check through the
+sign-in adapter. A browser confirmation cannot substitute for it. The write holds the acting
+account, verifies that the checked password still applies, then locks the accession and specimen.
+Each entry signs the stable identifiers, transfer facts, correction link and reason, and the
+preceding signature's checksum. The event, its signature and its audit event commit together.
+A handover correction writes two such corrections in one transaction: the first renames a
+recipient the following transfer still names as its giver, and the entry signed next must correct
+that following transfer. The database checks that agreement when the transaction commits
+(`custody_handover`, a deferred constraint trigger), so a lone correction that breaks the chain is
+refused.
+
+[Custody history](../custody/chain.py) verifies each signature against its entry and the ordering
+of transfers before drawing the page, preparing a new entry or generating the PDF. The PDF is
+a current reading of the record. Released reports remain separate. The history keeps the parties
+and seal, while the audit and access records identify the entries or case without those details.
+The database refuses updates and deletions. Reversing the migration is refused while records or
+their history exist.
 
 ## Scheduled jobs and the outbox
 
@@ -500,7 +524,8 @@ The test catalog (`catalog.lab_tests`, `catalog.choice_lists`) keeps a `Test` an
 as the stable records: an interval, an order or a result points at them by id. Every saved change
 to a test or one of its components ends, under the test's row lock, with `catalog.revisions.freeze`:
 when what the test is (its code, name, section, species, specimen types, turnaround, note, and its
-active components in print order with their kind, unit, decimal places and choice list) differs
+active components in print order with their kind, unit, decimal places, choice list and
+any titre settings or numeric calculation) differs
 from its current revision, read after that lock, a `TestRevision` with the next number is written
 as JSON (schema `vl.test-revision/1`) and becomes `Test.current_revision`. Retiring or reactivating
 a test alone never writes one: its status is not part of a revision. Keeping an earlier revision
@@ -559,6 +584,26 @@ a seed or an import names it by its exact symbol, refused when unknown or retire
 (`catalog.units.unit_for_symbol`). Decimal places and print orders are whole numbers: a fractional
 one is refused, never rounded. A choice list's values are not part of a revision: a value added is
 offered at once, and a result will keep the value it chose.
+
+## Catalog CSV files
+
+The format moves the current setup by local code, breed name within a species (PostgreSQL
+`lower`) and exact unit symbol. Each file has one versioned shape. A test row includes all
+components, including retired ones. New tests freeze the supplied lines together in their first
+revision. Intervals with the same subject and first day use their occurrence in creation order
+to retain withdrawn records alongside replacements. Ended or withdrawn rows can name retired
+records, but the component unit and overlap checks still apply. Earlier revisions and history
+stay in the source installation. [Operator workflow](workflows.md#catalog-csv-files)
+
+A preview runs the same domain services as confirmation, inside a transaction rolled back after
+the reading. Both hold the acting account, then the catalog import advisory lock (19581, 0),
+then the targets and dependencies of the whole file in the catalog order above, including
+unchanged rows. The advisory lock orders imports even where the target records do not yet exist.
+Single-record changes still take their own row locks and new codes have database uniqueness
+checks. Confirmation checks a signed, expiring claim of the actor, kind, file digest and locked
+reading before the first change. All row events and the summary commit together. The original
+file travels back in the form and is discarded. [Import](../catalog/importing.py),
+[locks](../catalog/csv_state.py), [format](../catalog/csv_format.py)
 
 ## Code maps
 
@@ -932,6 +977,31 @@ cancelled accession or on a specimen that is not accepted (reading each under a 
 rejecting a specimen with such an order, refuse deletion and refuse a stricter isolation. Reversing
 migration 0005 or 0006 is refused while any record of the accessions app or its history exists.
 
+### Official paperwork
+
+A test revision can hold an official form designation, edition, required fields and an
+inclusive calendar-day limit. Ordinary revisions keep their earlier shape. Only a revision
+that removes official status names the preceding official revision. This prevents an older
+catalog writer from silently dropping a requirement. The software supplies no standard
+form, deadline or set of required administrative fields.
+
+An accession may receive declarations for individual animals before any specimens are
+ordered. The receiver records the copy's serial, draw date and administrative facts.
+A correction links to the last copy and records the reason. The accession lock serializes
+these changes with order placement. Placement checks the revision and declaration that
+staff saw under the existing test and section locks. An issued form stays attached to
+its order even after cancellation. Only the form number, edition and serial are added to
+the report. PostgreSQL checks the new version against those identifiers and the animal
+on the order. No release or revision is rewritten.
+
+Apply catalog 0014, accessions 0057 and reports 0012 together. Before enabling any official
+test, drain previous web processes and workers, including catalog writers, receipt and
+correction handlers, order writers and report builders. Keep all of them on a version
+that understands official forms while any official history exists. Database checks can
+reject a write by an older process. They do not make a mixed deployment safe. Preserve
+history with a forward fix. After a refused reverse, run `python manage.py migrate` to
+restore any other migrations already removed.
+
 ### Identifiers from other systems
 
 `external_ids.ExternalIdentifier` holds a number another system gives one of the laboratory's
@@ -1048,6 +1118,22 @@ flag. A qualified value is flagged only by what it says for certain. Every save 
 and from the second on the reason; the comment on an order (`OrderComment`) is audited with its
 text before and after.
 
+The same interval supplies optional critical limits. Each result revision keeps their scale and
+the independent critical mark. The comparison uses the same unit and strict qualifier rules as
+the ordinary flags. Upgrades leave earlier values unmarked. The staff queue and dashboard count
+the same current marked revisions, excluding those on any call that still stands. The oldest
+time is the save time of the earliest revision still on that list.
+
+A call records the caller, recipient, method, time and read-back answer for one accession.
+`results.calls` holds the actor, then the accession, any call being corrected, and the selected
+orders, current results and exact revisions in key order within each table. It rejects changed
+selections. A superseded revision can be given only if it was critical and its correction was
+saved after the call time, or, on a correction, if the call already names it.
+Corrections keep the caller and name the recorder and reason. A withdrawal supersedes the call
+without carrying any lines. PostgreSQL preserves each version and checks the links at commit.
+The audit event in the same transaction carries only identifiers. Neither a call nor its absence
+changes a report or a release decision.
+
 `results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
 then locks after `accessions.orders` and into the catalog's order, never going back up either: the
 order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results
@@ -1073,6 +1159,29 @@ order to in progress and calls
 result, and the turnaround trigger records that first completion's instant in the same
 transaction; each completion is also recorded (`OrderCompletion`: who and when), so the review
 queue knows since when an order has waited. A reviewed order is refused.
+
+Only a titre component adds a `titre` entry to the frozen test revision. It holds the ordered
+dilution labels, optional cutoffs keyed by permanent species code and a demonstration mark.
+Earlier revisions stay readable without a new key. Result entry uses the copied subject and the
+ordered revision. `results_result` and each revision keep the original dilution with its qualifier,
+an exact PostgreSQL `numeric` reciprocal, the species code, the interpretation and its demonstration
+mark. Missing rules and ambiguous qualified values have distinct outcomes. Catalog 0009 checks
+the settings and their frozen copy. Results 0005 checks the saved value and interpretation against
+the order and extends the revision equality check. The existing reviewed-order lock still applies.
+Each migration refuses reversal while its corresponding titre records or history exist.
+
+An optional `calculation` on a numeric component specifies two numeric component IDs from the
+same test, an operation and a rounding rule. Catalog 0010 checks the graph and the frozen copy.
+Under the order lock, result entry finds affected components in dependency order before taking
+the component and unit locks. Missing inputs leave a line pending. Each available calculation
+rounds once to the ordered precision and goes through the same interval comparison as an entered
+number. Each output revision keeps a versioned formula and copies of its two inputs, linked by
+result ID and revision number. `results.calculations.replay` uses that copy alone.
+
+Results 0006 checks the copy against both input revisions on the same order, verifies rounding
+with an exact quotient and remainder, and checks at commit that every available calculation uses
+the latest inputs. A changed input creates a new output revision even for an identical displayed
+number. Neither migration reverses while its respective calculations or history exist.
 
 `results.selectors` gives the next items an order's lines in print order with their results
 (`order_results`), an accession's (`accession_results`), the order's history (`order_history`) and
@@ -1132,6 +1241,52 @@ through such a review, and lock a reviewed order: neither its row nor its result
 or its comment change (each write reads the order FOR SHARE). Reversing 0003 or 0004 is refused
 while a review, a completion or their history exists.
 
+## Reportable conditions and notification records
+
+One laboratory keeps one list. Only supervisors and administrators can read or change its
+conditions, matches and notification records. This scope spans the laboratory, including sections
+a supervisor does not lead. No review capability follows from that role. A reviewer's existing
+capability authorizes the acceptance and its automatic matches without giving the reviewer access
+to the list or its contact details.
+
+A local code identifies a condition and a test component across revisions. Each publication
+stores its list version, authority, category, cited source, elapsed target, frozen test revision
+and complete set of equality alternatives. Each published revision keeps the unit symbol shown
+under lock, even if the symbol changes independently of the test. The target is measured in
+elapsed minutes from software review, independently of the working calendar. No list, authority or
+deadline is installed. The demonstration creates examples only around its own synthetic review
+in a sealed demonstration database. Only there can a specimen marked as a demonstration
+create matches, including on a later manual review.
+
+At READ COMMITTED, publication holds the acting account and catalog rows in catalog order, then
+takes a transaction advisory lock exclusively. `results.reviews` lets installed apps hold their
+policy after the order and comment locks, before dating an acceptance. The conditions app takes
+the same lock shared and, once the order is reviewed, reads the committed policy. Both writers
+read PostgreSQL’s clock after taking their locks. Concurrent acceptances can proceed together.
+A publication either precedes the review or waits for its transaction. A failure to record or
+audit a match rolls the whole review back.
+
+A match identifies the published alternative, accepted review and exact result revision.
+PostgreSQL uses the same equality query to select and check matches. It compares the test and
+component IDs, kind, numeric unit ID and exact number with its qualifier, choice ID or complete
+case-sensitive text. Lines without a value cannot match. A later acceptance of an unchanged
+revision keeps the first match for that code and its original clock. Another result revision
+gets its own matches. While a result no longer has that reviewed revision, its earlier matches
+stay readable outside the active queue. Policy changes never rewrite or close an earlier match.
+
+The notification service holds the actor, accession, order and match before checking the
+latest entry. Cancellation removes matches from the active queues and keeps their history
+read-only. Migration `conditions.0002` checks the accession under lock before either insert.
+A correction retains the previous entry and a reason. Withdrawal removes the current record from
+the count of recorded notifications, preserving the history. PostgreSQL enforces a single
+successor, immutable rows, complete publications and the links between these facts. Audit payloads
+carry record identifiers only. Opening a match records access to it and any notification history
+shown. The correction form also records access to the notification it displays. These notes omit
+contact details. No notification goes to the outbox or a released report. Apply migrations and
+update all review writers before publishing the first condition. Migration `conditions.0002`
+leaves prior records unchanged. Both migrations refuse reversal while any of these records,
+audit events or access records exist, so neither cancellation guard is dropped.
+
 ## Reports
 
 A report version (`reports.models.ReportVersion`) is one release of an accession's report by a
@@ -1151,9 +1306,10 @@ and of the PDF. `ReportedOrder` records how the version reports each of the acce
 (reviewed with its accepting review, pending, cancelled), which is what Reviewed, not yet released
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
 counts against. A later acceptance of the same order counts until a version names that
-review. Each download of a version's PDF is served by
-`attachments.downloads.file_response` and is a `core.access` record of kind File (the version as the
-record), never for a HEAD or a refusal.
+review. `reports.report_data` generates a [JSON copy and results CSV](report-data-v1.md)
+from the frozen release and content. The data download reads those two fields after checking the
+same scope as the PDF. Each download uses `attachments.downloads.file_response` and creates a
+`core.access` record of kind File on the version before serving the bytes.
 
 `reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
 and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
@@ -1214,9 +1370,8 @@ current_access` reads it: the accessions its organization submitted (`client_sco
 submitter), all of them with a whole-organization grant, those submitted from one of
 `portal_sites` with a site grant, none without an access in force; and the versions of those
 accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
-versions (`reports.selectors.accession_versions`) and serves a version's PDF through
-`attachments.downloads.file_response`, noting an access record of kind File with the version as the
-record (`core.access`), never for a HEAD or a refusal. Anything outside the scope answers 404.
+versions (`reports.selectors.accession_versions`) and serves a version's PDF, JSON or results CSV.
+Each successful GET records a File access on the version. Anything outside the scope answers 404.
 After the first release the submission's reference, animal labels and dates come from the
 latest released copy. The list uses them for search and ordering and the home uses the same
 receipt time. Unreleased corrections stay private even when a reader filters the list.
@@ -1225,6 +1380,24 @@ version, released on one of the laboratory's last 30 days, that the account has 
 record of; At the laboratory: excluding Cancelled, Final and Amended, with the part
 whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
 Show filter applies; the home draws them through `core.panels` ("portal.home").
+
+### Submission requests
+
+A declaration is independent of the animal register. Portal users cannot search for a match.
+`submissions.selectors` intersects the current organization with authorship, whole-organization
+access or access to the active site. The same scope covers history, waiting counts and original
+PDFs. A link to the resulting accession also requires `reports.portal.portal_accessions`.
+
+`submissions.services` holds the acting account at READ COMMITTED and, under that hold,
+requires its portal grant in force (`require_sender`): an ended, reset or missing grant refuses a
+new request, and a site-limited grant must name one of its active sites. It serializes retries by
+submission token. The submitted copy includes the sender and the catalog labels, versions and
+panel members. Its QR contains the public request number alone. For receipt, the service locks
+the request, checks the receiver and holds the selected identities and catalog records. Stable
+row keys associate the specimens with existing animals by ID and new ones by their position
+among the new animals. The ordinary receipt services, the one-to-one receipt with any differences
+and their reason, and the audit events commit together. PostgreSQL protects both copies against
+changes and removal. A cancelled accession keeps its receipt.
 
 ## Turnaround
 
@@ -1240,6 +1413,23 @@ earlier months. The month is the accession's receipt month. A completion on or b
 day counts as on time. The first transition into Complete or Reviewed records the instant in
 the order's transaction. Orders already finished at installation have an unknown completion
 time. A review after completion preserves the original instant.
+
+## Specimen retention
+
+A review binds each noncancelled order on a specimen to its reviewed row in the current final
+report and to a numbered local class. PostgreSQL protects all entries against updates and
+deletion. It checks that the review covers every applicable report row and uses the longest
+period. A later report, corrected accession or specimen, or replacement class takes an open
+schedule out of the due list until a supervisor reviews it again. The history keeps the local
+release day, time zone, class versions, explicit choices and first due day.
+
+Changes hold the acting account, then the accession, specimen and catalog tests in test ID
+order. Writing a class takes the account and the test. Every entry and its audit commit
+together. Migration `retention.0001_records` adds empty tables and refuses to drop them with
+history present. Migration `retention.0002_cancelled_records` checks the accession status after
+locking the accession and specimen. Cancellation closes the record to new location entries
+and corrections, including a write that waited for cancellation to commit. Reversing 0002
+restores the earlier check without rewriting history.
 
 ## Monthly laboratory indicators
 
