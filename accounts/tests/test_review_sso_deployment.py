@@ -450,6 +450,9 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setattr(
         seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
     )
+    # So do the culture findings and narrative examples, whose rules refuse while they exist.
+    monkeypatch.setattr("results.finding_seed.seed_findings", lambda *args, **kwargs: None)
+    monkeypatch.setattr("results.narrative_seed.seed_narrative", lambda *args, **kwargs: None)
     # The Pathologist dashboard's assigned case keeps its history, whose rule refuses too.
     monkeypatch.setattr("results.pathology_seed.seed_pathology", lambda *args, **kwargs: None)
     executor = MigrationExecutor(connection)
