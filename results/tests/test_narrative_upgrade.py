@@ -30,9 +30,13 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
             (step.app_label, step.name, backwards)
             for step, backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())
         ] == [
+            # The empty merges join the narrative item to the culture lists and findings.
+            ("catalog", "0018_merge_0012_culture_lists_0017_merge", False),
             ("catalog", "0013_narrative", False),
+            ("catalog", "0019_merge_0013_narrative_0018_merge", False),
             ("results", "0009_narrative", False),
             ("reports", "0007_narrative", False),
+            ("reports", "0017_merge_0007_narrative_0016_merge", False),
         ]
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [
