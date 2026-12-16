@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "conditions",
     "retention",
     "custody",
+    "indicators",
     "assistants",
 ]
 MIDDLEWARE = [

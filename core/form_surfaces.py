@@ -83,6 +83,7 @@ FORM_SURFACES = {
     "retention:disposal": "lg",
     "retention:withdraw": "lg",
     "reports:amend": "xl",
+    "indicators:recount": "lg",
     "results:enter": "xl",
     "results:comment": "lg",
     "results:complete": "lg",

@@ -301,7 +301,7 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == security_settings.RELEASE_SETTINGS_SHA256
     )
     # Assistant access adds its application, its protocol-boundary middleware and the demo's
-    # allowed clients; removing exactly those restores the settings below.
+    # allowed clients; removing exactly those restores develop's settings, pinned after the loop.
     for added in (
         b'    "assistants",\n',
         b"    # While assistant access is off its protocol and OAuth addresses do not exist; the\n"
@@ -317,6 +317,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
     ):
         assert contents.count(added) == 1
         contents = contents.replace(added, b"")
+    assert sha256(contents).hexdigest() == (
+        "39941208f76ad4bc29aaa1b4b6873bc31024bc7d9916bca3ba95dd5a1b7cec21"
+    )
+    # The monthly indicators add one installed app and change no security fact.
+    indicators = b'    "indicators",\n'
+    assert contents.count(indicators) == 1
+    contents = contents.replace(indicators, b"")
     # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
     # registration and the notification records application. Every prior byte remains pinned below.
     assert sha256(contents).hexdigest() == (

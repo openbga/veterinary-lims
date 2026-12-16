@@ -22,7 +22,11 @@ from .migration_helpers import before_official_forms
 from .test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main, table_counts
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
-pytestmark = pytest.mark.django_db(transaction=True)
+# The predecessor's seed counts its own releases, without the indicators' two dated submissions.
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("seed_before_indicators"),
+]
 
 BASE = "37d9f457"
 OLD_ACCESSIONS = ("accessions", "0051_specimen_decided_at_index")

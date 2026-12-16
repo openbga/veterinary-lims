@@ -60,6 +60,7 @@ testpaths = [
     "conditions/tests",
     "retention/tests",
     "custody/tests",
+    "indicators/tests",
     "assistants/tests",
 ]
 markers = [
