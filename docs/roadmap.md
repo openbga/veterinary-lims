@@ -140,11 +140,11 @@ with a reason. Each credit note has its own number and PDF. The invoice stays un
 
 ### Billing dashboard
 
-Billing staff can [open the records that need attention](workflows.md#the-dashboard) from
-their dashboard. It shows ready, unissued charges with their signed total, number of payers
-and oldest day ready. It also shows accessions with a final report and no noncredit charge,
-and ready charges whose payer is inactive or lacks an active Billing contact. Counts and
-signed amounts for invoices and credit notes cover this month to date and the previous
+Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
+dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
+ready. It also shows accessions first finalized since the first price list took effect that have no
+noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
+Counts and signed amounts for invoices and credit notes cover this month to date and the previous
 calendar month. Each count opens its filtered list.
 
 ### Client portal and dashboards
