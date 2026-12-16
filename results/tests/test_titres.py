@@ -196,6 +196,11 @@ def test_database_checks_titre_details_and_each_revision(ordered, tech):
             record_revision(result, actor=tech, reason="Test revision agreement.", **change)
 
 
+def _numeric_note(page):
+    """The note under numeric results; the help drawer's culture fields also say "Each number"."""
+    return any(f"Each number {verb}" in page for verb in ("is judged", "was judged", "shows"))
+
+
 def test_access_reviewed_lock_and_release_keep_reported_text(
     ordered, tech, reviewer, make_user, other, client
 ):
@@ -214,14 +219,14 @@ def test_access_reviewed_lock_and_release_keep_reported_text(
         page = client.get(reverse(route, args=[ordered.pk])).content.decode()
         assert "&lt; 1:11" in page and "Negative (DOG)" in page
         if route.startswith("results:"):
-            assert "cutoffs saved with the order" in page and "Each number" not in page
+            assert "cutoffs saved with the order" in page and not _numeric_note(page)
     complete(tech, ordered)
     with pytest.raises(ValidationError, match="entered or changed"):
         review(grant_review(tech), ordered)
     client.force_login(reviewer)
     preview = client.get(reverse("results:review", args=[ordered.pk])).content.decode()
     assert "&lt; 1:11" in preview and "Negative (DOG)" in preview
-    assert "cutoffs saved with the order" in preview and "Each number" not in preview
+    assert "cutoffs saved with the order" in preview and not _numeric_note(preview)
     pending = read_accession(ordered.accession_id).content
     assert "Negative (DOG)" not in json.dumps(pending)
     review(reviewer, ordered)
