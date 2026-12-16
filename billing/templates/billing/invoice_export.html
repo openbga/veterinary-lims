@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Invoices" section_url=list_url current=page_title %}{% endblock %}
+{% block content %}
+{% if checked_period %}
+  {% if has_documents %}
+    {% notice tone="info" label="Issue period" %}{{ checked_period.issued_from|date:"Y-m-d" }} through {{ checked_period.issued_to|date:"Y-m-d" }}. The CSV includes all invoices and credit notes issued on those laboratory days.{% endnotice %}
+  {% else %}
+    {% notice tone="info" label="No issued documents" %}No invoices or credit notes were issued from {{ checked_period.issued_from|date:"Y-m-d" }} through {{ checked_period.issued_to|date:"Y-m-d" }}. The CSV contains just the column headers if the period is still empty when you download it.{% endnotice %}
+  {% endif %}
+  {% form_actions cancel_url=list_url no_submit=True %}
+    <a class="btn btn-outline-secondary" href="{{ change_url }}">Change dates</a>
+    <a class="btn btn-primary" href="{{ download_url }}" download>{% icon name="download" %}Download CSV</a>
+  {% endform_actions %}
+{% else %}
+  {% notice tone="info" label="Issue period" %}Enter the first and last laboratory days to include. The CSV covers all invoices and credit notes issued in that period.{% endnotice %}
+  {% form_page form=form method="get" action=period_url cancel_url=list_url submit_label="Check period" %}{% endform_page %}
+{% endif %}
+{% endblock %}

@@ -88,6 +88,7 @@ NON_PAGE_ROUTES = {
     "reports:version-csv",
     "custody:pdf",
     "billing:invoice-pdf",
+    "billing:invoice-csv",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",
