@@ -13,6 +13,7 @@ from . import titres
 from .forms import StatusFilter
 from .lab_tests import _check_kind
 from .models import ChoiceList, ChoiceValue, Component, ResultKind, Section, SpecimenType, Test
+from .official_forms import EDITION_MAX, FORM_NUMBER_MAX, MAX_DAYS, REQUIRED_FIELDS, policy
 from .selectors import offered_choice_lists, offered_sections, offered_units
 
 
@@ -60,6 +61,16 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         ("Specimen types accepted", (("specimen_types", "col-12"),)),
         ("Offered for species", (("species", "col-12"),)),
         ("For submitters", (("submitter_note", "col-12"),)),
+        (
+            "Official paperwork",
+            (
+                ("official", "col-12"),
+                ("form_number", "col-md-6"),
+                ("edition", "col-md-6"),
+                ("max_days", "col-md-6"),
+                ("required_fields", "col-12"),
+            ),
+        ),
         ("Status", (("is_active", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -82,6 +93,72 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         required=False,
     )
 
+    official = forms.BooleanField(
+        label="Official test",
+        required=False,
+        help_text="One form per animal. To stop, clear this box and the form details.",
+    )
+    form_number = forms.CharField(
+        label="Form number",
+        max_length=FORM_NUMBER_MAX,
+        required=False,
+        help_text="The form designation. Staff record each copy's serial separately.",
+    )
+    edition = forms.CharField(label="Form edition", max_length=EDITION_MAX, required=False)
+    max_days = forms.IntegerField(
+        label="Maximum time from draw to receipt",
+        required=False,
+        min_value=0,
+        max_value=MAX_DAYS,
+        widget=forms.NumberInput(attrs={"unit": "days"}),
+        help_text="Whole calendar days in the laboratory's time zone. Zero means the same day.",
+    )
+    required_fields = forms.MultipleChoiceField(
+        label="Required fields",
+        required=False,
+        choices=list(REQUIRED_FIELDS.items()),
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        help_text="Serial and draw date are always required. "
+        "Accreditation also requires the submitting veterinarian.",
+    )
+
+    def clean(self):
+        data = super().clean()
+        official = data.pop("official", False)
+        details = {
+            "number": data.pop("form_number", ""),
+            "edition": data.pop("edition", ""),
+            "max_days": data.pop("max_days", None),
+            "required_fields": data.pop("required_fields", []),
+        }
+        # A form drawn before this feature leaves the policy untouched on edit.
+        if not any(
+            self.add_prefix(key) in self.data
+            for key in ("official", "form_number", "edition", "max_days", "required_fields")
+        ):
+            return data
+        if not official:
+            if (
+                details["number"]
+                or details["edition"]
+                or details["max_days"] is not None
+                or details["required_fields"]
+            ):
+                self.add_error("official", "Select Official test or clear the form details.")
+            else:
+                data["official_form"] = None
+        else:
+            for name, key in (
+                ("form_number", "number"),
+                ("edition", "edition"),
+                ("max_days", "max_days"),
+            ):
+                if details[key] in (None, "") and name not in self.errors:
+                    self.add_error(name, "This field is required for an official test.")
+            if not self.errors:
+                data["official_form"] = policy(details)
+        return data
+
     class Meta:
         model = Test
         fields = [
@@ -100,6 +177,14 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         super().__init__(*args, **kwargs)
         test = self.instance
         named = test.pk is not None
+        if named and (settings := test.official_form):
+            self.initial.update(
+                official=True,
+                form_number=settings["number"],
+                edition=settings["edition"],
+                max_days=settings["max_days"],
+                required_fields=settings["required_fields"],
+            )
         self.fields["section"].queryset = offered_sections(test.section_id if named else None)
         self.fields["specimen_types"].queryset = _offered_with(
             SpecimenType,

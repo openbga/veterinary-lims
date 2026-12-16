@@ -26,6 +26,17 @@ BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
 SUBMISSIONS = ("submissions", "0001_initial")
+FORMS = ("accessions", "0057_official_forms")
+REPORT_FORMS = ("reports", "0012_official_forms")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+
+
+@pytest.fixture(autouse=True)
+def restore_tip():
+    yield
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 @pytest.fixture
@@ -81,14 +92,21 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [AFTER]
+    assert graph.leaf_nodes("accessions") == [("accessions", "0057_official_forms")]
+    assert AFTER in graph.forwards_plan(("accessions", "0057_official_forms"))
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False), (*SUBMISSIONS, False)]
-    # Stop at the supervisor release to exercise its exact schema before the later app.
+    ] == [
+        (*AFTER, False),
+        (*FORMS, False),
+        (*REPORT_FORMS, False),
+        (*REPORTS_MERGE, False),
+        (*SUBMISSIONS, False),
+    ]
+    # Stop at the supervisor release to exercise its exact schema before the later apps.
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan([AFTER])

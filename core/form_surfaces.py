@@ -45,6 +45,7 @@ FORM_SURFACES = {
     "submissions:receive": "xl",
     "portal_submissions:new": "xl",
     "accessions:correct": "lg",
+    "accessions:official-form": "lg",
     "accessions:cancel": "lg",
     "accessions:numbering": "lg",
     "terminology:map-create": "lg",

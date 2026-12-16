@@ -391,6 +391,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:receive": reverse("accessions:receive"),
         "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
+        "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),

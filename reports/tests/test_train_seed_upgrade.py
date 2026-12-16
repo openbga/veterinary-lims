@@ -40,13 +40,17 @@ BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 CATALOG = ("catalog", "0009_titre_settings")
 ACCESSIONS = ("accessions", "0050_report_statuses")
-ACCESSIONS_LEAF = ("accessions", "0051_specimen_decided_at_index")  # the supervisor dashboard
+ACCESSIONS_LEAF = ("accessions", "0057_official_forms")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 RESULTS_LEAF = ("results", "0005_titre_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
-REPORTS_LEAF = ("reports", "0003_report_notices")
+REPORT_NOTICES = ("reports", "0003_report_notices")
+REPORT_FORMS = ("reports", "0012_official_forms")
+# Empty merge migrations join the two catalog leaves (0009, 0014) and reports leaves (0003, 0012).
+CATALOG_LEAF = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
+REPORTS_LEAF = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 SUBMISSIONS = ("submissions", "0001_initial")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
@@ -116,6 +120,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CATALOG,
             REPORT_TABLES,
             REPORT_RULES,
+            REPORT_NOTICES,
+            REPORT_FORMS,
             REPORTS_LEAF,
         }
         & _applied()
@@ -146,11 +152,14 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
+    prior = ("accessions", "0051_specimen_decided_at_index")
+    assert prior in _applied()
+    assert prior in {node.key for node in graph.node_map[ACCESSIONS_LEAF].parents}
     for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES):
-        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
         leaf = {
             ACCESSIONS: ACCESSIONS_LEAF,
             RESULTS: RESULTS_LEAF,
+            CATALOG: CATALOG_LEAF,
             REPORT_RULES: REPORTS_LEAF,
         }.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
@@ -232,10 +241,12 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
-    # The empty submissions child reverses before its accession parent refuses. A reset
-    # requires the full current schema, so restore exactly that child first.
-    assert _applied() == installed - {SUBMISSIONS}
+    # The empty submissions child and an independent later report rule (reports 0012, with the
+    # merge migration after it) reverse before the accession guard refuses. A reset requires
+    # the full current schema, so restore exactly those first.
+    assert _applied() == installed - {SUBMISSIONS, REPORT_FORMS, REPORTS_LEAF}
     _migrate(SUBMISSIONS)
+    _migrate(REPORTS_LEAF)
     assert _applied() == installed
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 

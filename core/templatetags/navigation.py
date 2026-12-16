@@ -97,6 +97,7 @@ STAFF_NAV = (
             "accessions:receive",
             "accessions:detail",
             "accessions:correct",
+            "accessions:official-form",
             "accessions:cancel",
             "accessions:numbering",
             "accessions:specimen-add",

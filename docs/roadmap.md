@@ -42,6 +42,7 @@ the collection date. The laboratory supplies its own limits.
 | Species and breeds | Setup loads 17 common species. The lab can add species, scientific names, taxonomic groups and breeds, and specify which sex values apply. Species codes stay fixed. Retired species and breeds remain on existing records. |
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
 | Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices or text appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
+| Official tests and regulatory form fields | [Record paperwork for each animal and test](workflows.md#official-paperwork). Supervisors choose the form number, edition, required details and maximum days from draw to receipt. Missing or outdated paperwork stops ordering, including a whole panel. The report shows the form number, edition and individual serial used on each order. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Catalog and reference data import from CSV | Supervisors and administrators can [preview, import and export](workflows.md#catalog-csv-files) species, breeds, specimen types, units, tests with components, panels and reference intervals. Each file saves all its changes together. The starter files identify their invented examples. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
@@ -532,18 +533,6 @@ The lab can set a date for access to end.
 - **Leaves out:** sending fax or mail from the application; reports by email
   ([open decision](#open-decisions) 5).
 
-### Official tests and regulatory form fields
-
-- **Delivers:** a test marked official, with the fields its form needs on the accession and animal
-  (for example the animal's description and markings, location, accredited veterinarian number, draw
-  date). Receipt is refused when required fields are empty. The laboratory sets a draw-to-receipt
-  window per test, and the official form number prints on the report.
-- **Basis:** read the cited text again before building. 9 CFR §71.22 (approved laboratories and
-  official testing); VS Form 10-11 for equine infectious anemia (the form itself, not yet read by the
-  project).
-- **Depends on:** Order tests on specimens.
-- **Leaves out:** filling federal forms or electronic certificate systems; programme minimum counts.
-
 ### Staff authorization by section and test
 
 - **Delivers:** authorizations per person for a section or a test, to enter results, to review them,
@@ -730,7 +719,7 @@ of the people responsible for them.
 
 Later work includes more result types, instrument files, groups of animals and pooled specimens.
 Referral and billing precede requests from the client portal, which complete the first version.
-The plan then covers official testing, staff authorization, retention and custody. Interfaces
+The plan then covers staff authorization, retention and custody. Interfaces
 depend on an export queue and, where specified, a partner laboratory.
 
 Assistant access was added on 2026-12-09 ([open decision](#open-decisions) 12). People who use an AI
@@ -818,6 +807,7 @@ the rules, accreditation and contracts that apply to it.
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
 | [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10 and 2026-12-11 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
 | [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09, read again 2026-12-11 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
+| [USDA VS Form 10-11 and instructions, May 2023](https://www.reginfo.gov/public/do/DownloadDocument?objectID=132832501) and [US 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-12 | Administrative fields in the blank form include animal identity, markings, home premises and veterinarian accreditation. The federal text was checked through 2026-12-10. Each laboratory specifies its own edition, fields and time limit. The software does not complete government forms. |
 | [US federal, 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. Paragraph (f) refers to timelines set at approval. Paragraphs (c), (e) and (h) cover the quality system, training and proficiency, approval renewal and certified staff. |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
 | [US federal, 9 CFR §147.52(f)(2)](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-G/part-147/subpart-F/section-147.52#p-147.52(f)(2)) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. This program specifies a reporting period for particular confirmed cases. The application assumes no universal period or starting event. |

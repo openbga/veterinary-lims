@@ -58,6 +58,7 @@ from .models import (
     Test,
     Unit,
 )
+from .official_forms import policy
 from .permissions import require_catalog_keeper
 from .revisions import References, freeze
 from .services import CODE_FIXED, NO_CHANGE, _held_keeper, _reason
@@ -88,6 +89,7 @@ def _test_state(test):
             cls=DjangoJSONEncoder,
         )
     )
+    state["official_form"] = test.official_form
     state["species"] = sorted(test.species.values_list("pk", flat=True))
     state["specimen_types"] = sorted(test.specimen_types.values_list("pk", flat=True))
     return state
@@ -189,6 +191,7 @@ def create_test(
     species=(),
     turnaround="",
     submitter_note="",
+    official_form=None,
     components=(),
     is_active=True,
     reason="",
@@ -251,7 +254,7 @@ def create_test(
                 }
             ) from exc
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason, held=held)
+    revision = freeze(test, actor=actor, reason=reason, held=held, official_form=official_form)
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -308,6 +311,8 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     _strip_test(test)
     test.full_clean()
     after = {**_test_state(test), **{name: _ids(chosen) for name, chosen in lists.items()}}
+    if "official_form" in data:
+        after["official_form"] = policy(data["official_form"])
     changed = {name for name in after if after[name] != before.get(name)}
     if not changed:
         raise ValidationError(NO_CHANGE)
@@ -318,7 +323,11 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     # The status is not part of a revision: retiring or reactivating a test alone never writes
     # one, even when a reference's label has changed since the last revision.
     revision = (
-        None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason, held=held)
+        None
+        if changed == {"is_active"}
+        else freeze(
+            test, actor=actor, reason=reason, held=held, official_form=after["official_form"]
+        )
     )
     test.revision_made = revision
     record_event(

@@ -16,6 +16,13 @@
       ]
     },
     {
+      "title": "Check paperwork on a test",
+      "steps": [
+        "Find the animal and specimen. Read [[Official form]] with the test it belongs to.",
+        "Check the form number, edition and serial against the order. A later correction applies to future orders."
+      ]
+    },
+    {
       "title": "Release the final report",
       "steps": [
         "Once every test is reviewed or cancelled and every specimen accepted or rejected, open the release page again.",
@@ -44,6 +51,19 @@
         "Preliminary: some ordered tests are not reviewed yet, or a specimen is not decided yet; they are listed as pending and their values are not printed. Final: every ordered test is reviewed or cancelled and every specimen accepted or rejected. Each version replaces every earlier version and names them. A version after the first needs new laboratory work since the last: a test reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a specimen it lists as not decided now decided so that the report can be final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
         "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species copied at receipt, or the reason no interpretation applied."
+      ]
+    },
+    {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official form",
+          "description": "Each official test shows the number, edition and individual serial used on its order. The same identifiers print with the test on the PDF, including for pending or cancelled orders. Earlier releases keep their original bytes."
+        },
+        {
+          "label": "Details kept on the accession",
+          "description": "The form's private animal description, home premises, accreditation number and correction reason stay off reports. The laboratory's report does not issue or complete an official form."
+        }
       ]
     },
     {
@@ -107,6 +127,7 @@
     "reports/permissions.py",
     "reports/templates/reports/release.html",
     "reports/templates/reports/_content.html",
+    "accessions/official.py",
     "reports/notices.py",
     "reports/portal.py",
     "jobs/outbox.py"

@@ -458,5 +458,6 @@ class Subject(models.Model):
 
 # Specimens and the laboratory's rejection reasons (the specimens item), and the tests ordered on
 # them (the order tests item).
+from .official_models import OfficialDeclaration, OfficialOrder  # noqa: E402, F401
 from .order_models import OrderedTest  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

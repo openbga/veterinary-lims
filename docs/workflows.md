@@ -279,7 +279,8 @@ yet.
    an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
    estimated age is the age on the collection date, and a practice's new patient takes the owner's
    name given above.
-4. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
+4. For any intended official work, [record the paperwork](#official-paperwork) for each
+   animal and test first. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
    of receipt in the laboratory's time zone and a sequence that starts again each year), and keeps a
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
@@ -392,6 +393,37 @@ the wording the report prints, and is retired rather than deleted. The product s
 5. Client services, supervisors and administrators can correct the kind, type or date with a
    reason. The record keeps its parent and identifier. A received specimen with descendants
    cannot be rejected or reassigned to another animal.
+
+## Official paperwork
+
+1. A Laboratory supervisor or Administrator opens a test and selects **Official test**.
+   Enter **Form number**, **Form edition** and **Maximum time from draw to receipt**.
+   Select any additional **Required fields**. The laboratory chooses these settings.
+   A test needs an active section and a result line before its paperwork can be recorded.
+2. At receipt, select or add the animals first. Choose **Add official form** for each animal
+   and intended official test, including each official test in a panel. Select the animal and
+   test revision. Check the form number and edition. Enter the **Form serial** printed on
+   the individual copy and the **Draw date**. The laboratory counts local calendar days,
+   including the last allowed day. Zero allows receipt only on the date of the draw.
+3. Complete the fields the test requires. If the submitting organization owns the animal
+   and the form asks for an owner, enter its printed name in **Owner's name**.
+   Home premises can differ from collection premises. Record the veterinarian's accreditation
+   separately from a general licence. Confirm the absence of markings only when the form
+   says so. An incomplete or invalid form stops the entire receipt.
+4. For a request after receipt, open **Official forms** on the accession and choose
+   **Record official form**. Explain the request. To replace earlier details or confirm a
+   newer test revision, select **Correct form** and give a reason. Receivers can expand
+   **Form details** and read earlier entries. If a session limit interrupts receipt, add
+   the animal and form rows again before saving.
+5. [Order the tests](#order-tests-on-specimens) separately. Check the serial beside each
+   test. Its draw date must match the specimen's collection date. A missing or changed
+   form stops the whole order, including a panel or an order outside the catalog's rule.
+
+A correction applies to future orders. Every existing order keeps its original form number,
+edition and serial on later reports. Before result entry, cancel an order with a reason and
+place it again to use a corrected serial. A cancelled official order still names the original
+animal. Record a separate specimen for a different animal. The laboratory report displays
+the identifiers only. It does not issue an official form.
 
 ## Order tests on specimens
 

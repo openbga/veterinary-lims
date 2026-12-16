@@ -48,11 +48,13 @@ def applied():
 
 # Later migrations' triggers on these tables, which a reverse drops first, as it may on an
 # empty database: not one of 0004's rules. Reference intervals' trigger on catalog_component
-# (0006), then the later catalog settings' triggers.
+# (0006), the titre settings' triggers (0009: catalog_titre_settings, catalog_revision_titre)
+# and the official form policy on catalog_testrevision (0014: catalog_official_policy).
 LATER_TRIGGERS = (
     "catalog_component_interval_unit",
     "catalog_titre_settings",
     "catalog_revision_titre",
+    "catalog_official_policy",
 )
 
 
