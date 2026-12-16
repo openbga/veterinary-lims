@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed, including each reported titre and any interpretation.",
+        "Check the values listed, including calculated results, reported titres and interpretations.",
         "Select [[Mark complete]]."
       ]
     },
@@ -32,7 +32,8 @@
     {
       "title": "Values to check",
       "paragraphs": [
-        "A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation."
+        "A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation.",
+        "Each calculated line shows its formula, rounding and saved inputs. Enter any missing input before completing the order. When both inputs are saved but a calculation cannot give a number, check the automatic Not done reason. A line with a reason counts as complete."
       ]
     },
     {
@@ -60,6 +61,9 @@
     "results/services.py",
     "results/templates/results/complete_form.html",
     "results/display.py",
-    "results/templates/results/_value.html"
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/tests/test_calculations.py"
   ]
 }

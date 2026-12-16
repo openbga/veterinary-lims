@@ -132,6 +132,7 @@ def _content(test, held):
                 "choice_list": _named(choice_lists.get(line.choice_list_id), "name"),
                 "order": line.order,
                 **({"titre": line.titre} if line.kind == ResultKind.TITRE else {}),
+                **({"calculation": line.calculation} if line.calculation else {}),
             }
             for line in lines
         ],
@@ -192,6 +193,7 @@ class RevisionComponent:
     choice_list_id: int | None
     choice_list_code: str
     titre: dict | None = None
+    calculation: dict | None = None
 
     @property
     def kind_label(self):
@@ -216,6 +218,7 @@ def revision_components(revision):
                 choice_list_id=choice_list.get("id"),
                 choice_list_code=choice_list.get("code", ""),
                 titre=line.get("titre"),
+                calculation=line.get("calculation"),
             )
         )
     return lines

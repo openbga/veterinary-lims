@@ -174,16 +174,13 @@ def _rows(lines, subject=None):
     (the animal as the accession copied it) also the age its number was judged at, which a
     correction of the collection day after it was saved does not change."""
     rows = []
+    by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
         rows.append(
             {
-                "line": line.component,
+                **display.value_row(line, by_id),
                 "result": result,
-                "value": display.value_label(result),
-                "limits": display.limits_label(result),
-                "note": display.judgement_note(result),
-                "flag": display.flag_label(result),
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
                 "age": display.judged_age(result, subject) if subject is not None else "",
             }
@@ -213,6 +210,9 @@ def _history(order):
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
             if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
+            if entry.revision.calculation:
+                working = display.working(entry.revision.calculation)
+                detail = f"{detail + ' · ' if detail else ''}{working}"
         entries.append(
             {
                 "title": entry.title,
@@ -227,7 +227,11 @@ def _history(order):
 
 
 def _missing(lines):
-    return [line.component.code for line in lines if line.result is None]
+    return [
+        line.component.code
+        for line in lines
+        if line.result is None and not line.component.calculation
+    ]
 
 
 def _read(pk):
@@ -373,7 +377,11 @@ def _read_now(form, order, reading):
         if component.unit_id and component.unit_id in reading["units"]:
             unit = reading["units"][component.unit_id]
             if claim.units.get(unit.pk) not in (None, unit.revision):
-                _add_once(form, name, UNIT_CHANGED.format(symbol=unit.symbol))
+                message = UNIT_CHANGED.format(symbol=unit.symbol)
+                if component.calculation:
+                    _add_once(form, None, f"{component.code}. {message}")
+                else:
+                    _add_once(form, name, message)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))

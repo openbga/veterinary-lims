@@ -168,9 +168,10 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
     from django.db import connection
     from django.db.migrations.recorder import MigrationRecorder
 
-    # Take down only the empty migration merging the catalog leaves (0009 and 0014): it would
-    # otherwise come down before the refusal. The official forms' accessions guard (0057) refuses
-    # before the titre migrations (catalog 0009, results 0005) are reached.
+    # Take down only the empty migrations merging the catalog leaves (0015 joins 0009 and 0014,
+    # 0016 joins 0010 to it): they would otherwise come down before the refusal. The official
+    # forms' accessions guard (0057) refuses before the titre and calculation migrations (catalog
+    # 0009 and 0010, results 0005 and 0006) are reached.
     _migrate([("catalog", "0014_official_forms")])
     leaves = _leaf("catalog"), _leaf("accessions")
     assert {

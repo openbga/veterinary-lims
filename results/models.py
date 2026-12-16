@@ -138,6 +138,9 @@ class ValueFields(models.Model):
         max_length=1, choices=Qualifier.choices, blank=True, default="", editable=False
     )
     value_decimal = _number("Number")
+    # The ordered formula and copies of both inputs, each linked by (result, revision).
+    # A manual numeric value and every other result kind leave this empty.
+    calculation = models.JSONField(blank=True, null=True, editable=False)
     # Separate from numeric results, which require a reference interval decision. Only a
     # reported titre carries these facts. The order retains the series and cutoff labels.
     titre_reciprocal = ExactDecimalField(

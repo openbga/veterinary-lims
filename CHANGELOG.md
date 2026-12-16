@@ -8,6 +8,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Calculate results from two inputs (2026-12-12, Tests)
+
+  Supervisors can set a formula and rounding rule. Saving either input recalculates the result
+  and keeps the working in the order's history.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. Catalog 0010 and results 0006 refuse reversal while their
+  respective calculations or history exist.
+
+  No formulas ship with a new laboratory. Fresh and reset demonstrations include an invented
+  ratio under **DEMO-CALC**.
+
+  </details>
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.

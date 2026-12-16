@@ -47,17 +47,22 @@ BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 CATALOG = ("catalog", "0009_titre_settings")
+CALCULATIONS = ("catalog", "0010_calculation_settings")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 ACCESSIONS_LEAF = ("accessions", "0057_official_forms")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
-RESULTS_LEAF = ("results", "0005_titre_results")
+TITRE_RESULTS = ("results", "0005_titre_results")
+RESULTS_LEAF = ("results", "0006_calculated_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
 REPORT_FORMS = ("reports", "0012_official_forms")
-# Empty merge migrations join the two catalog leaves (0009, 0014) and reports leaves (0003, 0012).
-CATALOG_LEAF = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
+CATALOG_FORMS = ("catalog", "0014_official_forms")
+# Empty merge migrations join the catalog leaves (0009 and 0014 in 0015, then 0010 with 0015 in
+# 0016) and the reports leaves (0003, 0012).
+CATALOG_MERGE = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
+CATALOG_LEAF = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
 REPORTS_LEAF = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 SUBMISSIONS = ("submissions", "0001_initial")
 NO_REPORTS = ("reports", None)
@@ -119,21 +124,22 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for target in (NO_REPORTS, BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_CATALOG):
         _migrate(target)
     assert {BASE_ACCESSIONS, BASE_ACCOUNTS, BASE_RESULTS, BASE_CATALOG} <= _applied()
-    assert (
-        not {
-            ACCESSIONS,
-            ACCOUNTS,
-            RESULTS,
-            RESULTS_LEAF,
-            CATALOG,
-            REPORT_TABLES,
-            REPORT_RULES,
-            REPORT_NOTICES,
-            REPORT_FORMS,
-            REPORTS_LEAF,
-        }
-        & _applied()
-    )
+    assert {
+        ACCESSIONS,
+        ACCOUNTS,
+        RESULTS,
+        TITRE_RESULTS,
+        RESULTS_LEAF,
+        CATALOG,
+        CALCULATIONS,
+        CATALOG_MERGE,
+        CATALOG_LEAF,
+        REPORT_TABLES,
+        REPORT_RULES,
+        REPORT_NOTICES,
+        REPORT_FORMS,
+        REPORTS_LEAF,
+    }.isdisjoint(_applied())
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
@@ -142,7 +148,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
     # Compare every field the predecessor had using its own models, then verify the
-    # added titre fields separately. Its tables have no such columns until the upgrade.
+    # added titre and calculation fields separately after the upgrade.
     historical = (
         MigrationExecutor(connection).loader.project_state([BASE_RESULTS, BASE_CATALOG]).apps
     )
@@ -165,20 +171,26 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     prior = ("accessions", "0051_specimen_decided_at_index")
     assert prior in _applied()
     assert prior in {node.key for node in graph.node_map[ACCESSIONS_LEAF].parents}
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES, RETENTION_LEAF):
-        leaf = {
-            ACCESSIONS: ACCESSIONS_LEAF,
-            RESULTS: RESULTS_LEAF,
-            CATALOG: CATALOG_LEAF,
-            REPORT_RULES: REPORTS_LEAF,
-        }.get(target, target)
-        assert graph.leaf_nodes(target[0]) == [leaf]
-        assert {target, leaf} <= _applied()
-    assert RETENTION in _applied()
+    # Each app's latest migrations, in the order the upgrade applies them.
+    for steps in (
+        [ACCESSIONS, prior, ACCESSIONS_LEAF],
+        [ACCOUNTS],
+        [RESULTS, TITRE_RESULTS, RESULTS_LEAF],
+        [CATALOG_FORMS, CATALOG, CATALOG_MERGE, CALCULATIONS, CATALOG_LEAF],
+        [REPORT_RULES, REPORT_FORMS, REPORT_NOTICES, REPORTS_LEAF],
+        [RETENTION, RETENTION_LEAF],
+    ):
+        app, leaf = steps[0][0], steps[-1]
+        assert graph.leaf_nodes(app) == [leaf]
+        plan = [node for node in graph.forwards_plan(leaf) if node[0] == app]
+        assert plan[-len(steps) :] == steps
+        assert set(steps) <= _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not Component.objects.filter(titre__isnull=False).exists()
+    for model in (Component, Result, ResultRevision):
+        assert not model.objects.filter(calculation__isnull=False).exists()
     for model in (Result, ResultRevision):
         assert not model.objects.exclude(
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
