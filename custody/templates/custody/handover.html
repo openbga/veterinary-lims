@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if blocked %}{% notice tone="warning" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked %}
+  <fieldset class="vr-form-section">
+    <legend>Specimen <span class="vr-id vr-id-wrap">{{ specimen.display_code }}</span></legend>
+    <dl class="vr-facts">
+      {% fact label="Current name" %}<span class="vr-verbatim">{{ target.handed_to }}</span>{% endfact %}
+      {% fact label="Received" %}Transfer {{ target.transfer }} from <span class="vr-verbatim">{{ target.handed_by }}</span> (entry {{ target.number }}){% endfact %}
+      {% if following %}{% fact label="Handed over" %}Transfer {{ following.transfer }} to <span class="vr-verbatim">{{ following.handed_to }}</span> (entry {{ following.number }}){% endfact %}{% endif %}
+    </dl>
+    {% if following %}<p>Signing adds a correction to each of the two entries with the same reason. Their times and seal references stay as signed, and the signed originals stay in the history.</p>{% endif %}
+    {{ form.name.as_field_group }}
+    {{ form.reason.as_field_group }}
+    {{ form.shown }}
+  </fieldset>
+  <fieldset class="vr-form-section">
+    <legend>Signature</legend>
+    {{ form.confirm_password.as_field_group }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

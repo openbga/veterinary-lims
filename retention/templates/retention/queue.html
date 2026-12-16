@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui navigation %}
+{% block content %}
+{% section_tabs "retention" %}
+{% count_chips chips=count_chips label="Retention work" %}
+{% panel title="Specimen retention" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter retention records" grid="retention.specimens" %}
+  {% list_results items=page_obj noun="specimens" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No specimens yet" empty_body="Specimens appear here once recorded on an accession." no_results_title="No specimens match these filters" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="retention.specimens" data-vr-grid-version="1" aria-label="Specimen retention">
+      <thead>
+        <tr>
+          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" locked=True %}
+          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+          {% sort_header label="First due day" asc="due" desc="-due" col="due" %}
+          {% sort_header label="Location reference" asc="location" desc="-location" col="location" %}
+          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for specimen in page_obj %}
+        {% with edge=specimen.due_day|urgency:today %}
+        <tr{% if edge %} data-vr-urgency="{{ edge }}"{% endif %}>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'retention:detail' specimen.pk %}">{{ specimen.display_code }}</a></th>
+          <td>{% include "retention/_status.html" with plain=True %}</td>
+          <td>{% if specimen.due_day %}<time datetime="{{ specimen.due_day|date:'Y-m-d' }}">{{ specimen.due_day|date:"Y-m-d" }}</time>{% else %}—{% endif %}</td>
+          <td>{{ specimen.location_ref|default:"—" }}</td>
+          <td><a class="vr-id" href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a></td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

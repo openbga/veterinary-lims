@@ -5,12 +5,13 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the values, flags, intervals, titre interpretations, calculations and comment. Accept the results or return them to the entrant. You can review only if you never entered or changed a value on this order.",
   "tasks": [
     {
       "title": "Accept the results",
       "steps": [
         "Check the animal, the values, the flags and the comment.",
+        "Under [[Results to review]], check each calculated result against its formula, rounding and saved inputs.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
       ]
@@ -62,7 +63,7 @@
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -70,7 +71,11 @@
         },
         {
           "label": "History of the results",
-          "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+          "description": "Every value saved with who, when and why, the completions and the earlier reviews. Each recalculation keeps the exact inputs used, even if the rounded result stayed the same."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -129,6 +134,13 @@
       "paragraphs": [
         "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
       ]
+    },
+    {
+      "title": "Notification records",
+      "paragraphs": [
+        "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
+        "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
+      ]
     }
   ],
   "sources": [
@@ -140,6 +152,16 @@
     "results/templates/results/review_form.html",
     "results/urls.py",
     "results/corrections.py",
-    "results/templates/results/_correction.html"
+    "results/templates/results/_correction.html",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/services.py",
+    "results/tests/test_calculations.py",
+    "results/intervals.py",
+    "conditions/services.py",
+    "conditions/permissions.py"
   ]
 }

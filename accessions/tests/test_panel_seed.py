@@ -64,7 +64,22 @@ def test_the_seed_keeps_three_panels_and_orders_the_wellness_screen_on_the_dogs_
     assert {(event.after["panel"], event.after["panel_revision"]) for event in events} == {
         ("WELLNESS", 1)
     }
-    assert OrderedTest.objects.count() == 8  # the seven examples and the derived portion's order
+    # The seven examples and the derived portion's order, plus the separate titre and calculation.
+    assert OrderedTest.objects.exclude(test__code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 8
+    calculation = OrderedTest.objects.get(test__code="DEMO-CALC")
+    assert (
+        AuditEvent.objects.filter(
+            action="orderedtest.ordered", object_id=str(calculation.pk)
+        ).count()
+        == 1
+    )
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    assert calculation.panel_revision_id is None and calculation.specimen_id == titre.specimen_id
+    assert titre.panel_revision_id is None and titre.specimen_id == from_panel[0].specimen_id
+    assert (
+        AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(titre.pk)).count()
+        == 1
+    )
 
     counts = (Panel.objects.count(), PanelRevision.objects.count(), OrderedTest.objects.count())
     events_before = AuditEvent.objects.count()

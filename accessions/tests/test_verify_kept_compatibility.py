@@ -46,7 +46,8 @@ def test_existing_form_keeps_the_same_fields_and_control_kinds(form_class, clini
     assert (names, typed, several) == old_fields
     assert kept.controls_of(form) == old_kinds
     if form_class is CatalogTestForm:
-        assert set(several) == {"species", "specimen_types"}
+        # Official form fields add the required details, kept as ticked like the other lists.
+        assert set(several) == {"species", "specimen_types", "required_fields"}
     if form_class is ReceiveForm:
         assert "animals" not in names  # this multiple-choice widget fetches its records remotely
 

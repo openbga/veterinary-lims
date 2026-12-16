@@ -82,6 +82,13 @@ STAFF_NAV = (
     ),
     # Accessioning: submissions as they arrive
     NavItem(
+        "submissions",
+        "Submission requests",
+        "submissions:list",
+        "journal-text",
+        ("submissions:detail", "submissions:receive"),
+    ),
+    NavItem(
         "accessions",
         "Accessions",
         "accessions:list",
@@ -89,7 +96,11 @@ STAFF_NAV = (
         (
             "accessions:receive",
             "accessions:detail",
+            "results:call-log",
+            "results:record-call",
+            "results:correct-call",
             "accessions:correct",
+            "accessions:official-form",
             "accessions:cancel",
             "accessions:numbering",
             "accessions:specimen-add",
@@ -105,7 +116,13 @@ STAFF_NAV = (
             "labels:accession",
             "reports:release",
             "reports:amend",
+            "reports:amend-withdraw",
             "reports:version",
+            "custody:detail",
+            "custody:mark",
+            "custody:record",
+            "custody:correct",
+            "custody:handover",
         ),
     ),
     NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),
@@ -127,11 +144,29 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "critical-results",
+        "Critical results without a call",
+        "results:critical-results",
+        "telephone",
+    ),
+    NavItem(
         "result-review",
         "Review results",
         "results:review-queue",
         "check2",
         ("results:review",),
+    ),
+    NavItem(
+        "notification-records",
+        "Notification records",
+        "conditions:match-list",
+        "clock-history",
+        (
+            "conditions:match-detail",
+            "conditions:notification-record",
+            "conditions:notification-correct",
+            "conditions:notification-withdraw",
+        ),
     ),
     NavItem(
         "external-identifiers",
@@ -158,6 +193,23 @@ STAFF_NAV = (
             "turnaround:holiday-create",
             "turnaround:holiday-edit",
             "turnaround:target-edit",
+        ),
+    ),
+    NavItem(
+        "specimen-retention",
+        "Specimen retention",
+        "retention:queue",
+        "archive",
+        (
+            "retention:classes",
+            "retention:class-detail",
+            "retention:set-class",
+            "retention:detail",
+            "retention:location",
+            "retention:correct-location",
+            "retention:review",
+            "retention:disposal",
+            "retention:withdraw",
         ),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
@@ -264,6 +316,19 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "reportable-conditions",
+        "Reportable conditions",
+        "conditions:condition-list",
+        "list-check",
+        (
+            "conditions:component-list",
+            "conditions:condition-detail",
+            "conditions:condition-create",
+            "conditions:condition-revise",
+            "conditions:condition-retire",
+        ),
+    ),
+    NavItem(
         "rejection-reasons",
         "Rejection reasons",
         "accessions:rejection-reason-list",
@@ -285,6 +350,7 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
+    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -323,6 +389,13 @@ STAFF_NAV = (
 PORTAL_NAV = (
     NavItem("portal-home", "Home", "portal:home"),
     NavItem(
+        "portal-requests",
+        "Requests",
+        "portal_submissions:list",
+        "journal-text",
+        ("portal_submissions:detail", "portal_submissions:new"),
+    ),
+    NavItem(
         "portal-reports",
         "Reports",
         "portal_reports:accessions",
@@ -343,14 +416,18 @@ STAFF_SECTIONS = (
         "desk",
         "Accessioning",
         (
+            "submissions",
             "accessions",
             "specimens",
             "worklists",
             "result-entry",
+            "critical-results",
             "result-review",
+            "notification-records",
             "external-identifiers",
             "scan",
             "turnaround",
+            "specimen-retention",
         ),
     ),
     (
@@ -366,8 +443,10 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "reportable-conditions",
             "rejection-reasons",
             "external-systems",
+            "catalog-csv",
         ),
     ),
     (
@@ -389,9 +468,12 @@ STAFF_MENU_ROLES = {
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
+    "submissions": ("client_services", "supervisor"),
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
+    "specimen-retention": ("technologist", "supervisor"),  # retention.permissions.RECORD_ROLES
+    "critical-results": ROLES,
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
@@ -404,6 +486,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
@@ -412,6 +495,8 @@ STAFF_MENU_ROLES = {
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
+    "notification-records": ("supervisor",),
+    "reportable-conditions": ("supervisor",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles
@@ -481,7 +566,12 @@ ACCOUNT_ROUTES = frozenset(
 
 # Section tabs: one sidebar item whose content is two to six sibling lists (standard section 3,
 # rule 2). Every list in a set marks the same sidebar item.
-SECTION_TABS = {}
+SECTION_TABS = {
+    "retention": TabSet(
+        "Specimen retention",
+        (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+    ),
+}
 
 # Routes whose page belongs to another item depending on the record it shows. The route is
 # declared under its usual item above; its view may name one of the alternatives listed here as

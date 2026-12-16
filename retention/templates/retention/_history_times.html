@@ -1,0 +1,3 @@
+{% load retention_times %}
+{% if entry.occurred_at %}<div>Event time {% retention_time entry.occurred_at %}</div>{% endif %}
+<div>Entry time {% retention_time entry.recorded_at %}</div>

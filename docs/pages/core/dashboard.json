@@ -133,6 +133,10 @@
           "description": "Needs you now. Status Incomplete. Counts active client organizations that have no active contact (an organization with no contacts at all counts). Opens the Client organizations list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
         },
         {
+          "label": "Requests waiting for receipt",
+          "description": "Portal requests the laboratory has yet to receive. Oldest submission gives the earliest time one of those requests was sent. Open the count to see Submission requests with Status set to Waiting for receipt."
+        },
+        {
           "label": "Deviations without client consultation",
           "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled and have no final report released, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No, Accession set to Not cancelled and Final report set to No final report."
         },
@@ -148,6 +152,10 @@
         "What to pick up next and where work is piling up, for technologists and, until their own dashboard is built, pathologists. No performance figures."
       ],
       "items": [
+        {
+          "label": "Specimens due for disposal",
+          "description": "On the Technologist dashboard only. Each specimen with a current retention review counts once from its first due day until a disposal entry is recorded. Oldest due shows the earliest such date in the laboratory’s calendar. Select the count to open Specimen retention with Due for disposal applied. Needs review on that page shows records a supervisor can review now."
+        },
         {
           "label": "Open orders by section",
           "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt and a bar that compares its open orders with the busiest section's. Its STAT, Overdue and Due today parts sit at the end of the row, or under the section's name on a phone. The count opens the section's worklist. Rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
@@ -175,6 +183,10 @@
         {
           "label": "Returned to you",
           "description": "Needs you now. Status Returned. Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again, with the oldest return. Opens Returned results filtered to Returned to: You."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
         }
       ]
     },
@@ -228,6 +240,10 @@
         {
           "label": "Counting by month",
           "description": "A specimen counts in the month of its current decision: a corrected decision counts once, in the month of the correction. Specimens of cancelled accessions count. Every count opens the Specimens list filtered to those decision dates, that decision and, for a reason, that reason."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
         }
       ]
     },
@@ -316,6 +332,23 @@
         "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text.",
         "Receipt outcomes count workload and suboptimal samples (rejected, accepted with a deviation) monthly, which supports ASVCP Guidelines version 3.0 (2019) Section 2, Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h. They do not make a laboratory meet them, and the targets for the shares are the laboratory's."
       ]
+    },
+    {
+      "title": "Notification records",
+      "items": [
+        {
+          "label": "Matches without a notification",
+          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count. Cancelled accessions stay in history and leave both counts."
+        },
+        {
+          "label": "Overdue",
+          "description": "Opens only pending matches past the target set by the laboratory at review. Targets run continuously, including weekends. Recording a prior notification removes that match from both counts. No message is sent."
+        },
+        {
+          "label": "Oldest review",
+          "description": "The earliest review still waiting in this count. The clock starts at the first matching acceptance for that condition and result revision. Reload for a fresh count."
+        }
+      ]
     }
   ],
   "sources": [
@@ -327,6 +360,9 @@
     "accessions/dashboard/__init__.py",
     "clients/dashboard.py",
     "reports/dashboard.py",
+    "retention/dashboard.py",
+    "retention/selectors.py",
+    "templates/core/_figure_row.html",
     "clients/permissions.py",
     "accounts/roles.py",
     "templates/core/dashboard.html",
@@ -347,6 +383,12 @@
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
     "accessions/templates/accessions/_receipt_outcomes.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "results/call_selectors.py",
+    "results/call_views.py",
+    "submissions/dashboard.py",
+    "submissions/selectors.py",
+    "conditions/dashboard.py",
+    "conditions/selectors.py"
   ]
 }
