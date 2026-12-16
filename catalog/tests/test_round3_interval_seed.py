@@ -19,6 +19,10 @@ from catalog.lab_tests import update_component
 from catalog.models import Component, TestRevision, Unit
 from catalog.models import Test as LabTest
 from catalog.services import create_unit, update_unit
+from catalog.tests.titre_migrations import (
+    before_titre_settings,
+    restore_results_at_interval_release,
+)
 from core.models import AuditEvent
 from results import seed as results_seed
 
@@ -40,16 +44,14 @@ REASON = "Synthetic laboratory unit correction before adding demonstration inter
 def migrate(number):
     call_command("migrate", "catalog", number, interactive=False, verbosity=0, stdout=StringIO())
     if number == "0006":
-        # Rule 26: below 0006 the results app (whose tables name an interval) is unapplied with
-        # it; back at the latest catalog, results is brought to its latest too.
-        call_command("migrate", "results", interactive=False, verbosity=0, stdout=StringIO())
+        restore_results_at_interval_release()
 
 
 def run_demo():
     output = StringIO()
     # Rule 26: below catalog 0007 the panels item's accessions 0031 (an order's panel) is
     # unapplied with it; today's order seed writes that column, added for the seed alone.
-    with order_panel_column():
+    with order_panel_column(), before_titre_settings():
         call_command("seed_demo", verbosity=0, stdout=output)
     return output.getvalue()
 
@@ -71,7 +73,8 @@ def upgraded_demo(monkeypatch, interval_release_seed):
         migrate("0006")
     assert not ReferenceInterval.objects.exists()
     assert not AuditEvent.objects.filter(object_type=INTERVAL_TYPE).exists()
-    return User.objects.get(username="demo_supervisor")
+    with before_titre_settings():
+        yield User.objects.get(username="demo_supervisor")
 
 
 def records(model):

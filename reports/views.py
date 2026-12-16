@@ -1,9 +1,9 @@
 """Staff pages of released reports: releasing an accession's next version, reading a version, and
-downloading its PDF.
+downloading its PDF, JSON data or results CSV.
 
 The release page is for holders of the capability Can review and release results with a staff
-role (reports.permissions.require_releaser); every staff role reads a version and downloads its
-PDF. reports.services decides again, under lock, on the account as it holds it.
+role (reports.permissions.require_releaser); every staff role reads and downloads a released
+version. reports.services decides again, under lock, on the account as it holds it.
 
 The release page draws, from one reading (core.concurrency.one_reading), the copy the next
 version would hold, the refusals that apply to it now, and the claim of that very copy (rule 30):
@@ -29,6 +29,7 @@ from core.models import AccessKind
 
 from . import display, services
 from .content import content_sha256, read_accession
+from .downloads import export_response, frozen_copy
 from .forms import ReleaseForm, claim_text, parse_claim
 from .models import CODE_SEPARATOR, Kind, ReportVersion
 from .permissions import require_reader, require_releaser
@@ -176,3 +177,14 @@ def version_pdf(request, pk):
     filename, data, _digest = found
     access.note(request, AccessKind.FILE, target=ReportVersion(pk=pk))
     return file_response(data, content_type="application/pdf", size=len(data), filename=filename)
+
+
+@transaction.non_atomic_requests
+@require_GET
+@login_required
+def version_export(request, pk, file_format):
+    """An authorized download of a released version's data or results."""
+    with one_reading():
+        require_reader(reading_account(request))
+        snapshot = frozen_copy(ReportVersion.objects.all(), pk)
+    return export_response(request, pk, snapshot, file_format)

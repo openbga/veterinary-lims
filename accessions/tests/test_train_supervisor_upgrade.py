@@ -31,6 +31,18 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
+SUBMISSIONS = ("submissions", "0001_initial")
+FORMS = ("accessions", "0057_official_forms")
+REPORT_FORMS = ("reports", "0012_official_forms")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+
+
+@pytest.fixture(autouse=True)
+def restore_tip():
+    yield
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 @pytest.fixture
@@ -87,7 +99,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [AFTER]
+    assert graph.leaf_nodes("accessions") == [("accessions", "0057_official_forms")]
+    assert AFTER in graph.forwards_plan(("accessions", "0057_official_forms"))
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert graph.leaf_nodes("retention") == [RETENTION_LEAF]
@@ -101,13 +114,30 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*AFTER, False), (*RETENTION, False), (*RETENTION_LEAF, False)]
+    ] == [
+        (*AFTER, False),
+        (*FORMS, False),
+        (*REPORT_FORMS, False),
+        (*REPORTS_MERGE, False),
+        (*RETENTION, False),
+        (*RETENTION_LEAF, False),
+        (*SUBMISSIONS, False),
+    ]
+    # Stop at the supervisor release to exercise its exact schema before the later apps.
+    assert [
+        (migration.app_label, migration.name, backwards)
+        for migration, backwards in executor.migration_plan([AFTER])
+    ] == [(*AFTER, False)]
 
-    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    call_command("migrate", *AFTER, interactive=False, verbosity=0, stdout=StringIO())
+    assert SUBMISSIONS not in MigrationExecutor(connection).loader.applied_migrations
     index = _index()
     assert index is not None
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert rows(*models) == before_rows
+    assert table_counts() == before_counts
+    # The retention app, built on the supervisor release, upgrades with empty tables.
+    MigrationExecutor(connection).migrate([RETENTION_LEAF])
     assert table_counts() == before_counts | EMPTY_RETENTION
 
     with pytest.raises(
@@ -117,8 +147,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert AFTER in MigrationExecutor(connection).loader.applied_migrations
     assert _index() == index
     assert rows(*models) == before_rows
+    # The empty retention app came down before the accession guard refused; restore it.
     assert table_counts() == before_counts
-    MigrationExecutor(connection).migrate(leaves)
+    MigrationExecutor(connection).migrate([RETENTION_LEAF])
     assert table_counts() == before_counts | EMPTY_RETENTION
 
 

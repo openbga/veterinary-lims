@@ -133,6 +133,10 @@
           "description": "Needs you now. Status Incomplete. Counts active client organizations that have no active contact (an organization with no contacts at all counts). Opens the Client organizations list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
         },
         {
+          "label": "Requests waiting for receipt",
+          "description": "Portal requests the laboratory has yet to receive. Oldest submission gives the earliest time one of those requests was sent. Open the count to see Submission requests with Status set to Waiting for receipt."
+        },
+        {
           "label": "Deviations without client consultation",
           "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled and have no final report released, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No, Accession set to Not cancelled and Final report set to No final report."
         },
@@ -320,6 +324,23 @@
         "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text.",
         "Receipt outcomes count workload and suboptimal samples (rejected, accepted with a deviation) monthly, which supports ASVCP Guidelines version 3.0 (2019) Section 2, Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h. They do not make a laboratory meet them, and the targets for the shares are the laboratory's."
       ]
+    },
+    {
+      "title": "Notification records",
+      "items": [
+        {
+          "label": "Matches without a notification",
+          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count. Cancelled accessions stay in history and leave both counts."
+        },
+        {
+          "label": "Overdue",
+          "description": "Opens only pending matches past the target set by the laboratory at review. Targets run continuously, including weekends. Recording a prior notification removes that match from both counts. No message is sent."
+        },
+        {
+          "label": "Oldest review",
+          "description": "The earliest review still waiting in this count. The clock starts at the first matching acceptance for that condition and result revision. Reload for a fresh count."
+        }
+      ]
     }
   ],
   "sources": [
@@ -353,6 +374,10 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "submissions/dashboard.py",
+    "submissions/selectors.py",
+    "conditions/dashboard.py",
+    "conditions/selectors.py"
   ]
 }

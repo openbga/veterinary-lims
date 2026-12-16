@@ -165,14 +165,25 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
 
     receive(animals=[rex])
     assert not Panel.objects.exists()
+    from django.db import connection
+    from django.db.migrations.recorder import MigrationRecorder
+
+    # Take down only the empty migration merging the catalog leaves (0009 and 0014): it would
+    # otherwise come down before the refusal. The official forms' accessions guard (0057) refuses
+    # before the titre migrations (catalog 0009, results 0005) are reached.
+    _migrate([("catalog", "0014_official_forms")])
     leaves = _leaf("catalog"), _leaf("accessions")
+    assert {
+        ("catalog", "0008_panel_rules"),
+        ("accessions", "0051_specimen_decided_at_index"),
+    } <= set(MigrationRecorder(connection).applied_migrations())
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         _migrate([("catalog", "0006_reference_interval_rules")])
     assert (
         (_leaf("catalog"), _leaf("accessions"))
         == leaves
         == (
-            "0008_panel_rules",
-            "0051_specimen_decided_at_index",  # Ruled (26): the supervisor item, after reports
+            "0014_official_forms",
+            "0057_official_forms",
         )
     )

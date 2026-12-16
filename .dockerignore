@@ -27,6 +27,8 @@
 !labels/fonts/*.ttf
 !labels/fonts/LICENSE
 !reports/**/*.py
+!submissions/**/*.py
+!conditions/**/*.py
 !retention/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json

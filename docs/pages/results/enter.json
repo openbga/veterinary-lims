@@ -5,7 +5,7 @@
   ],
   "title": "Enter results",
   "purpose": "Enter or change an order's results and say a line was not done.",
-  "summary": "One section per line of the test ordered: type a number, choose a value or write text, or say why the line was not done. Give a reason for any change to a saved value, then save. The comment has its own page.",
+  "summary": "Enter a number, titre, choice or text for each line, or say why the line was not done. A change to a saved value needs a reason. The comment has its own page.",
   "tasks": [
     {
       "title": "Enter a number",
@@ -13,6 +13,13 @@
         "Type the number in the line's field, in the unit shown beside it.",
         "For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
         "Select [[Save results]]."
+      ]
+    },
+    {
+      "title": "Enter a reported titre",
+      "steps": [
+        "Type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
+        "Select [[Save results]] and check the saved dilution and interpretation."
       ]
     },
     {
@@ -55,6 +62,10 @@
           "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused. A minus sign on zero is kept as typed and read as 0."
         },
         {
+          "label": "Value of a titre line",
+          "description": "Enter a dilution exactly as shown in the order's series. Include a reported < or > with at most one space after it. The dilution, qualifier and exact reciprocal are kept. A value outside the series is refused."
+        },
+        {
           "label": "Value of a choice line",
           "description": "A value of the line's list: the active values, and the value this line holds if it was retired since. A retired value held or just chosen on one line is offered on that line only."
         },
@@ -68,7 +79,7 @@
         },
         {
           "label": "Saved",
-          "description": "Under a line already saved: its value as saved, with its flag and interval."
+          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line."
         },
         {
           "label": "Comment on the order",
@@ -113,6 +124,13 @@
       ]
     },
     {
+      "title": "Interpreting titres",
+      "paragraphs": [
+        "The order keeps the laboratory's cutoffs as they were when ordered. The species is the one copied at receipt. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
+        "For a value with < or >, the result gives an interpretation only when the qualifier makes the outcome certain. If it could span outcomes, or the order has no cutoffs for that species, the saved result explains why there is no interpretation. Later catalog changes leave this order unchanged."
+      ]
+    },
+    {
       "title": "Who may use it",
       "paragraphs": [
         "Technologists, pathologists and supervisors (and administrators). Other staff roles are refused this page."
@@ -125,6 +143,9 @@
     "results/services.py",
     "results/values.py",
     "results/intervals.py",
-    "results/templates/results/entry_form.html"
+    "results/templates/results/entry_form.html",
+    "catalog/titres.py",
+    "results/models.py",
+    "results/display.py"
   ]
 }

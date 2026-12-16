@@ -35,6 +35,7 @@ from typing import NamedTuple
 
 from accessions.days import laboratory_zone
 from accessions.models import Accession
+from accessions.official import report_forms
 from accessions.order_models import OrderStatus
 from accessions.selectors import accession_subjects, collection_premises, with_parties
 from accessions.specimen_models import Decision
@@ -86,6 +87,7 @@ class Reading(NamedTuple):
     kind: str | None  # Kind.PRELIMINARY or Kind.FINAL; None when there is no specimen
     orders: list  # [(order id, ReportedState value, accepting review id or None)]
     reviewed: int  # how many orders are reported as reviewed
+    has_demonstration_specimen: bool  # suppress email even on an unsealed seed
 
 
 def _laboratory():
@@ -205,6 +207,7 @@ def read_accession(accession_id):
     if accession is None:
         return None
     orders = accession_results(accession)
+    official = report_forms(order for order, _lines in orders)
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
@@ -224,6 +227,8 @@ def read_accession(accession_id):
             "name": order.test_name,
             "state": state,
         }
+        if order.pk in official:
+            test["official_form"] = official[order.pk]
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
@@ -239,8 +244,10 @@ def read_accession(accession_id):
         reported.append((order.pk, state, review.pk if review is not None else None))
 
     specimens = []
+    has_demonstration_specimen = False
     for row in specimen_rows(accession):
         specimen = row.specimen
+        has_demonstration_specimen |= specimen.is_demonstration
         entry = {
             "code": specimen.display_code,
             "animal": specimen.subject.sequence,
@@ -284,7 +291,9 @@ def read_accession(accession_id):
         "specimens": specimens,
     }
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
-    return Reading(accession, content, kind_of(content), reported, reviewed)
+    return Reading(
+        accession, content, kind_of(content), reported, reviewed, has_demonstration_specimen
+    )
 
 
 def content_sha256(content):

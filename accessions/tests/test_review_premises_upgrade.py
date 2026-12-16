@@ -36,10 +36,15 @@ ACCESSIONS_DERIVED = ("accessions", "0030_derived_specimens")  # the derived spe
 ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
+ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
 ACCESSIONS_DECIDED_INDEX = (
     "accessions",
     "0051_specimen_decided_at_index",
 )  # Ruled (26): the supervisor dashboard item
+SUBMISSIONS = ("submissions", "0001_initial")
+REPORTS_NOTICES = ("reports", "0003_report_notices")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -215,7 +220,9 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    migrate(ACCESSIONS_BEFORE)
+    # Exercise the site guard after both the site-dependent notices and accession fields
+    # are gone. Its refusal must preserve every migration and every recorded row.
+    migrate(ACCESSIONS_BEFORE, ("reports", "0002_report_rules"))
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -259,6 +266,11 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
+        REPORTS_NOTICES,
         RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
@@ -332,6 +344,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
         RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
@@ -344,6 +360,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
         RETENTION_LEAF,
         RETENTION,
         ACCESSIONS_DECIDED_INDEX,
@@ -354,6 +374,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_RULE,
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
+        REPORTS_NOTICES,
     }
     migrate()
     assert accession_schema() == (True, True)

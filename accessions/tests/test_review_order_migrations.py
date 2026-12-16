@@ -23,7 +23,12 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
-from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
+from .migration_helpers import (
+    BEFORE_FIELDS,
+    before_official_forms,
+    current_receipt_columns,
+    order_panel_column,
+)
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
@@ -143,7 +148,7 @@ def seed_previous_release(target, monkeypatch):
             )
         return row
 
-    with monkeypatch.context() as previous:
+    with before_official_forms(), monkeypatch.context() as previous:
         previous.setattr(seed, "seed_derived_specimens", lambda *_: None)
         previous.setattr(specimen_seed, "add_specimen", add_received)
         # Ruled (26): these releases had no review; the independent review item's reading of what
@@ -415,6 +420,10 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     assert (surviving_order.exists(), surviving_history.exists()) == (False, False)
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
-    assert OrderedTest.objects.filter(specimen__parent__isnull=True).count() == 6
-    assert OrderedTest.objects.count() == 7
-    assert AuditEvent.objects.filter(action="orderedtest.ordered").count() == 7
+    original = OrderedTest.objects.exclude(test__code="DEMO-TITRE")
+    assert original.filter(specimen__parent__isnull=True).count() == 6
+    assert original.count() == 7
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    events = AuditEvent.objects.filter(action="orderedtest.ordered")
+    assert events.exclude(object_id=str(titre.pk)).count() == 7
+    assert events.filter(object_id=str(titre.pk)).count() == 1
