@@ -1,0 +1,19 @@
+{% load ui %}
+{% if shows_assignment %}
+  {% panel title="Case assignment" heading_id="case-assignment-heading" class="mb-3" %}
+    {% fill actions %}
+      {% if can_assign %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'results:case-assign' order.pk %}">Assign pathologist</a>{% endif %}
+      {% if can_take_case %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'results:case-take' order.pk %}">Take case</a>{% endif %}
+    {% endfill %}
+    {% if assignment.pathologist %}
+      <dl class="vr-facts">
+        {% fact label="Assigned pathologist" %}{{ assignment.pathologist.get_full_name|default:assignment.pathologist.username }}{% if not assignment_eligible %} <span class="vr-muted">(no longer eligible)</span>{% endif %}{% endfact %}
+        {% fact label="Assigned by" value=assignment.recorded_by.get_full_name|default:assignment.recorded_by.username %}
+        {% fact label="Assigned at" %}<time datetime="{{ assignment.recorded_at|date:'c' }}">{{ assignment.recorded_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      </dl>
+    {% else %}
+      <p>Unassigned.</p>
+    {% endif %}
+    {% if not assignment_open %}<p class="vr-muted">Assignment closed.</p>{% endif %}
+  {% endpanel %}
+{% endif %}

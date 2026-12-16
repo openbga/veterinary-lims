@@ -45,7 +45,29 @@ ACCESSIONS_DECIDED_INDEX = (
 )  # Ruled (26): the supervisor dashboard item
 ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
+REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
+REPORTS_FINDINGS = ("reports", "0006_culture_findings")
+RESULTS_FINDINGS = ("results", "0008_culture_findings")
+# An empty merge migration joins the culture findings item (reports 0006) to the add-ons.
+REPORTS_FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
+REPORTS_NARRATIVE = ("reports", "0007_narrative")
+RESULTS_NARRATIVE = ("results", "0009_narrative")
+# Another joins the narrative sign-out item (reports 0007) to it.
+REPORTS_NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
+REPORTS_IMAGES = ("reports", "0008_order_images")
+RESULTS_IMAGES = ("results", "0010_order_images")
+# And another joins the order images item (reports 0008) to that.
+REPORTS_IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
+REPORTS_CASES = ("reports", "0009_necropsy_cases")
+RESULTS_CASES = ("results", "0011_necropsy_cases")
+# And one joins the necropsy cases item (reports 0009) to that.
+REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The pathology assignments item (results 0012) builds on the necropsy cases.
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -288,8 +310,25 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        REPORTS_CASES_MERGE,
+        REPORTS_CASES,
+        RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
+        REPORTS_NARRATIVE_MERGE,
+        REPORTS_NARRATIVE,
+        RESULTS_NARRATIVE,
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        BILLING,
+        INVOICES,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -378,8 +417,25 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        BILLING,
+        INVOICES,
+        REPORTS_CASES_MERGE,
+        REPORTS_CASES,
+        RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
+        REPORTS_NARRATIVE_MERGE,
+        REPORTS_NARRATIVE,
+        RESULTS_NARRATIVE,
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -405,8 +461,25 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        BILLING,
+        INVOICES,
+        REPORTS_CASES_MERGE,
+        REPORTS_CASES,
+        RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
+        REPORTS_NARRATIVE_MERGE,
+        REPORTS_NARRATIVE,
+        RESULTS_NARRATIVE,
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,

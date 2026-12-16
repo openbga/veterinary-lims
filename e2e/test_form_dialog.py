@@ -297,6 +297,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from django.utils import timezone
+    from test_necropsy_cases import GROSS, case_orders
 
     from accessions.models import Accession
     from accounts.models import User
@@ -309,7 +310,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from custody.tests.examples import demo_transfer
     from indicators.models import MonthlyRevision
     from results.calls import record_call
+    from results.case_selectors import opening_claim
+    from results.cases import open_case
     from results.models import ResultRevision
+    from results.narrative_snippets import save_snippet
+    from results.order_images import add_file, claim
+    from results.tests.test_order_images_rendering import inspected
     from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
@@ -338,9 +344,28 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
+    from referral_examples import referral_examples
+
     from accessions.order_models import OrderedTest
 
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    _, bill, line = billing_examples()
+    example = invoice_examples()
+    laboratory, unshipped, received = referral_examples()
+    order = (
+        OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
+        .order_by("pk")
+        .first()
+    )
+    actor = User.objects.get(username="demo_admin")
+    image = add_file(
+        actor=actor,
+        order_id=order.pk,
+        shown=claim(actor, order, "add"),
+        upload=inspected(),
+        caption="A square and circle",
+    )
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
@@ -364,7 +389,27 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         method="phone",
         read_back=True,
     )
+    snippet = save_snippet(
+        actor=User.objects.get(username="demo_admin"),
+        title="Dialog example",
+        text="Reusable example wording.",
+    )
+    available, pending_case = case_orders(2)
+    case = open_case(
+        actor=actor, order_id=pending_case.pk, shown=opening_claim(actor, pending_case), gross=GROSS
+    )
     paths = {
+        "billing:publish": reverse("billing:publish"),
+        "billing:add": reverse("billing:add", args=[bill]),
+        "billing:resolve": reverse("billing:resolve", args=[bill, line]),
+        "billing:new-invoice": reverse("billing:new-invoice"),
+        "billing:credit": reverse("billing:credit", args=[example.invoice.pk]),
+        "referrals:laboratory-create": reverse("referrals:laboratory-create"),
+        "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
+        "referrals:refer": reverse("referrals:refer", args=[order.pk]),
+        "referrals:ship": reverse("referrals:ship", args=[unshipped]),
+        "referrals:receive": reverse("referrals:receive", args=[received]),
+        "referrals:withdraw": reverse("referrals:withdraw", args=[received]),
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
         "clients:contact-create": reverse("clients:contact-create", args=[client.pk]),
@@ -450,11 +495,23 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
         ),
+        "results:case-assign": reverse("results:case-assign", args=[case.order_id]),
+        "results:case-take": reverse("results:case-take", args=[case.order_id]),
+        "results:preliminary-deadline": reverse("results:preliminary-deadline"),
+        "results:case-open": reverse("results:case-open", args=[available.pk]),
+        "results:case-summary": reverse("results:case-summary", args=[case.order_id]),
+        "results:case-disposition": reverse("results:case-disposition", args=[case.order_id]),
         "indicators:recount": reverse(
             "indicators:recount", args=[MonthlyRevision.objects.first().pk]
         ),
+        "results:snippet-create": reverse("results:snippet-create"),
+        "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
+        "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
+        "results:file-add": reverse("results:file-add", args=[order.pk]),
+        "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),
+        "results:file-withdraw": reverse("results:file-withdraw", args=[order.pk, image.file_id]),
         "results:complete": reverse("results:complete", args=[order.pk]),
         "conditions:condition-create": reverse(
             "conditions:condition-create", args=[condition.component_id]

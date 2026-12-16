@@ -366,6 +366,10 @@
         {
           "label": "Withdrawn amendments",
           "description": "Each amendment withdrawn without a release: the report it was for, who opened and withdrew it, when, and the reason for withdrawing it."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -379,6 +383,19 @@
         {
           "label": "Custody record",
           "description": "On a legal case, the same staff and Technologists can read the signed transfers for each specimen and download the custody PDF. Each transfer and correction needs a fresh password. After cancellation the record remains available to read. Opening a marked accession records a custody read when this panel is visible. Portal accounts have no access."
+        }
+      ]
+    },
+    {
+      "title": "Charges",
+      "items": [
+        {
+          "label": "Charges",
+          "description": "Only Billing staff and administrators see the total number of lines, including reversals, the count ready to invoice and a warning for missing prices. New orders keep the price in effect when placed. A missing price does not delay testing or release."
+        },
+        {
+          "label": "Accession charges",
+          "description": "Open this accession’s prices and billing history. Billing staff and administrators can assign missing prices and add charges or credits with reasons. Cancelling the accession closes billing and reverses active lines. Invoiced lines keep the payer at issue. Open the invoice to credit an issued line."
         }
       ]
     },
@@ -433,11 +450,11 @@
     "reports/panels.py",
     "reports/templates/reports/_accession_panel.html",
     "accessions/templates/accessions/_group_facts.html",
-    "reports/notices.py",
-    "reports/amendments.py",
     "results/call_views.py",
     "results/call_selectors.py",
     "results/calls.py",
+    "reports/notices.py",
+    "reports/amendments.py",
     "accessions/official_views.py",
     "accessions/official.py",
     "accessions/templates/accessions/_official_panel.html",
@@ -450,6 +467,12 @@
     "custody/templates/custody/_accession_panel.html",
     "custody/services.py",
     "accessions/add_ons.py",
-    "reports/add_ons.py"
+    "reports/add_ons.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py",
+    "billing/panels.py",
+    "billing/templates/billing/_accession_panel.html",
+    "billing/charges.py"
   ]
 }

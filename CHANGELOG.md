@@ -85,7 +85,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Run `python manage.py migrate` before starting the updated application. The accessions and
   reports migrations add the Amended status, accession-specific names, amendment and withdrawal
-  history and PostgreSQL checks on reopening, correction, withdrawal and release. Existing reports and PDFs stay unchanged.
+  history and PostgreSQL checks on reopening, correction, withdrawal and release. The amendment
+  includes calculations that use a selected input. A corrected species requires a fresh assessment
+  of affected titres. Amended JSON uses `vl.report-data/2` for the earlier report number, reason and
+  changed items. Earlier JSON files, results CSV columns and released PDFs stay unchanged.
   Keep these migrations once there are amendments. A rollback of the accessions migration requires
   an empty accessions app and no accession history.
 
@@ -107,6 +110,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Choose images for reports (2026-12-12)
+
+  Attach files to an order, caption each image and choose which pictures to send for independent review and release. Withdrawing a picture keeps it out of later reports; versions already released keep it.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate`. Once an order has a file, the image migrations cannot be reversed.
+  The database keeps originals, smaller copies for review and the pictures in each released report.
+  Reports with pictures use JSON schema `vl.report-data/5` for their captions. The results CSV and
+  previous releases keep their formats.
+
+  </details>
+
 - **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
 
   Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
@@ -122,6 +138,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   can count a month again with a reason. Earlier counts stay available.
 
   </details>
+
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
 
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
@@ -140,9 +160,47 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.
+
+  <details><summary>Technical notes</summary>
+
+  Apply billing migration 0002 and drain older billing writers before first issue. The migration adds no retrospective invoices. Keep the schema on code rollback. Older billing screens can show issued work as ready. Resume billing on the current version. The migration refuses reversal once issued documents or their history exist.
+
+  </details>
+
 - **Added:** Move catalog records with CSV files (2026-12-12, Catalog CSV files)
 
   Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
+
+- **Added:** Pathologist dashboard and case assignments (2026-12-12)
+
+  Pathologists can take unassigned narrative and necropsy orders or open their assigned cases
+  filtered by urgency and due date. The dashboard links to cases waiting on other sections.
+  Supervisors can assign cases, record reasons for assignment changes and set an optional
+  alert for necropsies whose recorded findings no released report includes yet. Only members
+  of the Pathologist role can take or be given a case, because only they can sign it out.
+
+  <details><summary>Technical notes</summary>
+
+  Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
+  Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
+- **Added:** Price lists and accession charges (2026-12-12, Charges)
+
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice. A credit cannot exceed the accession’s priced total, and the price list form names any later-dated list.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations before switching order and release traffic to the new application. The billing
+  tables start empty. Earlier orders keep their history without automatic charges. No prices are
+  supplied. The first price list sets the laboratory currency. To roll back the application,
+  keep the new tables. Reversing the migration is refused once billing history exists.
+
+  </details>
 
 - **Added:** Receive and report on animal groups (2026-12-12, Groups)
 
@@ -201,6 +259,28 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record and sign necropsy cases (2026-12-12, Results)
+
+  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results. Record the body's disposition from a list or in your own words, also after a cancellation.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. Use specimen type code `BODY` and an order with one text component. Existing orders stay unchanged. Case versions use `vl.report-data/7`. Rollback is blocked once a case exists.
+
+  </details>
+
+- **Added:** Record and sign out narrative results (2026-12-12, My snippets)
+
+  Choose the full narrative or diagnoses alone for the report. An independent member of the Pathologist role signs out the order with their password, and with a code when their account has an authenticator app. The administrator role alone does not sign out, and nobody signs out a narrative they entered or changed.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0013, results.0009 and reports.0007 with `manage.py migrate`. Stored narratives
+  and snippet history restrict rollback. Pathologists need the separate Can review and release
+  results capability to sign out. An administrator who signs out needs the Pathologist role as well.
+
+  </details>
+
 - **Added:** Record official paperwork for each animal (2026-12-12, Tests)
 
   Supervisors and administrators can choose a test's form number, edition, required fields and
@@ -218,6 +298,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   test revisions and report files untouched.
 
   Audit entries for ordering and cancelling an official order keep the same declaration identifier.
+
+  </details>
+
+- **Added:** Record supplied culture findings (2026-12-12, Result entry)
+
+  A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Update all entry
+  and release processes before using the new result kind. Existing orders and reports keep
+  their original copies. The migrations refuse to discard findings, their history or the
+  catalog entries they use.
+
+  The laboratory supplies separate amount and identification lists. Fresh and reset
+  demonstrations include invented local codes and an open **DEMO-FIND** order.
 
   </details>
 
@@ -282,6 +378,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   <details><summary>Technical notes</summary>
 
   Apply the conditions migrations and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. Both migrations refuse reversal while records or their history exist. A cancelled accession keeps read-only matches. Demonstration specimens can match only in a sealed demonstration. Recording a notification sends no message.
+
+  </details>
+
+- **Added:** Track referrals to other laboratories (2026-12-12, Send-outs)
+
+  Follow referred orders through shipment and receipt, then release results with the performing laboratory’s name.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. The referrals migration adds the
+  laboratory register and source history. Existing orders and report copies stay unchanged.
+  Reversal is refused after a referral laboratory has been recorded.
 
   </details>
 
@@ -995,6 +1103,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Staff and clients can download a JSON copy or a results CSV for each released report version.
 
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
+
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 
   The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on
@@ -1150,6 +1262,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Changed:** Signatures name every role the signer holds (2026-12-16)
+
+  A signature by an administrator who also holds another role, such as Pathologist or Client services, now records both roles, for example Administrator, Pathologist. Signatures made earlier keep the roles they recorded.
 
 - **Fixed:** Find released reports in the public demo (2026-12-12)
 

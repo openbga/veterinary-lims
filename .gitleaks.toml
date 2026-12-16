@@ -47,4 +47,6 @@ regexes = [
   # cancel_accession in reports/tests/test_amendments.py passes a synthetic correction reason
   # by the Python constant REASON.
   '''^reason=REASON$''',
+  # referrals/forms.py caps the outside accession number at 120 characters.
+  '''^max_length=120$''',
 ]

@@ -21,11 +21,16 @@ button).
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
 {% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
 {% elif order.is_cancelled %}
 {% notice tone="neutral" label="Order cancelled" %}This order is cancelled: it takes no results.{% endnotice %}
+{% elif order.status == "reviewed" and latest_review.sign_off %}
+{% with signature=latest_review.sign_off %}
+{% notice tone="success" label="Signed out" %}Approved by {{ signature.signer_name }} ({{ signature.signer_roles }}) on <time datetime="{{ signature.signed_at|date:'c' }}">{{ signature.signed_at|date:"Y-m-d H:i" }}</time>. Results can change only through an amendment.{% endnotice %}
+{% endwith %}
 {% elif order.status == "reviewed" %}
 {% notice tone="success" label="Reviewed" %}Reviewed{% if latest_review %} by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>{% endif %}: its results change only through an amendment.{% endnotice %}
 {% elif returned and order.status == "in_progress" %}
@@ -53,8 +58,9 @@ button).
   {% endpanel %}
   {% endfill %}
 
+{% include "results/_assignment.html" %}
 {% panel title="Results" heading_id="results-heading" count=rows|length table=True class="mb-3" %}
-  {% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:call-log' accession.pk %}">Call log</a>{% endfill %}
+  {% fill actions %}{% include "results/_case_link.html" %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:call-log' accession.pk %}">Call log</a>{% endfill %}
   {% if has_numeric %}<p class="vr-muted small">Each number is judged when it is saved against the reference interval for {% if subject.is_group %}the group's species on the collection day, without an individual sex, breed or age{% else %}the animal's species, sex, breed and age on the collection day{% endif %}, and keeps that interval. A value after &lt; or &gt; is flagged only when every value it allows lies outside the interval.</p>{% endif %}
   {% if titre_hint %}<p class="vr-muted small">{{ titre_hint }}</p>{% endif %}
   {% list_results items=rows empty_title="No result lines" empty_body="The test revision ordered lists no result lines." %}
@@ -79,6 +85,7 @@ button).
   {% if comment and comment.text %}<p class="mb-0">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0">No comment on this order.</p>{% endif %}
 {% endpanel %}
 
+{% include "results/_order_files.html" %}
 {% history_panel events=history empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}

@@ -74,6 +74,10 @@
         {
           "label": "Outside the catalog's rule notice",
           "description": "Shown when the order was placed for a test the catalog did not offer for the recorded species or this specimen type. It repeats the reason given."
+        },
+        {
+          "label": "Refer order",
+          "description": "Before a result is entered, Client services, a Laboratory supervisor or an Administrator can refer this order to an active laboratory. Open the laboratory name in the Referral panel to record shipment or a report, or to see previous versions. A cancelled order or accession cannot take a referral."
         }
       ]
     },
@@ -171,7 +175,7 @@
       "items": [
         {
           "label": "Result lines panel",
-          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text or Titre. The unit is a dash when there is none. With none it says No result lines."
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text, Titre or Culture. The unit is a dash when there is none. With none it says No result lines."
         }
       ]
     },
@@ -180,7 +184,7 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings. A Growth finding lists the reference numbers and amounts with the supplied identifications or Identification pending."
         },
         {
           "label": "Results and history",
@@ -189,6 +193,14 @@
         {
           "label": "Critical low, Critical high",
           "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Record necropsy case",
+          "description": "On an accepted BODY order with one text component, use Record necropsy case first if a case is needed. Saving ordinary results first leaves the order without a case and prevents adding one later. The case keeps the first entry’s time and author."
+        },
+        {
+          "label": "Necropsy case",
+          "description": "See the supplied findings, linked section results, summary, private disposition and history. The findings and summary need separate independent signatures."
         }
       ]
     },
@@ -226,8 +238,16 @@
     "reports/amendments.py",
     "results/intervals.py",
     "results/templates/results/_value.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
     "accessions/official.py",
     "accessions/official_models.py",
-    "accessions/add_ons.py"
+    "accessions/add_ons.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/templates/results/_case_link.html",
+    "referrals/panels.py",
+    "referrals/templates/referrals/_order_panel.html",
+    "referrals/services.py"
   ]
 }

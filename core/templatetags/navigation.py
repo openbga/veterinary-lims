@@ -18,8 +18,10 @@ Staff menu visibility follows work capabilities below; views still enforce recor
 from dataclasses import dataclass
 
 from django import template
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
+from django.utils.module_loading import import_string
 
 from accounts.roles import ROLES, roles_and_capabilities
 
@@ -158,8 +160,34 @@ STAFF_NAV = (
             "results:order",
             "results:enter",
             "results:comment",
+            "results:file-add",
+            "results:image-edit",
+            "results:file-withdraw",
             "results:complete",
+            "results:case",
+            "results:case-open",
+            "results:case-summary",
+            "results:case-disposition",
             "results:returned",
+        ),
+    ),
+    NavItem(
+        "pathology-cases",
+        "Pathology cases",
+        "results:pathology-cases",
+        "collection",
+        ("results:case-assign", "results:case-take", "results:preliminary-deadline"),
+    ),
+    NavItem(
+        "my-snippets",
+        "My snippets",
+        "results:snippets",
+        "journal-text",
+        (
+            "results:snippet",
+            "results:snippet-create",
+            "results:snippet-edit",
+            "results:snippet-retire",
         ),
     ),
     NavItem(
@@ -173,7 +201,7 @@ STAFF_NAV = (
         "Review results",
         "results:review-queue",
         "check2",
-        ("results:review",),
+        ("results:review", "results:case-sign"),
     ),
     NavItem(
         "notification-records",
@@ -185,6 +213,19 @@ STAFF_NAV = (
             "conditions:notification-record",
             "conditions:notification-correct",
             "conditions:notification-withdraw",
+        ),
+    ),
+    NavItem(
+        "send-outs",
+        "Send-outs",
+        "referrals:list",
+        "inbox",
+        (
+            "referrals:detail",
+            "referrals:refer",
+            "referrals:ship",
+            "referrals:receive",
+            "referrals:withdraw",
         ),
     ),
     NavItem(
@@ -230,6 +271,27 @@ STAFF_NAV = (
             "retention:disposal",
             "retention:withdraw",
         ),
+    ),
+    NavItem(
+        "charges",
+        "Charges",
+        "billing:charges",
+        "list-check",
+        ("billing:accession", "billing:add", "billing:resolve"),
+    ),
+    NavItem(
+        "invoices",
+        "Invoices",
+        "billing:invoices",
+        "file-earmark-text",
+        ("billing:new-invoice", "billing:invoice-preview", "billing:invoice", "billing:credit"),
+    ),
+    NavItem(
+        "price-lists",
+        "Price lists",
+        "billing:prices",
+        "tag",
+        ("billing:price", "billing:publish"),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
@@ -359,6 +421,13 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "referral-laboratories",
+        "Referral laboratories",
+        "referrals:laboratory-list",
+        "building",
+        ("referrals:laboratory-create", "referrals:laboratory-detail", "referrals:laboratory-edit"),
+    ),
+    NavItem(
         "external-systems",
         "External systems",
         "external_ids:system-list",
@@ -435,8 +504,15 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-invoices", "Invoices", "portal_billing:invoices", "file-earmark-text"),
     NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
+
+# A conditional portal destination uses its app's own check. The page may supply
+# the decision it already made in the same reading, e.g. for its home panel.
+PORTAL_CHECKS = {
+    "portal-invoices": ("portal_billing_access", "billing.portal.has_invoice_access"),
+}
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
 # links to readable pages outside their menu. Admin's operational roles are expanded by
@@ -454,19 +530,25 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "pathology-cases",
+            "my-snippets",
             "critical-results",
             "result-review",
             "notification-records",
+            "send-outs",
             "external-identifiers",
             "scan",
             "turnaround",
             "specimen-retention",
+            "charges",
+            "invoices",
         ),
     ),
     (
         "reference",
         "Reference data",
         (
+            "price-lists",
             "species",
             "sections",
             "specimen-types",
@@ -478,6 +560,7 @@ STAFF_SECTIONS = (
             "reference-intervals",
             "reportable-conditions",
             "rejection-reasons",
+            "referral-laboratories",
             "external-systems",
             "catalog-csv",
         ),
@@ -509,8 +592,13 @@ STAFF_MENU_ROLES = {
     "turnaround": ROLES,
     "specimen-retention": ("technologist", "supervisor"),  # retention.permissions.RECORD_ROLES
     "critical-results": ROLES,
+    "pathology-cases": ("supervisor", "pathologist"),
+    "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
+    "charges": ("billing",),
+    "invoices": ("billing",),
+    "price-lists": ("billing",),
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,
@@ -523,6 +611,8 @@ STAFF_MENU_ROLES = {
     "reference-intervals": ROLES,
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "send-outs": ROLES,
+    "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
@@ -679,6 +769,15 @@ def nav_item(context, key):
 @register.inclusion_tag("includes/nav_link.html", takes_context=True)
 def portal_nav_item(context, key):
     """One client-portal top-bar item, marked current when the page belongs to it."""
+    if check := PORTAL_CHECKS.get(key):
+        field, path = check
+        if not apps.is_installed(path.partition(".")[0]):
+            return {"portal": True}
+        allowed = context.get(field)
+        if allowed is None:
+            allowed = import_string(path)(context["request"].user)
+        if not allowed:
+            return {"portal": True}
     return _item_context(context, key, portal=True)
 
 

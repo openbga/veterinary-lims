@@ -8,6 +8,7 @@ from animals.vocabulary import describe_days
 from catalog.calculations import describe, inputs
 from catalog.intervals import critical_label as thresholds_label
 
+from . import findings
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
@@ -66,12 +67,17 @@ def value_row(line, by_id, subject=None):
     return {
         "line": line.component,
         "value": value_label(result),
+        "narrative": result.narrative if result else None,
+        "is_demo": bool(result and result.is_demo),
         "flag": flag_label(result),
         "critical": critical_label(result),
         "critical_limits": critical_limits(result),
         "limits": limits_label(result),
-        "note": judgement_note(result, subject),
+        "note": "" if result and result.findings else judgement_note(result, subject),
         "working": explanation,
+        "findings": [findings.describe(item) for item in result.findings]
+        if result and result.findings
+        else [],
     }
 
 
@@ -138,6 +144,8 @@ def judgement_note(values, subject=None):
     animal or group, names which one no interval matched; without it the note names the animal."""
     if values is None:
         return ""
+    if values.findings:
+        return "\n".join(findings.describe(item) for item in values.findings)
     if values.titre_interpretation:
         label = values.get_titre_interpretation_display()
         mark = " (demonstration settings)" if values.titre_is_demo else ""

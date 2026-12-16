@@ -32,6 +32,7 @@ FIELD_LIMITS = {
     "results:record-call": "results.call_forms.posted_fields",
     "results:correct-call": "results.call_forms.posted_fields",
     "reports:amend": "reports.amendment_forms.posted_fields",
+    "billing:publish": "billing.forms.posted_fields",
 }
 # Whatever a route's function says, no form is read with more fields than this.
 FIELDS_CAP = 20_000

@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions import seed as accession_seed
 from accounts.setup import setup_lab
@@ -409,10 +410,13 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
-    # first with its own wording; this rehearsal is about the catalog's.
-    with monkeypatch.context() as patch:
+    from catalog.tests.test_lab_tests import original_demo_tests
+
+    # The later result, referral and charge history guards would refuse first. Keep the
+    # predecessor seed for this reversal and exercise the full catalog on reset.
+    with monkeypatch.context() as patch, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        patch.setattr("referrals.seed.seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
@@ -430,9 +434,12 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
         MigrationExecutor(connection).migrate(latest)
     call_command("reset_demo", interactive=False, verbosity=0)
     assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count(),
+        original_demo_tests().count(),
         ChoiceList.objects.count(),
-    ) == (9, 4)
+    ) == (9, 6)
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == "titre"
     assert (
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]

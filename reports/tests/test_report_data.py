@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import io
 import json
 
@@ -360,3 +361,45 @@ def test_csv_escapes_every_formula_like_start_and_recovers_exact_text(snapshot, 
     [first, _, _] = rows(report_data.csv_bytes(report_data.project(content, release)))
     assert first["result"] == "'" + cell
     assert unescape(first["result"]) == cell
+
+
+def test_original_v1_attachments_remain_byte_identical(snapshot):
+    # Digests of the synthetic example as exported before amendment support. The CSV's digest
+    # includes the animal columns every results CSV has carried since they were added.
+    data = report_data.project(*snapshot)
+    assert hashlib.sha256(report_data.json_bytes(data)).hexdigest() == (
+        "7ddab4f1d9fa1b452ed5ff8618faa880decf191944a68574f17802d2f25449e8"
+    )
+    assert hashlib.sha256(report_data.csv_bytes(data)).hexdigest() == (
+        "5b77ec7c658d0ae47472877915d6851a94ad9a41ed5370c6fc64436ac30f3fc4"
+    )
+
+
+def test_only_the_printed_amendment_changes_the_public_version(snapshot):
+    content, release = snapshot
+    ordinary = report_data.project(*snapshot)
+    printed = {
+        "base": release["replaces"][-1],
+        "reason": "Correction to the reference.",
+        "changes": ["Accession — client reference"],
+    }
+    content["amendment"] = {
+        **printed,
+        "opened_by": HIDDEN,
+        "opened_at": HIDDEN,
+        "id": HIDDEN,
+        "results": [[1234, 3]],
+        "reviews": [[4567, 8]],
+        "details": {"client_reference": HIDDEN},
+    }
+    data = report_data.project(*snapshot)
+    assert data == {
+        **ordinary,
+        "schema": "vl.report-data/2",
+        "report": {**ordinary["report"], "amendment": printed},
+    }
+    assert HIDDEN.encode() not in report_data.json_bytes(data)
+    assert report_data.csv_bytes(data) == report_data.csv_bytes(ordinary)
+    content["amendment"]["changes"] = [{"private": HIDDEN}]
+    with pytest.raises(ValueError, match="text labels"):
+        report_data.project(*snapshot)

@@ -44,7 +44,7 @@ the collection date. The laboratory supplies its own limits.
 | --- | --- |
 | Species and breeds | Setup loads 17 common species. The lab can add species, scientific names, taxonomic groups and breeds, and specify which sex values apply. Species codes stay fixed. Retired species and breeds remain on existing records. |
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
-| Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which numbers, choices, text and titres appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
+| Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which result lines appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
 | Official tests and regulatory form fields | [Record paperwork for each animal and test](workflows.md#official-paperwork). Supervisors choose the form number, edition, required details and maximum days from draw to receipt. Missing or outdated paperwork stops ordering, including a whole panel. The report shows the form number, edition and individual serial used on each order. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Catalog and reference data import from CSV | Supervisors and administrators can [preview, import and export](workflows.md#catalog-csv-files) species, breeds, specimen types, units, tests with components, panels and reference intervals. Each file saves all its changes together. The starter files identify their invented examples. |
@@ -60,12 +60,51 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | --- | --- |
 | Order tests on specimens | The catalog offers tests for the animal's species and the accepted specimen's type. Staff must explain exceptions. Each order records who requested it and whether it is routine or STAT. Only one order for the same test can be open per specimen. Staff can cancel it with a reason before result entry. |
 | Panels | Order a group of tests in one step. The LIMS places every order in the panel or none. Each order keeps the panel revision. Staff can cancel individual tests with a reason. |
+| Referral to another laboratory | [Track a referral](workflows.md#refer-an-order-to-another-laboratory) from the order to the returned report. Client services can see which orders lack a shipping date and which reports are past the laboratory's deadline. Staff keep the outside report and accession number with the original order. Released copies name the laboratory that performed the test. |
 | Add-on tests after receipt | [Record an add-on](workflows.md#record-an-add-on-after-receipt) for an accepted specimen. Staff keep the requester's name, channel and time and confirm enough specimen remains. After a final report, the next version must be final and name the one it replaces. The reference to the previous report supports AAVLD Requirements 2018-07 §5.10.10. |
 | Turnaround targets and overdue work | Supervisors and administrators set working days, holidays and business-day targets by test. Staff can open orders due today or overdue in a section and compare turnaround by test and receipt month. |
 | Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
 | Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
-| Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The bench and supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
+| Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The Technologist, Pathologist and Laboratory supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
+
+### Cultures and isolates
+
+Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
+**No growth**. Each reported amount and identification belongs to an existing numbered isolate
+record under the ordered specimen. The laboratory supplies both lists of terms. The LIMS keeps
+the earlier wording, who changed it, when and why.
+
+A reviewed finding can appear on a preliminary report with **Identification pending**.
+A later identification on a released result goes through amendment and independent review.
+The earlier version remains available. This feature records findings supplied to the laboratory.
+It provides no identification methods, instrument imports or default organism list.
+
+### Narrative pathology reports and pathologist sign-out
+
+Staff can [record a narrative result](workflows.md#record-and-sign-out-a-narrative) and choose
+**Full report** or **Diagnosis only**. The second choice keeps the descriptions and narrative
+comment off every client copy. Pathologists can insert text from their own saved snippets.
+
+An independent pathologist with **Can review and release results** enters their password again
+to approve the whole order. The report shows the signer and time. A corrected result requires
+a new sign-out. Earlier copies keep the wording originally released.
+
+### Images on results and reports
+
+Staff can [attach files to an order](workflows.md#choose-images-for-a-report), caption each
+image and choose which pictures to include. An independent reviewer checks the copies and
+captions before release. The laboratory keeps the inspected originals and their checksums.
+Other files and unselected pictures stay with staff. Earlier reports keep the pictures
+approved for that version.
+
+### Necropsy cases
+
+Staff can [record supplied gross findings](workflows.md#record-a-necropsy-case) on an existing
+order and release them after independent sign-out. The case links existing records for the same
+animal under the same accession. A final report includes the reviewed results and a summary
+signed by an independent pathologist. Staff retain a dated disposition and its history privately.
+Fees and forensic procedures are outside this feature.
 
 ### Independent review and reports
 
@@ -82,8 +121,30 @@ test is pending.
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
-| Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
+| Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+
+### Price lists and charges on accessions
+
+Billing staff and administrators [publish dated lists](workflows.md#price-lists-and-charges)
+of test and panel prices, optional accession and STAT fees and named fees. New orders keep the
+price in effect on the laboratory day of placement and the bill-to organization. Billing can
+resolve missing prices without delaying work. Each panel has one charge. Manual charges and
+credits need a reason. A final report makes priced lines for the work it covers ready to invoice.
+
+### Invoices
+
+Billing staff and administrators [preview an invoice](workflows.md#invoices-and-credit-notes)
+for one bill-to organization over the dates its charges became ready. Issue keeps the number
+(`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
+with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
+
+### Invoices in the client portal
+
+Portal accounts with whole-organization access linked to an active Billing contact can
+[download the invoices and credit notes](workflows.md#download-invoices-and-credit-notes)
+issued to their organization as payer. **New invoices** on Home opens the documents this
+account has yet to download, regardless of age. Each download leaves an access record.
 
 ### Client portal and dashboards
 
@@ -94,15 +155,31 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Feature | How it works |
 | --- | --- |
 | Submission requests from the portal | Clients list animals and specimens, choose tests and panels offered for each species and specimen type and print a requisition. The QR code carries only the request number. Client services compares the original with what arrived, records differences with a reason and opens one accession. Counts on both home pages open the requests waiting for receipt. |
-| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
+| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the PDF, JSON or results CSV for current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
 | Report-ready email notices | Each preliminary, final or amended report records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to download in any format, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
 | Monthly laboratory indicators | Supervisors and administrators can [compare workload, receipt outcomes, turnaround by section and amended reports](workflows.md#monthly-laboratory-indicators) across twelve full months and this month to date. Each table and chart uses the same figures. Open any count for its records. The scheduled jobs preserve each closed month. A recount requires a reason and keeps the earlier figures. The lab sets its own goals. These records support ASVCP Guidelines 3.0 (2019), Sections 2 and 12, Table 2 in each, AAVLD Requirements (2018-07) §4.12.2 and ISO/IEC 17025:2017 §8.9.2 as reproduced in the FDA and Vet-LIRN white paper (2022). |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
-| Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
+| Bench dashboard for technologists | Technologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
 | Administrator dashboard | Check when scheduled jobs last ran successfully, see failed and pending email notices, and open the current announcements. |
+
+### Pathologist dashboard
+
+Pathologists can open their assigned cases, unassigned work and cases waiting on another section.
+Each count opens the worklist with its filters applied. **Your cases** gives the oldest receipt
+and the STAT, Overdue and Due today parts. **Your cases waiting on other sections** includes the
+part with only one other-section order still open. **Waiting for your review** appears for holders
+of **Can review and release results**.
+
+A supervisor assigns a narrative or necropsy order, or a pathologist takes an unassigned case.
+The history keeps who made each assignment and when, with a reason for changes. An optional
+laboratory deadline shows necropsies with gross findings recorded and no report released on the
+accession after the configured hours. Cancelled work stays out of these queues.
+
+In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as `demo_pathologist`
+to find an assigned necropsy case waiting on another section and an unassigned narrative order.
 
 ### Client access and audit records
 
@@ -129,20 +206,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 
 ## Later
 
-### Cultures and isolates
-
-- **Delivers:** a culture result kind: growth or no growth. For growth, it records the isolates, each
-  a derived specimen numbered from the culture, with an amount of growth (the laboratory's scale) and
-  an identification from the laboratory's organism list. The identification is entered once it is
-  done and replaced later only with a reason. A preliminary report can show growth before
-  identification. The laboratory keeps its organism list with codes of its own.
-- **Depends on:** Enter results with species reference intervals; Aliquots, blocks, slides and other
-  derived specimens.
-- **Port from:** OpenBGA QM LIMS `analytical/isolates.py` (isolates and identifications, a later
-  identification replacing the current one with a reason; the idea, not its manufacturing rules).
-- **Leaves out:** susceptibility (next item); instrument identification files; a shipped organism
-  list.
-
 ### Antimicrobial susceptibility
 
 - **Delivers:** a susceptibility order on an isolate with the laboratory's panel of drugs. Each drug
@@ -154,59 +217,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   veterinary breakpoints. Its tables are licensed and are not shipped.
 - **Depends on:** Cultures and isolates.
 - **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Narrative pathology reports and pathologist sign-out
-
-- **Delivers:** a narrative result kind for cytology, histopathology and similar work. It has gross
-  description, microscopic description, diagnoses (one per line) and a comment, a choice between a
-  full report and a diagnosis only, and text snippets a pathologist keeps.
-- **Sign-out:** a pathologist signs out with a sign-off (meaning Approved, the password entered
-  again), which serves as the review. The section prints in the report with the pathologist's name.
-- **Depends on:** Release preliminary and final reports; Aliquots, blocks, slides and other derived
-  specimens.
-- **Port from:** the built sign-offs (`core/signoffs.py`).
-- **Leaves out:** coded diagnoses; images (next item); body diagrams; dictation.
-
-### Images on results and reports
-
-- **Delivers:** images attached to an order (inspected and given a checksum, never changed), each
-  with a caption, and the ones chosen print in the report. Other files can be attached for staff only.
-- **Depends on:** Narrative pathology reports and pathologist sign-out.
-- **Port from:** the built attachments (`attachments/services.py`, `attachments/inspection.py`).
-- **Leaves out:** whole-slide images and viewers; image editing.
-
-### Necropsy cases
-
-- **Delivers:** a necropsy order on a body. The prosector records gross findings, and a preliminary
-  report of gross findings is available. Tissues are taken as derived specimens and sent to other
-  sections as orders on the same accession. The body's disposition (cremation, disposal, return) is
-  recorded with the date. The final report gathers the sections' results with the pathologist's
-  summary.
-- **Depends on:** Narrative pathology reports and pathologist sign-out.
-- **Leaves out:** weight-based disposal fees and forensic procedures.
-
-### Pathologist dashboard
-
-- **Delivers:** the Pathologist dashboard, replacing the bench dashboard a pathologist sees until
-  then. It answers which case to sign out next, which cases nobody has taken and which wait on other
-  sections.
-- **Assignment:** narrative and necropsy orders gain an assigned pathologist, set by a supervisor or
-  by a pathologist taking the case, recorded with who and when.
-- **Needing the person now:** Your cases (open narrative and necropsy orders assigned to the person,
-  not signed out, with the STAT part and the oldest receipt); Cases nobody has taken (open narrative
-  and necropsy orders with no assigned pathologist); and Waiting for your review where the person
-  holds the capability.
-- **At risk:** Your cases waiting on other sections (the person's cases whose accession has open
-  orders in another section, with the part where only one such order is open); and Necropsies without
-  a preliminary report (necropsy orders with gross findings recorded and no released version on the
-  accession after the hours the laboratory sets; the row is absent until a supervisor sets them).
-- **Lists and turnaround:** each count opens the Accessions list or a worklist with a filter it gains
-  for it. When Turnaround targets and overdue work is built, Your cases carries its overdue and
-  due-today parts.
-- **Demonstration:** the seed has an assigned case, an unassigned one and a necropsy waiting on
-  another section.
-- **Depends on:** Necropsy cases; Bench dashboard for technologists.
-- **Leaves out:** counts or turnaround per pathologist; case distribution rules; workload units.
 
 ### Runs and plate layouts
 
@@ -264,44 +274,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
 
-### Referral to another laboratory
-
-- **Delivers:** a register of referral laboratories, and an order marked as referred with the
-  laboratory, shipping date and tracking number. A send-out list shows referred orders. When the
-  referral laboratory's results come back, its accession number and report are attached, and its
-  results are entered against the order and printed with the name of the laboratory that performed
-  them.
-- **Dashboard:** adds to the Client services dashboard Referred, not shipped (referred orders
-  with no shipping date, with the oldest) as needing the person now, and Referrals without results
-  (shipped referred orders with no results after the days the laboratory sets for the referral
-  laboratory, absent until one is set) as at risk. Both open the send-out list filtered to them.
-- **Depends on:** Order tests on specimens; Release preliminary and final reports; Dashboards by
-  role, starting with client services.
-- **Port from:** OpenBGA Environmental LIMS `receipt/subcontracts.py` and
-  `receipt/subcontract_models.py`.
-- **Leaves out:** electronic exchange with the referral laboratory; referral fees.
-
-### Price lists and charges on accessions
-
-- **Delivers:** price lists with an effective date, kept by billing. They hold prices for tests and
-  panels, an accession fee, a STAT surcharge and other fees the laboratory names.
-- **Charges:** charge lines are written on the accession as tests are ordered, at the price then in
-  effect, to the bill-to organization. Manual charges and credits need a reason. Charges become ready
-  to invoice when the final report is released.
-- **Depends on:** Panels; Referral to another laboratory.
-- **Port from:** OpenBGA Environmental LIMS `commercial/pricing.py`.
-- **Leaves out:** taxes; payments; programme-funded testing rules.
-
-### Invoices
-
-- **Delivers:** invoices per bill-to organization for a period billing chooses, gathering ready
-  charges. An invoice is issued as a frozen copy with a number (`INV-000123`) and a PDF. Credit notes
-  can be raised against an issued invoice. Nothing issued is changed.
-- **Depends on:** Price lists and charges on accessions.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoices.py` and `commercial/invoice_pdf.py`.
-- **Leaves out:** payments, balances and statements, late fees and credit holds, which stay in the
-  laboratory's accounting system.
-
 ### Billing dashboard
 
 - **Delivers:** the Billing dashboard, replacing the announcements and organizations a billing
@@ -330,16 +302,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Invoices.
 - **Port from:** OpenBGA Environmental LIMS `commercial/invoice_csv.py`.
 - **Leaves out:** formats of particular accounting packages.
-
-### Invoices in the client portal
-
-- **Delivers:** a portal list of the organization's issued invoices with their PDFs, for portal
-  accounts the laboratory marks as billing contacts.
-- **Dashboard:** adds New invoices (issued invoices and credit notes that this account has not
-  downloaded, by its access records) to the portal home of those accounts, opening the invoice list
-  filtered to them.
-- **Depends on:** Invoices; Client portal home with work and reports.
-- **Leaves out:** paying online.
 
 ### Report recipients and the delivery record
 

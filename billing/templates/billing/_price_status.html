@@ -1,0 +1,2 @@
+{% load ui %}
+{% if row.pk == current.pk %}{% status label="In effect" tone="success" plain=True %}{% elif row.effective_on > today %}{% status label="Scheduled" tone="info" plain=True %}{% else %}{% status label="Superseded" tone="neutral" plain=True %}{% endif %}

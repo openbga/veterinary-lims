@@ -25,8 +25,8 @@ writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
 specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
-rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
-same against the accession's rows when a version is written, reports migration 0002).
+rejected), every order is reviewed or cancelled, every reported identification is supplied and every
+case has a current signed summary. PostgreSQL checks the same facts at release.
 """
 
 import hashlib
@@ -41,11 +41,12 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display
+from results import display, narrative, order_images, sources
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
 
+from .case_records import signed_cases
 from .models import Kind, ReportedState
 
 # The copy's layout; a later change to what a version holds takes the next number, and the PDF
@@ -194,9 +195,11 @@ def printed_result(result, subject=None):
         return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
+    elif result.narrative:
+        value = narrative.printed(result.narrative)
     else:
         value = result.value_text
-    return {
+    printed = {
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
@@ -204,6 +207,13 @@ def printed_result(result, subject=None):
         "note": display.judgement_note(result, subject),
         "demo": result.is_demo,
     }
+    # The released note is already the complete, printable text for all formats.
+    # Do not infer pending status from a label the laboratory can edit.
+    if result.narrative:
+        printed["narrative"] = True
+    if result.findings and any(row["identification"] is None for row in result.findings):
+        printed["identification_pending"] = True
+    return printed
 
 
 def _state(order):
@@ -224,6 +234,8 @@ def kind_of(content):
     decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        and ("case" not in test or test["case"]["summary"] is not None)
+        and not any(line.get("identification_pending") for line in test.get("lines", ()))
         for specimen in specimens
         for test in specimen["tests"]
     )
@@ -240,6 +252,9 @@ def read_accession(accession_id):
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
+    performing = sources.performing_laboratories(accepted)
+    images = order_images.approved_images(accepted)
+    cases = signed_cases(accession.pk) if accepted else {}
     comments = {
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
@@ -261,11 +276,21 @@ def read_accession(accession_id):
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
+            if review.pk in performing:
+                test["performing_laboratory"] = performing[review.pk]
+            if order.pk in cases:
+                test["case"] = {**cases[order.pk], "review": review.pk}
             test.update(
                 {
                     "lines": [_line(line, order.specimen.subject) for line in lines],
+                    **({"images": images[order.pk]} if order.pk in images else {}),
                     "comment": comments.get(order.pk, ""),
-                    "reviewed_by": person(review.reviewed_by),
+                    "reviewed_by": (
+                        review.sign_off.signer_name
+                        if review.sign_off_id
+                        else person(review.reviewed_by)
+                    ),
+                    **({"signed_out": True} if review.sign_off_id else {}),
                     "reviewed_at": instant(review.reviewed_at),
                 }
             )

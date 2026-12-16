@@ -23,7 +23,7 @@
     {
       "title": "Find submissions still at the laboratory",
       "steps": [
-        "Choose a [[Status]]: Received or In progress for work not yet reported, Preliminary for a report with tests still to come."
+        "Choose Received or In progress under [[Status]] for work not yet reported. Choose Preliminary for a pending test, specimen decision, identification or case summary."
       ]
     },
     {
@@ -37,7 +37,7 @@
   "good_to_know": [
     "Only released reports are shown. An amended report corrects an earlier version. Open the current PDF for the reason, changes and results.",
     "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
-    "Downloading any format of the current version clears it from New reports for your account. The laboratory records each download.",
+    "Downloading the current version in any format clears it from [[New reports]] for your account. The laboratory records who downloaded each file and when.",
     "With no access set, or after its last day, no submission is shown: ask the laboratory.",
     "An email link opens the submission in the portal. It gives no additional access and carries no results or PDF."
   ],
@@ -47,7 +47,7 @@
       "items": [
         {
           "label": "Number",
-          "description": "The laboratory's accession number. Opens the submission's page with every released report version."
+          "description": "The laboratory's accession number. Opens the submission's page, where each released version has PDF, JSON and results CSV downloads."
         },
         {
           "label": "Received",
@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "Preferences",
-          "description": "Report emails are on by default for this account. Each new version you can read can trigger an email with the laboratory, accession number, your reference if supplied, and a link to the submission. Sign in to open the PDF. The laboratory sends notices to Results and reports contacts separately."
+          "description": "Report emails are on by default for this account. Each new version you can read can trigger an email with the laboratory, accession number, your reference if supplied, and a link to the submission. Sign in to download the report. The laboratory sends notices to Results and reports contacts separately."
         }
       ]
     },
@@ -108,10 +108,12 @@
     "reports/portal.py",
     "reports/portal_views.py",
     "reports/templates/reports/portal/accession_list.html",
+    "reports/templates/reports/portal/accession.html",
     "clients/portal.py",
     "reports/notice_views.py",
     "reports/notices.py",
     "reports/portal_urls.py",
-    "templates/layouts/portal.html"
+    "templates/layouts/portal.html",
+    "reports/content.py"
   ]
 }

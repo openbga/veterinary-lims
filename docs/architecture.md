@@ -35,6 +35,8 @@ what exists.
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
+| `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
+| `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -409,7 +411,8 @@ with sorted keys and no spaces. `checksum` is its SHA-256. The signer is kept by
 foreign key constraint, as for access records. Pages show who signed, with which roles and when,
 from the sign-off's own columns, and `intact()` compares those columns with the content and the
 content with the checksum. The trigger `sign_off_immutable` refuses `UPDATE` and `DELETE`, and
-`reset_demo`'s `TRUNCATE` is not seen by row triggers. The laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
+`reset_demo`'s `TRUNCATE` is not seen by row triggers. Narrative result approval uses this record.
+The laboratory director is a third `LabContact` kind; `core.lab_profile.contacts()`, which Security
 settings and the profile's contacts panel list, leaves it out, and `director()` reads it, so that
 signed records can show the name beside a signature. Naming a director gives no one any right.
 
@@ -1220,6 +1223,20 @@ the settings and their frozen copy. Results 0005 checks the saved value and inte
 the order and extends the revision equality check. The existing reviewed-order lock still applies.
 Each migration refuses reversal while its corresponding titre records or history exist.
 
+For a supplied culture finding the ordered revision fixes two distinct choice lists. The
+result and each numbered revision copy the selected codes, wording and list value revisions
+beside the existing reference numbers. The accession lock protects their direct parent and
+kind. The result transaction checks the submitted references and list revisions together.
+PostgreSQL rejects unrelated references, duplicate numbers, inconsistent copies and a change
+of kind while a current result cites the record. A changed list label never relabels a saved
+selection. The result history retains the correction reason. Audit events omit the supplied
+findings and their correction text.
+
+Reviewed references print in the result note. The frozen copy records whether any
+identification is pending, independent of the laboratory's labels. The public JSON and CSV
+share the printed note. Reports 0006 checks the kind against the reviewed rows and counts
+a change of references or supplied codes as a correction in an existing amendment.
+
 An optional `calculation` on a numeric component specifies two numeric component IDs from the
 same test, an operation and a rounding rule. Catalog 0010 checks the graph and the frozen copy.
 Under the order lock, result entry finds affected components in dependency order before taking
@@ -1253,6 +1270,67 @@ holds never changes; its revision changes under the component's lock, which the 
 SHARE). Reversing migration 0001 or 0002 is refused while any record of the results app or its
 history exists.
 
+#### Narrative results and sign-out
+
+A narrative line keeps the section text, ordered diagnoses and report choice with each result
+revision. Its ordinary text value contains only the diagnoses. Only the sections selected for
+printing enter a report. The PDF, JSON and CSV use that saved projection. A private correction
+still changes the revision and needs independent approval. An inserted snippet is a copy.
+Its owner keeps a separate history of edits and retirement.
+
+On an order with any narrative component, sign-out is the acceptance. The pathologist must
+hold the review capability and be independent of all value and image authors. Each approval checks the
+password once through the rate-limited account adapter. The review transaction holds the
+account's password and name stable and checks the age and binding of the proof. A keyed digest
+binds the page to the actor, order, subject, specimen, comment and exact result revisions.
+A changed private section also invalidates that reading. The Approved sign-off and review
+share a signer and timestamp. Database rules require the link and matching inputs. Review,
+order status and audit commit with the sign-off. History retains the signer's recorded name
+even after the account changes. The audit records the link without copying signed text.
+
+#### Order files and printed images
+
+Order files use the staff-only attachment owner. Changes take the result entry locks and
+then lock the order's attachments in key order. Every upload, caption or selection change
+and withdrawal advances the order revision and adds a file history entry. Original bytes
+and their checksum remain in the attachment store. A still image also has an immutable,
+bounded JPEG made from its oriented pixels on white. It carries no source file metadata.
+
+Each accepting review with pictures pins the selected file revisions, captions and
+checksums of both originals and JPEGs. The same selection forms part of narrative sign-out.
+The report stores only those approved JPEGs with their captions, dimensions and checksums.
+The PDF and staff report page use that frozen copy. The [JSON projection](report-data-v5.md)
+exposes only captions. A later withdrawal leaves released copies intact. During an amendment,
+only a difference in printed captions, picture bytes or their order counts as an image correction.
+
+#### Necropsy case records
+
+A case pins the first text result revision of one received `BODY` order. The result keeps
+its ordinary history and requires pathologist sign-out. The private dated disposition and
+the report summary have separate append-only histories. A change to a released summary
+requires a supervisor's amendment naming the last disclosed summary for that order.
+
+Under the accession lock, summary approval binds the exact summary and accepting reviews
+of the gross findings and other-section orders on existing descendant records for that
+subject. Section identity follows the ordered catalog revisions. An author of any covered
+result, image or summary revision cannot sign. New or changed section work invalidates
+the signature for future releases. Release checks the current signature again and freezes
+its identity on the reported order. [Case JSON](report-data-v7.md) omits internal identifiers,
+drafts and disposition. Earlier releases keep their original schemas and bytes.
+
+#### Pathology assignments and queues
+
+Each assignment keeps the order, pathologist, acting account and time in append-only history.
+A supervisor may assign, reassign or clear the current assignment. A pathologist may take an
+unassigned open case. Changes to a saved assignment require a reason. The service holds the
+acting account and prospective assignee before the accession and order, then rechecks eligibility,
+current sign-out and the assignment shown on the form. The assignment gives no review authority.
+
+The dashboard and Pathology cases list use one query for each queue. Outstanding other-section
+orders use the section recorded on each ordered test revision. An optional laboratory deadline
+uses elapsed hours from the first gross finding revision, with any released report on the
+accession clearing the alert. The deadline's changes also have an attributed history.
+
 #### Independent review
 
 `results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to
@@ -1262,7 +1340,7 @@ event on the order (`orderedtest.reviewed`, `orderedtest.returned`), and makes t
 status follow its orders. The reviewer has a staff role and the capability Can review and release
 results (`results.permissions.require_reviewer`; `accounts.roles.CAPABILITIES`, permission
 `accounts.review_results`), decided on the acting account as the change holds it, and is never an
-author of any revision of the order's results (`value_authors`), read under the order's lock. The
+author of any revision of the order's results or images (`value_authors`), read under the order's lock. The
 service takes the results lock order (account, accession FOR UPDATE, specimen FOR SHARE, order FOR
 UPDATE, then the comment FOR SHARE); the results are read, not locked, because every writer of
 one holds the order. The review page carries the order's revision and a claim of the accession's,
@@ -1357,9 +1435,12 @@ and of the PDF. `ReportedOrder` records how the version reports each of the acce
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
 counts against. A later acceptance of the same order counts until a version names that
 review. `reports.report_data` generates a [JSON copy and results CSV](report-data-v1.md)
-from the frozen release and content. The data download reads those two fields after checking the
-same scope as the PDF. Each download uses `attachments.downloads.file_response` and creates a
-`core.access` record of kind File on the version before serving the bytes.
+from the frozen release and content. [Amended JSON](report-data-v2.md) also names the
+earlier report, reason and changed items as printed. The data download reads those two
+fields after checking the same scope as the PDF. Each download uses
+`attachments.downloads.file_response` and creates a `core.access` record of kind File on the
+version before serving the bytes. A HEAD request or an authorization refusal creates no such
+record.
 
 `reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
 and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
@@ -1381,8 +1462,8 @@ settings, at start, adds nothing. Several narrowings of one figure by one app al
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
 reviews and its cancellation takes that row first), reads the copy under that lock, decides the
-kind from it (final when every specimen is decided and every order reviewed or cancelled) and
-compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
+kind from it (final when every specimen is decided, every order reviewed or cancelled and no
+identification or case summary pending) and compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
 and a copy equal to the latest version's. A version may follow a final one for an amendment or a later order. In the same transaction the accession's status follows through its one status rule,
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
@@ -1411,9 +1492,11 @@ account and referenced parties, then the accession, its subjects, specimens, ord
 The reason, selected lines and private detail changes are immutable. Audit entries identify
 records and changed fields without copying names or values.
 
-An order reopens only for its selected lines. A change in judgement inputs also needs the
-affected results on descendant specimens. Those results get a fresh judgement and revision
-under the supervisor's account. All authors of values remain excluded from review.
+A selected input also reopens every calculation that uses it, including indirect dependencies.
+New calculations keep the exact revised inputs even when rounding leaves the same answer.
+Other lines and the comment stay locked. A change in judgement inputs also needs the
+affected results on descendant specimens. A corrected species also affects titre
+interpretations. Those results get a fresh judgement and revision under the supervisor's account. All authors of values remain excluded from review.
 PostgreSQL checks the original acceptance and selection, the scope of detail and result
 writes and the new acceptance at release. The unique successor names its amendment.
 The release preview binds the reason, changes and new review and result revisions.
@@ -1455,6 +1538,77 @@ row keys associate the specimens with existing animals by ID and new ones by the
 among the new animals. The ordinary receipt services, the one-to-one receipt with any differences
 and their reason, and the audit events commit together. PostgreSQL protects both copies against
 changes and removal. A cancelled accession keeps its receipt.
+
+## Referrals
+
+A referral's current state is its latest numbered record on the order. Each receipt owns
+one inspected, staff-only attachment. Withdrawal keeps the bytes and the original record.
+Only the referral service can add or withdraw this evidence. It holds the acting account,
+accession, specimen and order in the same order as result entry, then the referral and file.
+A new record or withdrawal advances the order revision, invalidating outstanding entry and
+review forms. Register changes leave recorded names alone. Both dashboard counts use the
+send-out list's filters and the current register's optional calendar-day deadline.
+
+PostgreSQL ties the current source to each result revision and review. A new source requires
+the entrant to recheck every saved line. The release freezes the name from the accepted
+review. An amendment can correct the attribution alone. Earlier source records, reviews
+and PDF versions stay intact. The guarded migration refuses reversal once a laboratory
+or referral has been recorded.
+
+## Price lists and accession charges
+
+The first publication fixes one currency. Each numbered publication replaces the whole
+list from its effective laboratory day. For the same day, the highest number wins.
+Publishing holds a conflicting lock on the price list table while order placement takes
+a shared lock before reading the clock. This works even before the first publication.
+PostgreSQL checks raw numeric values before rounding could hide a third decimal place.
+
+The billing app registers callbacks with the order, accession and report services. They
+write under the clinical action’s existing accession lock, in its transaction. An order
+without a price still records a line. A panel line links every original member. A price
+decision, payer correction, reversal or readiness decision adds a record. Billing
+and Administrator can read the amounts on staff pages. Other roles authorize their own clinical actions
+without receiving prices in the response, report, notification or clinical audit entry.
+
+`billing.selectors.ready_charges(actor)` returns eligible lines once each, including
+their charge IDs, current `bill_to_id`, `signed_amount`, `currency_code` and `ready_at`.
+Credits are negative. A priced line becomes ready once, on the first qualifying final.
+Assigning a price later uses the latest final that covers the order, with readiness
+dated at assignment. Later amendments and add-ons preserve existing readiness.
+New orders require their own coverage in a final.
+
+Apply migrations before enabling new writers. Drain earlier order writers during the
+changeover because only the new application records charges. Existing orders keep their
+history and acquire no retrospective prices. A missing billing table is an installation
+error and rolls back the action. The migration refuses reversal once financial records
+or their history exist.
+
+### Issued invoices and credit notes
+
+An invoice covers all unissued charges for one payer whose readiness falls on the selected
+laboratory days. Preview reserves nothing. Issue compares the signed selection after holding
+the actor, laboratory, payer and matching accessions. The database serializes issue with
+readiness, payer changes and reversals for that payer, including work on other accessions.
+Each document series takes its next number in the issuing transaction. A credit holds the
+original invoice while checking cumulative line amounts and the net invoice total.
+
+The database keeps the parties, dates, issuing name, original charge links, signed amounts
+and exact PDF with its SHA-256. The download reads those bytes and records file access.
+A credit note copies the original parties even after a rename. A later payer change leaves
+issued work alone. An older writer trying to move issued work fails the transaction.
+
+In the portal, the payer on the issued copy determines ownership even when a different
+organization submitted the work or later takes over billing. The portal checks the active
+account, organization, whole-organization grant and linked active Billing contact in the
+same reading as the documents. A site grant cannot open a PDF covering multiple sites.
+The home count and list use the same per-account File access history. Only a served PDF
+counts, with no age limit. The portal sends the stored bytes through the same private file
+response and access recording as the staff download.
+
+Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
+Drain old billing writers before first issue. A code rollback leaves the migration in place.
+Older billing screens can show invoiced work as ready. Restore the current version before
+resuming billing. Reversal is refused while issued documents or their history exist.
 
 ## Turnaround
 

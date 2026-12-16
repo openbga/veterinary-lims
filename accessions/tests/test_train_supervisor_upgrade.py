@@ -39,8 +39,33 @@ ORDERS = ("accessions", "0053_add_on_tests")
 JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
+INPUTS = ("reports", "0005_amendment_inputs")
+REPORT_FINDINGS = ("reports", "0006_culture_findings")
+# An empty merge migration joins the culture findings item to the add-on tests merge.
+FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
+CALCULATIONS = ("results", "0006_calculated_results")
+LISTS = ("catalog", "0012_culture_lists")
+FINDINGS = ("results", "0008_culture_findings")
+NARRATIVE = ("catalog", "0013_narrative")
+SIGN_OUT = ("results", "0009_narrative")
+SIGNED_REPORTS = ("reports", "0007_narrative")
+# An empty merge migration joins the narrative sign-out item to the culture findings merge.
+NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
+ORDER_FILES = ("results", "0010_order_images")
+PRINT_IMAGES = ("reports", "0008_order_images")
+# And another joins the order images item to that merge.
+IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
+CASES = ("results", "0011_necropsy_cases")
+CASE_REPORTS = ("reports", "0009_necropsy_cases")
+# And another joins the necropsy cases item to that merge.
+CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The pathology assignments item builds on the necropsy cases.
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 SUBMISSIONS = ("submissions", "0001_initial")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -56,7 +81,8 @@ ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 # The group subjects item (accessions 0052) joins them in 0060.
 GROUPS = ("accessions", "0052_group_subjects")
 GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
-# The titre, calculation and critical limit items, reversed with catalog 0008, and their merges.
+# The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
+# their merges.
 LATER_CATALOG = (
     ("catalog", "0009_titre_settings"),
     ("catalog", "0015_merge_0009_titre_settings_0014_official_forms"),
@@ -64,11 +90,16 @@ LATER_CATALOG = (
     ("catalog", "0016_merge_0010_calculation_settings_0015_merge"),
     ("catalog", "0011_critical_limits"),
     ("catalog", "0017_merge_0011_critical_limits_0016_merge"),
+    LISTS,
+    ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
+    NARRATIVE,
+    ("catalog", "0019_merge_0013_narrative_0018_merge"),
 )
 LATER_RESULTS = (
     ("results", "0005_titre_results"),
     ("results", "0006_calculated_results"),
     ("results", "0007_critical_results"),
+    FINDINGS,
 )
 # Tables the full upgrade adds to the predecessor's, all empty.
 UPGRADE_TABLES = {
@@ -81,7 +112,30 @@ UPGRADE_TABLES = {
     "accessions_officialorder": 0,
     "results_resultcall": 0,
     "results_callline": 0,
+    "results_narrativesnippet": 0,
+    "results_orderfile": 0,
+    "results_orderfilerevision": 0,
+    "results_necropsycase": 0,
+    "results_casesummary": 0,
+    "results_casedisposition": 0,
+    "results_caseapproval": 0,
+    "results_caseassignment": 0,
+    "results_preliminaryreportdeadline": 0,
     "accessions_addonrequest": 0,
+    "referrals_laboratory": 0,
+    "referrals_referral": 0,
+    "referrals_resultsource": 0,
+    "referrals_reviewsource": 0,
+    "billing_assignedprice": 0,
+    "billing_charge": 0,
+    "billing_chargeorder": 0,
+    "billing_invoice": 0,
+    "billing_invoiceline": 0,
+    "billing_payerchange": 0,
+    "billing_price": 0,
+    "billing_pricelist": 0,
+    "billing_readiness": 0,
+    "billing_reversal": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -133,7 +187,33 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS} & prior
+    assert (
+        not {
+            AFTER,
+            AMEND,
+            ORDERS,
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS,
+            LISTS,
+            NARRATIVE,
+            SIGN_OUT,
+            SIGNED_REPORTS,
+            ORDER_FILES,
+            PRINT_IMAGES,
+            CASES,
+            CASE_REPORTS,
+            PATHOLOGY_ASSIGNMENTS,
+            BILLING,
+            INVOICES,
+            REFERRALS,
+        }
+        & prior
+    )
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -176,7 +256,42 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [GROUPS_MERGE]
-    assert graph.leaf_nodes("reports") == [ADD_ONS_MERGE]
+    assert graph.leaf_nodes("reports") == [CASES_MERGE]
+    assert graph.leaf_nodes("results") == [PATHOLOGY_ASSIGNMENTS]
+    assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
+    assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
+    assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
+        REPORT_FINDINGS,
+        ADD_ONS_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[SIGNED_REPORTS].parents} == {
+        REPORT_FINDINGS,
+        SIGN_OUT,
+    }
+    assert {parent.key for parent in graph.node_map[NARRATIVE_MERGE].parents} == {
+        SIGNED_REPORTS,
+        FINDINGS_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[PRINT_IMAGES].parents} == {
+        SIGNED_REPORTS,
+        ORDER_FILES,
+    }
+    assert {parent.key for parent in graph.node_map[IMAGES_MERGE].parents} == {
+        PRINT_IMAGES,
+        NARRATIVE_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[CASE_REPORTS].parents} == {PRINT_IMAGES, CASES}
+    assert {parent.key for parent in graph.node_map[CASES_MERGE].parents} == {
+        CASE_REPORTS,
+        IMAGES_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[PATHOLOGY_ASSIGNMENTS].parents} == {
+        AMEND,
+        ("accounts", "0001_initial"),  # the user model it records
+        ("core", "0002_database_rules"),
+        CASE_REPORTS,
+        CASES,
+    }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert {parent.key for parent in graph.node_map[GROUPS].parents} == {
         AFTER,
@@ -205,17 +320,34 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ACCESSIONS_LEAF,
             ORDERS,
             ORDERS_MERGE,
+            # Billing's leaf sorts before the catalog's and needs the add-on tests item.
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            BILLING,
+            INVOICES,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
-            JOBS,
-            REPORT_FORMS,
-            NOTICES,
-            REPORTS_MERGE,
-            REPORTS,
-            REPORTS_LEAF,
-            ADD_ONS,
-            ADD_ONS_MERGE,
             *LATER_RESULTS,
+            SIGN_OUT,
+            ORDER_FILES,
+            INPUTS,
+            REPORT_FINDINGS,
+            SIGNED_REPORTS,
+            PRINT_IMAGES,
+            REFERRALS,  # after the reports wrappers of its correction rule
+            REPORT_FORMS,
+            REPORTS_MERGE,
+            REPORTS_LEAF,
+            ADD_ONS_MERGE,
+            FINDINGS_MERGE,
+            NARRATIVE_MERGE,
+            IMAGES_MERGE,
+            CASES,
+            CASE_REPORTS,
+            CASES_MERGE,
+            PATHOLOGY_ASSIGNMENTS,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

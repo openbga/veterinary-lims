@@ -1,8 +1,8 @@
 """The independent review item's figures on the dashboards (results.dashboard), on the
 demonstration seed: Waiting for your review on every dashboard of a holder of the capability,
 whatever the role, with its STAT part and the oldest time marked complete, each number what its
-link lists; Returned to you on the Technologist dashboard (and the Pathologist's, which shows the
-bench), with the oldest return; neither for a person who may not open its list. And the oldest
+link lists; Returned to you on the Technologist and Pathologist dashboards, with
+the oldest return; neither for a person who may not open its list. And the oldest
 time given when the longest waiting order has no recorded completion (ruling RI-02)."""
 
 import pytest
@@ -83,7 +83,7 @@ def test_returned_to_you_on_the_technologist_dashboard(client, seeded):
     assert listed(client, figure["url"]) == figure["count"]
     returned = Review.objects.get(decision="returned")
     assert figure["oldest_at"] == returned.reviewed_at
-    # The pathologist entered none of its values: on the bench, nothing returned to them.
+    # The pathologist entered none of its values and has nothing returned to them.
     assert figures_of(client, "demo_pathologist")[RETURNED]["count"] == 0
     assert RETURNED not in figures_of(client, "demo_client_services")
 

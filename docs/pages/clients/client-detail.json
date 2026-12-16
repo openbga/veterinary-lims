@@ -238,7 +238,7 @@
         },
         {
           "label": "Linked contact",
-          "description": "The contact record the account is linked to, or a dash."
+          "description": "The contact record the account is linked to, or a dash. An active account with current whole-organization access linked to an active contact here with Billing responsibility can download all invoices and credit notes issued to this organization while it is active."
         },
         {
           "label": "Status",
@@ -297,6 +297,7 @@
     "animals/group_views.py",
     "submissions/selectors.py",
     "reports/notices.py",
-    "reports/portal.py"
+    "reports/portal.py",
+    "billing/portal.py"
   ]
 }

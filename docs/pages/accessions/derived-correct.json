@@ -34,7 +34,7 @@
       "items": [
         {
           "label": "Kind",
-          "description": "Required. Choose the preparation made from the parent. The choices are Aliquot, Tissue cassette, Tissue block, Slide, Culture isolate or Nucleic acid extract."
+          "description": "Required. Choose the preparation made from the parent. The choices are Aliquot, Tissue cassette, Tissue block, Slide, Culture isolate or Nucleic acid extract. The kind stays fixed while a current result refers to this numbered record."
         },
         {
           "label": "Specimen type",
@@ -89,6 +89,8 @@
     "accessions/specimen_models.py",
     "accessions/specimen_permissions.py",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_derived_forms.py"
+    "accessions/tests/specimens/test_derived_forms.py",
+    "results/findings.py",
+    "results/tests/test_findings.py"
   ]
 }

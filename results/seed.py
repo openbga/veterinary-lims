@@ -204,9 +204,15 @@ def seed_records(ctx):
         )
     # The independent review item's examples, on these orders (results.review_seed).
     from .calculation_seed import seed_calculation
+    from .finding_seed import seed_findings
+    from .narrative_seed import seed_narrative
+    from .pathology_seed import seed_pathology
     from .review_seed import seed_reviews
     from .titre_seed import seed_titre
 
     seed_reviews(ctx)
     seed_titre(ctx, supervisor=supervisor, entrant=entrant)
     seed_calculation(ctx, supervisor=supervisor, entrant=entrant)
+    seed_findings(ctx, supervisor=supervisor, entrant=entrant)
+    seed_narrative(ctx, supervisor=supervisor, entrant=entrant)
+    seed_pathology(ctx, supervisor=supervisor, entrant=entrant)

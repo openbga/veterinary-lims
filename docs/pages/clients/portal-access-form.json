@@ -27,6 +27,14 @@
         "Set [[Last day of this access (optional)]] to today or a later day. Leave it empty for no end.",
         "Once access was saved before, write the [[Reason for change]]. Then select [[Save access]]."
       ]
+    },
+    {
+      "title": "Give a billing contact access to invoices",
+      "steps": [
+        "Check that the organization, portal account and contact are active. The contact needs Billing under Responsibilities.",
+        "Select that person as [[Linked contact]]. Choose [[The whole organization]] only if this account may see records across all sites.",
+        "For a change, give the [[Reason for change]]. Select [[Save access]]."
+      ]
     }
   ],
   "good_to_know": [
@@ -45,7 +53,7 @@
       "items": [
         {
           "label": "Linked contact",
-          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused. Linking a contact does not control report emails. A Results and reports contact can receive these separately."
+          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused. Linking a contact does not control report emails. A Results and reports contact can receive these separately. A matching name, role or email alone gives no access to invoices."
         },
         {
           "label": "What this account sees",
@@ -63,6 +71,14 @@
           "label": "Reason for change",
           "description": "Shown and required once access has been saved for this account. Kept with the change in the access history. The first time access is saved no reason is asked."
         }
+      ]
+    },
+    {
+      "title": "Invoices in the client portal",
+      "paragraphs": [
+        "A whole-organization grant linked to an active contact with Billing responsibility lets an active portal account download all invoices and credit notes issued to that organization as payer. The organization must be active.",
+        "The contact’s Sites served describe the person’s work. They do not narrow this grant. Listed sites only gives no invoice access, even if every site is listed. A single PDF can cover several sites.",
+        "Removing the link, narrowing the grant, deactivating the contact or removing Billing prevents further downloads. The last day applies to invoices too."
       ]
     },
     {
@@ -109,6 +125,7 @@
     "submissions/views.py",
     "reports/portal.py",
     "submissions/services.py",
-    "reports/notices.py"
+    "reports/notices.py",
+    "billing/portal.py"
   ]
 }

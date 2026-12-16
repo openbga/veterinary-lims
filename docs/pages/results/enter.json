@@ -16,22 +16,28 @@
       ]
     },
     {
-      "title": "Say a line was not done",
+      "title": "Record a narrative or mark a line not done",
       "steps": [
-        "Leave the value empty and write why in [[Not done because]]."
+        "Enter [[Diagnoses]] one per line. Add any supplied descriptions and narrative comment.",
+        "Under [[Report content]], choose Full report or Diagnosis only. Select [[Save results]].",
+        "For a line with no result, leave the value and report choice blank. Enter [[Not done because]] instead."
       ]
     },
     {
       "title": "Change a saved value",
       "steps": [
+        "For an amendment, check the report number and reason under [[Selected results on this order]]. Change only the listed lines. The other lines and the comment stay locked.",
         "Type the new value over the saved one.",
-        "Write why in [[Reason for changing saved values]] and select [[Save results]]."
+        "Write why in [[Reason for changing saved values]] and select [[Save results]].",
+        "Check all selected results, mark the order complete and leave it for independent review."
       ]
     },
     {
-      "title": "Write or change the comment",
+      "title": "Record a supplied finding",
       "steps": [
-        "Select [[Write a comment]] or [[Change the comment]] above the form: the comment is saved on its own page, never with the results."
+        "Copy [[Growth]] or [[No growth]] from the supplied record. For No growth, leave every reference blank.",
+        "For Growth, match the reference numbers to the supplied record. Choose the reported [[Amount]] for each listed number. Leave the others blank.",
+        "Choose the supplied [[Identification]] or leave it at [[Not supplied]] if it is pending. Select [[Save results]] and check the saved wording."
       ]
     },
     {
@@ -56,7 +62,7 @@
       "items": [
         {
           "label": "Selected results on this order",
-          "description": "For an open amendment, the earlier report number, reason and line codes identify which results may be corrected. A real correction is required on the order before completion. Reverting to all the original values does not count."
+          "description": "For an open amendment, the earlier report number, reason and line codes identify which results may be corrected. The selection includes dependent calculations. Change their inputs to update them. A real correction is required on the order before completion. Reverting to all the original values does not count."
         },
         {
           "label": "Qualifier",
@@ -69,6 +75,14 @@
         {
           "label": "Value of a titre line",
           "description": "Enter a dilution exactly as shown in the order's series. Include a reported < or > with at most one space after it. The dilution, qualifier and exact reciprocal are kept. A value outside the series is refused."
+        },
+        {
+          "label": "Amount and identification",
+          "description": "Each number refers to an existing isolate record directly under this order's specimen. Growth requires at least one amount. The laboratory maintains separate lists for these fields. A saved code keeps its original wording when the list changes."
+        },
+        {
+          "label": "Identification pending",
+          "description": "The amount is recorded and no identification was supplied. After review, the report can show this finding as pending on a preliminary copy. A later identification needs a reason. For an already released result, a supervisor opens an amendment and the order needs independent review again."
         },
         {
           "label": "Value of a choice line",
@@ -97,6 +111,34 @@
         {
           "label": "Reason for changing saved values",
           "description": "Required when a saved value changes, and refused when nothing saved changes. Kept with each change in the history."
+        },
+        {
+          "label": "Gross description, Microscopic description",
+          "description": "Optional. Copy each supplied description into its own field. Each section takes up to 2,000 characters."
+        },
+        {
+          "label": "Diagnoses",
+          "description": "Required for a narrative value. Enter one diagnosis per line, up to 2,000 characters in all. Empty lines are skipped. The report keeps the order you enter."
+        },
+        {
+          "label": "Narrative comment",
+          "description": "Optional, up to 2,000 characters. This text belongs to the narrative and follows its report choice. The separate order comment always appears on the report."
+        },
+        {
+          "label": "Report content",
+          "description": "Required with a narrative. Full report includes all filled sections. Diagnosis only keeps the descriptions and narrative comment off the report, PDF and data downloads. Staff still see the full record. Changing this choice needs a reason."
+        },
+        {
+          "label": "My snippets, Insert into, Insert snippet",
+          "description": "Pathologists and administrators with active snippets can insert their own wording. Choose a snippet and a section. Select Insert snippet to copy text at the cursor. Edit the copy as needed and save the results. Changing a snippet later leaves saved results alone."
+        },
+        {
+          "label": "Gross findings",
+          "description": "To start a case, cancel this form and choose Record necropsy case first. Saving ordinary results first prevents adding a case to that order. On a case order this text is required. Not done is unavailable for a case. Give a reason to change saved findings. An approved result stays locked unless a supervisor reopens it for amendment."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Check the outside accession number and use Download returned report to read the source. Each saved line keeps the report revision used. If the report changes, check and save all earlier lines with a reason, even when the values stay the same."
         }
       ]
     },
@@ -145,7 +187,7 @@
     {
       "title": "Interpreting titres",
       "paragraphs": [
-        "The order keeps the laboratory's cutoffs as they were when ordered. The species is the one copied at receipt. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
+        "The order keeps the laboratory's cutoffs as they were when ordered. A correction to the species on this accession requires a new assessment of the titre. A value at or below the negative cutoff is negative. A value at or above the positive cutoff is positive. Values between the cutoffs are suspect.",
         "For a value with < or >, the result gives an interpretation only when the qualifier makes the outcome certain. If it could span outcomes, or the order has no cutoffs for that species, the saved result explains why there is no interpretation. Later catalog changes leave this order unchanged."
       ]
     },
@@ -171,6 +213,16 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/templates/results/_value.html",
-    "results/tests/test_calculations.py"
+    "results/tests/test_calculations.py",
+    "results/findings.py",
+    "reports/tests/test_culture_findings.py",
+    "results/narrative.py",
+    "results/narrative_forms.py",
+    "results/templates/results/_narrative_entry.html",
+    "static/js/narrative.js",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

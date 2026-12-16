@@ -158,6 +158,7 @@ urlpatterns = [
     path("results/", include("results.urls")),
     path("portal/", include("clients.portal_urls")),
     path("portal/", include("reports.portal_urls")),
+    path("portal/", include("billing.portal_urls")),
     path("attachments/", include("attachments.urls")),
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),
@@ -169,4 +170,6 @@ urlpatterns = [
     # Assistant access: the protocol's and OAuth's own addresses at the root, as they must be,
     # and its pages under lab/ and account/ (assistants.middleware hides them while off).
     path("", include("assistants.urls")),
+    path("referrals/", include("referrals.urls")),
+    path("billing/", include("billing.urls")),
 ]

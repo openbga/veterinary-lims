@@ -172,7 +172,21 @@ def counts_after_reviews(before, historical):
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
         "accessions_addonrequest": 0,
+        "billing_assignedprice": 0,
+        "billing_charge": 0,
+        "billing_chargeorder": 0,
+        "billing_invoice": 0,
+        "billing_invoiceline": 0,
+        "billing_payerchange": 0,
+        "billing_price": 0,
+        "billing_pricelist": 0,
+        "billing_readiness": 0,
+        "billing_reversal": 0,
         "reports_amendmentwithdrawal": 0,
+        "referrals_laboratory": 0,
+        "referrals_referral": 0,
+        "referrals_resultsource": 0,
+        "referrals_reviewsource": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}
@@ -224,6 +238,15 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         # the reversed results migrations and are created empty too.
         "results_resultcall",
         "results_callline",
+        "results_narrativesnippet",  # the pathologist's snippets, with sign-out
+        "results_orderfile",  # order images
+        "results_orderfilerevision",
+        "results_necropsycase",  # necropsy cases
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
+        "results_caseassignment",  # pathology assignments
+        "results_preliminaryreportdeadline",
         "conditions_condition",
         "conditions_rule",
         "conditions_match",
@@ -231,7 +254,24 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     ):
         assert table not in before_counts
         expected_counts[table] = 0
-    refused_counts = dict(expected_counts)  # what a refused reverse to main keeps
+    # What a refused reverse to main keeps: the later results and referrals items' empty tables
+    # come down with their migrations before the accession guard refuses.
+    reversed_first = {
+        "results_narrativesnippet",
+        "results_orderfile",
+        "results_orderfilerevision",
+        "results_necropsycase",
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
+        "results_caseassignment",
+        "results_preliminaryreportdeadline",
+        "referrals_laboratory",
+        "referrals_referral",
+        "referrals_resultsource",
+        "referrals_reviewsource",
+    }
+    refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
 
     # The upgrade: every row as it was, the new columns at their defaults.
@@ -320,11 +360,11 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "0059_merge_0053_add_on_tests_0058_merge",
         LEAF,
     ]
-    # Only the empty submissions, retention and custody apps and a dependent report rule (reports
-    # 0012, after the reports merge migrations) came down before the accession guard refused. The
-    # amendment tables follow accessions 0052, below the refusing merge, so they stay. Restore
-    # the rest before reset_demo checks for pending migrations, preserving every pre-upgrade
-    # count through both steps.
+    # Only the empty submissions, retention and custody apps, the later results items' empty
+    # tables and a dependent report rule (reports 0012, after the reports merge migrations) came
+    # down before the accession guard refused. The amendment tables follow accessions 0052, below
+    # the refusing merge, so they stay. Restore the rest before reset_demo checks for pending
+    # migrations, preserving every pre-upgrade count through both steps.
     assert table_counts() == refused_counts
     migrate()
     assert table_counts() == expected_counts

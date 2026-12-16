@@ -53,7 +53,7 @@ STAGES = {
     "later": "Longer-term plans",
     "exploring": "Ideas for feedback",
 }
-BOARD_LIMIT = 6  # names listed per stage in the summary; the rest are counted
+BOARD_LIMIT = 6  # planned items listed per stage in the summary
 
 
 class SiteError(Exception):
@@ -278,7 +278,7 @@ def render_section(section, tinted):
     if stage:
         heading = f'<p class="status status-{section.slug}">{title}</p>\n{heading}'
     parts = [heading, render_blocks(section.blocks, plain(section.title))]
-    if len(section.items) > BOARD_LIMIT:
+    if section.slug != "built" and len(section.items) > BOARD_LIMIT:
         links = "\n".join(
             f'<li><a href="#{item.slug}">{escape(plain(item.title))}</a></li>'
             for item in section.items
@@ -319,12 +319,14 @@ def _summary(section):
     if not names:
         opening = next((block[1] for block in section.blocks if block[0] == "p"), "")
         return f"<p>{escape(SENTENCE_END.split(plain(opening))[0])}</p>" if opening else ""
+    # The built headings are the index to the workflows available now.
+    limit = len(names) if section.slug == "built" and section.items else BOARD_LIMIT
     rows = [
         f'<li><a href="#{slug}">{escape(name)}</a></li>' if slug else f"<li>{escape(name)}</li>"
-        for name, slug in names[:BOARD_LIMIT]
+        for name, slug in names[:limit]
     ]
-    if len(names) > BOARD_LIMIT:
-        remaining = len(names) - BOARD_LIMIT
+    if len(names) > limit:
+        remaining = len(names) - limit
         rows.append(f'<li class="more"><a href="#{section.slug}">and {remaining} more</a></li>')
     return "<ul>\n" + "\n".join(rows) + "\n</ul>"
 

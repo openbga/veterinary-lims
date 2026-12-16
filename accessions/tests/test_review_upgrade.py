@@ -146,6 +146,16 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
         specimen_tables |= {"results_resultcall", "results_callline"}
+        specimen_tables.add("results_narrativesnippet")  # the narrative sign-out item
+        specimen_tables |= {"results_orderfile", "results_orderfilerevision"}  # order images
+        specimen_tables |= {  # necropsy cases
+            "results_necropsycase",
+            "results_casesummary",
+            "results_casedisposition",
+            "results_caseapproval",
+        }
+        # The pathology assignments item.
+        specimen_tables |= {"results_caseassignment", "results_preliminaryreportdeadline"}
         # Keep the exact inventory, including later records built on orders and reports.
         accession_tables.add("accessions_addonrequest")
         report_tables = {
@@ -156,6 +166,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "reports_amendment",
             "reports_amendmenttarget",
             "reports_amendmentwithdrawal",
+        }
+        referral_tables = {
+            "referrals_laboratory",
+            "referrals_referral",
+            "referrals_resultsource",
+            "referrals_reviewsource",
         }
         # The notification records item depends on independent review.
         specimen_tables |= {
@@ -175,6 +191,18 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         assert EMPTY_RETENTION.items() <= table_counts().items()
         # Ruled (34): legal cases and signed transfers depend on accessions.
         specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
+        billing_tables = {
+            "billing_assignedprice",
+            "billing_charge",
+            "billing_chargeorder",
+            "billing_invoice",
+            "billing_invoiceline",
+            "billing_payerchange",
+            "billing_price",
+            "billing_pricelist",
+            "billing_readiness",
+            "billing_reversal",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -189,6 +217,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | label_tables
             | turnaround_tables
             | report_tables
+            | referral_tables
+            | billing_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

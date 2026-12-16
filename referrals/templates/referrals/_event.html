@@ -1,0 +1,9 @@
+{% comment %}Receipt details and staff-only file in a history item. Context: entry.{% endcomment %}
+{% if entry.row %}
+<div>{{ entry.row.laboratory_name }} ({{ entry.row.laboratory.code }}){% if entry.row.shipped_on %} · Shipped {{ entry.row.shipped_on|date:"Y-m-d" }} · Tracking <span class="vr-id">{{ entry.row.tracking_number }}</span>{% endif %}</div>
+{% if entry.row.received_on %}
+<div>Received {{ entry.row.received_on|date:"Y-m-d" }} · Outside accession <span class="vr-id">{{ entry.row.outside_accession }}</span>. The recorder confirmed the report belongs to this order.</div>
+{% if entry.document %}<div><a href="{% url 'attachments:download' entry.document.pk %}">Download {% if entry.document.is_withdrawn %}withdrawn {% endif %}report from revision {{ entry.row.number }}</a></div>{% endif %}
+{% if entry.used %}<div>Used for {{ entry.used|join:", " }}.</div>{% endif %}
+{% endif %}
+{% endif %}

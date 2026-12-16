@@ -7,6 +7,7 @@ from django.urls import reverse
 from accessions.order_models import OrderStatus
 
 from . import display
+from .case_selectors import can_open
 from .permissions import ENTRY_ROLES
 from .selectors import accession_results, order_results
 
@@ -47,7 +48,10 @@ def accession_panel(accession, roles):
                 "order": order,
                 "url": reverse("results:order", kwargs={"pk": order.pk}),
                 "enter_url": reverse("results:enter", kwargs={"pk": order.pk})
-                if enters and order.status != OrderStatus.REVIEWED and order.specimen.is_testable
+                if enters
+                and not order.waiting_for_source
+                and order.status != OrderStatus.REVIEWED
+                and order.specimen.is_testable
                 else "",
                 **_summary(lines),
             }
@@ -65,6 +69,7 @@ def order_panel(order, roles):
     by_id = {line.component.component_id: line for line in lines}
     return {
         "result_rows": [display.value_row(line, by_id, order.specimen.subject) for line in lines],
+        "case_open": can_open(order) and bool(roles["user_roles"].intersection(ENTRY_ROLES)),
         "results_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_summary(lines),
     }

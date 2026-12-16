@@ -25,15 +25,19 @@ class OwnerKind:
     readable: Callable
     attachable: Callable
     page_url: Callable
+    staff_only: bool = False
+    change_key: object = None
 
 
 OWNERS = {}
 
 
-def register(label, *, readable, attachable, page_url):
+def register(label, *, readable, attachable, page_url, staff_only=False, change_key=None):
     """Register `label` (a model label in lower case, "app.model") as a kind of record that carries
-    files. Registering the same label again replaces it (tests do)."""
-    OWNERS[label] = OwnerKind(label, readable, attachable, page_url)
+    files. Registering the same label again replaces it (tests do). A feature that needs
+    its own locks, claims or history on every write supplies a private change_key and
+    passes it only from that service. Ordinary upload and withdrawal then refuse it."""
+    OWNERS[label] = OwnerKind(label, readable, attachable, page_url, staff_only, change_key)
 
 
 def unregister(label):
