@@ -49,7 +49,7 @@
   ],
   "good_to_know": [
     "Accepting locks the results: they change only through an amendment.",
-    "Only someone who never entered or changed a value can review. A narrative comment counts as part of the value. A separate comment on the order does not.",
+    "You cannot review an order if you entered or changed any of its values. A narrative comment counts as part of the value. Writing its comment or marking it complete does not count.",
     "If the order, its accession, specimen or comment changed since the page was shown, nothing is saved. Your decision and reason stay on the page: check, then save again.",
     "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
     "After a session limit, sign in and check the whole order again. A password is never restored."
