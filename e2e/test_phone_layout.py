@@ -40,6 +40,7 @@ STAFF = [
     "/accessions/{accession}/correct/",
     "/accessions/{accession}/official-form/",
     "/accessions/{accession}/cancel/",
+    "/custody/{accession}/mark/",
     "/accessions/numbering/",
     "/accessions/{accession}/specimens/new/",
     "/accessions/specimens/{specimen}/",

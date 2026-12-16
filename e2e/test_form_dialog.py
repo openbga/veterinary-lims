@@ -304,6 +304,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from custody.tests.examples import demo_transfer
     from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
@@ -343,6 +344,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     condition = Condition.objects.get(code="DEMO-A")
     waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
     recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
+    transfer = demo_transfer(demo.password)
+    custody_args = [transfer.case_id, transfer.specimen_id]
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -393,6 +396,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "custody:mark": reverse("custody:mark", args=[accession.pk]),
+        "custody:record": reverse("custody:record", args=custody_args),
+        "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
+        "custody:handover": reverse("custody:handover", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),

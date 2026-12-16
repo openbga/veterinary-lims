@@ -34,6 +34,9 @@ DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
 LEAF = "0057_official_forms"
+# Ruled (34): custody depends on the index. Upgrading adds two empty tables.
+CUSTODY = ("custody", "0001_legal_cases")
+EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
 RETENTION = ("retention", "0001_records")
 RETENTION_LEAF = ("retention", "0002_cancelled_records")
 EMPTY_RETENTION = {
@@ -148,7 +151,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     }
     assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
     assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
-    upgraded_counts = before_counts | EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION
+    assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
+    upgraded_counts = before_counts | EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
@@ -217,17 +221,18 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     with pytest.raises(IntegrityError, match="demonstration mark"), transaction.atomic():
         Specimen.objects.filter(pk=serum.pk).update(is_demonstration=True)
 
-    # The reverse is refused while the demonstration's rows exist.
+    # The reverse is refused while the demonstration's rows exist. Ruled (34): empty custody
+    # reverses before the accession guard refuses. All rows stay.
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([MAIN_LEAF])
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
     assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]
-    # Only the empty submissions and retention apps and a dependent report rule (reports 0012,
-    # after the reports merge migration) came down before the accession guard refused. Restore
-    # them before reset_demo checks for pending migrations, preserving every pre-upgrade count
-    # through both steps.
+    # Only the empty submissions, retention and custody apps and a dependent report rule (reports
+    # 0012, after the reports merge migration) came down before the accession guard refused.
+    # Restore them before reset_demo checks for pending migrations, preserving every pre-upgrade
+    # count through both steps.
     assert table_counts() == before_counts
     migrate()
     assert table_counts() == upgraded_counts

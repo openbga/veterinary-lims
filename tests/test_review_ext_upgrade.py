@@ -210,6 +210,7 @@ def test_unapply_preserves_guard_order(
 ):
     # Run the external identifiers guard on its own release schema and seed.
     migrate("submissions", "zero")
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
@@ -299,11 +300,16 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
-    # Retention adds one installed app to 37d9f457, next to the submissions registration and the
-    # notification records application. Every prior byte remains pinned below.
+    # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
+    # registration and the notification records application. Every prior byte remains pinned below.
     assert sha256(contents).hexdigest() == (
-        "319dca8d3094731130b0ca01239fca514f5d8cafdf25e7d552b8b71794b5c99d"
+        "5625ca109ca70e90f848588972da3bf2813ea131029c68579962ba37b1dd74b0"
     )
+    # Ruled (34): removing custody, with the other added apps below, restores the exact release
+    # settings at 37d9f457.
+    custody = b'    "custody",\n'
+    assert contents.count(custody) == 1
+    contents = contents.replace(custody, b"")
     retention = b'    "retention",\n'
     assert contents.count(retention) == 1
     contents = contents.replace(retention, b"")

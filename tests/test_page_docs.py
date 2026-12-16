@@ -20,6 +20,7 @@ from core.page_docs import (
 NON_PAGE_ROUTES = {
     "submissions:pdf": "Requisition download on the staff submission request page",
     "portal_submissions:pdf": "Requisition download on the portal request page",
+    "custody:pdf": "Private PDF download explained on the custody record",
     "attachments:download": "Binary file download of a stored file; the pages that list files "
     "explain it",
     "health": "JSON process health probe",

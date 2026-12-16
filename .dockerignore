@@ -30,6 +30,7 @@
 !submissions/**/*.py
 !conditions/**/*.py
 !retention/**/*.py
+!custody/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**

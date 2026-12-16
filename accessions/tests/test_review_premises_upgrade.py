@@ -45,6 +45,7 @@ SUBMISSIONS = ("submissions", "0001_initial")
 REPORTS_NOTICES = ("reports", "0003_report_notices")
 # An empty merge migration joins the two reports leaves (0003 and 0012).
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -273,6 +274,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         REPORTS_NOTICES,
         RETENTION_LEAF,
         RETENTION,
+        CUSTODY,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -350,6 +352,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         SUBMISSIONS,
         RETENTION_LEAF,
         RETENTION,
+        CUSTODY,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -366,6 +369,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         SUBMISSIONS,
         RETENTION_LEAF,
         RETENTION,
+        CUSTODY,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,

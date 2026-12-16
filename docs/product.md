@@ -354,6 +354,12 @@ laboratory-defined class. A supervisor confirms which periods apply after final 
 The laboratory can define a longer period for an explicit positive classification. No periods
 come with the application. Corrections preserve the prior record and the reason for the change.
 
+On an accession marked as a legal case, the laboratory keeps a separate
+[custody record](workflows.md#legal-cases-and-chain-of-custody) for staff who record specimens.
+It keeps each transfer and signed correction, including the original parties, seal, transfer time,
+signature and correction reason. Clients cannot see the designation or the custody record.
+The designation sets no retention period and leaves report versions unchanged.
+
 ## Personal data
 
 Animal records are not human patient records. The HIPAA Privacy Rule defines an individual as "the

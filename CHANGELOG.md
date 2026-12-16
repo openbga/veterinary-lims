@@ -83,6 +83,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Sign specimen transfers for legal cases (2026-12-12, Accessions)
+
+  Mark an accession as a legal case, sign transfers and corrections, and download a private PDF. Both copies show the laboratory time and UTC offset. **Correct handover** fixes a name two consecutive transfers share with one signed correction of each.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving the new pages. The custody migration adds case and
+  event tables. Existing accessions start unmarked. The migration refuses reversal while custody
+  records or their history exist. Signing requires a usable account password. The database checks
+  that each transfer's recipient hands over the next one when a transaction commits, so both
+  corrections of a handover are saved together or not at all.
+
+  </details>
+
 - **Added:** Submit requests through the client portal (2026-12-12, Submission requests)
 
   Clients can print a numbered requisition. Client services can compare the request with what arrived and record differences at receipt.

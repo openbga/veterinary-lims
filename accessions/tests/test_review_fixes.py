@@ -785,6 +785,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
         ("submissions", "0001_initial"),
+        ("custody", "0001_legal_cases"),  # Ruled (34): before its parent accessions 0051.
         ("accessions", "0057_official_forms"),
         (
             "accessions",

@@ -27,6 +27,7 @@ the affected results onto the report.
 | Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
 | Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
 | Specimens, condition on receipt and rejection | Record the animal, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
+| Legal cases and chain of custody | [Mark a legal case](workflows.md#legal-cases-and-chain-of-custody) and record each specimen's transfers. A staff member signs the parties, time and seal with a fresh password. The private PDF includes corrections, reasons and original entries. |
 | Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal's name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
 | Aliquots, blocks, slides and other derived specimens | [Trace a slide to its block](workflows.md#record-a-derived-specimen) and back to the original specimen. Each aliquot, cassette, block, slide, isolate or extract has its own tests, date and identifier based on its parent, such as `26-000123-1.2`. |
 | Specimen storage, retention and disposal | [Review retention records](workflows.md#specimen-retention) for individual specimens, including derived records. Staff record dated location references and past disposal events. The lab sets each test’s period and can define a longer one for an explicit positive classification. The Technologist dashboard opens the due list. Earlier entries stay in history. |
@@ -351,7 +352,7 @@ The lab can set a date for access to end.
   recorded with the date. The final report gathers the sections' results with the pathologist's
   summary.
 - **Depends on:** Narrative pathology reports and pathologist sign-out.
-- **Leaves out:** weight-based disposal fees; forensic procedures (Legal cases and chain of custody).
+- **Leaves out:** weight-based disposal fees and forensic procedures.
 
 ### Pathologist dashboard
 
@@ -549,15 +550,6 @@ The lab can set a date for access to end.
 - **Depends on:** Independent review of results; Laboratory supervisor dashboard.
 - **Leaves out:** training records and competency assessments.
 
-### Legal cases and chain of custody
-
-- **Delivers:** an accession marked as a legal case, with its specimens' custody events (who handed
-  over to whom, when, the seal), signed with the password. A custody record is available as a PDF.
-- **Depends on:** Specimens, condition on receipt and rejection.
-- **Port from:** OpenBGA Environmental LIMS `receipt/models.py` (`CustodyEvent`) and
-  `commercial/custody_pdf.py`.
-- **Leaves out:** forensic procedures.
-
 ### Holds on results and affected reports
 
 - **Delivers:** a hold placed by a supervisor on orders, a run or a test for a period, with a reason
@@ -705,7 +697,7 @@ of the people responsible for them.
 
 Later work includes more result types, instrument files, groups of animals and pooled specimens.
 Referral and billing precede requests from the client portal, which complete the first version.
-The plan then covers staff authorization and custody. Interfaces
+The plan then covers staff authorization. Interfaces
 depend on an export queue and, where specified, a partner laboratory.
 
 Assistant access was added on 2026-12-09 ([open decision](#open-decisions) 12). People who use an AI

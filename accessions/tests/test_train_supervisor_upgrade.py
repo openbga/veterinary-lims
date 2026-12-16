@@ -14,6 +14,8 @@ from accessions.models import Accession
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
+    CUSTODY,
+    EMPTY_CUSTODY,
     EMPTY_RETENTION,
     RETENTION,
     RETENTION_LEAF,
@@ -93,6 +95,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     before_rows = rows(*models)
     before_counts = table_counts()
     assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
     assert all(before_rows.values())
     assert {"preliminary", "final"} <= set(ReportVersion.objects.values_list("kind", flat=True))
 
@@ -117,6 +120,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     ] == [
         (*AFTER, False),
         (*FORMS, False),
+        (*CUSTODY, False),  # Ruled (34): custody follows the index.
         (*REPORT_FORMS, False),
         (*REPORTS_MERGE, False),
         (*RETENTION, False),
@@ -136,9 +140,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert rows(*models) == before_rows
     assert table_counts() == before_counts
-    # The retention app, built on the supervisor release, upgrades with empty tables.
-    MigrationExecutor(connection).migrate([RETENTION_LEAF])
-    assert table_counts() == before_counts | EMPTY_RETENTION
+    # The retention app and custody, both built on the supervisor release, upgrade with empty
+    # tables.
+    MigrationExecutor(connection).migrate([RETENTION_LEAF, CUSTODY])
+    assert table_counts() == before_counts | EMPTY_RETENTION | EMPTY_CUSTODY
 
     with pytest.raises(
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
@@ -147,10 +152,11 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert AFTER in MigrationExecutor(connection).loader.applied_migrations
     assert _index() == index
     assert rows(*models) == before_rows
-    # The empty retention app came down before the accession guard refused; restore it.
+    # The empty retention app and custody came down before the accession guard refused; restore
+    # them.
     assert table_counts() == before_counts
-    MigrationExecutor(connection).migrate([RETENTION_LEAF])
-    assert table_counts() == before_counts | EMPTY_RETENTION
+    MigrationExecutor(connection).migrate([RETENTION_LEAF, CUSTODY])
+    assert table_counts() == before_counts | EMPTY_RETENTION | EMPTY_CUSTODY
 
 
 def test_empty_rollback_succeeds_and_history_only_rollback_refuses(cs):

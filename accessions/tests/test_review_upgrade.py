@@ -168,6 +168,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         # The specimen retention item, empty after the upgrade.
         specimen_tables |= EMPTY_RETENTION.keys()
         assert EMPTY_RETENTION.items() <= table_counts().items()
+        # Ruled (34): legal cases and signed transfers depend on accessions.
+        specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

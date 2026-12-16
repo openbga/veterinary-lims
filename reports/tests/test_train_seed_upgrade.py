@@ -21,6 +21,7 @@ from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
 from accessions.tests.test_check_derived_upgrade_from_main import (
+    CUSTODY,
     DEMO_PASSWORD,
     EMPTY_RETENTION,
     RETENTION,
@@ -247,24 +248,28 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     saved = rows(*before, ReportVersion, ReportedOrder)
     installed = _applied()
     assert SUBMISSIONS in installed
+    assert CUSTODY in installed
     for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
-    # The empty submissions child, the empty retention app and an independent later report rule
-    # (reports 0012, with the merge migration after it) reverse before the accession guard
-    # refuses. A reset requires the full current schema, so restore exactly those first.
+    # The empty submissions child, the empty retention app, empty custody (Ruled (34)) and an
+    # independent later report rule (reports 0012, with the merge migration after it) reverse
+    # before the accession guard refuses. A reset requires the full current schema, so restore
+    # exactly those first.
     assert _applied() == installed - {
         SUBMISSIONS,
         REPORT_FORMS,
         REPORTS_LEAF,
         RETENTION,
         RETENTION_LEAF,
+        CUSTODY,
     }
     _migrate(SUBMISSIONS)
     _migrate(REPORTS_LEAF)
     _migrate(RETENTION_LEAF)
+    _migrate(CUSTODY)
     assert _applied() == installed
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert rows(*before, ReportVersion, ReportedOrder) == saved

@@ -81,6 +81,7 @@ NON_PAGE_ROUTES = {
     "reports:version-pdf",
     "reports:version-json",
     "reports:version-csv",
+    "custody:pdf",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",

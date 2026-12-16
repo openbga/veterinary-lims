@@ -164,4 +164,5 @@ urlpatterns = [
     path("portal/requests/", include("submissions.portal_urls")),
     path("conditions/", include("conditions.urls")),
     path("retention/", include("retention.urls")),
+    path("custody/", include("custody.urls")),
 ]

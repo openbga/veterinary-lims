@@ -269,6 +269,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "submissions",
             "conditions",
             "retention",
+            "custody",
         )
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
