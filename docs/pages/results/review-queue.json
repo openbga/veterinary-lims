@@ -85,7 +85,7 @@
         },
         {
           "label": "Narrative orders",
-          "description": "Only an independent pathologist with Can review and release results can approve an order with a narrative line. Administrators with this capability can also sign out. Another independent reviewer can return the order with a reason."
+          "description": "Only an independent member of the Pathologist role with Can review and release results can approve an order with a narrative line. The administrator role alone does not sign out. Another independent reviewer can return the order with a reason."
         }
       ]
     },
