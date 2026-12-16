@@ -34,6 +34,7 @@ its changes are in this page's history.
       {% fact label="Offered for species" wide=True %}{% for item in species %}{{ item.common_name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
       {% fact label="Specimen types accepted" wide=True %}{% for item in specimen_types %}{{ item.name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endfact %}
       {% fact label="Note for submitters" value=test.submitter_note empty="None" wide=True %}
+      {% fact label="Official paperwork" value=official wide=True %}
     </dl>
   {% endpanel %}
   {% endfill %}

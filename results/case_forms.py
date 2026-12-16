@@ -1,4 +1,4 @@
-"""The case record's four actions. Never repopulate the signing password."""
+"""The case record's four actions. Never repopulate the signing password or code."""
 
 from django import forms
 
@@ -50,6 +50,9 @@ class CaseForm(StyledForm, forms.Form):
                     self.initial.update(date=previous.date, disposition=previous.disposition)
             else:
                 self.fields[signout.FIELD] = confirmation.password_field()
+                # As on the review page: a code too while the account has an authenticator app.
+                if confirmation.read(reader).app:
+                    self.fields[signout.CODE_FIELD] = confirmation.code_field()
         if previous:
             self.fields["reason"] = _text(
                 "Reason", "Staff can read this reason in the case history.", rows=2

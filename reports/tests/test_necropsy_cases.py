@@ -23,7 +23,9 @@ from reports.content import read_accession
 from reports.models import Kind, ReportVersion
 from reports.tests.conftest import claim_now, finish, pdf_text, release
 from reports.tests.test_amendment_pages import post_data
+from reports.tests.test_amendment_withdrawal import INSERT
 from reports.tests.test_amendments import amend
+from reports.tests.test_database import refused
 from reports.tests.test_order_images_upgrade import downloads
 from reports.tests.test_portal import portal_account
 from reports.tests.test_report_data_downloads import csv_rows, route
@@ -269,6 +271,28 @@ def test_released_summary_amendment_requires_new_wording_and_a_new_signature(
     assert "Replacement" in amended.content and SUMMARY not in amended.content
     assert "Case summary" in amended.content and PRIVATE not in amended.content
     assert downloads(ReportVersion.objects.get(pk=base.pk)) == original
+
+
+def test_an_unused_summary_amendment_withdraws_and_a_corrected_one_stays_open(
+    client, approved, reviewer, tech, sup, accession, releaser
+):
+    first = draft(tech, approved)
+    sign(client, approved, reviewer)
+    release(releaser, accession)
+    withdraw = partial(amendments.withdraw_amendment, actor=sup, accession_id=accession.pk)
+    unused = amend(sup, accession, case_summaries=[first.pk])
+    withdraw(amendment_id=unused.pk, reason="Opened on the wrong accession.")
+    assert not amendments.open_instruction(accession.pk)
+    # A withdrawn amendment no longer allows the released wording to change.
+    with pytest.raises(ValidationError, match="amendment"):
+        draft(tech, approved, "Replacement", reason=PRIVATE)
+    instruction = amend(sup, accession, case_summaries=[first.pk])
+    draft(tech, approved, "Replacement", reason=PRIVATE)
+    assert amendments.withdrawal_refusal(instruction) == amendments.CORRECTED
+    with pytest.raises(ValidationError, match="corrected"):
+        withdraw(amendment_id=instruction.pk, reason="Opened in error.")
+    refused(INSERT, [instruction.pk, sup.pk], match="release it instead")
+    assert amendments.open_instruction(accession.pk).pk == instruction.pk
 
 
 def test_opening_scope_credentials_and_preserved_input(

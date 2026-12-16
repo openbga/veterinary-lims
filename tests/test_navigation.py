@@ -21,7 +21,7 @@ from django.urls.resolvers import URLResolver
 from django.views.defaults import bad_request
 
 from accounts.models import User
-from clients.models import Client
+from clients.models import Client, PortalAccess
 from core.templatetags.navigation import (
     ACCOUNT_ROUTES,
     ITEMS,
@@ -56,11 +56,17 @@ ENTRANCE_ROUTES = {
 
 # Not pages: POST-only actions that redirect, and downloads, PDFs, archives and probes.
 NON_PAGE_ROUTES = {
+    "assistants:mcp",
+    "assistants:token",
+    "assistants:protected",
+    "assistants:authorization-server",
+    "assistants:disconnect",
     "announcement-withdraw",
     "lab-logo-remove",
     "lab-logo-image",
     "lab-certificate-remove",
     "terminology:map-import-template",
+    "catalog:csv-file",
     "health",
     "lookup",
     "preference",
@@ -80,9 +86,13 @@ NON_PAGE_ROUTES = {
     "reports:version-pdf",
     "reports:version-json",
     "reports:version-csv",
+    "custody:pdf",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",
+    # Submission requests: frozen printable requisitions
+    "submissions:pdf",
+    "portal_submissions:pdf",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The
@@ -115,12 +125,15 @@ def admin_user(staff):
 
 @pytest.fixture
 def client_user(db):
-    return User.objects.create_user(
+    user = User.objects.create_user(
         "nav-client",
         "nav-client@example.invalid",
         "test-password-729!",
         client=Client.objects.create(name="Example Clinic"),
     )
+    # Access in force: New request opens only for an account that may send requests.
+    PortalAccess.objects.create(user=user, client=user.client, whole_organization=True)
+    return user
 
 
 def route_names(resolver=None, namespace=None):
@@ -245,10 +258,18 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size"},
-    "technologist": COMMON_MENU,
+    "supervisor": COMMON_MENU
+    | {
+        "label-size",
+        "catalog-csv",
+        "notification-records",
+        "reportable-conditions",
+        "submissions",
+        "specimen-retention",
+    },
+    "technologist": COMMON_MENU | {"specimen-retention"},
     "pathologist": COMMON_MENU | {"my-snippets"},
-    "client_services": COMMON_MENU,
+    "client_services": COMMON_MENU | {"submissions"},
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},

@@ -11,7 +11,8 @@
       "title": "See what a test reports",
       "steps": [
         "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list.",
-        "For a calculated line, check the two codes and rounding rule under [[Result kind]] against the [[Decimal places]]."
+        "For a calculated line, check the two codes and rounding rule under [[Result kind]] against the [[Decimal places]].",
+        "Read [[Official paperwork]] for the form number, edition, time limit and required fields, or to confirm it is an ordinary test."
       ]
     },
     {
@@ -105,6 +106,10 @@
         {
           "label": "Note for submitters",
           "description": "Optional collection or shipping instructions that submitters read with the test, or None."
+        },
+        {
+          "label": "Official paperwork",
+          "description": "Shows the requirements for this revision. Official tests always need a serial and draw date. The laboratory chooses the other required fields and the maximum number of calendar days from draw to receipt. Earlier orders keep their own revision."
         }
       ]
     },
@@ -210,6 +215,7 @@
     "catalog/migrations/0010_calculation_settings.py",
     "catalog/tests/test_calculations.py",
     "catalog/tests/test_culture_lists.py",
+    "catalog/official_forms.py",
     "results/signout.py"
   ]
 }

@@ -12,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from accessions.order_models import OrderStatus
 from accessions.specimens import is_conflict
-from accounts.roles import has_role, require_role, require_staff
+from accounts.roles import require_staff
 from core import access
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -121,7 +121,7 @@ def case_detail(request, pk):
                 "reviews": reviewer
                 and order.status == OrderStatus.COMPLETE
                 and reader.pk not in value_authors(order),
-                "signer": reviewer and has_role(reader, "pathologist"),
+                "signer": reviewer and signout.is_pathologist(reader),
                 "releaser": reviewer and order.status == OrderStatus.REVIEWED,
                 "blocked": page.refusal(reader),
                 "active": active,
@@ -133,7 +133,7 @@ def case_detail(request, pk):
 def _form(request, pk, action):
     reader = reading_account(request)
     if action == "sign":
-        require_role(reader, "pathologist")
+        signout.require_pathologist(reader)
         require_reviewer(reader)
     else:
         require_entrant(reader)
@@ -160,7 +160,7 @@ def _form(request, pk, action):
 @transaction.non_atomic_requests
 @login_required
 @never_cache
-@sensitive_post_parameters(signout.FIELD)
+@sensitive_post_parameters(signout.FIELD, signout.CODE_FIELD)
 def case_form(request, pk, action):
     title, save, done = ACTIONS[action]
     refused = None

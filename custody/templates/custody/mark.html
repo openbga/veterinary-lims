@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if blocked %}{% notice tone="warning" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label="Mark as legal case" no_submit=blocked %}
+  <fieldset class="vr-form-section">
+    <legend>Accession <span class="vr-id">{{ accession.number }}</span></legend>
+    <p>This permanently marks the accession and starts its custody record. Its status, reports and retention settings stay the same.</p>
+    {{ form.confirm.as_field_group }}
+    {{ form.shown }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

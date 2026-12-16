@@ -1,0 +1,116 @@
+{
+  "id": "conditions-match-detail",
+  "routes": [
+    "conditions:match-detail"
+  ],
+  "title": "Notification record",
+  "purpose": "Check the reviewed value, the condition that matched it and the notification history.",
+  "summary": "Check the reviewed value, the condition that matched it and the notification history. Only supervisors and administrators can read or change this record.",
+  "tasks": [
+    {
+      "title": "Document a contact already made",
+      "steps": [
+        "Check [[Reviewed value]] and [[Authority to notify]].",
+        "Select [[Record notification]] and enter the contact details."
+      ]
+    },
+    {
+      "title": "Check what the laboratory published",
+      "steps": [
+        "Select the [[List version]] link to see the precise condition revision."
+      ]
+    },
+    {
+      "title": "Fix an entry",
+      "steps": [
+        "Select [[Correct notification]] to replace details or [[Withdraw notification record]] to remove the entry from use.",
+        "Give a reason. Earlier entries stay in [[History]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A match records an equality from the laboratory’s own list. The laboratory decides what action to take.",
+    "The actual notification time and the time someone saved it are separate facts.",
+    "A change to the published list leaves earlier matches intact. A new result revision never inherits a notification."
+  ],
+  "sections": [
+    {
+      "title": "Matched review",
+      "items": [
+        {
+          "label": "Status",
+          "description": "Pending means there is no current notification. Overdue is the portion strictly past target. Recorded means an entry is in effect. An earlier review is read-only when the accession is cancelled, the order is no longer reviewed or the result revision has changed."
+        },
+        {
+          "label": "Target time",
+          "description": "Times use the laboratory time zone. The elapsed target runs continuously from the first matching review of this result revision. It includes nights, weekends and holidays and does not determine any reporting obligation."
+        },
+        {
+          "label": "Accession and Specimen",
+          "description": "The accession link opens the originating record. Specimen identifies the material on that order."
+        },
+        {
+          "label": "Test and Component",
+          "description": "The test link opens the order’s results. The component code identifies the line matched by the policy."
+        },
+        {
+          "label": "Reviewed value",
+          "description": "The value on the saved result revision, including its unit and qualifier where applicable. Demonstration values are labeled."
+        },
+        {
+          "label": "Reviewed",
+          "description": "The first matching independent review, with its time and reviewer."
+        },
+        {
+          "label": "List version",
+          "description": "Opens the captured policy revision. Category and Authority to notify are its configuration at that review."
+        }
+      ]
+    },
+    {
+      "title": "Actions and history",
+      "items": [
+        {
+          "label": "Record notification",
+          "description": "Available on a current pending or overdue match. Enter the notification already made through your own channel. No message is sent."
+        },
+        {
+          "label": "Recorded notification",
+          "description": "The current authority, person reached, person who notified them, channel, actual time, case class and follow-up."
+        },
+        {
+          "label": "Correct notification",
+          "description": "Available while a current entry exists. Creates a replacement and requires a reason."
+        },
+        {
+          "label": "Withdraw notification record",
+          "description": "Available while a current entry exists. Give a reason to restore the match to the pending queue."
+        },
+        {
+          "label": "History",
+          "description": "Entries run from oldest to newest. Each gives who saved it and when, any reason, and the prior notification details where applicable. Earlier entries stay available after correction or withdrawal."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
+    "conditions/templates/conditions/match_detail.html",
+    "conditions/templates/conditions/_entry.html",
+    "results/display.py"
+  ]
+}

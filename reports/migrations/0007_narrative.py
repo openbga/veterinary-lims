@@ -12,7 +12,7 @@ CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
         JOIN results_result r ON r.id = v.result_id
         WHERE p.order_id = test_id AND r.revision > v.number
           AND r.narrative IS DISTINCT FROM v.narrative
-          AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+          AND reports_amendment_open(t.amendment_id)
     )
 $$ LANGUAGE sql STABLE;
 """

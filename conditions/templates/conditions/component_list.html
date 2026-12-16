@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url 'conditions:condition-list' as back %}{% breadcrumbs section="Reportable conditions" section_url=back current=page_title %}{% endblock %}
+{% block content %}
+{% panel title="Choose a test line" table=True hidden_title=True %}
+  <p class="vr-muted">Choose the test line whose reviewed value this condition will match.</p>
+  {% grid_toolbar label="Filter test lines" grid="conditions.lines" %}
+  {% list_results items=page_obj noun="test lines" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the filter to see test lines." no_results_title="No test line matches this search" empty_title="No eligible test lines" empty_body="The laboratory’s catalog needs an active test and an active numeric, choice or text line." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="conditions.lines" data-vr-grid-version="1" aria-label="Choose a test line">
+      <thead><tr>
+        {% sort_header label="Component" asc="line" desc="-line" col="line" locked=True %}
+        {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+        {% sort_header label="Result kind" asc="kind" desc="-kind" col="kind" %}
+        <th scope="col" data-vr-col="unit" data-vr-col-label="Unit">Unit</th>
+      </tr></thead>
+      <tbody>
+      {% for component in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'conditions:condition-create' component.pk %}">{{ component.code }} · {{ component.name }}<span class="visually-hidden"> on {{ component.test.code }}</span></a></th>
+          <td>{{ component.test.code }} · {{ component.test.name }}</td>
+          <td>{{ component.get_kind_display }}</td>
+          <td>{{ component.unit.symbol|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

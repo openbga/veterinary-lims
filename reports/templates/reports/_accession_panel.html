@@ -4,11 +4,20 @@ first, each with its kind, when and by whom it was released, whether it is curre
 by which version, a link to read it and one to download its PDF, each named with its report number
 so that no name repeats; and for a holder of Can review and release results, while the accession
 is not cancelled (after a final version, once a test ordered since is reviewed), a link to release
-the next version. Context (reports.panels.accession_panel, in
-the page's reading): report_versions, report_release_url.
+the next version. A supervisor opens an amendment, or withdraws the open one while nothing is
+corrected under it; each withdrawn amendment is listed with who withdrew it, when and why.
+Context (reports.panels.accession_panel, in the page's reading): report_versions,
+report_release_url, report_amend_url, report_amendment, report_withdraw_url,
+report_withdrawals, amendment_orders.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
-  {% fill actions %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
+  {% fill actions %}{% if report_amend_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_amend_url }}">{% icon name="pencil-square" %}Open amendment</a>{% elif amendment_blocked %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled aria-describedby="amendment-blocked">Open amendment</button>{% endif %}{% if report_release_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ report_release_url }}">{% icon name="file-earmark-text" %}Release report<span class="visually-hidden"> for {{ accession.number }}</span></a>{% endif %}{% endfill %}
+  {% if report_add_ons %}
+  {% notice tone="info" label="Add-on after receipt" %}
+    {% if report_add_ons.is_final %}<p>The next release must be a final report replacing <span class="vr-id">{{ report_add_ons.code }}</span>. Every order needs review or cancellation and every specimen needs a decision.</p>{% endif %}
+    <p id="amendment-blocked">Report or cancel the new add-ons before opening an amendment.</p>
+  {% endnotice %}
+  {% endif %}
   {% if report_amendment %}
   {% notice tone="warning" label="Amendment open" %}
     <p>Opened by {{ report_amendment.opened_by.get_full_name|default:report_amendment.opened_by.username }} on <time datetime="{{ report_amendment.opened_at|date:'c' }}">{{ report_amendment.opened_at|date:"Y-m-d H:i" }}</time> for <span class="vr-id">{{ report_amendment.base.code }}</span>.</p>
@@ -20,7 +29,16 @@ the page's reading): report_versions, report_release_url.
     {% else %}
       <p class="mb-0">Only report details changed. Check the preview before release.</p>
     {% endif %}
+    {% if report_withdraw_url %}<p class="mt-2 mb-0"><a class="btn btn-outline-secondary btn-sm" href="{{ report_withdraw_url }}">{% icon name="arrow-counterclockwise" %}Withdraw amendment<span class="visually-hidden"> to {{ report_amendment.base.code }}</span></a></p>{% endif %}
   {% endnotice %}
+  {% endif %}
+  {% if report_withdrawals %}
+  <h3 class="h6 mt-3" id="reports-withdrawn-heading">Withdrawn amendments</h3>
+  <ul class="small" aria-labelledby="reports-withdrawn-heading">
+    {% for withdrawal in report_withdrawals %}
+    <li>Amendment to <span class="vr-id">{{ withdrawal.amendment.base.code }}</span>, opened by {{ withdrawal.amendment.opened_by.get_full_name|default:withdrawal.amendment.opened_by.username }} on <time datetime="{{ withdrawal.amendment.opened_at|date:'c' }}">{{ withdrawal.amendment.opened_at|date:"Y-m-d H:i" }}</time>, withdrawn by {{ withdrawal.withdrawn_by.get_full_name|default:withdrawal.withdrawn_by.username }} on <time datetime="{{ withdrawal.withdrawn_at|date:'c' }}">{{ withdrawal.withdrawn_at|date:"Y-m-d H:i" }}</time>. Reason: {{ withdrawal.reason }}</li>
+    {% endfor %}
+  </ul>
   {% endif %}
   <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A pending test, specimen decision, identification or case summary keeps the report preliminary. Each released version stays as it was.</p>
   {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification or case summary." action_url=report_release_url action_label="Release report" %}

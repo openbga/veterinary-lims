@@ -14,7 +14,6 @@ from accessions.days import laboratory_date, laboratory_today
 from accessions.order_models import OrderedTest
 from accounts.acting import holding
 from accounts.models import User
-from accounts.roles import require_role
 from catalog.revisions import revision_components
 from core import signoffs
 from core.audit import record_event
@@ -31,7 +30,7 @@ def _check(actor, signing=False):
     if not isinstance(actor, User):
         raise PermissionDenied
     if signing:
-        require_role(actor, "pathologist")
+        signout.require_pathologist(actor)
         require_reviewer(actor)
     else:
         require_entrant(actor)

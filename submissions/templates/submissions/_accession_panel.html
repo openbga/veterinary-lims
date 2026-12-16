@@ -1,0 +1,6 @@
+{% load ui %}
+{% if submission_request %}
+{% panel title="Submission request" heading_id="submission-request-heading" %}
+  <p class="mb-0"><a class="vr-id" href="{% url 'submissions:detail' submission_request.pk %}">{{ submission_request.number }}</a> · See the original request, requested tests and any differences at receipt.</p>
+{% endpanel %}
+{% endif %}

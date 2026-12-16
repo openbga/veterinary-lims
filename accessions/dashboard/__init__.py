@@ -28,7 +28,7 @@ from core.dashboards import Figure, Panel, Part, Readers, RowSet, register
 from ..registry import Registry
 from ..specimen_list import SPECIMEN_LIST
 from ..views import ACCESSION_LIST
-from .outcomes import outcome_links, receipt_outcomes
+from .outcomes import receipt_outcomes
 from .sections import led_section_rows, section_rows
 
 # The bench: technologists, and pathologists until the Pathologist dashboard is built.
@@ -236,15 +236,13 @@ register(
     Panel(
         key="accessions.receipt_outcomes",
         label="Receipt outcomes",
-        definition="Specimens decided this month to date and last month (the workload), with those "
-        "rejected and accepted with a deviation as counts and shares of those decided, the five "
-        "most used rejection reasons, and the last twelve whole months.",
+        definition="Shares of this month's receipt decisions that rejected a specimen or "
+        "accepted it with a deviation. Open Laboratory indicators for counts and earlier months.",
         group="doing",
         roles=("supervisor",),
         query=SPECIMEN_LIST,
         measure=receipt_outcomes,
         template="accessions/_receipt_outcomes.html",
-        links=outcome_links,
         order=100,
     )
 )

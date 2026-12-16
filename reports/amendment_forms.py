@@ -1,4 +1,5 @@
-"""One signed supervisor decision, with optional changes to the accession and its animals."""
+"""One signed supervisor decision, with optional changes to the accession and its animals,
+and the reasoned withdrawal of an open amendment opened in error."""
 
 from copy import copy
 
@@ -7,11 +8,12 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 
 from accessions.forms import DATE, CorrectForm
-from accessions.models import Subject
+from accessions.models import PERSON_NOTE, Subject
 from accessions.services import REPORT_DETAILS
 from accounts.roles import has_role
 from animals.forms import BreedChoiceField
 from animals.selectors import offered_species
+from core.forms import StyledForm
 from results.display import value_label
 from results.models import TEXT_MAX, Result
 
@@ -37,7 +39,7 @@ def posted_fields(request, pk):
     if not has_role(request.user, "supervisor"):
         return None
     latest = ReportVersion.objects.filter(accession_id=pk).order_by("-number").first()
-    if not latest or hasattr(latest, "correction"):
+    if not latest or amendments.open_instruction(pk):
         return None
     subjects = Subject.objects.filter(accession_id=pk).count()
     results = Result.objects.filter(
@@ -215,3 +217,18 @@ class AmendmentForm(CorrectForm):
             "animals": animals,
             "premises_shown": self.premises_shown,
         }
+
+
+class WithdrawForm(StyledForm, forms.Form):
+    """The reason for withdrawing the open amendment it names. A different amendment open
+    by the time it is posted refuses it (reports.amendments.withdraw_amendment)."""
+
+    amendment = forms.IntegerField(widget=forms.HiddenInput)
+    reason = forms.CharField(
+        label="Reason for withdrawing",
+        max_length=TEXT_MAX,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=(
+            "Kept with the amendment and in the history of each reopened order. " + PERSON_NOTE
+        ),
+    )

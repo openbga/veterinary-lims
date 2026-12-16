@@ -1,11 +1,12 @@
 """The public case projection and the private links that protect its approvals."""
 
 from django.core.exceptions import ValidationError
+from django.db.models import Exists, OuterRef
 
 from results.case_models import CaseApproval, CaseSummary
 from results.case_selectors import approved_cases
 
-from .models import Amendment, ReportedOrder
+from .models import ReportedOrder
 
 
 def signed_cases(accession_id):
@@ -63,9 +64,9 @@ def summary_policy(order):
     )
     if not released:
         return False, None
-    instruction = Amendment.objects.filter(
-        base__accession_id=order.accession_id, successor__isnull=True
-    ).first()
+    from .amendments import _current
+
+    instruction = _current(order.accession_id).first()
     if instruction and released in instruction.case_summaries:
         return False, instruction.pk
     return True, None
@@ -92,6 +93,17 @@ def selected(page, ids):
     ):
         raise ValidationError("Choose only a released summary from this accession.")
     return sorted(set(ids))
+
+
+def summaries_corrected(instruction):
+    """Whether a summary `instruction` names has a later entry on its case: a correction made
+    under it, which only a release closes."""
+    if not instruction.case_summaries:
+        return False
+    later = CaseSummary.objects.filter(case_id=OuterRef("case_id"), number__gt=OuterRef("number"))
+    return (
+        CaseSummary.objects.filter(pk__in=instruction.case_summaries).filter(Exists(later)).exists()
+    )
 
 
 def summary_changes(instruction):

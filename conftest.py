@@ -57,7 +57,14 @@ def before_turnaround_announcement(monkeypatch):
 
 
 @pytest.fixture
-def seed_before_reports(monkeypatch):
+def seed_before_indicators(monkeypatch):
+    """Historical seed checks count the reports and accessions before the two dated
+    examples or run while the reports migrations are unapplied."""
+    monkeypatch.setattr("indicators.seed.seed_records", lambda ctx: None)
+
+
+@pytest.fixture
+def seed_before_reports(monkeypatch, seed_before_indicators):
     """Rule 26: tests written for the seed before released reports count the accessions,
     specimens and orders the earlier seeds make, or seed with the results app unapplied (which
     takes the reports tables down with it). They seed without the reports example
@@ -66,7 +73,7 @@ def seed_before_reports(monkeypatch):
 
 
 @pytest.fixture
-def seed_before_portal(monkeypatch):
+def seed_before_portal(monkeypatch, seed_before_indicators):
     """Rule 26: tests written for the seed before the client portal's reports count the report
     versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
     which releases one more; its pages stay installed."""
