@@ -206,7 +206,9 @@ def test_each_role_page_takes_a_fixed_number_of_queries(client, staff, seeded, r
         )
     Client.objects.bulk_create(Client(name=f"Example Extra Clinic {n:02}") for n in range(30))
     assert measured() == before
-    assert before <= 40
+    # Each figure's list check reads the reader's roles again; with the two referral figures, the
+    # Client services page takes 44.
+    assert before <= 44
 
 
 def test_the_bench_dashboard_on_the_seed(client, seeded):

@@ -49,7 +49,7 @@
   ],
   "good_to_know": [
     "Accepting locks the results: they change only through an amendment.",
-    "An author of any value or image cannot review. A narrative comment counts as part of the value. A separate order comment does not.",
+    "You cannot review an order if you entered or changed any of its values or images. A narrative comment counts as part of the value. Writing its comment or marking it complete does not count.",
     "A change to the order, files, comment, accession or specimen stops the save. Check the current details before trying again.",
     "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
     "After a session limit, sign in and check the whole order again. A password is never restored."

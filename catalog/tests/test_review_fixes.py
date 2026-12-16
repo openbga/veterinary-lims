@@ -418,6 +418,9 @@ def test_an_empty_catalog_unapplies_cleanly_and_one_row_or_event_refuses(keeper)
         ChoiceList.objects.create(code="ONLY", name="Only list")
         with pytest.raises(DatabaseError, match="0004_test_catalog_rules cannot be unapplied"):
             migrate(BEFORE_CATALOG)
+        # Later catalog items, such as the culture lists, can reverse before that refusal. The
+        # deletion reads today's schema, so restore it first.
+        migrate()
         with pytest.raises(IntegrityError, match="retired, never deleted"):
             ChoiceList.objects.all().delete()
 
