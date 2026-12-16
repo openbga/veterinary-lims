@@ -264,6 +264,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     }
     assert {parent.key for parent in graph.node_map[PATHOLOGY_ASSIGNMENTS].parents} == {
         AMEND,
+        ("accounts", "0001_initial"),  # the user model it records
         ("core", "0002_database_rules"),
         CASE_REPORTS,
         CASES,
