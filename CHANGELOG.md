@@ -281,7 +281,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Record and sign out narrative results (2026-12-12, My snippets)
 
-  Choose the full narrative or diagnoses alone for the report. An independent member of the Pathologist role signs out the order with their password, and with a code when their account has an authenticator app. The administrator role alone does not sign out, and nobody signs out a narrative they entered or changed.
+  Choose the full narrative or diagnoses alone for the report. An independent member of the Pathologist role signs out the order with their password, and with a code when their account has an authenticator app. The administrator role alone does not sign out, and nobody signs out a narrative they entered or changed. Assistant look-ups return a narrative's diagnoses only when the laboratory allows text people wrote.
 
   <details><summary>Technical notes</summary>
 

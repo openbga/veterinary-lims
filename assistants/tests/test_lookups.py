@@ -364,6 +364,10 @@ def test_a_text_result_is_text_people_wrote():
     written = Value(value_text="Clumped platelets seen", kind="text", revision=1)
     line = _line(SimpleNamespace(component=component, result=written))
     assert line["value"] is None and line["text_value"] == "Clumped platelets seen"
+    narrative = SimpleNamespace(code="HISTO", name="Histopathology", kind="narrative")
+    diagnosed = Value(value_text="Mild lymphoplasmacytic enteritis", kind="narrative", revision=1)
+    line = _line(SimpleNamespace(component=narrative, result=diagnosed))
+    assert line["value"] is None and line["text_value"] == "Mild lymphoplasmacytic enteritis"
     numeric = SimpleNamespace(code="ALB", name="Albumin", kind="numeric")
     measured = Value(value_text="31", kind="numeric", revision=1)
     line = _line(SimpleNamespace(component=numeric, result=measured))

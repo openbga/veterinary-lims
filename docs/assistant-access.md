@@ -128,7 +128,7 @@ would return one.
 | Record facts | Numbers, statuses, species, breeds, sex and age, a group's number and name as received, specimen types, tests, results with units and flags, dates, organizations by name and code | Whenever the look-up is on |
 | Owner and submitter details | An owner's name, including the name of a client organization of the type Animal owner, the submitting veterinarian and licence, site names, addresses, emails and telephone numbers | When selected under **Also return** |
 | Premises and location identifiers | Premises identification numbers and location identifiers | When selected |
-| Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings, results of the text kind | When selected |
+| Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings, results of the text kind, narrative diagnoses | When selected |
 
 A search finds an organization of the type Animal owner by its name only while owner and
 submitter details are returned, so a search confirms no more than the answer shows. Whoever runs

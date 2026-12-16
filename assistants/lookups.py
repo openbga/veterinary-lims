@@ -467,8 +467,9 @@ def _line(line):
             **values,
             "demonstration_values": False,
         }
-    # A text result is what someone wrote, so it is returned only with that class.
-    written = component.kind == ResultKind.TEXT
+    # A text result, or a narrative's diagnoses, is what someone wrote, so it is returned only
+    # with that class.
+    written = component.kind in (ResultKind.TEXT, ResultKind.NARRATIVE)
     value = None if result.not_done_reason else (result.value_text or None)
     return {
         "code": component.code,
