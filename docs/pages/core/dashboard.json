@@ -213,7 +213,7 @@
         },
         {
           "label": "Necropsies without a preliminary report",
-          "description": "Shown when the laboratory sets a deadline. Counts cases with gross findings recorded longer ago than the configured elapsed hours and no released report on the accession."
+          "description": "Shown when the laboratory sets a deadline. Counts cases with gross findings recorded longer ago than the configured elapsed hours and no released report of their reviewed findings."
         },
         {
           "label": "Critical results without a call",

@@ -5,7 +5,7 @@
   ],
   "title": "Preliminary report deadline",
   "purpose": "Set the laboratory’s elapsed-hour threshold for a staff alert.",
-  "summary": "A supervisor can show an alert for necropsies with recorded findings and no released report.",
+  "summary": "A supervisor can show an alert for necropsies whose recorded findings no released report includes yet.",
   "tasks": [
     {
       "title": "Set the alert",
@@ -24,7 +24,7 @@
   ],
   "good_to_know": [
     "The figure is absent until the laboratory sets hours. The deadline counts elapsed hours from the first gross findings.",
-    "Any released report on the accession clears the alert. Cancelled cases stay out of the list.",
+    "Only a released report with the case’s reviewed findings clears the alert. A report that shows the case as pending does not. Cancelled cases stay out of the list.",
     "The alert appears on the Pathologist dashboard and opens a filtered list of cases.",
     "If your session expires, sign in again to recover what you typed. If the setting changed meanwhile, check the current deadline before trying again."
   ],

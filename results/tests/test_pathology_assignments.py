@@ -4,7 +4,8 @@ from functools import partial
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connection, transaction
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from accessions.order_models import OrderedTest
@@ -370,3 +371,37 @@ def test_unsaved_actor_is_refused_before_locking(pathology):
 
     with pytest.raises(PermissionDenied):
         assign_case(actor=User(), order_id=pathology.pk, shown="", claim=True)
+
+
+def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
+    client, sup, pathology, pathologist, tech, specimen, clinpath, dog, serum, make_user
+):
+    from accessions.tests.order_fixtures import place
+    from catalog.lab_tests import add_component, create_test
+    from catalog.models import ResultKind
+
+    list_url = reverse("results:pathology-cases")
+    save(pathologist, pathology, claim=True)()
+    client.force_login(pathologist)
+    client.get(list_url)  # warm what is read once and save the page size
+    with CaptureQueriesContext(connection) as few:
+        assert len(client.get(list_url).context["page_obj"]) == 1
+    readers = [make_user(f"reader-{n}", "pathologist") for n in range(3)]
+    for n in range(6):
+        test = create_test(
+            actor=sup,
+            code=f"NARR-{n}",
+            name=f"Example pathology {n}",
+            section=clinpath,
+            species=[dog],
+            specimen_types=[serum],
+        )
+        add_component(
+            actor=sup, test_id=test.pk, code="NAR", name="NAR", kind=ResultKind.NARRATIVE, order=1
+        )
+        (order,) = place(tech, specimen, test)
+        if n % 2:
+            save(sup, order, pathologist=readers[n % 3])()
+    with CaptureQueriesContext(connection) as many:
+        assert len(client.get(list_url).context["page_obj"]) == 7
+    assert len(many) == len(few)  # no query per row

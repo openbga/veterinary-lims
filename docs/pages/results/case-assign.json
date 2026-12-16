@@ -34,7 +34,7 @@
       "items": [
         {
           "label": "Pathologist",
-          "description": "Search active pathologists by name or username. Administrators also have this role. A current assignee marked no longer eligible must be replaced or cleared."
+          "description": "Search active members of the Pathologist role by name or username. An Administrator appears only with that role too. A current assignee marked no longer eligible must be replaced or cleared."
         },
         {
           "label": "Clear assignment",

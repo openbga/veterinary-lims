@@ -43,7 +43,7 @@
         },
         {
           "label": "Take case",
-          "description": "Assign this open case to yourself. You must have the Pathologist role and the order must still be unassigned."
+          "description": "Assign this open case to yourself. You must be a member of the Pathologist role, which Administrator alone does not give, and the order must still be unassigned."
         },
         {
           "label": "Assignment unavailable",

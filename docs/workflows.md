@@ -831,7 +831,8 @@ and sign-out continue to require **Can review and release results**.
 
 In **Pathology cases**, a supervisor may open **Preliminary report deadline** and set the number
 of elapsed hours from the first gross findings. Once the deadline is set, the dashboard shows
-cases beyond it with no released report on the accession. Clear the hours to hide the alert.
+cases beyond it whose reviewed findings no released report includes yet. A report that shows
+the case as pending does not clear it. Clear the hours to hide the alert.
 
 ### Check a calculated result
 

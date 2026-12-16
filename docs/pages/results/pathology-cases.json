@@ -59,7 +59,7 @@
         },
         {
           "label": "Necropsies without a preliminary report",
-          "description": "After the laboratory’s deadline, this choice includes any case without a released report on its accession, even when the summary is signed. The clock starts at the first recorded gross findings. Without a deadline this choice returns no rows."
+          "description": "After the laboratory’s deadline, this choice includes any case whose reviewed findings no released report includes yet, even when the summary is signed. A report that shows the case as pending does not count. The clock starts at the first recorded gross findings. Without a deadline this choice returns no rows."
         },
         {
           "label": "Priority",

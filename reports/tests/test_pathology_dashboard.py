@@ -1,4 +1,4 @@
-"""Elapsed-hour case alerts follow the first recorded finding and the released accession."""
+"""Elapsed-hour case alerts follow the first recorded finding and the release of the findings."""
 
 from datetime import timedelta
 
@@ -95,6 +95,33 @@ def test_reviewed_gross_remains_assignable_and_elapsed_alert_clears_at_first_rel
     assert not any(
         row["key"] == "results.late_preliminary_reports" for row in dashboard.context["figures"]
     )
+
+
+def test_a_released_report_showing_the_case_as_pending_leaves_the_case_alert(
+    case, reviewed_order, reviewer, sup, releaser, accession, monkeypatch
+):
+    set_preliminary_deadline(actor=sup, expected_number=0, hours=1)
+    version = release(releaser, accession).version
+    assert dict(version.reported_orders.values_list("order_id", "state")) == {
+        reviewed_order.pk: "reviewed",
+        case.order_id: "pending",
+    }
+    with monkeypatch.context() as clock:
+        clock.setattr(timezone, "now", lambda: case.first_recorded_at + timedelta(hours=2))
+        assert list(PATHOLOGY_CASES.filtered(reviewer, QUEUE)) == [case.order]
+
+
+def test_only_pathologist_members_take_or_are_given_a_case(body_order, sup, make_user):
+    from results.pathology_assignments import ASSIGNEE
+
+    admin = make_user("case-admin", "admin")
+    shown = assignment_claim(admin, body_order, None)
+    with pytest.raises(PermissionDenied):
+        assign_case(actor=admin, order_id=body_order.pk, shown=shown, claim=True)
+    shown = assignment_claim(sup, body_order, None)
+    with pytest.raises(ValidationError, match=ASSIGNEE):
+        assign_case(actor=sup, order_id=body_order.pk, shown=shown, pathologist_id=admin.pk)
+    assert not body_order.case_assignments.exists()
 
 
 def test_an_ordinary_body_result_clears_the_candidate_queue_and_keeps_past_assignment(

@@ -7,7 +7,8 @@ title: Pathologist dashboard and case assignments
 Pathologists can take unassigned narrative and necropsy orders or open their assigned cases
 filtered by urgency and due date. The dashboard links to cases waiting on other sections.
 Supervisors can assign cases, record reasons for assignment changes and set an optional
-alert for necropsies with recorded findings and no released report.
+alert for necropsies whose recorded findings no released report includes yet. Only members
+of the Pathologist role can take or be given a case, because only they can sign it out.
 
 ## Technical notes
 

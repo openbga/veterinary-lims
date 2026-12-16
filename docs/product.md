@@ -61,7 +61,7 @@ Technologist dashboard has a row for each section with open orders, with its STA
 and due-today parts. Technologists also see how many specimens are due for disposal and the
 earliest due date. The Pathologist dashboard shows assigned cases that still need sign-out,
 unassigned cases and assigned cases waiting on another section. The laboratory can set a
-deadline to flag necropsies with recorded findings and no released report. The Administrator
+deadline to flag necropsies whose recorded findings no released report includes. The Administrator
 dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at

@@ -23,9 +23,10 @@ from accessions.order_selectors import Row, with_order_details
 from accessions.specimen_models import TESTABLE
 from accounts.models import User
 from catalog.models import ResultKind
-from reports.models import ReportVersion
+from reports.models import ReportedOrder, ReportedState
 from turnaround.selectors import with_due_days
 
+from . import signout
 from .case_selectors import BODY_CODE, awaiting_summary, can_open
 from .pathology_models import CaseAssignment, PreliminaryReportDeadline
 
@@ -33,8 +34,9 @@ ASSIGNMENT_ROLES = ("supervisor", "pathologist")
 
 
 def eligible_pathologists():
+    """Members of the Pathologist role, who alone can sign out the case they are given."""
     return User.objects.filter(
-        is_active=True, client__isnull=True, groups__name__in=("pathologist", "admin")
+        is_active=True, client__isnull=True, groups__name=signout.SIGNING_ROLE
     ).distinct()
 
 
@@ -156,9 +158,11 @@ def late_preliminary_reports(rows):
     setting = preliminary_deadline()
     if setting is None or setting.hours is None:
         return rows.none()
-    released = ReportVersion.objects.filter(accession_id=OuterRef("accession_id"))
+    # Only a released version that reports this order's reviewed findings clears it. Every version
+    # lists the accession's orders, so one that shows this order as pending does not.
+    reported = ReportedOrder.objects.filter(order_id=OuterRef("pk"), state=ReportedState.REVIEWED)
     return rows.filter(
-        ~Exists(released),
+        ~Exists(reported),
         necropsy_case__first_finding__changed_at__lt=timezone.now()
         - timedelta(hours=setting.hours),
     )

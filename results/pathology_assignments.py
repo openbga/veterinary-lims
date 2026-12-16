@@ -8,11 +8,11 @@ from django.utils.crypto import constant_time_compare
 from accessions.order_models import OrderedTest
 from accounts.acting import hold_actors, holding
 from accounts.models import User
-from accounts.roles import has_role, require_role
+from accounts.roles import require_role
 from core.audit import record_event
 from core.lab_profile import _lock_lab
 
-from . import services
+from . import services, signout
 from .case_models import CaseApproval, CaseSummary
 from .pathology_models import (
     MAX_PRELIMINARY_HOURS,
@@ -33,7 +33,8 @@ ASSIGNMENT_CLAIM_MAX = 512
 
 
 def can_claim(user):
-    return has_role(user, "pathologist")
+    # Only a Pathologist member can sign out the case, so only one can take or be given it.
+    return signout.is_pathologist(user)
 
 
 def assignment_claim(user, order, current):

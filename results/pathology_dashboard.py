@@ -96,7 +96,7 @@ register(
         key="results.late_preliminary_reports",
         label="Necropsies without a preliminary report",
         definition="Cases with gross findings recorded longer ago than the laboratory's deadline "
-        "and no released report on the accession.",
+        "and no released report of their reviewed findings.",
         group="risk",
         url=CASES,
         query=PATHOLOGY_CASES,
