@@ -3,6 +3,7 @@ grant. Only a new, sealed demonstration gets past examples and a first scheduled
 One order is placed on receipt, the other a week later. Each finishes an hour after order.
 """
 
+from contextlib import contextmanager
 from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -22,6 +23,7 @@ from reports import seed as examples
 from reports.amendments import open_amendment, proposal
 from reports.models import ReportVersion
 from results import review_seed
+from results import reviews as review_service
 from results import seed as result_examples
 from results.services import complete_order
 
@@ -33,6 +35,20 @@ REFERENCES = ("DF-0742", "DF-0823")
 
 def seed_setup(ctx):
     """The indicators use the existing calendar and targets."""
+
+
+@contextmanager
+def _reviewed_at(moment):
+    """Seed only: while an installed app holds a policy for acceptances, review_order dates an
+    acceptance by the database clock (results.reviews.database_time), which the seed clock does
+    not move. The past example's acceptance reads `moment` instead."""
+    real = review_service.database_time
+    review_service.database_time = lambda: moment
+    try:
+        with clock(moment, fixed=True):
+            yield
+    finally:
+        review_service.database_time = real
 
 
 def _submission(client, site, animal, accounts, month, reference):
@@ -90,7 +106,7 @@ def _submission(client, site, animal, accounts, month, reference):
         )
         complete_order(actor=entrant, order_id=order.pk, expected_revision=order.revision)
         cursor.execute("SELECT set_config('openbga.indicator_example_order', '', true)")
-    with clock(completed + timedelta(minutes=15), fixed=True):
+    with _reviewed_at(completed + timedelta(minutes=15)):
         review_seed._review(reviewer, order.pk, "accepted")
     with clock(completed + timedelta(minutes=30), fixed=True):
         examples._release(reviewer, accession)

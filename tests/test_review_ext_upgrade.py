@@ -300,6 +300,10 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # The monthly indicators add one installed app and change no security fact.
+    indicators = b'    "indicators",\n'
+    assert contents.count(indicators) == 1
+    contents = contents.replace(indicators, b"")
     # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
     # registration and the notification records application. Every prior byte remains pinned below.
     assert sha256(contents).hexdigest() == (

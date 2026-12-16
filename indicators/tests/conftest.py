@@ -12,6 +12,16 @@ from reports.tests.conftest import finish
 from turnaround.services import save_target
 
 
+@pytest.fixture(autouse=True)
+def reviews_on_the_test_clock(monkeypatch):
+    """The conditions app holds a policy for every acceptance, so review_order dates it by the
+    database clock, which a patched timezone.now does not move. These tests place reviews in a
+    chosen month, so an acceptance reads the test's clock instead."""
+    from results import reviews
+
+    monkeypatch.setattr(reviews, "database_time", lambda: timezone.now())
+
+
 @pytest.fixture
 def period(monkeypatch):
     """Start last month. Move the lab clock to the next month only after making the records."""
