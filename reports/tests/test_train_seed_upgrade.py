@@ -641,7 +641,8 @@ def predecessor_upgrade(previous, upgrade):
     executor.migrate(latest)
     assert rows(*historical) == before
     assert set(upgrade) <= _applied()
-    assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
+    # The predecessor already holds critical limits, so the demonstration's limit is one of the
+    # historical rows compared above.
     assert not ResultCall.objects.exists()
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
