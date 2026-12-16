@@ -446,6 +446,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         FINDINGS_MERGE,
         NARRATIVE_MERGE,
         IMAGES_MERGE,
+        CASES_MERGE,
     }
     reports_first = {
         REPORT_AMEND,
@@ -454,6 +455,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_FINDINGS,
         REPORT_NARRATIVE,
         REPORT_IMAGES,
+        REPORT_CASES,
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
