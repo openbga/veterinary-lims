@@ -18,6 +18,11 @@ from core.page_docs import (
 # Each exclusion is deliberately named: a newly mounted page must acquire help.
 # Actions/downloads are explained on their invoking page, not a second endpoint.
 NON_PAGE_ROUTES = {
+    "assistants:mcp": "Model Context Protocol server address for assistants (JSON-RPC over POST)",
+    "assistants:token": "OAuth token address for assistants (JSON)",
+    "assistants:protected": "OAuth protected resource metadata for assistants (JSON)",
+    "assistants:authorization-server": "OAuth authorization server metadata (JSON)",
+    "assistants:disconnect": "POST-only End connection on Assistant connections",
     "submissions:pdf": "Requisition download on the staff submission request page",
     "portal_submissions:pdf": "Requisition download on the portal request page",
     "custody:pdf": "Private PDF download explained on the custody record",

@@ -137,6 +137,7 @@ The lab can set a date for access to end.
 | Accounts and sign-in | The lab creates staff and portal accounts and sets sign-in and session rules. Staff can link an existing account to the lab's OpenID Connect provider. The system supports authenticator apps, recovery codes, sign-in history, session lists and deactivation records. |
 | Roles and capabilities | The server checks staff roles for each action. Separate permissions, such as review and release, can go to a person or group. Personal grants can expire. |
 | Audit and access records | The change history records who did what and keeps earlier entries. Access records show what someone opened. Sign-offs preserve the signed content and its checksum. |
+| Assistant access (MCP), connections | Off until an administrator turns it on and names the staff roles, portal accounts and assistants allowed. A person [connects an AI assistant](assistant-access.md) that then acts as them, after confirming it is them; it can ask only whom it acts for. Each call rechecks the person. Each person ends their own connections; administrators end any with a reason and list and export every approval and call, without the content of what was asked or answered. |
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
@@ -147,60 +148,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Assistant access (MCP), part 1: connections
-
-- **Delivers:** a Model Context Protocol server inside the application, off until an administrator
-  switches it on, through which a person connects an AI assistant that then acts as that person and
-  as nobody else. An Assistant access page for administrators holds the switch; the staff roles that
-  may connect and whether portal accounts may, none at the start; the assistants allowed, as hosts
-  whose client metadata documents are accepted and as clients registered by hand with their redirect
-  addresses, also none at the start, so nobody connects until the laboratory names a role and an
-  assistant; the longest life of a connection, 1 to 90 days and 30 at the start; the days without
-  use after which a connection ends, 1 to 30 and 7 at the start; and the calls a connection may make
-  in a minute, 60 at the start. Each change asks again who is making it, takes a reason and is
-  recorded. While the switch is off, the server's address and its discovery addresses answer as not
-  found, and switching it off ends every connection. To connect, a person signs in as they always
-  do, through single sign-on where their account uses it and with the second factor their account
-  needs, confirms it is them, and approves a page that names the assistant, the host they will be
-  sent back to, with a warning when that is their own computer, and what the assistant will be able
-  to read. The application is the authorization server for this one address: authorization code with
-  PKCE (S256) only, redirect addresses matched exactly, the issuer returned with the code, tokens
-  issued for this deployment's address and refused when issued for another, kept only as digests, an
-  access token good for at most 15 minutes and a refresh token replaced at each use, where a
-  replaced one presented again ends the connection. A client's metadata document is fetched over
-  HTTPS, from public addresses only, without following redirects, within a size and a time limit.
-  Each person sees their connections on their account pages, with the assistant, the day approved,
-  the last use and the end, and ends any of them; administrators see every connection and end one
-  with a reason. The server speaks the current revision of the protocol over HTTPS with one JSON
-  answer to each request, no session and no stream, checks the request's headers against its body
-  and its origin against the deployment's hosts, and also answers clients of the earlier revisions
-  that open with a handshake. Each call is checked as the person stands at that moment: an account
-  that is deactivated, no longer holds a role allowed to connect, has a password marked as
-  compromised, lacks a second factor its rule requires, or whose portal access has ended gets no
-  answer, and the application's session cookies are never accepted at this address. In this part an
-  assistant can ask one thing, whom it acts for: the person's name and roles, the organization of a
-  portal account, the laboratory's name and which kinds of look-up the connection may use. Nothing
-  from an accession or any other record leaves. Each approval, refusal, renewal, ended connection
-  and call is recorded, append-only, with the account, the connection and its assistant, what was
-  asked for by name, the outcome and the request identifier, never the content of a request or of an
-  answer; an administrators' page lists these records by person, assistant and date and exports
-  them. The Security settings page states whether assistant access is on and who set it, and the
-  safeguards reference says what the application does.
-- **Basis:** the Model Context Protocol specification, revision 2026-07-28: one address that accepts
-  POST and answers in JSON, no session, a discovery call every server answers, request headers that
-  match the body, and authorization as an OAuth 2.1 resource server with protected resource metadata
-  (RFC 9728), authorization server metadata (RFC 8414), resource indicators (RFC 8707), the issuer
-  in the authorization response (RFC 9207) and client ID metadata documents (an Internet-Draft, not
-  yet a standard); the same revision deprecates registration of clients by the clients themselves.
-- **Depends on:** nothing unbuilt. The public demonstration allows no assistant unless its operator
-  names one in a deployment setting, so the tests stand in for a connection.
-- **Port from:** OpenBGA Lab Ops, assistant access, part 1, where it is built. Where it is not,
-  build it here to the behaviour its roadmap states, so that one product can port from the other.
-- **Leaves out:** look-ups of records, which are part 2; registration of clients by the clients
-  themselves; tokens a person copies into a client by hand; the protocol's resources, prompts,
-  subscriptions and streams; assistants approved through the laboratory's identity provider, which
-  is being explored; and a model the application calls itself, which is [not planned](#not-planned).
 
 ### Assistant access (MCP), part 2: look-ups
 
@@ -230,7 +177,7 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   worklists, results and reports, the catalog, client organizations), and the page lists, for every
   look-up, the fields it returns under the settings as they stand, from the declarations the server
   itself uses. The wording of a look-up and the server's instructions to an assistant are fixed text
-  in the code and never contain anything from a record. Each look-up is recorded as in part 1, with
+  in the code and never contain anything from a record. Each look-up is recorded as every call is today, with
   the record opened or the number of rows returned and the classes included, never the search text
   or what was returned.
 - **Basis:** the Model Context Protocol specification, revision 2026-07-28, on tools (inputs
@@ -238,7 +185,7 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   the authorization presented; a described answer is checked against its description). Animal
   records are not human patient records (45 CFR §160.103), and owners, producers and veterinarians
   are still people, so their details are a class of their own that starts off.
-- **Depends on:** assistant access, part 1; Release preliminary and final reports, for the look-ups
+- **Depends on:** Assistant access (MCP), connections; Release preliminary and final reports, for the look-ups
   of results and reports; Reports in the client portal, for the portal account's look-ups.
 - **Port from:** OpenBGA Lab Ops, assistant access, part 2, where it is built, for the declaration
   of fields in classes, the settings and the record of each look-up.
@@ -627,10 +574,10 @@ Assistant access was added on 2026-12-09 ([open decision](#open-decisions) 12). 
 assistant for their work want it to look up an accession, a specimen or a result without copying
 text by hand, and the Model Context Protocol is the common way an assistant connects to an
 application. The server is part of the application, is off until the laboratory switches it on, and
-acts as the signed-in person with that person's permissions. Its two items lead Later ([open
-decision](#open-decisions) 13), so that the journey in Next is complete first and a look-up can
-reach results and reports. Connections come first, with nothing from a record leaving, then look-ups
-of what the person may already open. The laboratory decides which assistants connect and what they
+acts as the signed-in person with that person's permissions. Its two items led Later ([open
+decision](#open-decisions) 13). Connections are built, with nothing from a record leaving; look-ups
+of what the person may already open come next, once the journey in Next is complete and a look-up
+can reach results and reports. The laboratory decides which assistants connect and what they
 receive, because whoever runs an assistant holds what is sent to it: the list of allowed assistants
 starts empty, and owner and submitter details, premises numbers and text people wrote start off.
 Each call is checked as the person stands at that moment, by the rules of the page that shows the

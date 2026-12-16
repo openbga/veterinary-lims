@@ -62,6 +62,18 @@ the account menu, lists their own recent sign-ins, sign-outs and failed attempts
 organization form keeps what was typed when a limit signs the person out and gives it back once
 after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-limits-behind-a-proxy)
 
+### Connect an AI assistant
+
+When the laboratory has turned on assistant access for their role or portal account, a person can
+connect an AI assistant that acts as them. They start the connection in the assistant; the browser
+opens **Connect an assistant**, which names the assistant and where the decision goes back to.
+They confirm it is them and approve, or decline. In this release the assistant can ask only whom it
+acts for: their name and roles or organization, the laboratory's name and the kinds of look-up it
+may use. **Assistant connections** in the account menu lists their connections and ends any of
+them. Administrators choose who may connect and which assistants in Setup > Assistant access, end
+anyone's connection with a reason, and read and export every approval and call under
+**Assistant activity**. [Assistant access](assistant-access.md)
+
 ## Setting up a laboratory
 
 1. On a fresh database run `migrate`, `collectstatic` and `setup_lab` with the laboratory's name

@@ -390,6 +390,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "assistant-access",
+        "Assistant access",
+        "assistants:settings",
+        "link-45deg",
+        (
+            "assistants:edit",
+            "assistants:client-add",
+            "assistants:client-edit",
+            "assistants:all-connections",
+            "assistants:end",
+            "assistants:activity",
+        ),
+    ),
+    NavItem(
         "security-settings",
         "Security settings",
         "security-settings",
@@ -479,6 +493,7 @@ STAFF_SECTIONS = (
         "Setup",
         (
             "lab-profile",
+            "assistant-access",
             "security-settings",
             "record-retention",
             "label-size",
@@ -517,6 +532,7 @@ STAFF_MENU_ROLES = {
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
+    "assistant-access": ("admin",),  # assistants.policy_views, connection and activity views
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
@@ -576,6 +592,8 @@ ACCOUNT_ROUTES = frozenset(
         "account-sessions",
         "account-sign-ins",
         "account-single-sign-on",
+        "assistants:connections",
+        "assistants:authorize",
         "account-second-factor",
         "account-new-password",
         "account_change_password",
