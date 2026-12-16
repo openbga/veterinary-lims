@@ -12,11 +12,17 @@ from accounts.acting import hold_actor
 from accounts.roles import has_role
 from core.audit import record_event
 
+from .call_selectors import corrected_at
 from .models import TEXT_MAX, CallLine, CallMethod, Result, ResultCall, ResultRevision
 from .services import _held, _require_read_committed
 from .values import storable
 
 STALE = "A selected result changed or is unavailable. Check the revisions and select again."
+CORRECTED_BEFORE = (
+    "A selected earlier revision was corrected before the call time. Check the call time "
+    "or select the revision that was current then."
+)
+ONE_PER_LINE = "Select one revision of each line."
 CORRECTED = "This call has already been corrected. Check the call log."
 CANCELLED = "Calls cannot be recorded on a cancelled accession."
 RECIPIENT_MAX = ResultCall._meta.get_field("recipient").max_length
@@ -50,8 +56,9 @@ def _prior_call(actor, accession, replaces_id):
 
 
 def _revisions(accession, revision_ids, original, called_at):
-    """Serialize with entry and review. A correction may retain a now superseded value
-    *only* if the caller actually recorded that revision on the original call."""
+    """Serialize with entry and review. A line's current revision can always be given. A
+    superseded revision only if it was critical and corrected after the call time, or if
+    the call being corrected already names it."""
     if not revision_ids:
         raise ValidationError({"revisions": "Select at least one result."})
     if (
@@ -78,12 +85,22 @@ def _revisions(accession, revision_ids, original, called_at):
         .order_by("pk")
         .values_list("pk", "revision")
     )
-    revisions = list(offered.select_for_update(of=("self",)).order_by("pk"))
-    if len(results) != len(revision_ids) or len(revisions) != len(revision_ids):
+    revisions = list(
+        offered.annotate(corrected_at=corrected_at()).select_for_update(of=("self",)).order_by("pk")
+    )
+    if len(revisions) != len(revision_ids):
+        raise ValidationError({"revisions": STALE})
+    if len({revision.result_id for revision in revisions}) != len(revisions):
+        raise ValidationError({"revisions": ONE_PER_LINE})
+    if len(results) != len(revisions):
         raise ValidationError({"revisions": STALE})
     for revision in revisions:
         if revision.pk not in original and results[revision.result_id] != revision.number:
-            raise ValidationError({"revisions": STALE})
+            # A critical value given before it was corrected: the log must still show it.
+            if not revision.critical_flag or revision.corrected_at is None:
+                raise ValidationError({"revisions": STALE})
+            if revision.corrected_at <= called_at:
+                raise ValidationError({"revisions": CORRECTED_BEFORE})
         # Laboratory forms record a minute. Entry during that minute is possible.
         if called_at < revision.changed_at.astimezone(UTC).replace(second=0, microsecond=0):
             raise ValidationError({"called_at": "The call cannot precede a selected result."})

@@ -104,8 +104,9 @@ BEGIN
         RAISE EXCEPTION 'Cannot add results to a recorded call.'
             USING ERRCODE = 'check_violation';
     END IF;
-    -- The form records the minute. A correction can keep a revision already
-    -- given on this call, but cannot add an obsolete version of another result.
+    -- The form records the minute. A line names the current revision, a revision
+    -- already given on the call this one corrects, or a critical revision whose
+    -- correction was saved after the call time. Nothing else that is obsolete.
     SELECT r.id INTO line
     FROM results_resultrevision v JOIN results_result r ON r.id = v.result_id
     JOIN accessions_orderedtest o ON o.id = r.order_id
@@ -115,7 +116,11 @@ BEGIN
         AND (v.number = r.revision OR EXISTS (
             SELECT 1 FROM results_callline original
             WHERE original.call_id = c.replaces_id AND original.revision_id = v.id
-        ))
+        ) OR (v.critical_flag <> '' AND EXISTS (
+            SELECT 1 FROM results_resultrevision correction
+            WHERE correction.result_id = v.result_id AND correction.number = v.number + 1
+                AND correction.changed_at > c.called_at
+        )))
     FOR SHARE OF r;
     IF NOT FOUND OR EXISTS (
         SELECT 1 FROM results_callline prior

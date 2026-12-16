@@ -158,6 +158,13 @@
       "paragraphs": [
         "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
       ]
+    },
+    {
+      "title": "Notification records",
+      "paragraphs": [
+        "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
+        "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
+      ]
     }
   ],
   "sources": [
@@ -182,6 +189,8 @@
     "results/tests/test_findings.py",
     "reports/content.py",
     "reports/tests/test_culture_findings.py",
+    "conditions/services.py",
+    "conditions/permissions.py",
     "results/signout.py",
     "results/templates/results/_signout.html",
     "results/templates/results/_narrative.html"

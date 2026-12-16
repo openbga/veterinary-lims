@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import official_views, views
 
 app_name = "accessions"
 urlpatterns = [
@@ -8,6 +8,7 @@ urlpatterns = [
     path("new/", views.accession_receive, name="receive"),
     path("numbering/", views.numbering_edit, name="numbering"),
     path("<int:pk>/", views.accession_detail, name="detail"),
+    path("<int:pk>/official-form/", official_views.official_form, name="official-form"),
     path("<int:pk>/correct/", views.accession_correct, name="correct"),
     path("<int:pk>/cancel/", views.accession_cancel, name="cancel"),
 ]

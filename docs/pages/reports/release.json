@@ -16,6 +16,13 @@
       ]
     },
     {
+      "title": "Check paperwork on a test",
+      "steps": [
+        "Find the animal and specimen. Read [[Official form]] with the test it belongs to.",
+        "Check the form number, edition and serial against the order. A later correction applies to future orders."
+      ]
+    },
+    {
       "title": "Release the final report",
       "steps": [
         "When every test is reviewed or cancelled, every specimen has a decision and no identification is pending, open the release page again.",
@@ -23,16 +30,18 @@
       ]
     },
     {
+      "title": "Release an add-on after a final report",
+      "steps": [
+        "Check the previous report number in the accession’s [[Reports]] panel. Review or cancel every outstanding order and make sure each specimen has a decision.",
+        "Select [[Release report]]. Check that the final report replaces the previous version, including when that version was amended.",
+        "Select [[Release report]] to save the new version. The previous version and its PDF stay available."
+      ]
+    },
+    {
       "title": "Release a correction",
       "steps": [
         "Check [[Amendment to report]] against the earlier version. Review the reason, the changes and the corrected details or results.",
         "After every affected test has a fresh independent review, select [[Release report]]. The new version replaces the earlier one."
-      ]
-    },
-    {
-      "title": "When the page says it cannot be released",
-      "steps": [
-        "Read the reasons in the warning, fix what they name (a review, the laboratory's address), and open the page again."
       ]
     }
   ],
@@ -52,12 +61,26 @@
         "Each version names and replaces all earlier versions. A later identification on a released result requires an amendment and a new independent review. Without an amendment, a new version requires a newly reviewed test, a pending order now cancelled or a specimen decision that makes the report final.",
         "The PDF prints the laboratory's name and address; the report number, preliminary or final and the page number on every page; the submitter, the owner, the animals with species, breed, sex and age at collection; the collection premises with its premises identification number and location identifier; the specimens with their collection and receipt dates and decisions; rejected specimens with their reasons; deviation statements; each test with its values, units, reference intervals, flags, notes and comment, who reviewed it and when; who released the version and when; and End of report with the report number.",
         "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
+        "An add-on after a final report reopens the accession. Its status reads Preliminary while work remains, but the next release must be a final report replacing the last one. The requester, channel and specimen check remain in the staff order history. A replacement for an amended final does not repeat the earlier amendment reason.",
         "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species recorded on the accession, or the reason no interpretation applied."
       ],
       "items": [
         {
           "label": "Signed out by pathologist",
           "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
+        }
+      ]
+    },
+    {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official form",
+          "description": "Each official test shows the number, edition and individual serial used on its order. The same identifiers print with the test on the PDF, including for pending or cancelled orders. Earlier releases keep their original bytes."
+        },
+        {
+          "label": "Details kept on the accession",
+          "description": "The form's private animal description, home premises, accreditation number and correction reason stay off reports. The laboratory's report does not issue or complete an official form."
         }
       ]
     },
@@ -70,7 +93,7 @@
         },
         {
           "label": "Amendment to report",
-          "description": "The version being corrected, the supervisor’s reason and a list of affected items. Check these before releasing the correction."
+          "description": "The version being corrected, the supervisor’s reason and a list of affected items. The list names the details the amendment corrects, every other printed detail that differs from that version (for example a correction made with Correct details since its release, or a renamed animal), and each corrected result line. Check these before releasing the correction."
         },
         {
           "label": "What the report holds",
@@ -78,7 +101,7 @@
         },
         {
           "label": "This report cannot be released now",
-          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing."
+          "description": "Shown instead of the form when the accession is cancelled, has no specimen, has nothing to report yet, has no reviewed test for a first preliminary version, has no new work or amendment since the latest version, still needs a correction or independent review, or the laboratory's name or address is missing. For an add-on after a final report, the page names the version to replace and explains any work still needed before the final release. Fix what the warning names, such as a review or the laboratory's address, and open the page again."
         }
       ]
     },
@@ -126,11 +149,14 @@
     "reports/permissions.py",
     "reports/templates/reports/release.html",
     "reports/templates/reports/_content.html",
+    "accessions/official.py",
     "reports/notices.py",
     "reports/portal.py",
     "jobs/outbox.py",
     "reports/amendments.py",
     "reports/tests/test_culture_findings.py",
+    "reports/add_ons.py",
+    "reports/tests/test_add_ons.py",
     "results/narrative.py",
     "results/tests/test_pathology_reports.py"
   ]

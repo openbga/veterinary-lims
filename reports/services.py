@@ -70,6 +70,7 @@ from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
 from . import notices, pdf
+from .add_ons import FINAL_REQUIRED, new_add_ons
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_releaser
@@ -214,6 +215,7 @@ def refusals(reading, versions):
     - The first version: a preliminary one needs a reviewed order.
     - Every version after the first needs new laboratory work (new_work) or an amendment.
       An open amendment takes precedence and requires a new review of each reopened order.
+    - A new add-on after a final version waits for the next final.
     - The kind follows the roadmap's definition alone (reports.content.kind_of).
     - The laboratory's name and address are recorded."""
     found = []
@@ -235,6 +237,8 @@ def refusals(reading, versions):
     elif latest is None:
         if reading.kind == Kind.PRELIMINARY and not reading.reviewed:
             found.append(NOTHING_REVIEWED)
+    elif latest.kind == Kind.FINAL and reading.kind != Kind.FINAL and new_add_ons(latest):
+        found.append(FINAL_REQUIRED.format(code=latest.code))
     elif not new_work(reading, latest):
         found.append(NOTHING_NEW.format(code=latest.code))
     laboratory = content["laboratory"]

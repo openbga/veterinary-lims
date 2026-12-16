@@ -59,6 +59,7 @@ reviewed results has the header alone. Columns appear in this order.
 | Columns | Contents |
 | --- | --- |
 | `report_number`, `version`, `kind`, `released_at`, `accession_number` | Frozen report and submission identifiers and release details. |
+| `animal_place`, `animal_number`, `animal_name`, `species` | The specimen's animal as the report's Animals table prints it: its place (the JSON `animals[].place`), its printed identifier, name and species. |
 | `specimen`, `specimen_type`, `collected_on`, `received_at`, `parent_specimen` | Specimen details and, for a derived specimen, the parent specimen code. |
 | `panel_code`, `panel_name`, `test_code`, `test_name` | Test details and the panel it was ordered from, if any. |
 | `component_code`, `component_name`, `result`, `unit`, `reference_interval`, `flag`, `note`, `demonstration` | The reported component result and its remarks. The demonstration marker is `true` or `false`. |

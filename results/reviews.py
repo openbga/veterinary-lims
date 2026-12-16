@@ -28,6 +28,8 @@ an entry, a comment, a completion, a cancellation or a correction:
 5. the order's comment FOR SHARE. Its results are read, not locked: every writer of a result
    holds the order's row (the service FOR UPDATE, any other path FOR SHARE through the database's
    rule, results migration 0004), so none runs beside this.
+6. any policy an installed app needs to hold for an acceptance. Its callback runs after
+   the status change under the same locks, before the review commits.
 
 Accepting moves the order from complete to reviewed and returning it back to in progress, each
 with its next revision and an audit event; the accession's status follows its orders
@@ -46,10 +48,11 @@ from typing import NamedTuple
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
 from accessions.order_models import OrderedTest, OrderStatus
+from accessions.registry import Registry
 from accounts.acting import holding
 from jobs.locks import share_lock
 
@@ -68,6 +71,18 @@ from .services import (
     _require_read_committed,
     _whole,
 )
+
+# Installed apps may hold their policy before dating an acceptance, then record its facts.
+BEFORE_ACCEPTANCE = Registry()
+ACCEPTED = Registry()
+
+
+def database_time():
+    """Read the shared clock after waiting for other writers to commit."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT clock_timestamp()")
+        return cursor.fetchone()[0]
+
 
 ALREADY_REVIEWED = "This order is reviewed already: its results change only through an amendment."
 NOT_COMPLETE = (
@@ -230,15 +245,19 @@ def review_order(
         if errors:
             raise ValidationError(errors)
 
+        holds = BEFORE_ACCEPTANCE.values() if accepted else ()
+        for hold in holds:
+            hold()
+        now = database_time() if holds else timezone.now()
         pathology = signout.required(order)
         signature = None
         if pathology and accepted:
+            # The sign-off and the review share the time read after the acceptance holds.
             signature = signout.approve(
-                current=current, order=order, comment=comment, checked=checked
+                current=current, order=order, comment=comment, checked=checked, at=now
             )
         elif checked is not None:
             raise ValidationError(signout.STALE)
-        now = signature.signed_at if signature else timezone.now()
         last = order.reviews.order_by("-number").values_list("number", flat=True).first()
         review = Review.objects.create(
             order=order,
@@ -266,4 +285,7 @@ def review_order(
                 **({"sign_off": signature.pk} if signature else {}),
             },
         )
+        if accepted:
+            for record in ACCEPTED.values():
+                record(review)
         return Reviewed(order, review)

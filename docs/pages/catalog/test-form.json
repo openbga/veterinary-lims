@@ -17,6 +17,14 @@
       ]
     },
     {
+      "title": "Require official paperwork",
+      "steps": [
+        "Tick [[Official test]]. Enter [[Form number]] and [[Form edition]] from your laboratory's paperwork.",
+        "Set [[Maximum time from draw to receipt]] in whole calendar days. Choose any extra [[Required fields]].",
+        "Save the test. For a new test, add a result line before asking receivers to record forms."
+      ]
+    },
+    {
       "title": "Change a test",
       "steps": [
         "Change the details and write the [[Reason for change]].",
@@ -89,6 +97,31 @@
       ]
     },
     {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official test",
+          "description": "Optional. Each individual animal needs a form for this test revision. To end the requirement for future orders, clear this box and all its details and explain the change. Existing orders keep their original identifiers."
+        },
+        {
+          "label": "Form number",
+          "description": "Required for an official test. Use the form designation, up to 60 characters. Each copy's serial is recorded on the accession. Both identifiers print on reports. Keep personal details out of these fields."
+        },
+        {
+          "label": "Form edition",
+          "description": "Required for an official test. Enter the edition printed on the paperwork, up to 40 characters. It prints on reports."
+        },
+        {
+          "label": "Maximum time from draw to receipt",
+          "description": "Required for an official test. Enter a whole number of calendar days in the laboratory's time zone. Zero means receipt on the draw date. The last day counts. The software supplies no default."
+        },
+        {
+          "label": "Required fields",
+          "description": "Serial and draw date are always required. You can also require an owner or producer, client's reference, collection premises, submitting veterinarian, accreditation number, animal identifier, description, markings or explicit absence, and home premises. Accreditation requires a submitting veterinarian and is separate from the general licence. Home and collection premises are distinct."
+        }
+      ]
+    },
+    {
       "title": "Revisions",
       "paragraphs": [
         "A new test is saved with revision 1, which lists no components until some are added. Each later change to the test's name, section, species, specimen types, turnaround target or note freezes the next revision: a numbered copy of the test and its active components that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test changes nothing a revision holds, so it makes none.",
@@ -144,6 +177,7 @@
     "catalog/permissions.py",
     "catalog/migrations/0004_test_catalog_rules.py",
     "catalog/templates/catalog/record_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "catalog/official_forms.py"
   ]
 }

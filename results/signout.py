@@ -160,7 +160,7 @@ def hold_signer(current):
 
 
 @sensitive_variables()
-def approve(*, current, order, comment, checked):
+def approve(*, current, order, comment, checked, at=None):
     """In the review transaction, after checking the reviewer's independence and all claims."""
     require_reviewer(current)
     require_role(current, "pathologist")
@@ -187,4 +187,5 @@ def approve(*, current, order, comment, checked):
         record_id=order.pk,
         facts=reading,
         request_ref=getattr(request, "request_id", ""),
+        signed_at=at,
     )

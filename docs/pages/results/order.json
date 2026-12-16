@@ -177,7 +177,7 @@
     {
       "title": "History",
       "paragraphs": [
-        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Nothing is deleted: a value is changed, never removed.",
+        "Each value saved is listed with who and when: a first entry shows the value, a change shows the earlier value and the reason. The comment's changes, the start of entry and each completion are listed too, and each review: Reviewed: results accepted, or Returned to the entrant with its reason. Reopened for amendment names the report being amended and the supervisor's reason. Amendment withdrawn names the same report and the reason it was withdrawn, when the order returns to its reported review. Nothing is deleted: a value is changed, never removed.",
         "Each recalculation keeps its own input values and revision numbers. A correction can leave the rounded answer unchanged. Compare the two sets of inputs to see what changed."
       ]
     },
@@ -200,6 +200,8 @@
     "results/reviews.py",
     "results/review_selectors.py",
     "results/permissions.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
     "catalog/calculations.py",
     "results/calculations.py",
     "results/services.py",
@@ -207,8 +209,6 @@
     "results/call_views.py",
     "results/call_selectors.py",
     "results/calls.py",
-    "results/corrections.py",
-    "results/templates/results/_correction.html",
     "results/findings.py",
     "results/tests/test_findings.py",
     "reports/content.py",

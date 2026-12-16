@@ -14,6 +14,13 @@
       ]
     },
     {
+      "title": "Check paperwork on a test",
+      "steps": [
+        "Find the animal and specimen. Read [[Official form]] with the test it belongs to.",
+        "Check the form number, edition and serial against the order. A later correction applies to future orders."
+      ]
+    },
+    {
       "title": "Download report data or results",
       "steps": [
         "Select [[Download JSON]] for the data copy or [[Download CSV]] for the reviewed result lines."
@@ -69,7 +76,7 @@
         },
         {
           "label": "Amendment to report",
-          "description": "The version being corrected, the reason and the affected items, also shown in the PDF."
+          "description": "The version being corrected, the reason and the affected items, also shown in the PDF. The items include every printed detail and result line that differs from the corrected version."
         },
         {
           "label": "What the report holds",
@@ -90,6 +97,19 @@
       ]
     },
     {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Official form",
+          "description": "Each official test shows the number, edition and individual serial used on its order. The same identifiers print with the test on the PDF, including for pending or cancelled orders. Earlier releases keep their original bytes."
+        },
+        {
+          "label": "Details kept on the accession",
+          "description": "The form's private animal description, home premises, accreditation number and correction reason stay off reports. The laboratory's report does not issue or complete an official form."
+        }
+      ]
+    },
+    {
       "title": "Actions",
       "items": [
         {
@@ -102,7 +122,7 @@
         },
         {
           "label": "Download CSV",
-          "description": "Downloads one row per reviewed result line. A version with no reviewed result lines has only the column headings. The download is recorded."
+          "description": "Downloads one row per reviewed result line. Each row names its animal (place, number, name and species) and specimen as the report prints them. A version with no reviewed result lines has only the column headings. The download is recorded."
         }
       ]
     },
@@ -119,11 +139,13 @@
     "reports/services.py",
     "reports/templates/reports/version.html",
     "reports/templates/reports/_content.html",
+    "reports/amendments.py",
     "reports/downloads.py",
     "reports/report_data.py",
-    "reports/amendments.py",
     "reports/tests/test_culture_findings.py",
+    "accessions/official.py",
     "reports/content.py",
+    "reports/pdf.py",
     "results/narrative.py",
     "results/tests/test_pathology_reports.py"
   ]

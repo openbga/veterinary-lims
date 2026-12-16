@@ -1,0 +1,87 @@
+{
+  "id": "retention-classes",
+  "routes": [
+    "retention:classes"
+  ],
+  "title": "Retention classes",
+  "purpose": "Find a laboratory’s current retention periods for a test and open earlier versions.",
+  "summary": "Find a laboratory’s current retention periods for a test and open earlier versions. Supervisors and administrators can set a class.",
+  "tasks": [
+    {
+      "title": "Find a test",
+      "steps": [
+        "Enter part of its code, name or class name in [[Search]].",
+        "Select [[Apply]], then the test code."
+      ]
+    },
+    {
+      "title": "Find missing classes",
+      "steps": [
+        "Choose No class under [[Class]] and select [[Apply]].",
+        "Select a test code to see the class page."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A test without a class has no default period.",
+    "Retired tests remain available for existing orders.",
+    "A positive period only applies when a supervisor explicitly records the classification."
+  ],
+  "sections": [
+    {
+      "title": "Find tests",
+      "items": [
+        {
+          "label": "Retention classes and Specimens",
+          "description": "Technologists, Laboratory supervisors and Administrators can open this page. Portal accounts have no access. Retention classes lists all catalog tests. Specimens opens the retention list."
+        },
+        {
+          "label": "Search and Class",
+          "description": "Search up to 200 characters within test codes, names or current class names, ignoring capitals. Class narrows all tests to Class assigned or No class."
+        },
+        {
+          "label": "Test and Test name",
+          "description": "The code opens class history. The list starts in test code order. The catalog name includes a Retired marker for inactive tests."
+        },
+        {
+          "label": "Class",
+          "description": "Current local name and version. No class means there is no period to use for an order of that test."
+        },
+        {
+          "label": "Standard days and Positive days",
+          "description": "Whole calendar days from final release to first due. A positive period is optional and longer. A dash means no period in that column."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply and Clear all",
+          "description": "Apply searches and filters the full list. An invalid filter shows no rows. Remove a filter with its chip, or use Clear all to remove all filters and search. Clear filters is also available when nothing matches."
+        },
+        {
+          "label": "Filter and sort",
+          "description": "On a phone, this opens the filters and the sort links. Select a sortable heading to sort, then again to reverse. Ties follow record creation order."
+        },
+        {
+          "label": "Columns and Rows per page",
+          "description": "Choose visible columns and their order. The identifier stays visible. Pages show 25, 50 or 100 rows. Your account remembers the layout, page size and sort."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/templates/retention/classes.html",
+    "retention/forms.py",
+    "core/lists.py",
+    "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "retention/tests/test_views.py"
+  ]
+}

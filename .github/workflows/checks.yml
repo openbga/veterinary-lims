@@ -4,17 +4,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
 permissions:
   contents: read
 
-# Run the unit and browser suites locally or start full-tests.yml by hand.
+# A draft promotion can stay open while develop changes. Only a ready PR
+# reports the application status. A skipped duplicate must not satisfy it.
 jobs:
   application:
-    # Ignore unrelated labels before joining the group that cancels superseded runs.
-    if: >-
-      github.event_name == 'pull_request'
-      && (!github.event.label || github.event.label.name == 'no-changelog')
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'application' || 'deferred checks' }}
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     concurrency:
       group: checks-${{ github.ref }}
       cancel-in-progress: true
@@ -87,8 +86,10 @@ jobs:
         if: steps.changes.outputs.migrations == 'true'
         run: uv run python manage.py migrate --noinput
       - run: uv run python manage.py collectstatic --noinput
-      - name: Check that Docker includes every installed app
-        run: uv run pytest -q tests/test_dockerignore.py
+      - name: Check packaging and workflow configuration
+        run: uv run pytest -q tests/test_dockerignore.py tests/test_ci_workflows.py tests/test_security_checks.py
+      - name: Check the release website
+        run: python3 tools/website/build.py
 
   container-smoke:
     if: github.event_name == 'push'

@@ -35,6 +35,7 @@ from typing import NamedTuple
 
 from accessions.days import laboratory_zone
 from accessions.models import Accession
+from accessions.official import report_forms
 from accessions.order_models import OrderStatus
 from accessions.selectors import accession_subjects, collection_premises, with_parties
 from accessions.specimen_models import Decision
@@ -219,6 +220,7 @@ def read_accession(accession_id):
     if accession is None:
         return None
     orders = accession_results(accession)
+    official = report_forms(order for order, _lines in orders)
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
@@ -238,6 +240,8 @@ def read_accession(accession_id):
             "name": order.test_name,
             "state": state,
         }
+        if order.pk in official:
+            test["official_form"] = official[order.pk]
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
@@ -309,7 +313,7 @@ def read_accession(accession_id):
         from .amendments import open_instruction, summary
 
         if instruction := open_instruction(accession.pk):
-            content["amendment"], amendment_ready = summary(instruction, reported)
+            content["amendment"], amendment_ready = summary(instruction, reported, content)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
     return Reading(
         accession,
