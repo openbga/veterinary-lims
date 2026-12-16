@@ -231,15 +231,14 @@ def test_every_look_up_answers_as_its_page_would(seeded):
     assert client["site_count"] == len(client["sites"]) and "email" in client
 
     identifier = ExternalIdentifier.objects.filter(ended_at=None).select_related("system").first()
-    if identifier is not None:
-        carriers = _data(
-            _call(
-                staff,
-                "find_by_identifier",
-                {"system": identifier.system.code, "value": identifier.value},
-            )
+    carriers = _data(
+        _call(
+            staff,
+            "find_by_identifier",
+            {"system": identifier.system.code, "value": identifier.value},
         )
-        assert carriers["items"]
+    )
+    assert carriers["items"]
 
     # A record that does not exist and a look-up the person may not use.
     missing = _call(staff, "get_accession", {"number": "99-999999"})
@@ -309,20 +308,20 @@ def test_optional_classes_follow_the_laboratory_and_the_approval(seeded):
     assert "markings" in shown and "owner_name" not in shown
     # Another system's identifier finds only the kinds of record the connection may open.
     held = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
-    if held is not None:
-        found = _call(
-            animals, "find_by_identifier", {"system": held.system.code, "value": held.value}
-        )
-        assert all(row["kind"] != "Accession" for row in _data(found)["items"])
+    found = _call(animals, "find_by_identifier", {"system": held.system.code, "value": held.value})
+    assert all(row["kind"] != "Accession" for row in _data(found)["items"])
     # Switching accessions on again does not widen the animals connection.
     policy = _policy(seeded, classes=[Disclosure.TEXT], groups=list(Group.values))
     with pytest.raises(registry.UnknownTool):
         _call(animals, "get_accession", {"number": released.number})
-    if held is not None:
-        found = _call(
-            animals, "find_by_identifier", {"system": held.system.code, "value": held.value}
-        )
-        assert all(row["kind"] != "Accession" for row in _data(found)["items"])
+    found = _call(animals, "find_by_identifier", {"system": held.system.code, "value": held.value})
+    assert all(row["kind"] != "Accession" for row in _data(found)["items"])
+    # Removing a class or group this connection was not approved with leaves it open.
+    _policy(seeded, classes=[Disclosure.TEXT], groups=[Group.ANIMALS, Group.CLIENTS])
+    _policy(seeded, classes=[Disclosure.TEXT, Disclosure.OWNERS], groups=[Group.ANIMALS])
+    _policy(seeded, classes=[Disclosure.TEXT], groups=[Group.ANIMALS])
+    animals.refresh_from_db()
+    assert animals.ended_at is None and _data(_call(animals, "whoami"))["look_ups"]
 
 
 def test_an_owner_who_is_a_person_is_named_only_with_owner_details(seeded):
@@ -344,10 +343,15 @@ def test_an_owner_who_is_a_person_is_named_only_with_owner_details(seeded):
         }
     ]
     assert "Jane Example" not in str(_data(_call(facts, "get_client", {"client_id": person.pk})))
+    # Nor does a search by the person's name find them or their accessions.
+    assert _data(_call(facts, "find_clients", {"text": "Jane Example"}))["items"] == []
+    assert _data(_call(facts, "find_accessions", {"client": "Jane Example"}))["items"] == []
     policy = _policy(seeded, classes=[Disclosure.OWNERS])
     owners = _connect(supervisor, policy)
     shown = _data(_call(owners, "get_client", {"client_id": person.pk}))
     assert shown["owner_name"] == "Jane Example" and shown["name"] is None
+    found = _data(_call(owners, "find_clients", {"text": "Jane Example"}))["items"]
+    assert [row["client_id"] for row in found] == [person.pk]
 
 
 def test_a_text_result_is_text_people_wrote():

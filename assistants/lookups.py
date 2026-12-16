@@ -65,6 +65,16 @@ def _names(client):
     }
 
 
+def _matching(context, text):
+    """Organizations whose name contains `text` or whose account code is `text`. A person's
+    name is matched only when owner details may be returned, so a search confirms no more than
+    the answer would show."""
+    named = Q(name__icontains=text)
+    if OWNERS not in context.classes:
+        named &= ~Q(organization_type=OrganizationType.ANIMAL_OWNER)
+    return Client.objects.filter(named | Q(account_number__iexact=text))
+
+
 def _organization(client):
     if client is None:
         return None
@@ -113,9 +123,7 @@ def find_accessions(context, args):
     if number := args.get("number", "").strip():
         rows = rows.filter(number__icontains=number)
     if client := args.get("client", "").strip():
-        organizations = Client.objects.filter(
-            Q(name__icontains=client) | Q(account_number__iexact=client)
-        ).values("pk")
+        organizations = _matching(context, client).values("pk")
         rows = rows.filter(Q(submitter__in=organizations) | Q(owner__in=organizations))
     if status := args.get("status"):
         rows = rows.filter(status=status)
@@ -739,7 +747,7 @@ def _address(record):
 def find_clients(context, args):
     _staff(context)
     words = args["text"].strip()
-    rows = Client.objects.filter(Q(name__icontains=words) | Q(account_number__iexact=words))
+    rows = _matching(context, words)
     found, next_offset = page(rows.order_by("name", "pk"), args["offset"], args["limit"])
     return Result([_client_row(context, row) for row in found], next_offset=next_offset)
 
@@ -826,7 +834,7 @@ def find_by_identifier(context, args):
 PORTAL_ROW = {
     "number": _f("Accession number", nullable=False),
     "status": _f("Status", nullable=False),
-    "received_on": _f("Received"),
+    "received_at": _f("Received"),
     "current_report": _f("Current report number"),
     "url": _f("Page", nullable=False),
 }
@@ -850,7 +858,7 @@ def portal_accession_list(context, args):
         {
             "number": accession.number,
             "status": _portal_status(accession),
-            "received_on": text(accession.public_received),
+            "received_at": text(accession.public_received),
             "current_report": accession.current_report,
             "url": context.url("portal_reports:accession", accession.pk),
         }

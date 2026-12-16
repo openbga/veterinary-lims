@@ -130,7 +130,9 @@ would return one.
 | Premises and location identifiers | Premises identification numbers and location identifiers | When selected |
 | Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings, results of the text kind | When selected |
 
-Whoever runs an assistant holds what is sent to it, so the three optional classes start off. The
+A search finds an organization of the type Animal owner by its name only while owner and
+submitter details are returned, so a search confirms no more than the answer shows. Whoever runs
+an assistant holds what is sent to it, so the three optional classes start off. The
 approval page tells the person which look-ups and classes the connection will receive; a
 connection keeps what was approved and never gains a look-up or class later. Animal records are
 not human patient records (45 CFR §160.103), and owners, producers and veterinarians are still
