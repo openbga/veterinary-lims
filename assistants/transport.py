@@ -166,7 +166,7 @@ def _initialize(params):
 
 
 @sensitive_variables()
-def _dispatch(request, message, connection):
+def _dispatch(request, message, connection, policy):
     from . import registry
 
     method = message["method"]
@@ -190,15 +190,22 @@ def _dispatch(request, message, connection):
     elif method == "tools/list":
         if "cursor" in params:  # The entire authorized catalog fits in one reply.
             raise ProtocolError(-32602)
-        result = {"tools": registry.list_tools(connection)}
+        result = {"tools": registry.list_tools(connection, policy)}
     elif method == "tools/call":
         try:
-            call = registry.invoke(connection, params["name"], params.get("arguments", {}))
+            call = registry.invoke(connection, policy, params["name"], params.get("arguments", {}))
         except registry.UnknownTool:
             raise ProtocolError(-32602) from None
         result = call.result
         # Only a name accepted by the registry can be used as an operation.
-        audit = {"operation": params["name"], "outcome": call.outcome}
+        audit = {
+            "operation": params["name"],
+            "outcome": call.outcome,
+            "object_type": call.object_type,
+            "object_id": call.object_id,
+            "row_count": call.row_count,
+            "classes": call.classes,
+        }
     else:
         raise ProtocolError(-32601, status=404)
 
@@ -265,13 +272,16 @@ def _answer(request, message, malformed=None):
             envelope["id"] = message["id"]
         if message.get("jsonrpc") != "2.0" or not isinstance(method, str):
             raise ProtocolError(-32600)
-        response, audit = _dispatch(request, message, connection)
+        response, audit = _dispatch(request, message, connection, policy)
     except ProtocolError as error:
         response = JsonResponse({**envelope, "error": error.error}, status=error.status)
         audit = {"outcome": Activity.Outcome.INVALID}
 
     audit.setdefault("operation", operation)
-    if audit.get("outcome", Activity.Outcome.ALLOWED) == Activity.Outcome.ALLOWED:
+    if audit.get("outcome", Activity.Outcome.ALLOWED) in (
+        Activity.Outcome.ALLOWED,
+        Activity.Outcome.NOT_FOUND,
+    ):
         authorization.mark_used(connection)
     base.record(Activity.Action.CALL, connection=connection, **audit)
     return response

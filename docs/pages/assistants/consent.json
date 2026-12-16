@@ -1,6 +1,8 @@
 {
   "id": "assistants-consent",
-  "routes": ["assistants:authorize"],
+  "routes": [
+    "assistants:authorize"
+  ],
   "title": "Connect an assistant",
   "purpose": "Approve or decline an AI assistant's request to connect to your account and act as you.",
   "summary": "An assistant asks to connect to your account and act as you. Check which assistant it is and where your decision goes, then approve or decline it.",
@@ -29,7 +31,7 @@
   "good_to_know": [
     "Approve only a request you just started yourself. If you do not recognize it, select Decline.",
     "When [[Return to this computer]] appears, a program on this computer receives your decision. Continue only if you started the request there.",
-    "The assistant can read your name, your roles or organization and the laboratory's name. Nothing from an accession or other record leaves, and it cannot change anything.",
+    "The assistant can read your name, your roles or organization, the laboratory's name and what the listed look-ups return of records you can open. It cannot change anything.",
     "The page is valid for 10 minutes, and only the newest one in this browser counts. If it is refused, start again from your assistant."
   ],
   "sections": [
@@ -65,8 +67,9 @@
     {
       "title": "What the assistant can read",
       "paragraphs": [
-        "The assistant acts as you and as nobody else. It can ask one question, See whom this connection acts for, whose answer is your name, your staff roles or, for a portal account, your client organization, the laboratory's name and the kinds of look-up the connection may use, which is none in this release. Nothing from an accession, an animal, a specimen, a result, a report or any other record leaves the laboratory, and the assistant cannot make changes.",
-        "What you approve is fixed with the connection. It never grows afterwards: anything new would need a new approval."
+        "The assistant acts as you and as nobody else. It can always ask whom the connection acts for: your name, your staff roles or, for a portal account, your client organization, the laboratory's name and the look-ups the connection may use. The list under it names each look-up the laboratory lets you use, such as Find accessions or Open an animal.",
+        "Look-ups read only records you can open yourself in the application, by the same rules. They return record facts such as numbers, statuses, species, tests, results and dates. The page also names any of owner and submitter details, premises and location identifiers and text people wrote that the laboratory allows; otherwise it says nothing else is returned. The assistant cannot make changes.",
+        "What you approve is fixed with the connection. It never grows afterwards: anything new would need a new approval. The laboratory can still narrow it at any time."
       ]
     },
     {

@@ -23,8 +23,9 @@ what the assistant will be able to read.
   </dl>
 {% endpanel %}
 {% panel title="What the assistant can read" class="mb-3" %}
-  <p>The assistant acts as you and as nobody else. It can read your name, {% if user.client_id %}your organization{% else %}your roles{% endif %}, the laboratory's name and the kinds of look-up this connection may use. Nothing from an accession or any other record leaves the laboratory, and the assistant cannot make changes.</p>
+  <p>The assistant acts as you and as nobody else. It can read your name, {% if user.client_id %}your organization{% else %}your roles{% endif %}, the laboratory's name and the look-ups this connection may use{% if offer.tools|length > 1 %}, and what these look-ups return of the records you can open yourself{% endif %}. It cannot make changes.</p>
   <ul>{% for description in offer.descriptions %}<li>{{ description }}</li>{% endfor %}</ul>
+  {% if offer.tools|length > 1 %}<p>Look-ups return record facts such as numbers, statuses, species, tests, results and dates{% if offer.class_labels %}, and also: {{ offer.class_labels|join:"; " }}{% else %}, and nothing else{% endif %}.</p>{% endif %}
   <p class="mb-0">You can end this connection at any time from <strong>Assistant connections</strong> in your account menu.</p>
 {% endpanel %}
 {% if form.confirm_refused %}{% notice tone="warning" blocking=True %}{{ form.confirm_refused }}{% endnotice %}{% endif %}
