@@ -24,7 +24,7 @@
     }
   ],
   "good_to_know": [
-    "Withdrawal removes an image from the report selection and the preview. The history still shows the name and reason.",
+    "Withdrawal removes an image from the report selection and the preview. Reports released earlier keep it. The history still shows the name and reason.",
     "Only laboratory supervisors and administrators can download a withdrawn original.",
     "Withdrawal is permanent. If you need a replacement, add it as a new file."
   ],
@@ -53,7 +53,8 @@
       "title": "Access and earlier reports",
       "paragraphs": [
         "Laboratory supervisors and administrators can withdraw files while the order takes results. Cancelled and reviewed orders are locked. To withdraw an image on a released order, reopen a result on that order through an amendment.",
-        "Removing a printed image counts as a correction. Withdrawing a staff-only file alone does not. A corrected order needs a fresh review before release. Older versions still show the image approved for each version."
+        "Removing a printed image counts as a correction. Withdrawing a staff-only file alone does not. A corrected order needs a fresh review before release. Older versions still show the image approved for each version.",
+        "Withdrawal does not remove a picture from a version already released. Staff and the client portal still show that version and its PDF with the picture, even when it was withdrawn for privacy. Check each picture for private details before approving."
       ]
     }
   ],

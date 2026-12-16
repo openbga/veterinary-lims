@@ -82,7 +82,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Choose images for reports (2026-12-12)
 
-  Attach files to an order, caption each image and choose which pictures to send for independent review and release.
+  Attach files to an order, caption each image and choose which pictures to send for independent review and release. Withdrawing a picture keeps it out of later reports; versions already released keep it.
 
   <details><summary>Technical notes</summary>
 

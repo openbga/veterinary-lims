@@ -4,7 +4,7 @@ type: added
 impact: high
 title: Choose images for reports
 ---
-Attach files to an order, caption each image and choose which pictures to send for independent review and release.
+Attach files to an order, caption each image and choose which pictures to send for independent review and release. Withdrawing a picture keeps it out of later reports; versions already released keep it.
 
 ## Technical notes
 
