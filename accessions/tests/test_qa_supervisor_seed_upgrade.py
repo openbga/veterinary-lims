@@ -57,6 +57,8 @@ LATER_EMPTY = {
     "results_caseapproval": 0,
     "results_casedisposition": 0,
     "results_casesummary": 0,
+    "results_caseassignment": 0,
+    "results_preliminaryreportdeadline": 0,
 }
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"
