@@ -67,11 +67,14 @@ after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-li
 When the laboratory has turned on assistant access for their role or portal account, a person can
 connect an AI assistant that acts as them. They start the connection in the assistant; the browser
 opens **Connect an assistant**, which names the assistant and where the decision goes back to.
-They confirm it is them and approve, or decline. In this release the assistant can ask only whom it
-acts for: their name and roles or organization, the laboratory's name and the kinds of look-up it
-may use. **Assistant connections** in the account menu lists their connections and ends any of
+They confirm it is them and approve, or decline. The page lists the look-ups the laboratory allows
+and the classes of fields they return. The assistant can then ask whom it acts for and look up the
+records the person could open in the application, by the same rules: accessions, animals,
+worklists, results and reports, the catalog and client organizations for staff, and their own
+submissions and released reports for a portal account. **Assistant connections** in the account menu lists their connections and ends any of
 them. Administrators choose who may connect and which assistants in Setup > Assistant access, end
-anyone's connection with a reason, and read and export every approval and call under
+anyone's connection with a reason, choose the groups of look-ups and the optional classes of
+fields returned, and read and export every approval and call under
 **Assistant activity**. [Assistant access](assistant-access.md)
 
 ## Setting up a laboratory
