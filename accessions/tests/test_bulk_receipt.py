@@ -1,5 +1,6 @@
 """Many-animal receipt, identity, atomicity and replay at the service boundary."""
 
+import datetime
 import uuid
 from dataclasses import replace
 from decimal import Decimal
@@ -143,6 +144,32 @@ def test_identities_are_scoped_and_checked_together(
     preview = bulk.preview(actor=cs, submission=approved)
     accession = bulk.commit(actor=cs, submission=approved, token=preview.token)
     assert [s.animal.client for s in accession.subjects.all()] == [farm, farm]
+
+
+@pytest.mark.parametrize(
+    ("typed", "agrees"),
+    [
+        ("3 years", True),
+        ("38 months", True),
+        ("166 weeks", False),
+        ("167 weeks", True),
+        ("1169 days", True),
+        ("3.2 years", False),
+        ("4 years", False),
+        ("39 months", False),
+    ],
+)
+def test_a_typed_age_agrees_exactly_or_in_completed_units(cs, submission, rex, typed, agrees):
+    # Rex was born on 2020-01-01: 1,169 days, or 3 years and 2 months, at collection.
+    collected = {**submission.details, "collected_on": datetime.date(2023, 3, 15)}
+    data = replace(
+        submission, details=collected, text=f"identifier,name,age\nAN-000901,REX,{typed}"
+    )
+    (row,) = bulk.preview(actor=cs, submission=data).rows
+    assert row.animal == rex
+    differs = "The age differs from the animal’s age at collection."
+    assert row.errors == ([] if agrees else [differs])
+    assert (row.name, row.age) == ("Rex", "3 years")
 
 
 @pytest.mark.parametrize(

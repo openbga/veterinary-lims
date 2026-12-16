@@ -7,6 +7,8 @@ area: Accessions
 link: accessions:list
 ---
 Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+An existing animal's age matches when it is exact or counts completed units (3 years at 3 years
+and 2 months), and its name matches whatever the case.
 
 ## Technical notes
 
