@@ -435,8 +435,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ADD_ONS_MERGE,
         FINDINGS_MERGE,
         NARRATIVE_MERGE,
+        IMAGES_MERGE,
     }
-    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS, REPORT_NARRATIVE}
+    reports_first = {
+        REPORT_AMEND,
+        ADD_ONS,
+        INPUTS,
+        REPORT_FINDINGS,
+        REPORT_NARRATIVE,
+        REPORT_IMAGES,
+    }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
         (REPORT_TABLES, later | reports_first),
