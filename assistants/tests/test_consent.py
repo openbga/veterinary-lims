@@ -89,6 +89,18 @@ def test_approval_needs_confirmation_and_names_assistant_host_and_reading(client
     assert Connection.objects.count() == 1
 
 
+@pytest.mark.confirmation
+def test_approval_binds_the_look_ups_and_classes_shown(client, person):
+    Policy.objects.update(groups=["animals"], classes=["text"])
+    page = start(client)
+    assert "Find animals" in page.text and "Open an accession" not in page.text
+    assert "Text people wrote" in page.text and "Owner and submitter details" not in page.text
+    answer(decide(client, page, confirm_password=PASSWORD))
+    row = Connection.objects.get()
+    assert row.tools == ["whoami", "find_animals", "get_animal", "find_by_identifier"]
+    assert row.classes == ["text"]
+
+
 def test_sign_in_and_off_switch(client, person):
     client.logout()
     response = start(client)
