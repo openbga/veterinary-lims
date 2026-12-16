@@ -333,15 +333,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert SUBMISSIONS in installed
     assert CUSTODY in installed
     # The empty retention app and an independent later report rule (reports 0012, with the merge
-    # migrations after it) reverse before a guard refuses. Before the accession guard, so do the
-    # empty submissions child and empty custody (Ruled (34)); before the report guard, the amended
-    # reports rules, with no amendment recorded. A different app's migration can have reversed
-    # before the refusal, and a reset requires the full current schema, so restore it each time.
-    later = {RETENTION, RETENTION_LEAF, REPORT_FORMS, REPORTS_MERGE, REPORTS_LEAF}
+    # migrations after it, the add-on tests merge among them) reverse before a guard refuses.
+    # Before the accession guard, so do the empty submissions child and empty custody (Ruled
+    # (34)); before the report guard, the amended reports and add-on tests rules, with no
+    # amendment or add-on recorded. A different app's migration can have reversed before the
+    # refusal, and a reset requires the full current schema, so restore it each time.
+    later = {RETENTION, RETENTION_LEAF, REPORT_FORMS, REPORTS_MERGE, REPORTS_LEAF, ADD_ONS_MERGE}
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
-        (REPORT_TABLES, later | {REPORT_AMEND}),
-        (NO_REPORTS, later | {REPORT_AMEND}),
+        (REPORT_TABLES, later | {REPORT_AMEND, ADD_ONS}),
+        (NO_REPORTS, later | {REPORT_AMEND, ADD_ONS}),
     ):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
