@@ -13,6 +13,8 @@ from .forms import ClaimedForm, amount_field, reason_field
 from .lookups import payer_label
 from .models import InvoiceKind
 
+FUTURE = "Choose an end date no later than the laboratory’s today, {today}."
+
 
 def _day(label, **options):
     return forms.DateField(
@@ -59,9 +61,11 @@ class PeriodForm(StyledForm, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        today = laboratory_today()
+        self.today = today = laboratory_today()
         self.initial.setdefault("ready_from", today.replace(day=1))
         self.initial.setdefault("ready_to", today)
+        for name in ("ready_from", "ready_to"):
+            self.fields[name].widget.attrs["max"] = today.isoformat()
 
     def clean(self):
         data = super().clean()
@@ -69,6 +73,8 @@ class PeriodForm(StyledForm, forms.Form):
         start, end = data.get("ready_from"), data.get("ready_to")
         if start and end and end < start:
             self.add_error("ready_to", "End date must be on or after the start date.")
+        elif end and end > self.today:
+            self.add_error("ready_to", FUTURE.format(today=self.today.isoformat()))
         return data
 
 

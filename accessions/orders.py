@@ -70,6 +70,8 @@ from jobs.locks import share_lock
 
 from .add_ons import checked_request
 from .models import Accession, Priority, Status
+from .official import for_placement
+from .official_models import OfficialOrder
 from .order_models import (
     CANCELLABLE_STATUSES,
     NARRATIVE_MAX,
@@ -289,8 +291,8 @@ def _instant(moment):
 def audited(order):
     """What the history keeps of an order: what was ordered (the test and the revision frozen),
     on which specimen, how urgently, who asked, the reason for ordering outside the catalog's rule
-    as written, and its status and cancellation, the instants to the microsecond; for an order
-    from a panel, the panel's code and the revision it was ordered from."""
+    as written, and its status and cancellation, the instants to the microsecond. An order from a
+    panel includes the panel's code and revision. An official order includes its declaration ID."""
     content = order.test_revision.content["test"]
     panel = (
         {"panel": order.panel_revision.code, "panel_revision": order.panel_revision.number}
@@ -307,9 +309,15 @@ def audited(order):
             "checked_by": order.ordered_by_id,
             "checked_at": _instant(order.ordered_at),
         }
+    official = (
+        {"official_declaration": order.official_order.declaration_id}
+        if content.get("official_form") is not None
+        else {}
+    )
     return {
         **request,
         **panel,
+        **official,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
         "test": order.test_id,
@@ -483,6 +491,7 @@ def _place(
     outside_reason,
     add_on,
     panel_revision=None,
+    official_shown=None,
     already=ALREADY_ORDERED,
 ):
     """Under the locks order_tests and order_panel hold: refuse a test already ordered on the
@@ -507,6 +516,7 @@ def _place(
         prepare()
     ordered_at = timezone.now()
     request = checked_request(requested_by, add_on, specimen, ordered_at)
+    forms = for_placement(accession, specimen, tests, official_shown)
     orders = []
     for test in tests:
         is_outside = test.pk not in offered
@@ -521,7 +531,7 @@ def _place(
             outside_rule=is_outside,
             outside_reason=outside_reason if is_outside else "",
             ordered_by=current,
-            ordered_at=ordered_at,
+            ordered_at=ordered_at,  # Respect the demonstration's dated receipt clock.
         )
         save_unique(order)
         if request:
@@ -532,6 +542,8 @@ def _place(
                 requested_at=request.requested_at,
                 sufficient=request.sufficient,
             )
+        if test.pk in forms:
+            OfficialOrder.objects.create(order=order, declaration=forms[test.pk])
         record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
         orders.append(order)
     codes = ", ".join(order.test_code for order in orders)
@@ -551,6 +563,7 @@ def order_tests(
     expected_revision,
     tests,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     add_on=None,
@@ -594,6 +607,7 @@ def order_tests(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -623,6 +637,7 @@ def order_panel(
     panel,
     panel_revision_shown,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     add_on=None,
@@ -687,6 +702,7 @@ def order_panel(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -780,6 +796,16 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
     if active:
         names = ", ".join(order.test_code for order in active)
         raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+    if (
+        specimen.subject_id != stored_subject
+        and OfficialOrder.objects.filter(order__specimen_id=specimen.pk).exists()
+    ):
+        raise ValidationError(
+            {
+                "subject": "This specimen keeps the animal named on its cancelled official order. "
+                "Record a separate specimen for another animal."
+            }
+        )
 
 
 # --- What a reviewed order's results were judged against ---------------------------------------

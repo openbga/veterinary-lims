@@ -103,6 +103,20 @@ class ReferenceInterval(models.Model):
         blank=True,
         help_text="Optional when a low limit is given. Kept as typed.",
     )
+    critical_low = ExactDecimalField(
+        "Critical low limit",
+        max_digits=LIMIT_WHOLE_DIGITS + LIMIT_DECIMALS,
+        decimal_places=LIMIT_DECIMALS,
+        null=True,
+        blank=True,
+    )
+    critical_high = ExactDecimalField(
+        "Critical high limit",
+        max_digits=LIMIT_WHOLE_DIGITS + LIMIT_DECIMALS,
+        decimal_places=LIMIT_DECIMALS,
+        null=True,
+        blank=True,
+    )
     # The component's unit when the interval was saved: a component's unit does not change while
     # one of its intervals has no end (migration 0006), so the limits and the results agree.
     unit = models.ForeignKey(
@@ -150,6 +164,13 @@ class ReferenceInterval(models.Model):
                 condition=Q(low__isnull=True) | Q(high__isnull=True) | Q(low__lte=models.F("high")),
                 name="refinterval_low_not_above_high",
                 violation_error_message="The low limit cannot be above the high limit.",
+            ),
+            models.CheckConstraint(
+                condition=Q(critical_low__lte=models.F("critical_high")),
+                name="refinterval_critical_order",
+                violation_error_message=(
+                    "The critical low limit cannot exceed the critical high limit."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(sex="") | Q(sex__in=IntervalSex.values),
@@ -210,6 +231,14 @@ class ReferenceInterval(models.Model):
         from .intervals import limits_label
 
         return limits_label(self)
+
+    @property
+    def critical_display(self):
+        from .intervals import critical_label
+
+        return critical_label(
+            self.critical_low, self.critical_high, self.unit.symbol if self.unit_id else ""
+        )
 
     @property
     def sex_display(self):

@@ -150,6 +150,7 @@ def test_new_invoice_validation_preview_issue_and_linked_history(
     data = {"payer": clinic.pk, "ready_from": str(day), "ready_to": str(day)}
     for bad in (
         {"ready_to": str(day - timedelta(days=1))},
+        {"ready_to": str(day + timedelta(days=1))},
         {"payer": str(2**70)},
         {"payer": [clinic.pk, farm.pk]},
     ):
@@ -164,6 +165,8 @@ def test_new_invoice_validation_preview_issue_and_linked_history(
         == 404
     )
     assert client.get(path("invoice-preview", 2**70, day, day)).status_code == 404
+    tomorrow = day + timedelta(days=1)
+    assert client.get(path("invoice-preview", clinic.pk, day, tomorrow)).status_code == 404
     body = client.get(preview).content.decode()
     token = hidden(body, "shown")
     assert token and "19.23" in body

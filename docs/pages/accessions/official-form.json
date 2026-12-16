@@ -1,0 +1,122 @@
+{
+  "id": "accessions-official-form",
+  "routes": [
+    "accessions:official-form"
+  ],
+  "title": "Record or correct an official form",
+  "purpose": "Keep an animal's paperwork with the intended official test on an existing accession.",
+  "summary": "Record paperwork for an animal and a test before ordering. A correction replaces the form for future orders. Existing orders keep their original serial on every report.",
+  "tasks": [
+    {
+      "title": "Record paperwork for a later request",
+      "steps": [
+        "Choose [[Animal on the form]] and [[Intended official test]]. Read its form number, edition, time limit and required fields.",
+        "Enter [[Form serial]] and [[Draw date]]. Complete the animal fields that the test requires. Check the accession for any required party or reference.",
+        "Explain why you are adding the form. Select [[Record official form]]. Place the order separately on the specimen."
+      ]
+    },
+    {
+      "title": "Correct a form",
+      "steps": [
+        "On the accession, find the latest entry for this animal and test. Select [[Correct form]].",
+        "Check the current test revision and correct the details. Give a reason and select [[Correct form]]. Earlier copies stay in the history.",
+        "To use the corrected serial on an existing order before result entry, cancel that order with a reason and order the test again."
+      ]
+    },
+    {
+      "title": "Resolve a changed test",
+      "steps": [
+        "Return to [[Official forms]] on the accession. Select [[Correct form]] on the latest entry.",
+        "Choose the current revision under [[Intended official test]]. Compare the paperwork with the requirements before saving."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Client services, Supervisors and Administrators can record and correct paperwork. Other staff can see the identifiers on the accession.",
+    "The laboratory sets the test's time limit in calendar days. The day of the draw counts as day zero.",
+    "Every report for an existing order keeps its original form number, edition and serial, even if the report is released after the correction.",
+    "Recording a form does not order a test, issue an official document or send anything."
+  ],
+  "sections": [
+    {
+      "title": "Official paperwork",
+      "items": [
+        {
+          "label": "Animal on the form",
+          "description": "Choose one individual animal on this accession. A correction keeps the same animal and test. Use a separate form for each animal and test."
+        },
+        {
+          "label": "Intended official test",
+          "description": "Choose an active official test in an active section with a result line. Check its current revision, designation, edition and required fields. The form uses this revision. Correct an existing entry instead of adding another for the same animal and test."
+        },
+        {
+          "label": "Form serial",
+          "description": "Required. Enter the identifier printed on this individual copy, up to 60 characters. Keep personal details out of this field. It prints on the report with the catalog's form number and edition."
+        },
+        {
+          "label": "Draw date",
+          "description": "Required. Enter the date on the form. The laboratory's local receipt date must fall on or after the draw date and within the test's maximum number of calendar days. The last day counts. The draw date cannot precede a known birth date. It must match the specimen's effective collection date when ordered."
+        }
+      ]
+    },
+    {
+      "title": "Animal details and accession requirements",
+      "items": [
+        {
+          "label": "Animal identifier on the form",
+          "description": "Enter the identifier on the paperwork, up to 80 characters. This does not change the animal record."
+        },
+        {
+          "label": "Animal description",
+          "description": "Enter up to 240 characters from the form."
+        },
+        {
+          "label": "Markings",
+          "description": "Enter up to 240 characters. If the paperwork explicitly says there are none, leave the text blank and tick The form states there are no markings. An empty field alone does not record their absence."
+        },
+        {
+          "label": "Home premises",
+          "description": "Enter the animal's home location, up to 160 characters. Collection premises are recorded separately on the accession."
+        },
+        {
+          "label": "Veterinarian accreditation number",
+          "description": "Enter up to 60 characters for the submitting veterinarian named on the accession. The general licence field on the accession cannot supply this number."
+        },
+        {
+          "label": "Accession fields",
+          "description": "The test may require the owner or producer, client's reference, collection premises or submitting veterinarian. Supply missing details on the accession first. Check and correct the form if a required party changes before ordering. Each form keeps the details it required as they stood when it was saved, including a typed owner's name, so a replaced form keeps the earlier name."
+        }
+      ]
+    },
+    {
+      "title": "Saving and leaving",
+      "items": [
+        {
+          "label": "Reason for recording or correcting the form",
+          "description": "Required, up to 2000 characters. Explain the request or correction without repeating personal details. The history keeps the reason, your name and when you saved it."
+        },
+        {
+          "label": "Record official form and Correct form",
+          "description": "Save for future orders. A cancelled accession takes no changes. If the accession, test or form changed while this page was open, check the latest copy before saving. A refusal saves nothing. If the animal or test is unavailable, check the accession and ask a supervisor to check the catalog."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the accession without saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/urls.py",
+    "accessions/official_views.py",
+    "accessions/official_forms.py",
+    "accessions/official.py",
+    "accessions/official_models.py",
+    "accessions/permissions.py",
+    "accessions/templates/accessions/official_form.html",
+    "accessions/templates/accessions/_official_panel.html",
+    "accessions/orders.py",
+    "catalog/official_forms.py",
+    "reports/content.py"
+  ]
+}

@@ -1,5 +1,6 @@
 """Every pricing route checks its reader and keeps the original decision through recovery."""
 
+from datetime import timedelta
 from decimal import Decimal as D
 from urllib.parse import urlencode
 
@@ -16,7 +17,7 @@ from accessions.tests.test_verify_order_recovery import sign_back_in, submit_aft
 from accounts import kept
 from billing.models import AssignedPrice, Charge, Item, PriceList
 from billing.pricing import publication
-from core.models import AccessRecord
+from core.models import AccessRecord, AuditEvent
 
 from .conftest import price
 from .test_charges import _adjust
@@ -225,3 +226,30 @@ def test_recovery_after_session_limit_preserves_original_claim(
             assert Charge.objects.get(kind=Item.MANUAL).amount == D("3.49")
         else:
             assert AssignedPrice.objects.get().amount == D("3.49")
+
+
+def test_a_later_dated_list_is_named_on_the_form_and_after_publishing(clerk, client, titre):
+    today = laboratory_today()
+    later = price(clerk, tests={titre.pk: D("2.00")}, effective_on=today + timedelta(days=30))
+    client.force_login(clerk)
+    form = client.get(path("publish")).content.decode()
+    assert "Later list published" in form and str(later.effective_on) in form
+    response = client.post(
+        path("publish"),
+        {
+            "shown": publication(clerk)[2],
+            "currency": "USD",
+            "effective_on": str(today),
+            "accession": "",
+            "stat": "",
+            "fees": "",
+            f"test_{titre.pk}": "1.00",
+            "reason": "Synthetic interim price",
+        },
+        follow=True,
+    )
+    notes = [str(m) for m in response.context["messages"]]
+    assert f"{later} takes effect on {later.effective_on:%Y-%m-%d}" in notes[-1]
+    assert AuditEvent.objects.filter(
+        action="billing.published", reason="Synthetic interim price"
+    ).exists()

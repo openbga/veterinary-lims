@@ -11,7 +11,8 @@
       "title": "See what a test reported at one point",
       "steps": [
         "Read [[Test as it was]] for the section, species, specimen types and note.",
-        "Read [[Components as they were]] for the lines it reported, in print order."
+        "Read [[Components as they were]] for the lines it reported, in print order.",
+        "Read [[Official paperwork]] for the form number, edition, time limit and required fields, or to confirm it is an ordinary test."
       ]
     },
     {
@@ -31,7 +32,8 @@
     "Every staff role can read this page. Nothing on it can be edited. To change the test, edit it on its own page, which freezes a new revision.",
     "The page shows the test as it was, not as it is now. Names are those at the time, even if the section, species, specimen type, unit or choice list has been renamed since.",
     "A revision lists only the components that were active when it was made, so a retired component is missing from revisions made after it was retired.",
-    "Orders, once they exist, are made against the revision in force, and their results keep it. A later revision never changes an earlier one."
+    "Orders, once they exist, are made against the revision in force, and their results keep it. A later revision never changes an earlier one.",
+    "Each calculated line keeps the two input codes, operation and rounding rule used by orders placed against this revision."
   ],
   "sections": [
     {
@@ -81,6 +83,10 @@
         {
           "label": "Reason",
           "description": "The reason given with the change that made this revision, or None given. Adding a test or a component asks for no reason."
+        },
+        {
+          "label": "Official paperwork",
+          "description": "Shows the requirements for this revision. Official tests always need a serial and draw date. The laboratory chooses the other required fields and the maximum number of calendar days from draw to receipt. Earlier orders keep their own revision."
         }
       ]
     },
@@ -104,11 +110,11 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list or Text."
+          "description": "Numeric, Choice from a list, Text, Titre, Culture or Narrative. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
         },
         {
           "label": "Unit or list",
-          "description": "The unit's symbol for a numeric result, or the choice list's name for a choice result, as they read then, or a dash."
+          "description": "The unit's symbol for a numeric result, or the choice list's name for a choice result, as they read then, or a dash. Culture shows the two list names as they read when the revision was made."
         },
         {
           "label": "Decimal places",
@@ -129,6 +135,13 @@
     "catalog/revisions.py",
     "catalog/models.py",
     "catalog/migrations/0004_test_catalog_rules.py",
-    "catalog/templates/catalog/test_revision.html"
+    "catalog/templates/catalog/test_revision.html",
+    "catalog/titres.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py",
+    "catalog/tests/test_culture_lists.py",
+    "catalog/official_forms.py",
+    "results/signout.py"
   ]
 }

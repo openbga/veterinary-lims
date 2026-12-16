@@ -1,0 +1,86 @@
+{
+  "id": "conditions-component-list",
+  "routes": [
+    "conditions:component-list"
+  ],
+  "title": "New condition",
+  "purpose": "Supervisors and administrators start a new condition by choosing one line on a named test.",
+  "summary": "Supervisors and administrators start a new condition by choosing one line on a named test.",
+  "tasks": [
+    {
+      "title": "Choose a line",
+      "steps": [
+        "Enter a test or component name or code in [[Search]] and select [[Apply]].",
+        "Check [[Test]], [[Result kind]] and [[Unit]]. Select the component link."
+      ]
+    },
+    {
+      "title": "Return to the list",
+      "steps": [
+        "Select [[Reportable conditions]] in the breadcrumb."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Choosing a line opens a form. Nothing is published until you save it.",
+    "The test and component stay fixed for this local code. A different line needs a different code.",
+    "Only active lines of active tests are available. A choice line needs an active list with at least one active choice."
+  ],
+  "sections": [
+    {
+      "title": "Test line",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Looks for text within test or component name or code."
+        },
+        {
+          "label": "Component",
+          "description": "The active line’s code and name. Select this link to define the new condition."
+        },
+        {
+          "label": "Test",
+          "description": "Catalog test code and name. The default sort is by test name."
+        },
+        {
+          "label": "Result kind",
+          "description": "Only numeric, choice and text lines on a current test revision are available."
+        },
+        {
+          "label": "Unit",
+          "description": "The numeric unit if present. An inactive unit excludes the line. No unit is shown as a dash."
+        },
+        {
+          "label": "No eligible test lines",
+          "description": "Check the laboratory’s catalog if the list is empty. Clear filters if a search returned nothing."
+        }
+      ]
+    },
+    {
+      "title": "List controls",
+      "paragraphs": [
+        "A line can appear on several independently coded conditions.",
+        "Search checks up to 200 characters, ignoring case. Apply searches all rows. Clear all removes the filters. Invalid filters show no rows. Linked headings sort the entire list, with ties in record order. Choose 25, 50 or 100 rows per page. Columns changes the layout. Your account keeps the sort, page size and column choices. On a phone, open Filter and sort to reach the controls."
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/templates/conditions/component_list.html",
+    "core/lists.py",
+    "core/grids.py"
+  ]
+}

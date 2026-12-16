@@ -1,0 +1,90 @@
+{
+  "id": "assistants-connections-all",
+  "routes": ["assistants:all-connections"],
+  "title": "All assistant connections",
+  "purpose": "Review every account's assistant connections, current and past, and end one for an account with a reason.",
+  "summary": "Every account's assistant connections, current and past, with when each was approved, last used and ends. Only the Administrator role can open this list and end a connection from it.",
+  "tasks": [
+    {
+      "title": "Check one person's connections",
+      "steps": [
+        "Type their username or part of it in [[Search]] and select [[Apply]].",
+        "Compare [[Approved]], [[Last used]] and [[End]] to tell their connections apart."
+      ]
+    },
+    {
+      "title": "End a connection for someone",
+      "steps": [
+        "Find the row and select [[End connection]].",
+        "On the next page, write the reason, confirm it is you if asked and select [[End connection]]."
+      ]
+    },
+    {
+      "title": "Change who may connect",
+      "steps": [
+        "Select [[Assistant access]] in the text above the list to open the settings."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Ending a connection here ends only that one. The account holder can approve a new connection if they are still allowed to.",
+    "To stop every connection for a role, for portal accounts or for everyone, change the settings on Assistant access instead.",
+    "Ended and expired connections stay in the list. Their history is in Assistant activity."
+  ],
+  "sections": [
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only staff with the Administrator role; other accounts are refused. Reached from All assistant connections on Assistant access."
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Assistant",
+          "description": "The assistant's name when the connection was approved. Always shown."
+        },
+        {
+          "label": "Account",
+          "description": "The username of the person who approved the connection and whom the assistant acts as."
+        },
+        {
+          "label": "Approved",
+          "description": "When the account holder approved it. Newest first by default."
+        },
+        {
+          "label": "Last used",
+          "description": "When the assistant last made an accepted request through this connection. Never when it has not. Renewing the connection does not count as use."
+        },
+        {
+          "label": "End",
+          "description": "Ends and a time: when the connection will end under the current limits, the earliest of its lifetime from approval and its inactivity limit from the last use (or approval). Expired and a time: a limit has passed. Ended and a time: when it was ended."
+        },
+        {
+          "label": "Actions",
+          "description": "End connection on an open row, which opens the End connection page. Ended on a row that has ended or expired."
+        }
+      ]
+    },
+    {
+      "title": "Find a connection",
+      "paragraphs": [
+        "Search matches part of the assistant's name or the account's username. Apply runs the search; Clear all removes it. Sort by Assistant, Account, Approved or Last used. Columns shows, hides or reorders columns for your account. Choose 25, 50 or 100 rows per page.",
+        "No assistant connections yet means nobody has approved one. A search with no match says so; check the spelling or select Clear all."
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/connection_views.py",
+    "assistants/templates/assistants/connections.html",
+    "assistants/base.py",
+    "assistants/models.py",
+    "core/grids.py",
+    "core/forms.py",
+    "core/lists.py",
+    "templates/includes/grid_toolbar.html",
+    "assistants/tests/test_connection_views.py"
+  ]
+}

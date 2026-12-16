@@ -1,0 +1,30 @@
+{% load ui %}
+{% panel title=heading heading_id=heading_id table=True class="mb-3" %}
+  <div class="vr-table-wrap">
+    <table class="table vr-table">
+      <thead><tr>
+        <th scope="col">Animal</th><th scope="col">Species</th><th scope="col">Identifier</th>
+        <th scope="col">Specimen</th><th scope="col" class="text-end">Containers</th>
+        <th scope="col">Tests and panels</th>
+      </tr></thead>
+      <tbody>
+      {% for animal in animals %}
+        {% for item in animal.specimens %}
+        <tr>
+          <th scope="row">Animal {{ animal.key|slice:"1:" }}{% if animal.name %} · {{ animal.name }}{% endif %}{% if animal.number %}<br><span class="vr-id">{{ animal.number }}</span>{% endif %}</th>
+          <td>{{ animal.species.name }} <span class="vr-id">{{ animal.species.code }}</span></td>
+          <td>{% if animal.identifier %}{{ animal.scheme_label }} · {{ animal.identifier }}{% else %}—{% endif %}</td>
+          <td>{% if item.code %}<a class="vr-id" href="{% url 'accessions:specimen-detail' item.specimen %}">{{ item.code }}</a>{% else %}Specimen {{ item.key|slice:"1:" }}{% endif %} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
+          <td class="text-end">{{ item.containers }}</td>
+          <td><ul class="list-unstyled mb-0">{% for choice in item.requested %}
+            <li>{% if choice.members %}Panel · {% endif %}{{ choice.name }} <span class="vr-id">{{ choice.code }}</span> <span class="vr-muted">v{{ choice.version }}</span>
+              {% if choice.members %}<ul>{% for test in choice.members %}<li>{{ test.name }} <span class="vr-id">{{ test.code }}</span> <span class="vr-muted">v{{ test.version }}</span></li>{% endfor %}</ul>{% endif %}
+            </li>
+          {% endfor %}</ul></td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endpanel %}

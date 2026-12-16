@@ -1,0 +1,102 @@
+{
+  "id": "assistants-connections",
+  "routes": ["assistants:connections"],
+  "title": "Assistant connections",
+  "purpose": "See the AI assistants you connected to your account, when each was approved and last used and when it ends, and end any you no longer use or recognize.",
+  "summary": "The assistants you connected, which act as you. See when each was approved, last used and ends, and end any you no longer use or do not recognize.",
+  "tasks": [
+    {
+      "title": "End a connection",
+      "steps": [
+        "Find the assistant. Use [[Approved]] to tell apart two connections to the same assistant.",
+        "Select [[End connection]] on its row, then confirm in the dialog. The assistant loses access at once."
+      ]
+    },
+    {
+      "title": "Check when a connection ends",
+      "steps": [
+        "Read the [[End]] column. Ends gives the time it will end if nothing changes; it moves later each time the assistant uses it, up to the lifetime limit."
+      ]
+    },
+    {
+      "title": "Connect an assistant again",
+      "steps": [
+        "Start a new connection in your assistant and approve it on the page it opens. It appears here as a new row."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only your own connections are listed, including ones that have ended. Nobody else's appear here.",
+    "Each approval is a separate connection. Ending one leaves the others as they are.",
+    "You can end a connection even when your account is no longer allowed to connect new assistants.",
+    "A connection the laboratory's limits ended shows Expired or Ended. Your assistant must ask you to approve it again.",
+    "A new password, or a deactivation of your account or a mark of your password as compromised, ends your connections at their next use, even once your account is restored."
+  ],
+  "sections": [
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Every signed-in account, staff or client portal, opens it from Assistant connections in the account menu, whether or not assistant access is on. It lists only your own account's connections. Administrators see every account's connections on All assistant connections."
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Assistant",
+          "description": "The assistant's name when you approved it. Always shown."
+        },
+        {
+          "label": "Approved",
+          "description": "When you approved the connection. Newest first by default."
+        },
+        {
+          "label": "Last used",
+          "description": "When the assistant last made an accepted request through this connection. Never when it has not. Renewing the connection does not count as use."
+        },
+        {
+          "label": "End",
+          "description": "Ends and a time: when the connection will end under the laboratory's current limits, the earliest of its lifetime from approval and its inactivity limit from the last use (or approval). Expired and a time: a limit has passed. Ended and a time: when it was ended, by you, an administrator, a change to the laboratory's settings or a limit."
+        },
+        {
+          "label": "Actions",
+          "description": "End connection on an open row. Ended on a row that has ended or expired."
+        }
+      ]
+    },
+    {
+      "title": "Ending a connection",
+      "items": [
+        {
+          "label": "End connection",
+          "description": "Opens the dialog End this connection?, which says the assistant loses this access immediately and that connecting again needs a new request from the assistant. Select End connection with the assistant's name to end it, or Cancel to keep it. No reason or password is asked."
+        },
+        {
+          "label": "After ending",
+          "description": "Shows Ended the connection to the assistant's name. If the connection had already ended or expired meanwhile, This connection has already ended is shown and nothing changes. The end is recorded in Assistant activity as ended by you."
+        }
+      ]
+    },
+    {
+      "title": "Find a connection",
+      "paragraphs": [
+        "Search matches part of the assistant's name. Apply runs the search; Clear all removes it. Sort by Assistant, Approved or Last used. Columns shows, hides or reorders columns for your account. Choose 25, 50 or 100 rows per page.",
+        "No assistant connections yet means you have never approved one. A search with no match says so; check the spelling or select Clear all."
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/connection_views.py",
+    "assistants/templates/assistants/connections.html",
+    "assistants/base.py",
+    "assistants/authorization.py",
+    "assistants/models.py",
+    "core/grids.py",
+    "core/forms.py",
+    "core/lists.py",
+    "templates/includes/user_menu.html",
+    "templates/includes/grid_toolbar.html",
+    "assistants/tests/test_connection_views.py"
+  ]
+}

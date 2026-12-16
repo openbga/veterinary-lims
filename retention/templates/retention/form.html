@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui retention_times %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_intro %}
+<p class="vr-page-intro">{% if test %}{{ test.code }} · {{ test.name }}{% else %}{{ specimen.display_code }}{% endif %}</p>
+{% endblock %}
+{% block content %}
+{% if blocked %}{% notice tone="hold" blocking=True label="Entry unavailable" %}{{ blocked }}{% endnotice %}
+{% elif action == "set-class" %}
+  {% notice tone="info" label="New version" %}Open schedules using an earlier version will need a fresh review. Earlier entries stay in history.{% endnotice %}
+{% elif action == "review" %}
+  {% panel title="Review basis" class="mb-3" %}
+    <p>Final report {{ reading.report.code }} was released on {{ reading.released_on|date:"Y-m-d" }} (day zero). The longest selected period determines the first due day.</p>
+    <dl class="vr-facts">
+      {% for row in reading.orders %}{% fact label=row.order.code wide=True %}{{ row.policy }} · {{ row.policy.periods }}{% endfact %}{% endfor %}
+    </dl>
+  {% endpanel %}
+{% elif action == "correction" %}
+  {% notice tone="info" label="Current entry" %}
+    <div>Event time {% retention_time reading.location.occurred_at %}</div>
+    Leave the time field unchanged to keep this exact time.
+  {% endnotice %}
+{% elif action == "disposal" %}
+  {% notice tone="info" label="First due day" %}{{ specimen.due_day|date:"Y-m-d" }}. Enter a past event. Your account and the time of entry will be recorded.{% endnotice %}
+{% elif action == "withdrawal" %}
+  {% notice tone="warning" label="Correction" %}Withdraw the entry for {% retention_time reading.event.occurred_at %} only if it was recorded in error. History keeps both entries.{% endnotice %}
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=page_title keep=keep keep_id=keep_id no_submit=blocked destructive=withdrawal %}{% endform_page %}
+{% endblock %}

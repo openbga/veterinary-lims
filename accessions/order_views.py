@@ -27,6 +27,7 @@ from core.panels import page_panels
 from turnaround.selectors import order_deadline
 
 from .models import Priority, Status
+from .official import report_forms
 from .order_forms import CancelOrderForm, OrderPanelForm, OrderTestsForm, WorklistFilter
 from .order_models import OrderedTest
 from .order_permissions import (
@@ -357,6 +358,7 @@ def order_detail(request, pk):
         context = {
             "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
+            "official": report_forms([order]).get(order.pk),
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),
