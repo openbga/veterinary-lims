@@ -32,6 +32,8 @@ limits never change: Edit corrects the source or gives the end.
       {% fact label="Breed" value=interval.breed_display %}
       {% fact label="Low limit" %}{% if interval.low is not None %}{{ interval.low }}{% else %}None (open){% endif %}{% endfact %}
       {% fact label="High limit" %}{% if interval.high is not None %}{{ interval.high }}{% else %}None (open){% endif %}{% endfact %}
+      {% fact label="Critical low limit" value=interval.critical_low empty="None" %}
+      {% fact label="Critical high limit" value=interval.critical_high empty="None" %}
       {% fact label="Unit" value=interval.unit.symbol empty="No unit" %}
       {% fact label="Limits as printed" value=interval.limits_display %}
       {% fact label="Source" value=interval.source wide=True %}

@@ -1,0 +1,59 @@
+{
+  "id": "custody-transfer",
+  "routes": ["custody:record", "custody:correct"],
+  "title": "Record or correct a transfer",
+  "purpose": "Sign one specimen transfer or a correction to its current entry.",
+  "summary": "Enter the parties, transfer time and seal reference for one specimen. Sign each entry with your own password. A correction also needs a reason.",
+  "tasks": [
+    {
+      "title": "Sign a transfer",
+      "steps": [
+        "Check the specimen identifier. Fill in [[Handed over by]] and [[Handed to]].",
+        "Enter the [[Transfer time]] in laboratory time and the [[Seal reference]].",
+        "Check the details, enter [[Your password]] and choose [[Sign transfer]]."
+      ]
+    },
+    {
+      "title": "Correct an earlier entry",
+      "steps": [
+        "Check the specimen and transfer number, then change the incorrect details.",
+        "Enter the [[Reason for correction]] without repeating personal details.",
+        "Enter [[Your password]] and choose [[Sign correction]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The next transfer must start with the previous recipient. A correction must also agree with any following transfer. To fix a name both transfers use, choose Correct handover in the custody record.",
+    "A saved entry stays in the signed history, including when you correct it.",
+    "Even if you just confirmed your identity, you must enter your password again for each signature.",
+    "If someone changes the record, reopen it to compare the new details. A refused form keeps your typing except the password."
+  ],
+  "sections": [
+    {
+      "title": "Transfer details",
+      "items": [
+        {"label": "Specimen", "description": "The fixed identifier of the specimen on the legal case. For a correction, the heading also gives the entry and transfer numbers. Only the current entry for a transfer can be corrected."},
+        {"label": "Handed over by", "description": "Required, up to 160 characters. Identify the party handing over. For subsequent transfers, the last recipient appears here and must match exactly."},
+        {"label": "Handed to", "description": "Required, up to 160 characters. Name a different party. On correction, the recipient must match the person handing over in the following transfer, if any. To correct a name that both transfers use, choose Correct handover in the custody record's history instead."},
+        {"label": "Transfer time", "description": "Required. Enter the actual date and time to the minute in the laboratory time zone, such as 2026-07-14 14:30. The time cannot be in the future or fall outside neighboring transfers. A skipped clock hour is refused. When a clock hour repeats, a new time uses the latest occurrence already past. Leave the minute unchanged on a correction to keep the original instant."},
+        {"label": "Seal reference", "description": "Required, up to 120 characters. Enter the seal reference as recorded for this transfer. Use a single line for each party and the seal."},
+        {"label": "Reason for correction", "description": "Required only on a correction, up to 1,000 characters. Explain why the entry is being replaced. You must change at least one transfer detail. The reason stays with the new signature."}
+      ]
+    },
+    {
+      "title": "Signature",
+      "items": [
+        {"label": "Your password", "description": "Required each time. You need a usable password on your account. An incorrect password counts toward the sign-in limits. The signature keeps your name, username, roles and signing time separately from the two parties and transfer time."},
+        {"label": "Sign transfer", "description": "Client services staff, Technologists, Laboratory supervisors and Administrators may add a numbered entry to a specimen on a legal case. The signature approves the entered facts. The form returns to the custody record."},
+        {"label": "Sign correction", "description": "Client services staff, Laboratory supervisors and Administrators can add a signed replacement. The transfer keeps its original position. The new entry links to the replaced one."},
+        {"label": "Cancel", "description": "Returns to the custody record without signing. After cancellation of the accession or a change to an entry, the form cannot save. Reopen the record to see the current history."}
+      ]
+    }
+  ],
+  "sources": [
+    "custody/urls.py", "custody/views.py", "custody/forms.py", "custody/services.py",
+    "custody/chain.py", "custody/models.py", "custody/templates/custody/transfer.html",
+    "accessions/forms.py", "accessions/specimen_permissions.py", "accounts/confirmation.py",
+    "accounts/adapter.py", "core/signoffs.py", "custody/tests/test_custody.py"
+  ]
+}

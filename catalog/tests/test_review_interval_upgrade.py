@@ -101,6 +101,7 @@ def audit_state():
     return list(AuditEvent.objects.order_by("pk").values())
 
 
+@before_titre_settings()
 def interval_state():
     return list(ReferenceInterval.objects.order_by("pk").values())
 
@@ -114,6 +115,7 @@ def interval_rules():
         return {row[0] for row in cursor.fetchall()}
 
 
+@before_titre_settings()
 def assert_seeded_intervals(day):
     intervals = ReferenceInterval.objects.all()
     assert intervals.count() == 35
@@ -133,7 +135,7 @@ def assert_seeded_intervals(day):
     assert (str(white_cells.low), str(white_cells.high)) == ("5.50", "16.50")
     assert white_cells.valid_from == day - timedelta(days=365)
 
-    potassium = Component.objects.defer("titre").get(test__code="CHEM", code="K")
+    potassium = Component.objects.defer("titre", "calculation").get(test__code="CHEM", code="K")
     cat = Species.objects.get(code="CAT")
     replacement_day = day + timedelta(days=30)
     current = interval_for(potassium, species=cat, on=replacement_day - timedelta(days=1))
@@ -273,17 +275,18 @@ def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
         seed()
     migrate(guarded_number)
     actor = User.objects.get(username="demo_supervisor")
-    component = Component.objects.defer("titre").get(test__code="CBC", code="WBC")
+    component = Component.objects.defer("titre", "calculation").get(test__code="CBC", code="WBC")
     if kept == "row":
-        ReferenceInterval.objects.create(
-            component=component,
-            species=Species.objects.get(code="DOG"),
-            unit=component.unit,
-            low="5.50",
-            source="Synthetic data",
-            valid_from=timezone.localdate(),
-            created_by=actor,
-        )
+        with before_titre_settings():
+            ReferenceInterval.objects.create(
+                component=component,
+                species=Species.objects.get(code="DOG"),
+                unit=component.unit,
+                low="5.50",
+                source="Synthetic data",
+                valid_from=timezone.localdate(),
+                created_by=actor,
+            )
     else:
         AuditEvent.objects.create(
             actor=actor,

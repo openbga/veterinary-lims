@@ -24,6 +24,8 @@ from core import demo, security_settings, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+from .test_check_derived_upgrade_from_main import EMPTY_RETENTION, table_counts
+
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
 
@@ -129,6 +131,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
 
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
+        specimen_tables |= {"accessions_officialdeclaration", "accessions_officialorder"}
         specimen_tables.add("accessions_orderedtest")  # the order tests item
         external_tables = {  # external identifiers item
             "external_ids_externalsystem",
@@ -142,12 +145,16 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
+        specimen_tables |= {"results_resultcall", "results_callline"}
         # Keep the exact inventory, including later records built on orders and reports.
         report_tables = {
             "reports_reportversion",
             "reports_reportedorder",
             "reports_reportnoticepreference",
             "reports_reportnoticeroute",
+            "reports_amendment",
+            "reports_amendmenttarget",
+            "reports_amendmentwithdrawal",
         }
         # The notification records item depends on independent review.
         specimen_tables |= {
@@ -162,6 +169,11 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "submissions_receipt",
             "submissions_requestcounter",
         }
+        # The specimen retention item, empty after the upgrade.
+        specimen_tables |= EMPTY_RETENTION.keys()
+        assert EMPTY_RETENTION.items() <= table_counts().items()
+        # Ruled (34): legal cases and signed transfers depend on accessions.
+        specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",

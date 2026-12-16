@@ -221,6 +221,19 @@ choice list each have a code that never changes once saved, and each is retired 
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
+### Set up a calculated result
+
+Add the two numeric inputs to the same test first. Add another **Numeric** component and set
+its unit and **Decimal places**. Under **Calculated numeric results**, choose the **Operation**,
+**First input**, **Second input** and **Rounding**. Difference subtracts the second input from
+the first. Ratio divides the first by the second. A sum or difference needs matching units on
+all three lines. The laboratory chooses the unit for a product or ratio. No units are converted.
+
+For a tie such as 0.625 at two decimal places, **Half to even** gives 0.62 and **Half away from
+zero** gives 0.63. A calculated line can feed another calculation, which uses the rounded
+number. A line cannot depend on itself. Before retiring an input, change or retire the lines
+that use it. Existing orders keep the original settings.
+
 ## Panels
 
 Laboratory supervisors and Administrators keep panels under **Reference data**, **Panels**. Every
@@ -291,7 +304,8 @@ yet.
    an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
    estimated age is the age on the collection date, and a practice's new patient takes the owner's
    name given above.
-4. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
+4. For any intended official work, [record the paperwork](#official-paperwork) for each
+   animal and test first. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
    of receipt in the laboratory's time zone and a sequence that starts again each year), and keeps a
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
@@ -348,7 +362,9 @@ ships none: each is the laboratory's own.
    page. Choose a numeric component, the species and, where the laboratory has a separate interval,
    a sex, an age range (from a lower age, included, to under an upper age, in days, weeks, months
    or years) and a breed. Give a low limit, a high limit or both, as the laboratory writes them,
-   the source and the first day in use. The interval is in the component's unit.
+   the source and the first day in use. The interval is in the component's unit. To mark critical
+   results, enter the laboratory's **Critical low limit**, **Critical high limit** or both.
+   Leave both blank if the laboratory uses neither. These limits are separate from Low and High.
 2. The most specific interval that matches an animal applies: one for its breed first, then one
    with an age range, then by sex (Castrated male or Spayed female before Male or Female, which
    include castrated and spayed animals, before every sex). An animal whose sex, age or breed is
@@ -404,6 +420,60 @@ the wording the report prints, and is retired rather than deleted. The product s
 5. Client services, supervisors and administrators can correct the kind, type or date with a
    reason. The record keeps its parent and identifier. A received specimen with descendants
    cannot be rejected or reassigned to another animal.
+
+## Official paperwork
+
+1. A Laboratory supervisor or Administrator opens a test and selects **Official test**.
+   Enter **Form number**, **Form edition** and **Maximum time from draw to receipt**.
+   Select any additional **Required fields**. The laboratory chooses these settings.
+   A test needs an active section and a result line before its paperwork can be recorded.
+2. At receipt, select or add the animals first. Choose **Add official form** for each animal
+   and intended official test, including each official test in a panel. Select the animal and
+   test revision. Check the form number and edition. Enter the **Form serial** printed on
+   the individual copy and the **Draw date**. The laboratory counts local calendar days,
+   including the last allowed day. Zero allows receipt only on the date of the draw.
+3. Complete the fields the test requires. If the submitting organization owns the animal
+   and the form asks for an owner, enter its printed name in **Owner's name**.
+   Home premises can differ from collection premises. Record the veterinarian's accreditation
+   separately from a general licence. Confirm the absence of markings only when the form
+   says so. An incomplete or invalid form stops the entire receipt.
+4. For a request after receipt, open **Official forms** on the accession and choose
+   **Record official form**. Explain the request. To replace earlier details or confirm a
+   newer test revision, select **Correct form** and give a reason. Receivers can expand
+   **Form details** and read earlier entries. If a session limit interrupts receipt, add
+   the animal and form rows again before saving.
+5. [Order the tests](#order-tests-on-specimens) separately. Check the serial beside each
+   test. Its draw date must match the specimen's collection date. A missing or changed
+   form stops the whole order, including a panel or an order outside the catalog's rule.
+
+A correction applies to future orders. Every existing order keeps its original form number,
+edition and serial on later reports. Before result entry, cancel an order with a reason and
+place it again to use a corrected serial. A cancelled official order still names the original
+animal. Record a separate specimen for a different animal. The laboratory report displays
+the identifiers only. It does not issue an official form.
+
+## Legal cases and chain of custody
+
+1. In **Accessions**, open the submission. Client services, Laboratory supervisors and
+   Administrators can choose **Mark as legal case** and confirm the permanent designation.
+2. In **Custody record**, those roles and Technologists can choose **Record transfer** for an
+   existing specimen. Enter both parties, the time in the laboratory's time zone and the seal
+   reference. The next transfer starts with the last recipient.
+3. Review the details and sign with your password. Each signature needs a fresh password entry.
+   The signature identifies the staff member recording the transfer. It does not authenticate
+   either party.
+4. To correct an entry, a staff member who can mark cases chooses **Correct transfer** in the
+   history, changes the details, gives a reason and signs again. The new entry keeps its place
+   between the same neighboring transfers. The signed original stays visible. When the name of
+   the person who received one transfer and handed over the next is wrong in both, choose
+   **Correct handover** on the first of them instead: one password entry signs a correction of
+   each transfer with the same name and reason.
+5. **Download PDF** gives the current record with every signature and correction. The application
+   records who opened the record or downloaded the file. A cancelled accession cannot be
+   marked. Any existing custody record stays available to read and download after cancellation.
+
+The designation leaves retention, reporting and client access unchanged. Each received or
+derived specimen has its own history. The laboratory decides when to use this record.
 
 ## Order tests on specimens
 
@@ -514,7 +584,9 @@ for rejecting.
 
 Technologists start from their dashboard's section rows: the section with STAT orders first,
 then the one whose oldest order has waited longest. The count opens that section's worklist;
-STAT, Overdue and Due today open the same orders filtered.
+STAT, Overdue and Due today open the same orders filtered. **Specimens due for disposal**
+shows the number of distinct specimens and the oldest first due day. Select it to open
+[Specimen retention](#specimen-retention) with **Due for disposal** applied.
 
 Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
 the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
@@ -583,6 +655,45 @@ A value between them is **Suspect**. A qualified value gets an interpretation on
 qualifier makes it certain. If the value could span outcomes or the order has no rule for that
 species, the result says why. Review, history and reports show the dilution and the saved outcome.
 
+### Check a calculated result
+
+Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
+and the saved inputs with their revision numbers. **Waiting for** identifies a missing input.
+When both are saved, the line shows **Not done** and a reason if either was not done, either has
+a qualifier, the divisor is zero or the rounded answer exceeds 12 digits before the decimal point.
+
+To correct a calculation, change its input and give the reason. Every calculation that uses that
+input updates in the same save. Review the formula and inputs on **Review results**. The order's
+history keeps each calculation even if the rounded value stayed the same. The demonstration's
+**DEMO-CALC** order has an invented ratio to try.
+
+## Record a call
+
+Every staff role can read **Critical results without a call** and the accession's **Call log**.
+Technologists, Pathologists, Laboratory supervisors and Administrators can record calls.
+
+1. Open **Critical results without a call** from the menu or the bench or supervisor dashboard.
+   The count is for current result revisions. **Marked** shows when each was saved, oldest first.
+   A number must be strictly past a critical limit in the same unit. With `<` or `>`, every
+   possible value must be past that limit. A critical mark can appear alongside Low or High.
+2. Choose the accession to open **Call log**. You can also open it from the accession's **Results**
+   or from **Order results**, including for results without a critical mark.
+3. For a conversation that took place, choose **Record call**. Give the recipient, choose
+   **Telephone** or **In person**, enter the actual call time in the laboratory's time zone,
+   and say whether the recipient read the results back. Select each revision given and save.
+   Your account is the caller. If a selected result changed, check the new revision before saving.
+   If you gave a critical value before it was corrected, select that earlier revision: its label
+   shows when it was corrected, and the call time must come before then.
+4. For another conversation, record another call. To fix an error, the caller with entry access
+   or a supervisor can choose **Correct call**, make the correction and give a reason. Choose
+   **Withdraw this call** for a whole record entered in error. The history keeps every version.
+
+The list clears a result once a current call record names that revision. Removing the last such
+link puts it back. A new critical revision appears even if its rounded value is unchanged. A call
+about an earlier revision never clears a later one, but the log shows that the recipient was
+given a value since corrected. The laboratory sets its own deadlines. Recording a call sends no
+message and leaves review, release and reports unchanged.
+
 ## Record a notification
 
 Only Laboratory supervisors and Administrators can use **Reportable conditions** and
@@ -632,20 +743,49 @@ of its tests is reviewed.
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
 reported by a next version, which replaces the final one. The accession's status follows: it reads
-**Preliminary** once a version is released and **Final** once the final one is, and **Preliminary**
-again from a test ordered after the final version until a version reports it. An accession with a
+**Preliminary** while work is pending, **Final** once complete or **Amended** for a complete
+amendment. A later test makes the accession **Preliminary** again until it is reported or cancelled. An accession with a
 released version is no longer cancelled. The **Accessions** list's filter **Report:
-Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
+Reviewed, not yet released** finds accessions whose latest accepting review has yet to be
+reported. It includes orders reviewed again for an amendment.
 
 Each release records [report emails](#report-emails) for the submitting organization.
 The report stays released even if delivery fails.
+
+## Specimen retention
+
+Open **Accessioning** → **Specimen retention** as a Technologist, Laboratory supervisor or
+Administrator. Search for the specimen ID, accession or last location reference. Each derived
+specimen has its own entry. **Record location** adds a dated local reference to the history.
+
+A supervisor or administrator opens **Retention classes**, selects a test and uses
+**Set retention class** to enter the laboratory’s period in whole calendar days. A longer
+positive period is optional. Each change creates a version and requires a reason.
+
+**Needs review** lists records with no current schedule that a supervisor can review now. On a
+specimen with a current final report, **Review retention** lets a supervisor confirm the
+classes for all its noncancelled, reviewed orders. A two-period class needs an explicit
+classification. The application never reads a classification from a result or flag. Final
+release is day zero in the laboratory’s time zone. The first due day is that date plus the
+longest applicable period.
+
+A new report, a changed accession or specimen, or a new class version requires another review
+of open entries. Records without eligible orders, a final report or a class stay unscheduled
+and are not counted under **Needs review**. Their status names the reason instead: **Accession
+cancelled**, **No eligible orders**, **Awaiting final report** or **No retention class**. The
+due list includes the first due day and every later day until an outcome is recorded.
+
+**Record disposal** records the date and time of a past event on a due record. The history
+also shows who recorded it and when. A supervisor can **Correct location** or **Withdraw
+disposal entry** with a reason. Withdrawing an incorrect entry preserves it and shows the
+current schedule again if it still applies. No entry deletes a specimen or report.
 
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
 at the laboratory**, counts the **new reports** (current versions released in the last 30 days
-that the account has yet to download) and what is **at the laboratory** (neither cancelled nor
-final, with the part that is preliminary). Each count opens the Reports list filtered to it. Below, it shows the
+that the account has yet to download) and what is **at the laboratory** (excluding cancelled,
+final and completed amended submissions). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
@@ -657,7 +797,9 @@ see (all of them with access to the whole organization, or those sent from its s
 first, each with its number, your reference, the animals, the date received, its status and its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
-marked as replaced. Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
+marked as replaced. A report marked **Amended** explains the correction and names the version it
+replaces. Until release you still see the old reference, animal details and dates, even in search.
+Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
 Each download is recorded.
 Downloading the current version in any format clears it from **New reports** for your account.
 An account without current access sees no accessions.
@@ -693,10 +835,11 @@ your current access to the accession itself.
 
 ## Report emails
 
-When a preliminary or final report is ready, the laboratory can email you its name, the
+When a preliminary, final or amended report is ready, the laboratory can email you its name, the
 accession number, your reference if supplied and a link to the submission in the portal.
-Sign in to open the PDF. The message adds no results, animal names, owner names or PDF. Your
-reference is sent as the laboratory recorded it.
+Sign in to open the PDF. The message says when a report was amended. It adds no correction
+reason, results, animal names, owner names or PDF. Your reference is sent as the laboratory
+recorded it.
 
 1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
 2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
@@ -749,9 +892,10 @@ retry it. With email off, notices stay **Not sent**.
 ## The public demonstration
 
 As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
-and look for **Report ready** under **Email notices**. The demonstration records six notices
-as **Not sent** for the practice's two releases and the farm's preliminary report. A separate
-example shows a failed account notice.
+and look for **Report ready** under **Email notices**. The demonstration records eight notices
+as **Not sent** for the practice's two releases and the farm's two preliminary versions. A
+separate example shows a failed account notice. As `demo_client_farm`, open `DF-0912` to read
+the latest amendment and download the original report.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -843,14 +987,24 @@ Built: see [Release a report](#release-a-report).
 
 #### 7. Amend a released report
 
-**Planned** ([Amended reports](roadmap.md#amended-reports)).
+1. As a supervisor, open the accession and choose **Open amendment** in **Reports**. Confirm
+   the number of the current report. Enter a reason that the client can read.
+2. Select the result lines that need correction, change accession or animal details, or do both.
+   Animal changes apply to this accession only. Include every line whose judgement changes,
+   including on derived specimens. Choose **Open amendment** to fix the selection and reason.
+3. Follow each order link in **Reports**. An entrant uses **Enter results** to correct selected
+   values with a reason. The earlier values stay in **History**. If a change to the animal or
+   date already caused a new judgement, check it before continuing.
+4. Choose **Mark complete**. Someone who has never entered or changed values for that order
+   reviews it again (journey 5). If only report details changed, go straight to release.
+5. Choose **Release report**. Check the report number, reason and list of changes before
+   releasing the amendment. It stays preliminary if work remains. The earlier versions stay
+   readable and each names the version that replaced it.
 
-1. As a supervisor, open the accession and choose **Amend**. Give the reason and choose the results,
-   or the accession and animal details, to correct.
-2. Correct each value with its reason. The original stays in the history.
-3. Someone who did not make the corrections reviews the orders again (journey 5).
-4. Release the next version (journey 6). It is headed as an amendment to the version it replaces,
-   with the reason. The replaced version stays readable and is marked as replaced.
+If the amendment was opened in error and nothing has been corrected under it yet, a supervisor
+chooses **Withdraw amendment** in **Reports** instead and gives a reason. The released report stays
+current, each reopened order is reviewed again as reported, and the withdrawal is listed in
+**Reports** and in each order's **History**. After a correction, finish and release the amendment.
 
 #### 8. Later staff journeys
 

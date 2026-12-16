@@ -11,6 +11,7 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>Accession <span class="vr-id">{{ accession.number }}</span></li>
+  {% if report.amendment %}<li>{% status label="Amended" tone="warning" plain=True %}</li>{% endif %}
   {% if kind %}<li>{% if is_final %}{% status label="Final" tone="success" plain=True %}{% else %}{% status label="Preliminary" tone="hold" plain=True %}{% endif %}</li>{% endif %}
 {% endpage_meta %}{% endblock %}
 {% block content %}

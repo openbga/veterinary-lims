@@ -60,6 +60,7 @@ from jobs.locks import share_lock
 from .days import laboratory_date, laboratory_today
 from .models import Accession, Status, Subject
 from .numbering import format_specimen_code
+from .official import check_correction, mark_correction
 from .orders import (
     refuse_change_with_orders,
     refuse_changing_what_was_reviewed,
@@ -468,7 +469,7 @@ def _check_collection(specimen, accession, subject):
     elif day > laboratory_date(accession.received_at):
         errors["collected_on"] = COLLECTED_AFTER_RECEIPT
     elif subject.birth_date is not None and day < subject.birth_date:
-        label = subject.animal.name or subject.animal.number
+        label = subject.animal_name or subject.animal.number
         errors["collected_on"] = BORN_AFTER.format(animal=label, born=subject.birth_date)
     if errors:
         raise ValidationError(errors)
@@ -743,7 +744,11 @@ def correct_specimen(
         if specimen.decision != stored_decision:
             _decided(specimen, current)
         specimen.revision += 1
+        if "collected_on" in details:
+            mark_correction(specimen)
         save_unique(specimen)
+        if "collected_on" in details:
+            check_correction(accession, accession_changed=False)
         refuse_changing_what_was_reviewed(reviewed, accession.pk)
         record_event(
             actor=current,
@@ -804,6 +809,7 @@ def follow_accession_correction(*, actor, accession, before, reason):
         stored = audited(specimen)
         specimen.collected_on = None
         specimen.revision += 1
+        mark_correction(specimen)
         save_unique(specimen)
         record_event(
             actor=actor,

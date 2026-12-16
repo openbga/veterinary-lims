@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -21,11 +21,12 @@ from accounts.models import User
 from accounts.roles import require_staff
 from animals.models import IdentifierScheme
 from clients.models import Client, ClientContact, ClientSite
+from core import access
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response, return_list_params
-from core.models import AuditEvent
+from core.models import AccessKind, AuditEvent
 from core.panels import page_panels
 from external_ids.views import identifier_panel
 
@@ -46,7 +47,11 @@ from .forms import (
     quiet_formset,
 )
 from .models import Accession, Priority, Purpose, Route, Status
+from .official import OfficialFormError
+from .official_forms import change_rows, receipt_rows, receipt_values
+from .official_views import official_panel
 from .order_views import order_panel, status_followed
+from .orders import CONFLICT
 from .permissions import (
     NUMBERING_ROLES,
     RECEIVE_ROLES,
@@ -76,6 +81,7 @@ from .services import (
 from .specimen_models import Specimen
 from .specimen_selectors import received_specimens
 from .specimen_views import specimen_panel
+from .specimens import is_conflict
 
 ACCESSION_COLUMNS = {
     "number": "number",
@@ -222,6 +228,7 @@ def _entry(event, names, marked=()):
     title = {
         "accession.received": "Accession received",
         "accession.corrected": "Details corrected",
+        "accession.amended": "Report details corrected",
         "accession.cancelled": "Accession cancelled",
         "accession.status_followed": "Status followed its orders",  # the order tests item
     }.get(event.action, event.action)
@@ -249,6 +256,8 @@ def _entry(event, names, marked=()):
         if after.get("ages_moved_by_days"):
             days = after["ages_moved_by_days"]
             detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
+    elif event.action == "accession.amended":
+        detail = "See Reports for the amendment and its reason."
     elif event.action == "accession.received" and after.get("animals"):
         detail = f"Animals: {', '.join(after['animals'])}."
     elif event.action == "accession.status_followed":  # the order tests item
@@ -351,6 +360,11 @@ def accession_detail(request, pk):
             with_parties(Accession.objects.select_related("cancelled_by", "created_by")), pk=pk
         )
         subjects = list(accession_subjects(accession))
+        paperwork = official_panel(
+            accession, receiver=bool(roles["user_roles"].intersection(RECEIVE_ROLES))
+        )
+        if paperwork["declarations"]:
+            access.note(request, AccessKind.RECORD, target=accession)
         context = {
             "page_title": accession.number,
             "list_url": reverse(
@@ -358,6 +372,7 @@ def accession_detail(request, pk):
             ),
             "accession": accession,
             "subjects": subjects,
+            **paperwork,
             "premises": collection_premises(accession),
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
@@ -453,20 +468,28 @@ def accession_receive(request):
     if request.method == "POST":
         data = request.POST
         duplicates = bool(data.get("confirm_duplicates_offered"))
-        if "add_animal" in data or "remove_animal" in data:
-            data = _rows_changed(data, organizations)
+        if any(
+            key in data
+            for key in ("add_animal", "remove_animal", "add_official", "remove_official")
+        ):
+            data = _rows_changed(change_rows(data), organizations)
             form = quiet(ReceiveForm(data, duplicates=duplicates, **kwargs))
             formset = quiet_formset(NewAnimals(data, **rows))
+            official = receipt_rows(form, formset, changing=True)
         else:
             form = ReceiveForm(data, duplicates=duplicates, **kwargs)
             formset = NewAnimals(data, **rows)
-            if form.is_valid() and formset.is_valid():
+            official = receipt_rows(form, formset)
+            valid = form.is_valid() and formset.is_valid()
+            paperwork = receipt_values(official, formset) if official.is_valid() and valid else []
+            if valid and official.is_valid():
                 try:
                     accession = receive_accession(
                         actor=request.user,
                         submitter_id=submitter.pk,
                         animals=[animal.pk for animal in form.cleaned_data["animals"]],
                         new_animals=[row.row() for row in formset.forms if row.has_changed()],
+                        official_forms=paperwork,
                         confirm_duplicates=bool(form.cleaned_data.get("confirm_duplicates")),
                         **form.details(),
                     )
@@ -477,11 +500,26 @@ def accession_receive(request):
                     formset = NewAnimals(data, **rows)
                     form.is_valid()  # cleaned again; the notice above the form says why it waits
                     formset.is_valid()
+                except OfficialFormError as exc:
+                    target = official.forms[exc.index]
+                    if hasattr(exc.error, "message_dict"):
+                        for name, errors in exc.error.message_dict.items():
+                            field = "owner_name" if name == "owner" else name
+                            if field in form.fields:
+                                form.add_error(field, errors)
+                            else:
+                                target.add_error(field if field in target.fields else None, errors)
+                    else:
+                        _errors(target, exc.error)
                 except NewAnimalError as exc:
                     changed = [row for row in formset.forms if row.has_changed()]
                     _errors(changed[exc.index], exc.error)
                 except ValidationError as exc:
                     _errors(form, exc)
+                except OperationalError as exc:
+                    if not is_conflict(exc):
+                        raise
+                    form.add_error(None, CONFLICT)
                 else:
                     count = accession.subjects.count()
                     messages.success(
@@ -512,6 +550,9 @@ def accession_receive(request):
                 },
             )
             quiet_formset(formset)
+        official = receipt_rows(form, formset)
+    if official.is_bound and official.total_error_count():
+        form.add_error(None, "Check the official forms below. Nothing was saved.")
     return render(
         request,
         "accessions/receive_form.html",
@@ -520,6 +561,7 @@ def accession_receive(request):
             "submit_label": "Receive accession",
             "form": form,
             "formset": formset,
+            "official": official,
             "submitter": submitter,
             "owner": owner,
             "action": action,

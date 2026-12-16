@@ -37,7 +37,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Max
 from django.forms.models import model_to_dict
 
@@ -45,8 +45,9 @@ from animals.models import Species
 from animals.services import normalise_code
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
+from core.preferences import WRITABLE_ISOLATION
 
-from . import titres
+from . import calculations, titres
 from .intervals import check_unit_change
 from .models import (
     DECIMALS_MAX,
@@ -58,6 +59,7 @@ from .models import (
     Test,
     Unit,
 )
+from .official_forms import policy
 from .permissions import require_catalog_keeper
 from .revisions import References, freeze
 from .services import CODE_FIXED, NO_CHANGE, _held_keeper, _reason
@@ -88,6 +90,7 @@ def _test_state(test):
             cls=DjangoJSONEncoder,
         )
     )
+    state["official_form"] = test.official_form
     state["species"] = sorted(test.species.values_list("pk", flat=True))
     state["specimen_types"] = sorted(test.specimen_types.values_list("pk", flat=True))
     return state
@@ -141,6 +144,14 @@ def _chosen(held, model, ids, *, field, keep=()):
     return [found[pk] for pk in ids]
 
 
+def _require_read_committed():
+    """Read the inputs and their graph after the previous writer commits (migration 0010)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('transaction_isolation')")
+        if cursor.fetchone()[0] not in WRITABLE_ISOLATION:
+            raise ValidationError("Saving a test revision requires READ COMMITTED isolation.")
+
+
 def _held_test(test_id):
     """The test locked FOR UPDATE and read under that lock: its current revision is read from this
     reading (catalog.revisions.freeze), never from one made before the lock was held."""
@@ -189,6 +200,7 @@ def create_test(
     species=(),
     turnaround="",
     submitter_note="",
+    official_form=None,
     components=(),
     is_active=True,
     reason="",
@@ -198,6 +210,7 @@ def create_test(
     A copy created retired can keep retired references without becoming available to order."""
     species, specimen_types = list(species or ()), list(specimen_types or ())  # read once
     actor = _held_keeper(actor)
+    _require_read_committed()
     if section is None:
         raise ValidationError({"section": NEEDS_SECTION})
     if not _ids(specimen_types):
@@ -251,7 +264,7 @@ def create_test(
                 }
             ) from exc
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason, held=held)
+    revision = freeze(test, actor=actor, reason=reason, held=held, official_form=official_form)
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -308,9 +321,13 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     _strip_test(test)
     test.full_clean()
     after = {**_test_state(test), **{name: _ids(chosen) for name, chosen in lists.items()}}
+    if "official_form" in data:
+        after["official_form"] = policy(data["official_form"])
     changed = {name for name in after if after[name] != before.get(name)}
     if not changed:
         raise ValidationError(NO_CHANGE)
+    if changed != {"is_active"}:
+        _require_read_committed()
     test.revision += 1
     save_unique(test)
     for name, chosen in lists.items():
@@ -318,7 +335,11 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     # The status is not part of a revision: retiring or reactivating a test alone never writes
     # one, even when a reference's label has changed since the last revision.
     revision = (
-        None if changed == {"is_active"} else freeze(test, actor=actor, reason=reason, held=held)
+        None
+        if changed == {"is_active"}
+        else freeze(
+            test, actor=actor, reason=reason, held=held, official_form=after["official_form"]
+        )
     )
     test.revision_made = revision
     record_event(
@@ -375,6 +396,11 @@ def _new_component(
     titre_series="",
     titre_cutoffs="",
     titre_demo=False,
+    operation="",
+    first_input=None,
+    second_input=None,
+    rounding="",
+    expected_test_revision=None,
     order=None,
     is_active=True,
 ):
@@ -410,10 +436,24 @@ def _new_component(
         decimals=decimals,
         choice_list=choice_list,
         titre=titre,
+        calculation=calculations.settings_for(
+            kind=kind,
+            operation=operation,
+            first_input=first_input,
+            second_input=second_input,
+            rounding=rounding,
+        ),
         order=next_order(test) if order is None else order,
         is_active=is_active,
     )
     _check_kind(component)
+    if component.calculation:
+        if (
+            expected_test_revision is not None
+            and test.current_revision_id != expected_test_revision
+        ):
+            raise ValidationError(TEST_CHANGED)
+        calculations.check_change(test, component)
     component.full_clean()
     save_unique(component)
     return component
@@ -443,6 +483,11 @@ def add_component(
     titre_series="",
     titre_cutoffs="",
     titre_demo=False,
+    operation="",
+    first_input=None,
+    second_input=None,
+    rounding="",
+    expected_test_revision=None,
     order=None,
     is_active=True,
     reason="",
@@ -453,6 +498,7 @@ def add_component(
     test = _held_test(test_id)  # step 2 (the new component is the test's, inserted below)
     if not test.is_active:
         raise ValidationError(TEST_RETIRED)
+    _require_read_committed()
     titre = titres.settings_for(
         is_titre=kind == ResultKind.TITRE,
         series=titre_series,
@@ -474,6 +520,11 @@ def add_component(
         titre_series=titre_series,
         titre_cutoffs=titre_cutoffs,
         titre_demo=titre_demo,
+        operation=operation,
+        first_input=first_input,
+        second_input=second_input,
+        rounding=rounding,
+        expected_test_revision=expected_test_revision,
         order=order,
         is_active=is_active,
     )
@@ -529,13 +580,25 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
             raise ValidationError({name: message})
     if "unit" in data:  # reference intervals are in the component's unit (catalog.intervals)
         check_unit_change(component, getattr(data["unit"], "pk", data["unit"]))
+    _require_read_committed()
     before = snapshot(component)
     component.titre = titre
+    settings = calculations.form_settings(component.calculation)
+    for name in ("operation", "first_input", "second_input", "rounding"):
+        if name in data:
+            settings[name] = data[name]
+    component.calculation = calculations.settings_for(kind=component.kind, **settings)
     for name in COMPONENT_FIELDS:
         if name in data:
             setattr(component, name, data[name])
     component.name = (component.name or "").strip()
     _check_kind(component)
+    if component.kind == ResultKind.NUMERIC:
+        if component.calculation or before.get("calculation"):
+            expected = data.get("expected_test_revision")
+            if expected is not None and test.current_revision_id != expected:
+                raise ValidationError(TEST_CHANGED)
+        calculations.check_change(test, component)
     component.full_clean()
     if snapshot(component) == before:
         raise ValidationError(NO_CHANGE)

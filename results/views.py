@@ -40,7 +40,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import display
+from . import corrections, display
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -174,16 +174,13 @@ def _rows(lines, subject=None):
     (the animal as the accession copied it) also the age its number was judged at, which a
     correction of the collection day after it was saved does not change."""
     rows = []
+    by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
         rows.append(
             {
-                "line": line.component,
+                **display.value_row(line, by_id),
                 "result": result,
-                "value": display.value_label(result),
-                "limits": display.limits_label(result),
-                "note": display.judgement_note(result),
-                "flag": display.flag_label(result),
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
                 "age": display.judged_age(result, subject) if subject is not None else "",
             }
@@ -211,8 +208,15 @@ def _history(order):
                 detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
+            if critical := display.critical_label(entry.revision):
+                detail = f"{detail} · {critical}"
+            if thresholds := display.critical_limits(entry.revision):
+                detail = f"{detail} · {thresholds}"
             if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
+            if entry.revision.calculation:
+                working = display.working(entry.revision.calculation)
+                detail = f"{detail + ' · ' if detail else ''}{working}"
         entries.append(
             {
                 "title": entry.title,
@@ -227,7 +231,11 @@ def _history(order):
 
 
 def _missing(lines):
-    return [line.component.code for line in lines if line.result is None]
+    return [
+        line.component.code
+        for line in lines
+        if line.result is None and not line.component.calculation
+    ]
 
 
 def _read(pk):
@@ -262,6 +270,7 @@ def order_page(request, pk):
         missing = _missing(lines)
         comment = comment_of(order)
         latest = latest_review(order)
+        correction = corrections.correction_of(order)
         reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
         context = {
             "latest_review": latest,
@@ -279,7 +288,11 @@ def order_page(request, pk):
             "missing": missing,
             "takes_results": open_,
             "can_enter": enters,
-            "can_complete": enters and order.status == OrderStatus.IN_PROGRESS and not missing,
+            "correction": correction,
+            "can_complete": enters
+            and order.status == OrderStatus.IN_PROGRESS
+            and not missing
+            and (not correction or correction.changed),
             "history": _history(order),
             "crumbs": _crumbs(order),
             **_subject_facts(order, lines),
@@ -302,6 +315,9 @@ def _entry_reading(order, lines, posted=None):
     value retired meanwhile stays chosen on its own line, and the page says why it is refused),
     the units printed beside numbers, the claim of those units and values, and the comment the
     page shows (not part of the form)."""
+    correction = corrections.correction_of(order)
+    if correction:
+        lines = [line for line in lines if line.component.component_id in correction.components]
     offered, values = {}, []
     for line in lines:
         component = line.component
@@ -319,6 +335,8 @@ def _entry_reading(order, lines, posted=None):
     units = list(Unit.objects.filter(pk__in=unit_ids).order_by("pk"))
     symbols = {unit.pk: unit.symbol for unit in units}
     return {
+        "correction": correction,
+        "lines": lines,
         "offered": offered,
         "comment": comment_of(order),
         "claim": claim_text(units, values),
@@ -328,10 +346,10 @@ def _entry_reading(order, lines, posted=None):
     }
 
 
-def _entry_form(data, order, lines, reading):
+def _entry_form(data, order, reading):
     form = EntryForm(
         data,
-        lines=_with_current_symbols(lines, reading["symbols"]),
+        lines=_with_current_symbols(reading["lines"], reading["symbols"]),
         offered=reading["offered"],
         initial={"expected_revision": order.revision},
     )
@@ -373,7 +391,11 @@ def _read_now(form, order, reading):
         if component.unit_id and component.unit_id in reading["units"]:
             unit = reading["units"][component.unit_id]
             if claim.units.get(unit.pk) not in (None, unit.revision):
-                _add_once(form, name, UNIT_CHANGED.format(symbol=unit.symbol))
+                message = UNIT_CHANGED.format(symbol=unit.symbol)
+                if component.calculation:
+                    _add_once(form, None, f"{component.code}. {message}")
+                else:
+                    _add_once(form, name, message)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))
@@ -400,7 +422,7 @@ def _stale_claims(request, order, form):
     return ValidationError(errors) if errors else None
 
 
-def _entry_context(order, lines, form, reading):
+def _entry_context(order, form, reading):
     comment = reading["comment"]
     return {
         "comment": comment,
@@ -410,10 +432,11 @@ def _entry_context(order, lines, form, reading):
         "form": form,
         "order": order,
         "accession": order.accession,
-        "rows": list(zip(form.rows, _rows(lines), strict=True)),
+        "correction": reading["correction"],
+        "rows": list(zip(form.rows, _rows(reading["lines"]), strict=True)),
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
-        **_subject_facts(order, lines),
+        **_subject_facts(order, reading["lines"]),
     }
 
 
@@ -429,7 +452,7 @@ def enter(request, pk):
             if order is None:
                 return render(request, "404.html", status=404)
             reading = _entry_reading(order, lines, request.POST)
-            form = _entry_form(request.POST, order, lines, reading)
+            form = _entry_form(request.POST, order, reading)
             valid = form.is_valid()
         if not valid:
             refusal = _stale_claims(request, order, form)
@@ -455,15 +478,13 @@ def enter(request, pk):
             return redirect(order_url)
         data = request.POST if request.method == "POST" else None
         reading = _entry_reading(order, lines, data)
-        form = _entry_form(data, order, lines, reading)
+        form = _entry_form(data, order, reading)
         if form.is_bound:
             form.is_valid()
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
-        return render(
-            request, "results/entry_form.html", _entry_context(order, lines, form, reading)
-        )
+        return render(request, "results/entry_form.html", _entry_context(order, form, reading))
 
 
 # --- The order's comment ------------------------------------------------------------------------
@@ -528,6 +549,9 @@ def comment(request, pk):
             return render(request, "404.html", status=404)
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
+            return redirect(order_url)
+        if request.method != "POST" and corrections.correction_of(order):
+            messages.error(request, corrections.LOCKED)
             return redirect(order_url)
         current = comment_of(order)
         data, changed = None, False
@@ -596,6 +620,10 @@ def complete(request, pk):
             return render(request, "404.html", status=404)
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
+            return redirect(order_url)
+        correction = corrections.correction_of(order)
+        if request.method != "POST" and correction and not correction.changed:
+            messages.error(request, corrections.UNCHANGED)
             return redirect(order_url)
         form = CompleteForm(
             request.POST if request.method == "POST" else None,
@@ -673,6 +701,7 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(specimen__subject__amended_name__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )

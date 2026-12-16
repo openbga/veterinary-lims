@@ -15,7 +15,7 @@ Context (accessions.specimen_views.specimen_panel, in the page's reading): acces
         {% for row in specimens %}{% with specimen=row.specimen %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id vr-break-anywhere" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.display_code }}</a>{% if row.parent %}<div class="small vr-muted">{{ specimen.get_kind_display }} from {{ row.parent.display_code }}</div>{% endif %}</th>
-          <td><div>{{ specimen.subject.animal.label }} <span class="vr-muted">{{ specimen.subject.species.common_name }}</span></div></td>
+          <td><div>{{ specimen.subject.animal_label }} <span class="vr-muted">{{ specimen.subject.species.common_name }}</span></div></td>
           <td>{{ specimen.specimen_type.name }}</td>
           {% if row.parent %}
           <td>—</td>

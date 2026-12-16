@@ -45,7 +45,8 @@
     "Every staff role can read this list. Only Client services staff, Laboratory supervisors and Administrators see [[Receive accession]]; only Administrators see [[Accession numbers]].",
     "Portal accounts and accounts without a laboratory role are refused. The portal does not show accessions yet.",
     "A cancelled accession stays in the list with its number. The number is never given to another accession.",
-    "Search finds an animal's identifier however it was spaced or hyphenated, and finds the accessions that animal is on."
+    "Search finds an animal's identifier however it was spaced or hyphenated, and finds the accessions that animal is on.",
+    "A test accepted again after a correction appears in Reviewed, not yet released until a new version includes that review."
   ],
   "sections": [
     {
@@ -53,11 +54,11 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match."
+          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match. A name corrected on this accession is searchable too."
         },
         {
           "label": "Status",
-          "description": "Shown next to the search: Any status, Received, In progress, Preliminary, Final or Cancelled."
+          "description": "Any status, Received, In progress, Preliminary, Final, Amended or Cancelled."
         },
         {
           "label": "Priority",
@@ -85,7 +86,7 @@
         },
         {
           "label": "Report",
-          "description": "Any report, or Reviewed, not yet released: accessions that are not cancelled with a reviewed test that no released report version reports as reviewed, such as a test reviewed after the last preliminary version. The dashboards count the same accessions."
+          "description": "Reviewed, not yet released finds active accessions with a test whose latest acceptance is absent from all released versions. A new review of a previously reported order counts too. The dashboard uses the same rule."
         },
         {
           "label": "Receive accession",
@@ -134,7 +135,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress, Preliminary, Final or Cancelled. An accession stays Received while tests are ordered, shows In progress once one of its orders has results, Preliminary once a report version is released while the accession is not covered by a final one, and Final once a final version is released (a test ordered after it makes it Preliminary again until a version reports it). Sortable."
+          "description": "Received or In progress before release, Preliminary with pending work, Final after final release, Amended after an amended final report, or Cancelled. Ordering more work after final release returns the status to Preliminary. Sortable."
         }
       ]
     },

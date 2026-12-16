@@ -1,0 +1,93 @@
+{
+  "id": "retention-correct-location",
+  "routes": [
+    "retention:correct-location"
+  ],
+  "title": "Correct location",
+  "purpose": "Correct an error in the last location reference or its event time.",
+  "summary": "Correct an error in the last location reference or its event time. The original entry stays in history.",
+  "tasks": [
+    {
+      "title": "Correct the reference",
+      "steps": [
+        "Check the specimen code, [[Current entry]] and existing [[Location reference]].",
+        "Edit the reference and keep [[Event date and time]] unchanged if the time was correct.",
+        "Enter a [[Reason]] and select [[Correct location]]."
+      ]
+    },
+    {
+      "title": "Correct the event time",
+      "steps": [
+        "Change [[Event date and time]] using the time zone shown.",
+        "Explain the mistake in [[Reason]] and select [[Correct location]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can correct the most recent location entry.",
+    "Your account and the time of entry appear separately in history.",
+    "A cancelled accession or an existing disposal entry closes location entry."
+  ],
+  "sections": [
+    {
+      "title": "Correction fields",
+      "items": [
+        {
+          "label": "Correct location",
+          "description": "Laboratory supervisors and Administrators can change the reference, event time or both for the latest location entry. Both values start with the current entry. Change at least one. An unchanged displayed time keeps its original precision."
+        },
+        {
+          "label": "Current entry",
+          "description": "Check the saved event time above the form. It includes seconds and the laboratory’s UTC offset, which distinguishes the two occurrences of a repeated hour."
+        },
+        {
+          "label": "Location reference",
+          "description": "Required local reference, up to 80 characters. Leave out personal and contact details."
+        },
+        {
+          "label": "Event date and time",
+          "description": "Required. Leave the field unchanged to keep the exact saved time, even in a repeated hour. For a new time, enter the local date and time without an offset. Use a time that exists once on that local day. The event cannot be in the future or before receipt, the derived specimen’s date or the preceding location event."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Give the reason in up to 1,000 characters. History keeps it with your account and the entry time. Leave out personal and contact details."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/form.html",
+    "retention/templates/retention/_time.html",
+    "retention/templatetags/retention_times.py",
+    "retention/tests/test_time_display.py",
+    "retention/forms.py",
+    "templates/includes/form_page.html",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

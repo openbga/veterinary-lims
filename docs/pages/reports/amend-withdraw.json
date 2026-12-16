@@ -1,0 +1,70 @@
+{
+  "id": "reports-amend-withdraw",
+  "routes": [
+    "reports:amend-withdraw"
+  ],
+  "title": "Withdraw amendment",
+  "purpose": "Close an amendment opened in error, with a reason, before anything is corrected under it.",
+  "summary": "Withdraw the open amendment when it was opened in error and nothing has been corrected under it yet. The released report stays current and each reopened order returns to its review.",
+  "tasks": [
+    {
+      "title": "Withdraw an amendment opened in error",
+      "steps": [
+        "Check the report number, the reason the amendment was opened and the reopened orders.",
+        "Explain in [[Reason for withdrawing]] why the amendment is not needed.",
+        "Select [[Withdraw amendment]]. The accession’s Reports panel lists the withdrawal, and you can open a new amendment if one is still needed."
+      ]
+    },
+    {
+      "title": "Back out without withdrawing",
+      "steps": [
+        "Select [[Cancel]] to return to the accession. The amendment stays open."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Nothing is released. The current report and its PDF stay exactly as they were, and clients keep seeing them.",
+    "Each reopened order is reviewed again as reported, at its next revision. Its history shows Amendment withdrawn with your reason.",
+    "Once a selected result has a new revision, or details were corrected when the amendment was opened, it cannot be withdrawn. Complete, review and release it instead.",
+    "The amendment keeps its opening record and reason. The withdrawal is added with who withdrew it, when and why. Nothing is deleted.",
+    "Only Laboratory supervisors and Administrators can withdraw an amendment."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Reason for withdrawing",
+          "description": "Required, up to 2,000 characters. Kept with the amendment, in the Reports panel and in the history of each reopened order. Do not repeat a person's name or contact details here; it is kept in the record's history."
+        },
+        {
+          "label": "Withdraw amendment",
+          "description": "Closes the amendment as withdrawn and returns each reopened order to its review in one step. Releases and Correct details are available again."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession without withdrawing the amendment."
+        }
+      ]
+    },
+    {
+      "title": "Rules and states",
+      "paragraphs": [
+        "The Withdraw amendment link appears in the Reports panel only to supervisors and administrators, and only while nothing has been corrected under the open amendment.",
+        "If a result was corrected or the amendment was withdrawn or replaced while the form was open, saving returns to the accession and says so. The amendment then has to be completed and released, or a new one opened.",
+        "Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/views.py",
+    "reports/amendment_forms.py",
+    "reports/amendments.py",
+    "reports/permissions.py",
+    "reports/panels.py",
+    "reports/templates/reports/withdraw.html",
+    "reports/templates/reports/_accession_panel.html",
+    "results/selectors.py"
+  ]
+}

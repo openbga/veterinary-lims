@@ -62,7 +62,7 @@
         },
         {
           "label": "Animal",
-          "description": "The animal and its species."
+          "description": "The animal and its species. The name and species reflect corrections recorded on this accession."
         },
         {
           "label": "Specimen",
@@ -82,7 +82,7 @@
         },
         {
           "label": "Reason",
-          "description": "The reviewer's reason for returning it."
+          "description": "The reviewer's reason for returning it. If the order was reopened for an amendment, the correction is still limited to the lines the supervisor selected."
         }
       ]
     },
@@ -104,6 +104,7 @@
     "results/review_selectors.py",
     "results/forms.py",
     "results/templates/results/returned.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/corrections.py"
   ]
 }

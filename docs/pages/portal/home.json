@@ -41,7 +41,7 @@
     }
   ],
   "good_to_know": [
-    "Downloading the current PDF, JSON or CSV clears it from New reports for your account. At the laboratory counts work that is neither cancelled nor final.",
+    "Downloading the current PDF, JSON or CSV clears it from New reports for your account. New reports include current amendments. At the laboratory covers Received, In progress and Preliminary.",
     "You can see your own requests for your current organization. Access to other requests depends on your organization or site access.",
     "The laboratory keeps your organization, sites and contacts. You can change your own report emails in [[Preferences]].",
     "With no access in force, you cannot send requests and see no reports or sites, only contacts for the whole organization. You can still read your own requests.",
@@ -78,7 +78,7 @@
         },
         {
           "label": "At the laboratory",
-          "description": "Submissions whose status is neither Cancelled nor Final, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
+          "description": "Received, In progress and Preliminary submissions, including amended preliminary reports. The oldest receipt uses the latest released date if there is a report. Select the count to see these submissions."
         },
         {
           "label": "With a preliminary report",
@@ -95,7 +95,7 @@
       "items": [
         {
           "label": "Preferences",
-          "description": "Choose whether to get an email when a preliminary or final report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
+          "description": "Choose whether to get an email when a preliminary, final or amended report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
         }
       ]
     },

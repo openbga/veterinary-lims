@@ -6,14 +6,23 @@
   ],
   "title": "Component form",
   "purpose": "Add or change a test component, including its reporting settings, print order and status.",
-  "summary": "Add a line a test's result reports, or change one. Each saved change freezes the test's next revision. Only Laboratory supervisors and Administrators can open this form.",
+  "summary": "Add or change a component, including the formula for a calculated numeric result. Laboratory supervisors and Administrators can use this form.",
   "tasks": [
     {
       "title": "Add a numeric component",
       "steps": [
         "Enter the [[Name]] and a [[Code]] such as WBC, and set [[Result kind]] to Numeric.",
-        "Choose a [[Unit]] and enter the [[Decimal places]].",
+        "Choose a [[Unit]] if needed and enter the [[Decimal places]].",
         "Select [[Add component]]. You return to the test's page."
+      ]
+    },
+    {
+      "title": "Calculate a result from two inputs",
+      "steps": [
+        "Add the numeric inputs to this test first.",
+        "Add another numeric component and set its [[Decimal places]] and optional [[Unit]].",
+        "Choose the [[Operation]], [[Rounding]], [[First input]] and [[Second input]].",
+        "Select [[Add component]] and check the formula on the test page."
       ]
     },
     {
@@ -33,22 +42,16 @@
       ]
     },
     {
-      "title": "Change a component",
+      "title": "Change or retire a component",
       "steps": [
         "On the test's page, select the component's name.",
-        "Change the details, write the [[Reason for change]] and select [[Save changes]]."
-      ]
-    },
-    {
-      "title": "Retire a component",
-      "steps": [
-        "Open the component, clear [[Active]], write the reason and select [[Save changes]]. Results entered against it keep it."
+        "Change the details or clear [[Active]] to retire it. Write the [[Reason for change]] and select [[Save changes]]."
       ]
     }
   ],
   "good_to_know": [
     "A component's code, result kind and choice list never change once saved. To change a kind or list, retire the component and add another.",
-    "Every saved change freezes the test's next revision, which becomes the one in force. Revisions are never changed or deleted.",
+    "Each order keeps its original formula, inputs and rounding rule. Changing the formula affects future orders.",
     "A numeric result needs decimal places and may have a unit. A choice result needs a choice list. A text result needs neither.",
     "A retired test cannot get new components, and its components cannot be reactivated until the test is active again. They can still be corrected.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the component after you opened the form, saving is refused."
@@ -107,6 +110,32 @@
       ]
     },
     {
+      "title": "Calculated numeric results",
+      "paragraphs": [
+        "For manual entry, leave all four choices blank. To calculate the line automatically, choose all four. Changing or removing a calculation takes effect on new orders. The test must still have the same revision when you save a formula. Reload and check the inputs if another change intervened.",
+        "Both inputs must be active numeric components of the same test. Either can itself be calculated. A calculation cannot use its own result, even through other lines. Before retiring an input, change or retire the calculations that use it. Reactivating a calculation requires active inputs.",
+        "The calculation uses the numbers as reported. No unit conversion takes place. Check the units of a product or ratio yourself. A sum or difference requires the same unit on both inputs and the result, or no unit on all three."
+      ],
+      "items": [
+        {
+          "label": "Operation",
+          "description": "Sum adds the two inputs. Difference subtracts the second from the first. Product multiplies them. Ratio divides the first by the second."
+        },
+        {
+          "label": "Rounding",
+          "description": "The result rounds to the chosen decimal places. For exact ties, Half to even chooses the nearest even last digit. Half away from zero chooses the larger magnitude. At two decimal places, 0.625 becomes 0.62 or 0.63 respectively."
+        },
+        {
+          "label": "First input",
+          "description": "Choose the first component by code and name. For a ratio, this is the numerator."
+        },
+        {
+          "label": "Second input",
+          "description": "Choose the second component. For a ratio, this is the divisor. A zero divisor gives Not done with a reason."
+        }
+      ]
+    },
+    {
       "title": "Saving and history",
       "items": [
         {
@@ -123,7 +152,7 @@
         },
         {
           "label": "Revision made",
-          "description": "Adding, retiring or reactivating a component, or changing an active component's name, print order, unit, decimal places, titre series or cutoffs, makes a new revision. An edit to a component that stays retired makes none."
+          "description": "Adding, retiring or reactivating a component, or changing an active component's name, print order, unit, decimal places, calculation, titre series or cutoffs, makes a new revision. An edit to a component that stays retired makes none."
         },
         {
           "label": "Test retired notice",
@@ -162,6 +191,10 @@
     "catalog/templates/catalog/component_form.html",
     "templates/core/record_form.html",
     "catalog/titres.py",
-    "catalog/migrations/0009_titre_settings.py"
+    "catalog/migrations/0009_titre_settings.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py",
+    "results/calculations.py"
   ]
 }

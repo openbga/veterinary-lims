@@ -39,9 +39,12 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Django query keyword in the branch history"
+description = "Python keyword arguments in the branch history"
 regexTarget = "secret"
 regexes = [
   # The query keyword for current identifiers in external_ids/selectors.py is not a secret.
   '''^ended_at__isnull=True$''',
+  # cancel_accession in reports/tests/test_amendments.py passes a synthetic correction reason
+  # by the Python constant REASON.
+  '''^reason=REASON$''',
 ]

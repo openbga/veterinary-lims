@@ -11,6 +11,7 @@ from core.models import AuditEvent
 from results.models import Result, ResultRevision
 from results.tests.conftest import enter
 from results.tests.test_titres import endpoint, ordered  # noqa: F401
+from results.tests.titre_migrations import before_titre_results
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -18,10 +19,25 @@ BEFORE_CATALOG = ("catalog", "0008_panel_rules")
 BEFORE_RESULTS = ("results", "0004_review_database_rules")
 
 
+def migrate_before_titres():
+    """Reverse the titre migrations and the migrations that follow them, and nothing else.
+
+    Catalog 0008 is also the parent of the official forms rules (catalog 0014). Reversing to it
+    would reverse those as well, and the accessions guard that follows them refuses while this
+    test's accession exists. Titres reached main before official forms, so the upgrade under
+    test never crossed them.
+    """
+    executor = MigrationExecutor(connection)
+    graph = executor.loader.graph
+    applied = executor.loader.applied_migrations
+    titres = graph.backwards_plan(("catalog", "0009_titre_settings"))
+    executor.migrate(None, plan=[(graph.nodes[key], True) for key in titres if key in applied])
+
+
 def test_pre_titre_order_and_every_value_survive_the_upgrade(order, tech):
     enter(tech, order, {"ALB": "< 3.0", "NOTE": "Earlier report"})
     enter(tech, order, {"NOTE": "Corrected report"}, reason="Checked the earlier record.")
-    migrate([BEFORE_RESULTS, BEFORE_CATALOG])
+    migrate_before_titres()
     old = MigrationExecutor(connection).loader.project_state([BEFORE_RESULTS, BEFORE_CATALOG]).apps
     previous = [
         old.get_model("catalog", "Component"),
@@ -52,10 +68,13 @@ def test_a_kept_result_stops_reversal_before_the_rules_change(ordered, tech):  #
     enter(tech, ordered, {"END": ">1:83"})
     with pytest.raises(DatabaseError, match="0005_titre_results cannot be unapplied"):
         migrate([BEFORE_RESULTS])
-    saved = ordered.results.get()
-    assert saved.titre_reciprocal == 83 and saved.revisions.get().titre_interpretation == "positive"
-    enter(tech, ordered, {"END": "1:37"}, reason="Check after refusal.")
-    assert saved.revisions.get(number=2).titre_interpretation == "suspect"
+    # The later calculation migration reversed first. Exercise the titre rules as installed.
+    with before_titre_results():
+        saved = ordered.results.get()
+        assert saved.titre_reciprocal == 83
+        assert saved.revisions.get().titre_interpretation == "positive"
+        enter(tech, ordered, {"END": "1:37"}, reason="Check after refusal.")
+        assert saved.revisions.get(number=2).titre_interpretation == "suspect"
 
 
 @pytest.mark.parametrize("history_only", [False, True])

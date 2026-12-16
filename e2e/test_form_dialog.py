@@ -296,6 +296,8 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from django.utils import timezone
+
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, Species
@@ -304,6 +306,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from custody.tests.examples import demo_transfer
+    from results.calls import record_call
+    from results.models import ResultRevision
     from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
@@ -343,6 +348,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     condition = Condition.objects.get(code="DEMO-A")
     waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
     recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
+    transfer = demo_transfer(demo.password)
+    custody_args = [transfer.case_id, transfer.specimen_id]
+    revision = ResultRevision.objects.filter(
+        result__order__test__code="CBC", result__component__code="WBC", critical_flag="high"
+    ).earliest("pk")
+    call = record_call(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=revision.result.order.accession_id,
+        revision_ids=[revision.pk],
+        recipient="Example recipient",
+        called_at=timezone.now(),
+        method="phone",
+        read_back=True,
+    )
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -391,7 +410,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:receive": reverse("accessions:receive"),
         "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
+        "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "custody:mark": reverse("custody:mark", args=[accession.pk]),
+        "custody:record": reverse("custody:record", args=custody_args),
+        "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
+        "custody:handover": reverse("custody:handover", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),
@@ -399,6 +423,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
         ),
         "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
+        "retention:set-class": reverse("retention:set-class", args=[cbc.pk]),
+        "retention:location": reverse("retention:location", args=[specimen.pk]),
+        "retention:correct-location": reverse("retention:correct-location", args=[specimen.pk]),
+        "retention:review": reverse("retention:review", args=[specimen.pk]),
+        "retention:disposal": reverse("retention:disposal", args=[specimen.pk]),
+        "retention:withdraw": reverse("retention:withdraw", args=[specimen.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),
@@ -413,6 +443,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
         "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
+        "reports:amend": reverse(
+            "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
+        ),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
@@ -430,6 +463,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "conditions:notification-withdraw": reverse(
             "conditions:notification-withdraw", args=[recorded.pk]
         ),
+        "results:record-call": reverse("results:record-call", args=[call.accession_id]),
+        "results:correct-call": reverse("results:correct-call", args=[call.accession_id, call.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]

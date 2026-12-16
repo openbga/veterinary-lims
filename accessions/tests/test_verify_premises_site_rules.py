@@ -12,6 +12,7 @@ from accessions.services import cancel_accession
 from clients.models import ClientSite
 from clients.services import update_site
 
+from .migration_helpers import current_subject_columns
 from .test_review_premises_upgrade import (
     ACCESSIONS_FIELD,
     ACCESSIONS_RULE,
@@ -216,12 +217,15 @@ def test_rule_installation_waits_for_inflight_site_move_and_names_both_bad_refer
     receive, rex, north, site, other, farm
 ):
     migrate(ACCESSIONS_FIELD)
-    collected = receive(animals=[rex.pk], owner=farm.pk)
-    name_site(collected, "collection_premises", north)
-    submitted = receive(animals=[rex.pk], submitter_site=site.pk)
-    valid_place = ClientSite.objects.create(client=farm, kind="premises", name="Other example barn")
-    valid = receive(animals=[rex.pk], owner=farm.pk)
-    name_site(valid, "collection_premises", valid_place)
+    with current_subject_columns():
+        collected = receive(animals=[rex.pk], owner=farm.pk)
+        name_site(collected, "collection_premises", north)
+        submitted = receive(animals=[rex.pk], submitter_site=site.pk)
+        valid_place = ClientSite.objects.create(
+            client=farm, kind="premises", name="Other example barn"
+        )
+        valid = receive(animals=[rex.pk], owner=farm.pk)
+        name_site(valid, "collection_premises", valid_place)
     update_site_owner(north, other)
     try:
         waiting, refusal = overlap(
@@ -249,11 +253,12 @@ def test_rule_installation_waits_for_inflight_site_move_and_names_both_bad_refer
 @pytest.mark.django_db(transaction=True)
 def test_rule_installation_preserves_a_premises_that_changed_kind_at_0020(receive, rex, north, cs):
     migrate(ACCESSIONS_FIELD)
-    record = receive(
-        animals=[rex.pk],
-        collection_premises=north.pk,
-        premises_shown=[north.name, "", ""],
-    )
+    with current_subject_columns():
+        record = receive(
+            animals=[rex.pk],
+            collection_premises=north.pk,
+            premises_shown=[north.name, "", ""],
+        )
     update_site(
         actor=cs,
         site_id=north.pk,

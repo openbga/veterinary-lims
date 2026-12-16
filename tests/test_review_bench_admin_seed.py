@@ -50,10 +50,11 @@ def _check_seed(moment, zone):
     assert set(notice.data) == {"at", "by"}
     assert datetime.fromisoformat(notice.data["at"]) == moment
     assert notice.data["by"] == "self"
-    # The two versions of the practice's report and the farm's preliminary one each
+    # The two versions of the practice's report and both farm versions each
     # reach one portal account and one contact. Neither path tries to send during seeding.
-    assert ReportVersion.objects.count() == 3
-    assert Notice.objects.filter(topic=TOPIC).count() == 6
+    assert ReportVersion.objects.filter(amendment__isnull=True).count() == 3
+    assert ReportVersion.objects.filter(amendment__isnull=False).count() == 1
+    assert Notice.objects.filter(topic=TOPIC).count() == 8
     for version in ReportVersion.objects.select_related("accession"):
         account, contact = Notice.objects.filter(topic=TOPIC, object_id=version.pk).order_by("pk")
         for row in (account, contact):
@@ -140,7 +141,7 @@ def test_seed_twice_then_reset_at_lab_midnight(
     content = page.content.decode()
     assert "Account notice" in content
     assert "Report ready" in content and "Not sent" in content
-    assert "6 in the last 7 days" in content
+    assert "8 in the last 7 days" in content
     assert notice.last_error in content
     for personal_value in (
         notice.recipient.username,

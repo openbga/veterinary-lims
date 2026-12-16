@@ -71,6 +71,24 @@ def migrate_while_write_is_pending(target, table, write):
         return migration.exception(timeout=15)
 
 
+def unapply_other_apps_first(target):
+    """Unapply the other apps' migrations that a reverse of animals to `target` would take with
+    it, so that the reverse under test meets the animals guard first. A later app's guard may
+    lock the audit table, which the pending write holds, before the animals tables."""
+    executor = MigrationExecutor(connection)
+    graph = executor.loader.graph
+    earliest = {}
+    for migration, backwards in executor.migration_plan([("animals", target)]):
+        if backwards and migration.app_label != "animals":
+            earliest[migration.app_label] = migration.name  # the plan unapplies newest first
+    targets = []
+    for app, name in earliest.items():
+        parents = [p for p in graph.node_map[(app, name)].parents if p.key[0] == app]
+        targets.append((app, parents[0].key[1] if parents else None))
+    if targets:
+        executor.migrate(targets)
+
+
 @pytest.mark.parametrize(
     ("start", "target"),
     [(TABLES, RULES), (TABLES, PREVIOUS), (RULES, TABLES), (LATEST, RULES)],
@@ -81,6 +99,7 @@ def test_guards_take_exclusive_locks_while_an_identifier_write_is_pending(
 ):
     migrate(start)
     try:
+        unapply_other_apps_first(target)
         animal = Animal.objects.create(number="AN-000001", client=clinic, species=dog)
         tag = AnimalIdentifier.objects.create(animal=animal, scheme="ear_tag", value="Bay 15")
         before = applied_animal_migrations()

@@ -78,7 +78,7 @@ def search_accessions(queryset, text):
     # identifiers by their matching key).
     animals = search_animals(Animal.objects.all(), text).values("pk")
     condition = Q(number__icontains=text) | Q(client_reference__icontains=text)
-    condition |= Q(subjects__animal__in=animals)
+    condition |= Q(subjects__animal__in=animals) | Q(subjects__amended_name__icontains=text)
     for search in ACCESSION_SEARCHES:
         found = search(text)
         if found is not None:

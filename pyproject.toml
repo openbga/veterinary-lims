@@ -58,6 +58,8 @@ testpaths = [
     "reports/tests",
     "submissions/tests",
     "conditions/tests",
+    "retention/tests",
+    "custody/tests",
     "assistants/tests",
 ]
 markers = [

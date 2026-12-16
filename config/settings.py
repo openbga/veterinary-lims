@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "reports",
     "submissions",
     "conditions",
+    "retention",
+    "custody",
     "assistants",
 ]
 MIDDLEWARE = [

@@ -48,7 +48,7 @@ class ShownField(forms.CharField):
 
 class SubjectChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, subject):
-        parts = [subject.animal.number, subject.animal.name, subject.species.common_name]
+        parts = [subject.animal.number, subject.animal_name, subject.species.common_name]
         return " · ".join(part for part in parts if part)
 
 

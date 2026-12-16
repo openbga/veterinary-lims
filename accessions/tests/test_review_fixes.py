@@ -770,7 +770,15 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
+        ("results", "0007_critical_results"),
+        ("results", "0006_calculated_results"),
         ("results", "0005_titre_results"),
+        ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
+        ("reports", "0004_amended_reports"),
+        ("retention", "0002_cancelled_records"),
+        ("retention", "0001_records"),
+        ("reports", "0013_merge_0003_report_notices_0012_official_forms"),  # merges the two leaves
+        ("reports", "0012_official_forms"),
         ("reports", "0003_report_notices"),
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
@@ -781,6 +789,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
         ("submissions", "0001_initial"),
+        ("custody", "0001_legal_cases"),  # Ruled (34): before its parent accessions 0051.
+        ("accessions", "0058_merge_0052_amended_reports_0057_official_forms"),
+        ("accessions", "0057_official_forms"),
+        ("accessions", "0052_amended_reports"),
         (
             "accessions",
             "0051_specimen_decided_at_index",

@@ -57,6 +57,7 @@ import logging
 from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -513,7 +514,9 @@ def _count_figure(figure, user, today):
         return shown
     shown["url"] = url
     shown["count"] = totals["count"]
-    shown["oldest_at"] = totals.get("oldest")
+    oldest = totals.get("oldest")
+    shown["oldest_at"] = oldest
+    shown["date_only"] = isinstance(oldest, date) and not isinstance(oldest, datetime)
     shown["parts"] = [
         {"key": part.key, "label": part.label, "count": totals[f"part_{index}"], "url": link}
         for index, part, link in parts

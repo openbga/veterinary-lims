@@ -11,7 +11,8 @@
       "title": "Check what was ordered and where it stands",
       "steps": [
         "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
-        "Read [[Result lines]] for the lines the revision ordered lists."
+        "Read [[Result lines]] for the lines the revision ordered lists.",
+        "For an official test, check [[Official form]] for the number, edition and serial used on this order."
       ]
     },
     {
@@ -100,7 +101,7 @@
         },
         {
           "label": "Status",
-          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered."
+          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered. A report amendment returns an affected order to In progress for correction, completion and fresh review."
         },
         {
           "label": "Priority",
@@ -116,7 +117,7 @@
         },
         {
           "label": "Animal",
-          "description": "The animal's number or name, linked to its page, with its species as copied when the accession was received."
+          "description": "The animal’s number or name, linked to its page, and the species recorded on this accession. An amendment can correct the name or species on the accession alone."
         },
         {
           "label": "Accession",
@@ -129,6 +130,10 @@
         {
           "label": "Ordered",
           "description": "When the order was placed and by whom."
+        },
+        {
+          "label": "Official form",
+          "description": "Shown for an official test, with the form number, edition and serial used when this order was placed. A later change on the accession or in the catalog leaves this order and its reports unchanged. Before result entry, cancel the order with a reason and reorder to use corrected paperwork."
         }
       ]
     },
@@ -146,11 +151,15 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings."
         },
         {
           "label": "Results and history",
           "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -184,6 +193,11 @@
     "accessions/templates/accessions/_order_status.html",
     "results/panels.py",
     "results/templates/results/_order_panel.html",
-    "catalog/panel_models.py"
+    "catalog/panel_models.py",
+    "reports/amendments.py",
+    "results/intervals.py",
+    "results/templates/results/_value.html",
+    "accessions/official.py",
+    "accessions/official_models.py"
   ]
 }

@@ -60,7 +60,8 @@ from .animal_records import (
 from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
-from .orders import REPORTED, refuse_changing_what_was_reviewed, reviewed_facts
+from .official import check_correction, mark_correction, prepare_receipt, save_receipt_forms
+from .orders import REPORTED, amendment_orders, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
 from .specimens import follow_accession_correction
 
@@ -541,6 +542,7 @@ def receive_accession(
     submitter_id,
     animals=(),
     new_animals=(),
+    official_forms=(),
     confirm_duplicates=False,
     premises_shown=None,
     **details,
@@ -550,7 +552,8 @@ def receive_accession(
     submitter or of the owner organization, and `new_animals`, each a dict of
     animals.services.create_animal's details with `client_id` (the submitter or the owner
     organization) and `identifiers` ((scheme, value) pairs), recorded here. Returns the
-    accession.
+    accession. Each optional official form names its test ID and revision and either an
+    existing animal ID or the zero-based position of a new animal.
 
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
     refusal raises NewAnimalError naming it. An identifier another animal of its organization
@@ -589,6 +592,7 @@ def receive_accession(
         if not chosen and not rows:
             raise ValidationError({"animals": NO_ANIMALS})
         existing = _held_animals(chosen, accession)
+        prepared = prepare_receipt(official_forms, chosen, len(rows))
         accession.year, accession.sequence, accession.number = take_number(accession.received_at)
         save_unique(accession)
         recorded = []
@@ -624,6 +628,7 @@ def receive_accession(
             subject.age_at_collection(accession.collected_on)
             save_unique(subject)
             subjects.append(subject)
+        save_receipt_forms(current, accession, subjects, prepared)
         record_event(
             actor=current,
             action="accession.received",
@@ -631,6 +636,46 @@ def receive_accession(
             after=_audited(accession, subjects=subjects),
         )
         return accession
+
+
+# Only the details a report prints. The submitting organization and site determine
+# portal access and stay fixed. The receiver, route, history and billing stay as entered.
+REPORT_DETAILS = (
+    "client_reference",
+    "veterinarian",
+    "veterinarian_licence",
+    "owner",
+    "owner_name",
+    "collection_premises",
+    "collected_on",
+    "received_at",
+    "priority",
+    "purpose",
+)
+
+
+def prepare_report_details(accession, changes, *, premises_shown):
+    """Validate the proposed report details and hold the parties before the accession.
+    The amendment service checks the revision again after locking and checks subject ownership.
+    """
+    if not isinstance(changes, dict) or set(changes) - set(REPORT_DETAILS):
+        raise ValidationError(
+            "Choose only details printed on this report. Keep the submitting site."
+        )
+    if "received_at" in changes and (
+        not isinstance(changes["received_at"], datetime.datetime)
+        or timezone.is_naive(changes["received_at"])
+    ):
+        raise ValidationError({"received_at": "Use a receipt date and time with its time zone."})
+    if "collected_on" in changes and type(changes["collected_on"]) is not datetime.date:
+        raise ValidationError({"collected_on": "Give the collection date."})
+    stored = snapshot(accession)
+    for name, value in _records(changes).items():
+        if isinstance(value, str) and "\x00" in value:
+            raise ValidationError({name: "Remove the unsupported character."})
+        setattr(accession, name, value)
+    _check_details(accession, stored=stored, premises_shown=_premises_claim(premises_shown))
+    return accession
 
 
 @transaction.atomic
@@ -673,6 +718,10 @@ def correct_accession(
             raise ValidationError(ACCESSION_CHANGED)
         if locked.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
+        if locked.is_reported and amendment_orders(locked.pk) is not None:
+            raise ValidationError(
+                "An amendment is open. Release it before correcting other details."
+            )
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
         # The independent review item: what reviewed results were judged against, read under the
@@ -694,10 +743,25 @@ def correct_accession(
                 # The date of birth as copied at receipt, whatever the animal's record says now.
                 if subject.birth_date is not None and accession.collected_on < subject.birth_date:
                     raise _born_after(
-                        subject.animal.label, subject.animal.number, subject.birth_date
+                        subject.animal_label, subject.animal.number, subject.birth_date
                     )
         before = _audited(locked)
         accession.revision = locked.revision + 1
+        paperwork_changed = any(
+            getattr(accession, field) != getattr(locked, field)
+            for field in (
+                "received_at",
+                "collected_on",
+                "veterinarian_id",
+                "owner_id",
+                "owner_name",
+                "client_reference",
+                "collection_premises_id",
+                "purpose",
+            )
+        )
+        if paperwork_changed:
+            mark_correction(accession)
         save_unique(accession)
         after = _audited(accession)
         for name in PERSONAL_FIELDS:
@@ -720,6 +784,8 @@ def correct_accession(
         follow_accession_correction(
             actor=current, accession=accession, before=locked, reason=reason
         )
+        if paperwork_changed:
+            check_correction(accession)
         refuse_changing_what_was_reviewed(reviewed, accession_id)
         return accession
 
