@@ -32,7 +32,7 @@
   ],
   "good_to_know": [
     "Every eligible charge for this payer and period goes on the invoice. Previewing takes no number.",
-    "A zero or negative total can be issued. Check any manual credits before you proceed.",
+    "A zero total can be issued. A negative total cannot: include the charges the credits offset, or issue a credit note from the invoice that billed the work.",
     "If there are no ready charges, check missing prices and the readiness dates. Reversed or already invoiced entries stay out."
   ],
   "sections": [
@@ -77,11 +77,15 @@
         },
         {
           "label": "Issue invoice",
-          "description": "Save the complete selection under the next invoice number. This fixes the issuing person, parties, dates, lines, amounts and PDF. It sends nothing. The button is unavailable with no lines or if the laboratory name or address is missing."
+          "description": "Save the complete selection under the next invoice number. This fixes the issuing person, parties, dates, lines, amounts and PDF. It sends nothing. The button is unavailable with no lines, with a total below zero or if the laboratory name or address is missing."
         },
         {
-          "label": "Inactive organization / Negative total",
-          "description": "These warnings call for a check before issue. They allow an inactive payer’s earlier work and manual credits exceeding the charges to be recorded."
+          "label": "Inactive organization",
+          "description": "This warning calls for a check before issue. It allows an inactive payer’s earlier work to be invoiced."
+        },
+        {
+          "label": "Cannot issue",
+          "description": "Explains why this selection cannot become an invoice: no ready lines, a total below zero or a missing laboratory name or address."
         },
         {
           "label": "Refresh preview",

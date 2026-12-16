@@ -23,7 +23,6 @@
   {% notice label="Nothing issued" tone="warning" %}Choose Refresh preview to check the current charges before issuing.{% endnotice %}
 {% else %}
   {% if preview.inactive %}{% notice label="Inactive organization" tone="warning" %}Confirm that this is the correct payer before issuing.{% endnotice %}{% endif %}
-  {% if document.total < 0 %}{% notice label="Negative total" tone="warning" %}Manual credits exceed charges. Check the signed total before issuing.{% endnotice %}{% endif %}
   {% notice label="Before you issue" tone="info" %}Check the payer and every line. Issue saves this invoice and its PDF permanently. Correct an issued amount with a separate credit note.{% endnotice %}
 {% endif %}
 {% record_layout %}

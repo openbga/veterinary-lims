@@ -1030,10 +1030,12 @@ becomes ready when recorded.
 ## Invoices and credit notes
 
 1. In **Invoices**, choose **New invoice**. Select the bill-to organization and the first and
-   last laboratory days when charges became ready. Both dates count.
+   last laboratory days when charges became ready. Both dates count. The last day can be today
+   at the latest.
 2. Choose **Preview invoice**. Check the laboratory, payer, period and every line. The preview
    includes zero prices and subtracts manual credits. Missing prices stay in **Charges**.
-   You can issue a zero or negative total. Check a negative amount before proceeding.
+   You can issue a zero total. A negative total is refused: include the charges the credits
+   offset, or issue a credit note from the invoice that billed the work.
 3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
    the parties changed, preview again. Overlapping periods pick up only unissued lines.
 4. Open an invoice number to **Download PDF**. Each download leaves an access record.

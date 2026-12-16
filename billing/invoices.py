@@ -20,7 +20,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from accessions.days import laboratory_date, laboratory_zone
+from accessions.days import laboratory_date, laboratory_today, laboratory_zone
 from accessions.models import Accession
 from clients.models import Client
 from core.audit import record_event
@@ -30,6 +30,7 @@ from jobs.locks import share_lock
 from reports.content import person
 
 from . import invoice_pdf
+from .invoice_forms import FUTURE
 from .models import Invoice, InvoiceKind, InvoiceLine, PayerChange
 from .permissions import billing_actor, require_billing
 from .pricing import _checked_text, _money
@@ -38,6 +39,10 @@ from .selectors import invoices, ready_charges
 STALE = "The charges, payer or issue details changed. Preview the invoice again."
 CREDIT_STALE = "The credit available changed. Reopen the invoice and check the remaining amounts."
 EMPTY = "No unissued charges were ready for this organization in this period."
+NEGATIVE = (
+    "These lines total less than zero, so they cannot be invoiced. Include the charges they "
+    "offset, or issue a credit note from the invoice that billed the work."
+)
 NO_LAB = "Ask an administrator to record the laboratory name and address before issue."
 CLOCK = "The issue time would precede an earlier record. Check the laboratory clock."
 PDF_FAILED = "The PDF could not be created. Nothing was issued and no number was taken."
@@ -83,6 +88,9 @@ def _sum(values):
 def _selection(actor, payer_id, ready_from, ready_to):
     if type(ready_from) is not date or type(ready_to) is not date or ready_to < ready_from:
         raise ValidationError("Choose a start date and an end date on or after it.")
+    # The period printed on the invoice never runs past the laboratory's day.
+    if ready_to > (today := laboratory_today()):
+        raise ValidationError({"ready_to": FUTURE.format(today=today.isoformat())})
     return (
         ready_charges(actor)
         .annotate(ready_day=TruncDate("ready_at", tzinfo=laboratory_zone()))
@@ -185,6 +193,8 @@ def preview_invoice(*, actor, payer_id, ready_from, ready_to):
     refusal = ""
     if not lines:
         refusal = EMPTY
+    elif doc.total < 0:
+        refusal = NEGATIVE
     elif not lab.name.strip() or not lab.address_lines:
         refusal = NO_LAB
     return InvoicePreview(doc, lines, claim, not payer.is_active, latest, refusal)
@@ -229,6 +239,7 @@ def _save(document, lines, actor, latest):
             "pdf_sha256": document.pdf_sha256,
             "pdf_size": len(data),
         },
+        reason=document.reason,
     )
     return document
 

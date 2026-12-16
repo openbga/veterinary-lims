@@ -6,7 +6,7 @@ title: Issue invoices and credit notes
 area: Invoices
 link: billing:invoices
 ---
-Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice.
+Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.
 
 ## Technical notes
 
