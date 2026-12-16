@@ -43,6 +43,7 @@ independently, and preliminary and final report versions released with their PDF
 | Independent review | Holders of the capability Can review and release results review complete orders others entered: values, flags, intervals, comment and history on one page. Accept them, which locks the results, or return them to the entrant with a reason; nobody reviews an order whose values they entered or changed, and each review records who and when. |
 | Reports | Release an accession's report in numbered versions (`26-000123-R1`): preliminary while a test is pending, final once every test is reviewed or cancelled and every specimen decided, each naming the versions it replaces. A version is a frozen copy and a PDF with their SHA-256 checksums and never changes; staff read and download every version from the accession, and the Accessions list finds accessions with reviewed tests not yet released. |
 | Reports in the client portal | Portal accounts see the submissions their organization sent (narrowed to their sites when their access is), with number, reference, animals, date received and status, and open every released report version, the current one marked; each report opened is an access record. |
+| Report emails | Each preliminary or final release can send one portal link per address to the submitter's portal accounts with access and its Results and reports contacts for the organization or submitting site. The email carries no results or PDF. Portal accounts can turn their emails off in Preferences. |
 | Client portal | Give a client's people portal accounts that see the whole organization or only listed sites, until an optional last day. The portal home counts the new reports and the work still at the laboratory, then shows the organization, the sites and contacts the account may see, and the laboratory. |
 | Laboratory setup | Keep the laboratory profile: address, logo, certificates as recorded, laboratory director, and security and privacy contacts. Publish announcements for staff, clients and the sign-in page. State the laboratory's record retention. |
 | Accounts and security | Staff roles (Administrator, Laboratory supervisor, Technologist, Pathologist, Client services, Billing) and explicit capabilities with end dates. Authenticator apps and recovery codes, a laboratory rule for who must have a second factor, optional single sign-on for staff through the laboratory's OpenID Connect provider, session limits, sign-in history, a list of where an account is signed in, deactivation records, and a password rule that refuses common passwords and any password a superuser marked as compromised. |
@@ -62,7 +63,7 @@ With Docker Compose installed, run these commands in Bash or Zsh. The applicatio
 PostgreSQL listen on your machine's loopback interface. This configuration is for evaluation.
 
 ```sh
-git clone https://github.com/openbga/veterinary-lims.git
+git clone --branch main https://github.com/openbga/veterinary-lims.git
 cd veterinary-lims
 docker compose --profile app up --build --wait
 # Type a password of at least 15 characters, not a common or predictable one, and press Enter.
@@ -91,6 +92,8 @@ agency, an animal owner and an inactive former client, and a few animals with th
 `docker compose --profile app down`. Its database stays in a named volume.
 
 ## Local development
+
+The default branch is `develop`. Use it for pull requests. Deploy from `main`.
 
 Install Python 3.14, uv and PostgreSQL 17, or run PostgreSQL with the included Compose file.
 From a clone of the repository:

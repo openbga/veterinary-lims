@@ -281,12 +281,32 @@ Store credentials in the host's secret settings. Set `PUBLIC_URL` to the externa
 so sign-in links reach the correct deployment. "Email me a sign-in code" and password reset by
 email are offered only once a real `EMAIL_BACKEND` is set.
 
-Notices today are the security notices about a person's sign-in factors (an authenticator added
-or removed, new recovery codes, a password marked as compromised). Each names the laboratory, the
-username, what changed and when, never a code or secret. Each is recorded with the change and sent
-after the change commits. An SMTP failure leaves the change in place: the notice waits and the
+Security notices cover changes to sign-in factors, new recovery codes and a password marked as
+compromised. Each names the laboratory, username, change and time. It includes no code or secret.
+
+A new report version also records a [report email](workflows.md#report-emails) per eligible
+address. Before deploying the change, review the submitting organizations' **Results and reports**
+contacts, their sites and portal grants. Stop the old scheduler before the web service can
+record any report notices. Old workers cannot handle them. Run `python manage.py migrate`,
+upgrade the web service and restart scheduled jobs with the same release. Past releases generate
+no notices. Stop scheduled jobs again before rolling back. Keep the new schema and leave the
+scheduler stopped until a compatible worker can handle any waiting report notices. A migration
+guard protects existing routes, preferences and history.
+
+Check waiting notices before rotating `SECRET_KEY`. The deployment does not load fallback
+keys from the environment. If a waiting report notice can no longer verify the original address
+after rotation, its next attempt marks it **Not sent**.
+
+The report link uses `PUBLIC_URL`, then `RENDER_EXTERNAL_URL`, then a non-local
+`ALLOWED_HOSTS` entry over HTTPS. Use an HTTPS base address without credentials, query or
+fragment. Local development with `DEBUG` also permits HTTP on loopback. An invalid address
+leaves delivery waiting for a retry. Seeding, the public demonstration and submissions with
+any demonstration specimen record report notices as **Not sent**.
+
+Each notice is recorded with the change and sent after it commits.
+An SMTP failure leaves the change in place. The notice waits and the
 scheduled jobs retry it. The `veterinary_lims.notifications` logger records each failed attempt
-with the notice id, the recipient's account id and the error's class, never an address or the
+with the notice id, the account id when present and the error's class, never an address or the
 server's message. Administrators see failed notices and those waiting to be retried on the
 Scheduled jobs page. With `EMAIL_BACKEND` set to the dummy backend, notices are recorded as not
 sent and are never sent later, even after mail is configured. `EMAIL_TIMEOUT` (10 seconds by

@@ -1,9 +1,12 @@
 from django.urls import path
 
-from . import interval_views, lab_test_views, panel_views, views
+from . import csv_views, interval_views, lab_test_views, panel_views, views
 
 app_name = "catalog"
 urlpatterns = [
+    path("catalog-csv/", csv_views.overview, name="csv"),
+    path("catalog-csv/<slug:kind>/import/", csv_views.import_file, name="csv-import"),
+    path("catalog-csv/<slug:kind>/<slug:action>.csv", csv_views.download, name="csv-file"),
     path("sections/", views.section_list, name="section-list"),
     path("sections/new/", views.section_create, name="section-create"),
     path("sections/<int:pk>/", views.section_detail, name="section-detail"),

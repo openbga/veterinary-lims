@@ -11,7 +11,8 @@
       "title": "Check what was ordered and where it stands",
       "steps": [
         "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
-        "Read [[Result lines]] for the lines the revision ordered lists."
+        "Read [[Result lines]] for the lines the revision ordered lists.",
+        "For an official test, check [[Official form]] for the number, edition and serial used on this order."
       ]
     },
     {
@@ -129,6 +130,10 @@
         {
           "label": "Ordered",
           "description": "When the order was placed and by whom."
+        },
+        {
+          "label": "Official form",
+          "description": "Shown for an official test, with the form number, edition and serial used when this order was placed. A later change on the accession or in the catalog leaves this order and its reports unchanged. Before result entry, cancel the order with a reason and reorder to use corrected paperwork."
         }
       ]
     },
@@ -190,6 +195,8 @@
     "results/templates/results/_order_panel.html",
     "catalog/panel_models.py",
     "results/intervals.py",
-    "results/templates/results/_value.html"
+    "results/templates/results/_value.html",
+    "accessions/official.py",
+    "accessions/official_models.py"
   ]
 }

@@ -1,0 +1,38 @@
+{% load ui %}
+{% comment %}Administrative paperwork on this accession. Only receivers can read the private fields and add or correct forms.{% endcomment %}
+{% if declarations or can_record_form %}
+{% panel title="Official forms" heading_id="official-forms-heading" count=declarations|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_record_form %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'accessions:official-form' accession.pk %}">Record official form</a>{% endif %}{% endfill %}
+  {% list_results items=declarations empty_title="No official forms" empty_body="Record a form for each animal and official test before ordering it." %}
+  <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="official-forms-heading">
+    <thead><tr><th scope="col">Animal</th><th scope="col">Test</th><th scope="col">Form</th><th scope="col">Draw date</th><th scope="col">Recorded</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for entry in declarations %}
+      <tr>
+        <th scope="row"><a class="vr-row-link" href="{% url 'animal:detail' entry.subject.animal_id %}">{{ entry.subject.animal }}</a></th>
+        <td><a href="{% url 'catalog:test-revision' entry.test_id entry.test_revision.number %}">{{ entry.test.code }} revision {{ entry.test_revision.number }}</a></td>
+        <td><div><span class="vr-verbatim">{{ entry.label }}</span>
+          {% if can_receive %}
+          <details class="vr-disclosure">
+            <summary>Form details</summary>
+            <dl class="vr-facts">
+              {% fact label="Animal identifier" value=entry.animal_identifier %}
+              {% fact label="Animal description" value=entry.description %}
+              {% fact label="Markings" %}{% if entry.no_markings %}None stated on the form{% else %}{{ entry.markings }}{% endif %}{% endfact %}
+              {% fact label="Home premises" value=entry.home_premises %}
+              {% fact label="Veterinarian accreditation number" value=entry.accreditation %}
+            </dl>
+          </details>
+          {% endif %}
+        </div></td>
+        <td><time datetime="{{ entry.drawn_on|date:'Y-m-d' }}">{{ entry.drawn_on|date:"Y-m-d" }}</time></td>
+        <td><div>{{ entry.recorded_by.get_full_name|default:entry.recorded_by.username }}<br><time datetime="{{ entry.recorded_at|date:'c' }}">{{ entry.recorded_at|date:"Y-m-d H:i" }}</time>{% if can_receive and entry.reason %}<br>{{ entry.reason }}{% endif %}</div></td>
+        <td><div>{% if entry.replaced %}Replaced{% elif entry.test.current_revision_id != entry.test_revision_id %}Earlier test revision{% else %}Latest form{% endif %}
+            {% if entry.can_correct %}<br><a class="btn btn-sm btn-outline-secondary" href="{% url 'accessions:official-form' accession.pk %}?replace={{ entry.pk }}">Correct form<span class="visually-hidden"> for {{ entry.subject.animal }} and {{ entry.test.code }}</span></a>{% endif %}</div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endif %}

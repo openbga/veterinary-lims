@@ -1,0 +1,175 @@
+{
+  "id": "catalog-csv-tests",
+  "routes": [
+    "catalog:csv-import"
+  ],
+  "match": {
+    "kind": "tests"
+  },
+  "title": "Import tests",
+  "purpose": "Preview a file of tests and save all its changes together.",
+  "summary": "Laboratory supervisors and Administrators can review tests before importing a file. The preview shows additions, changes and rows that need attention.",
+  "tasks": [
+    {
+      "title": "Preview and save a file",
+      "steps": [
+        "Choose a [[CSV file]] for this kind of record.",
+        "Select [[Preview]] and review the rows.",
+        "For corrections, enter a [[Reason for changes]].",
+        "Choose [[Import file]] to save all changes together."
+      ]
+    },
+    {
+      "title": "Prepare or correct the file",
+      "steps": [
+        "Choose [[Download starter]] for a named example.",
+        "Keep the version and column names. Replace the example and its file source.",
+        "Correct refused lines in your file, choose it again and select [[Preview]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Include every component, even a retired one. A component’s code, result kind and choice list are fixed.",
+    "One refused row blocks the entire file. Records left out of the file stay in place.",
+    "A preview lasts 30 minutes. If a linked record changes, review the file again.",
+    "Keep the original file. History records its source, checksum and counts."
+  ],
+  "sections": [
+    {
+      "title": "File and format",
+      "items": [
+        {
+          "label": "CSV file",
+          "description": "Required UTF-8 CSV with a header and at least one record. Up to 1,024 KiB and 1,000 rows per file. A cell can hold up to 131,072 characters. Include each column exactly once. Empty cells clear optional values. Keep codes and numbers as text in your spreadsheet."
+        },
+        {
+          "label": "Download starter",
+          "description": "Download an invented example. Replace its row and file source with your data. Exports quote text that begins like a spreadsheet expression with an apostrophe and double a leading apostrophe. Preserve those quotes when transferring files."
+        },
+        {
+          "label": "schema",
+          "description": "Required on every row. Keep vl.catalog.tests/1."
+        },
+        {
+          "label": "file_source",
+          "description": "Use the same name of 1 to 120 characters on every row. This is recorded with the file summary. Omit personal details."
+        }
+      ]
+    },
+    {
+      "title": "Columns and rules",
+      "items": [
+        {
+          "label": "code",
+          "description": "Required local code of up to 20 letters, digits, hyphens or underscores. Start with a letter or digit. Letters are stored in capitals. The code identifies the record and stays fixed."
+        },
+        {
+          "label": "name",
+          "description": "Required name of up to 120 characters. Active records need different names, ignoring capitalization."
+        },
+        {
+          "label": "section",
+          "description": "Required existing section code. The invented starter uses EXAMPLE. Set up the matching section before a test. A newly chosen section must be active for an active test."
+        },
+        {
+          "label": "species",
+          "description": "A JSON array of distinct species codes. Use [] to offer this record for every species. A newly chosen species must be active for an active record."
+        },
+        {
+          "label": "specimen_types",
+          "description": "A JSON array of distinct specimen type codes with at least one entry. Choose active types for a new active test."
+        },
+        {
+          "label": "turnaround",
+          "description": "Optional text for submitters, up to 80 characters. Numeric turnaround targets are separate."
+        },
+        {
+          "label": "submitter_note",
+          "description": "Optional text for submitters, up to 1,000 characters. Leave personal details out."
+        },
+        {
+          "label": "is_active",
+          "description": "Required. Use true for active or false for retired. A new retired record stays out of active choices. Omitting a row leaves that record alone."
+        },
+        {
+          "label": "components",
+          "description": "A JSON array with one object per component, including retired components. Use [] for a new test with no components. Keep every field in each object. Use null for a missing unit, decimal count or choice list. A file may contain up to 1,000 components."
+        },
+        {
+          "label": "Component code and name",
+          "description": "Use code and name in each component. The code follows the test code format and stays fixed within this test. Give a name of up to 80 characters, unique among active components of the test."
+        },
+        {
+          "label": "kind",
+          "description": "Required. Use numeric, choice or text. This stays fixed. Only numeric takes a unit or decimals. Only choice takes a choice list."
+        },
+        {
+          "label": "unit and decimals",
+          "description": "Use the exact unit symbol or null for no unit. Numeric components need an integer decimal count from 0 to 6. An existing component keeps its unit until all its intervals have ended and the database date allows a change."
+        },
+        {
+          "label": "choice_list",
+          "description": "For choice, give the existing choice list code. This stays fixed. Set up and check the values at the destination first."
+        },
+        {
+          "label": "order and is_active",
+          "description": "Use an integer from 0 to 32767 for print order. Lower numbers print first, then codes. Use true or false for active or retired. A new active line on an active test needs active references. Reactivate an existing retired test before adding or reactivating lines."
+        },
+        {
+          "label": "Revisions",
+          "description": "A new test and its components share the first revision. Later edits use the regular revision and history rules. Prior orders keep their own test revision."
+        }
+      ]
+    },
+    {
+      "title": "Review and decision",
+      "items": [
+        {
+          "label": "Preview",
+          "description": "Checks the file without saving. File refused means to correct the format. Rows refused lists problems first, then the remaining rows in file order. No changes means every record already matches."
+        },
+        {
+          "label": "File source and SHA-256",
+          "description": "The source named in the file and a checksum of its bytes, including the header. Any edit to the file needs another preview."
+        },
+        {
+          "label": "Line and Record",
+          "description": "The starting line in the CSV, counting the header as line 1, and the record’s identifier when readable."
+        },
+        {
+          "label": "Action and Details",
+          "description": "Add shows the incoming values. Change shows the differences. Unchanged leaves the record alone. Refused explains what to fix before choosing the file again."
+        },
+        {
+          "label": "Reason for changes",
+          "description": "Required for updates. Give up to 500 characters to explain all changes in this file. The reason stays with the audit events."
+        },
+        {
+          "label": "Import file",
+          "description": "Shown only for a valid preview that would change the catalog. Within 30 minutes, the same person can confirm. The server checks access and linked records again. A stale or refused import saves nothing. Check the new preview before retrying."
+        },
+        {
+          "label": "Cancel",
+          "description": "Close the dialog or return to Catalog CSV files without saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/permissions.py",
+    "animals/permissions.py",
+    "catalog/csv_views.py",
+    "catalog/csv_format.py",
+    "catalog/csv_state.py",
+    "catalog/importing.py",
+    "catalog/tests/test_catalog_csv.py",
+    "catalog/tests/test_catalog_csv_views.py",
+    "catalog/tests/test_catalog_csv_locks.py",
+    "catalog/templates/catalog/csv_import.html",
+    "catalog/models.py",
+    "catalog/lab_tests.py",
+    "catalog/revisions.py",
+    "catalog/intervals.py"
+  ]
+}

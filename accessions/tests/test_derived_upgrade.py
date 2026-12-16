@@ -15,7 +15,7 @@ DERIVED = ("accessions", "0030_derived_specimens")
 # Rule 26: the panels item's 0031 and 0032 follow 0030, and the release reports item's 0050 follows
 # them; the last refuses first with the app's own guard, so a refused way down leaves the app whole
 # at this leaf.
-LEAF = "0051_specimen_decided_at_index"  # Ruled (26): the supervisor item, after reports
+LEAF = "0057_official_forms"
 
 
 def specimen_schema():
@@ -53,7 +53,7 @@ def test_a_derived_record_refuses_reverse_before_any_change(specimen):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]
     assert Specimen.objects.get(pk=made.pk).parent_id == specimen.pk
 
 
@@ -69,4 +69,4 @@ def test_specimen_history_without_any_specimens_refuses_reverse(cs):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-1] == LEAF
+    assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]

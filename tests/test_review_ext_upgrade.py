@@ -208,14 +208,20 @@ def test_unapply_preserves_guard_order(
     message,
     external_removed,
 ):
-    # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    # Run the external identifiers guard on its own release schema and seed.
+    migrate("submissions", "zero")
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
+        tuple(
+            a
+            for a in seeding.SEED_APPS
+            if a not in ("labels", "turnaround", "results", "submissions")
+        ),
     )
     if external_kept:
         command("seed_demo")
@@ -293,6 +299,30 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
+    # registration and the notification records application. Every prior byte remains pinned below.
+    assert sha256(contents).hexdigest() == (
+        "5625ca109ca70e90f848588972da3bf2813ea131029c68579962ba37b1dd74b0"
+    )
+    # Ruled (34): removing custody, with the other added apps below, restores the exact release
+    # settings at 37d9f457.
+    custody = b'    "custody",\n'
+    assert contents.count(custody) == 1
+    contents = contents.replace(custody, b"")
+    retention = b'    "retention",\n'
+    assert contents.count(retention) == 1
+    contents = contents.replace(retention, b"")
+    # Removing the one submissions registration and the one application the notification
+    # records item adds (with no other settings change) restores the exact parent (37d9f457).
+    submissions = b'    "submissions",\n'
+    assert contents.count(submissions) == 1
+    contents = contents.replace(submissions, b"")
+    conditions = b'    "conditions",\n'
+    assert contents.count(conditions) == 1
+    contents = contents.replace(conditions, b"")
+    assert sha256(contents).hexdigest() == (
+        "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
     )
     # Ruled (reports, cbd637d): removing reports restores the exact settings of the independent
     # review lane (only an installed app added; no security fact changes).
