@@ -182,16 +182,15 @@ def test_review_affected_help_drawers_describe_the_fields(staff, clinic, north, 
         assert label in operator_help(response)
 
 
-def test_review_current_form_help_says_reports_print_the_premises_at_release(
-    staff, clinic, accession
-):
+def test_review_current_form_help_says_released_reports_keep_the_premises(staff, clinic, accession):
     receipt = staff.get(receive_url(clinic))
     correction = page(staff, "accessions:correct", accession.pk)
     assert receipt.status_code == 200
     for response in (receipt, correction):
         field_help = response.context["form"]["collection_premises"].field.help_text
         assert escape(field_help) in markup(response)
-        assert "stood at release" in operator_help(response)
+        # Official form fields: each released report keeps the premises as it read at release.
+        assert "PIN and LID as they appeared at release" in operator_help(response)
         assert "The report prints" not in field_help, field_help
 
 

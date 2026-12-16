@@ -88,9 +88,10 @@ def _latest_review(field):
 
 
 def _flagged():
+    """Count each line once, whether it has an ordinary mark, a critical mark or both."""
     return Subquery(
         Result.objects.filter(order_id=OuterRef("pk"))
-        .exclude(flag="")
+        .exclude(flag="", critical_flag="")
         .order_by()
         .values("order_id")
         .annotate(count=Count("pk"))

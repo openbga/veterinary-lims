@@ -118,6 +118,10 @@
         {
           "label": "Status",
           "description": "In use, Not yet in use or Ended on today's date. Not sortable."
+        },
+        {
+          "label": "Critical limits",
+          "description": "Shown when the laboratory sets either limit. The same unit applies to both sets of limits. They are fixed for this interval and are independent of the ordinary Low and High flags. End the interval and add a replacement to change them."
         }
       ]
     },
@@ -163,6 +167,7 @@
     "catalog/intervals.py",
     "catalog/permissions.py",
     "catalog/demo_intervals.py",
-    "catalog/templates/catalog/interval_list.html"
+    "catalog/templates/catalog/interval_list.html",
+    "results/intervals.py"
   ]
 }

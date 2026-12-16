@@ -1,0 +1,114 @@
+{
+  "id": "results-critical-results",
+  "routes": [
+    "results:critical-results"
+  ],
+  "title": "Critical results without a call",
+  "purpose": "Find current critical result revisions that have no call recorded.",
+  "summary": "Find a critical result without a recorded call. Open its accession to check the call log or record the results you gave.",
+  "tasks": [
+    {
+      "title": "Find a result",
+      "steps": [
+        "In [[Search]], enter part of an accession number, specimen code, test name, test code or component code.",
+        "Check [[Specimen]], [[Test and line]] and the revision under [[Result]]. Choose the test and line to see the order results."
+      ]
+    },
+    {
+      "title": "Check what was given",
+      "steps": [
+        "Choose the accession number to open [[Call log]].",
+        "Check [[History]] for earlier calls about this accession."
+      ]
+    },
+    {
+      "title": "Record a conversation",
+      "steps": [
+        "Select [[Record call]] for the accession. Check the recipient, time and method and say whether the results were read back.",
+        "Select every revision you gave, then select [[Record call]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "[[Marked]] shows when the result revision was saved. The list starts with the oldest mark unless you have chosen another sort.",
+    "A call about an earlier revision leaves the current one on this list, even if both display the same number.",
+    "Only staff who can enter results see [[Record call]]. Recording a call sends no message and leaves release unchanged."
+  ],
+  "sections": [
+    {
+      "title": "Find and open a result",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Match part of the accession number, specimen code, ordered test code or name, or component code. Case does not matter. Use up to 200 characters. Remove the search to see all waiting results. Correct an invalid search before continuing."
+        },
+        {
+          "label": "Accession",
+          "description": "The number opens the accession’s call log. Choose this heading to sort by accession number."
+        },
+        {
+          "label": "Critical",
+          "description": "Critical low or Critical high means the number is strictly below or above a critical limit set by the laboratory. The limits are independent of ordinary Low and High flags. The interval and result must share a unit. A < or > must put every possible value past that limit. Demonstration limits are labelled."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen code and subject. Choose the heading to sort by code."
+        },
+        {
+          "label": "Test and line",
+          "description": "The ordered test and component codes and the line name. The link opens the order results."
+        },
+        {
+          "label": "Result",
+          "description": "Saved number, qualifier if any, unit when present and the revision that needs a call. Demonstration values are marked."
+        },
+        {
+          "label": "Marked",
+          "description": "When this revision was saved, in laboratory time. Select the heading to reverse the order."
+        },
+        {
+          "label": "Record call",
+          "description": "Opens a form for the accession. Select each revision you gave, including any ordinary results. Technologists, Pathologists, Laboratory supervisors and Administrators can record calls. Every laboratory staff role can read the log. Portal accounts have no access."
+        },
+        {
+          "label": "Rows per page",
+          "description": "Choose 25, 50 or 100. The list starts with 25 rows. Use the page controls to see more matches."
+        }
+      ]
+    },
+    {
+      "title": "Which results appear",
+      "items": [
+        {
+          "label": "Access",
+          "description": "Every laboratory staff role can read this list. It excludes cancelled accessions and orders. Completed, reviewed and released work can still have a result here."
+        },
+        {
+          "label": "When a result leaves the list",
+          "description": "A call must name the exact revision. One current record is enough, even if the recipient did not read the results back. Correcting or withdrawing the last call that covers a revision puts it back on the list. A later critical revision needs a new record, even if the displayed number is unchanged."
+        },
+        {
+          "label": "Nothing listed",
+          "description": "An empty list means no current critical result is waiting for a call. If a search found nothing, clear it to check the whole list."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "results/urls.py",
+    "results/templates/results/critical_results.html",
+    "results/permissions.py",
+    "results/call_models.py",
+    "results/models.py",
+    "results/display.py",
+    "results/tests/test_call_views.py",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
+    "results/intervals.py",
+    "core/forms.py",
+    "core/lists.py",
+    "core/grids.py",
+    "results/dashboard.py"
+  ]
+}

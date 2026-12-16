@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if blocked %}{% notice tone="warning" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked times=True %}
+  <fieldset class="vr-form-section">
+    <legend>Specimen <span class="vr-id vr-id-wrap">{{ specimen.display_code }}</span></legend>
+    {% if target %}<p>This correction to entry {{ target.number }} keeps transfer {{ target.transfer }} in place. The signed original stays in the history.</p>{% endif %}
+    {{ form.handed_by.as_field_group }}
+    {{ form.handed_to.as_field_group }}
+    {{ form.occurred_at.as_field_group }}
+    {{ form.seal.as_field_group }}
+    {% if target %}{{ form.reason.as_field_group }}{% endif %}
+    {{ form.shown }}
+  </fieldset>
+  <fieldset class="vr-form-section">
+    <legend>Signature</legend>
+    {{ form.confirm_password.as_field_group }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}
